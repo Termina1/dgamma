@@ -274,3 +274,20 @@ programState = choose
     choose early 5 = finished early
     choose False _ = oldLate
     choose True _ = finished True
+
+public export
+record ProgramPacketChecks where
+  constructor MkProgramPacketChecks
+  0 validProviderInput : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} (programState False 0) = True
+  0 subjectInserted : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 2 Root observingComponent) (programState False 0) = Just (OInsertTag, programState False 1)
+  0 foreignEarly : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 5 Root (programLeaf Nothing)) (programState False 1) = Just (OInsertTag, programState True 2)
+  0 foreignLate : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 5 Root (programLeaf Nothing)) (programState False 5) = Just (OInsertTag, programState False 6)
+  0 programBegin : (early : Bool) -> checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (LBegin 2) (programState early 2) = Just (LBeginTag, programState early 3)
+  0 programChild : (early : Bool) -> checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 3 (ChildOf 2) (programLeaf (Just False))) (programState early 3) = Just (OInsertTag, programState early 4)
+  0 programFinish : (early : Bool) -> checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (LAdvance 2) (programState early 4) = Just (LFinishTag, programState early 5)
