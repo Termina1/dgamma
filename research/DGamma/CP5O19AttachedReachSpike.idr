@@ -418,3 +418,78 @@ o19LocatedReachedFromGrammar {before} {rangeEnd} {sourceLast} {targetLast} nameE
     0 reachedExact : appendTransitions earlier (MoreTransitions (beginTransition (rangeOpening range))
       (appendTransitions (rangeBody range) later)) = target
     reachedExact = trans (cong (\segment => appendTransitions earlier (appendTransitions segment later)) (rangeDecomposition range)) exact
+
+export
+0 o19ReachSelectedAttachedPair :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  {left, right : name} ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  transitionCount (betweenBlocks ordered) = 0 ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  ActorLifecycleCore nameEq left (blockBody leftBlock) ->
+  (attached : O19SelectedAttachedBody name key world error value nameEq right left (blockBody rightBlock)) ->
+  (columns : O19ExpandedColumns name key world error value protocol nameEq keyEq source (traceBeforeBlock leftBlock)
+    (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock))) ->
+  O19ReachedCorePair name key world error value nameEq keyEq left right (cursorTrace (columnCursor (expandedColumns columns)))
+o19ReachSelectedAttachedPair {left} {right} nameEq keyEq protocol source leftBlock rightBlock ordered adjacent bundle unique leftCore attached columns =
+  consumeCut (o19ColumnLeftCut (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+    (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run)
+  where
+    0 run : O19ColumnRun name key world error value protocol nameEq keyEq source (traceBeforeBlock leftBlock)
+      (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock))
+    run = expandedColumns columns
+    0 consumeCut : (cut : O19WordCut name key world error value (o19ActionWord (actorBlockTrace leftBlock))
+      (o19ActionWord (traceAfterBlock rightBlock)) (columnRest run)) ->
+      O19ReachedCorePair name key world error value nameEq keyEq left right (cursorTrace (columnCursor run))
+    consumeCut cut = case o19ColumnCutAligned (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+      (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run cut of
+        (rightAligned, leftAligned, suffixAligned) =>
+          ranges (o19BeginRangeObserved nameEq keyEq right (columnRight run) (o19ActionWord (blockBody rightBlock)) rightAligned (columnRightWord run))
+            (o19BeginRangeObserved nameEq keyEq left (cutPrefix cut) (o19ActionWord (blockBody leftBlock)) leftAligned (cutLeftWord cut))
+      where
+        0 ranges : (rightRange : O19BeginRange name key world error value nameEq keyEq right (columnRight run) (o19ActionWord (blockBody rightBlock))) ->
+          (leftRange : O19BeginRange name key world error value nameEq keyEq left (cutPrefix cut) (o19ActionWord (blockBody leftBlock))) ->
+          O19ReachedCorePair name key world error value nameEq keyEq left right (cursorTrace (columnCursor run))
+        ranges rightRange leftRange = MkO19ReachedCorePair movedRightCore movedLeftCore
+          (MkBlockBefore NoTransitions
+            (cong (\leading => appendTransitions leading (MoreTransitions (beginTransition (rangeOpening leftRange)) NoTransitions))
+              (cong (appendTransitions (traceBeforeBlock leftBlock)) (sym (rangeDecomposition rightRange)))))
+          where
+            0 movedRightCore : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right (cursorTrace (columnCursor run))
+            movedRightCore = o19LocatedReachedFromGrammar nameEq keyEq protocol right source (cursorTrace (columnCursor run)) (cursorDerivation (columnCursor run))
+              bundle rightBlock
+              (traceBeforeBlock leftBlock) (columnRight run) (columnRest run) (columnDecomposition run) rightRange
+              (o19ReplaySelectedAttachedBody nameEq keyEq protocol source leftBlock rightBlock ordered adjacent bundle unique attached columns rightRange)
+              (fst (fst (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+              (snd (fst (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+            0 leftDecomposition : appendTransitions (appendTransitions (traceBeforeBlock leftBlock) (columnRight run))
+              (appendTransitions (cutPrefix cut) (cutSuffix cut)) = cursorTrace (columnCursor run)
+            leftDecomposition = trans (appendTransitionsAssociative (traceBeforeBlock leftBlock) (columnRight run)
+              (appendTransitions (cutPrefix cut) (cutSuffix cut)))
+              (o19ColumnCutDecomposition (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+                (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run cut)
+            0 movedLeftCore : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left (cursorTrace (columnCursor run))
+            movedLeftCore = o19LocatedReachedFromGrammar nameEq keyEq protocol left source (cursorTrace (columnCursor run)) (cursorDerivation (columnCursor run))
+              bundle leftBlock (appendTransitions (traceBeforeBlock leftBlock) (columnRight run)) (cutPrefix cut) (cutSuffix cut)
+              leftDecomposition leftRange
+              (ActorWithoutForcedRoots (rangeBody leftRange)
+                (o19ReplayCoreGrammar nameEq keyEq protocol source (cursorTrace (columnCursor run)) (cursorDerivation (columnCursor run))
+                  bundle (cursorBundle (columnCursor run)) unique left
+                  (prefixToBlockOpening leftBlock) (blockBody leftBlock) (traceAfterBlock leftBlock)
+                  (appendTransitions (appendTransitions (traceBeforeBlock leftBlock) (columnRight run))
+                    (MoreTransitions (beginTransition (rangeOpening leftRange)) NoTransitions))
+                  (rangeBody leftRange) (cutSuffix cut)
+                  (trans (appendTransitionsAssociative (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (blockOpening leftBlock)) NoTransitions)
+                    (appendTransitions (blockBody leftBlock) (traceAfterBlock leftBlock))) (blockDecomposition leftBlock))
+                  (trans (appendTransitionsAssociative (appendTransitions (traceBeforeBlock leftBlock) (columnRight run))
+                    (MoreTransitions (beginTransition (rangeOpening leftRange)) NoTransitions) (appendTransitions (rangeBody leftRange) (cutSuffix cut)))
+                    (trans (cong (\part => appendTransitions (appendTransitions (traceBeforeBlock leftBlock) (columnRight run))
+                      (appendTransitions part (cutSuffix cut))) (rangeDecomposition leftRange)) leftDecomposition))
+                  (rangeBodyWord leftRange) leftCore))
+              (fst (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+              (snd (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
