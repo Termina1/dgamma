@@ -154,3 +154,15 @@ pairReadAt edge (PairReadHead head rest observed tail) (OccursLater later) = pai
 pairActualDescriptor before afterState nameEq keyEq action tag checked occurrence =
   pairReadReset before nameEq keyEq action tag
     (pairReadAt (Fired {before} {afterState} nameEq keyEq action tag checked) pairReads occurrence)
+
+||| Read-only forgetful map to the previously checked stage inversion input.
+||| No idle-Finish case is supplied: both real Finish reads are singletons.
+0 pairProvisionEdge : {before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (edge : Transition before afterState) -> (0 observed : pairActionAt edge) -> ProvisionEdgeRead edge
+pairProvisionEdge (Fired nameEq keyEq action tag checked) observed =
+  case observed of
+    PairInsert => ()
+    PairRemove => ()
+    PairRetire => ()
+    PairBegin => ()
+    PairFinish found => (Refl, Right found)
