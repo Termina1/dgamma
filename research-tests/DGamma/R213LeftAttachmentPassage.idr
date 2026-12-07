@@ -167,3 +167,14 @@ r213RightCoreNativeLabels = nativeLabelsToLocal (O19ExpandedRightLabel 4 0)
   (NativeLabelsStep _ _ (ExpandedControlLabel 1 LocalRetire (\same => case same of Refl impossible))
   (NativeLabelsStep _ _ (ExpandedPaperLabel OwnedFinishLabel)
   (NativeLabelsStep _ _ (ExpandedControlLabel 1 LocalRemove (\same => case same of Refl impossible)) NativeLabelsEnd))))
+
+||| Reuse the R209 control cell's producer on the original (pre-passage)
+||| ORemove, obtaining its actual source fiber without assuming a lookup.
+public export
+0 r213OriginalLeftRemoveFiber : (fiber : Fiber Nat ToyKey ToyValue ToyRuntime String **
+  lookupFiber @{the (DecEq Nat) %search} 6 (registry (r213PairCut 9)) = Just fiber)
+r213OriginalLeftRemoveFiber = o19AlignedControlSourceFiber
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 6
+  (Fired {before = r213PairCut 9} {afterState = r213PairCut 10} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (ORemove 6) ORemoveTag Refl)
+  (AlignedStep (ORemove 6) ORemoveTag Refl NoTransitions AlignedEnd) LocalRemove Refl
