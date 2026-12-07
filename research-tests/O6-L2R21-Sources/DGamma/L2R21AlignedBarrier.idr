@@ -284,3 +284,12 @@ public export
 selectedAlignedRoot5Seed candidate = KeyForces {ordinal = 7}
   (replace {p = Elem 7} (sym (cong (map catalogOrdinal) (fst (selectedAlignedScans candidate)))) (There Here))
   (snd (selectedAlignedMaximum candidate))
+
+||| Read a state cut of the same native spine, including its endpoint.
+||| No operations are re-executed and no dictionary is substituted.
+export
+0 selectedStateAtCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> Nat -> Transitions first last -> Maybe (SystemState name key value world error)
+selectedStateAtCut {first} Z _ = Just first
+selectedStateAtCut (S slot) NoTransitions = Nothing
+selectedStateAtCut (S slot) (MoreTransitions _ rest) = selectedStateAtCut slot rest
