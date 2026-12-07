@@ -437,3 +437,15 @@ r210FixtureOperational = snd (o19OperationalTwoExpandedCores r45NameEq r45KeyEq 
       (CoreChildRemoveStep _ _ 6 (retireFiber (freshFiber r45Child (ChildOf 5))) Refl Refl Refl
         (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd))))
   (fst r210FixtureClasses) (snd r210FixtureClasses))
+
+||| The number and complete reached right/residual words are projections
+||| from the one measured column run (not evaluation of a second trace).
+export
+0 r210FixtureWholeMeasurements :
+  (finiteAdjacentSwapNodeCount (cursorDerivation (columnCursor (expandedRun r210FixtureWhole))) = 10,
+   o19ActionWord (columnRight (expandedRun r210FixtureWhole)) =
+     [LBegin 5, OInsert 6 (ChildOf 5) r45Child, ORetire 6, ORemove 6, LAdvance 5],
+   o19ActionWord (columnRest (expandedRun r210FixtureWhole)) = [LBegin 4, LAdvance 4])
+r210FixtureWholeMeasurements =
+  (o19ActualFiniteProductCountObligation r210FixtureWhole,
+   columnRightWord (expandedRun r210FixtureWhole), columnRestWord (expandedRun r210FixtureWhole))
