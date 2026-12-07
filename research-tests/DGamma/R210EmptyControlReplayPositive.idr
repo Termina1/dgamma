@@ -60,3 +60,7 @@ r210EmptyState (S (S (S (S (S _))))) = MkSystemState ()
 public export
 0 r210Root1 : Transition (r210EmptyState 0) (r210EmptyState 1)
 r210Root1 = Fired r23NameEq r23KeyEq (OInsert 1 Root r23Component) OInsertTag Refl
+
+public export
+0 r210Root2 : Transition (r210EmptyState 1) (r210EmptyState 2)
+r210Root2 = Fired r23NameEq r23KeyEq (OInsert 2 Root r23Component) OInsertTag Refl
