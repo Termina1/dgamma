@@ -310,3 +310,19 @@ observingChecks = MkProgramPacketChecks Refl Refl Refl Refl begin spawn finish
       (LAdvance 2) (programState early 4) = Just (LFinishTag, programState early 5)
     finish False = Refl
     finish True = Refl
+
+||| Both native allocations are licensed by the actual subject at the
+||| tagged step and retain its provider-indexed committed view.
+public export
+0 observingYield : (early : Bool) -> ParentRegistrationYield observingProtocol (fst fixtureDictionaries)
+  2 (programLeaf (Just False)) (programState early 3)
+observingYield early = make (programState early 3) (found early)
+  where
+    0 found : (onRight : Bool) -> lookupFiber @{fst fixtureDictionaries} 2 (registry (programState onRight 3)) = Just (observingPayload False)
+    found False = Refl
+    found True = Refl
+    0 make : (source : SystemState Nat Bool ProgramValue Bool String) ->
+      (0 present : lookupFiber @{fst fixtureDictionaries} 2 (registry source) = Just (observingPayload False)) ->
+      ParentRegistrationYield observingProtocol (fst fixtureDictionaries) 2 (programLeaf (Just False)) source
+    make source present = MkParentRegistrationYield (observingPayload False) present
+      (head (componentProgram observingComponent)) [] id (ProviderView 0 EmptyView) Refl Here 1 2 Refl Refl 7 Refl Refl
