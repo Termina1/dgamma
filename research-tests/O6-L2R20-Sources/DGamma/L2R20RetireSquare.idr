@@ -114,3 +114,12 @@ swapForeignRetire nameEq keyEq root owner component {source} {middle} {oldEnd} o
               (retireParent original) (retireForeign original) (retireDifferent original)
               (checkedActionTargetValid nameEq keyEq (OInsert root Root component) source earlyState OInsertTag earlyOk) lateOk)
             Refl same
+
+||| Reify the retire proof as a native transition with its original label,
+||| tag, source/target indices and exact dictionaries.
+public export
+foreignRetireEdge : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {source, end : SystemState name key value world error} ->
+  ForeignRetire name key world error value nameEq keyEq root owner source end -> Transition source end
+foreignRetireEdge {nameEq} {keyEq} step = Fired nameEq keyEq (ORetire (retiredChild step)) ORetireTag (retireChecked step)
