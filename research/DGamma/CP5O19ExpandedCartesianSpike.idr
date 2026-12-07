@@ -106,3 +106,23 @@ export
 o19OwnedActivationsFromLabels owner spine classes step member =
   case o19LocatedNativeTag spine step member of
     (loc ** tag) => o19PaperFromLabel step (transitionAction step) (transitionTag (locatedTransition loc)) Refl (sym tag) (classes loc)
+
+export
+0 o19EmbedLocatedTagged :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, enter, exit, last : SystemState name key value world error} ->
+  (global : Transitions first last) -> (earlier : Transitions first enter) ->
+  (segment : Transitions enter exit) -> (later : Transitions exit last) ->
+  (exact : appendTransitions earlier (appendTransitions segment later) = global) ->
+  {action : Action name key value world error} -> (local : LocatedActionOccurrence action segment) ->
+  (lifted : LocatedActionOccurrence action global **
+    (locatedActionOrdinal lifted = transitionCount earlier + locatedActionOrdinal local,
+     transitionTag (locatedTransition lifted) = transitionTag (locatedTransition local)))
+o19EmbedLocatedTagged global earlier segment later exact
+  (MkLocatedActionOccurrence before afterState inside step tail labelled bodyExact) =
+  (MkLocatedActionOccurrence before afterState (appendTransitions earlier inside) step (appendTransitions tail later) labelled
+    (trans (appendTransitionsAssociative earlier inside (MoreTransitions step (appendTransitions tail later)))
+      (trans (cong (appendTransitions earlier)
+        (trans (sym (appendTransitionsAssociative inside (MoreTransitions step tail) later))
+          (cong (\serial => appendTransitions serial later) bodyExact))) exact)) **
+    (o19TransitionCountAppend earlier inside, Refl))
