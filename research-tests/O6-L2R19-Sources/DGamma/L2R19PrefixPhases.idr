@@ -68,3 +68,11 @@ phaseFromPreservedPrefixInterval nameEq keyEq trail suffix split entry seed slot
       (replace {p = \end => LTE end (catalogOrdinal entry)}
         (sym (trans (cong (transitionCount (intervalPrefix preserved) +) (intervalReleaseLastCount preserved))
           (intervalExclusiveOrdinal preserved))) beforeBirth)
+
+||| Only the actual common prefix is inspected for contiguous owner/life
+||| history. The suffix cannot supply the event or repair a lost interval.
+public export
+prefixHistoryCheck : {name : Type} -> DecEq name -> Nat -> List (Maybe name, Bool) -> Bool
+prefixHistoryCheck nameEq slot events = maybe False
+  (\event => maybe False (\actor => phaseReleaseCheck nameEq actor 0 slot False events) (fst event))
+  (head' (drop slot events))
