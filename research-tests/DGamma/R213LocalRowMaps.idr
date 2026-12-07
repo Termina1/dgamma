@@ -1,5 +1,6 @@
 module DGamma.R213LocalRowMaps
 
+import DGamma.Calculus
 import DGamma.Core
 import DGamma.Coeffects
 import DGamma.Metatheory
@@ -129,3 +130,28 @@ public export
 totalRowCongruence same law = MkTotalRowMap (rowAction law) (\origin =>
   case rowResult law origin of
     (output ** (runs, worldSame, own, foreignRows)) => (output ** (trans (same origin) runs, worldSame, own, foreignRows)))
+
+||| The complete Def.60 monoids, not just individual reachable forward
+||| steps. The other argument must verify genuine iterator outcomes.
+public export
+0 traceIndependentFromTotalRows : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} ->
+  ((actor : name) -> (generator : TraceEffectGenerator name key world error value actor trace) ->
+    TotalRowMap name key world value actor (traceGeneratorMap generator)) ->
+  ((left, right : name) -> Not (left = right) ->
+    (stage : IteratorStage name key world error value left trace) ->
+    (foreign : TraceEffectTransformation name key world error value right trace) ->
+    (origin : EffectState name key value world) ->
+    IteratorOutcomeStableUnder keyEq stage (runTraceEffectTransformation foreign) origin) ->
+  TraceIndependent name key world error value keyEq trace
+traceIndependentFromTotalRows nameEq keyEq generatorRows iteratorStability =
+  MkTraceIndependent (\left, right, distinct, ls, rs =>
+    distinctTotalRowsCommute nameEq keyEq left right distinct (allRows left ls) (allRows right rs)) iteratorStability
+  where
+    0 allRows : (actor : name) -> (t : TraceEffectTransformation name key world error value actor trace) ->
+      TotalRowMap name key world value actor (runTraceEffectTransformation t)
+    allRows actor TraceIdentity = totalRowIdentity actor
+    allRows actor (TraceGenerator generator) = generatorRows actor generator
+    allRows actor (TraceCompose after before) = totalRowCompose (allRows actor after) (allRows actor before)
