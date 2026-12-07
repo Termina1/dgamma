@@ -326,3 +326,26 @@ observingYield early = make (programState early 3) (found early)
       ParentRegistrationYield observingProtocol (fst fixtureDictionaries) 2 (programLeaf (Just False)) source
     make source present = MkParentRegistrationYield (observingPayload False) present
       (head (componentProgram observingComponent)) [] id (ProviderView 0 EmptyView) Refl Here 1 2 Refl Refl 7 Refl Refl
+
+||| Derive L-Finish's actual dependency input through the checked child
+||| insertion. The retained view still names provider0; its True payload
+||| is Boolean True, not a reconstructed Unit or an untyped observation.
+public export
+0 observingCommittedValues : (early : Bool) ->
+  (resolveView @{fst fixtureDictionaries} @{snd fixtureDictionaries} {value = ProgramValue} {world = Bool} {error = String}
+      [True] (registry (programState early 4)) = Just (ProviderView 0 EmptyView),
+   resolveCommittedValues @{fst fixtureDictionaries} @{snd fixtureDictionaries} {value = ProgramValue} {world = Bool} {error = String}
+      [True] (ProviderView 0 EmptyView) (registry (programState early 4)) = Just (OneDepValue True NoDepValues))
+observingCommittedValues early =
+  case checkedInsertKeepsDependencies (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (ChildOf 2)
+    (programLeaf (Just False)) [True] (ProviderView 0 EmptyView) (programState early 3) (programState early 4)
+    (programChild observingChecks early) of
+    (views, values) => (trans views (fst (sourceObservation early)), trans values (snd (sourceObservation early)))
+  where
+    0 sourceObservation : (right : Bool) ->
+      (resolveView @{fst fixtureDictionaries} @{snd fixtureDictionaries} {value = ProgramValue} {world = Bool} {error = String}
+         [True] (registry (programState right 3)) = Just (ProviderView 0 EmptyView),
+       resolveCommittedValues @{fst fixtureDictionaries} @{snd fixtureDictionaries} {value = ProgramValue} {world = Bool} {error = String}
+         [True] (ProviderView 0 EmptyView) (registry (programState right 3)) = Just (OneDepValue True NoDepValues))
+    sourceObservation False = (Refl, Refl)
+    sourceObservation True = (Refl, Refl)
