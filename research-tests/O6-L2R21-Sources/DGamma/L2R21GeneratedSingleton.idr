@@ -179,3 +179,31 @@ public export
    nativeActionAt 7 (appendTransitions (episodePrefixTrace groupReleaseEpisode) (attachedAfter generatedOriginalBlock)) =
       Just (OInsert 4 Root (anchorComponent True)))
 generatedOriginalPositions = (Refl, Refl, Refl, Refl, Refl, Refl)
+
+||| The prefix itself is protocol-disciplined for any already disciplined
+||| literal continuation. At the child insertion the real selected program
+||| is Reloading, then its actual child is retired before parent recovery.
+export
+0 generatedPrefixDiscipline : {last : SystemState Nat Bool (\key => Unit) Unit String} -> (suffix : Transitions (groupState 5) last) ->
+  (0 rest : RegistrationDiscipline birthProtocol (fst fixtureDictionaries) suffix) ->
+  RegistrationDiscipline birthProtocol (fst fixtureDictionaries) (appendTransitions (episodePrefixTrace groupReleaseEpisode) suffix)
+generatedPrefixDiscipline suffix rest = RegistrationDisciplineStep begin _ ()
+  (RegistrationDisciplineStep spawn _ (groupRealYield,
+    ChildRetiredBeforeParent (ChildRetiresLater finish _ notRecovery (ChildRetiresNow retire _ Refl)))
+    (RegistrationDisciplineStep finish _ () (RegistrationDisciplineStep retire _ ()
+      (RegistrationDisciplineStep (releaseEdge groupReleaseEpisode) suffix () rest))))
+  where
+    0 begin : Transition (groupState 0) (groupState 1)
+    begin = beginTransition (checkedBegin groupReleaseEpisode)
+    0 spawn : Transition (groupState 1) (groupState 2)
+    spawn = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 1 (ChildOf 0) (anchorComponent True))
+      OInsertTag (gSpawn groupFixtureChecks)
+    0 finish : Transition (groupState 2) (groupState 3)
+    finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 0) LFinishTag (gFinish groupFixtureChecks)
+    0 retire : Transition (groupState 3) (groupState 4)
+    retire = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 1) ORetireTag (gRetire1 groupFixtureChecks)
+    0 notRecovery : ParentRecoveryStep 0 finish -> Void
+    notRecovery (ParentLeaves Refl) impossible
+    notRecovery (ParentDivertsBefore Refl) impossible
+    notRecovery (ParentDivertsAfter exact Refl) impossible
+    notRecovery (ParentRaises exact Refl) impossible
