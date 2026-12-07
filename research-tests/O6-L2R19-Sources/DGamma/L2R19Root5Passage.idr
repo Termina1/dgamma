@@ -21,6 +21,7 @@ import DGamma.L2R17ExternalWord
 import DGamma.L2R17LexMeasure
 import DGamma.L2R17LexNative
 import DGamma.L2R18NativePassage
+import DGamma.L2R18AnchorPassage
 import DGamma.L2R19Hoisted
 import DGamma.L2R19PrefixPhases
 import DGamma.L2R2SmallStates
@@ -75,3 +76,17 @@ public export
 root5TerminalSquare = MkClassifierSquare (root5EarlyState False) (root5EarlyState True) Refl Refl
   (CrossChildRetire (freshFiber (smallComponent False) (ChildOf 0)) Refl Refl (\same => uninhabited same))
   Refl (MkRegistryExtensional Refl (\wanted => Refl))
+
+||| The seven native prefix edges are shared by both orders and already
+||| include the earlier external Root4. Both release intervals end inside.
+public export
+0 root5SharedPrefix :
+  (pre : Transitions (anchorState 0) (anchorState 10) **
+    DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) pre)
+root5SharedPrefix =
+  (appendTransitions (passagePrefix anchorPrimitivePassage)
+    (MoreTransitions (passageNewRoot anchorPrimitivePassage) NoTransitions) **
+   appendAvailability (anchorSegment 0)
+     (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (anchorState 6)
+       (passageNewRoot anchorPrimitivePassage) NoTransitions
+       (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (anchorState 10))))
