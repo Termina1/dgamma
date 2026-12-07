@@ -144,3 +144,22 @@ scanRegistrationHead protocol nameEq (LAdvance n) _ rest = Just ()
 scanRegistrationHead protocol nameEq (LDivert n) _ rest = Just ()
 scanRegistrationHead protocol nameEq (LLeave n) _ rest = Just ()
 scanRegistrationHead protocol nameEq (LUnload n) _ rest = Just ()
+
+||| Stronger input constructor than a concrete indexed witness: over any
+||| licensed native action spine we recover the full discipline if scanning
+||| succeeds. Recursion owns the exact suffix, including its checked fields.
+public export
+0 scanLicensedDiscipline : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} ->
+  (plan : LicensedActions protocol nameEq keyEq first last) ->
+  Maybe (RegistrationDiscipline protocol nameEq (licensedTrace plan))
+scanLicensedDiscipline LicensedEnd = Just RegistrationDisciplineEnd
+scanLicensedDiscipline {protocol} {nameEq} {keyEq} (LicensedHead action tag checked license rest) =
+  case scanRegistrationHead protocol nameEq action license (licensedTrace rest) of
+    Nothing => Nothing
+    Just head => case scanLicensedDiscipline rest of
+      Nothing => Nothing
+      Just tail => Just (RegistrationDisciplineStep
+        (Fired nameEq keyEq action tag checked) (licensedTrace rest) head tail)
