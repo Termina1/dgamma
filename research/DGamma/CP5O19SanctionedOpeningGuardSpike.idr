@@ -71,3 +71,19 @@ o19PresentExcludesLaterBirth {name} {key} {world} {error} {value} nameEq keyEq p
               (trans (appendTransitionsAssociative earlier laterPrefix (MoreTransitions laterStep laterTail))
                 (trans (cong (appendTransitions earlier) laterSplit) exact))))
             (o19TransitionCountAppend earlier laterPrefix))) (lteAddRight (transitionCount earlier))))
+
+||| Locate a supplied physical occurrence in its own suffix. The recursive
+||| prefix is the real list of earlier transitions, not an ordinal chosen
+||| by the caller or a search by action label.
+export
+0 o19LocateNativeOccurrence :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last, before, afterState : SystemState name key value world error} ->
+  (trace : Transitions first last) -> (step : Transition before afterState) -> OccursIn step trace ->
+  (action : Action name key value world error) -> transitionAction step = action -> LocatedActionOccurrence action trace
+o19LocateNativeOccurrence (MoreTransitions _ tail) step OccursHere action labelled =
+  MkLocatedActionOccurrence _ _ NoTransitions step tail labelled Refl
+o19LocateNativeOccurrence (MoreTransitions head tail) step (OccursLater there) action labelled =
+  case o19LocateNativeOccurrence tail step there action labelled of
+    MkLocatedActionOccurrence chosenBefore chosenAfter earlier found later exact split =>
+      MkLocatedActionOccurrence chosenBefore chosenAfter (MoreTransitions head earlier) found later exact (cong (MoreTransitions head) split)
