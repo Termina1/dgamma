@@ -84,3 +84,9 @@ o19RootBirthWordAppend NoTransitions later = Refl
 o19RootBirthWordAppend (MoreTransitions step rest) later =
   trans (cong (o19RootBirthHead (transitionAction step) ++) (o19RootBirthWordAppend rest later))
     (appendAssociative (o19RootBirthHead (transitionAction step)) (o19RootBirthWord rest) (o19RootBirthWord later))
+
+0 o19StripBirthPrefix :
+  {item : Type} -> (prior : List item) -> {left, right : List item} ->
+  prior ++ left = prior ++ right -> left = right
+o19StripBirthPrefix [] equal = equal
+o19StripBirthPrefix (head :: rest) equal = o19StripBirthPrefix rest (cong (drop 1) equal)
