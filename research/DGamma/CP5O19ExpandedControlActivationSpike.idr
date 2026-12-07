@@ -59,3 +59,27 @@ o19BeginBeforeLocalControl nameEq keyEq actor first middle last action tag check
           (applyActionLocalUpdate nameEq keyEq action first middle tag (checkedActionProjects nameEq keyEq action first middle tag checked)))) found)
         (trans (sym (o19ControlResolverFrame nameEq keyEq (dependencies (componentDependencies component)) action control first middle tag checked)) resolution)
         wellFormed
+
+||| Derive a checked earlier Iter or Finish across a native control. Use
+||| actual captured-domain independence for effects, and O20's exact native
+||| resolver equation for every dependency list. Neither is caller rechecked.
+export
+0 o19AdvanceBeforeLocalControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  (first, middle, last : SystemState name key value world error) ->
+  (action : Action name key value world error) -> (tag, rightTag : RuleTag) ->
+  (checked : checkedApplyAction @{nameEq} @{keyEq} action first = Just (tag, middle)) ->
+  (rightChecked : checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) middle = Just (rightTag, last)) ->
+  {controlled : name} -> O19LocalControl controlled action -> Not (actionOwner action = actor) ->
+  Either (rightTag = LIterTag) (rightTag = LFinishTag) ->
+  TraceIndependent name key world error value keyEq
+    (MoreTransitions (Fired {before = first} {afterState = middle} nameEq keyEq action tag checked)
+      (MoreTransitions (Fired {before = middle} {afterState = last} nameEq keyEq (LAdvance actor) rightTag rightChecked) NoTransitions)) ->
+  registryWellFormed @{nameEq} @{keyEq} first = True ->
+  CheckedEarlyApplication name key world error value nameEq keyEq first (LAdvance actor) rightTag
+o19AdvanceBeforeLocalControl {name} {key} {world} {error} {value} nameEq keyEq actor first middle last action tag rightTag checked rightChecked control distinct paper independent wellFormed =
+  o19AdvanceBeforeActualObservedPair nameEq keyEq actor first middle last action tag rightTag checked rightChecked paper distinct independent
+    (\deps => resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry first))
+    (\deps => Refl)
+    (\deps => o19ControlResolverFrame nameEq keyEq deps action control first middle tag checked) wellFormed
