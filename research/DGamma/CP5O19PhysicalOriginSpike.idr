@@ -418,3 +418,32 @@ o19PhysicalGeneratedStamp {child} chain birth absolute exact =
     (MkRegistrationGeneration child ordinal) = registrationGeneration birth}
     (trans (cong locatedActionOrdinal (replayGeneratedActionOriginCoherent (finiteDerivationOccurrenceCorrespondence chain) birth)) exact)
     (replayGeneratedOrdinalPreserved (finiteDerivationOccurrenceCorrespondence chain) birth)
+
+export
+0 o19FiniteOriginCongruent :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  {a, b : Action name key value world error} ->
+  (left : LocatedActionOccurrence a target) -> (right : LocatedActionOccurrence b target) ->
+  locatedActionOrdinal left = locatedActionOrdinal right ->
+  locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) left) =
+  locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) right)
+o19FiniteOriginCongruent FiniteAdjacentSwapDone left right exact = exact
+o19FiniteOriginCongruent (FiniteAdjacentSwapStep source earlier one two later orientation diamond result target tail) left right exact =
+  sameAtNode (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) left)
+    (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) right) (o19FiniteOriginCongruent tail left right exact)
+  where
+    0 sameAtNode : {a1, a2 : Action name key value world error} ->
+      (x : LocatedActionOccurrence a1 (swappedTrace result)) -> (y : LocatedActionOccurrence a2 (swappedTrace result)) ->
+      locatedActionOrdinal x = locatedActionOrdinal y ->
+      locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence result) x) =
+      locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence result) y)
+    sameAtNode x y ordinal = trans
+      (o19AdjacentSourceOrdinalExact (transitionCount earlier) (locatedActionOrdinal x) _
+        (operationalOrdinalRelation (swappedOccurrenceFold result) x))
+      (trans (cong (\site => fst (adjacentSwapOrdinalExhaustive (transitionCount earlier) site)) ordinal)
+        (sym (o19AdjacentSourceOrdinalExact (transitionCount earlier) (locatedActionOrdinal y) _
+          (operationalOrdinalRelation (swappedOccurrenceFold result) y))))
