@@ -483,3 +483,94 @@ o19MeasureCoreAtSite {selected} nameEq keyEq protocol swap source blocks bundle 
   where
     0 originalMember : Elem selected sourceOrder
     originalMember = o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) (O19SiteAfter member)
+
+||| Numeric order of all sixteen actual site pairs.  Equal/reversed
+||| selected positions are impossible by original/target order uniqueness.
+||| No additional target ordinal or reached BlockBefore is assumed.
+export
+0 o19CoreSiteBoundary :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  {early, late : name} ->
+  (earlySite : O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) early) ->
+  (lateSite : O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) late) ->
+  BeforeIn early late targetOrder ->
+  LTE (o19CoreTargetSiteStart swap blocks (safetyLeftInOrder safety) (safetyRightInOrder safety) earlySite +
+    actorBlockTransitionCount (decomposedBlock blocks early (o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) earlySite)))
+    (o19CoreTargetSiteStart swap blocks (safetyLeftInOrder safety) (safetyRightInOrder safety) lateSite)
+o19CoreSiteBoundary nameEq keyEq protocol swap source blocks bundle safety earlySite lateSite ordered =
+  solve earlySite lateSite (replace {p = BeforeIn early late} (actorAfterExact swap) ordered)
+  where
+    0 Site : name -> Type
+    Site = O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap)
+    0 sourceMember : {selected : name} -> Site selected -> Elem selected sourceOrder
+    sourceMember = o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety)
+    0 original : {selected : name} -> Site selected -> LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source
+    original {selected} site = decomposedBlock blocks selected (sourceMember site)
+    0 targetStart : {selected : name} -> Site selected -> Nat
+    targetStart = o19CoreTargetSiteStart swap blocks (safetyLeftInOrder safety) (safetyRightInOrder safety)
+    0 newOrder : List name
+    newOrder = actorPrefix swap ++ (actorRight swap :: actorLeft swap :: actorSuffix swap)
+    0 newUnique : UniqueKeys newOrder
+    newUnique = o19SwapLeadingUnique (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap)
+      (replace {p = UniqueKeys} (actorBeforeExact swap) (o19DecomposedOrderUnique sourceOrder blocks))
+    0 sourceBound : {x, y : name} -> (a : Site x) -> (b : Site y) ->
+      BeforeIn x y (actorPrefix swap ++ (actorLeft swap :: actorRight swap :: actorSuffix swap)) ->
+      LTE (transitionCount (traceBeforeBlock (original a)) + actorBlockTransitionCount (original a))
+        (transitionCount (traceBeforeBlock (original b)))
+    sourceBound {x} {y} a b order =
+      replace {p = \end => LTE end (transitionCount (traceBeforeBlock (original b)))} (o19PrefixThroughCount (original a))
+        (o19OrderedBoundaryLTE source (original a) (original b) (decomposedBlocksFollowOrder blocks x y (sourceMember a) (sourceMember b)
+          (replace {p = BeforeIn x y} (sym (actorBeforeExact swap)) order)))
+    0 endLeft : (targetStart O19SiteLeft + actorBlockTransitionCount (original O19SiteLeft)) =
+      transitionCount (traceBeforeBlock (original O19SiteRight)) + actorBlockTransitionCount (original O19SiteRight)
+    endLeft = trans (sym (plusAssociative (targetStart O19SiteRight) (actorBlockTransitionCount (original O19SiteRight))
+      (actorBlockTransitionCount (original O19SiteLeft))))
+      (trans (cong (targetStart O19SiteRight +) (plusCommutative (actorBlockTransitionCount (original O19SiteRight))
+        (actorBlockTransitionCount (original O19SiteLeft))))
+        (trans (plusAssociative (targetStart O19SiteRight) (actorBlockTransitionCount (original O19SiteLeft)) (actorBlockTransitionCount (original O19SiteRight)))
+          (cong (+ actorBlockTransitionCount (original O19SiteRight))
+            (sym (o19AdjacentBlockStartCount (original O19SiteLeft) (original O19SiteRight) (safetyBlocksOrdered safety) (safetyBlocksAdjacent safety))))))
+    0 solve : {x, y : name} -> (a : Site x) -> (b : Site y) -> BeforeIn x y newOrder ->
+      LTE (targetStart a + actorBlockTransitionCount (original a)) (targetStart b)
+    solve a@(O19SiteBefore p) b@(O19SiteBefore q) order = sourceBound a b
+      (o19BeforeChangeSuffix (actorPrefix swap) (actorRight swap :: actorLeft swap :: actorSuffix swap)
+        (actorLeft swap :: actorRight swap :: actorSuffix swap) newUnique q order)
+    solve a@(O19SiteBefore p) O19SiteRight order = sourceBound a O19SiteLeft
+      (o19BeforeAppendedSelected (actorPrefix swap) (actorLeft swap) (actorRight swap :: actorSuffix swap) p)
+    solve a@(O19SiteBefore p) O19SiteLeft order = transitive
+      (sourceBound a O19SiteLeft (o19BeforeAppendedSelected (actorPrefix swap) (actorLeft swap) (actorRight swap :: actorSuffix swap) p))
+      (lteAddRight (targetStart O19SiteRight))
+    solve a@(O19SiteBefore p) b@(O19SiteAfter q) order = sourceBound a b
+      (o19BeforeAcrossAppend (actorPrefix swap) (actorLeft swap :: actorRight swap :: actorSuffix swap) p (There (There q)))
+    solve O19SiteRight (O19SiteBefore q) order = void (o19BeforeAsymmetric newUnique order
+      (o19BeforeAppendedSelected (actorPrefix swap) (actorRight swap) (actorLeft swap :: actorSuffix swap) q))
+    solve O19SiteRight O19SiteRight order = void (o19BeforeAsymmetric newUnique order order)
+    solve O19SiteRight O19SiteLeft order = reflexive
+    solve O19SiteRight b@(O19SiteAfter q) order = transitive (lteAddRight (targetStart O19SiteLeft))
+      (replace {p = \end => LTE end (targetStart b)} (sym endLeft)
+        (sourceBound O19SiteRight b (o19BeforeInPrepend (actorPrefix swap) (BeforeThere {other = actorLeft swap} (BeforeHere q)))))
+    solve O19SiteLeft (O19SiteBefore q) order = void (o19BeforeAsymmetric newUnique order
+      (o19BeforeAcrossAppend (actorPrefix swap) (actorRight swap :: actorLeft swap :: actorSuffix swap) q (There Here)))
+    solve O19SiteLeft O19SiteRight order = void (o19BeforeAsymmetric newUnique order
+      (o19BeforeInPrepend (actorPrefix swap) (BeforeHere Here)))
+    solve O19SiteLeft O19SiteLeft order = void (o19BeforeAsymmetric newUnique order order)
+    solve O19SiteLeft b@(O19SiteAfter q) order = replace {p = \end => LTE end (targetStart b)} (sym endLeft)
+      (sourceBound O19SiteRight b (o19BeforeInPrepend (actorPrefix swap) (BeforeThere {other = actorLeft swap} (BeforeHere q))))
+    solve (O19SiteAfter p) (O19SiteBefore q) order = void (o19BeforeAsymmetric newUnique order
+      (o19BeforeAcrossAppend (actorPrefix swap) (actorRight swap :: actorLeft swap :: actorSuffix swap) q (There (There p))))
+    solve (O19SiteAfter p) O19SiteRight order = void (o19BeforeAsymmetric newUnique order
+      (o19BeforeInPrepend (actorPrefix swap) (BeforeHere (There p))))
+    solve (O19SiteAfter p) O19SiteLeft order = void (o19BeforeAsymmetric newUnique order
+      (o19BeforeInPrepend (actorPrefix swap) (BeforeThere {other = actorRight swap} (BeforeHere p))))
+    solve {x} {y} a@(O19SiteAfter p) b@(O19SiteAfter q) order = sourceBound a b
+      (replace {p = BeforeIn x y} (sym (appendAssociative (actorPrefix swap) [actorLeft swap, actorRight swap] (actorSuffix swap)))
+        (o19BeforeChangePrefix (actorPrefix swap ++ [actorRight swap, actorLeft swap])
+          (actorPrefix swap ++ [actorLeft swap, actorRight swap]) (actorSuffix swap)
+          (replace {p = UniqueKeys} (appendAssociative (actorPrefix swap) [actorRight swap, actorLeft swap] (actorSuffix swap)) newUnique)
+          p (replace {p = BeforeIn x y} (appendAssociative (actorPrefix swap) [actorRight swap, actorLeft swap] (actorSuffix swap)) order)))
