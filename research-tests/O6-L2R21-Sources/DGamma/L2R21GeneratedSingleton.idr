@@ -125,3 +125,14 @@ generatedSingletonSource = MkGeneratedSingletonSource lastRetired lateEnd _
     retireThree = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
       {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {owner = 0}
       {source = retiredTwo} {target = lastRetired} 3 base Refl Refl ownerDifferent threeDifferent Refl Refl
+
+||| The unchanged R20 producer on the new generated-child release domain.
+public export
+0 generatedSingletonNormal : RetireNormalization Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 (anchorComponent True) 2 groupBase
+  (retireRootSchedule {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {owner = 0} {component = anchorComponent True}
+    groupBase (generatedOldSpine generatedSingletonSource) (generatedLateRoot generatedSingletonSource)
+    (RetireEmpty (generatedAfterLateRoot generatedSingletonSource)))
+generatedSingletonNormal = straightenReleaseRetireRun (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 (anchorComponent True)
+  groupBase groupReady (generatedOldSpine generatedSingletonSource) (generatedLateRoot generatedSingletonSource)
+  (RetireEmpty (generatedAfterLateRoot generatedSingletonSource))
