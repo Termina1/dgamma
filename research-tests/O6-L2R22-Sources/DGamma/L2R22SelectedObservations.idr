@@ -44,3 +44,26 @@ foreignLookupSeenAcrossNative {name} {key} {world} {error} {value} {before} {aft
   trans (lookupFiberDecEqCoherent observer ne wanted (registry afterState))
     (trans (childForeignLookupFrame ne ke wanted {before} {afterState} action tag checked foreign)
       (lookupFiberDecEqCoherent ne observer wanted (registry before)))
+
+||| Beyond the old PAIR-aligned class: for every selected native Root4
+||| passage, the new first edge may use arbitrary checked dictionaries.
+||| The shared old cut and the unrelated Child2 lookup still persist.
+export
+0 arbitrarySelectedChild2Lookup : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) last} ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (0 selected : transitionAction (passageNewRoot passage) = OInsert 4 Root (anchorComponent True)) ->
+  lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String}
+    @{fst fixtureDictionaries} 2 (registry (passageNewMiddle passage)) =
+    Just (retireFiber (freshFiber (anchorComponent False) (ChildOf 0)))
+arbitrarySelectedChild2Lookup passage atSelectedBirth selected =
+  trans (foreignLookupSeenAcrossNative (fst fixtureDictionaries) 2 (passageNewRoot passage) distinct)
+    (trans (cong (\source => lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String}
+      @{fst fixtureDictionaries} 2 (registry source)) (advancedSelectedCutState passage atSelectedBirth)) Refl)
+  where
+    0 distinct : Not (the Nat 2 = actionOwner (transitionAction (passageNewRoot passage)))
+    distinct eq = no (trans eq (cong actionOwner selected))
+      where
+        0 no : Not (the Nat 2 = 4)
+        no Refl impossible
