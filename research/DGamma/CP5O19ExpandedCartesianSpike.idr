@@ -66,3 +66,19 @@ data O19OwnedPaperLabel :
     O19OwnedPaperLabel {name} {key} {world} {error} {value} owner (LAdvance owner) LIterTag
   OwnedFinishLabel : {name, key, world, error : Type} -> {value : key -> Type} -> {owner : name} ->
     O19OwnedPaperLabel {name} {key} {world} {error} {value} owner (LAdvance owner) LFinishTag
+
+||| Only local executable crossing classes. Production core parenting is
+||| separate; Retire and Remove need no extra lookup premise here.
+public export
+data O19ExpandedRightLabel :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  name -> name -> Action name key value world error -> RuleTag -> Type where
+  ExpandedPaperLabel : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {left, right : name} -> {action : Action name key value world error} -> {tag : RuleTag} ->
+    O19OwnedPaperLabel right action tag -> O19ExpandedRightLabel left right action tag
+  ExpandedChildLabel : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {left, right : name} -> (child : name) -> (component : Component key value world error) ->
+    Not (child = left) -> O19ExpandedRightLabel left right (OInsert child (ChildOf right) component) OInsertTag
+  ExpandedControlLabel : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {left, right : name} -> (controlled : name) -> {action : Action name key value world error} -> {tag : RuleTag} ->
+    O19LocalControl controlled action -> Not (controlled = left) -> O19ExpandedRightLabel left right action tag
