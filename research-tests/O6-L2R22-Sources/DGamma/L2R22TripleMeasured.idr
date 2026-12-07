@@ -128,3 +128,9 @@ triThirdPhases =
    snd (arbitraryGroupPhases triBase triReady (gRoot4 triChecks) (snd triCompactTail)
     (MkRootCatalogEntry 7 7 (triLeaf (Just 2)))
     (replace {p = Elem (MkRootCatalogEntry 7 7 (triLeaf (Just 2)))} (sym (snd triCatalogs)) (There (There Here)))))
+
+||| The two concrete native endpoints agree on the runtime bindings and the
+||| world; this does not assert equality of registry proof fields.
+public export
+0 triEndpointAgreement : RegistryExtensional Nat Nat Unit String (\key => Unit) (fst triDictionaries) (triState 10) (triState 14)
+triEndpointAgreement = snapshotIntoExtensional (fst triDictionaries) (triState 10) (triState 14) Refl
