@@ -150,3 +150,39 @@ public export
 selectedReleaseSourceLookup candidate = trans
   (childForeignLookupFrame (fst fixtureDictionaries) (snd fixtureDictionaries) 2 {before = anchorState 5} {afterState = movedSource candidate} (OInsert 4 Root (anchorComponent True))
     OInsertTag (movedCheck candidate) (\same => case same of Refl impossible)) Refl
+
+||| The suffix labels determine its catalog and absence of release, without
+||| comparing either native suffix's states, tag dictionaries or trace.
+export
+0 selectedAlignedSuffixScans : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, child : name) -> (born : Component key value world error) ->
+  {first, last : SystemState name key value world error} -> {suffix : Transitions first last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value suffix) ->
+  (0 actual : nativeActionWord trail = [OInsert root Root born, ORetire child]) ->
+  (component : Component key value world error) -> (offset, bound : Nat) ->
+  (scanRootCatalog offset trail = [MkRootCatalogEntry offset root born],
+   scanReleaseOrdinals nameEq keyEq component offset bound trail = [])
+selectedAlignedSuffixScans nameEq keyEq root child born (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) actual _ _ _ = absurd actual
+selectedAlignedSuffixScans {name} {key} {world} {error} {value} nameEq keyEq root child born (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest tail)
+  actual component offset bound =
+  case fst (consInjective actual) of
+    Refl => case oneRetirement tail (snd (consInjective actual)) component (S offset) bound of
+      (catalog, releases) =>
+        (cong (MkRootCatalogEntry offset root born ::) catalog,
+         rewrite andFalseFalse (offset < bound) in releases)
+  where
+    0 emptyScan : {before, end : SystemState name key value world error} -> {trace : Transitions before end} ->
+      (t : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+      (0 empty : nativeActionWord t = []) -> (comp : Component key value world error) -> (ofs, limit : Nat) ->
+      (scanRootCatalog ofs t = [], scanReleaseOrdinals nameEq keyEq comp ofs limit t = [])
+    emptyScan (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd _) _ comp ofs limit = (Refl, Refl)
+    emptyScan (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep _ (Fired _ _ _ _ _) _ _) empty _ _ _ = absurd empty
+    0 oneRetirement : {before, end : SystemState name key value world error} -> {trace : Transitions before end} ->
+      (t : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+      (0 word : nativeActionWord t = [ORetire child]) -> (comp : Component key value world error) -> (ofs, limit : Nat) ->
+      (scanRootCatalog ofs t = [], scanReleaseOrdinals nameEq keyEq comp ofs limit t = [])
+    oneRetirement (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd _) word _ _ _ = absurd word
+    oneRetirement (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep _ (Fired _ _ action _ _) _ t) word comp ofs limit =
+      case fst (consInjective word) of
+        Refl => case emptyScan t (snd (consInjective word)) comp (S ofs) limit of
+          (catalog, releases) => (catalog, rewrite andFalseFalse (ofs < limit) in releases)
