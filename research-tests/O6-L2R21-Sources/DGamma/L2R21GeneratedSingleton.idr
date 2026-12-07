@@ -136,3 +136,14 @@ public export
 generatedSingletonNormal = straightenReleaseRetireRun (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 (anchorComponent True)
   groupBase groupReady (generatedOldSpine generatedSingletonSource) (generatedLateRoot generatedSingletonSource)
   (RetireEmpty (generatedAfterLateRoot generatedSingletonSource))
+
+||| Real attached terminal on the newly reached trace: old birth at 7,
+||| placed at 5, immediately after the generated child's checked Remove1.
+public export
+0 generatedPlacedAtFive : PlacedBundle Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (retireRootSchedule {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {owner = 0} {component = anchorComponent True}
+    groupBase (RetireEmpty (groupState 5)) (terminalRootCheck generatedSingletonNormal) (terminalRetireRun generatedSingletonNormal)) 5
+generatedPlacedAtFive = retireTerminalPlaced {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+  {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {actor = 0} {component = anchorComponent True} {n = 2}
+  {initial = groupState 0} {boundary = groupState 5} {oldEnd = generatedAfterLateRoot generatedSingletonSource}
+  groupReleaseEpisode {base = groupBase} groupReady generatedSingletonNormal Refl
