@@ -18,3 +18,9 @@ Entry verified `cp5-thm73-scoping`, HEAD and upstream `2c96768b7f7be541730452a6d
   After (`505d0fbf8a10ad589e3a512d0544afa6048e794261a18aa24f14128b6c63ff8f`): “`O6-R211-NEEDS-DISPOSITION.json` retains the 36 statement digests and their dispositions; verbatim original signatures are in `O6-R207-CROSSTRACE-NEEDS.json`;”
 
 No predecessor archive was rewritten.
+
+### R0 follow-up (parent steering; original R0 receipt retained)
+
+`O6-R211-AUDIT.md` :16 before (`5efc72e753f35a0e9ea1cf85da38b907ffb5f54a085b3951af064175eed19fb6`): “Its original owner lookup and declared provision come from `AttachedRelease`, which already owns the actual earlier source ORemove.”
+After (`4c2f47d74f7a304f3ea3a381f4971e5b26479e5bb5c2f90246ac412b5916aead`): “The original lookup is also of the released child, not the episode owner. Its lookup and declared provision come from `AttachedRelease`, which already owns the actual earlier source ORemove.”
+Document bytes (`16507565e83d1dfa821b24412417d5b1ce817a6c0d4974f15ee94bdf4ec03d76` → `36cec6064b5341b585a180e299d67cb7ba1f4978493b374a348555e132d8b832`). Both native lookups target the released child.
