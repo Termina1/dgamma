@@ -246,3 +246,24 @@ o19NativeRemoveStartsUninstalled nameEq keyEq controlled (MkSystemState ambient 
             (boolAndRight (retired fiber) (isInactive (fiberLifecycle fiber) && not (hasChild @{nameEq} controlled source)) removable)) of
               (outcome ** inactive) => trans (installedAtFound nameEq controlled (MkSystemState ambient source) fiber found)
                 (trans (cong installed inactive) Refl)
+
+||| A paper activation leaves its own actor installed, whereas native
+||| removal needs an uninstalled actor at this SAME intermediate state.
+||| No distinct-owner premise is needed in this orientation for Remove.
+export
+0 o19ActivationRemoveDistinct :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (controlled : name) ->
+  {first, middle, last : SystemState name key value world error} ->
+  (left : Transition first middle) -> (right : Transition middle last) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions left (MoreTransitions right NoTransitions)) ->
+  PaperActivationStep left -> transitionAction right = ORemove controlled -> Not (controlled = transitionActor left)
+o19ActivationRemoveDistinct {first} {middle} {last} nameEq keyEq controlled _ _
+  (AlignedStep leftAction leftTag leftChecked _ (AlignedStep rightAction rightTag rightChecked _ AlignedEnd))
+  activation rightExact same =
+    case rightExact of
+      Refl => uninhabited (trans (sym (o19NativeRemoveStartsUninstalled nameEq keyEq controlled middle last rightTag rightChecked))
+        (replace {p = \actor => installedAt @{nameEq} actor middle = True}
+          (sym (trans same (o19TransitionActorOwner (Fired nameEq keyEq leftAction leftTag leftChecked))))
+          (o19ActivationEvolutionInstalled nameEq keyEq first middle leftAction leftTag leftChecked
+            (installationEvolutionStep nameEq keyEq (actionOwner leftAction) leftAction leftTag first middle leftChecked) activation)))
