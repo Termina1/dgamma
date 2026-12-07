@@ -138,3 +138,20 @@ data ProvisionNativeRows : {first, last : SystemState Nat ToyKey ToyValue ToyRun
     (head : Transition first next) -> (rest : Transitions next last) ->
     (0 locally : TotalRowMap Nat ToyKey ToyRuntime ToyValue (transitionActor head) (partialEffectMap head)) ->
     ProvisionNativeRows rest -> ProvisionNativeRows (MoreTransitions head rest)
+
+||| No-dependency registration outcome and undo are stable under *any*
+||| moved origin on which the foreign map is defined. The stored stage's
+||| continuation is fixed and its actual undo gets the same at-application row.
+0 provisionYieldStable : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> {actor : Nat} ->
+  (keyEq : DecEq ToyKey) -> (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor trace) ->
+  ProvisionStageSemantics stage -> (foreign : PartialEffectMap Nat ToyKey ToyValue ToyRuntime) ->
+  (origin : EffectState Nat ToyKey ToyValue ToyRuntime) -> IteratorOutcomeStableUnder keyEq stage foreign origin
+provisionYieldStable keyEq stage semantics foreign origin = observe (foreign origin) Refl
+  where
+    0 observe : (result : Maybe (EffectState Nat ToyKey ToyValue ToyRuntime)) -> foreign origin = result ->
+      IteratorOutcomeStableUnder keyEq stage foreign origin
+    observe Nothing exact = rewrite exact in ()
+    observe (Just moved) exact = rewrite exact in rewrite stageEvaluates semantics moved in
+      rewrite stageEvaluates semantics origin in
+        IteratorSuccessfulYieldsAgree Refl (\probe => PartialDefined (effectStateReflexive keyEq _))
