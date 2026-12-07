@@ -112,3 +112,58 @@ o19ControlRetireSafety {first} nameEq keyEq protocol earlier left right control 
             (\child, owner, other, otherOwner, component, otherComponent, inserted, _ =>
               void (o19ControlRejectsInsertion control child (ChildOf owner) component (trans (sym leftExact) inserted))) **
             AlignedStep (transitionAction right) (transitionTag right) (earlyApplicationChecked early) NoTransitions AlignedEnd)
+
+||| Real O/O replay: child Retire/Remove followed by distinct-owner Retire
+||| (child or root). The left control is internal at both cuts. Root/root is
+||| deliberately excluded by this local native parent premise.
+export
+0 o19ChildControlRetireReplay :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, first, middle, last, finalState : SystemState name key value world error} ->
+  (source : Transitions initial finalState) -> (earlier : Transitions initial first) ->
+  (left : Transition first middle) -> (right : Transition middle last) -> (later : Transitions last finalState) ->
+  (appendTransitions earlier (MoreTransitions left (MoreTransitions right later)) = source) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  {leftName, rightName, leftParent : name} -> {leftAction : Action name key value world error} ->
+  O19LocalControl leftName leftAction -> transitionAction left = leftAction -> transitionAction right = ORetire rightName ->
+  Not (rightName = leftName) ->
+  (leftFiber : Fiber name key value world error) ->
+  lookupFiber @{nameEq} leftName (registry first) = Just leftFiber -> fiberParent leftFiber = ChildOf leftParent ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+    AdjacentSwapResult name key world error value protocol nameEq keyEq source earlier left right later diamond)
+o19ChildControlRetireReplay nameEq keyEq protocol source earlier left right later decomposition bundle control leftExact retire distinct leftFiber leftFound parent =
+  case o19SourcePairFacts nameEq keyEq protocol source earlier left right later decomposition bundle of
+    (aligned, wellFormed, independent) =>
+      case o19ControlRetireSafety nameEq keyEq protocol earlier left right control leftExact retire
+        (o19RetireBeforeForeignEdge nameEq keyEq rightName left right aligned retire
+          (\same => distinct (trans same (trans (cong actionOwner leftExact) (o19ControlOwner control)))) wellFormed) of
+            (safety ** earlyAligned) =>
+              seal aligned (orchestrationOrchestrationDiamondSpike nameEq keyEq protocol left right aligned
+                (o19ControlOrchestration left control leftExact) (PaperRetireStep retire)
+                (\same => distinct (trans (sym (trans (o19TransitionActorOwner right) (cong actionOwner retire)))
+                  (trans (sym same) (trans (o19TransitionActorOwner left) (trans (cong actionOwner leftExact) (o19ControlOwner control))))))
+                safety earlyAligned)
+  where
+    0 seal : AlignedTransitions name key world error value nameEq keyEq (MoreTransitions left (MoreTransitions right NoTransitions)) ->
+      LocalRelationalDiamond name key world error value nameEq keyEq left right ->
+      (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+        AdjacentSwapResult name key world error value protocol nameEq keyEq source earlier left right later diamond)
+    seal aligned diamond =
+      case o19AlignedControlSourceFiber nameEq keyEq rightName right
+        (snd (alignedAppendSplit (MoreTransitions left NoTransitions) (MoreTransitions right NoTransitions) aligned)) LocalRetire retire of
+        (rightFiber ** rightFound) =>
+          case o19RightControlBeforeSwap nameEq keyEq rightName left right aligned diamond rightFiber rightFound
+            (\same => distinct (trans same (trans (cong actionOwner leftExact) (o19ControlOwner control)))) of
+            (rightEarly, rightMoved, rightTag) =>
+              case o19LeftControlAfterSwap nameEq keyEq leftName left right diamond leftFiber leftFound
+                (\same => distinct (sym (trans same (cong actionOwner retire)))) of
+                (leftLate, leftMoved, leftTag) =>
+                  (diamond ** adjacentSwapSuffixSpike nameEq keyEq protocol source earlier left right later decomposition bundle diamond
+                    (SkipLeftInternal left (MoreTransitions right NoTransitions)
+                      (o19ControlChildInternal nameEq left control leftExact leftFiber leftFound parent)
+                      (o19MatchLocalControl nameEq LocalRetire right (movedRight diamond) retire (trans rightMoved retire)
+                        rightFiber (fiberParent rightFiber) Refl rightFound rightEarly NoTransitions (MoreTransitions (movedLeft diamond) NoTransitions)
+                        (SkipRightInternal (movedLeft diamond) NoTransitions
+                          (o19ControlChildInternal nameEq (movedLeft diamond) control (trans leftMoved leftExact) leftFiber leftLate parent)
+                          SameExternalOrchestrationEnd))))
