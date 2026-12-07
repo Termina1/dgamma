@@ -109,3 +109,13 @@ anchorLexCandidateSeparation =
    ExternalEarlierLess (LTESucc (LTESucc LTEZero)),
    \accepted => absurd (trans
       (sym (cong (\observed => snd (snd (snd observed))) hoistedAnchorPhaseObservation)) accepted))
+
+||| All coordinates in the anchor comparisons refer to the same actual
+||| external birth order. This does not claim the full external relation.
+public export
+0 anchorLexCatalogOrder :
+  (map catalogRoot (scanRootCatalog 0 (researchAvailability (anchorTrail False))),
+   map catalogRoot (scanRootCatalog 0 (researchAvailability (anchorTrail True))),
+   map catalogRoot (scanRootCatalog 0 (researchAvailability (snd (snd hoistedAnchor))))) =
+  ([4, 5], [4, 5], [4, 5])
+anchorLexCatalogOrder = Refl
