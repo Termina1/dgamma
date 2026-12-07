@@ -101,3 +101,9 @@ r210EmptyDiscipline = RegistrationDisciplineStep r210Root1 _ (Z ** Refl)
     (RegistrationDisciplineStep r210Opening1 _ ()
       (RegistrationDisciplineStep r210Retire2 _ ()
         (RegistrationDisciplineStep r210Finish1 _ () RegistrationDisciplineEnd))))
+
+0 r210EmptyTotal : {before, afterState : SystemState Nat R23Key R23Value Unit Unit} ->
+  (trace : Transitions before afterState) -> TraceComponentsTotal r23NameEq r23KeyEq trace
+r210EmptyTotal NoTransitions = TraceComponentsTotalEnd
+r210EmptyTotal (MoreTransitions step rest) = TraceComponentsTotalStep step rest
+  (\fiber, found, active, key, member => case key of _ impossible) (r210EmptyTotal rest)
