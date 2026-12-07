@@ -77,3 +77,14 @@ data NativePrefixHistory :
     {pre : Transitions first releaseSource} ->
     NativeHistoryCut name key world error value nameEq actor pre ->
     NativePrefixHistory nameEq actor seen pre
+
+||| Prefix a discarded edge without changing the selected core.
+export
+0 prefixBeforeHistoryCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, middle, releaseSource : SystemState name key value world error} ->
+  {pre : Transitions middle releaseSource} -> (step : Transition first middle) ->
+  NativeHistoryCut name key world error value nameEq actor pre ->
+  NativeHistoryCut name key world error value nameEq actor (MoreTransitions step pre)
+prefixBeforeHistoryCut step (MkNativeHistoryCut start outer inner split owned life) =
+  MkNativeHistoryCut start (MoreTransitions step outer) inner (cong (MoreTransitions step) split) owned life
