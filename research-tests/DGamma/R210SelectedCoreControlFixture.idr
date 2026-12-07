@@ -83,3 +83,16 @@ public export
 0 r210CoreFinish : (end : SystemState Nat R45Key R45Value Unit String **
   checkedApplyAction @{r45NameEq} @{r45KeyEq} (LAdvance 5) (r210CoreState 8) = Just (LFinishTag, end))
 r210CoreFinish = (_ ** Refl)
+
+public export
+0 r210CoreTrace : Transitions (r210CoreState 0) (DPair.fst r210CoreFinish)
+r210CoreTrace =
+  (MoreTransitions (r210CoreEdge FZ)
+    (MoreTransitions (r210CoreEdge (FS FZ))
+      (MoreTransitions (r210CoreEdge (FS (FS FZ)))
+        (MoreTransitions (r210CoreEdge (FS (FS (FS FZ))))
+          (MoreTransitions (r210CoreEdge (FS (FS (FS (FS FZ)))))
+            (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS FZ))))))
+              (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS (FS FZ)))))))
+                (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS (FS (FS FZ))))))))
+                  (MoreTransitions (Fired r45NameEq r45KeyEq (LAdvance 5) LFinishTag (DPair.snd r210CoreFinish)) NoTransitions)))))))))
