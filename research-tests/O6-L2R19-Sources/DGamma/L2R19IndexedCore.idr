@@ -61,3 +61,41 @@ isNativeRootBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
   Action name key value world error -> Bool
 isNativeRootBirth (OInsert _ Root _) = True
 isNativeRootBirth _ = False
+
+||| Exclude a root birth at ANY physical coordinate inside an owned core.
+||| The retained suffix may freely contain births. Core induction pins
+||| each observation to a native step and independently indexed grammar.
+export
+0 nativeOwnedCoreExcludesRoot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {start, end, last : SystemState name key value world error} -> {core : Transitions start end} ->
+  (0 grammar : ActorLifecycleOnlyExtended nameEq actor core) ->
+  (tail : Transitions end last) -> (position : Nat) -> (root : name) ->
+  (component : Component key value world error) ->
+  (0 inside : LT position (transitionCount core)) ->
+  (0 found : nativeActionAt position (appendTransitions core tail) = Just (OInsert root Root component)) -> Void
+nativeOwnedCoreExcludesRoot ExtendedLifecycleEnd tail position root component inside found = absurd inside
+nativeOwnedCoreExcludesRoot (ExtendedLifecycleStep (Fired ne ke actual tag ok) rest life owner grammar)
+  tail Z root component inside found =
+  absurd (trans (sym (cong isLifecycleAction (justInjective found))) life)
+nativeOwnedCoreExcludesRoot (ExtendedLifecycleStep step rest life owner grammar)
+  tail (S position) root component (LTESucc inside) found =
+  nativeOwnedCoreExcludesRoot grammar tail position root component inside found
+nativeOwnedCoreExcludesRoot (ExtendedYieldedRegistrationStep (Fired ne ke actual tag ok) rest action grammar)
+  tail Z root component inside found =
+  absurd (trans (sym (cong isNativeRootBirth action)) (cong isNativeRootBirth (justInjective found)))
+nativeOwnedCoreExcludesRoot (ExtendedYieldedRegistrationStep step rest action grammar)
+  tail (S position) root component (LTESucc inside) found =
+  nativeOwnedCoreExcludesRoot grammar tail position root component inside found
+nativeOwnedCoreExcludesRoot (ExtendedChildRetireStep (Fired ne ke actual tag ok) rest child fiber lookup parent action grammar)
+  tail Z root component inside found =
+  absurd (trans (sym (cong isNativeRootBirth action)) (cong isNativeRootBirth (justInjective found)))
+nativeOwnedCoreExcludesRoot (ExtendedChildRetireStep step rest child fiber lookup parent action grammar)
+  tail (S position) root component (LTESucc inside) found =
+  nativeOwnedCoreExcludesRoot grammar tail position root component inside found
+nativeOwnedCoreExcludesRoot (ExtendedChildRemoveStep (Fired ne ke actual tag ok) rest child fiber lookup parent action grammar)
+  tail Z root component inside found =
+  absurd (trans (sym (cong isNativeRootBirth action)) (cong isNativeRootBirth (justInjective found)))
+nativeOwnedCoreExcludesRoot (ExtendedChildRemoveStep step rest child fiber lookup parent action grammar)
+  tail (S position) root component (LTESucc inside) found =
+  nativeOwnedCoreExcludesRoot grammar tail position root component inside found
