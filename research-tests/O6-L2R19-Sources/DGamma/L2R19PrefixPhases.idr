@@ -244,3 +244,33 @@ prefixTestsProduceForcedFamily nameEq keyEq prefixTrail trail suffix split accep
       (replace {p = \seen => prefixEntryCheck nameEq keyEq prefixTrail trail entry seen = True} actual
         (phaseAllMember (\item => prefixEntryCheck nameEq keyEq prefixTrail trail item
           (anchorOf nameEq keyEq trail (catalogOrdinal item))) member accepted))
+
+||| All phases on BOTH reached native orders of an actual passage are
+||| outputs. Feed each side its own computed catalog/anchor and the same
+||| unchanged reachable prefix. Geometry is not yet a strategy to find edges.
+export
+0 passagePrefixTestsProduceBothFamilies : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions first oldLast} -> {new : Transitions first newLast} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (passage : NativeRootPassage name key world error value old new) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (passagePrefix passage)) ->
+  (oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old) ->
+  (newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new) ->
+  (0 oldAccepted : prefixPhasesCheck nameEq keyEq prefixTrail oldTrail = True) ->
+  (0 newAccepted : prefixPhasesCheck nameEq keyEq prefixTrail newTrail = True) ->
+  (((entry : RootCatalogEntry name key world error value) ->
+      (0 member : Elem entry (scanRootCatalog 0 oldTrail)) ->
+      (0 forced : ForcedOnTrace nameEq keyEq oldTrail (catalogOrdinal entry)) ->
+      ForcedRootPhase name key world error value nameEq keyEq oldTrail entry),
+   ((entry : RootCatalogEntry name key world error value) ->
+      (0 member : Elem entry (scanRootCatalog 0 newTrail)) ->
+      (0 forced : ForcedOnTrace nameEq keyEq newTrail (catalogOrdinal entry)) ->
+      ForcedRootPhase name key world error value nameEq keyEq newTrail entry))
+passagePrefixTestsProduceBothFamilies nameEq keyEq passage prefixTrail oldTrail newTrail oldAccepted newAccepted =
+  (prefixTestsProduceForcedFamily nameEq keyEq prefixTrail oldTrail
+    (MoreTransitions (passageOldCross passage) (MoreTransitions (passageOldRoot passage) (passageOldTail passage)))
+    (passageOldSplit passage) oldAccepted,
+   prefixTestsProduceForcedFamily nameEq keyEq prefixTrail newTrail
+    (MoreTransitions (passageNewRoot passage) (MoreTransitions (passageNewCross passage) (passageNewTail passage)))
+    (passageNewSplit passage) newAccepted)
