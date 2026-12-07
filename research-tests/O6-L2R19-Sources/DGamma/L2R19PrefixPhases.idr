@@ -108,3 +108,16 @@ prefixEntryCheck nameEq keyEq prefixTrail trail entry (Just Z) = False
 prefixEntryCheck nameEq keyEq prefixTrail trail entry (Just (S slot)) =
   lte (S slot) (catalogOrdinal entry) && any
     (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail)
+
+||| A finite per-catalog test, not a phase family or a destination
+||| phaseScanOk premise. It can be run on each side of an exact passage.
+public export
+prefixPhasesCheck : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, boundary, last : SystemState name key value world error} ->
+  {0 pre : Transitions first boundary} -> {0 trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) -> Bool
+prefixPhasesCheck nameEq keyEq prefixTrail trail = all
+  (\entry => prefixEntryCheck nameEq keyEq prefixTrail trail entry (anchorOf nameEq keyEq trail (catalogOrdinal entry)))
+  (scanRootCatalog 0 trail)
