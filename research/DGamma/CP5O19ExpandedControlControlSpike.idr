@@ -58,3 +58,15 @@ o19RetireBeforeForeignEdge {first} {middle = MkSystemState ambient source} {last
                 (applyActionLocalUpdate nameEq keyEq leftAction first (MkSystemState ambient source) leftTag
                   (checkedActionProjects nameEq keyEq leftAction first (MkSystemState ambient source) leftTag leftChecked)))) found)
               wellFormed
+
+||| Native controls do not create a registration or need a yield witness.
+export
+0 o19ControlStepDiscipline :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) ->
+  {controlled : name} -> (action : Action name key value world error) -> O19LocalControl controlled action ->
+  {first, middle, last : SystemState name key value world error} ->
+  (step : Transition first middle) -> (tail : Transitions middle last) ->
+  transitionAction step = action -> RegistrationStepDiscipline protocol nameEq (transitionAction step) first tail
+o19ControlStepDiscipline protocol nameEq _ LocalRetire step tail exact = rewrite exact in ()
+o19ControlStepDiscipline protocol nameEq _ LocalRemove step tail exact = rewrite exact in ()
