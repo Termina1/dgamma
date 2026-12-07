@@ -118,3 +118,8 @@ pairLeftCoreReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairRetire
 
 0 pairLeftTailReads : PairReadSpine (licensedTrace r213PairLeftTail)
 pairLeftTailReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairRetire (PairReadHead _ _ PairRemove PairReadEnd))
+
+||| Actual before-state cut 13 contains actor 0's native singleton iterator.
+0 pairRightCoreReads : PairReadSpine (licensedTrace r213PairRightCore)
+pairRightCoreReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairRetire
+  (PairReadHead _ _ (PairFinish Refl) (PairReadHead _ _ PairRemove PairReadEnd)))
