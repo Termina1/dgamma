@@ -113,3 +113,22 @@ public export
   (retireRootSchedule {component = anchorComponent True} (snd twoRetireReleasePrefix)
     (RetireEmpty (anchorState 4)) (terminalRootCheck twoRetiresNormalized) (terminalRetireRun twoRetiresNormalized)) 4
 reachedPlacedAtFour = retireTerminalPlaced reachedReleaseEpisode twoRetireReleaseReady twoRetiresNormalized Refl
+
+||| Original episode boundary is the same Remove1. The original suffix is
+||| not manufactured by changing an indexed word: it is the very spine and
+||| checked late birth fed to the normalizer.
+public export
+0 reachedOriginalBlock : LocatedOpenEpisodeBlockAttached Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0
+  (appendTransitions (fst twoRetireReleasePrefix) (appendTransitions (twoOldRetires twoRetireSource)
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+      OInsertTag (checkedLateRoot4 twoRetireSource)) NoTransitions)))
+reachedOriginalBlock = originalReleaseBlock reachedReleaseEpisode suffix
+  (NoLifecycleByStep _ _ (\life, _ => absurd life)
+    (NoLifecycleByStep _ _ (\life, _ => absurd life)
+      (NoLifecycleByStep _ _ (\life, _ => absurd life) NoLifecycleByEnd))) Refl
+  where
+    0 suffix : Transitions (anchorState 4) (afterLateRoot twoRetireSource)
+    suffix = appendTransitions (twoOldRetires twoRetireSource)
+      (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+        OInsertTag (checkedLateRoot4 twoRetireSource)) NoTransitions)
