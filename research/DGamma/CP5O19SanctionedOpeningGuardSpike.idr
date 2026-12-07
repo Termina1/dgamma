@@ -196,3 +196,25 @@ o19CleanTargetExcludesControl {first = MkSystemState ambient source} {middle} na
         (checkedActionProjects nameEq keyEq (ORemove selected) (MkSystemState ambient source) middle tag checked) of
           MkRemoveSuccessView old oldFound removable noChild =>
             nothingIsNotJust (trans (sym (DGamma.CP4DeletionSelectedOwn.lookupDeleteSelf @{nameEq} selected source)) found))
+
+||| Native Retire and Remove are excluded at each physical occurrence of a
+||| no-rebirth spine whose endpoint is clean. The clean observation after
+||| the chosen edge is produced from its own actual remaining suffix.
+export
+0 o19CleanSpineExcludesControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected : name) ->
+  {first, last, before, afterState : SystemState name key value world error} ->
+  (trace : Transitions first last) -> AlignedTransitions name key world error value nameEq keyEq trace ->
+  ({edgeBefore, edgeAfter : SystemState name key value world error} ->
+    (step : Transition edgeBefore edgeAfter) -> OccursIn step trace -> (parent : Parent name) ->
+    (component : Component key value world error) -> Not (transitionAction step = OInsert selected parent component)) ->
+  (fiber : Fiber name key value world error) -> lookupFiber @{nameEq} selected (registry last) = Just fiber -> retired fiber = False ->
+  (chosen : Transition before afterState) -> OccursIn chosen trace ->
+  (Not (transitionAction chosen = ORetire selected), Not (transitionAction chosen = ORemove selected))
+o19CleanSpineExcludesControl nameEq keyEq selected _ aligned@(AlignedStep action tag checked rest tail) noBirth fiber found clean _ OccursHere =
+  case o19CleanBeforeNoBirthSpine nameEq keyEq selected rest tail (\step, there => noBirth step (OccursLater there)) fiber found clean of
+    (next ** (nextFound, nextClean)) =>
+      o19CleanTargetExcludesControl nameEq keyEq selected (Fired nameEq keyEq action tag checked) rest aligned next nextFound nextClean
+o19CleanSpineExcludesControl nameEq keyEq selected _ (AlignedStep action tag checked rest tail) noBirth fiber found clean chosen (OccursLater there) =
+  o19CleanSpineExcludesControl nameEq keyEq selected rest tail (\step, occurs => noBirth step (OccursLater occurs)) fiber found clean chosen there
