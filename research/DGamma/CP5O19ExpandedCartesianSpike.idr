@@ -278,3 +278,25 @@ o19DispatchExpandedRow nameEq keyEq protocol swap original blocks bundle safety 
       O19ControlWordRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right later controlled fiber ->
       O19ExpandedRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right later
     finish fiber row = MkO19ExpandedRow (controlWord row) (controlRowSites row)
+
+||| Internal induction state, not a premise of the selected-block entry.
+||| Every field except the three UI-independent label classes describes an
+||| actual source cut; the next value is built by the row producer.
+public export
+record O19ExpandedBand
+  (name, key, world, error : Type) (value : key -> Type) (leftActor, rightActor : name)
+  {first, before, last : SystemState name key value world error}
+  (source : Transitions first last) (earlier : Transitions first before)
+  (leftWord, rightWord, suffixWord : List (Action name key value world error)) where
+  constructor MkO19ExpandedBand
+  bandRightBefore : SystemState name key value world error
+  bandRightAfter : SystemState name key value world error
+  bandLeft : Transitions before bandRightBefore
+  bandRight : Transitions bandRightBefore bandRightAfter
+  bandSuffix : Transitions bandRightAfter last
+  0 bandExact : appendTransitions earlier (appendTransitions bandLeft (appendTransitions bandRight bandSuffix)) = source
+  0 bandLeftWord : o19ActionWord bandLeft = leftWord
+  0 bandRightWord : o19ActionWord bandRight = rightWord
+  0 bandSuffixWord : o19ActionWord bandSuffix = suffixWord
+  0 bandLeftClass : O19LocalLabels (O19OwnedPaperLabel leftActor) bandLeft
+  0 bandRightClass : O19LocalLabels (O19ExpandedRightLabel leftActor rightActor) bandRight
