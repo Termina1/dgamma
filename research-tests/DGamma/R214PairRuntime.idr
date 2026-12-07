@@ -14,6 +14,8 @@ import DGamma.R213ProvisionIndependence
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import Data.List
+import Data.List.Elem
+import Decidable.Decidable
 import Data.Maybe
 import Decidable.Equality
 
@@ -43,3 +45,16 @@ data PairActionRead : SystemState Nat ToyKey ToyValue ToyRuntime String ->
     (0 found : lookupFiber @{nameEq} actor (registry before) =
       Just (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView))) ->
     PairActionRead before nameEq keyEq (LAdvance actor) LFinishTag
+
+||| Read at the actual before-state using the actual dictionary. Normalizing
+||| the empty owned specification does not assume an empty application row.
+0 pairFinishClears : (nameEq : DecEq Nat) -> (keyEq : DecEq ToyKey) -> (actor : Nat) ->
+  (before : SystemState Nat ToyKey ToyValue ToyRuntime String) ->
+  lookupFiber @{nameEq} actor (registry before) =
+    Just (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView)) ->
+  (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  partialEffectMapFor nameEq keyEq (LAdvance actor) LFinishTag before origin =
+    Just (setEffectTable @{nameEq} actor emptyContext origin)
+pairFinishClears nameEq keyEq actor before found (MkEffectState ambient tables) =
+  rewrite found in
+    rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables actor)) in Refl
