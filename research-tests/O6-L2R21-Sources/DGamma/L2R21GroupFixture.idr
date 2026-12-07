@@ -131,3 +131,53 @@ birthProtocol = MkRegistrationProtocol (\_ => Just (anchorComponent True)) rank 
       Elem wanted (dependencies (componentProvisions provider)) -> Elem wanted (dependencies (componentDependencies consumer)) -> LT p c
     noDependency _ (MkComponent (MkCoeffectSpec [] _) _ _) _ _ _ _ _ _ needed = absurd needed
     noDependency _ (MkComponent (MkCoeffectSpec (_ :: _) _) _ _) _ _ _ ranked _ _ _ = absurd (nothingIsNotJust ranked)
+
+||| Operation-built snapshots. Initially actor0 is a child of owner6, while
+||| its own children 2 and 3 declare no keys. Child1 does not yet exist.
+||| No advertised transition is justified merely by this snapshot table.
+public export
+groupState : Nat -> SystemState Nat Bool (\key => Unit) Unit String
+groupState = choose
+  where
+    base : Fiber Nat Bool (\key => Unit) Unit String
+    base = freshFiber birthProgramComponent (ChildOf 6)
+    emptyChild : Fiber Nat Bool (\key => Unit) Unit String
+    emptyChild = freshFiber (smallComponent False) (ChildOf 0)
+    released : Fiber Nat Bool (\key => Unit) Unit String
+    released = freshFiber (anchorComponent True) (ChildOf 0)
+    initial : SystemState Nat Bool (\key => Unit) Unit String
+    initial = MkSystemState () (insertBinding @{fst fixtureDictionaries} 0 base
+      (insertBinding @{fst fixtureDictionaries} 2 emptyChild (insertBinding @{fst fixtureDictionaries} 3 emptyChild
+        (insertBinding @{fst fixtureDictionaries} 6 (freshFiber (smallComponent False) Root) emptyContext Refl) Refl) Refl) Refl)
+    opened : SystemState Nat Bool (\key => Unit) Unit String
+    opened = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 0
+      (setFiberLifecycle base (Reloading (componentProgram birthProgramComponent) id EmptyView)) (registry initial))
+    spawned : SystemState Nat Bool (\key => Unit) Unit String
+    spawned = MkSystemState () (insertBinding @{fst fixtureDictionaries} 1 released (registry opened) Refl)
+    finished : SystemState Nat Bool (\key => Unit) Unit String
+    finished = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 0
+      (setFiberRuntime base (fiberTable base) (Active (pushLocalUndo @{snd fixtureDictionaries}
+        (componentProvisions birthProgramComponent) id id) EmptyView)) (registry spawned))
+    retiredOne : SystemState Nat Bool (\key => Unit) Unit String
+    retiredOne = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 1 (retireFiber released) (registry finished))
+    removed : SystemState Nat Bool (\key => Unit) Unit String
+    removed = MkSystemState () (deleteBinding @{fst fixtureDictionaries} 1 (registry retiredOne))
+    firstRoot : SystemState Nat Bool (\key => Unit) Unit String
+    firstRoot = MkSystemState () (insertBinding @{fst fixtureDictionaries} 4 (freshFiber (anchorComponent True) Root) (registry removed) Refl)
+    retiredTwo : SystemState Nat Bool (\key => Unit) Unit String
+    retiredTwo = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 2 (retireFiber emptyChild) (registry firstRoot))
+    retiredThree : SystemState Nat Bool (\key => Unit) Unit String
+    retiredThree = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 3 (retireFiber emptyChild) (registry retiredTwo))
+    secondRoot : SystemState Nat Bool (\key => Unit) Unit String
+    secondRoot = MkSystemState () (insertBinding @{fst fixtureDictionaries} 5 (freshFiber (anchorComponent False) Root) (registry retiredThree) Refl)
+    choose : Nat -> SystemState Nat Bool (\key => Unit) Unit String
+    choose 0 = initial
+    choose 1 = opened
+    choose 2 = spawned
+    choose 3 = finished
+    choose 4 = retiredOne
+    choose 5 = removed
+    choose 6 = firstRoot
+    choose 7 = retiredTwo
+    choose 8 = retiredThree
+    choose _ = secondRoot
