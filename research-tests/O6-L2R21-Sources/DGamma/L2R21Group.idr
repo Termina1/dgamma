@@ -400,3 +400,25 @@ groupPassageStep {nameEq} {keyEq} {seed} {later} {firstComp} {nextComp} {afterFi
     newTail = MoreTransitions
       (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (swappedRootCheck (alternatePair kernel)))
       (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))
+
+||| Terminal path: the second root is actually adjacent to the first, which
+||| has stayed at the release cut. The remaining retirement run is native.
+public export
+record GroupNormalization (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (seed, later, owner : name)
+  (firstComp, nextComp : Component key value world error) (steps : Nat)
+  {initial, boundary, afterFirst, oldEnd : SystemState name key value world error}
+  {pre : Transitions initial boundary} {oldTrace : Transitions initial oldEnd}
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre)
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst))
+  (start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace) where
+  constructor MkGroupNormalization
+  groupAfterSecond : SystemState name key value world error
+  groupEnd : SystemState name key value world error
+  0 groupSecondCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) afterFirst = Just (OInsertTag, groupAfterSecond)
+  groupSuffixCount : Nat
+  groupSuffix : Transitions groupAfterSecond groupEnd
+  groupSuffixRun : RetireSpine nameEq keyEq later owner groupSuffixCount groupSuffix
+  0 groupPath : RetirePhasePath nameEq keyEq steps start
+    (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck
+      (RetireEmpty afterFirst) groupSecondCheck groupSuffixRun)
