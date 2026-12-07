@@ -181,3 +181,20 @@ groupState = choose
     choose 7 = retiredTwo
     choose 8 = retiredThree
     choose _ = secondRoot
+
+public export
+record GroupFixtureChecks where
+  constructor MkGroupFixtureChecks
+  0 gValid : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} (groupState 0) = True
+  0 gBegin : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (LBegin 0) (groupState 0) = Just (LBeginTag, groupState 1)
+  0 gSpawn : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 1 (ChildOf 0) (anchorComponent True)) (groupState 1) = Just (OInsertTag, groupState 2)
+  0 gFinish : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (LAdvance 0) (groupState 2) = Just (LFinishTag, groupState 3)
+  0 gRetire1 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORetire 1) (groupState 3) = Just (ORetireTag, groupState 4)
+  0 gRemove1 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (groupState 4) = Just (ORemoveTag, groupState 5)
+  0 gRoot4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 4 Root (anchorComponent True)) (groupState 5) = Just (OInsertTag, groupState 6)
+  0 gRetire2 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORetire 2) (groupState 6) = Just (ORetireTag, groupState 7)
+  0 gRetire3 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORetire 3) (groupState 7) = Just (ORetireTag, groupState 8)
+  0 gRoot5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 5 Root (anchorComponent False)) (groupState 8) = Just (OInsertTag, groupState 9)
