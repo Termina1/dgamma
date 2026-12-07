@@ -238,3 +238,12 @@ record TriChecks where
 public export
 0 triChecks : TriChecks
 triChecks = MkTriChecks Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl
+
+||| The source carries a live, genuinely nonempty program and its exact
+||| captured accumulator/view. The child component is the catalog result.
+public export
+0 triRealYield : ParentRegistrationYield triProtocol (fst triDictionaries) 0 (triLeaf (Just 0)) (triState 1)
+triRealYield = MkParentRegistrationYield
+  (setFiberLifecycle (freshFiber triHost (ChildOf 6))
+    (Reloading (componentProgram triHost) id EmptyView)) Refl
+  (head (componentProgram triHost)) [] id EmptyView Refl Here 0 1 Refl Refl 7 Refl Refl
