@@ -222,3 +222,21 @@ attachBirthBody {end} source bundle suffix ordered bundleInstalled noLaterLife f
     (appendInstalledTrace (releaseCore source) bundle (episodeInstalledCore source) bundleInstalled)
     (AttachedWithRoots (releaseCore source) (episodeOwnedCore source) bundle ordered)
     suffix (noPriorLife source) noLaterLife finalActive (episodeAttachSplit source bundle suffix)
+
+||| Original episode ending at ORemove, before any normalization. The
+||| entire original suffix remains outside the body and is the literal index.
+public export
+0 originalReleaseBlock : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary, last : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  (suffix : Transitions boundary last) ->
+  (0 noLaterLife : NoLifecycleBy actor suffix) -> (0 finalActive : supportedActiveAt @{nameEq} actor last = True) ->
+  LocatedOpenEpisodeBlockAttached name key world error value nameEq keyEq actor
+    (appendTransitions (episodePrefixTrace source) suffix)
+originalReleaseBlock {boundary} source suffix noLaterLife finalActive =
+  MkLocatedOpenEpisodeBlockAttached (beforeBegin source) (afterBegin source) boundary (priorToBegin source)
+    (checkedBegin source) (releaseCore source) (episodeInstalledCore source)
+    (AttachedWithoutRoots (releaseCore source) (episodeOwnedCore source)) suffix (noPriorLife source) noLaterLife finalActive
+    (sym (appendTransitionsAssociative (priorToBegin source) (MoreTransitions (beginTransition (checkedBegin source))
+      (releaseCore source)) suffix))
