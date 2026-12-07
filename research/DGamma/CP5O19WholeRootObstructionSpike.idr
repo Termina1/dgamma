@@ -9,6 +9,7 @@ import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19PhysicalOriginSpike
 import DGamma.CP5RawClosingRankSpike
+import DGamma.CP5UniqueRawNameInsertions
 import Data.Maybe
 import Data.List
 import Data.List.Elem
@@ -215,3 +216,41 @@ o19WholeSelectedRootBirthsAgree {swap} {blocks} {safety} whole leftPos rightPos 
     (o19SelectBlockOrdinal (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) leftPos leftBound)
     (o19SelectBlockOrdinal (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) rightPos rightBound)
     leftExact rightExact
+
+||| With unique births even the equal-name case is impossible: the two
+||| sanctioned source ranges are position-disjoint. This is a necessary
+||| restriction on Whole, not an inhabitant or refutation of its antecedents.
+export
+0 o19WholeNoTwoSelectedRootBirths :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {sourceOrder, targetOrder : List name} -> {swap : AdjacentActorOrderSwap name sourceOrder targetOrder} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  {blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source} ->
+  {bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source} ->
+  {safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle} ->
+  (whole : WholeBlockSwapDerivation name key world error value protocol nameEq keyEq swap source blocks bundle safety target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (leftPos, rightPos : Nat) ->
+  (leftBound : LT leftPos (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))) ->
+  (rightBound : LT rightPos (actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))) ->
+  {leftRoot, rightRoot : name} -> {leftComponent, rightComponent : Component key value world error} ->
+  atAction (o19SelectBlockOrdinal (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) leftPos leftBound) = OInsert leftRoot Root leftComponent ->
+  atAction (o19SelectBlockOrdinal (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) rightPos rightBound) = OInsert rightRoot Root rightComponent ->
+  Void
+o19WholeNoTwoSelectedRootBirths {source} {swap} {blocks} {safety} whole unique leftPos rightPos leftBound rightBound leftExact rightExact =
+  case o19WholeSelectedRootBirthsAgree whole leftPos rightPos leftBound rightBound leftExact rightExact of
+    Refl => impossibleAt (o19SelectBlockOrdinal (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) leftPos leftBound)
+      (o19SelectBlockOrdinal (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) rightPos rightBound) leftExact rightExact
+  where
+    0 impossibleAt :
+      (leftHit : O19OccurrenceAt name key world error value source
+        (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) + leftPos)) ->
+      (rightHit : O19OccurrenceAt name key world error value source
+        (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) + rightPos)) ->
+      atAction leftHit = OInsert leftRoot Root leftComponent ->
+      atAction rightHit = OInsert leftRoot Root rightComponent -> Void
+    impossibleAt (MkO19OccurrenceAt _ leftLoc leftOrdinal) (MkO19OccurrenceAt _ rightLoc rightOrdinal) Refl Refl =
+      wholeSelectedCoordinateAliasImpossible whole leftPos rightPos leftBound rightBound
+        (trans (sym leftOrdinal) (trans (uniqueInsertionPosition unique leftRoot Root Root leftComponent rightComponent leftLoc rightLoc) rightOrdinal))
