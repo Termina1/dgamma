@@ -114,3 +114,29 @@ o19ActivationControlDiamond nameEq keyEq protocol source earlier left right late
         (\child, owner, component, inserted =>
           void (o19ControlRejectsInsertion control child (ChildOf owner) component (trans (sym action) inserted)))
         wellFormed independent
+
+||| Use the SAME exact fiber from both real cuts. A child control is skipped;
+||| an attached root control is matched once, in its existing external order.
+export
+0 o19MatchLocalControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> {controlled : name} ->
+  {leftBefore, leftAfter, leftFinal, rightBefore, rightAfter, rightFinal : SystemState name key value world error} ->
+  {action : Action name key value world error} -> O19LocalControl controlled action ->
+  (left : Transition leftBefore leftAfter) -> (right : Transition rightBefore rightAfter) ->
+  transitionAction left = action -> transitionAction right = action ->
+  (fiber : Fiber name key value world error) -> (parent : Parent name) -> fiberParent fiber = parent ->
+  lookupFiber @{nameEq} controlled (registry leftBefore) = Just fiber ->
+  lookupFiber @{nameEq} controlled (registry rightBefore) = Just fiber ->
+  (leftTail : Transitions leftAfter leftFinal) -> (rightTail : Transitions rightAfter rightFinal) ->
+  SameExternalOrchestration nameEq leftTail rightTail ->
+  SameExternalOrchestration nameEq (MoreTransitions left leftTail) (MoreTransitions right rightTail)
+o19MatchLocalControl nameEq control left right leftAction rightAction fiber (ChildOf owner) parent leftFound rightFound leftTail rightTail tail =
+  SkipLeftInternal left leftTail (o19ControlChildInternal nameEq left control leftAction fiber leftFound parent)
+    (SkipRightInternal right rightTail (o19ControlChildInternal nameEq right control rightAction fiber rightFound parent) tail)
+o19MatchLocalControl nameEq LocalRetire left right leftAction rightAction fiber Root parent leftFound rightFound leftTail rightTail tail =
+  MatchExternalInput (ORetire _) left leftTail (RootRetireStep fiber leftFound parent leftAction)
+    right rightTail (RootRetireStep fiber rightFound parent rightAction) leftAction rightAction tail
+o19MatchLocalControl nameEq LocalRemove left right leftAction rightAction fiber Root parent leftFound rightFound leftTail rightTail tail =
+  MatchExternalInput (ORemove _) left leftTail (RootRemoveStep fiber leftFound parent leftAction)
+    right rightTail (RootRemoveStep fiber rightFound parent rightAction) leftAction rightAction tail
