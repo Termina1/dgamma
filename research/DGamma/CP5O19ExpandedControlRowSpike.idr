@@ -34,3 +34,21 @@ O19OwnedPaperActivations owner spine =
   {first, last : SystemState name key value world error} ->
   (step : Transition first last) -> OccursIn step spine ->
   (PaperActivationStep step, transitionActor step = owner)
+
+||| The row carries the original control's exact entire fiber back to its
+||| reached pre-cut, and an equation for the very same chain's crossed sites.
+public export
+record O19ControlWordRow
+  (name, key, world, error : Type) (value : key -> Type)
+  (protocol : RegistrationProtocol key value world error)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error}
+  (source : Transitions initial sourceFinal) (earlier : Transitions initial before)
+  (spine : Transitions before rightBefore) (right : Transition rightBefore rightAfter)
+  (later : Transitions rightAfter sourceFinal)
+  (controlled : name) (fiber : Fiber name key value world error) where
+  constructor MkO19ControlWordRow
+  controlWord : O19WordRow name key world error value protocol nameEq keyEq source earlier spine right later
+  0 controlAtCut : lookupFiber @{nameEq} controlled (registry before) = Just fiber
+  0 controlRowSites : o19CrossingSites (cursorDerivation (mixedRowCursor (wordRow controlWord))) =
+    o19RowSites (transitionCount earlier) (transitionCount spine)
