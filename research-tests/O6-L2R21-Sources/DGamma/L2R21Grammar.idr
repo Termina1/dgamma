@@ -68,3 +68,14 @@ public export
 productionAttachedBody (AttachedWithoutRoots core owned) = ActorWithoutForcedRoots core (productionCore owned)
 productionAttachedBody (AttachedWithRoots core owned bundle ordered) =
   ActorWithForcedRoots core (productionCore owned) bundle (productionOrderedBirths ordered)
+
+||| Frozen located block on precisely the lane occurrence's trace.
+||| This is the block grammar, not CanonicalInputPlacement or full sanction.
+public export
+0 productionAttachedBlock : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  LocatedOpenEpisodeBlockAttached name key world error value nameEq keyEq actor trace ->
+  LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace
+productionAttachedBlock (MkLocatedOpenEpisodeBlockAttached pre opened cut before begin core installed grammar after earlier later active split) =
+  MkLocatedOpenEpisodeBlock pre opened cut before begin core installed (productionAttachedBody grammar) after earlier later active split
