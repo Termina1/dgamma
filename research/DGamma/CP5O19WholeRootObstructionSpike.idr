@@ -142,3 +142,18 @@ o19SameOrdinalAction {name} {key} {world} {error} {value} trace {left} {right} a
   justInjective (trans (sym (rawClosingActionAtLocated name key world error value trace left a))
     (trans (cong (\position => rawClosingActionAt name key world error value position trace) index)
       (rawClosingActionAtLocated name key world error value trace right b)))
+
+0 o19CrossingSourceAction :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  {a, b, c, d : SystemState name key value world error} ->
+  {source : Transitions a b} -> {current : Transitions c d} ->
+  {origins : ActionRegistrationReplayCorrespondence name key world error value source current} ->
+  {block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor source} ->
+  {position, node : Nat} -> {action : Action name key value world error} ->
+  NodeCrossesSourceBlockPosition name key world error value nameEq keyEq source current origins block position action node ->
+  (actual : O19OccurrenceAt name key world error value source (transitionCount (traceBeforeBlock block) + position)) ->
+  action = atAction actual
+o19CrossingSourceAction {source} {origins} label actual =
+  o19SameOrdinalAction source (replayActionOrigin origins (currentNodeOccurrence label)) (atLocation actual)
+    (trans (sourceNodeIsExactBlockPosition label) (sym (atOrdinal actual)))
