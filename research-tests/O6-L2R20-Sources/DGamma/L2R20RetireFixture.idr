@@ -155,3 +155,15 @@ twoRetireSource = MkTwoRetireSource oldBefore oldEnd _
     retireThree = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
       {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {owner = 0}
       {source = anchorState 5} {target = oldBefore} (the Nat 3) base foundThree Refl ownerDifferent threeDifferent Refl Refl
+
+||| Exercise the generic structural producer, not two hard-coded squares.
+||| The exact length-two native path has a full phase family at all three
+||| reached schedules; neither successor state is a fixture argument.
+export
+0 twoRetiresNormalized : RetireNormalization Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 (anchorComponent True) 2 (snd twoRetireReleasePrefix)
+  (retireRootSchedule {component = anchorComponent True} (snd twoRetireReleasePrefix) (twoOldRun twoRetireSource)
+    (checkedLateRoot4 twoRetireSource) (RetireEmpty (afterLateRoot twoRetireSource)))
+twoRetiresNormalized = straightenReleaseRetireRun (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0
+  (anchorComponent True) (snd twoRetireReleasePrefix) twoRetireReleaseReady (twoOldRun twoRetireSource)
+  (checkedLateRoot4 twoRetireSource) (RetireEmpty (afterLateRoot twoRetireSource))
