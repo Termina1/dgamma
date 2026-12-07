@@ -267,3 +267,28 @@ o19ActivationRemoveDistinct {first} {middle} {last} nameEq keyEq controlled _ _
           (sym (trans same (o19TransitionActorOwner (Fired nameEq keyEq leftAction leftTag leftChecked))))
           (o19ActivationEvolutionInstalled nameEq keyEq first middle leftAction leftTag leftChecked
             (installationEvolutionStep nameEq keyEq (actionOwner leftAction) leftAction leftTag first middle leftChecked) activation)))
+
+||| Observe the control's authentic source fiber from the exact aligned
+||| transition (root and child alike). Caller needs no lookup premise.
+export
+0 o19AlignedControlSourceFiber :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (controlled : name) ->
+  {first, last : SystemState name key value world error} ->
+  (step : Transition first last) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions step NoTransitions) ->
+  {action : Action name key value world error} ->
+  O19LocalControl controlled action -> transitionAction step = action ->
+  (fiber : Fiber name key value world error ** lookupFiber @{nameEq} controlled (registry first) = Just fiber)
+o19AlignedControlSourceFiber {first = MkSystemState ambient source} {last} nameEq keyEq controlled _
+  (AlignedStep actual tag checked _ AlignedEnd) LocalRetire action =
+    case action of
+      Refl => case retireSuccessView nameEq keyEq controlled ambient source tag last
+        (checkedActionProjects nameEq keyEq (ORetire controlled) (MkSystemState ambient source) last tag checked) of
+          MkRetireSuccessView fiber found => (fiber ** found)
+o19AlignedControlSourceFiber {first = MkSystemState ambient source} {last} nameEq keyEq controlled _
+  (AlignedStep actual tag checked _ AlignedEnd) LocalRemove action =
+    case action of
+      Refl => case removeSuccessView nameEq keyEq controlled ambient source tag last
+        (checkedActionProjects nameEq keyEq (ORemove controlled) (MkSystemState ambient source) last tag checked) of
+          MkRemoveSuccessView fiber found removable noChild => (fiber ** found)
