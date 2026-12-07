@@ -31,6 +31,7 @@ import DGamma.L2R21Group
 import DGamma.L2R21GroupTerminal
 import DGamma.L2R22Admitted
 import DGamma.L2R22GroupMeasure
+import Data.DPair
 import Data.List
 import Data.List.Elem
 import Data.List.Quantifiers
@@ -275,3 +276,43 @@ atCutGroupDistanceIteration nameEq keyEq seed later owner firstComp nextComp {af
     firstPosition = transitionCount pre + 0
     0 sourceCut : firstPosition = S (soleReleaseSlot ready)
     sourceCut = trans (plusZeroRightNeutral (transitionCount pre)) (releaseCompletesPrefix ready)
+
+||| Simultaneously construct the old native GroupNormalization and the old
+||| admitted iteration on ITS SAME terminal. This uses R21's native kernel
+||| and phase construction; it does not assert equality with an independently
+||| evaluated call to the older standalone function.
+export
+0 constructMeasuredGroup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (seed, later, owner : name) ->
+  (firstComp, nextComp : Component key value world error) -> {n, m : Nat} ->
+  {initial, boundary, afterFirst, beforeSecond, afterSecond, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst beforeSecond} -> {post : Transitions afterSecond last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (before : RetireSpine nameEq keyEq later owner n past) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) beforeSecond = Just (OInsertTag, afterSecond)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  (normal : GroupNormalization name key world error value nameEq keyEq seed later owner firstComp nextComp n base firstCheck
+     (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after) **
+   GroupDistanceIteration name key world error value nameEq keyEq seed later owner firstComp nextComp n normal)
+constructMeasuredGroup nameEq keyEq seed later owner firstComp nextComp
+  base ready skipNext firstCheck (RetireEmpty state) nextCheck after =
+  (straightenOrderedBirths nameEq keyEq seed later owner firstComp nextComp base ready skipNext firstCheck (RetireEmpty state) nextCheck after **
+   atCutGroupDistanceIteration nameEq keyEq seed later owner firstComp nextComp base ready skipNext firstCheck nextCheck after)
+constructMeasuredGroup nameEq keyEq seed later owner firstComp nextComp
+  base ready skipNext firstCheck (RetireSnoc earlier crossed) nextCheck after =
+  case constructRetirePassageKernel nameEq keyEq later owner nextComp crossed nextCheck after of
+    MkRetirePassageKernel pair replayed =>
+      case constructMeasuredGroup nameEq keyEq seed later owner firstComp nextComp base ready skipNext firstCheck earlier
+        (swappedRootCheck pair) (prependRetireSpine (swappedRetire pair) (replayedRetireRun replayed)) of
+        (MkGroupNormalization rightAfter end newRoot count restTrace rest path ** MkGroupDistanceIteration iteration length terminal) =>
+          case groupPassageStep base (releasePrefixOwned ready) firstCheck earlier crossed nextCheck after (MkRetirePassageKernel pair replayed) of
+            (physical, external) =>
+              (MkGroupNormalization rightAfter end newRoot count restTrace rest
+                  (RetirePathAdvance physical external (replayedRetireEndpoint replayed)
+                    (groupSchedulePhases base ready skipNext firstCheck (RetireSnoc earlier crossed) nextCheck after) path) **
+                MkGroupDistanceIteration
+                  (IterationMove (admittedOrderedRetire base ready skipNext firstCheck earlier crossed nextCheck after (MkRetirePassageKernel pair replayed)) iteration)
+                  (cong S length) terminal)
