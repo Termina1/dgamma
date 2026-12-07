@@ -18,6 +18,8 @@ import DGamma.CP5O19MixedRowDispatcherSpike
 import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5O19ExpandedControlActivationSpike
+import DGamma.CP5O19PairObservationSpike
 import DGamma.CP5O20BlockResolverFrameSpike
 import Data.List
 import Data.Maybe
@@ -347,3 +349,61 @@ o19ControlRowSuffixBirth {child} row birth index cut =
     (trans (cong locatedActionOrdinal
       (replayGeneratedActionOriginCoherent (finiteDerivationOccurrenceCorrespondence (cursorDerivation (mixedRowCursor (wordRow (controlWord row))))) birth))
       (o19ControlRowSuffixOrigin row (generatedRegistrationActionOccurrence birth) index cut))
+
+||| Opposite one-sided row: a right paper activation crosses a spine of
+||| actual foreign Retire/Remove actions. Classes carry local names and
+||| inequalities only, never resolver results, replays or recursive products.
+export
+0 o19BubbleActivationOverControls :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (spine : Transitions before rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = source ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  PaperActivationStep right ->
+  ({first, last : SystemState name key value world error} -> (step : Transition first last) -> OccursIn step spine ->
+     (controlled : name ** (action : Action name key value world error **
+       (O19LocalControl controlled action, transitionAction step = action, Not (controlled = transitionActor right))))) ->
+  (row : O19WordRow name key world error value protocol nameEq keyEq source earlier spine right later **
+    o19CrossingSites (cursorDerivation (mixedRowCursor (wordRow row))) = o19RowSites (transitionCount earlier) (transitionCount spine))
+o19BubbleActivationOverControls {sourceFinal} {rightAfter} nameEq keyEq protocol source earlier NoTransitions right later exact bundle unique activation classes =
+  (MkO19WordRow (MkO19MixedRow (MkO19ReachedCursor sourceFinal source bundle unique FiniteAdjacentSwapDone)
+    rightAfter right later exact Refl Refl Refl (Left activation) Refl) Refl ** Refl)
+o19BubbleActivationOverControls nameEq keyEq protocol source earlier (MoreTransitions left rest) right later exact bundle unique activation classes =
+  case o19BubbleActivationOverControls nameEq keyEq protocol source (appendTransitions earlier (MoreTransitions left NoTransitions)) rest right later
+    (trans (appendTransitionsAssociative earlier (MoreTransitions left NoTransitions) (appendTransitions rest (MoreTransitions right later))) exact)
+    bundle unique activation (\step, occurs => classes step (OccursLater occurs)) of
+      (previous ** oldSites) => case classes left OccursHere of
+        (controlled ** (action ** (control, labelled, distinct))) =>
+          extend previous oldSites control labelled distinct
+  where
+    0 extend :
+      (previous : O19WordRow name key world error value protocol nameEq keyEq source (appendTransitions earlier (MoreTransitions left NoTransitions)) rest right later) ->
+      o19CrossingSites (cursorDerivation (mixedRowCursor (wordRow previous))) = o19RowSites (transitionCount (appendTransitions earlier (MoreTransitions left NoTransitions))) (transitionCount rest) ->
+      {controlled : name} -> {action : Action name key value world error} ->
+      O19LocalControl controlled action -> transitionAction left = action -> Not (controlled = transitionActor right) ->
+      (row : O19WordRow name key world error value protocol nameEq keyEq source earlier (MoreTransitions left rest) right later **
+        o19CrossingSites (cursorDerivation (mixedRowCursor (wordRow row))) = o19RowSites (transitionCount earlier) (transitionCount (MoreTransitions left rest)))
+    extend previous sites control labelled distinct =
+      finish (o19PaperActivationRelabel right (mixedRowRight (wordRow previous)) (mixedRowAction (wordRow previous)) (mixedRowTag (wordRow previous)) activation)
+      where
+        0 finish : PaperActivationStep (mixedRowRight (wordRow previous)) ->
+          (row : O19WordRow name key world error value protocol nameEq keyEq source earlier (MoreTransitions left rest) right later **
+            o19CrossingSites (cursorDerivation (mixedRowCursor (wordRow row))) = o19RowSites (transitionCount earlier) (transitionCount (MoreTransitions left rest)))
+        finish reached =
+          case o19ControlActivationReplay nameEq keyEq protocol (cursorTrace (mixedRowCursor (wordRow previous)))
+            earlier left (mixedRowRight (wordRow previous)) (mixedRowRest (wordRow previous))
+            (trans (sym (appendTransitionsAssociative earlier (MoreTransitions left NoTransitions) (MoreTransitions (mixedRowRight (wordRow previous)) (mixedRowRest (wordRow previous))))) (mixedRowDecomposition (wordRow previous)))
+            (cursorBundle (mixedRowCursor (wordRow previous))) control labelled reached
+            (\same => distinct (trans same (mixedRowActor (wordRow previous)))) of
+              (_ ** (diamond ** (result, found, movedFound))) =>
+                (o19WordRowStepObserved nameEq keyEq protocol source earlier left rest right later previous
+                  (AdjacentOrchestrationActivation left (mixedRowRight (wordRow previous)) (o19ControlOrchestration left control labelled) reached) (diamond ** result) **
+                 trans (o19WordRowStepObservedSites nameEq keyEq protocol source earlier left rest right later previous
+                   (AdjacentOrchestrationActivation left (mixedRowRight (wordRow previous)) (o19ControlOrchestration left control labelled) reached) (diamond ** result))
+                   (cong (\points => points ++ [transitionCount earlier])
+                     (trans sites (cong (\start => o19RowSites start (transitionCount rest)) (transitionPrefixLength earlier left)))))
