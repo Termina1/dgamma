@@ -118,3 +118,40 @@ record TwoRetireSource where
   twoOldRun : RetireSpine (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 2 twoOldRetires
   0 checkedLateRoot4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
     (OInsert 4 Root (anchorComponent True)) beforeLateRoot = Just (OInsertTag, afterLateRoot)
+
+||| Three reached edges after the common release: Retire2, Retire3, Root4.
+||| Both children still have their original source roles. Child2 declares the
+||| other key, so its retirement is not the selected Root4's release.
+public export
+0 twoRetireSource : TwoRetireSource
+twoRetireSource = MkTwoRetireSource oldBefore oldEnd _
+  (RetireSnoc (RetireSnoc (RetireEmpty (anchorState 4)) retireTwo) retireThree) Refl
+  where
+    base : Fiber Nat Bool (\key => Unit) Unit String
+    base = freshFiber (smallComponent False) (ChildOf 0)
+    oldBefore : SystemState Nat Bool (\key => Unit) Unit String
+    oldBefore = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 3 (retireFiber base) (registry (anchorState 5)))
+    oldEnd : SystemState Nat Bool (\key => Unit) Unit String
+    oldEnd = MkSystemState () (insertBinding @{fst fixtureDictionaries} 4 (freshFiber (anchorComponent True) Root) (registry oldBefore) Refl)
+    0 foundTwo : lookupFiber @{fst fixtureDictionaries} (the Nat 2) (registry (anchorState 4)) =
+      Just (freshFiber (anchorComponent False) (ChildOf 0))
+    foundTwo = Refl
+    0 foundThree : lookupFiber @{fst fixtureDictionaries} (the Nat 3) (registry (anchorState 5)) = Just base
+    foundThree = Refl
+    0 ownerDifferent : Not (the Nat 0 = 4)
+    ownerDifferent Refl impossible
+    0 twoDifferent : Not (the Nat 2 = 4)
+    twoDifferent Refl impossible
+    0 threeDifferent : Not (the Nat 3 = 4)
+    threeDifferent Refl impossible
+    0 retireTwo : ForeignRetire Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0
+      (anchorState 4) (anchorState 5)
+    retireTwo = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+      {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {owner = 0}
+      {source = anchorState 4} {target = anchorState 5} (the Nat 2) (freshFiber (anchorComponent False) (ChildOf 0)) foundTwo Refl
+      ownerDifferent twoDifferent Refl (aRetire2 anchorNative)
+    0 retireThree : ForeignRetire Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0
+      (anchorState 5) oldBefore
+    retireThree = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+      {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {owner = 0}
+      {source = anchorState 5} {target = oldBefore} (the Nat 3) base foundThree Refl ownerDifferent threeDifferent Refl Refl
