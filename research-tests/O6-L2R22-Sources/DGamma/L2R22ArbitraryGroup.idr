@@ -67,3 +67,18 @@ data OrderedGroupTail : {name, key, world, error : Type} -> {value : key -> Type
     (more : OrderedGroupTail nameEq keyEq owner base rest) ->
     OrderedGroupTail nameEq keyEq owner base
       (appendTransitions prefixRun (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) rest))
+
+||| Reify the checked tail from its structural spine; all dependent source
+||| states come from the authentic root/retire plans.
+public export
+0 orderedTailTrail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {initial, boundary, first, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {trace : Transitions first last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  OrderedGroupTail nameEq keyEq owner base trace -> DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace
+orderedTailTrail (OrderedTailDone state) = DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state
+orderedTailTrail {nameEq} {keyEq} (OrderedTailBirth {cut} {rest} root comp delay checked noOwnRelease more) =
+  appendAvailability (retireSpineTrail delay)
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (Fired nameEq keyEq (OInsert root Root comp) OInsertTag checked)
+      rest (orderedTailTrail more))
