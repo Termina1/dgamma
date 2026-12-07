@@ -254,3 +254,9 @@ public export
 r210EmptyRetireReplay = o19AdvanceActivationControl r23NameEq r23KeyEq r23Protocol r210EmptyCursor
   r210EmptyPrefix r210Opening1 r210Retire2 (MoreTransitions r210Finish1 NoTransitions) Refl
   (PaperBeginStep Refl Refl) LocalRetire Refl (\same => case same of Refl impossible) (freshFiber r23Component Root) Refl
+
+public export
+0 r210EmptyReachedCursor : O19ReachedCursor Nat R23Key Unit Unit R23Value r23Protocol r23NameEq r23KeyEq r210EmptyTrace
+r210EmptyReachedCursor = case r210EmptyRetireReplay of
+  (diamond ** (result ** (chain, unique, found))) =>
+    o19CursorFromProduced r210EmptyCursor (diamond ** (result ** (chain, unique)))
