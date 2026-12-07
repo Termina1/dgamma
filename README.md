@@ -1312,3 +1312,15 @@ Candidate checked-partial; no claim that Thm 73 or the full research tree passes
 
 See the [R210 audit](research-tests/O6-R210-AUDIT.md) and
 [exact needs disposition](research-tests/O6-R210-NEEDS-DISPOSITION.json).
+
+
+## R212 — Theorem 73 / selected external roots and attached replay
+
+| Paper frontier | Idris correspondence | Status |
+|---|---|---|
+| Thm 73 / O19 Whole external-input restriction | `CP5O19WholeRootObstructionSpike:o19WholeSelectedRootBirthsAgree`, `o19WholeNoTwoSelectedRootBirths`, `o19WholeNoTwoNonemptyForcedTails` | Proved necessary on the actual Whole and physical source positions; not a sanctioned counterexample |
+| Thm 73 / O19 same-run attached order and collateral | `CP5O19UntouchedAttachedSpike:o19OperationalOneSidedAttachedNativeGrammar`, `CP5O19PaperLeftGrammarSpike:o19OperationalOneSidedAttachedPaperLeft` | Checked restricted: owned-paper selected left, original labelled attached selected right, arbitrary target order and actual untouched production grammar |
+| Thm 73 / O19 nonempty shared-key source | `R212SharedProvisionTrace:r212FixtureTrace`, `R212SharedProvisionSanction:r212OriginalRelease`, `r212OriginalAttachment` | Native aligned source and actual local ServiceA attachment; original full discipline/sanction and reached T10 fixture remain open |
+| Thm 73 / unconditional O19 | `CP5ConfluenceCrossTraceSpike:operationalAdjacentBlockSwapSpike` | Open; unchanged failure `VFULL-277`, not discharged by the restricted producers |
+
+See `research-tests/O6-R212-AUDIT.md` for exact scopes, compiler evidence and unsettled premises.

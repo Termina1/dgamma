@@ -5538,3 +5538,10 @@ The production seed remains frozen; unchanged CrossTrace is not a universal
 inhabitant. No new hole or escape hatch. Next: sanctioned shared-key attachment
 fixture, attached untouched ranges, broader selected grammar, and revalidation
 of blocked A15/D5/synchronization once their actual dependencies are valid.
+
+## Status — O6 R212 (candidate CHECKED-PARTIAL)
+
+- Checked on exact native source `adbc3d7ea9fd`: a Whole cannot cross distinct selected original Root OInsert names (and with unique names it cannot cover two such positions at all); this is a necessary conclusion, not an inhabited two-bundle counterexample.
+- The original nonempty ServiceA release/root attachment is checked locally. Complete T10 fixture remains open at original child-retirement discipline (F18 3/3 reverted; supervisor-authorized lexical prime rejected and reverted), generated independence, and complete sanction. No empty-key witness is used for shared provisioning.
+- The exact constructive scope, including any newly checked same-run arbitrary-order/untouched grammar and the retained selected restrictions, is in `research-tests/O6-R212-AUDIT.md`; the unconditional 36-signature caller and Theorem 73 remain open. R211 VFULL-277 and its 102 import-blocked descendants still hold.
+- R212 normal reverse-closure: {'fresh own positive PASS': 9}; package 207 seeded, zero Building. Production and all four frozen holes unchanged. No escape hatch added. Next: authenticate the child-retirement suffix by the producer-owned native index under a new eligible gate, then apply T10 to the full shared-key case and inspect its reached release on that result.
