@@ -246,3 +246,19 @@ phasesFromTwoBirths {name} {key} {world} {error} {value}
       (replace {p = Elem seed} (sym actualCatalog) Here) (lteSuccLeft order) seedForced nextAnchor
       (transitive beforeSeed (lteSuccLeft order)) interval
     oneOfTwo _ (There (There impossibleMember)) = absurd impossibleMember
+
+||| Not a caller-side phase specification: the following producer fills
+||| these observations from the native schedule and original prefix scans.
+public export
+record GroupForcing (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  {initial, last : SystemState name key value world error} {trace : Transitions initial last}
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace)
+  (seed, later : RootCatalogEntry name key world error value) (cut : Nat) where
+  constructor MkGroupForcing
+  0 groupCatalog : scanRootCatalog 0 trail = [seed, later]
+  0 groupStrictOrder : LT (catalogOrdinal seed) (catalogOrdinal later)
+  0 groupFirstAnchor : anchorOf nameEq keyEq trail (catalogOrdinal seed) = Just cut
+  0 groupLaterAnchor : anchorOf nameEq keyEq trail (catalogOrdinal later) = Just cut
+  0 groupFirstSeed : keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed) = True
+  0 groupLaterNotSeed : keyForcedOrdinal nameEq keyEq trail (catalogOrdinal later) = False
