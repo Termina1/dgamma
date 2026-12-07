@@ -28,6 +28,7 @@ import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19ReachedBlocksSpike
 import DGamma.CP5O19WholeBlockSpike
 import DGamma.CP5O19ExpandedAssemblySpike
+import DGamma.CP5O19RootInputSeparationSpike
 import DGamma.CP5O19SameChainAssemblySpike
 import DGamma.CP5O19AttachedReachSpike
 import DGamma.CP5O19ReachedDecompositionSpike
@@ -616,3 +617,32 @@ o19ReachedFromAllExpandedCores nameEq keyEq protocol swap source blocks bundle s
     physicalOrder a b bound = o19BlockBeforeByCount (cursorTrace (columnCursor (expandedRun whole))) (measuredBlock a) (measuredBlock b)
       (replace {p = \ends => LTE (fst ends) (snd ends)}
         (sym (cong2 MkPair (trans (o19PrefixThroughCount (measuredBlock a)) (cong2 (+) (measuredStart a) (measuredWidth a))) (measuredStart b))) bound)
+
+||| Actual production-shaped operational block swap for an arbitrarily
+||| long core-only actor order, using R210's local selected crossing labels.
+||| No extra actor is removed from the order or given a reached-block oracle.
+export
+0 o19OperationalAllExpandedCores :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  ((actor : name) -> (member : Elem actor sourceOrder) -> ActorLifecycleCore nameEq actor (blockBody (decomposedBlock blocks actor member))) ->
+  O19LocalLabels (O19OwnedPaperLabel (actorLeft swap)) (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  O19LocalLabels (O19ExpandedRightLabel (actorLeft swap) (actorRight swap)) (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  (O19AtMostOneExternalBlock nameEq (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+      (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))),
+   OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety)
+o19OperationalAllExpandedCores nameEq keyEq protocol swap source blocks bundle safety unique allCore leftLabels rightLabels =
+  (o19SanctionedCoreLeftOneExternal nameEq swap safety (allCore (actorLeft swap) (safetyLeftInOrder safety)),
+   assemble (o19WholeFromExpandedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique
+     (o19ExpandedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique leftLabels rightLabels)))
+  where
+    0 assemble : (whole : O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique) ->
+      OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety
+    assemble whole = o19ExpandedOperationalFromPackages nameEq keyEq protocol swap source blocks bundle safety unique whole
+      (o19ReachedFromAllExpandedCores nameEq keyEq protocol swap source blocks bundle safety unique whole allCore)
