@@ -35,3 +35,21 @@ export
   nativeActionAt (transitionCount pre + position) (appendTransitions pre tail) = nativeActionAt position tail
 nativeActionAtAfterPrefix NoTransitions tail position = Refl
 nativeActionAtAfterPrefix (MoreTransitions _ rest) tail position = nativeActionAtAfterPrefix rest tail position
+
+||| The observed action is the very located native edge, even if an
+||| additional continuation follows the entire occurrence's original spine.
+export
+0 nativeActionAtLocated : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, last : SystemState name key value world error} ->
+  {trace : Transitions first middle} -> (action : Action name key value world error) ->
+  (location : LocatedActionOccurrence action trace) -> (tail : Transitions middle last) ->
+  nativeActionAt (locatedActionOrdinal location) (appendTransitions trace tail) = Just action
+nativeActionAtLocated action (MkLocatedActionOccurrence source target pre (Fired ne ke actual tag fired) post observed split) tail =
+  trans (cong (nativeActionAt (transitionCount pre))
+    (trans (cong (\segment => appendTransitions segment tail) (sym split))
+      (appendTransitionsAssociative pre (MoreTransitions (Fired ne ke actual tag fired) post) tail)))
+    (trans (cong (\position => nativeActionAt position
+      (appendTransitions pre (MoreTransitions (Fired ne ke actual tag fired) (appendTransitions post tail))))
+      (sym (plusZeroRightNeutral (transitionCount pre))))
+      (trans (nativeActionAtAfterPrefix pre (MoreTransitions (Fired ne ke actual tag fired) (appendTransitions post tail)) 0)
+        (cong Just observed)))
