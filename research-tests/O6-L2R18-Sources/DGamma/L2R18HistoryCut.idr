@@ -142,3 +142,35 @@ closeNativeRunAtReset {middle} step pre (NativeRunOpen extended life) =
     pre Refl extended (life Refl))
 closeNativeRunAtReset step pre (NativeRunClosed cut) =
   NativeRunClosed (prefixBeforeHistoryCut step cut)
+
+||| Align the decoded history against the ACTUAL native decomposition at
+||| the release. Recursion follows its pre-release transitions; the indexed
+||| snapshot trail forces each head to be that very transition.
+export
+0 nativePrefixFromHistory : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, releaseSource, releaseTarget, finalState : SystemState name key value world error} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (pre : Transitions first releaseSource) -> (releaseStep : Transition releaseSource releaseTarget) ->
+  (post : Transitions releaseTarget finalState) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+    (appendTransitions pre (MoreTransitions releaseStep post))) ->
+  (seen : Bool) ->
+  (0 path : PhaseHistoryPath actor seen (transitionCount pre) (phaseEvents nameEq trail)) ->
+  NativePrefixHistory nameEq actor seen pre
+nativePrefixFromHistory nameEq actor NoTransitions releaseStep post trail seen path =
+  emptyPrefix (phaseEvents nameEq trail) seen path
+  where
+    0 emptyPrefix : (events : List (Maybe name, Bool)) -> (seen : Bool) ->
+      (0 atRelease : PhaseHistoryPath actor seen 0 events) ->
+      NativePrefixHistory nameEq actor seen (NoTransitions {state = releaseSource})
+    emptyPrefix _ _ (HistoryRelease owned) = NativeRunOpen ExtendedLifecycleEnd (\impossibleSeen => absurd impossibleSeen)
+nativePrefixFromHistory nameEq actor (MoreTransitions _ pre) releaseStep post
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) _ later)
+  seen (HistoryOwned owned path) =
+  growOwnedNativeRun nameEq actor (Fired ne ke action tag checked) pre action Refl owned seen
+    (nativePrefixFromHistory nameEq actor pre releaseStep post later (seen || isLifecycleAction action) path)
+nativePrefixFromHistory nameEq actor (MoreTransitions _ pre) releaseStep post
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) _ later)
+  seen (HistoryReset path) =
+  closeNativeRunAtReset (Fired ne ke action tag checked) pre
+    (nativePrefixFromHistory nameEq actor pre releaseStep post later False path)
