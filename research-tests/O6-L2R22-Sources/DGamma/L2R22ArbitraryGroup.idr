@@ -292,3 +292,36 @@ noReleasesInFilteredTail guard releases (head :: tail) start each = next (guard 
     next True exact = trans (cong (foldl (\acc, entry => acc ++ releases entry) start) (filterObservedHead guard head tail True exact))
       (trans (cong (\first => foldl (\acc, entry => acc ++ releases entry) first (filter guard tail))
         (trans (cong (start ++) (each head Here)) (appendNilRightNeutral start))) fromTail)
+
+||| The inherited common maximum from one real key release and any number
+||| of earlier/later catalog entries without their own release. This is
+||| arithmetic over producer-owned observations, not a phase oracle.
+export
+0 inheritedAnchorAt : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {trace : Transitions initial final} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (first : RootCatalogEntry name key world error value) -> (later : List (RootCatalogEntry name key world error value)) ->
+  (slot, bound : Nat) ->
+  (0 actual : scanRootCatalog 0 whole = first :: later) -> (0 before : LTE (catalogOrdinal first) bound) ->
+  (0 released : scanReleaseOrdinals nameEq keyEq (catalogComponent first) 0 (catalogOrdinal first) whole = [slot]) ->
+  (0 noOther : (entry : RootCatalogEntry name key world error value) -> (0 seen : Elem entry later) ->
+      scanReleaseOrdinals nameEq keyEq (catalogComponent entry) 0 (catalogOrdinal entry) whole = []) ->
+  anchorOf nameEq keyEq whole bound = Just (S slot)
+inheritedAnchorAt {name} {key} {world} {error} {value} nameEq keyEq whole first later slot bound actual before released noOther =
+  trans (cong (\catalog => lastReleaseCut (concatMap releases (filter keep catalog))) actual)
+    (trans (cong (\items => lastReleaseCut (concatMap releases items))
+      (filterObservedHead keep first later True (nativeLe (catalogOrdinal first) bound before)))
+      (cong lastReleaseCut (trans
+        (cong (\acc => foldl (\current, entry => current ++ releases entry) acc (filter keep later)) released)
+        (noReleasesInFilteredTail keep releases later [slot] noOther))))
+  where
+    0 releases : RootCatalogEntry name key world error value -> List Nat
+    releases entry = scanReleaseOrdinals nameEq keyEq (catalogComponent entry) 0 (catalogOrdinal entry) whole
+    0 keep : RootCatalogEntry name key world error value -> Bool
+    keep entry = catalogOrdinal entry <= bound
+    0 nativeLe : (x,y : Nat) -> (0 ordered : LTE x y) -> (x <= y) = True
+    nativeLe Z Z _ = Refl
+    nativeLe Z (S y) _ = Refl
+    nativeLe (S x) (S y) (LTESucc earlier) = nativeLe x y earlier
+    nativeLe (S x) Z ordered = absurd ordered
