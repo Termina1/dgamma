@@ -163,7 +163,7 @@ r212FixtureTotal = extract (checkTraceComponentsTotal (the (DecEq Nat) %search) 
 
 0 r212InsertionPosition : (selected, position : Nat) ->
   rawInsertionNameAt Nat ToyKey ToyRuntime String ToyValue position r212FixtureTrace = Just selected ->
-  position = (case selected of 0 => 1; 1 => 5; 2 => 9; _ => 0)
+  position = (ifThenElse (lte selected 2) (1 + 4 * selected) 0)
 r212InsertionPosition selected Z observed = case observed of Refl => Refl
 r212InsertionPosition selected (S Z) observed = case observed of Refl => Refl
 r212InsertionPosition selected (S (S Z)) observed = case observed of Refl impossible
@@ -177,3 +177,14 @@ r212InsertionPosition selected (S (S (S (S (S (S (S (S (S Z))))))))) observed = 
 r212InsertionPosition selected (S (S (S (S (S (S (S (S (S (S Z)))))))))) observed = case observed of Refl impossible
 r212InsertionPosition selected (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) observed = case observed of Refl impossible
 r212InsertionPosition selected (S (S (S (S (S (S (S (S (S (S (S (S later)))))))))))) observed = case observed of Refl impossible
+
+public export
+0 r212FixtureUnique : UniqueRawNameInsertions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r212FixtureTrace
+r212FixtureUnique = MkUniqueRawNameInsertions
+  {name = Nat} {key = ToyKey} {world = ToyRuntime} {error = String} {value = ToyValue}
+  {nameEq = the (DecEq Nat) %search} {keyEq = the (DecEq ToyKey) %search}
+  {initial = r212FixtureState 0} {finalState = r212FixtureState 12} {trace = r212FixtureTrace} (\selected, leftParent, rightParent, leftComponent, rightComponent, left, right =>
+  trans (r212InsertionPosition selected (locatedActionOrdinal left)
+    (rawInsertionNameAtLocated Nat ToyKey ToyRuntime String ToyValue r212FixtureTrace selected leftParent leftComponent left))
+    (sym (r212InsertionPosition selected (locatedActionOrdinal right)
+      (rawInsertionNameAtLocated Nat ToyKey ToyRuntime String ToyValue r212FixtureTrace selected rightParent rightComponent right))))
