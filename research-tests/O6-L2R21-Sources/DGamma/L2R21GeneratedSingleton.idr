@@ -165,3 +165,17 @@ generatedOriginalBlock = originalReleaseBlock groupReleaseEpisode suffix
     suffix = appendTransitions (generatedOldTrace generatedSingletonSource)
       (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
         OInsertTag (generatedLateRoot generatedSingletonSource)) NoTransitions)
+
+||| Concrete locations in the original trace: generated Child1, authentic
+||| child-actor0 Life, local Remove1, then two native Retires before Root4.
+public export
+0 generatedOriginalPositions :
+  (nativeActionAt 1 (appendTransitions (episodePrefixTrace groupReleaseEpisode) (attachedAfter generatedOriginalBlock)) =
+      Just (OInsert 1 (ChildOf 0) (anchorComponent True)),
+   nativeActionAt 2 (appendTransitions (episodePrefixTrace groupReleaseEpisode) (attachedAfter generatedOriginalBlock)) = Just (LAdvance 0),
+   nativeActionAt 4 (appendTransitions (episodePrefixTrace groupReleaseEpisode) (attachedAfter generatedOriginalBlock)) = Just (ORemove 1),
+   nativeActionAt 5 (appendTransitions (episodePrefixTrace groupReleaseEpisode) (attachedAfter generatedOriginalBlock)) = Just (ORetire 2),
+   nativeActionAt 6 (appendTransitions (episodePrefixTrace groupReleaseEpisode) (attachedAfter generatedOriginalBlock)) = Just (ORetire 3),
+   nativeActionAt 7 (appendTransitions (episodePrefixTrace groupReleaseEpisode) (attachedAfter generatedOriginalBlock)) =
+      Just (OInsert 4 Root (anchorComponent True)))
+generatedOriginalPositions = (Refl, Refl, Refl, Refl, Refl, Refl)
