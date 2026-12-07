@@ -107,3 +107,14 @@ observeProvisionStage rows
       ReachableSuffix [] (head :: tail) -> Void
     noStage SuffixHere impossible
     noStage (SuffixLater earlier) impossible
+
+0 provisionStageEffectRuns : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> {actor : Nat} ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor trace) ->
+  (semantics : ProvisionStageSemantics stage) -> (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  iteratorStageEffect stage origin = Just
+    (setEffectTable @{stageNameEq semantics} actor emptyContext origin,
+     yieldedInverseEffectMap (stageNameEq semantics) (stageKeyEq semantics) actor toyEmptySpec id,
+     MkIteratorContinuation {deps = []} {provision = toyEmptySpec} [])
+provisionStageEffectRuns stage@(StageFromAdvance nameEq keyEq n tag checked location fiber found remaining acc view life step rest suffix) semantics origin =
+  rewrite stageEvaluates semantics origin in Refl
