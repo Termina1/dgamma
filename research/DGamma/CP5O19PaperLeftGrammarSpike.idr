@@ -87,3 +87,28 @@ o19PaperLabelsExcludeForcedTail block core (MoreTransitions step rest) split ord
     noRootLabel OwnedBeginLabel impossible
     noRootLabel OwnedIterLabel impossible
     noRootLabel OwnedFinishLabel impossible
+
+||| Recover the selected source core from its own production grammar and
+||| actual owned-paper labels. This removes a redundant core caller premise;
+||| it does not enlarge the accepted left action class.
+export
+0 o19PaperLabelsReconstructCore :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, last : SystemState name key value world error} -> {source : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner source) ->
+  O19LocalLabels (O19OwnedPaperLabel owner) (actorBlockTrace block) -> ActorLifecycleCore nameEq owner (blockBody block)
+o19PaperLabelsReconstructCore block labels = observe (blockBody block) Refl (blockActorOnly block)
+  where
+    0 observe : (body : Transitions (blockStart block) (blockEnd block)) -> body = blockBody block ->
+      ActorLifecycleOnly nameEq owner body -> ActorLifecycleCore nameEq owner (blockBody block)
+    observe _ exact (ActorWithoutForcedRoots core grammar) = replace {p = ActorLifecycleCore nameEq owner} exact grammar
+    observe _ exact (ActorWithForcedRoots core grammar NoTransitions ordered) =
+      replace {p = ActorLifecycleCore nameEq owner} (trans (sym (dropEmpty core)) exact) grammar
+      where
+        0 dropEmpty : {a, b : SystemState name key value world error} -> (spine : Transitions a b) ->
+          appendTransitions spine NoTransitions = spine
+        dropEmpty NoTransitions = Refl
+        dropEmpty (MoreTransitions head rest) = cong (MoreTransitions head) (dropEmpty rest)
+    observe _ exact (ActorWithForcedRoots core grammar (MoreTransitions step rest) ordered) =
+      void (uninhabited (o19PaperLabelsExcludeForcedTail block core (MoreTransitions step rest) exact ordered labels))
