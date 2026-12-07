@@ -132,3 +132,15 @@ o19EmbedLocalOrdinal global earlier body later exact position
           (trans (sym (appendTransitionsAssociative inside (MoreTransitions step tail) later))
             (cong (\segment => appendTransitions segment later) bodyExact))) exact)))
     (trans (o19TransitionCountAppend earlier inside) (cong (transitionCount earlier +) index))
+
+export
+0 o19EmbeddedLocalMember :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, enter, exit, last : SystemState name key value world error} ->
+  (global : Transitions first last) -> (earlier : Transitions first enter) ->
+  (body : Transitions enter exit) -> (later : Transitions exit last) ->
+  (exact : appendTransitions earlier (appendTransitions body later) = global) ->
+  (position : Nat) -> (local : O19OccurrenceAt name key world error value body position) ->
+  OccursIn (locatedTransition (atLocation (o19EmbedLocalOrdinal global earlier body later exact position local))) body
+o19EmbeddedLocalMember global earlier body later exact position
+  (MkO19OccurrenceAt action location@(MkLocatedActionOccurrence _ _ _ _ _ _ _) index) = o19LocatedMember location
