@@ -468,3 +468,38 @@ o19LocalOriginAtReachedOrdinal {source} chain local occurrence exact =
       (o19LocatedPhysical (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) occurrence)))
     (o19LocatedPhysical (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) (atLocation (forwardOccurrence (physicalHit local)))))
     (physicalOriginInSegment local)
+
+||| At a real adjacent cut, CHECK whether its left edge is the relocation
+||| of the selected original coordinate. On success use the actual K20
+||| sealed replay, not an unchecked value occurrence or chosen new cursor.
+export
+0 o19SanctionedControlActivationAtCoordinate :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState, first, middle, last : SystemState name key value world error} -> (source : Transitions initial finalState) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq source) ->
+  (earlier : Transitions initial first) -> (left : Transition first middle) -> (right : Transition middle last) ->
+  (later : Transitions last (cursorFinal current)) ->
+  (exact : appendTransitions earlier (MoreTransitions left (MoreTransitions right later)) = cursorTrace current) ->
+  (coordinate : Nat) -> LT coordinate (transitionCount (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))) ->
+  {controlled : name} -> (action : Action name key value world error) -> O19LocalControl controlled action ->
+  (labelled : transitionAction left = action) -> PaperActivationStep right -> transitionActor right = actorRight swap ->
+  Maybe (fiber : Fiber name key value world error **
+    (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+      (AdjacentSwapResult name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right later diamond,
+       lookupFiber @{nameEq} controlled (registry first) = Just fiber,
+       lookupFiber @{nameEq} controlled (registry (swappedMiddle diamond)) = Just fiber)))
+o19SanctionedControlActivationAtCoordinate nameEq keyEq protocol swap source blocks bundle safety unique current earlier left right later exact coordinate bound action control labelled activation owned =
+  case o19ForwardBodyPhysical (cursorDerivation current) (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) coordinate bound of
+    chosen => case decEq (transitionCount earlier) (forwardOrdinal (physicalHit chosen)) of
+      No other => Nothing
+      Yes same => Just (o19SanctionedControlActivationAtOrigin nameEq keyEq protocol swap source blocks bundle safety unique current
+        earlier left right later exact
+        (o19LocalOriginAtReachedOrdinal (cursorDerivation current) chosen
+          (locatedFirstAfterPrefix (cursorTrace current) earlier left (MoreTransitions right later) exact) same)
+        action control labelled activation owned)
