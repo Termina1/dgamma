@@ -118,3 +118,52 @@ record O19UntouchedWordFrame
     isLifecycleAction action = True -> Not (actionOwner action = selected)
   0 untouchedFrameNoLater : (action : Action name key value world error) -> Elem action untouchedAfterWord ->
     isLifecycleAction action = True -> Not (actionOwner action = selected)
+
+||| Exact physical word placement for an untouched block before the pair.
+||| Outside-lifecycle is transported only in the flank that rotated.
+export
+0 o19ExpandedUntouchedBeforeFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, last : SystemState name key value world error} -> {source : Transitions first last} ->
+  {left, right, selected : name} ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (pair : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  transitionCount (betweenBlocks pair) = 0 ->
+  (run : O19ColumnRun name key world error value protocol nameEq keyEq source (traceBeforeBlock leftBlock)
+    (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock))) ->
+  (untouched : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  (nearby : BlockBefore name key world error value nameEq keyEq source selected left untouched leftBlock) ->
+  O19UntouchedWordFrame name key world error value nameEq keyEq selected (cursorTrace (columnCursor run)) untouched
+o19ExpandedUntouchedBeforeFrame leftBlock rightBlock pair adjacent run untouched nearby =
+  MkO19UntouchedWordFrame priorUntouched (gap ++ movedTail) placement (o19ActionWordLength (traceBeforeBlock untouched))
+    (o19NoLifecycleWordMember selected (traceBeforeBlock untouched) (noEarlierLifecycle untouched))
+    (\action, member => o19NoLifecycleWordMember selected (traceAfterBlock untouched) (noLaterLifecycle untouched) action
+      (replace {p = Elem action} (sym originalFlank) (o19SwapWordMember gap leftWord rightWord suffixWord member)))
+  where
+    0 prefixWord : List (Action name key value world error)
+    prefixWord = o19ActionWord (traceBeforeBlock leftBlock)
+    0 leftWord : List (Action name key value world error)
+    leftWord = o19ActionWord (actorBlockTrace leftBlock)
+    0 rightWord : List (Action name key value world error)
+    rightWord = o19ActionWord (actorBlockTrace rightBlock)
+    0 suffixWord : List (Action name key value world error)
+    suffixWord = o19ActionWord (traceAfterBlock rightBlock)
+    0 gap : List (Action name key value world error)
+    gap = o19ActionWord (betweenBlocks nearby)
+    0 bodyUntouched : List (Action name key value world error)
+    bodyUntouched = o19ActionWord (actorBlockTrace untouched)
+    0 priorUntouched : List (Action name key value world error)
+    priorUntouched = o19ActionWord (traceBeforeBlock untouched)
+    0 movedTail : List (Action name key value world error)
+    movedTail = rightWord ++ (leftWord ++ suffixWord)
+    0 originalFlank : o19ActionWord (traceAfterBlock untouched) = gap ++ (leftWord ++ (rightWord ++ suffixWord))
+    originalFlank = trans (o19OrderedAfterWord untouched leftBlock nearby)
+      (cong (gap ++) (cong (leftWord ++) (snd (o19SourceAdjacentWords leftBlock rightBlock pair adjacent))))
+    0 placement : o19ActionWord (cursorTrace (columnCursor run)) = priorUntouched ++ (bodyUntouched ++ (gap ++ movedTail))
+    placement = trans (o19ExpandedSwapWord (traceBeforeBlock leftBlock) leftWord rightWord suffixWord run)
+      (trans (cong (++ movedTail) (trans (o19OrderedBeforeWord untouched leftBlock nearby)
+        (cong (++ gap) (o19PrefixThroughWord untouched))))
+        (trans (sym (appendAssociative (priorUntouched ++ bodyUntouched) gap movedTail))
+          (sym (appendAssociative priorUntouched bodyUntouched (gap ++ movedTail)))))
