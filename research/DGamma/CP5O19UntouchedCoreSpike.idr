@@ -574,3 +574,45 @@ o19CoreSiteBoundary nameEq keyEq protocol swap source blocks bundle safety early
           (actorPrefix swap ++ [actorLeft swap, actorRight swap]) (actorSuffix swap)
           (replace {p = UniqueKeys} (appendAssociative (actorPrefix swap) [actorRight swap, actorLeft swap] (actorSuffix swap)) newUnique)
           p (replace {p = BeforeIn x y} (appendAssociative (actorPrefix swap) [actorRight swap, actorLeft swap] (actorSuffix swap)) order)))
+
+||| Reached package for arbitrary target order in the core-only subdomain.
+||| Every selector is extracted from actual membership and every mixed-order
+||| gap is reconstructed on the exact trace of the produced Whole.
+export
+0 o19ReachedFromAllExpandedCores :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (whole : O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique) ->
+  ((actor : name) -> (member : Elem actor sourceOrder) -> ActorLifecycleCore nameEq actor (blockBody (decomposedBlock blocks actor member))) ->
+  O19ReachedUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique whole
+o19ReachedFromAllExpandedCores nameEq keyEq protocol swap source blocks bundle safety unique whole allCore =
+  MkO19ReachedUnconditionalObligation (\actor, member => measuredBlock (choose member))
+    (\early, late, earlyIn, lateIn, order => physicalOrder (choose earlyIn) (choose lateIn)
+      (o19CoreSiteBoundary nameEq keyEq protocol swap source blocks bundle safety (site earlyIn) (site lateIn) order))
+  where
+    0 site : {actor : name} -> Elem actor targetOrder -> O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) actor
+    site {actor} member = o19ClassifySwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap)
+      (replace {p = Elem actor} (actorAfterExact swap) member)
+    0 choose : {actor : name} -> (member : Elem actor targetOrder) ->
+      O19MeasuredBlock name key world error value nameEq keyEq actor (cursorTrace (columnCursor (expandedRun whole)))
+        (o19CoreTargetSiteStart swap blocks (safetyLeftInOrder safety) (safetyRightInOrder safety) (site member))
+        (actorBlockTransitionCount (decomposedBlock blocks actor (o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) (site member))))
+    choose member = o19MeasureCoreAtSite nameEq keyEq protocol swap source blocks bundle safety unique whole allCore
+      (o19ReachedSelectedMeasured nameEq keyEq protocol source
+        (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))
+        (safetyBlocksOrdered safety) bundle unique (allCore (actorLeft swap) (safetyLeftInOrder safety))
+        (allCore (actorRight swap) (safetyRightInOrder safety)) (expandedRun whole)) (site member)
+    0 physicalOrder : {early, late : name} -> {earlyStart, earlyWidth, lateStart, lateWidth : Nat} ->
+      (a : O19MeasuredBlock name key world error value nameEq keyEq early (cursorTrace (columnCursor (expandedRun whole))) earlyStart earlyWidth) ->
+      (b : O19MeasuredBlock name key world error value nameEq keyEq late (cursorTrace (columnCursor (expandedRun whole))) lateStart lateWidth) ->
+      LTE (earlyStart + earlyWidth) lateStart ->
+      BlockBefore name key world error value nameEq keyEq (cursorTrace (columnCursor (expandedRun whole))) early late (measuredBlock a) (measuredBlock b)
+    physicalOrder a b bound = o19BlockBeforeByCount (cursorTrace (columnCursor (expandedRun whole))) (measuredBlock a) (measuredBlock b)
+      (replace {p = \ends => LTE (fst ends) (snd ends)}
+        (sym (cong2 MkPair (trans (o19PrefixThroughCount (measuredBlock a)) (cong2 (+) (measuredStart a) (measuredWidth a))) (measuredStart b))) bound)
