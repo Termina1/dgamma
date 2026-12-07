@@ -209,3 +209,28 @@ triState = choose
     choose 13 = tailTwo
     choose 14 = tailThree
     choose _ = thirdRoot
+
+public export
+record TriChecks where
+  constructor MkTriChecks
+  0 gValid : registryWellFormed @{fst triDictionaries} @{snd triDictionaries} (triState 0) = True
+  0 gBegin : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (LBegin 0) (triState 0) = Just (LBeginTag, triState 1)
+  0 gSpawn : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries}
+    (OInsert 1 (ChildOf 0) (triLeaf (Just 0))) (triState 1) = Just (OInsertTag, triState 2)
+  0 gFinish : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (LAdvance 0) (triState 2) = Just (LFinishTag, triState 3)
+  0 gRetire1 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (ORetire 1) (triState 3) = Just (ORetireTag, triState 4)
+  0 gRemove1 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (ORemove 1) (triState 4) = Just (ORemoveTag, triState 5)
+  0 gRoot4 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries}
+    (OInsert 4 Root (triLeaf (Just 0))) (triState 5) = Just (OInsertTag, triState 6)
+  0 gRetire2 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (ORetire 2) (triState 6) = Just (ORetireTag, triState 7)
+  0 gRoot5 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries}
+    (OInsert 5 Root (triLeaf (Just 1))) (triState 7) = Just (OInsertTag, triState 8)
+  0 gRetire3 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (ORetire 3) (triState 8) = Just (ORetireTag, triState 9)
+  0 gRoot7 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries}
+    (OInsert 7 Root (triLeaf (Just 2))) (triState 9) = Just (OInsertTag, triState 10)
+  0 gEarly5 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries}
+    (OInsert 5 Root (triLeaf (Just 1))) (triState 6) = Just (OInsertTag, triState 11)
+  0 gEarly7 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries}
+    (OInsert 7 Root (triLeaf (Just 2))) (triState 11) = Just (OInsertTag, triState 12)
+  0 gTail2 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (ORetire 2) (triState 12) = Just (ORetireTag, triState 13)
+  0 gTail3 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (ORetire 3) (triState 13) = Just (ORetireTag, triState 14)
