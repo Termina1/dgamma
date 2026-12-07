@@ -134,3 +134,27 @@ groupTerminalPlaced {name} {key} {world} {error} {value} {nameEq} {keyEq} {actor
     bundleTrail = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary firstEdge (MoreTransitions nextEdge NoTransitions)
       (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep afterFirst nextEdge NoTransitions
         (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (groupAfterSecond normal)))
+
+||| Decode every actual physical birth as a member when the complete trail
+||| catalog equals this placed group's catalog. This accepts the native
+||| location, not a purported matching ordinal or a pre-existing member.
+public export
+0 allPhysicalBirthsPlaced : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {cut : Nat} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace} ->
+  (placement : PlacedBundle name key world error value nameEq keyEq trail cut) ->
+  (0 wholeGroup : scanRootCatalog 0 trail = placedRootsAt nameEq keyEq trail cut) ->
+  (root : name) -> (component : Component key value world error) ->
+  (birth : LocatedActionOccurrence (OInsert root Root component) trace) ->
+  DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq trace
+    (OInsert root Root component) (locatedActionOrdinal birth)
+allPhysicalBirthsPlaced {name} {key} {world} {error} {value} {trace} {nameEq} {keyEq} {trail}
+  placement wholeGroup root component birth =
+  case scanRootLookupComplete 0 trail (locatedActionOrdinal birth) root component (occurrenceObserved birth) of
+    MkRootCatalogContains item found samePlace sameAction =>
+      replace {p = \action => DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq trace
+        action (locatedActionOrdinal birth)} sameAction
+        (replace {p = DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq trace
+          (OInsert (catalogRoot item) Root (catalogComponent item))} samePlace
+          (placedCatalogCoverage placement item (replace {p = Elem item} wholeGroup found)))
