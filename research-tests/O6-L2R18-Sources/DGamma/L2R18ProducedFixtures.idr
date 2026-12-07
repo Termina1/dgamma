@@ -55,3 +55,34 @@ anchorProducedPhases True True = produceForcedRootPhases (fst fixtureDictionarie
   (researchAvailability (anchorTrail True)) Refl (MkRootCatalogEntry 6 4 (anchorComponent True)) Here (KeyForces Here Refl)
 anchorProducedPhases True False = produceForcedRootPhases (fst fixtureDictionaries) (snd fixtureDictionaries)
   (researchAvailability (anchorTrail True)) Refl (MkRootCatalogEntry 8 5 (anchorComponent False)) (There Here) (KeyForces (There Here) Refl)
+
+||| Check both native release cuts in each word against the phases actually
+||| returned by the producer. No reduction of an opaque proof body is needed.
+export
+0 anchorProducedCutAgreement : (crossed, firstRoot : Bool) ->
+  transitionCount (phasePrefix (anchorProducedPhases crossed firstRoot)) +
+  transitionCount (phaseCore (anchorProducedPhases crossed firstRoot)) = (if firstRoot then 4 else 6)
+anchorProducedCutAgreement False True = endAgrees (anchorProducedPhases False True) Refl
+  where
+    0 endAgrees : {trace : Transitions (anchorState 0) (anchorState 9)} ->
+      {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace} ->
+      {entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)} ->
+      {cut : Nat} ->
+      (phase : ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) trail entry) ->
+      (0 found : anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) trail (catalogOrdinal entry) = Just cut) ->
+      transitionCount (phasePrefix phase) + transitionCount (phaseCore phase) = cut
+    endAgrees phase found =
+      trans (cong (transitionCount (phasePrefix phase) +) (phaseReleaseEndsCore phase))
+        (injective (trans (sym (phaseAnchorEquation phase)) found))
+anchorProducedCutAgreement False False =
+  trans (cong (transitionCount (phasePrefix (anchorProducedPhases False False)) +)
+    (phaseReleaseEndsCore (anchorProducedPhases False False)))
+    (injective (sym (phaseAnchorEquation (anchorProducedPhases False False))))
+anchorProducedCutAgreement True True =
+  trans (cong (transitionCount (phasePrefix (anchorProducedPhases True True)) +)
+    (phaseReleaseEndsCore (anchorProducedPhases True True)))
+    (injective (sym (phaseAnchorEquation (anchorProducedPhases True True))))
+anchorProducedCutAgreement True False =
+  trans (cong (transitionCount (phasePrefix (anchorProducedPhases True False)) +)
+    (phaseReleaseEndsCore (anchorProducedPhases True False)))
+    (injective (sym (phaseAnchorEquation (anchorProducedPhases True False))))
