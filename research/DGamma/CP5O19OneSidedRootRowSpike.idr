@@ -139,3 +139,31 @@ data O19OneSidedRightLabel :
   OneSidedRootInsert : {name, key, world, error : Type} -> {value : key -> Type} ->
     {left, right : name} -> (root : name) -> (component : Component key value world error) ->
     Not (root = left) -> O19OneSidedRightLabel left right (OInsert root Root component) OInsertTag
+
+export
+0 o19DispatchOneSidedRow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, originalLast, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (original : Transitions first originalLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder original) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq original) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap original blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq original) ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq original) ->
+  (earlier : Transitions first before) -> (left : Transitions before rightBefore) ->
+  (right : Transition rightBefore rightAfter) -> (later : Transitions rightAfter (cursorFinal current)) ->
+  (exact : appendTransitions earlier (appendTransitions left (MoreTransitions right later)) = cursorTrace current) ->
+  (owned : O19OwnedPaperActivations (actorLeft swap) left) ->
+  (action : Action name key value world error) -> (tag : RuleTag) -> transitionAction right = action -> transitionTag right = tag ->
+  O19OneSidedRightLabel (actorLeft swap) (actorRight swap) action tag ->
+  O19ExpandedRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right later
+o19DispatchOneSidedRow nameEq keyEq protocol swap original blocks bundle safety unique current earlier left right later exact owned action tag labelled tagged
+  (OneSidedOrdinary ordinary) =
+    o19DispatchExpandedRow nameEq keyEq protocol swap original blocks bundle safety unique current earlier left right later
+      exact owned action tag labelled tagged ordinary
+o19DispatchOneSidedRow nameEq keyEq protocol swap original blocks bundle safety unique current earlier left right later exact owned _ _ labelled tagged
+  (OneSidedRootInsert root component distinct) =
+    o19BubbleRootAcrossOwned nameEq keyEq protocol (actorLeft swap) root component (cursorTrace current)
+      earlier left right later exact (cursorBundle current) (cursorUnique current) labelled owned distinct
