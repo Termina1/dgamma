@@ -160,3 +160,20 @@ r212FixtureTotal = extract (checkTraceComponentsTotal (the (DecEq Nat) %search) 
       isJust result = True -> TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r212FixtureTrace
     extract Nothing passes = case passes of Refl impossible
     extract (Just totality) passes = totality
+
+0 r212InsertionPosition : (selected, position : Nat) ->
+  rawInsertionNameAt Nat ToyKey ToyRuntime String ToyValue position r212FixtureTrace = Just selected ->
+  position = (case selected of 0 => 1; 1 => 5; 2 => 9; _ => 0)
+r212InsertionPosition selected Z observed = case observed of Refl => Refl
+r212InsertionPosition selected (S Z) observed = case observed of Refl => Refl
+r212InsertionPosition selected (S (S Z)) observed = case observed of Refl impossible
+r212InsertionPosition selected (S (S (S Z))) observed = case observed of Refl impossible
+r212InsertionPosition selected (S (S (S (S Z)))) observed = case observed of Refl impossible
+r212InsertionPosition selected (S (S (S (S (S Z))))) observed = case observed of Refl => Refl
+r212InsertionPosition selected (S (S (S (S (S (S Z)))))) observed = case observed of Refl impossible
+r212InsertionPosition selected (S (S (S (S (S (S (S Z))))))) observed = case observed of Refl impossible
+r212InsertionPosition selected (S (S (S (S (S (S (S (S Z)))))))) observed = case observed of Refl impossible
+r212InsertionPosition selected (S (S (S (S (S (S (S (S (S Z))))))))) observed = case observed of Refl => Refl
+r212InsertionPosition selected (S (S (S (S (S (S (S (S (S (S Z)))))))))) observed = case observed of Refl impossible
+r212InsertionPosition selected (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) observed = case observed of Refl impossible
+r212InsertionPosition selected (S (S (S (S (S (S (S (S (S (S (S (S later)))))))))))) observed = case observed of Refl impossible
