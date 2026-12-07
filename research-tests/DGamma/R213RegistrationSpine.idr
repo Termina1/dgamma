@@ -188,3 +188,22 @@ licensedNext : {name, key, world, error : Type} -> {value : key -> Type} ->
 licensedNext first action = case checkedApplyAction action first of
   Nothing => first
   Just (tag, next) => next
+
+||| A scalar check avoids making every literal producer compare two
+||| computed registry states or proof-bearing accumulators.
+public export
+0 checkedEdgeByTag : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name => DecEq key =>
+  (first : SystemState name key value world error) ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  map fst (checkedApplyAction action first) = Just tag ->
+  checkedApplyAction action first = Just (tag, licensedNext first action)
+checkedEdgeByTag first action tag passed =
+  select (checkedApplyAction action first) Refl passed
+  where
+    0 select : (result : Maybe (RuleTag, SystemState name key value world error)) ->
+      checkedApplyAction action first = result -> map fst result = Just tag ->
+      checkedApplyAction action first = Just (tag, licensedNext first action)
+    select Nothing known accepted = case accepted of Refl impossible
+    select (Just (actual, next)) known accepted = case accepted of
+      Refl => rewrite known in Refl
