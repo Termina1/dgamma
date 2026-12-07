@@ -76,3 +76,19 @@ prefixHistoryCheck : {name : Type} -> DecEq name -> Nat -> List (Maybe name, Boo
 prefixHistoryCheck nameEq slot events = maybe False
   (\event => maybe False (\actor => phaseReleaseCheck nameEq actor 0 slot False events) (fst event))
   (head' (drop slot events))
+
+||| Check a candidate seed against the actual target catalog/ordinal, but
+||| locate the release strictly within the shared prefix. Unlike the full
+||| scanner, this refuses any selected release beyond the physical cut.
+public export
+prefixSeedCheck : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, boundary, last : SystemState name key value world error} ->
+  {0 pre : Transitions first boundary} -> {0 trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (entry, seed : RootCatalogEntry name key world error value) -> (slot : Nat) -> Bool
+prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot =
+  (lte (catalogOrdinal seed) (catalogOrdinal entry) && keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed)) &&
+  (elemDec slot (releaseOrdinalScan nameEq keyEq (catalogComponent seed) prefixTrail) &&
+    prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail))
