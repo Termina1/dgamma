@@ -212,3 +212,30 @@ groupRealYield = MkParentRegistrationYield
   (setFiberLifecycle (freshFiber birthProgramComponent (ChildOf 6))
     (Reloading (componentProgram birthProgramComponent) id EmptyView)) Refl
   (head (componentProgram birthProgramComponent)) [] id EmptyView Refl Here 0 1 Refl Refl 7 Refl Refl
+
+||| Begin0 is a child's own lifecycle (parent6); its own hosted Child1 is
+||| generated in the same core, and its actual last ORemove releases True.
+public export
+0 groupReleaseEpisode : ReleaseEpisode Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (anchorComponent True) (groupState 0) (groupState 5)
+groupReleaseEpisode = MkReleaseEpisode (groupState 0) (groupState 1) (groupState 4) NoTransitions
+  (MkBeginStep (gBegin groupFixtureChecks))
+  (MoreTransitions spawn (MoreTransitions finish (MoreTransitions retire NoTransitions)))
+  1 (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) True (gRemove1 groupFixtureChecks) NoLifecycleByEnd
+  (ExtendedYieldedRegistrationStep spawn (MoreTransitions finish (MoreTransitions retire NoTransitions)) Refl
+    (ExtendedLifecycleStep finish (MoreTransitions retire NoTransitions) Refl Refl
+      (ExtendedChildRetireStep retire NoTransitions 1 (freshFiber (anchorComponent True) (ChildOf 0))
+        Refl Refl Refl ExtendedLifecycleEnd)))
+  (EarlierLifeThere spawn (EarlierLifeHere finish (MoreTransitions retire NoTransitions) Refl Refl))
+  (InstalledStep (OInsert 1 (ChildOf 0) (anchorComponent True)) OInsertTag (gSpawn groupFixtureChecks) _ Refl
+    (InstalledStep (LAdvance 0) LFinishTag (gFinish groupFixtureChecks) _ Refl
+      (InstalledStep (ORetire 1) ORetireTag (gRetire1 groupFixtureChecks) NoTransitions Refl (InstalledEnd Refl))))
+  Refl Refl Here Here
+  where
+    0 spawn : Transition (groupState 1) (groupState 2)
+    spawn = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 1 (ChildOf 0) (anchorComponent True))
+      OInsertTag (gSpawn groupFixtureChecks)
+    0 finish : Transition (groupState 2) (groupState 3)
+    finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 0) LFinishTag (gFinish groupFixtureChecks)
+    0 retire : Transition (groupState 3) (groupState 4)
+    retire = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 1) ORetireTag (gRetire1 groupFixtureChecks)
