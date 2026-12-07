@@ -74,3 +74,13 @@ o19ExternalPreservesRootBirths (SkipRightInternal step rest excluded tail) =
 o19ExternalPreservesRootBirths (MatchExternalInput action left leftRest leftRoot right rightRest rightRoot leftExact rightExact tail) =
   rewrite leftExact in rewrite rightExact in
     cong (o19RootBirthHead action ++) (o19ExternalPreservesRootBirths tail)
+
+0 o19RootBirthWordAppend :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, b, c : SystemState name key value world error} ->
+  (prior : Transitions a b) -> (later : Transitions b c) ->
+  o19RootBirthWord (appendTransitions prior later) = o19RootBirthWord prior ++ o19RootBirthWord later
+o19RootBirthWordAppend NoTransitions later = Refl
+o19RootBirthWordAppend (MoreTransitions step rest) later =
+  trans (cong (o19RootBirthHead (transitionAction step) ++) (o19RootBirthWordAppend rest later))
+    (appendAssociative (o19RootBirthHead (transitionAction step)) (o19RootBirthWord rest) (o19RootBirthWord later))
