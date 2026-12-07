@@ -217,3 +217,39 @@ o19ControlRowSourceFiber {name} {key} {world} {error} {value} nameEq keyEq proto
         (replace {p = AlignedTransitions name key world error value nameEq keyEq}
           (sym (trans (appendTransitionsAssociative earlier spine (MoreTransitions right later)) exact)) (replayAligned bundle))))))
     control action
+
+||| A restricted selected-block row. The reached control must originate in
+||| the exact selected right body, and its name has an actual yielded birth
+||| in that body. The latter, not mere child classification, rules out the
+||| left actor. Left spine purity/ownership is the remaining local premise.
+export
+0 o19SanctionedBornControlRow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal, before, rightBefore, rightAfter, birthBefore, birthAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} ->
+  {blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source} ->
+  {premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source} ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq source) ->
+  (earlier : Transitions initial before) -> (spine : Transitions before rightBefore) ->
+  (right : Transition rightBefore rightAfter) -> (later : Transitions rightAfter (cursorFinal current)) ->
+  (exact : appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = cursorTrace current) ->
+  (controlled : name) -> (action : Action name key value world error) ->
+  O19LocalControl controlled action -> (labelled : transitionAction right = action) ->
+  (birth : Transition birthBefore birthAfter) ->
+  OccursIn birth (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  (component : Component key value world error) -> transitionAction birth = OInsert controlled (ChildOf (actorRight swap)) component ->
+  OccursIn (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current))
+    (o19ControlRowInputOccurrence (cursorTrace current) earlier spine right later exact action labelled)))
+    (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  O19OwnedPaperActivations (actorLeft swap) spine ->
+  (fiber : Fiber name key value world error **
+    O19ControlWordRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier spine right later controlled fiber)
+o19SanctionedBornControlRow nameEq keyEq protocol swap safety current earlier spine right later exact controlled action control labelled
+  birth bornHere component inserted controlOriginHere classes =
+    case o19ControlRowSourceFiber nameEq keyEq protocol (cursorTrace current) earlier spine right later exact (cursorBundle current) controlled control labelled of
+      (fiber ** found) => (fiber ** o19BubbleControlWordRow nameEq keyEq protocol (cursorTrace current) earlier spine right later exact
+        (cursorBundle current) (cursorUnique current) (actorLeft swap) controlled control labelled fiber found classes
+        (o19SanctionedBirthControlDistinct swap safety birth bornHere controlled component inserted))
