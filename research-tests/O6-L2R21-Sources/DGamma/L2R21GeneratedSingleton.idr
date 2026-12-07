@@ -95,3 +95,33 @@ record GeneratedSingletonSource where
   generatedOldSpine : RetireSpine (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 2 generatedOldTrace
   0 generatedLateRoot : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
     (OInsert 4 Root (anchorComponent True)) generatedBeforeLateRoot = Just (OInsertTag, generatedAfterLateRoot)
+
+||| Two native Retires before the old Root4, with completely native source
+||| lookup, validation, and disjointness. Child1 was born in the fixed prefix.
+public export
+0 generatedSingletonSource : GeneratedSingletonSource
+generatedSingletonSource = MkGeneratedSingletonSource lastRetired lateEnd _
+  (RetireSnoc (RetireSnoc (RetireEmpty (groupState 5)) retireTwo) retireThree) Refl
+  where
+    base : Fiber Nat Bool (\key => Unit) Unit String
+    base = freshFiber (smallComponent False) (ChildOf 0)
+    retiredTwo : SystemState Nat Bool (\key => Unit) Unit String
+    retiredTwo = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 2 (retireFiber base) (registry (groupState 5)))
+    lastRetired : SystemState Nat Bool (\key => Unit) Unit String
+    lastRetired = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 3 (retireFiber base) (registry retiredTwo))
+    lateEnd : SystemState Nat Bool (\key => Unit) Unit String
+    lateEnd = MkSystemState () (insertBinding @{fst fixtureDictionaries} 4 (freshFiber (anchorComponent True) Root) (registry lastRetired) Refl)
+    0 ownerDifferent : Not (the Nat 0 = 4)
+    ownerDifferent Refl impossible
+    0 twoDifferent : Not (the Nat 2 = 4)
+    twoDifferent Refl impossible
+    0 threeDifferent : Not (the Nat 3 = 4)
+    threeDifferent Refl impossible
+    0 retireTwo : ForeignRetire Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 (groupState 5) retiredTwo
+    retireTwo = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+      {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {owner = 0}
+      {source = groupState 5} {target = retiredTwo} 2 base Refl Refl ownerDifferent twoDifferent Refl Refl
+    0 retireThree : ForeignRetire Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 retiredTwo lastRetired
+    retireThree = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+      {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {owner = 0}
+      {source = retiredTwo} {target = lastRetired} 3 base Refl Refl ownerDifferent threeDifferent Refl Refl
