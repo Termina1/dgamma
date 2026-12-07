@@ -93,3 +93,11 @@ r210EmptyAligned = AlignedStep (OInsert 1 Root r23Component) OInsertTag Refl _
     (AlignedStep (LBegin 1) LBeginTag Refl _
       (AlignedStep (ORetire 2) ORetireTag Refl _
         (AlignedStep (LAdvance 1) LFinishTag Refl _ AlignedEnd))))
+
+public export
+0 r210EmptyDiscipline : RegistrationDiscipline r23Protocol r23NameEq r210EmptyTrace
+r210EmptyDiscipline = RegistrationDisciplineStep r210Root1 _ (Z ** Refl)
+  (RegistrationDisciplineStep r210Root2 _ (Z ** Refl)
+    (RegistrationDisciplineStep r210Opening1 _ ()
+      (RegistrationDisciplineStep r210Retire2 _ ()
+        (RegistrationDisciplineStep r210Finish1 _ () RegistrationDisciplineEnd))))
