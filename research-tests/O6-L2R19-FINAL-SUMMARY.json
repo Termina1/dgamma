@@ -1,0 +1,186 @@
+{
+  "utc": "2026-12-07T19:15:49.048098+00:00",
+  "disposition": "CANDIDATE CHECKED-PARTIAL",
+  "sourceHead": "a9da458240f3bd885333276102b877464b722014",
+  "baseHead": "010be6f17713dc8269e949f657c80bf278f6c843",
+  "upstreamRef": "010be6f17713dc8269e949f657c80bf278f6c843",
+  "production": {
+    "passed": true,
+    "seedCount": 207,
+    "seedFreshElaborations": 0,
+    "buildingLines": [],
+    "recordSHA256": "a8fd5a292d61700722fee4a12957f0ab9810dff594d05ea17a012aa0143a8ff5",
+    "seconds": 14.602011376991868,
+    "supportSolutionSeed": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  },
+  "frozen": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "fiveCensus": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ],
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "protectedModuleHashes": {
+      "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+      "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+      "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+      "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+      "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+    },
+    "regions": {
+      "adjacentSwapSuffixSpike": {
+        "bytes": 1470,
+        "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+      },
+      "O19Body": {
+        "bytes": 1286,
+        "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+      },
+      "LocalDiamond": {
+        "bytes": 1561565,
+        "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+      },
+      "DeletionChain": {
+        "bytes": 1991779,
+        "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+      },
+      "ReplayedCanonicalEndpointBridge": {
+        "bytes": 3243,
+        "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+      }
+    }
+  },
+  "sourceCounts": {
+    "retainedCommits": 34,
+    "proofAttempts": 44,
+    "proofRejections": 10,
+    "isolatedProofCacheRefreshes": 1,
+    "changedNew": 6
+  },
+  "full": {
+    "total": 784,
+    "listed": 784,
+    "complete": true,
+    "counts": {
+      "seeded production (package verified; not individually re-elaborated)": 207,
+      "fresh own positive PASS": 386,
+      "fresh own BROKEN": 3,
+      "blocked by untrusted/missing import": 139,
+      "retired source; execute neither moved file nor old TTC": 1,
+      "fresh expected-negative contract PASS": 36,
+      "legacy not applicable; standing gate": 11,
+      "pre-existing R137 BROKEN (record only; standing gate)": 1
+    },
+    "cutoffOrAffected": [],
+    "stopReason": null,
+    "start": "2026-12-07T17:02:10.464333+00:00",
+    "finish": "2026-12-07T19:14:40.821568+00:00",
+    "attempts": 425,
+    "freshOwnBroken": [
+      {
+        "path": "research/DGamma/CP5O19OriginalBlockClassSpike.idr",
+        "invocation": "D369",
+        "recordSHA256": "ae16a6f735da18a4c6c5925cee06095a57f519eb0a933500509e65ec2a946e2d"
+      },
+      {
+        "path": "research-tests/DGamma/R18ExternalOrderProducerPositive.idr",
+        "invocation": "D500",
+        "recordSHA256": "ff35aa29706b51d325db64dd8182b5719ea88eec2b1ee73bfa3d7e4da8f52ff9"
+      },
+      {
+        "path": "research/DGamma/CP5O20RightOpeningTransportSpike.idr",
+        "invocation": "D508",
+        "recordSHA256": "6f35790d8d89887aa7ad53a3dca7be4abdd709a29cdeaf369cb41eeea4577988"
+      }
+    ],
+    "retiredR172BlockedDescendants": [
+      "research-tests/DGamma/R172O17OpenParentRootReuseCandidate.idr",
+      "research-tests/DGamma/R182O19RevisedSafetyPositive.idr",
+      "research-tests/DGamma/R191CanonicalChildRetirementGap.idr",
+      "research-tests/DGamma/L2R1R191Relocation.idr",
+      "research-tests/DGamma/R172O17RootLifetimeCapital.idr",
+      "research-tests/DGamma/R173UniqueRawNameInsertionsFixtures.idr",
+      "research-tests/DGamma/R182O19ActualCrossingPositive.idr",
+      "research-tests/DGamma/R182O19AdjacencyNegative.idr",
+      "research-tests/DGamma/R182O19SecondCrossingPositive.idr",
+      "research-tests/DGamma/R182O19RemainingCrossingFacts.idr",
+      "research-tests/DGamma/R182O19ThirdCrossingConstruction.idr",
+      "research-tests/DGamma/R182O19ThirdCrossingPositive.idr",
+      "research-tests/DGamma/R182O19FourthCrossingFacts.idr",
+      "research-tests/DGamma/R182O19FourthCrossingConstruction.idr",
+      "research-tests/DGamma/R182O19FourCrossingsPositive.idr",
+      "research-tests/DGamma/R182O19AllFourCrossingsPositive.idr",
+      "research-tests/DGamma/R183O19GenericBeginRowPositive.idr",
+      "research-tests/DGamma/R185O19ActivationInsertionRowPositive.idr",
+      "research-tests/DGamma/R185O19InsertionGuardsPositive.idr",
+      "research-tests/DGamma/R185O19ObservedInsertionRowPositive.idr",
+      "research-tests/DGamma/R189O19OperationalAssemblyPositive.idr",
+      "research-tests/DGamma/R190O20AllNameSynchronizationPositive.idr",
+      "research-tests/DGamma/R191PairedExecutionPositive.idr",
+      "research-tests/DGamma/R192ExtendedChildBlockProbe.idr",
+      "research-tests/DGamma/R197StampedHistoryPositive.idr",
+      "research-tests/DGamma/R198OccurrenceStampedHistoryPositive.idr",
+      "research-tests/DGamma/R199NativeActorRoleWordPositive.idr",
+      "research-tests/DGamma/R200CanonicalBlockRemainderPositive.idr",
+      "research-tests/DGamma/R201PhysicalInsertStagePositive.idr",
+      "research-tests/DGamma/R202NativeInsertScansPositive.idr",
+      "research-tests/O6-L2R11-Sources/DGamma/L2R11R191Inventory.idr",
+      "research-tests/O6-L2R12-Sources/DGamma/L2R12InventoryDomain.idr",
+      "research-tests/O6-L2R12-Sources/DGamma/L2R12ClosedFold.idr",
+      "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Segments.idr",
+      "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Whole.idr"
+    ]
+  },
+  "protectedCP4SupportPreserved": true,
+  "staged": false,
+  "ownCompiler": false,
+  "overlapStreams": 110,
+  "guardPeakKiB": 50338928,
+  "independentReview": "pending parent scheduling after candidate gate",
+  "results": [
+    "exact structural S12, not global",
+    "all forced phase prefix-family T9/T10",
+    "actual Root5/Retire3 continuation T22, not earliest/root4 availability",
+    "W/P not attempted"
+  ],
+  "residuals": [
+    "general native move producer, bounded strategy and normalizer",
+    "unrestricted lifecycle replacement and cross-bundle child control",
+    "Theorem 73 and all frozen holes unchanged"
+  ]
+}

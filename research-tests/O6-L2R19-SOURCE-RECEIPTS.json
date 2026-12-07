@@ -1,0 +1,2285 @@
+{
+  "sourceHead": "a9da458240f3bd885333276102b877464b722014",
+  "fromHead": "010be6f17713dc8269e949f657c80bf278f6c843",
+  "sources": [
+    "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr",
+    "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+    "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr",
+    "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+    "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+    "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr"
+  ],
+  "nativeProofAttempts": [
+    {
+      "unit": "S1-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": false,
+      "start": "2026-12-07T16:38:59.652688+00:00",
+      "end": "2026-12-07T16:39:00.135788+00:00",
+      "seconds": 0.4373815432190895,
+      "exit": 1,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "be0b660df2f77d333a8cd1fed0f5d7f79d09fb40011b6855e6a3cbacc4b22631",
+      "streamSHA256": "610cafe764c85ca89ed22fa7269e7684c7446726a42bcc49238aced6826a2389",
+      "sourceSHA256": "0a8f1aac0756820f0f05ac047156065e1ecc1bc35c3abd57c727565173688a4f",
+      "samplePeakKiB": 0,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "S1-2",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": true,
+      "start": "2026-12-07T16:39:22.303252+00:00",
+      "end": "2026-12-07T16:39:23.213196+00:00",
+      "seconds": 0.8726810850203037,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "c0e54cd1ec74a479f386411ea22b61f05cf67ea2e1c4c02385b1985fd52e3dcd",
+      "streamSHA256": "8aa4cc92f8c66144b56af3bae137412bb57e68c35bc6134e0cf8971d83d0c0c1",
+      "sourceSHA256": "35cdeb577353ea526a165d231d44da7224f2b13ec410e2153a5d463b88a30086",
+      "samplePeakKiB": 240752,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S2-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": true,
+      "start": "2026-12-07T16:39:33.460988+00:00",
+      "end": "2026-12-07T16:39:34.336388+00:00",
+      "seconds": 0.836148414760828,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "85fd2df099b6a678003e40c366852e0ff7ca87e7869b05a4f64623656dd41d27",
+      "streamSHA256": "8aa4cc92f8c66144b56af3bae137412bb57e68c35bc6134e0cf8971d83d0c0c1",
+      "sourceSHA256": "2f2417dc58af9d32d85268895c848cc5720a9ba9b0fef3a4e5526f4fb299b01f",
+      "samplePeakKiB": 229696,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S3-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": false,
+      "start": "2026-12-07T16:39:46.569164+00:00",
+      "end": "2026-12-07T16:39:47.031859+00:00",
+      "seconds": 0.4275154173374176,
+      "exit": 1,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "041140b77b011769b951d4f2c7dc202ec317f7acc6109518f134cd165e277cb1",
+      "streamSHA256": "efe536089b33ba2188c14d43ae63c3ee7239930ac7c6589e9d6f1bb6dac653fd",
+      "sourceSHA256": "0a34e44d5ab212873102044f22e93b7f7d1b59a9e74223d650d32dcce4af34eb",
+      "samplePeakKiB": 0,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S3-2",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": true,
+      "start": "2026-12-07T16:40:14.401316+00:00",
+      "end": "2026-12-07T16:40:15.268232+00:00",
+      "seconds": 0.8320651687681675,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "d9fcc5ab4ce94e390c4a1f11844496826095d6f3a976d57814deac9fb4b0b477",
+      "streamSHA256": "8aa4cc92f8c66144b56af3bae137412bb57e68c35bc6134e0cf8971d83d0c0c1",
+      "sourceSHA256": "8b10f8a34594de4a44c2010acb65489ae540a096fa492fda179fcb775bc97813",
+      "samplePeakKiB": 274272,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S4-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": true,
+      "start": "2026-12-07T16:40:22.629652+00:00",
+      "end": "2026-12-07T16:40:23.491507+00:00",
+      "seconds": 0.8263949993997812,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "f701e866911e675fd7f68389264699cee1d80ee061f63a628d6b109617884fde",
+      "streamSHA256": "8aa4cc92f8c66144b56af3bae137412bb57e68c35bc6134e0cf8971d83d0c0c1",
+      "sourceSHA256": "4cd360959c7ef5f1600cb47a0f4f8e3ffaef06a6fd0f7f9165f8571e942badeb",
+      "samplePeakKiB": 280064,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S5-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": true,
+      "start": "2026-12-07T16:40:43.850923+00:00",
+      "end": "2026-12-07T16:40:47.587521+00:00",
+      "seconds": 3.690795373171568,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "309789bedb7894f57f56d772ca61514d9be2a678428f6bb779b05287def1d7e1",
+      "streamSHA256": "8aa4cc92f8c66144b56af3bae137412bb57e68c35bc6134e0cf8971d83d0c0c1",
+      "sourceSHA256": "a1977c8ac38bd22065a779c081ec9f9bde20b90d4e9f558366eea4d3b1acb424",
+      "samplePeakKiB": 1227808,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S6-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": true,
+      "start": "2026-12-07T16:40:58.858098+00:00",
+      "end": "2026-12-07T16:41:02.540156+00:00",
+      "seconds": 3.638610625639558,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "c689c01d8bce69f41c2dee6fcb411999c46a069356f2a6076a6a415c8ffd0c6c",
+      "streamSHA256": "8aa4cc92f8c66144b56af3bae137412bb57e68c35bc6134e0cf8971d83d0c0c1",
+      "sourceSHA256": "fba902c51be6619f6e4fdd9b1c571f49c237cc4dc78b6c1ed3dceefbcb892667",
+      "samplePeakKiB": 1373312,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S7-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr",
+      "passed": true,
+      "start": "2026-12-07T16:41:18.246429+00:00",
+      "end": "2026-12-07T16:41:21.944245+00:00",
+      "seconds": 3.6510367523878813,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19IndexedCore (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "169fbb89a3b8898c217dcf0b7b8b0d74aa35171dcee2c740b9fcbede11795155",
+      "streamSHA256": "8aa4cc92f8c66144b56af3bae137412bb57e68c35bc6134e0cf8971d83d0c0c1",
+      "sourceSHA256": "a57618fc3142bbb270402e6e7f523c876e37bdd5350d388457921c456823303c",
+      "samplePeakKiB": 1350816,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S8-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr",
+      "passed": true,
+      "start": "2026-12-07T16:41:35.600981+00:00",
+      "end": "2026-12-07T16:41:36.876918+00:00",
+      "seconds": 1.2396517507731915,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PhaseStructure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "bc3c29780cdec92f037c7f5274f816571c66610167c7be0c660c23efc4d1e4fa",
+      "streamSHA256": "a1552484837d247ab0cc989a90741aec67c486b85723bb2b43d295fa2f963192",
+      "sourceSHA256": "5841abf8dfb1e9cac8d3aead4a031ce1756e3cffdb198a989e7bb9b4ee5a2d49",
+      "samplePeakKiB": 1251456,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S9-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr",
+      "passed": false,
+      "start": "2026-12-07T16:42:06.520106+00:00",
+      "end": "2026-12-07T16:42:07.393632+00:00",
+      "seconds": 0.8381604179739952,
+      "exit": 1,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PhaseStructure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "e655861f32816bb7c230ca710df3229ae7ed33bbeff88fc4910bef76ebe985d9",
+      "streamSHA256": "b0120190359e6b8e42c2dd55e5a5dd69358ea846831ed4b9a0a33b626216e3b1",
+      "sourceSHA256": "6b431ab45ec4c1304cf46ee6b7f5133282d6a7c8b9e43c70ca224c1807d098e9",
+      "samplePeakKiB": 294960,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S9-2",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr",
+      "passed": true,
+      "start": "2026-12-07T16:42:21.075011+00:00",
+      "end": "2026-12-07T16:42:22.402040+00:00",
+      "seconds": 1.284502375870943,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PhaseStructure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "072c0e1b97b95d16a70e9e7ee46b7ac3e76d3f93efc2fe163c282f99bb72dbc3",
+      "streamSHA256": "a1552484837d247ab0cc989a90741aec67c486b85723bb2b43d295fa2f963192",
+      "sourceSHA256": "a7bb87503c36cee730b8a5f93b82cef662477a229fd44c203d47e3471ec64850",
+      "samplePeakKiB": 1321520,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S10-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr",
+      "passed": true,
+      "start": "2026-12-07T16:42:35.856952+00:00",
+      "end": "2026-12-07T16:42:37.159067+00:00",
+      "seconds": 1.2651937920600176,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PhaseStructure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "047dd5c64bbaa6f2c7a4193570fad262fbf94990fab6429f406c06feba3f3ab0",
+      "streamSHA256": "a1552484837d247ab0cc989a90741aec67c486b85723bb2b43d295fa2f963192",
+      "sourceSHA256": "24f8c8139fbe9d93e6cefb646711b427edd87b30d972191c73af94c7acb997c1",
+      "samplePeakKiB": 1275648,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "S11-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr",
+      "passed": false,
+      "start": "2026-12-07T16:42:53.515254+00:00",
+      "end": "2026-12-07T16:42:54.430196+00:00",
+      "seconds": 0.8516632933169603,
+      "exit": 1,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Hoisted (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "4b6658776d48fc20e08159ce910868f4df15af6efe13cb7d2696725fbf9cd5af",
+      "streamSHA256": "2713cd9215565a145259a35aedc5f99d527afb1b9e25f80ad9f41c4915716af3",
+      "sourceSHA256": "5ec4823c8aa171ccc6f63fa3803e4692ab8a31b792ecdb683fc59e893f004d9e",
+      "samplePeakKiB": 251232,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "S11-2",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr",
+      "passed": true,
+      "start": "2026-12-07T16:43:15.770206+00:00",
+      "end": "2026-12-07T16:43:17.051500+00:00",
+      "seconds": 1.2434623762965202,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Hoisted (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "c051ab8c4dc8c8834f38b09addcb875af64433757ac91672fd1ce87c807111c9",
+      "streamSHA256": "61343df79471accb46c35cb543c8700d5ad8bda122baff42057ee32990bf550d",
+      "sourceSHA256": "58a1b358073ddcdd0739ce45c2f3a8523ad4e6d91b2f9097490caadb801bf7c9",
+      "samplePeakKiB": 293520,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "S12-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr",
+      "passed": true,
+      "start": "2026-12-07T16:43:31.351414+00:00",
+      "end": "2026-12-07T16:43:33.056772+00:00",
+      "seconds": 1.6628073751926422,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Hoisted (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "343db80a2f2f22af89d0e363ee748c270388b019aa06b8cfeb4787ef85ad9b9b",
+      "streamSHA256": "61343df79471accb46c35cb543c8700d5ad8bda122baff42057ee32990bf550d",
+      "sourceSHA256": "6bcbc9d31259b417b684adf78ec318e79ba5c662c562f123e69095aeada5c8dc",
+      "samplePeakKiB": 944592,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "S13-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr",
+      "passed": false,
+      "start": "2026-12-07T16:43:41.338646+00:00",
+      "end": "2026-12-07T16:46:21.398717+00:00",
+      "seconds": 160.02007266506553,
+      "exit": -15,
+      "fresh": false,
+      "resourceStop": true,
+      "interrupted": true,
+      "building": [],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "5567d9aa2c6df9bda74c936facfab844939a0203d3fa6666072d11b111cd7aca",
+      "streamSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSHA256": "dfee7bbb6e88684e936b55498cb8f1296e94de3fe6cc7467373f15e53afa20d8",
+      "samplePeakKiB": 50338928,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T1-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:46:37.845069+00:00",
+      "end": "2026-12-07T16:46:39.116544+00:00",
+      "seconds": 1.2341746632009745,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "a3d2f187c2f09b72bbc91e4f50d0f12cbb6063c553151eeec0501285496c883f",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "edf3f7c4cf578aa3abeba3e4555776d31373a59bf5a7175e88e60bdaaa490227",
+      "samplePeakKiB": 967120,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T2-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:46:56.240272+00:00",
+      "end": "2026-12-07T16:46:57.542190+00:00",
+      "seconds": 1.2598751690238714,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "afd86acb1d726d282537f1e04fe9b173bcf04ef492b19088e97bba80c2c26ff1",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "4b829a647813ed38d734769fdf5da11545e5b8f4cc4bbbc8140f753bf6428c98",
+      "samplePeakKiB": 816448,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T3-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:47:14.348816+00:00",
+      "end": "2026-12-07T16:47:15.651521+00:00",
+      "seconds": 1.2628159560263157,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "3003debdab581713a096496320c422e45933c0f93328e770abf37a69994b305d",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "31773418078b7a8515803e48fe1b940cff3a6c55cfc05181c339f1051c17c9b5",
+      "samplePeakKiB": 942448,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T4-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:47:27.532874+00:00",
+      "end": "2026-12-07T16:47:28.819572+00:00",
+      "seconds": 1.2514413315802813,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "a36c945208e5fec4a39d08e755492612e35d30b215c05f0e432190ebe346eb02",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "1459a281a1eeff5226e0b6858b89e0d9b2ab8cff93bded1df51b4b6afd343042",
+      "samplePeakKiB": 927088,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T5-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:47:41.378788+00:00",
+      "end": "2026-12-07T16:47:42.675948+00:00",
+      "seconds": 1.2578353323042393,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "3e82bee78d351dfd6e6b15c9b1742cc49b4dab7a19af1b12657e90f73764ed4e",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "dbd19e74faf0f786c8da5a72d13e6f4cf6d8aaee82cca9d5147384a2cdad6c33",
+      "samplePeakKiB": 441888,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T6-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:48:00.534099+00:00",
+      "end": "2026-12-07T16:48:01.828988+00:00",
+      "seconds": 1.2576331682503223,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "1d65e628ff2672d83669e2a73cbb409a2246498fe6f59ad09fb0b5d1071da4c2",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "cf936cd82ca49c57a208fbe43e03912e718d3e7a722da629dd025beb8b5af917",
+      "samplePeakKiB": 294944,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T7-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:48:24.205383+00:00",
+      "end": "2026-12-07T16:48:25.911423+00:00",
+      "seconds": 1.664476664736867,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "65a0395d8b34eff6ae8dc436a5081b0255c090a18ebe853ebcad5b079686aff1",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "e70c4573d053b387cb502672c959ae298cf1b17bccf7ce7cff4a5e9b27302fb4",
+      "samplePeakKiB": 1353216,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T8-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:48:44.390545+00:00",
+      "end": "2026-12-07T16:48:46.109932+00:00",
+      "seconds": 1.6789117511361837,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "2099645d03afb86677e436c594106dde4cd2bf2134921eeea7c0d54afd2b4ccd",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "6db904624a01891cb09e6a643da1a84d626fc4e15732f7ce5cafbc1a45aee2f7",
+      "samplePeakKiB": 1336144,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T9-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:49:07.850174+00:00",
+      "end": "2026-12-07T16:49:09.538777+00:00",
+      "seconds": 1.6507174167782068,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "145da321564e19facc97e3f2e93ccac313048ca9daa46dc1df939ec6299ddfef",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "dae39a31387b89bd215888b62f4a6d7a2e20d6126abe4b5a26947c6c36ea46ed",
+      "samplePeakKiB": 1332720,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T10-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr",
+      "passed": true,
+      "start": "2026-12-07T16:49:39.182394+00:00",
+      "end": "2026-12-07T16:49:40.862931+00:00",
+      "seconds": 1.640448123216629,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixPhases (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "f49a2d9d6d735d669524447710fb672031f3633ff935bd5050c406ba48928a1a",
+      "streamSHA256": "aab4f4dbd307ab35dd13c9206e9f17aabc73dd5efda9189c742673810de78031",
+      "sourceSHA256": "d5d85b9728734e40bd346fe19477d92bc24348e7adda29d8b64ab68530efa983",
+      "samplePeakKiB": 1349232,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T11-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": false,
+      "start": "2026-12-07T16:50:06.888461+00:00",
+      "end": "2026-12-07T16:50:08.203333+00:00",
+      "seconds": 1.2803158313035965,
+      "exit": 1,
+      "fresh": false,
+      "resourceStop": false,
+      "interrupted": true,
+      "building": [
+        "DGamma.L2R19Hoisted (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr)",
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "unexpectedBuilding": [
+        "DGamma.L2R19Hoisted (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr)",
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "receiptSHA256": "cff5a970660a48fcc242af515ee3e6969d83d301f0336f51c0be8f1881cb37fd",
+      "streamSHA256": "a60d13e16bf07dfc12294730b76a28a44f1bf0132dccb42df349eae42592f1f0",
+      "sourceSHA256": "6f0e29ee015fb6d433b4931c4601a0bd5fe7d1e2a7699f9d770c86c12a912c3f",
+      "samplePeakKiB": 290144,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T11-2",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": true,
+      "start": "2026-12-07T16:50:37.967668+00:00",
+      "end": "2026-12-07T16:50:39.259932+00:00",
+      "seconds": 1.2571690827608109,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "e42676d75e81a1dd9cd5453df13fc39ce9791c18dce2075f2242e4cd0da616b3",
+      "streamSHA256": "b7d3bcf6e2ba8a02667ca88af7ec6a43251d5dc5187050ef303d931b96b5f24e",
+      "sourceSHA256": "05e97eb0d74480410c0443ac09fdcf67e9cd621c57b8eb57d21d847799ef3d93",
+      "samplePeakKiB": 956752,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T12-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": true,
+      "start": "2026-12-07T16:51:02.451679+00:00",
+      "end": "2026-12-07T16:51:13.000640+00:00",
+      "seconds": 10.508948791772127,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "b9c420f0225824f718a8634605df36be5ae1420859436e0a403ece5cfb6f3a64",
+      "streamSHA256": "b7d3bcf6e2ba8a02667ca88af7ec6a43251d5dc5187050ef303d931b96b5f24e",
+      "sourceSHA256": "ffe28c34b545df8aa6a905aabe46d444b414541164758d70ab24e8af0f145745",
+      "samplePeakKiB": 246272,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T13-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": false,
+      "start": "2026-12-07T16:51:18.493211+00:00",
+      "end": "2026-12-07T16:51:29.073537+00:00",
+      "seconds": 10.538051752373576,
+      "exit": 1,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "2fcbaffcfd56083b82c640d3d35d6165845db5ce628a2a5fab7b87bc20c46324",
+      "streamSHA256": "6d300d84c1b737a05a43d09ff8416737c8224f7ffda5cdc790d6b80678d6a899",
+      "sourceSHA256": "630e08329dc6625770502f29716fb325b50b0b553514bcb025bbd159c104fd8e",
+      "samplePeakKiB": 241568,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T13-2",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": true,
+      "start": "2026-12-07T16:51:40.665762+00:00",
+      "end": "2026-12-07T16:51:51.708771+00:00",
+      "seconds": 10.996417291462421,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "097b6ea342f8d77c94d353495fa84ddee0f2f869de30da979bc32c86600a2e6d",
+      "streamSHA256": "b7d3bcf6e2ba8a02667ca88af7ec6a43251d5dc5187050ef303d931b96b5f24e",
+      "sourceSHA256": "eddbcc3897a55b01e529a366144092b2c36a59a737a9b071509ae3d7cd7480c9",
+      "samplePeakKiB": 1370880,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T14-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": false,
+      "start": "2026-12-07T16:51:55.199912+00:00",
+      "end": "2026-12-07T16:53:11.683556+00:00",
+      "seconds": 76.43485508486629,
+      "exit": -15,
+      "fresh": false,
+      "resourceStop": false,
+      "interrupted": true,
+      "building": [],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "fc7722202b1859710011228cc6ff397860eee4cafd6a262d83523e831a2d7622",
+      "streamSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sourceSHA256": "d2063891d4e6ad91565a8480e43310d17fa045f5bd2ef271d2be2087156ad8b9",
+      "samplePeakKiB": 339616,
+      "guardKiB": 18874368
+    },
+    {
+      "unit": "T14-2",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": true,
+      "start": "2026-12-07T16:53:12.614052+00:00",
+      "end": "2026-12-07T16:53:57.539908+00:00",
+      "seconds": 44.88395591825247,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "92d41d81aaaeef76d42f580a8bca31483eefba46d675ecc55efa03c68e6b4a68",
+      "streamSHA256": "b7d3bcf6e2ba8a02667ca88af7ec6a43251d5dc5187050ef303d931b96b5f24e",
+      "sourceSHA256": "7c01b2a7ce4ae8094e0d81a21f68d806f1f94da304425a9ad78f0f4c7a99a803",
+      "samplePeakKiB": 1339008,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T15-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": true,
+      "start": "2026-12-07T16:54:24.488953+00:00",
+      "end": "2026-12-07T16:56:30.557069+00:00",
+      "seconds": 126.02321695908904,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "7ccfc858647499141d9b29916de435df96d93e3e1789e45a82dba346d6978c46",
+      "streamSHA256": "b7d3bcf6e2ba8a02667ca88af7ec6a43251d5dc5187050ef303d931b96b5f24e",
+      "sourceSHA256": "9a1a643b948ef63f90135177df0717faeb74797b32a578b5b7c20b792d066476",
+      "samplePeakKiB": 1402800,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T16-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr",
+      "passed": true,
+      "start": "2026-12-07T16:56:44.739516+00:00",
+      "end": "2026-12-07T16:58:50.961950+00:00",
+      "seconds": 126.17944629304111,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19Root5Passage (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "5b6964b776a5b8cf0993868eaaf5c0cc588b954415e3425a5ad1be7522d3c863",
+      "streamSHA256": "b7d3bcf6e2ba8a02667ca88af7ec6a43251d5dc5187050ef303d931b96b5f24e",
+      "sourceSHA256": "8cdec067e9960a6ea7839d055dda663fa2abd561e38573c45ccdf23bb4d9eed2",
+      "samplePeakKiB": 971728,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T17-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+      "passed": true,
+      "start": "2026-12-07T16:59:09.072639+00:00",
+      "end": "2026-12-07T16:59:10.380882+00:00",
+      "seconds": 1.266782958060503,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixFixtures (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "2e2df8cf1d2b98b224994cfb1cd094dbc9807f927468ae246dc0771ecdf4084c",
+      "streamSHA256": "d87be256f7b557b2974494ce7614aa6a05053d66815face5cc8805398dff5218",
+      "sourceSHA256": "62ad6dbfffd40a4dbf170365fe57fc6406f6b274ed547b58d5a1e5cbcc2faee3",
+      "samplePeakKiB": 907280,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T18-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+      "passed": true,
+      "start": "2026-12-07T16:59:28.777199+00:00",
+      "end": "2026-12-07T16:59:30.058626+00:00",
+      "seconds": 1.2443702071905136,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixFixtures (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "e4928972db8e699344f0f4e75a2018fe6618c365de0f30cada0725ae45193e90",
+      "streamSHA256": "d87be256f7b557b2974494ce7614aa6a05053d66815face5cc8805398dff5218",
+      "sourceSHA256": "adad8bc30f1306b4c19864130ad48eebe64b98c77d72b258dca98c625f7b5e3b",
+      "samplePeakKiB": 764672,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T19-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+      "passed": false,
+      "start": "2026-12-07T17:00:11.139141+00:00",
+      "end": "2026-12-07T17:00:13.638953+00:00",
+      "seconds": 2.4646382071077824,
+      "exit": 1,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixFixtures (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "28b0ff4bbe2620f1d591932a840e0d7b6e4090791c06113719db125158b235c9",
+      "streamSHA256": "71caf266a4461fde091b5f1faba88619d9180236887883cdd2bfe86daa5a9800",
+      "sourceSHA256": "ce13b7d1a6bebe640ffb8e45ae313fb2871cb171c6412562c8260e23814bb071",
+      "samplePeakKiB": 255872,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T19-2",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+      "passed": false,
+      "start": "2026-12-07T17:00:36.107312+00:00",
+      "end": "2026-12-07T17:00:37.841339+00:00",
+      "seconds": 1.6971829999238253,
+      "exit": 1,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixFixtures (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "a67265025ae9eef328f636838593979423686642e08453993182d8479b407626",
+      "streamSHA256": "eb9c4efa13b39f6b460c7bbc30d55950fc4ab1242330a1f783d4e75391ba45e3",
+      "sourceSHA256": "3797ebe7c5a153fbd704dc75b64a55a76b419693b40e25bdb79da2a86d39d728",
+      "samplePeakKiB": 261920,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T19-3",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+      "passed": true,
+      "start": "2026-12-07T17:01:06.488287+00:00",
+      "end": "2026-12-07T17:01:08.589659+00:00",
+      "seconds": 2.0618055406957865,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixFixtures (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "44098979fbb2c071da28780b11521b71bcaff81e78c153d0e1d418d45555e22c",
+      "streamSHA256": "d87be256f7b557b2974494ce7614aa6a05053d66815face5cc8805398dff5218",
+      "sourceSHA256": "756e46ffa88a4be26bd57c2939545b4882407d839f1234dbf9a3a6d01bc8402c",
+      "samplePeakKiB": 1291648,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T20-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+      "passed": true,
+      "start": "2026-12-07T17:01:18.407481+00:00",
+      "end": "2026-12-07T17:01:20.510320+00:00",
+      "seconds": 2.0657077934592962,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixFixtures (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "5092ff969a17bfb4de28022ca2bbd2a58edd0a4286730760a0a90274e26f8cfa",
+      "streamSHA256": "d87be256f7b557b2974494ce7614aa6a05053d66815face5cc8805398dff5218",
+      "sourceSHA256": "cd8b3c85086d1d36d304ba2da8d4757c56ec0acc264d0d2f85f7d9d939160487",
+      "samplePeakKiB": 1259632,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T21-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+      "passed": true,
+      "start": "2026-12-07T17:01:29.417317+00:00",
+      "end": "2026-12-07T17:01:31.526097+00:00",
+      "seconds": 2.067091291770339,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixFixtures (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "fb6c4c84b02cfe9e213728d1f6e34ee54a96b49ff512d7293882808fc2e2dc9b",
+      "streamSHA256": "d87be256f7b557b2974494ce7614aa6a05053d66815face5cc8805398dff5218",
+      "sourceSHA256": "504b85663ed512db4a3422fcb0fc8b73183adb2d5d08298cd716047133dc1a6c",
+      "samplePeakKiB": 1213328,
+      "guardKiB": 50331648
+    },
+    {
+      "unit": "T22-1",
+      "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr",
+      "passed": true,
+      "start": "2026-12-07T17:01:42.241812+00:00",
+      "end": "2026-12-07T17:01:44.330086+00:00",
+      "seconds": 2.0512479580938816,
+      "exit": 0,
+      "fresh": true,
+      "resourceStop": false,
+      "interrupted": false,
+      "building": [
+        "DGamma.L2R19PrefixFixtures (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr)"
+      ],
+      "unexpectedBuilding": [],
+      "receiptSHA256": "9df4f6f847c6e419b0df0d137e3614b2d6621bd46dc328420f8a835c817ee10b",
+      "streamSHA256": "d87be256f7b557b2974494ce7614aa6a05053d66815face5cc8805398dff5218",
+      "sourceSHA256": "330e538813cee35c945aaef1c716d7e3a0ce0664a4f906dde74b28c96d0b595d",
+      "samplePeakKiB": 969888,
+      "guardKiB": 50331648
+    }
+  ],
+  "guardedProofCommits": [
+    {
+      "compilerReceiptSHA256": "c0e54cd1ec74a479f386411ea22b61f05cf67ea2e1c4c02385b1985fd52e3dcd",
+      "diffSHA256": "7ea06761f9b0f357dd969b5b17e4d000a960b972a83f383fabc22680794d9836",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr": "35cdeb577353ea526a165d231d44da7224f2b13ec410e2153a5d463b88a30086"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S1",
+      "attempt": "2",
+      "invocation": "S1-2",
+      "sourceAttempt": "S1-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "35cdeb577353ea526a165d231d44da7224f2b13ec410e2153a5d463b88a30086",
+      "resultingCommitHash": "c7356cf3f7a41b450113b88f4c951dcf0bde46bd",
+      "timestampUTC": "2026-12-07T16:39:33.199571+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "85fd2df099b6a678003e40c366852e0ff7ca87e7869b05a4f64623656dd41d27",
+      "diffSHA256": "fad019d9c2e71224619d6b42fc2c9d9c0523a49f013c6a2f776ea73e732bb4f9",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr": "2f2417dc58af9d32d85268895c848cc5720a9ba9b0fef3a4e5526f4fb299b01f"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S2",
+      "attempt": "1",
+      "invocation": "S2-1",
+      "sourceAttempt": "S2-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "2f2417dc58af9d32d85268895c848cc5720a9ba9b0fef3a4e5526f4fb299b01f",
+      "resultingCommitHash": "d5df52373b901c8a9d68f61efa9933bde9d8fe9a",
+      "timestampUTC": "2026-12-07T16:39:46.282965+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "d9fcc5ab4ce94e390c4a1f11844496826095d6f3a976d57814deac9fb4b0b477",
+      "diffSHA256": "fa5d7b91f5dda1b6cd18c5f62d839fc927a4186bbd89737a05c94946926f8e2c",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr": "8b10f8a34594de4a44c2010acb65489ae540a096fa492fda179fcb775bc97813"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S3",
+      "attempt": "2",
+      "invocation": "S3-2",
+      "sourceAttempt": "S3-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "8b10f8a34594de4a44c2010acb65489ae540a096fa492fda179fcb775bc97813",
+      "resultingCommitHash": "635f977b5ea8073ca5912a869056b9e3e88724be",
+      "timestampUTC": "2026-12-07T16:40:22.368194+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "f701e866911e675fd7f68389264699cee1d80ee061f63a628d6b109617884fde",
+      "diffSHA256": "f06cc2adbea43164196eedfb2957f2a00d318009ed87adc026a11d08f3e484ba",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr": "4cd360959c7ef5f1600cb47a0f4f8e3ffaef06a6fd0f7f9165f8571e942badeb"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S4",
+      "attempt": "1",
+      "invocation": "S4-1",
+      "sourceAttempt": "S4-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "4cd360959c7ef5f1600cb47a0f4f8e3ffaef06a6fd0f7f9165f8571e942badeb",
+      "resultingCommitHash": "1e5f1149373e92b81a93731bb11d6dd69e9cad8e",
+      "timestampUTC": "2026-12-07T16:40:43.559010+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "309789bedb7894f57f56d772ca61514d9be2a678428f6bb779b05287def1d7e1",
+      "diffSHA256": "51a885ccb2f718377961e19c12fd2b2f021dc65d9b625f6b5badb03be9b697e8",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr": "a1977c8ac38bd22065a779c081ec9f9bde20b90d4e9f558366eea4d3b1acb424"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S5",
+      "attempt": "1",
+      "invocation": "S5-1",
+      "sourceAttempt": "S5-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "a1977c8ac38bd22065a779c081ec9f9bde20b90d4e9f558366eea4d3b1acb424",
+      "resultingCommitHash": "0ac7f970bae675b7d070650a83f71b45714a76a4",
+      "timestampUTC": "2026-12-07T16:40:58.585852+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "c689c01d8bce69f41c2dee6fcb411999c46a069356f2a6076a6a415c8ffd0c6c",
+      "diffSHA256": "7e4b1587eb90731071750e6b857c8259d4ff4c2ae9dc81fe36f60db1cef7340d",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr": "fba902c51be6619f6e4fdd9b1c571f49c237cc4dc78b6c1ed3dceefbcb892667"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S6",
+      "attempt": "1",
+      "invocation": "S6-1",
+      "sourceAttempt": "S6-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "fba902c51be6619f6e4fdd9b1c571f49c237cc4dc78b6c1ed3dceefbcb892667",
+      "resultingCommitHash": "3dca7d4fa1d555dd38645cd88fdf404108bcf234",
+      "timestampUTC": "2026-12-07T16:41:17.955679+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "169fbb89a3b8898c217dcf0b7b8b0d74aa35171dcee2c740b9fcbede11795155",
+      "diffSHA256": "73e7559878835f6c2d1461b052c1286cb3cca848d20af3ae024d86b2000e96da",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19IndexedCore.idr": "a57618fc3142bbb270402e6e7f523c876e37bdd5350d388457921c456823303c"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S7",
+      "attempt": "1",
+      "invocation": "S7-1",
+      "sourceAttempt": "S7-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "a57618fc3142bbb270402e6e7f523c876e37bdd5350d388457921c456823303c",
+      "resultingCommitHash": "c886995cdfc6ea707b238b4920e52bedb584a14a",
+      "timestampUTC": "2026-12-07T16:41:35.329587+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "bc3c29780cdec92f037c7f5274f816571c66610167c7be0c660c23efc4d1e4fa",
+      "diffSHA256": "bc7541d747114a501c52a077c810867c10ffc1fc6d5b36afb533fbac3962b81c",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr": "5841abf8dfb1e9cac8d3aead4a031ce1756e3cffdb198a989e7bb9b4ee5a2d49"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S8",
+      "attempt": "1",
+      "invocation": "S8-1",
+      "sourceAttempt": "S8-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "5841abf8dfb1e9cac8d3aead4a031ce1756e3cffdb198a989e7bb9b4ee5a2d49",
+      "resultingCommitHash": "fa01dcc8e9aa0acfe50a38e6fa794bb9c5cd843c",
+      "timestampUTC": "2026-12-07T16:42:06.187441+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "072c0e1b97b95d16a70e9e7ee46b7ac3e76d3f93efc2fe163c282f99bb72dbc3",
+      "diffSHA256": "5e9e5162908b9cbe03083a078f29077adbbd81b8ee18c98ccb3d29954e5b7bba",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr": "a7bb87503c36cee730b8a5f93b82cef662477a229fd44c203d47e3471ec64850"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S9",
+      "attempt": "2",
+      "invocation": "S9-2",
+      "sourceAttempt": "S9-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "a7bb87503c36cee730b8a5f93b82cef662477a229fd44c203d47e3471ec64850",
+      "resultingCommitHash": "400926c7b0a97173d2af146ce0c27e843ce2b04d",
+      "timestampUTC": "2026-12-07T16:42:35.571713+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "047dd5c64bbaa6f2c7a4193570fad262fbf94990fab6429f406c06feba3f3ab0",
+      "diffSHA256": "fce6049078b647036054a69f8eee86942d14afddca38073eb1c84101c44af3eb",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PhaseStructure.idr": "24f8c8139fbe9d93e6cefb646711b427edd87b30d972191c73af94c7acb997c1"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S10",
+      "attempt": "1",
+      "invocation": "S10-1",
+      "sourceAttempt": "S10-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "24f8c8139fbe9d93e6cefb646711b427edd87b30d972191c73af94c7acb997c1",
+      "resultingCommitHash": "524c2dc844177e919e68fbf77681cf6b8275d406",
+      "timestampUTC": "2026-12-07T16:42:53.229897+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "c051ab8c4dc8c8834f38b09addcb875af64433757ac91672fd1ce87c807111c9",
+      "diffSHA256": "f524dfec20de0cb83c51bdef329c53193ae92b0265114372a31abdd0bbfa2391",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr": "58a1b358073ddcdd0739ce45c2f3a8523ad4e6d91b2f9097490caadb801bf7c9"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S11",
+      "attempt": "2",
+      "invocation": "S11-2",
+      "sourceAttempt": "S11-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "58a1b358073ddcdd0739ce45c2f3a8523ad4e6d91b2f9097490caadb801bf7c9",
+      "resultingCommitHash": "f275506badfd6d223464790899f1f35f0651fabb",
+      "timestampUTC": "2026-12-07T16:43:31.056389+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "343db80a2f2f22af89d0e363ee748c270388b019aa06b8cfeb4787ef85ad9b9b",
+      "diffSHA256": "f4523bad1feb8a1fecc409a0152fb14800c90cd673a97cf8c1e736040a8160ca",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr": "6bcbc9d31259b417b684adf78ec318e79ba5c662c562f123e69095aeada5c8dc"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "S12",
+      "attempt": "1",
+      "invocation": "S12-1",
+      "sourceAttempt": "S12-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "6bcbc9d31259b417b684adf78ec318e79ba5c662c562f123e69095aeada5c8dc",
+      "resultingCommitHash": "06b3ad398389846b88ab92e4e577c10beec6e6bb",
+      "timestampUTC": "2026-12-07T16:43:41.055027+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "a3d2f187c2f09b72bbc91e4f50d0f12cbb6063c553151eeec0501285496c883f",
+      "diffSHA256": "647a836886503ee16cea6754aca757e8f9a7bccd3a4f3b4679cd8a2fe8bcb4d7",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "edf3f7c4cf578aa3abeba3e4555776d31373a59bf5a7175e88e60bdaaa490227"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T1",
+      "attempt": "1",
+      "invocation": "T1-1",
+      "sourceAttempt": "T1-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "edf3f7c4cf578aa3abeba3e4555776d31373a59bf5a7175e88e60bdaaa490227",
+      "resultingCommitHash": "8647f873d2da92e47f897eaa91f53181334c3806",
+      "timestampUTC": "2026-12-07T16:46:55.930533+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "afd86acb1d726d282537f1e04fe9b173bcf04ef492b19088e97bba80c2c26ff1",
+      "diffSHA256": "0ed090dc089ae4faa53603295f411c1a3fb0e59b513ef6ff70a7fbbd15a87d72",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "4b829a647813ed38d734769fdf5da11545e5b8f4cc4bbbc8140f753bf6428c98"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T2",
+      "attempt": "1",
+      "invocation": "T2-1",
+      "sourceAttempt": "T2-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "4b829a647813ed38d734769fdf5da11545e5b8f4cc4bbbc8140f753bf6428c98",
+      "resultingCommitHash": "81e9cb6b722c3a85abcbb031bf91e30fd8906a04",
+      "timestampUTC": "2026-12-07T16:47:14.018951+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "3003debdab581713a096496320c422e45933c0f93328e770abf37a69994b305d",
+      "diffSHA256": "22e890b3acfb9acbf9db0fbe8832df8bb2153c62e4a6f3e057edf9e1f1924f70",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "31773418078b7a8515803e48fe1b940cff3a6c55cfc05181c339f1051c17c9b5"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T3",
+      "attempt": "1",
+      "invocation": "T3-1",
+      "sourceAttempt": "T3-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "31773418078b7a8515803e48fe1b940cff3a6c55cfc05181c339f1051c17c9b5",
+      "resultingCommitHash": "2ec8771628e8a3a8bd477a8ae6d7cc23a2903171",
+      "timestampUTC": "2026-12-07T16:47:27.240077+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "a36c945208e5fec4a39d08e755492612e35d30b215c05f0e432190ebe346eb02",
+      "diffSHA256": "16e2e8747a9a801a2354cfe6aa25c4a3c7e2fc86740b9eaf35bc951528ada7a4",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "1459a281a1eeff5226e0b6858b89e0d9b2ab8cff93bded1df51b4b6afd343042"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T4",
+      "attempt": "1",
+      "invocation": "T4-1",
+      "sourceAttempt": "T4-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "1459a281a1eeff5226e0b6858b89e0d9b2ab8cff93bded1df51b4b6afd343042",
+      "resultingCommitHash": "8ef63905b3257edf57bfae7ee10ca9bfb5969631",
+      "timestampUTC": "2026-12-07T16:47:41.089945+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "3e82bee78d351dfd6e6b15c9b1742cc49b4dab7a19af1b12657e90f73764ed4e",
+      "diffSHA256": "36b1b88542579b6e17ba2844547c2ca962fa3f288a734653a90eeb2d295911bd",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "dbd19e74faf0f786c8da5a72d13e6f4cf6d8aaee82cca9d5147384a2cdad6c33"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T5",
+      "attempt": "1",
+      "invocation": "T5-1",
+      "sourceAttempt": "T5-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "dbd19e74faf0f786c8da5a72d13e6f4cf6d8aaee82cca9d5147384a2cdad6c33",
+      "resultingCommitHash": "12591dd0e0a6d7d060b718db1b53f0e477bf4762",
+      "timestampUTC": "2026-12-07T16:48:00.222620+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "1d65e628ff2672d83669e2a73cbb409a2246498fe6f59ad09fb0b5d1071da4c2",
+      "diffSHA256": "3bb7838631c7ca079be6d8d522f1b21b0a85c5781a12b06910fdcf67f582f68d",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "cf936cd82ca49c57a208fbe43e03912e718d3e7a722da629dd025beb8b5af917"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T6",
+      "attempt": "1",
+      "invocation": "T6-1",
+      "sourceAttempt": "T6-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "cf936cd82ca49c57a208fbe43e03912e718d3e7a722da629dd025beb8b5af917",
+      "resultingCommitHash": "d8d8f04f5056805b8960c6bc05980b61807aa5ee",
+      "timestampUTC": "2026-12-07T16:48:23.910068+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "65a0395d8b34eff6ae8dc436a5081b0255c090a18ebe853ebcad5b079686aff1",
+      "diffSHA256": "ee45a6d3144d6348faf30288d63ee927ebc990f8a374d2f8062957619fae8cf4",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "e70c4573d053b387cb502672c959ae298cf1b17bccf7ce7cff4a5e9b27302fb4"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T7",
+      "attempt": "1",
+      "invocation": "T7-1",
+      "sourceAttempt": "T7-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "e70c4573d053b387cb502672c959ae298cf1b17bccf7ce7cff4a5e9b27302fb4",
+      "resultingCommitHash": "cfffa2273b2c9148d7f538770d9d0a9f6e5f71f9",
+      "timestampUTC": "2026-12-07T16:48:44.073159+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "2099645d03afb86677e436c594106dde4cd2bf2134921eeea7c0d54afd2b4ccd",
+      "diffSHA256": "bc0d16c4c841100f660b3d85080c57c587f019ebc54b016a556737dce4cec731",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "6db904624a01891cb09e6a643da1a84d626fc4e15732f7ce5cafbc1a45aee2f7"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T8",
+      "attempt": "1",
+      "invocation": "T8-1",
+      "sourceAttempt": "T8-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "6db904624a01891cb09e6a643da1a84d626fc4e15732f7ce5cafbc1a45aee2f7",
+      "resultingCommitHash": "516445ab9c2eb9824e0b9642efe1a091e375b36c",
+      "timestampUTC": "2026-12-07T16:49:07.561297+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "145da321564e19facc97e3f2e93ccac313048ca9daa46dc1df939ec6299ddfef",
+      "diffSHA256": "6abad9faa4f9752ee1c82dba068880257b6c3f778acbbe6c738c9a7b8e857198",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "dae39a31387b89bd215888b62f4a6d7a2e20d6126abe4b5a26947c6c36ea46ed"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T9",
+      "attempt": "1",
+      "invocation": "T9-1",
+      "sourceAttempt": "T9-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "dae39a31387b89bd215888b62f4a6d7a2e20d6126abe4b5a26947c6c36ea46ed",
+      "resultingCommitHash": "50ecf05ae3d93f54ae24dfc19c60f5558181f17b",
+      "timestampUTC": "2026-12-07T16:49:38.900261+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "f49a2d9d6d735d669524447710fb672031f3633ff935bd5050c406ba48928a1a",
+      "diffSHA256": "2a35b32953df93c76bc58c731fa9b7a654bb6bb8c9706f98bf80d7cb4c9fb17f",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixPhases.idr": "d5d85b9728734e40bd346fe19477d92bc24348e7adda29d8b64ab68530efa983"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T10",
+      "attempt": "1",
+      "invocation": "T10-1",
+      "sourceAttempt": "T10-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "d5d85b9728734e40bd346fe19477d92bc24348e7adda29d8b64ab68530efa983",
+      "resultingCommitHash": "dad621a70cb5b15f88769b3b5a20a1617fa5c3da",
+      "timestampUTC": "2026-12-07T16:50:06.558203+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "e42676d75e81a1dd9cd5453df13fc39ce9791c18dce2075f2242e4cd0da616b3",
+      "diffSHA256": "ded0e6de0ce90effd9b1e805358438417cb5260050198e4b733510abefb094c5",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr": "05e97eb0d74480410c0443ac09fdcf67e9cd621c57b8eb57d21d847799ef3d93"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T11",
+      "attempt": "2",
+      "invocation": "T11-2",
+      "sourceAttempt": "T11-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "05e97eb0d74480410c0443ac09fdcf67e9cd621c57b8eb57d21d847799ef3d93",
+      "resultingCommitHash": "879a533421f7e33c2985d5f90fcad20e06d7575d",
+      "timestampUTC": "2026-12-07T16:51:02.179243+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "b9c420f0225824f718a8634605df36be5ae1420859436e0a403ece5cfb6f3a64",
+      "diffSHA256": "6e3b6b1272c990abb0f17ae3ae7321d0e0e76faf3cba9aa2b34aa71466e0d580",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr": "ffe28c34b545df8aa6a905aabe46d444b414541164758d70ab24e8af0f145745"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T12",
+      "attempt": "1",
+      "invocation": "T12-1",
+      "sourceAttempt": "T12-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "ffe28c34b545df8aa6a905aabe46d444b414541164758d70ab24e8af0f145745",
+      "resultingCommitHash": "b6dc3e9c1eaf0eea6abd2a473049f188e74fa7e7",
+      "timestampUTC": "2026-12-07T16:51:18.204252+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "097b6ea342f8d77c94d353495fa84ddee0f2f869de30da979bc32c86600a2e6d",
+      "diffSHA256": "24e142cd97eb6772e61ce3f25947efbacd081fc205eb54e76d177c846f12a5b1",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr": "eddbcc3897a55b01e529a366144092b2c36a59a737a9b071509ae3d7cd7480c9"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T13",
+      "attempt": "2",
+      "invocation": "T13-2",
+      "sourceAttempt": "T13-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "eddbcc3897a55b01e529a366144092b2c36a59a737a9b071509ae3d7cd7480c9",
+      "resultingCommitHash": "e9204968aea27093d3aa0a95feb7fd38ca7b535d",
+      "timestampUTC": "2026-12-07T16:51:54.907038+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "92d41d81aaaeef76d42f580a8bca31483eefba46d675ecc55efa03c68e6b4a68",
+      "diffSHA256": "608e2254ca0173d7c5f7774d6972f1834c7e798734a4e08eb96fc5644ab3cd03",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr": "7c01b2a7ce4ae8094e0d81a21f68d806f1f94da304425a9ad78f0f4c7a99a803"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T14",
+      "attempt": "2",
+      "invocation": "T14-2",
+      "sourceAttempt": "T14-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "7c01b2a7ce4ae8094e0d81a21f68d806f1f94da304425a9ad78f0f4c7a99a803",
+      "resultingCommitHash": "383e5ec8346ef970b01e390267e24d9865a70126",
+      "timestampUTC": "2026-12-07T16:54:24.193262+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "7ccfc858647499141d9b29916de435df96d93e3e1789e45a82dba346d6978c46",
+      "diffSHA256": "d580b029f83ab081680edc7651a04ad8c57150b4b64c605346323340cdda8cfa",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr": "9a1a643b948ef63f90135177df0717faeb74797b32a578b5b7c20b792d066476"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T15",
+      "attempt": "1",
+      "invocation": "T15-1",
+      "sourceAttempt": "T15-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "9a1a643b948ef63f90135177df0717faeb74797b32a578b5b7c20b792d066476",
+      "resultingCommitHash": "436b272f68b5355ea38c1b82e19a02ed75c3afdb",
+      "timestampUTC": "2026-12-07T16:56:44.429971+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "5b6964b776a5b8cf0993868eaaf5c0cc588b954415e3425a5ad1be7522d3c863",
+      "diffSHA256": "7423115ec7eb54efa7e2c375f1bc2346a7ffd93e0574f2a85d6b15f762adf81e",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19Root5Passage.idr": "8cdec067e9960a6ea7839d055dda663fa2abd561e38573c45ccdf23bb4d9eed2"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T16",
+      "attempt": "1",
+      "invocation": "T16-1",
+      "sourceAttempt": "T16-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "8cdec067e9960a6ea7839d055dda663fa2abd561e38573c45ccdf23bb4d9eed2",
+      "resultingCommitHash": "e09cf492bbed233f1d5b180d915b751c21dda418",
+      "timestampUTC": "2026-12-07T16:59:08.769733+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "2e2df8cf1d2b98b224994cfb1cd094dbc9807f927468ae246dc0771ecdf4084c",
+      "diffSHA256": "a8977185f9c9d706a12661f4c25cfcbe9be033d692da3e0452d58498f28029e3",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr": "62ad6dbfffd40a4dbf170365fe57fc6406f6b274ed547b58d5a1e5cbcc2faee3"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T17",
+      "attempt": "1",
+      "invocation": "T17-1",
+      "sourceAttempt": "T17-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "62ad6dbfffd40a4dbf170365fe57fc6406f6b274ed547b58d5a1e5cbcc2faee3",
+      "resultingCommitHash": "f2116001f98a2e7ce5fcf8304e16e5d531342c08",
+      "timestampUTC": "2026-12-07T16:59:28.479300+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "e4928972db8e699344f0f4e75a2018fe6618c365de0f30cada0725ae45193e90",
+      "diffSHA256": "e076b1c74472ac2fc4e90058a6c2aad1913bd75771c19857fe83ac25538a6bc5",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr": "adad8bc30f1306b4c19864130ad48eebe64b98c77d72b258dca98c625f7b5e3b"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T18",
+      "attempt": "1",
+      "invocation": "T18-1",
+      "sourceAttempt": "T18-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "adad8bc30f1306b4c19864130ad48eebe64b98c77d72b258dca98c625f7b5e3b",
+      "resultingCommitHash": "405a3c53ef4078cc582a638f3185adca583fa2f2",
+      "timestampUTC": "2026-12-07T17:00:10.822715+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "44098979fbb2c071da28780b11521b71bcaff81e78c153d0e1d418d45555e22c",
+      "diffSHA256": "55c9c34440358ca2aed145fccb8261069755f8713cbc810038d427c707951ebf",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr": "756e46ffa88a4be26bd57c2939545b4882407d839f1234dbf9a3a6d01bc8402c"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T19",
+      "attempt": "3",
+      "invocation": "T19-3",
+      "sourceAttempt": "T19-3",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "756e46ffa88a4be26bd57c2939545b4882407d839f1234dbf9a3a6d01bc8402c",
+      "resultingCommitHash": "9bda7604564868bd301e86acc1bf535a77fb6991",
+      "timestampUTC": "2026-12-07T17:01:18.096026+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "5092ff969a17bfb4de28022ca2bbd2a58edd0a4286730760a0a90274e26f8cfa",
+      "diffSHA256": "0223d4765638d3d6c15ab6e9d6815598cd0baadc2aaf871c82742d24bb0d743c",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr": "cd8b3c85086d1d36d304ba2da8d4757c56ec0acc264d0d2f85f7d9d939160487"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T20",
+      "attempt": "1",
+      "invocation": "T20-1",
+      "sourceAttempt": "T20-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "cd8b3c85086d1d36d304ba2da8d4757c56ec0acc264d0d2f85f7d9d939160487",
+      "resultingCommitHash": "a7b94fb75129e9c77e3905c26c4201f683c1b940",
+      "timestampUTC": "2026-12-07T17:01:29.124989+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "fb6c4c84b02cfe9e213728d1f6e34ee54a96b49ff512d7293882808fc2e2dc9b",
+      "diffSHA256": "5de6d15114cdbadb9b8b704cd2dc8cb1a73a3458275090fdb6298505ddda7ed4",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr": "504b85663ed512db4a3422fcb0fc8b73183adb2d5d08298cd716047133dc1a6c"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T21",
+      "attempt": "1",
+      "invocation": "T21-1",
+      "sourceAttempt": "T21-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "504b85663ed512db4a3422fcb0fc8b73183adb2d5d08298cd716047133dc1a6c",
+      "resultingCommitHash": "97623f3cbddb3ba86b6bd55eacc86bc12b858c91",
+      "timestampUTC": "2026-12-07T17:01:41.932382+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "compilerReceiptSHA256": "9df4f6f847c6e419b0df0d137e3614b2d6621bd46dc328420f8a835c817ee10b",
+      "diffSHA256": "a5d1a9e3581a736e3e86fb38695b9c8ab3ef8c8c7bf70b2232c8ec1429f3a468",
+      "paths": [
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R19-Sources/DGamma/L2R19PrefixFixtures.idr": "330e538813cee35c945aaef1c716d7e3a0ce0664a4f906dde74b28c96d0b595d"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "T22",
+      "attempt": "1",
+      "invocation": "T22-1",
+      "sourceAttempt": "T22-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "330e538813cee35c945aaef1c716d7e3a0ce0664a4f906dde74b28c96d0b595d",
+      "resultingCommitHash": "a9da458240f3bd885333276102b877464b722014",
+      "timestampUTC": "2026-12-07T17:02:09.786137+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    }
+  ],
+  "requests": [
+    "S1-1.request.json",
+    "S1-2.request.json",
+    "S10-1.request.json",
+    "S11-1.request.json",
+    "S11-2.request.json",
+    "S12-1.request.json",
+    "S13-1.request.json",
+    "S2-1.request.json",
+    "S3-1.request.json",
+    "S3-2.request.json",
+    "S4-1.request.json",
+    "S5-1.request.json",
+    "S6-1.request.json",
+    "S7-1.request.json",
+    "S8-1.request.json",
+    "S9-1.request.json",
+    "S9-2.request.json",
+    "T1-1.request.json",
+    "T10-1.request.json",
+    "T11-1.request.json",
+    "T11-2.request.json",
+    "T12-1.request.json",
+    "T13-1.request.json",
+    "T13-2.request.json",
+    "T14-1.request.json",
+    "T14-2.request.json",
+    "T15-1.request.json",
+    "T16-1.request.json",
+    "T17-1.request.json",
+    "T18-1.request.json",
+    "T19-1.request.json",
+    "T19-2.request.json",
+    "T19-3.request.json",
+    "T2-1.request.json",
+    "T20-1.request.json",
+    "T21-1.request.json",
+    "T22-1.request.json",
+    "T3-1.request.json",
+    "T4-1.request.json",
+    "T5-1.request.json",
+    "T6-1.request.json",
+    "T7-1.request.json",
+    "T8-1.request.json",
+    "T9-1.request.json",
+    "V11.request.json"
+  ],
+  "chargedByMicroUnit": {
+    "S1": 2,
+    "S2": 1,
+    "S3": 2,
+    "S4": 1,
+    "S5": 1,
+    "S6": 1,
+    "S7": 1,
+    "S8": 1,
+    "S9": 2,
+    "S10": 1,
+    "S11": 2,
+    "S12": 1,
+    "S13": 1,
+    "T1": 1,
+    "T2": 1,
+    "T3": 1,
+    "T4": 1,
+    "T5": 1,
+    "T6": 1,
+    "T7": 1,
+    "T8": 1,
+    "T9": 1,
+    "T10": 1,
+    "T11": 2,
+    "T12": 1,
+    "T13": 2,
+    "T14": 2,
+    "T15": 1,
+    "T16": 1,
+    "T17": 1,
+    "T18": 1,
+    "T19": 3,
+    "T20": 1,
+    "T21": 1,
+    "T22": 1
+  },
+  "unitCaps": {
+    "S": 26,
+    "T": 24,
+    "W": 12,
+    "P": 16
+  },
+  "explicitRevert": {
+    "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr",
+    "before": "dfee7bbb6e88684e936b55498cb8f1296e94de3fe6cc7467373f15e53afa20d8",
+    "after": "6bcbc9d31259b417b684adf78ec318e79ba5c662c562f123e69095aeada5c8dc",
+    "head": "06b3ad398389846b88ab92e4e577c10beec6e6bb",
+    "reason": "dependent concrete KeyForces Refl hit resource guard; withdraw this optional aggregate; exact structural negation is already checked",
+    "utc": "2026-12-07T16:46:37.559800+00:00"
+  },
+  "ownOperatorStop": {
+    "utc": "2026-12-07T16:53:11.326452+00:00",
+    "unit": "T14-1",
+    "wrapperPID": 68281,
+    "reason": "factor repeated dependent trace/availability conversion; keep FULL reservation; own wrapper only"
+  },
+  "isolatedCacheRefresh": {
+    "observedCompilerExitUTC": "2026-12-07T16:50:31.913898+00:00",
+    "observedCompilerSeconds": 1.6703467089682817,
+    "productionSeedError": null,
+    "priorTargetTTC": {
+      "localPath": "build/ttc/2025081600/DGamma/L2R19Hoisted.ttc",
+      "bytes": 261715,
+      "mtimeNs": 1796662207816450022,
+      "sha256": null
+    },
+    "targetTTC": {
+      "localPath": "build/ttc/2025081600/DGamma/L2R19Hoisted.ttc",
+      "bytes": 261715,
+      "mtimeNs": 1796662231287037337,
+      "sha256": "20ffe0dfcbd044d87f2b318e3929dc27cda336582540e6fbfd7440bfb9a124ea"
+    },
+    "targetSourceMtimeNs": 1796662230242262000,
+    "targetTTCFreshStamp": true,
+    "contractUsed": null,
+    "compilerIdentity": {
+      "path": "/opt/homebrew/bin/idris2",
+      "version": "Idris 2, version 0.8.0",
+      "cwd": "/Users/vyacheslavshebanov/Work/dgamma-lane2",
+      "runnerPid": 11152,
+      "branch": "cp5-thm73-lane-a8a10",
+      "headAtStart": "dad621a70cb5b15f88769b3b5a20a1617fa5c3da",
+      "seedSupport": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      },
+      "launcherSHA256": "55bd2f65fde3fd6093048e75369002d14f12db8f12258778d197376e5f37c0bf",
+      "launcherRealpath": "/opt/homebrew/Cellar/idris2/0.8.0_2/libexec/bin/idris2",
+      "nativeRealpath": "/opt/homebrew/Cellar/idris2/0.8.0_2/libexec/bin/idris2_app/idris2.so",
+      "nativeSHA256": "997c3743b43a1b4fdf4b309e9f3ec3ecd2082fc40bf7df55f05d03b70c10cfcf"
+    },
+    "ownedCompilerPid": 14315,
+    "streamSHA256": "61343df79471accb46c35cb543c8700d5ad8bda122baff42057ee32990bf550d",
+    "deadlineStopped": false,
+    "liveUnexpectedBuildingStop": false,
+    "unit": "V11",
+    "path": "research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr",
+    "command": [
+      "idris2",
+      "--source-dir",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+      "--source-dir",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+      "--source-dir",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+      "--source-dir",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources",
+      "--check",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr"
+    ],
+    "start": "2026-12-07T16:50:30.243554+00:00",
+    "end": "2026-12-07T16:50:31.960684+00:00",
+    "seconds": 1.7171529158949852,
+    "exit": 0,
+    "passed": true,
+    "fresh": true,
+    "seededPackageNoBuilding": false,
+    "expectedDiagnostic": null,
+    "symbol": null,
+    "buildingLines": [
+      "DGamma.L2R19Hoisted (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr)"
+    ],
+    "unexpectedBuilding": [],
+    "targetMutationDetected": false,
+    "mutatedPaths": [],
+    "interrupted": false,
+    "resourceStopped": false,
+    "multipleOwnedCompilers": false,
+    "maxSampleRSSKiB": 656176,
+    "rssLimitKiB": 50331648,
+    "rssSamples": [
+      {
+        "timestampUTC": "2026-12-07T16:50:30.710529+00:00",
+        "rssKiB": 267120,
+        "ownedPids": [
+          14559
+        ]
+      },
+      {
+        "timestampUTC": "2026-12-07T16:50:31.112137+00:00",
+        "rssKiB": 302256,
+        "ownedPids": [
+          14559
+        ]
+      },
+      {
+        "timestampUTC": "2026-12-07T16:50:31.515148+00:00",
+        "rssKiB": 656176,
+        "ownedPids": [
+          14559
+        ]
+      },
+      {
+        "timestampUTC": "2026-12-07T16:50:31.913656+00:00",
+        "rssKiB": 0,
+        "ownedPids": []
+      }
+    ],
+    "sourceSHA256": "6bcbc9d31259b417b684adf78ec318e79ba5c662c562f123e69095aeada5c8dc",
+    "sourceManifestSHA256": "f91bfd74bafb538b89aa89b35658a1f81e964045a33256a1f8720f3cc3671e73",
+    "headAtEnd": "dad621a70cb5b15f88769b3b5a20a1617fa5c3da",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "runnerSHA256": "866274b42be3476cedd2689e7e5cd44406f500cbae03794c3e2a228b01d54ad3",
+    "commonSHA256": "014e71537ddffb5123cb30ac1512d819a6847a318f7851f67d764cc93df34e4c",
+    "crossLaneOverlapTimestampsUTC": [
+      "2026-12-07T16:50:30.710529+00:00",
+      "2026-12-07T16:50:31.112137+00:00"
+    ],
+    "transcript": "3/3: Building DGamma.L2R19Hoisted (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources/DGamma/L2R19Hoisted.idr)\n"
+  },
+  "preflightCommitRejections": "set -e blocked failed or not-yet-completed receipts; never stage and never charge as native checks",
+  "totalProofAttempts": 44,
+  "totalProofPass": 34
+}

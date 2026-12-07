@@ -1,0 +1,59 @@
+{
+  "shift": "L2R19",
+  "receivedUTC": "2026-12-07T19:20:53.129833+00:00",
+  "authority": "parent orchestrator after independent read-only review",
+  "rulingVerbatim": "L2R19 FINAL GATE ACCEPTED CHECKED-PARTIAL source a9da4582 (pushed). External review eaa977d1 ACCEPT-WITH-NOTES/no P1; independent 784 full path/digest/chronology/blocked edge/negative checks, 34 commit bindings and all 3977 archive hashes passed. Authorize ONE guarded docs/evidence-only seal with exact ten SHA-pinned files in FINAL-GATE-PROPOSAL.json fbe48eda83f3c9fe93fef46cb1aebbb4c5fc3f75f407e0be3b14d8c3dc1ef284 + research-tests/O6-L2R19-FINAL-GATE.json authority receipt ONLY. In receipt explicitly correct reviewer P2: FULL-PLAN:5 'main tree' = actually lane tree; summary R172 list includes retired root itself, i.e. 1 retired root PLUS 34 blocked descendants, not 35 blocked. T12 original 18 GiB ordinary launch was a recorded policy deviation even though stricter; D307 final exact-source at declared 48, no historical restamp. Prefix-only T applies to released interval/life, catalog/forcing/maximum still computed on each side; T22 [2,1]→[2,0] not general progress. No further source/tool/compiler edit/merge/push. Return seal SHA and stand down.",
+  "disposition": "CHECKED-PARTIAL",
+  "acceptedSourceHead": "a9da458240f3bd885333276102b877464b722014",
+  "acceptedSourcePushedByParent": true,
+  "externalReview": {
+    "id": "eaa977d1",
+    "disposition": "ACCEPT-WITH-NOTES",
+    "P1": 0
+  },
+  "proposalSHA256": "fbe48eda83f3c9fe93fef46cb1aebbb4c5fc3f75f407e0be3b14d8c3dc1ef284",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R19-GRIND-SHIFT-AUDIT.md": "9ed56511e839e6c7c29e5d7894dec34a205cb0a94f5279ad0b6fbdf0a96d0a3e",
+    "research-tests/O6-L2R19-TIER2-STATUS.md": "dfee5ca3b31fac9edacee4694f632037ed3575d71dd8f9657a3d6252bc48e00a",
+    "research-tests/O6-L2R19-SOURCE-RECEIPTS.json": "e9b6955a6b16045a16ef4228dbdd3a82cf9fa0c00512eb230a6179d6295268c2",
+    "research-tests/O6-L2R19-FULL-PLAN.json": "868a157da73f7ca7a5d497feec0a827b3ad6e4070dc85fc1c9b93624af9c9371",
+    "research-tests/O6-L2R19-FULL-DISPOSITION.json": "cc1d65ae77412d611cb585ccc7a89aa0cd2f426c3079710dba24e38109c2b2a6",
+    "research-tests/O6-L2R19-PER-MODULE-COSTS.tsv": "377e7ecb82b84dda5167b16753ed717730b90b8c187899a9dede71505a0e55bc",
+    "research-tests/O6-L2R19-FINAL-SUMMARY.json": "616ecf7dace4ced0ae2d154525e4e3333df9e7cb987c81e1385fa3df88a9ac6e",
+    "research-tests/O6-L2R19-VERIFICATION.json": "d17c12adc221027657742e8c670f165da095e04c91941b7b2b270058fcb61534",
+    "research-tests/O6-L2R19-RAW-EVIDENCE.tar.gz": "70323e81cd95e53042faaeb4fb47275dd98ecac56e4c939265fca57b49711f59",
+    "research-tests/O6-L2R19-RAW-EVIDENCE-MANIFEST.json": "68797772697a886d09f7a38eb8bc8d8ebbbb09bf1ce0dacab75215e6904744f2"
+  },
+  "selfPath": "research-tests/O6-L2R19-FINAL-GATE.json",
+  "reviewerP2Corrections": [
+    "FULL-PLAN.json line 5 says 'main tree', but the inventory, sources, build/cache, fresh invocations and dispositions are entirely for the actual lane tree. The main R208b plan is read-only historical authority only.",
+    "The R172 summary list includes the retired root itself. The correct result is one retired R172 root PLUS 34 transitively blocked descendants with that root cause, not 35 blocked descendants."
+  ],
+  "policyQualification": "T12-1 was launched at ordinary 18 GiB, a policy deviation for that certificate even though the cap was stricter (observed peak 246272 KiB). D307 exact-source final validation used the declared 48 GiB. Historical receipts are not restamped.",
+  "proofQualification": "The T prefix-only restriction is on the physical release interval and strict earlier life; catalog membership, seed forcing and maximum are computed separately on each side. T22 is the exact root5 [2,1] to [2,0] move, not general progress.",
+  "final": {
+    "trackedPaths": 784,
+    "cutoffOrUnvisited": 0,
+    "seededProduction": 207,
+    "freshPositive": 386,
+    "freshExpectedNegative": 36,
+    "freshBroken": 3,
+    "transitivelyBlocked": 139,
+    "standingLegacy": 11,
+    "R137RecordOnly": 1,
+    "R172Retired": 1,
+    "guardedSourceCommits": 34,
+    "archiveMembers": 3977
+  },
+  "scope": "One guarded docs/evidence-only seal; no source, tool, compiler, push or merge.",
+  "semanticTSVException": {
+    "receivedUTC": "2026-12-07T19:22:08.115250+00:00",
+    "path": "research-tests/O6-L2R19-PER-MODULE-COSTS.tsv",
+    "sha256": "377e7ecb82b84dda5167b16753ed717730b90b8c187899a9dede71505a0e55bc",
+    "rows": 784,
+    "fieldsPerRow": 13,
+    "rowsWithTerminalDelimiters": 645,
+    "initialGuardStop": "Before commit: ordinary cached diff check rejected terminal tab delimiters; all approved paths unstaged; no commit then.",
+    "rulingVerbatim": "Authorized single-path semantic-TSV data exception, hash 377e7ecb82b84dda5167b16753ed717730b90b8c187899a9dede71505a0e55bc ONLY for the ten-path L2R19 proposal seal. Independently verified 784 data rows+header, all 13 fields, 645 literal terminal tab delimiters (no trailing spaces); rstrip would change schema/digest. Require default cached diff --check on all other seal paths; path-only git -c core.whitespace=-blank-at-eol diff --cached --check -- <that TSV>, exact width/bytes/SHA guards, no git config mutation. Mention this ruling in authority receipt. No source/compiler/evidence-byte edits, no general exception and no extra source attempt."
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "passReplay": true,
+  "total": 784,
+  "nativeDispositions": 425,
+  "allNativeRecords": 471,
+  "guardedSourceReceipts": 34,
+  "counts": {
+    "seeded production (package verified; not individually re-elaborated)": 207,
+    "fresh own positive PASS": 386,
+    "fresh own BROKEN": 3,
+    "blocked by untrusted/missing import": 139,
+    "retired source; execute neither moved file nor old TTC": 1,
+    "fresh expected-negative contract PASS": 36,
+    "legacy not applicable; standing gate": 11,
+    "pre-existing R137 BROKEN (record only; standing gate)": 1
+  },
+  "completeInventory": true,
+  "cutoffOrTransitive": 0,
+  "sourceHead": "a9da458240f3bd885333276102b877464b722014",
+  "checks": [
+    "exact source/module/import DAG",
+    "prior first-party native import epochs",
+    "hashes of raw compiler streams and sources",
+    "exact negative contracts with named diagnostic",
+    "guarded commits and frozen census",
+    "production seed hash+mtime",
+    "absence of lane compiler and staged files"
+  ]
+}
