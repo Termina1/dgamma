@@ -96,3 +96,11 @@ r210CoreTrace =
               (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS (FS FZ)))))))
                 (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS (FS (FS FZ))))))))
                   (MoreTransitions (Fired r45NameEq r45KeyEq (LAdvance 5) LFinishTag (DPair.snd r210CoreFinish)) NoTransitions)))))))))
+
+public export
+0 r210RightCore : Transitions (r210CoreState 5) (DPair.fst r210CoreFinish)
+r210RightCore =
+  (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS FZ))))))
+    (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS (FS FZ)))))))
+      (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS (FS (FS FZ))))))))
+        (MoreTransitions (Fired r45NameEq r45KeyEq (LAdvance 5) LFinishTag (DPair.snd r210CoreFinish)) NoTransitions))))
