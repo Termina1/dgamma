@@ -179,3 +179,66 @@ retireRootSchedule {nameEq} {keyEq} {root} {component} {beforeRoot} {after}
   base before checked later = appendAvailability base (appendAvailability (retireSpineTrail before)
     (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep beforeRoot
       (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) after (retireSpineTrail later)))
+
+||| Derive each side's actual catalog and release input to its maximum.
+||| Whatever the retire run length and root coordinate, no retire edge can
+||| add a root or a release. The released prefix is long enough on both sides.
+export
+0 retireScheduleScans : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {component : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, beforeRoot, afterRoot, finalState : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions boundary beforeRoot} ->
+  {after : Transitions afterRoot finalState} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner component base) ->
+  (before : RetireSpine nameEq keyEq root owner n past) ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) beforeRoot = Just (OInsertTag, afterRoot)) ->
+  (post : RetireSpine nameEq keyEq root owner m after) ->
+  (scanRootCatalog 0 (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before checked post) =
+    [MkRootCatalogEntry (transitionCount past + (transitionCount pre + 0)) root component],
+   scanReleaseOrdinals nameEq keyEq component 0 (transitionCount past + (transitionCount pre + 0))
+     (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before checked post) = [soleReleaseSlot ready],
+   LTE (S (soleReleaseSlot ready)) (transitionCount past + (transitionCount pre + 0)))
+retireScheduleScans {name} {key} {world} {error} {value} {nameEq} {keyEq} {root} {owner} {component}
+  {beforeRoot} {afterRoot} {finalState} {pre} {past} {after} base ready before checked post =
+  (trans (fst outer) (rewrite releasePrefixCatalog ready in
+     trans (fst inner) (rewrite fst (snd pastFacts) in rewrite fst (snd postFacts) in Refl)),
+   trans (snd outer) (rewrite soleCompletedRelease ready ordinal pastBase in
+     rewrite snd inner in rewrite snd (snd pastFacts) in
+     rewrite andFalseFalse (ordinal < ordinal) in rewrite snd (snd postFacts) in Refl),
+   replace {p = \bound => LTE bound ordinal} (releaseCompletesPrefix ready) pastBase)
+  where
+    baseOffset : Nat
+    baseOffset = transitionCount pre + 0
+    ordinal : Nat
+    ordinal = transitionCount past + baseOffset
+    0 pastBase : LTE (transitionCount pre) ordinal
+    pastBase = replace {p = \at => LTE (transitionCount pre) (transitionCount past + at)}
+      (sym (plusZeroRightNeutral (transitionCount pre)))
+      (replace {p = LTE (transitionCount pre)} (plusCommutative (transitionCount pre) (transitionCount past))
+        (lteAddRight {m = transitionCount past} (transitionCount pre)))
+    0 rootTail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (MoreTransitions (Fired {before = beforeRoot} {afterState = afterRoot} nameEq keyEq (OInsert root Root component) OInsertTag checked) after)
+    rootTail = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep beforeRoot
+      (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) after (retireSpineTrail post)
+    0 outer :
+      (scanRootCatalog 0 (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before checked post) = scanRootCatalog 0 base ++
+        scanRootCatalog baseOffset (appendAvailability (retireSpineTrail before) rootTail),
+       scanReleaseOrdinals nameEq keyEq component 0 ordinal (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before checked post) =
+        scanReleaseOrdinals nameEq keyEq component 0 ordinal base ++
+          scanReleaseOrdinals nameEq keyEq component baseOffset ordinal (appendAvailability (retireSpineTrail before) rootTail))
+    outer = retireNativeScanAppend nameEq keyEq component 0 ordinal base (appendAvailability (retireSpineTrail before) rootTail)
+    0 inner :
+      (scanRootCatalog baseOffset (appendAvailability (retireSpineTrail before) rootTail) =
+        scanRootCatalog baseOffset (retireSpineTrail before) ++ scanRootCatalog ordinal rootTail,
+       scanReleaseOrdinals nameEq keyEq component baseOffset ordinal (appendAvailability (retireSpineTrail before) rootTail) =
+        scanReleaseOrdinals nameEq keyEq component baseOffset ordinal (retireSpineTrail before) ++
+          scanReleaseOrdinals nameEq keyEq component ordinal ordinal rootTail)
+    inner = retireNativeScanAppend nameEq keyEq component baseOffset ordinal (retireSpineTrail before) rootTail
+    0 pastFacts : (transitionCount past = n, scanRootCatalog baseOffset (retireSpineTrail before) = [],
+      scanReleaseOrdinals nameEq keyEq component baseOffset ordinal (retireSpineTrail before) = [])
+    pastFacts = retireSpineScans nameEq keyEq component baseOffset ordinal before
+    0 postFacts : (transitionCount after = m, scanRootCatalog (S ordinal) (retireSpineTrail post) = [],
+      scanReleaseOrdinals nameEq keyEq component (S ordinal) ordinal (retireSpineTrail post) = [])
+    postFacts = retireSpineScans nameEq keyEq component (S ordinal) ordinal post
