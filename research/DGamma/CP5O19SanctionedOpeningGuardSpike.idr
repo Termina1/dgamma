@@ -144,3 +144,30 @@ o19CleanBeforeLocalUpdate nameEq selected actor source target update noBirth obs
         trans (sym stable) (trans (cong retired (justInjective (trans (sym (lookupReplacedFiber @{nameEq} actor oldFiber fiber source oldFound)) atTarget))) clean)))
     sameOwner same _ (LocalReplace fiber {oldFiber} {oldFound} {retirementUpdate = RetirementApplied applied}) atTarget =
       void (uninhabited (trans (sym applied) (trans (cong retired (justInjective (trans (sym (lookupReplacedFiber @{nameEq} actor oldFiber fiber source oldFound)) atTarget))) clean)))
+
+||| Structural backward propagation of the actual later opening fiber's
+||| clean bit. The only prohibited edge is a native reinsertion of the name.
+export
+0 o19CleanBeforeNoBirthSpine :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected : name) ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> AlignedTransitions name key world error value nameEq keyEq trace ->
+  ({before, afterState : SystemState name key value world error} ->
+    (step : Transition before afterState) -> OccursIn step trace -> (parent : Parent name) ->
+    (component : Component key value world error) -> Not (transitionAction step = OInsert selected parent component)) ->
+  (fiber : Fiber name key value world error) -> lookupFiber @{nameEq} selected (registry last) = Just fiber -> retired fiber = False ->
+  (previous : Fiber name key value world error ** (lookupFiber @{nameEq} selected (registry first) = Just previous, retired previous = False))
+o19CleanBeforeNoBirthSpine nameEq keyEq selected _ AlignedEnd noBirth fiber found clean = (fiber ** (found, clean))
+o19CleanBeforeNoBirthSpine {name} {key} {world} {error} {value} {first} nameEq keyEq selected _
+  (AlignedStep {middle} action tag checked rest tail) noBirth fiber found clean =
+    case o19CleanBeforeNoBirthSpine nameEq keyEq selected rest tail (\step, there => noBirth step (OccursLater there)) fiber found clean of
+      (next ** (nextFound, nextClean)) =>
+        o19CleanBeforeLocalUpdate nameEq selected (actionOwner action) (registry first) (registry middle)
+          (systemRegistryUpdate (applyActionLocalUpdate nameEq keyEq action first middle tag
+            (checkedActionProjects nameEq keyEq action first middle tag checked)))
+          (\same, absent => case rawAbsentOwnerInsertion name key world error value nameEq keyEq action first middle tag
+            (checkedActionProjects nameEq keyEq action first middle tag checked) absent of
+              (parent ** (component ** exact)) => noBirth (Fired nameEq keyEq action tag checked) OccursHere parent component
+                (trans exact (cong (\owner => OInsert owner parent component) (sym same))))
+          next nextFound nextClean
