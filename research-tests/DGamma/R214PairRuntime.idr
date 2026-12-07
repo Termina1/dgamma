@@ -133,3 +133,11 @@ pairRightTailReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairRetire (P
 pairReads = appendPairReads pairPrefixReads
   (PairReadHead _ _ PairBegin (appendPairReads pairLeftCoreReads (appendPairReads pairLeftTailReads
     (PairReadHead _ _ PairBegin (appendPairReads pairRightCoreReads pairRightTailReads)))))
+
+||| Value membership is sufficient for the executable descriptor. We do not
+||| conclude any physical equality of source ordinals from this witness.
+0 pairReadAt : {first, last, before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> (edge : Transition before afterState) ->
+  PairReadSpine trace -> OccursIn edge trace -> pairActionAt edge
+pairReadAt _ (PairReadHead head rest observed tail) OccursHere = observed
+pairReadAt edge (PairReadHead head rest observed tail) (OccursLater later) = pairReadAt edge tail later
