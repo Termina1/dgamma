@@ -194,3 +194,26 @@ o19ControlRowTargetOccurrence {before} earlier row action labelled =
   MkLocatedActionOccurrence before (mixedRowMiddle (wordRow (controlWord row))) earlier
     (mixedRowRight (wordRow (controlWord row))) (mixedRowRest (wordRow (controlWord row)))
     (trans (mixedRowAction (wordRow (controlWord row))) labelled) (mixedRowDecomposition (wordRow (controlWord row)))
+
+||| Use the row's exact decomposition and current bundle to observe its
+||| input control's lookup; no arbitrary fiber or reached guard is given.
+export
+0 o19ControlRowSourceFiber :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (spine : Transitions before rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = source ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  (controlled : name) -> {action : Action name key value world error} ->
+  O19LocalControl controlled action -> transitionAction right = action ->
+  (fiber : Fiber name key value world error ** lookupFiber @{nameEq} controlled (registry rightBefore) = Just fiber)
+o19ControlRowSourceFiber {name} {key} {world} {error} {value} nameEq keyEq protocol source earlier spine right later exact bundle controlled control action =
+  o19AlignedControlSourceFiber nameEq keyEq controlled right
+    (fst (alignedAppendSplit (MoreTransitions right NoTransitions) later
+      (snd (alignedAppendSplit (appendTransitions earlier spine) (MoreTransitions right later)
+        (replace {p = AlignedTransitions name key world error value nameEq keyEq}
+          (sym (trans (appendTransitionsAssociative earlier spine (MoreTransitions right later)) exact)) (replayAligned bundle))))))
+    control action
