@@ -96,3 +96,8 @@ r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) = Refl
 r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) = Refl
 r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) = Refl
 r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) = Refl
+
+0 r212FinRoundTrip : {bound : Nat} -> (point : Nat) -> (0 fit : LT point bound) ->
+  finToNat (natToFinLT point {prf = fit}) = point
+r212FinRoundTrip Z (LTESucc fit) = Refl
+r212FinRoundTrip (S point) (LTESucc fit) = cong S (r212FinRoundTrip point fit)
