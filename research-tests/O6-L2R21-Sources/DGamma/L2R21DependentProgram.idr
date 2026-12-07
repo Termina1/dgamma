@@ -155,3 +155,59 @@ classifyProgram [True] [] empty = Just (1 ** RankTrueConsumer)
 classifyProgram [] [False] True = Just (2 ** RankFalseLeaf)
 classifyProgram [] [] True = Just (2 ** RankNeutralLeaf)
 classifyProgram _ _ _ = Nothing
+
+||| Register precisely the False/Nat child. The rank laws are proved for
+||| every component admitted by this host, not just for the chosen runs.
+public export
+observingProtocol : RegistrationProtocol Bool ProgramValue Bool String
+observingProtocol = MkRegistrationProtocol (\_ => Just (programLeaf (Just False))) rank increase precedence
+  where
+    ranks : (component : Component Bool ProgramValue Bool String) ->
+      Maybe (r : Nat ** ProgramRankClass (dependencies (componentDependencies component))
+        (dependencies (componentProvisions component)) (null (componentProgram component)) r)
+    ranks component = classifyProgram (dependencies (componentDependencies component))
+      (dependencies (componentProvisions component)) (null (componentProgram component))
+    rank : Component Bool ProgramValue Bool String -> Maybe Nat
+    rank component = map fst (ranks component)
+    0 decode : {deps, provisions : List Bool} -> {empty : Bool} -> {r : Nat} ->
+      (actual : Maybe (n : Nat ** ProgramRankClass deps provisions empty n)) ->
+      (0 eq : map fst actual = Just r) -> ProgramRankClass deps provisions empty r
+    decode Nothing eq = absurd (nothingIsNotJust eq)
+    decode (Just (_ ** certificate)) eq = replace {p = ProgramRankClass deps provisions empty} (justInjective eq) certificate
+    0 emitter : {deps, provisions : List Bool} -> {a : Type} -> {item : a} -> {r : Nat} ->
+      (items : List a) -> (0 member : Elem item items) -> ProgramRankClass deps provisions (null items) r -> LT r 2
+    emitter items member RankTrueProvider = LTESucc LTEZero
+    emitter items member RankTrueConsumer = LTESucc (LTESucc LTEZero)
+    emitter [] member RankFalseLeaf = absurd member
+    emitter [] member RankNeutralLeaf = absurd member
+    emitter (_ :: _) member RankFalseLeaf impossible
+    emitter (_ :: _) member RankNeutralLeaf impossible
+    0 increase : (parent, child : Component Bool ProgramValue Bool String) ->
+      (step : StepEffect Bool ProgramValue Bool String (dependencies (componentDependencies parent)) (componentProvisions parent)) ->
+      (tag, p, c : Nat) -> Elem step (componentProgram parent) -> rank parent = Just p -> rank child = Just c ->
+      registrationYieldTag step = Just tag -> Just (programLeaf (Just False)) = Just child -> LT p c
+    increase parent child step tag p c inProgram ranked childRanked _ fromCatalog =
+      replace {p = \r => LT p r} (justInjective (trans (cong rank (justInjective fromCatalog)) childRanked))
+        (emitter (componentProgram parent) inProgram (decode (ranks parent) ranked))
+    0 precedes : {pd, pp, cd, cp : List Bool} -> {pe, ce : Bool} -> {p, c : Nat} ->
+      (provider : ProgramRankClass pd pp pe p) -> (consumer : ProgramRankClass cd cp ce c) ->
+      (wanted : Bool) -> (0 supplies : Elem wanted pp) -> (0 consumes : Elem wanted cd) -> LT p c
+    precedes provider RankTrueProvider wanted supplies consumes = absurd consumes
+    precedes provider RankFalseLeaf wanted supplies consumes = absurd consumes
+    precedes provider RankNeutralLeaf wanted supplies consumes = absurd consumes
+    precedes provider RankTrueConsumer wanted supplies consumes = atConsumer provider supplies consumes
+      where
+        0 onlyKey : {x, y : Bool} -> Elem x [y] -> x = y
+        onlyKey Here = Refl
+        onlyKey (There none) = absurd none
+        0 atConsumer : {dp, produces : List Bool} -> {empt : Bool} -> {r : Nat} ->
+          ProgramRankClass dp produces empt r -> (0 supplies : Elem wanted produces) -> (0 consumes : Elem wanted [True]) -> LT r 1
+        atConsumer RankTrueProvider _ _ = LTESucc LTEZero
+        atConsumer RankTrueConsumer none _ = absurd none
+        atConsumer RankNeutralLeaf none _ = absurd none
+        atConsumer RankFalseLeaf supplies consumes = absurd (trans (sym (onlyKey supplies)) (onlyKey consumes))
+    0 precedence : (provider, consumer : Component Bool ProgramValue Bool String) ->
+      (p, c : Nat) -> rank provider = Just p -> rank consumer = Just c -> (wanted : Bool) ->
+      Elem wanted (dependencies (componentProvisions provider)) -> Elem wanted (dependencies (componentDependencies consumer)) -> LT p c
+    precedence provider consumer p c pRank cRank wanted supplies consumes =
+      precedes (decode (ranks provider) pRank) (decode (ranks consumer) cRank) wanted supplies consumes
