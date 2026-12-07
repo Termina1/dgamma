@@ -65,3 +65,14 @@ r210CoreState position = MkSystemState () (cut position)
     cut 6 = child6
     cut 7 = retired6
     cut _ = removed6
+
+public export
+0 r210CoreEdge : (position : Fin 8) -> Transition (r210CoreState (finToNat position)) (r210CoreState (S (finToNat position)))
+r210CoreEdge FZ = Fired r45NameEq r45KeyEq (OInsert 4 Root r45Child) OInsertTag Refl
+r210CoreEdge (FS FZ) = Fired r45NameEq r45KeyEq (OInsert 5 Root r45Parent) OInsertTag Refl
+r210CoreEdge (FS (FS FZ)) = Fired r45NameEq r45KeyEq (LBegin 4) LBeginTag Refl
+r210CoreEdge (FS (FS (FS FZ))) = Fired r45NameEq r45KeyEq (LAdvance 4) LFinishTag Refl
+r210CoreEdge (FS (FS (FS (FS FZ)))) = Fired r45NameEq r45KeyEq (LBegin 5) LBeginTag Refl
+r210CoreEdge (FS (FS (FS (FS (FS FZ))))) = Fired r45NameEq r45KeyEq (OInsert 6 (ChildOf 5) r45Child) OInsertTag Refl
+r210CoreEdge (FS (FS (FS (FS (FS (FS FZ)))))) = Fired r45NameEq r45KeyEq (ORetire 6) ORetireTag Refl
+r210CoreEdge (FS (FS (FS (FS (FS (FS (FS FZ))))))) = Fired r45NameEq r45KeyEq (ORemove 6) ORemoveTag Refl
