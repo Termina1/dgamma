@@ -359,3 +359,15 @@ r210CoreUnique = MkUniqueRawNameInsertions (\selected, parentA, parentB, compone
 public export
 r210CoreSwap : AdjacentActorOrderSwap Nat [4,5] [5,4]
 r210CoreSwap = MkAdjacentActorOrderSwap [] 4 5 [] Refl Refl (\same => case same of Refl impossible)
+
+public export
+0 r210CoreSafety : AdjacentActorSwapSafety Nat R45Key Unit String R45Value r45Protocol r45NameEq r45KeyEq
+  r210CoreSwap r210CoreTrace r210FixtureDecomposition r210CoreBundle
+r210CoreSafety = MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here)
+  (decomposedBlocksFollowOrder r210FixtureDecomposition 4 5 Here (There Here) (BeforeHere Here))
+  (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible) NoGeneratedChildEnd)
+  (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+      (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+        (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible) NoGeneratedChildEnd))))
+  (MkCheckedEarlyApplication _ Refl) Refl
