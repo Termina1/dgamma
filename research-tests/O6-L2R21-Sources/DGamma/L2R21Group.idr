@@ -24,6 +24,7 @@ import DGamma.L2R17PhaseInterval
 import DGamma.L2R19PrefixPhases
 import DGamma.L2R20RetireSquare
 import DGamma.L2R20RetireScans
+import DGamma.L2R20RetireProgress
 import DGamma.L2R20RetireSpine
 import DGamma.L2R20RetireNormalize
 import DGamma.L2R21Episode
@@ -345,3 +346,57 @@ groupSchedulePhases {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed}
     actual = groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after
     0 observed : GroupForcing name key world error value nameEq keyEq actual left right (S (soleReleaseSlot ready))
     observed = groupForcingFromRelease base ready skipNext firstCheck before nextCheck after
+
+||| Extend the actual local second-root passage under the unchanged first
+||| external birth. The first is matched, never skipped or swapped.
+export
+0 groupPassageStep : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, afterFirst, cut, oldBefore, oldMiddle, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst cut} -> {post : Transitions oldMiddle oldEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (0 internal : All (\event => fst event = Just owner) (phaseEvents nameEq base)) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (earlier : RetireSpine nameEq keyEq later owner n past) ->
+  (crossed : ForeignRetire name key world error value nameEq keyEq later owner cut oldBefore) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) oldBefore = Just (OInsertTag, oldMiddle)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  (kernel : RetirePassageKernel name key world error value nameEq keyEq later owner nextComp m {oldLocalEnd = oldMiddle} crossed after) ->
+  (NativeRootPassage name key world error value
+    (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (appendTransitions (appendTransitions past (MoreTransitions (foreignRetireEdge crossed) NoTransitions))
+        (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck) post))))
+    (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (appendTransitions past (MoreTransitions
+        (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (swappedRootCheck (alternatePair kernel)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel))))))),
+   SameExternalOrchestration nameEq
+    (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (appendTransitions (appendTransitions past (MoreTransitions (foreignRetireEdge crossed) NoTransitions))
+        (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck) post))))
+    (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (appendTransitions past (MoreTransitions
+        (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (swappedRootCheck (alternatePair kernel)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel))))))))
+groupPassageStep {nameEq} {keyEq} {seed} {later} {firstComp} {nextComp} {afterFirst} {pre} {past} {post}
+  base internal firstCheck earlier crossed nextCheck after kernel =
+  (rewrite appendTransitionsAssociative past (MoreTransitions (foreignRetireEdge crossed) NoTransitions) oldTail in
+   rewrite sym (appendTransitionsAssociative pre (MoreTransitions firstEdge past) (MoreTransitions (foreignRetireEdge crossed) oldTail)) in
+   rewrite sym (appendTransitionsAssociative pre (MoreTransitions firstEdge past) newTail) in
+     retireKernelNativePassage (appendTransitions pre (MoreTransitions firstEdge past)) nextCheck kernel,
+   prefixOwnedPreservesExternal nameEq owner base internal
+     (MoreTransitions firstEdge (appendTransitions (appendTransitions past (MoreTransitions (foreignRetireEdge crossed) NoTransitions)) oldTail))
+     (MoreTransitions firstEdge (appendTransitions past newTail))
+     (MatchExternalInput (OInsert seed Root firstComp) firstEdge _ (RootInsertStep Refl) firstEdge _ (RootInsertStep Refl) Refl Refl
+       (snd (retireReassociateStep (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd afterFirst)
+         [] earlier crossed nextCheck after kernel))))
+  where
+    0 firstEdge : Transition boundary afterFirst
+    firstEdge = Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck
+    0 oldTail : Transitions oldBefore oldEnd
+    oldTail = MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck) post
+    0 newTail : Transitions cut (replayedRetireEnd (alternateSuffix kernel))
+    newTail = MoreTransitions
+      (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (swappedRootCheck (alternatePair kernel)))
+      (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))
