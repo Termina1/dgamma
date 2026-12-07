@@ -236,3 +236,22 @@ selectedAlignedScans {last} candidate =
       scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 7 7 (alignedSuffixTrail candidate) = [])
     falseSuffix = selectedAlignedSuffixScans (fst fixtureDictionaries) (snd fixtureDictionaries) 5 3 (anchorComponent False)
       (alignedSuffixTrail candidate) (alignedTailLabels candidate) (anchorComponent False) 7 7
+
+||| Numeric/source-aware evidence for this class, independently of any
+||| proposed phase family. Root5 is itself key-forced, with maximum 7.
+public export
+0 selectedAlignedMaximum : {last : SystemState Nat Bool (\key => Unit) Unit String} -> (candidate : AlignedSelectedRoot4 last) ->
+  (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (snd (selectedAlignedTarget candidate)) 7 = Just 7,
+   keyForcedOrdinal (fst fixtureDictionaries) (snd fixtureDictionaries) (snd (selectedAlignedTarget candidate)) 7 = True)
+selectedAlignedMaximum candidate = case selectedAlignedScans candidate of
+  (catalog, leftRelease, rightRelease) => observed (snd (selectedAlignedTarget candidate)) catalog leftRelease rightRelease
+  where
+    0 observed : {start, end : SystemState Nat Bool (\key => Unit) Unit String} -> {t : Transitions start end} ->
+      (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) t) ->
+      (0 cat : scanRootCatalog 0 trail = [MkRootCatalogEntry 5 4 (anchorComponent True), MkRootCatalogEntry 7 5 (anchorComponent False)]) ->
+      (0 l : scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 5 trail = [3]) ->
+      (0 r : scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail = [6]) ->
+      (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7 = Just 7,
+       keyForcedOrdinal (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7 = True)
+    observed trail cat l r =
+      (rewrite cat in rewrite l in rewrite r in Refl, rewrite cat in rewrite r in Refl)
