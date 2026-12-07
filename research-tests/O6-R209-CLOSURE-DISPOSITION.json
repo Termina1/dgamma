@@ -1,0 +1,137 @@
+{
+  "utc": "2026-12-07T17:15:48.797271+00:00",
+  "sourceHead": "a56eff479008ede56537a799114bfeb051eb791b",
+  "planSHA": "e63028c07fc75a8a6060b65920cea2762bb9fa4e1fa60ae8f0e0b73d0c8fb267",
+  "inheritedOutside": 555,
+  "inheritedCrossTrace": "VFULL-277",
+  "package": {
+    "unit": "V209-PACKAGE",
+    "recordSHA256": "a7dd50fcee773b20ab91795d4c5f9bc06f2797450e11627e8a79dec4feefdee2",
+    "passed": true
+  },
+  "counts": {
+    "fresh own positive PASS": 8
+  },
+  "entries": [
+    {
+      "path": "research/DGamma/CP5O19ExpandedControlReplaySpike.idr",
+      "sourceSHA256": "75029cca4bc45ff9d42d5bf482720cc45fbbcae33bace777223d73deef23910b",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V209-01",
+      "recordSHA256": "6b1474d774d03828a9a6a33b867a841641cca6e36d6b642b3a56c3181e3d0cec",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19ExpandedControlReplaySpike.ttc",
+        "bytes": 492215,
+        "mtimeNs": 1796663706167041223,
+        "sha256": "637c4d1532d771fd2cd16f6f859b246bf43b57196b5d8808b1b70cd48e5826c9"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19ExpandedControlActivationSpike.idr",
+      "sourceSHA256": "26792d97e00178362dcea3f97c85a2fabfa40880e774978cc8bb7dba97cf8554",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V209-02",
+      "recordSHA256": "e3658bb40661060cbd91548c6841b9e0af0a8416000d5ad79b2647bf946aae6b",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19ExpandedControlActivationSpike.ttc",
+        "bytes": 326170,
+        "mtimeNs": 1796663710947036885,
+        "sha256": "89e9e77016d953e3915232d4757e4e8cc2b0b2fa0c9395aa2e80f734445a10c0"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19ExpandedControlControlSpike.idr",
+      "sourceSHA256": "034d2c430ca03f47c559ecda9cb9425cd449f182610f03e4f3228b2f2bf685ad",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V209-03",
+      "recordSHA256": "397c1d04fdeeb342031cf78537c7060fdabdebd0c56e7c6d44cbaa3892f8d2e8",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19ExpandedControlControlSpike.ttc",
+        "bytes": 360152,
+        "mtimeNs": 1796663715499758973,
+        "sha256": "663653e2aa8a6837693a37267ed14c701fa5df62b638d0620e9ec2210095c75f"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19ExpandedControlRowSpike.idr",
+      "sourceSHA256": "e61fe976c0f9d2c1df709f9b3a940f41d4ae43f3b12427fe381522cc939e6d16",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V209-04",
+      "recordSHA256": "2f9eb70391a4a4cedfe47b0a9c23169bf3fa61de521aef1310a7ac60d1b21952",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19ExpandedControlRowSpike.ttc",
+        "bytes": 1637194,
+        "mtimeNs": 1796663724174463265,
+        "sha256": "47ad2e4456e66b0dd2f13e1d4bb6b741b332aecbb83b14e79830a9f115f4eceb"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19ExpandedControlColumnSpike.idr",
+      "sourceSHA256": "547fbc356b4b359ec8e77ce0710eb4820e9b2308d65cee9a6d2a3e7de43a315d",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V209-05",
+      "recordSHA256": "34a7136f994bcd2ef0eea8e01b889da6a94c5baf346611ccb7946b2c502ff101",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19ExpandedControlColumnSpike.ttc",
+        "bytes": 342175,
+        "mtimeNs": 1796663729606071798,
+        "sha256": "1d11268c2306f71ba0b5009f3c8e428af5ce4bae036f8421b77bd787be0f7727"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R209NativeControlColumnPositive.idr",
+      "sourceSHA256": "b662f420fe2032a43941afa0926a0ad8312b29f6e427c79320cbe4ce9cdb8c30",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V209-06",
+      "recordSHA256": "ebbdf9863918b746f8bfff951264ceb466ab256fbc9a6fe044c7a72b01cd9816",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R209NativeControlColumnPositive.ttc",
+        "bytes": 141090,
+        "mtimeNs": 1796663734441450874,
+        "sha256": "d0aabe84cb6fe61737d0daa79a61bb4efe95b7f0b58100b7b7d851bf89174b4e"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R209OwnRetireCountershapePositive.idr",
+      "sourceSHA256": "179aba7dd723184b749801fac23d60b82db175c34cbcfab96b3672eb76750b8b",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V209-07",
+      "recordSHA256": "42a2c9ce8d0d9f0bf1e3d38e47683ac8f4f1e4cb3993c822b4378388cd80b8b5",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R209OwnRetireCountershapePositive.ttc",
+        "bytes": 1150361,
+        "mtimeNs": 1796663739092111364,
+        "sha256": "32debbf9fe5fcc705b0ed4904b8d53c6b441457e9251011dd8e17f52555c008f"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr",
+      "sourceSHA256": "dff4354de97b554d2849cbe634eb16943c95fd75f8383bb67bfd6808a23cc2b7",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V209-08",
+      "recordSHA256": "8c5d81424a2931d94312534b37688e9a3648b26e84c7e952e42929427d101a8c",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19SanctionedOpeningGuardSpike.ttc",
+        "bytes": 1171684,
+        "mtimeNs": 1796663745118972229,
+        "sha256": "59ee27887a24552a93d229b347f351be148514af2ea1b95d5d025ff1c32fa401"
+      }
+    }
+  ]
+}

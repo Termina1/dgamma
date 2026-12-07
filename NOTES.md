@@ -5475,3 +5475,26 @@ Full validation is not a full research PASS. 207 seeded production (package veri
 Raw R208 pre-quota logs could not be recovered; full-D freshness is new evidence,
 not a fabricated early receipt. Exact archive/report/next debts:
 `research-tests/O6-R208b-AUDIT.md`. Supervisor gate and docs-only seal pending.
+
+## Status — R209 expanded control replay (source `a56eff47`)
+
+**Proved:** native sealed activation/control replay in both directions, and
+internal child-control/foreign-Retire; complete finite one-sided rows and a
+real width-by-one column with true source coordinates and the same reached
+cursor. The owned activation/Remove row derives its local owner inequality
+and source lookup from actual native edges. On already sanctioned swaps,
+exact birth ordinals and backward clean-fiber transport prove the named
+right-owner exclusion on the original left body; one reached O/A pair
+consumes it through its exact sealed origin. Empty bundle history supplies
+an actual root birth for the opposite bundled control guard.
+
+**Partial/open:** the complete expanded whole-block grid, reached attached
+block decomposition and original unconditional 36-statement producer are
+open. At-most-one-external remains a named scope, derived here for a
+core-only left selected block, not a universal ordering theorem. The two-node
+native same-owner failure is not a sanctioned counterexample. O20's weaker
+selector fields, V/A15, canonical B/D5, ordered A/synchronization remain open;
+C ineligible. No escapes or frozen/hole changes. Eight fresh research targets
+plus seeded package PASS on the changed/dependent scope; CrossTrace inherits
+VFULL-277 (BROKEN), and 102 descendants remain blocked. See
+`research-tests/O6-R209-AUDIT.md` for exact scopes, fixture reverts and receipts.
