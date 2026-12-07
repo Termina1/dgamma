@@ -236,3 +236,11 @@ r211Unique = MkUniqueRawNameInsertions (\selected, parentA, parentB, componentA,
     stamp selected (S (S (S (S (S (S (S Z))))))) exact = case exact of Refl impossible
     stamp selected (S (S (S (S (S (S (S (S Z)))))))) exact = case exact of Refl impossible
     stamp selected (S (S (S (S (S (S (S (S (S later))))))))) exact = case exact of Refl impossible
+
+public export
+0 r211Block1 : LocatedOpenEpisodeBlock Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq 1 r211Trace
+r211Block1 = MkLocatedOpenEpisodeBlock (r211State 3) (r211State 4) (r211State 5)
+  (MoreTransitions (r211Edge FZ) (MoreTransitions (r211Edge (FS FZ)) (MoreTransitions (r211Edge (FS (FS FZ))) NoTransitions))) (MkBeginStep Refl) (MoreTransitions (r211Edge (FS (FS (FS (FS FZ))))) NoTransitions)
+  (InstalledStep (LAdvance 1) LFinishTag Refl _ Refl (InstalledEnd Refl))
+  (ActorWithoutForcedRoots _ (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd)) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions))))
+  (NoLifecycleByStep _ _ (\lifecycle => case lifecycle of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle => case lifecycle of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle => case lifecycle of Refl impossible) NoLifecycleByEnd))) (NoLifecycleByStep _ _ (\lifecycle, same => case same of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle, same => case same of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle, same => case same of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle, same => case same of Refl impossible) NoLifecycleByEnd)))) Refl Refl
