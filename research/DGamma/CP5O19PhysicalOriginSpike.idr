@@ -1,0 +1,41 @@
+module DGamma.CP5O19PhysicalOriginSpike
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5O19CartesianCursorSpike
+import DGamma.CP5O19CartesianLengthSpike
+import DGamma.CP5O19OrdinalPlanSpike
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19SanctionedOpeningGuardSpike
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import Data.List
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Indexed by a NATURAL position, not merely the transition value. Distinct
+||| repeats on the same loop in a native trace have different indices.
+public export
+data O19PhysicalAt :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last, before, afterState : SystemState name key value world error} ->
+  (step : Transition before afterState) -> Nat -> Transitions first last -> Type where
+  PhysicalHead :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {before, afterState, last : SystemState name key value world error} ->
+    {step : Transition before afterState} -> {tail : Transitions afterState last} ->
+    O19PhysicalAt step Z (MoreTransitions step tail)
+  PhysicalTail :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {first, middle, last, before, afterState : SystemState name key value world error} ->
+    {head : Transition first middle} -> {tail : Transitions middle last} ->
+    {step : Transition before afterState} -> {ordinal : Nat} ->
+    O19PhysicalAt step ordinal tail -> O19PhysicalAt step (S ordinal) (MoreTransitions head tail)
