@@ -348,3 +348,36 @@ o19ForwardBodyPhysical {source} chain block index bound =
     (o19ForwardLocalPhysical source chain (prefixToBlockOpening block) (blockBody block) (traceAfterBlock block)
       (trans (appendTransitionsAssociative (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)
         (appendTransitions (blockBody block) (traceAfterBlock block))) (blockDecomposition block)) index bound)
+
+||| At an actual selected ORIGINAL body coordinate, produce its current
+||| occurrence and invoke R209 K19 on its authenticated same-position origin.
+||| No caller-provided OccursIn or correspondence equation appears here.
+export
+0 o19SanctionedControlFromCoordinate :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, last : SystemState name key value world error} -> (source : Transitions first last) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq source) ->
+  (coordinate : Nat) -> LT coordinate (transitionCount (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))) ->
+  (hit : O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence (cursorDerivation current))
+    (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) + S coordinate) **
+    ({controlled : name} -> O19LocalControl controlled (atAction (forwardOccurrence (physicalHit hit))) -> Not (controlled = actorRight swap)))
+o19SanctionedControlFromCoordinate nameEq keyEq protocol swap source blocks bundle safety unique current coordinate bound =
+  consume (o19ForwardBodyPhysical (cursorDerivation current) (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) coordinate bound)
+  where
+    0 consume : (hit : O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence (cursorDerivation current))
+      (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+      (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) + S coordinate)) ->
+      (chosen : O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence (cursorDerivation current))
+        (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+        (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) + S coordinate) **
+        ({controlled : name} -> O19LocalControl controlled (atAction (forwardOccurrence (physicalHit chosen))) -> Not (controlled = actorRight swap)))
+    consume hit = (hit ** (\control =>
+      o19SanctionedControlNotRightOwnerAtOrigin nameEq keyEq protocol swap source blocks bundle safety unique current
+        (atLocation (forwardOccurrence (physicalHit hit))) (physicalOriginInSegment hit) control))
