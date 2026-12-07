@@ -149,3 +149,22 @@ groupScheduleScans {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} 
       [MkRootCatalogEntry (transitionCount past + S (transitionCount pre + 0)) later nextComp],
       scanReleaseOrdinals nameEq keyEq observing (S (transitionCount pre + 0)) bound secondPart = [])
     tailFacts = retireTailScans observing (S (transitionCount pre + 0)) bound before nextCheck after
+
+||| Translate strict physical order to the comparisons used by the catalog.
+export
+0 groupNatComparisons : (x, y : Nat) -> (0 ordered : LT x y) ->
+  ((x <= x) = True, (y <= y) = True, (x <= y) = True, (y <= x) = False,
+    (x < y) = True, (y < x) = False, (x < x) = False, (y < y) = False,
+    (x == x) = True, (y == x) = False, (x == y) = False, (y == y) = True)
+groupNatComparisons Z (S right) ordered =
+  (Refl, selfLe (S right), Refl, Refl, Refl, Refl, Refl, selfNotLt (S right), Refl, Refl, Refl, selfEq (S right))
+  where
+    0 selfLe : (k : Nat) -> (k <= k) = True
+    selfLe k = rewrite compareNatDiag k in Refl
+    0 selfNotLt : (k : Nat) -> (k < k) = False
+    selfNotLt k = rewrite compareNatDiag k in Refl
+    0 selfEq : (k : Nat) -> (k == k) = True
+    selfEq Z = Refl
+    selfEq (S k) = selfEq k
+groupNatComparisons (S left) (S right) (LTESucc earlier) = groupNatComparisons left right earlier
+groupNatComparisons x Z ordered = absurd ordered
