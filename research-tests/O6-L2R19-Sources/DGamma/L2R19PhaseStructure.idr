@@ -63,3 +63,22 @@ phaseStartsByPenultimate phase slot actual =
             (plusSuccRightSucc left 1)))
           (plusLteMonotoneLeft left 2 size two)) of
         LTESucc (LTESucc bound) => bound
+
+||| A root input at the penultimate slot is structurally incompatible
+||| with an owned phase ending at the observed anchor two edges later.
+export
+0 phasePenultimateRootContradiction : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace} ->
+  {entry : RootCatalogEntry name key world error value} ->
+  (phase : ForcedRootPhase name key world error value nameEq keyEq trail entry) ->
+  (slot : Nat) -> (root : name) -> (component : Component key value world error) ->
+  (0 actual : anchorOf nameEq keyEq trail (catalogOrdinal entry) = Just (S (S slot))) ->
+  (0 born : nativeActionAt slot trace = Just (OInsert root Root component)) -> Void
+phasePenultimateRootContradiction phase slot root component actual born =
+  nativeOwnedSpanExcludesRoot (phasePrefix phase) (phaseExtended phase) (phaseSuffix phase) slot root component
+    (phaseStartsByPenultimate phase slot actual)
+    (replace {p = LT slot} (sym (phasePhysicalEnd phase (S (S slot)) actual))
+      (lteSuccRight (reflexive {x = S slot})))
+    (trans (cong (nativeActionAt slot) (phaseGlobalSplit phase)) born)
