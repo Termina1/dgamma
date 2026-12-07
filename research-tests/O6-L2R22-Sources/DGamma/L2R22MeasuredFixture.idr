@@ -1,0 +1,56 @@
+module DGamma.L2R22MeasuredFixture
+
+import Builtin
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R6IterationObligations
+import DGamma.L2R8NativeWords
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R17LexMeasure
+import DGamma.L2R20RetireNormalize
+import DGamma.L2R20RetireScans
+import DGamma.L2R20RetireSpine
+import DGamma.L2R20RetireSquare
+import DGamma.L2R21Episode
+import DGamma.L2R21Group
+import DGamma.L2R21GroupFixture
+import DGamma.L2R21GroupReached
+import DGamma.L2R21GroupTerminal
+import DGamma.L2R22GroupMoves
+import DGamma.L2R22PhaseResult
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Data.Vect
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| Use the established genuine generated-child source. No copied source
+||| snapshots, supplied squares or claimed terminal distances enter here.
+public export
+0 measuredGeneratedGroup :
+  (normal : GroupNormalization Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    4 5 0 (anchorComponent True) (anchorComponent False) 2 groupBase (gRoot4 groupFixtureChecks) groupSourceTrail **
+   GroupDistanceIteration Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    4 5 0 (anchorComponent True) (anchorComponent False) 2 normal)
+measuredGeneratedGroup = constructMeasuredGroup (fst fixtureDictionaries) (snd fixtureDictionaries) 4 5 0
+  (anchorComponent True) (anchorComponent False) groupBase groupReady groupNoSecondRelease
+  (gRoot4 groupFixtureChecks) (snd groupSourceRun) (gRoot5 groupFixtureChecks) (RetireEmpty (groupState 9))
