@@ -117,3 +117,55 @@ r211CarrierTransformationRespects (TraceGenerator generator) related =
 r211CarrierTransformationRespects (TraceCompose after before) {x} {y} related =
   r39PartialMapsRelatedCompose {keyEq = r23KeyEq}
     (r211CarrierTransformationRespects after) (r211CarrierTransformationRespects before) related
+
+0 r211CarrierMapsCommute :
+  (left, right : PartialMap (EffectState Nat R23Key R23Value Unit)) ->
+  PartialMapsRelated (EffectStateEquivalence r23KeyEq) left left ->
+  PartialMapsRelated (EffectStateEquivalence r23KeyEq) right right ->
+  PartialCommute (EffectStateEquivalence r23KeyEq) left right
+r211CarrierMapsCommute left right leftRespects rightRespects origin =
+  commuteAt left right leftRespects rightRespects origin (left origin) (right origin) Refl Refl
+
+  where
+    0 undefinedRight :
+      {result : Maybe (EffectState Nat R23Key R23Value Unit)} ->
+      PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) Nothing result ->
+      result = Nothing
+    undefinedRight PartialUndefined = Refl
+
+    0 bothDefined :
+      {first, second : EffectState Nat R23Key R23Value Unit} ->
+      {leftResult, rightResult : Maybe (EffectState Nat R23Key R23Value Unit)} ->
+      PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) (Just first) leftResult ->
+      PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) (Just second) rightResult ->
+      PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) leftResult rightResult
+    bothDefined (PartialDefined firstRelated) (PartialDefined secondRelated) =
+      PartialDefined (r211CarrierRelated _ _)
+
+    0 commuteAt :
+      (left, right : PartialMap (EffectState Nat R23Key R23Value Unit)) ->
+      PartialMapsRelated (EffectStateEquivalence r23KeyEq) left left ->
+      PartialMapsRelated (EffectStateEquivalence r23KeyEq) right right ->
+      (origin : EffectState Nat R23Key R23Value Unit) ->
+      (leftResult, rightResult : Maybe (EffectState Nat R23Key R23Value Unit)) ->
+      left origin = leftResult -> right origin = rightResult ->
+      PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq)
+        (partialCompose left right origin) (partialCompose right left origin)
+    commuteAt left right leftRespects rightRespects origin Nothing Nothing leftRuns rightRuns =
+      rewrite rightRuns in rewrite leftRuns in PartialUndefined
+    commuteAt left right leftRespects rightRespects origin Nothing (Just afterRight) leftRuns rightRuns =
+      rewrite rightRuns in rewrite leftRuns in
+      rewrite undefinedRight (replace
+        {p = \output => PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) output (left afterRight)}
+        leftRuns (leftRespects (r211CarrierRelated origin afterRight))) in PartialUndefined
+    commuteAt left right leftRespects rightRespects origin (Just afterLeft) Nothing leftRuns rightRuns =
+      rewrite rightRuns in rewrite leftRuns in
+      rewrite undefinedRight (replace
+        {p = \output => PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) output (right afterLeft)}
+        rightRuns (rightRespects (r211CarrierRelated origin afterLeft))) in PartialUndefined
+    commuteAt left right leftRespects rightRespects origin (Just afterLeft) (Just afterRight) leftRuns rightRuns =
+      rewrite rightRuns in rewrite leftRuns in bothDefined
+        (replace {p = \output => PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) output (left afterRight)}
+          leftRuns (leftRespects (r211CarrierRelated origin afterRight)))
+        (replace {p = \output => PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) output (right afterLeft)}
+          rightRuns (rightRespects (r211CarrierRelated origin afterLeft)))
