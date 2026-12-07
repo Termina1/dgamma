@@ -11,6 +11,9 @@ import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5RawClosingRankSpike
 import DGamma.CP4DeletionSelectedOwn
 import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4TerminalRecovery
+import DGamma.CP4RecoveryModelTrace
+import DGamma.CP5O20BlockResolverFrameSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19CartesianLengthSpike
 import DGamma.CP5O19SurfaceSpike
@@ -218,3 +221,56 @@ o19CleanSpineExcludesControl nameEq keyEq selected _ aligned@(AlignedStep action
       o19CleanTargetExcludesControl nameEq keyEq selected (Fired nameEq keyEq action tag checked) rest aligned next nextFound nextClean
 o19CleanSpineExcludesControl nameEq keyEq selected _ (AlignedStep action tag checked rest tail) noBirth fiber found clean chosen (OccursLater there) =
   o19CleanSpineExcludesControl nameEq keyEq selected rest tail (\step, occurs => noBirth step (OccursLater occurs)) fiber found clean chosen there
+
+||| Two genuinely checked possible openings of the same name delimit a
+||| physical window in an initially empty, unique-birth trace. They rule
+||| out all three offending controls IN the window, without assuming the
+||| later clean lookup is preserved from the earlier one.
+export
+0 o19OpeningWindowOwnerExclusion :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, first, last, finalState, earlyOut, lateOut : SystemState name key value world error} ->
+  (source : Transitions initial finalState) -> (earlier : Transitions initial first) ->
+  (window : Transitions first last) -> (later : Transitions last finalState) ->
+  appendTransitions earlier (appendTransitions window later) = source ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (selected : name) -> BeginStep nameEq keyEq selected first earlyOut -> BeginStep nameEq keyEq selected last lateOut ->
+  O20AttachedRightOwnerExclusion name key world error value selected window
+o19OpeningWindowOwnerExclusion {name} {key} {world} {error} {value} {first} {last} {earlyOut} {lateOut}
+  nameEq keyEq protocol source earlier window later exact bundle unique selected early opening =
+    case o20ObserveActualBegin nameEq keyEq selected first earlyOut early of
+      MkO20BeginObservation component parent table view found resolved afterShape =>
+        useEarly (MkFiber component parent False table (Inactive Nothing)) found
+  where
+    0 useEarly : (earlierFiber : Fiber name key value world error) ->
+      lookupFiber @{nameEq} selected (registry first) = Just earlierFiber -> O20AttachedRightOwnerExclusion name key world error value selected window
+    useEarly earlierFiber earlyFound =
+      case o20ObserveActualBegin nameEq keyEq selected last lateOut opening of
+        MkO20BeginObservation component parent table view found resolved afterShape =>
+          useBoth (MkFiber component parent False table (Inactive Nothing)) found Refl
+      where
+        0 noBirth : {before, afterState : SystemState name key value world error} ->
+          (step : Transition before afterState) -> OccursIn step window -> (parent : Parent name) ->
+          (component : Component key value world error) -> Not (transitionAction step = OInsert selected parent component)
+        noBirth step there parent component labelled =
+          o19PresentExcludesLaterBirth nameEq keyEq protocol source earlier (appendTransitions window later) exact bundle unique selected earlierFiber earlyFound parent component
+            (o19LocateNativeOccurrence (appendTransitions window later) step (appendLeftOccurrenceEmbedding window later step there)
+              (OInsert selected parent component) labelled)
+        0 controlExcluded : (endFiber : Fiber name key value world error) ->
+          lookupFiber @{nameEq} selected (registry last) = Just endFiber -> retired endFiber = False ->
+          {before, afterState : SystemState name key value world error} ->
+          (step : Transition before afterState) -> OccursIn step window ->
+          (Not (transitionAction step = ORetire selected), Not (transitionAction step = ORemove selected))
+        controlExcluded endFiber lateFound clean step there =
+          o19CleanSpineExcludesControl nameEq keyEq selected window
+            (fst (alignedAppendSplit window later (snd (alignedAppendSplit earlier (appendTransitions window later)
+              (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym exact) (replayAligned bundle))))))
+            noBirth endFiber lateFound clean step there
+        0 useBoth : (endFiber : Fiber name key value world error) ->
+          lookupFiber @{nameEq} selected (registry last) = Just endFiber -> retired endFiber = False -> O20AttachedRightOwnerExclusion name key world error value selected window
+        useBoth endFiber lateFound clean = MkO20AttachedRightOwnerExclusion
+          (\step, there, component => noBirth step there Root component)
+          (\step, there => fst (controlExcluded endFiber lateFound clean step there))
+          (\step, there => snd (controlExcluded endFiber lateFound clean step there))
