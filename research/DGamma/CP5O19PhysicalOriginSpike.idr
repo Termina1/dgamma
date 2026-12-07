@@ -69,3 +69,15 @@ export
   OccursIn right part -> OccursIn left part
 o19SamePhysicalMember PhysicalHead PhysicalHead member = member
 o19SamePhysicalMember (PhysicalTail left) (PhysicalTail right) member = o19SamePhysicalMember left right member
+
+||| Select an ordinal in a real trace, retaining its exact split. No action
+||| is given (and in particular there is no value-based search).
+public export
+record O19OccurrenceAt
+  (name, key, world, error : Type) (value : key -> Type)
+  {first, last : SystemState name key value world error}
+  (trace : Transitions first last) (position : Nat) where
+  constructor MkO19OccurrenceAt
+  atAction : Action name key value world error
+  atLocation : LocatedActionOccurrence atAction trace
+  0 atOrdinal : locatedActionOrdinal atLocation = position
