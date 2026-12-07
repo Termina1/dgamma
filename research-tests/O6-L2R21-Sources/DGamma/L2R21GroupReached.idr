@@ -142,3 +142,15 @@ groupReachedAvailable =
     (groupState 5) (groupState 6) OInsertTag (gRoot4 groupFixtureChecks),
    checkedRootCurrentAvailable (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (anchorComponent False)
     (groupState 6) (groupAfterSecond twoRootsNormalized) OInsertTag (groupSecondCheck twoRootsNormalized))
+
+public export
+0 groupSourceTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit)
+  (appendTransitions (episodePrefixTrace groupReleaseEpisode)
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+      OInsertTag (gRoot4 groupFixtureChecks))
+      (appendTransitions (fst groupSourceRun) (MoreTransitions
+        (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False))
+          OInsertTag (gRoot5 groupFixtureChecks)) NoTransitions))))
+groupSourceTrail = groupSchedule {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {seed = 4} {later = 5} {owner = 0}
+  {firstComp = anchorComponent True} {nextComp = anchorComponent False}
+  groupBase (gRoot4 groupFixtureChecks) (snd groupSourceRun) (gRoot5 groupFixtureChecks) (RetireEmpty (groupState 9))
