@@ -408,3 +408,23 @@ o19CoreSourceSiteMember swap leftIn rightIn O19SiteLeft = leftIn
 o19CoreSourceSiteMember swap leftIn rightIn (O19SiteAfter member) =
   replace {p = Elem _} (sym (actorBeforeExact swap))
     (snd (o19ElemAppendInjections (actorPrefix swap) (actorLeft swap :: actorRight swap :: actorSuffix swap)) (There (There member)))
+
+||| The collateral positions stay fixed; the two selected absolute starts
+||| are computed from the actual original left start and right width.
+export
+0 o19CoreTargetSiteStart :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {sourceOrder, targetOrder : List name} ->
+  (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> {source : Transitions first sourceLast} ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (leftIn : Elem (actorLeft swap) sourceOrder) -> (rightIn : Elem (actorRight swap) sourceOrder) ->
+  {selected : name} -> (site : O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) selected) -> Nat
+o19CoreTargetSiteStart swap blocks leftIn rightIn (O19SiteBefore member) =
+  transitionCount (traceBeforeBlock (decomposedBlock blocks _ (o19CoreSourceSiteMember swap leftIn rightIn (O19SiteBefore member))))
+o19CoreTargetSiteStart swap blocks leftIn rightIn O19SiteRight =
+  transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) leftIn))
+o19CoreTargetSiteStart swap blocks leftIn rightIn O19SiteLeft =
+  transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) leftIn)) + actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) rightIn)
+o19CoreTargetSiteStart swap blocks leftIn rightIn (O19SiteAfter member) =
+  transitionCount (traceBeforeBlock (decomposedBlock blocks _ (o19CoreSourceSiteMember swap leftIn rightIn (O19SiteAfter member))))
