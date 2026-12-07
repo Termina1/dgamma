@@ -71,3 +71,16 @@ data RowReset : (actor : Nat) -> PartialEffectMap Nat ToyKey ToyValue ToyRuntime
     (0 runs : (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
       runtime origin = Just (setEffectTable @{dictionary} actor emptyContext origin)) ->
     RowReset actor runtime
+
+||| Runtime classification consumes a read, not a Fired proof or a law
+||| supplied about the operational effect map.
+0 pairReadReset : (before : SystemState Nat ToyKey ToyValue ToyRuntime String) ->
+  (nameEq : DecEq Nat) -> (keyEq : DecEq ToyKey) -> (action : Action Nat ToyKey ToyValue ToyRuntime String) -> (tag : RuleTag) ->
+  PairActionRead before nameEq keyEq action tag ->
+  RowReset (actionOwner action)
+    (traceGeneratorRuntimeMap (ActualForwardRuntime {actor = actionOwner action} before nameEq keyEq action tag))
+pairReadReset before nameEq keyEq _ _ PairInsert = RuntimeClear nameEq (\origin => Refl)
+pairReadReset before nameEq keyEq _ _ PairRemove = RuntimeClear nameEq (\origin => Refl)
+pairReadReset before nameEq keyEq _ _ PairRetire = RuntimeIdle (\origin => Refl)
+pairReadReset before nameEq keyEq _ _ PairBegin = RuntimeIdle (\origin => Refl)
+pairReadReset before nameEq keyEq _ _ (PairFinish found) = RuntimeClear nameEq (pairFinishClears nameEq keyEq _ before found)
