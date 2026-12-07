@@ -63,3 +63,8 @@ public export
 0 r209ColumnSpine : Transitions (r209ColumnState 2) (r209ColumnState 4)
 r209ColumnSpine = MoreTransitions (Fired {before = r209ColumnState 2} {afterState = r209ColumnState 3} r45NameEq r45KeyEq (LBegin 2) LBeginTag Refl)
   (MoreTransitions (Fired {before = r209ColumnState 3} {afterState = r209ColumnState 4} r45NameEq r45KeyEq (LAdvance 2) LFinishTag Refl) NoTransitions)
+
+||| Native child removal after both activations, from the exact reached fiber.
+public export
+0 r209ColumnRemove : Transition (r209ColumnState 4) (r209ColumnState 5)
+r209ColumnRemove = Fired r45NameEq r45KeyEq (ORemove 1) ORemoveTag Refl
