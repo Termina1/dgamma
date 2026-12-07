@@ -278,3 +278,19 @@ r214PairGeneratorReset actor (IteratorYieldedGenerator stage yieldOrigin) =
 resetRowLaw actor (RuntimeIdle runs) = totalRowCongruence runs (totalRowIdentity actor)
 resetRowLaw actor (RuntimeClear dictionary runs) =
   totalRowCongruence runs (totalRowWrite dictionary actor (const emptyContext))
+
+||| Genuine outcome stability, not just preservation of the forward map at
+||| reachable worlds. Both actual yields have the same continuation and the
+||| same inverse at every probe, for any foreign map defining the moved origin.
+0 pairStageStable : (keyEq : DecEq ToyKey) -> {actor : Nat} ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor (licensedTrace r213PairPlan)) ->
+  ProvisionStageSemantics stage -> (foreign : PartialEffectMap Nat ToyKey ToyValue ToyRuntime) ->
+  (origin : EffectState Nat ToyKey ToyValue ToyRuntime) -> IteratorOutcomeStableUnder keyEq stage foreign origin
+pairStageStable keyEq stage semantics foreign origin = observe (foreign origin) Refl
+  where
+    0 observe : (result : Maybe (EffectState Nat ToyKey ToyValue ToyRuntime)) -> foreign origin = result ->
+      IteratorOutcomeStableUnder keyEq stage foreign origin
+    observe Nothing exact = rewrite exact in ()
+    observe (Just moved) exact = rewrite exact in rewrite stageEvaluates semantics moved in
+      rewrite stageEvaluates semantics origin in
+        IteratorSuccessfulYieldsAgree Refl (\probe => PartialDefined (effectStateReflexive keyEq _))
