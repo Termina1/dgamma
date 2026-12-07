@@ -462,3 +462,41 @@ o19ControlRetireRowPrepend nameEq keyEq protocol source earlier left rest right 
             (trans (o19WordRowStepObservedSites nameEq keyEq protocol source earlier left rest right later (controlWord previous) orientation produced)
               (cong (\sites => sites ++ [transitionCount earlier]) (trans (controlRowSites previous)
                 (cong (\start => o19RowSites start (transitionCount rest)) (transitionPrefixLength earlier left)))))
+
+||| Real mixed row: a right Retire crosses native activations and native
+||| child Retire/Remove. Its broader left-side schema is checked at exact
+||| occurrences and includes the required local name and parent checks.
+export
+0 o19BubbleRetireOverMixed :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (spine : Transitions before rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = source ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (controlled, leftParent : name) -> transitionAction right = ORetire controlled ->
+  (fiber : Fiber name key value world error) -> lookupFiber @{nameEq} controlled (registry rightBefore) = Just fiber ->
+  ({first, last : SystemState name key value world error} -> (step : Transition first last) -> OccursIn step spine ->
+     Either (PaperActivationStep step, Not (controlled = transitionActor step))
+       (child : name ** (action : Action name key value world error ** (childFiber : Fiber name key value world error **
+         (O19LocalControl child action, transitionAction step = action, Not (controlled = child),
+          lookupFiber @{nameEq} child (registry first) = Just childFiber, fiberParent childFiber = ChildOf leftParent))))) ->
+  O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber
+o19BubbleRetireOverMixed {sourceFinal} {rightAfter} nameEq keyEq protocol source earlier NoTransitions right later exact bundle unique controlled leftParent retired fiber found classes =
+  MkO19ControlWordRow (MkO19WordRow (MkO19MixedRow
+    (MkO19ReachedCursor sourceFinal source bundle unique FiniteAdjacentSwapDone) rightAfter right later exact Refl Refl Refl
+      (Right (PaperRetireStep retired)) Refl) Refl) found Refl
+o19BubbleRetireOverMixed nameEq keyEq protocol source earlier (MoreTransitions left rest) right later exact bundle unique controlled leftParent retired fiber found classes =
+  extend (o19BubbleRetireOverMixed nameEq keyEq protocol source (appendTransitions earlier (MoreTransitions left NoTransitions)) rest right later
+    (trans (appendTransitionsAssociative earlier (MoreTransitions left NoTransitions) (appendTransitions rest (MoreTransitions right later))) exact)
+    bundle unique controlled leftParent retired fiber found (\step, occurs => classes step (OccursLater occurs)))
+  where
+    0 extend : O19ControlWordRow name key world error value protocol nameEq keyEq source (appendTransitions earlier (MoreTransitions left NoTransitions)) rest right later controlled fiber ->
+      O19ControlWordRow name key world error value protocol nameEq keyEq source earlier (MoreTransitions left rest) right later controlled fiber
+    extend previous = case classes left OccursHere of
+      Left (activation, distinct) => o19ControlRowPrepend nameEq keyEq protocol source earlier left rest right later fiber LocalRetire retired activation distinct previous
+      Right (child ** (action ** (childFiber ** (control, labelled, distinct, childFound, parent)))) =>
+        o19ControlRetireRowPrepend nameEq keyEq protocol source earlier left rest right later control labelled retired distinct childFiber childFound parent previous
