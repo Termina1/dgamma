@@ -234,3 +234,7 @@ r210EmptyUnique = MkUniqueRawNameInsertions (\selected, leftParent, rightParent,
     position selected (S (S (S Z))) exact = case exact of Refl impossible
     position selected (S (S (S (S Z)))) exact = case exact of Refl impossible
     position selected (S (S (S (S (S later))))) exact = case exact of Refl impossible
+
+public export
+0 r210EmptyCursor : O19ReachedCursor Nat R23Key Unit Unit R23Value r23Protocol r23NameEq r23KeyEq r210EmptyTrace
+r210EmptyCursor = o19InitialCursor r23NameEq r23KeyEq r23Protocol r210EmptyTrace r210EmptyBundle r210EmptyUnique
