@@ -223,3 +223,45 @@ o19ForwardAdjacentPhysical source earlier left right later diamond result index 
         (operationalOrdinalRelation (swappedOccurrenceFold result) (atLocation hit)))
         (trans (cong (\position => fst (adjacentSwapOrdinalExhaustive (transitionCount earlier) position)) (atOrdinal hit))
           (sym (o19AdjacentSourceOrdinalExact (transitionCount earlier) image index (o19AdjacentOrdinalSymmetric relation)))))
+
+||| Follow any selected source position through the producer-owned finite
+||| history. The same sealed chain computes the location and proves that its
+||| all-action origin is the selected absolute position.
+export
+0 o19ForwardFinitePhysical :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (index : Nat) -> LT index (transitionCount source) ->
+  O19ForwardPhysicalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain) index
+o19ForwardFinitePhysical {source} FiniteAdjacentSwapDone index bound =
+  construct (o19SelectOrdinal source index bound)
+  where
+    0 construct : (loc : O19OccurrenceAt name key world error value source index) ->
+      O19ForwardPhysicalHit name key world error value (identityActionRegistrationReplayCorrespondence source) index
+    construct loc = MkO19ForwardPhysicalHit index loc (atOrdinal loc)
+o19ForwardFinitePhysical
+  (FiniteAdjacentSwapStep source earlier left right later orientation diamond result target tail) index bound =
+  case o19ForwardAdjacentPhysical source earlier left right later diamond result index bound of
+    MkO19ForwardPhysicalHit image hit exact =>
+      finish image hit exact (o19ForwardFinitePhysical tail image
+        (replace {p = \n => LT n (transitionCount (swappedTrace result))} (atOrdinal hit)
+          (o19LocatedOrdinalBound (atLocation hit))))
+  where
+    0 finish : (image : Nat) ->
+      (previous : O19OccurrenceAt name key world error value (swappedTrace result) image) ->
+      (locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence result) (atLocation previous)) = index) ->
+      (rest : O19ForwardPhysicalHit name key world error value (finiteDerivationOccurrenceCorrespondence tail) image) ->
+      O19ForwardPhysicalHit name key world error value
+        (composeActionRegistrationReplayCorrespondence (swappedOccurrenceCorrespondence result) (finiteDerivationOccurrenceCorrespondence tail)) index
+    finish image previous exact rest = MkO19ForwardPhysicalHit (forwardOrdinal rest) (forwardOccurrence rest)
+      (trans (o19AdjacentSourceOrdinalExact (transitionCount earlier)
+        (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) (atLocation (forwardOccurrence rest)))) _
+        (operationalOrdinalRelation (swappedOccurrenceFold result)
+          (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) (atLocation (forwardOccurrence rest)))))
+        (trans (cong (\n => fst (adjacentSwapOrdinalExhaustive (transitionCount earlier) n))
+          (trans (forwardOrigin rest) (sym (atOrdinal previous))))
+          (trans (sym (o19AdjacentSourceOrdinalExact (transitionCount earlier) (locatedActionOrdinal (atLocation previous)) _
+            (operationalOrdinalRelation (swappedOccurrenceFold result) (atLocation previous)))) exact)))
