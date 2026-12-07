@@ -367,3 +367,32 @@ o19SelectedAttachedLabels nameEq keyEq protocol swap source blocks bundle safety
           OccursIn step (actorBlockTrace block) -> label (transitionAction step) (transitionTag step)
         inspect _ OccursHere = OneSidedOrdinary (ExpandedPaperLabel OwnedBeginLabel)
         inspect step (OccursLater member) = inspectBody step (replace {p = OccursIn step} (sym cut) member)
+
+export
+0 o19OneSidedSelectedColumns :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  O19LocalLabels (O19OwnedPaperLabel (actorLeft swap)) (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  O19SelectedAttachedBody name key world error value nameEq (actorRight swap) (actorLeft swap)
+    (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  O19ExpandedColumns name key world error value protocol nameEq keyEq source
+    (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+    (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))
+    (o19ActionWord (traceAfterBlock (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))
+o19OneSidedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique leftClass attached =
+  o19OneSidedAdjacency nameEq keyEq protocol swap source blocks bundle safety unique
+    (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (betweenBlocks (safetyBlocksOrdered safety))
+    (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
+    (traceAfterBlock (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
+    (o19ActualBlockSpines (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+      (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) (safetyBlocksOrdered safety))
+    (safetyBlocksAdjacent safety) leftClass (o19SelectedAttachedLabels nameEq keyEq protocol swap source blocks bundle safety unique attached)
