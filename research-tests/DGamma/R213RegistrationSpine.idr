@@ -31,3 +31,19 @@ recoveryOwnerSound step parent (ParentLeaves action) = rewrite action in Refl
 recoveryOwnerSound step parent (ParentDivertsBefore action) = rewrite action in Refl
 recoveryOwnerSound step parent (ParentDivertsAfter action tag) = rewrite action in rewrite tag in Refl
 recoveryOwnerSound step parent (ParentRaises action tag) = rewrite action in rewrite tag in Refl
+
+||| Scan exactly the supplied suffix. A positive result rejects recovery at
+||| every native head, without comparing checked evaluator proof fields.
+public export
+0 scanNoParentRecovery : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name => (parent : name) ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> Maybe (NoParentRecovery parent trace)
+scanNoParentRecovery parent NoTransitions = Just NoParentRecoveryEnd
+scanNoParentRecovery parent (MoreTransitions step rest) =
+  case decEq (recoveryOwner (transitionAction step) (transitionTag step)) (Just parent) of
+    Yes recovery => Nothing
+    No excluded => case scanNoParentRecovery parent rest of
+      Nothing => Nothing
+      Just tail => Just (NoParentRecoveryStep step rest
+        (\observed => excluded (recoveryOwnerSound step parent observed)) tail)
