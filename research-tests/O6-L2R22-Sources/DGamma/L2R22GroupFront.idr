@@ -12,14 +12,17 @@ import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R5RootCatalog
 import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
 import DGamma.L2R6FrontNormal
 import DGamma.L2R8NativeWords
 import DGamma.L2R10PhaseScan
 import DGamma.L2R20RetireScans
 import DGamma.L2R20RetireSpine
+import DGamma.L2R20RetireSquare
 import DGamma.L2R21Group
 import DGamma.L2R22GroupMeasure
 import Data.List
+import Data.List.Elem
 import Data.List.Quantifiers
 import Data.Maybe
 import Data.Nat
@@ -230,3 +233,47 @@ frontOwnedTail nameEq keyEq owner whole ordinal seen
   trans (frontSilentNativeStep nameEq keyEq whole ordinal seen (Fired ne ke action tag checked) tail
     (ownerExcludesRootInput nameEq source action owner owned))
     (frontOwnedTail nameEq keyEq owner whole (S ordinal) (seen || isLifecycleAction action) tail more)
+
+||| Discharge BOTH old scanner invariants at the actual normalized group.
+||| No target invariant is supplied. Prefix and suffix are classified at
+||| their original native sources, and the two births retain their origins.
+export
+0 nativeTerminalFrontBits : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {m : Nat} ->
+  {initial, boundary, afterFirst, afterSecond, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {post : Transitions afterSecond last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) afterFirst = Just (OInsertTag, afterSecond)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  scanFrontDisposition nameEq keyEq
+    (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireEmpty afterFirst) nextCheck after) 0 False
+    (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireEmpty afterFirst) nextCheck after) = (True, True)
+nativeTerminalFrontBits {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp}
+  {boundary} {afterFirst} {afterSecond} {pre} {post} base ready skipNext firstCheck nextCheck after =
+  frontAcrossOwnedPrefix nameEq keyEq owner whole 0 False base births (releasePrefixOwned ready) finish
+  where
+    0 firstEdge : Transition boundary afterFirst
+    firstEdge = Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck
+    0 secondEdge : Transition afterFirst afterSecond
+    secondEdge = Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck
+    0 lastBirth : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (MoreTransitions secondEdge post)
+    lastBirth = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep afterFirst secondEdge post (retireSpineTrail after)
+    0 births : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (MoreTransitions firstEdge (MoreTransitions secondEdge post))
+    births = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary firstEdge (MoreTransitions secondEdge post) lastBirth
+    0 whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions pre (MoreTransitions firstEdge (MoreTransitions secondEdge post)))
+    whole = groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireEmpty afterFirst) nextCheck after
+    0 x : Nat
+    x = transitionCount pre + 0
+    0 witnessed : (originForced nameEq keyEq whole (rootOriginAt nameEq seed x (scanRootCatalog 0 whole)) = True,
+      originForced nameEq keyEq whole (rootOriginAt nameEq later (S x) (scanRootCatalog 0 whole)) = True)
+    witnessed = bothGroupOriginsForced nameEq keyEq whole (MkRootCatalogEntry x seed firstComp)
+      (MkRootCatalogEntry (S x) later nextComp) (S (soleReleaseSlot ready))
+      (groupForcingFromRelease base ready skipNext firstCheck (RetireEmpty afterFirst) nextCheck after)
+    0 finish : (seen : Bool) -> scanFrontDisposition nameEq keyEq whole x seen births = (True, True)
+    finish seen = trans (frontForcedBirthStep nameEq keyEq seed firstComp whole x seen firstCheck lastBirth (fst witnessed))
+      (trans (frontForcedBirthStep nameEq keyEq later nextComp whole (S x) seen nextCheck (retireSpineTrail after) (snd witnessed))
+        (frontOwnedTail nameEq keyEq owner whole (S (S x)) seen (retireSpineTrail after) (retireSpineOwned after)))
