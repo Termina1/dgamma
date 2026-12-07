@@ -312,3 +312,21 @@ r210CoreIndependent = MkTraceIndependent
     stable stage foreign origin Nothing exact = rewrite exact in ()
     stable stage foreign origin (Just moved) exact = rewrite exact in
       iteratorStageOutcomeRelated r45KeyEq stage moved origin (r210CoreRelated moved origin)
+
+public export
+0 r210CoreBundle : ReplayInvariantBundle Nat R45Key Unit String R45Value r45Protocol r45NameEq r45KeyEq r210CoreTrace
+r210CoreBundle = MkReplayInvariantBundle (fst r210CoreStructural) (fst (snd r210CoreStructural)) Refl Refl Refl Refl Refl
+  (snd (snd r210CoreStructural)) r210CoreIndependent provenance protocolRanked parentRanks
+  (disciplinedEndpointPrecedenceAcyclic r45Protocol r45NameEq r45KeyEq (DPair.fst r210CoreFinish) reached (fst (snd r210CoreStructural)))
+  (supportCombinedWellFounded r45Protocol r45NameEq (DPair.fst r210CoreFinish) protocolRanked parentRanks)
+  (deletionPremisesGiveSupportMatchesActive r45Protocol r45NameEq r45KeyEq (r210CoreState 0) (DPair.fst r210CoreFinish)
+    r210CoreTrace (fst r210CoreStructural) (fst (snd r210CoreStructural)) Refl Refl Refl Refl (snd (snd r210CoreStructural)))
+  where
+    0 reached : ReachedFromEmpty Nat R45Key Unit String R45Value r45NameEq r45KeyEq (DPair.fst r210CoreFinish)
+    reached = MkReachedFromEmpty (r210CoreState 0) r210CoreTrace (fst r210CoreStructural) Refl Refl
+    0 provenance : RegistrationProvenance r45Protocol r45NameEq r210CoreTrace
+    provenance = registrationDisciplineProvenance r45Protocol r45NameEq r210CoreTrace (fst (snd r210CoreStructural))
+    0 protocolRanked : RegistryProtocolRanked r45Protocol r45NameEq (DPair.fst r210CoreFinish)
+    protocolRanked = reachedRegistryProtocolRanked r45Protocol r45NameEq r45KeyEq reached provenance
+    0 parentRanks : RegistryParentRanksIncrease r45Protocol r45NameEq (DPair.fst r210CoreFinish)
+    parentRanks = reachedRegistryParentRanksIncrease r45Protocol r45NameEq r45KeyEq reached provenance
