@@ -95,3 +95,17 @@ public export
    toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries)
       (researchAvailability (anchorTrail True)))) = ([3, 0], [2, 1])
 anchorLexBeforeAndCrossed = Refl
+
+||| Numeric first step from the classified Retire crossing, and the next
+||| numeric descent paired with its concrete rejection by the phase guard.
+||| No PhaseIterationResult, endpoint or move-existence proof follows here.
+public export
+0 anchorLexCandidateSeparation :
+  (LexVectorIteration [3, 0] [2, 1], ExternalLexDecrease [1, 1] [2, 1],
+   phaseScanOk (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (snd (snd hoistedAnchor))) = True -> Void)
+anchorLexCandidateSeparation =
+  (LexVectorMove (ExternalEarlierLess (LTESucc (LTESucc (LTESucc LTEZero)))) (LexVectorDone [2, 1]),
+   ExternalEarlierLess (LTESucc (LTESucc LTEZero)),
+   \accepted => absurd (trans
+      (sym (cong (\observed => snd (snd (snd observed))) hoistedAnchorPhaseObservation)) accepted))
