@@ -231,3 +231,46 @@ observingPayload True = finish (runStepEffect (head (componentProgram observingC
       (Unloading id (ProviderView 0 EmptyView) (Just issue))
     finish (Right (local, undo)) = setFiberRuntime (freshFiber observingComponent Root) (localTable local)
       (Active (pushLocalUndo @{snd fixtureDictionaries} (componentProvisions observingComponent) id undo) (ProviderView 0 EmptyView))
+
+||| Literal update-built snapshots for the two native runs. The moved
+||| foreign root is neutral; the new child declares the unused False key.
+public export
+programState : Bool -> Nat -> SystemState Nat Bool ProgramValue Bool String
+programState = choose
+  where
+    provider : Fiber Nat Bool ProgramValue Bool String
+    provider = MkFiber (programLeaf (Just True)) Root False
+      (MkOwnedTable (insertBinding @{snd fixtureDictionaries} True True emptyContext Refl) (\key, found => found))
+      (Active id EmptyView)
+    oldProvider : SystemState Nat Bool ProgramValue Bool String
+    oldProvider = MkSystemState False (insertBinding @{fst fixtureDictionaries} 0 provider emptyContext Refl)
+    subject : SystemState Nat Bool ProgramValue Bool String
+    subject = MkSystemState False (insertBinding @{fst fixtureDictionaries} 2
+      (freshFiber observingComponent Root) (registry oldProvider) Refl)
+    foreignAdded : SystemState Nat Bool ProgramValue Bool String
+    foreignAdded = MkSystemState False (insertBinding @{fst fixtureDictionaries} 5
+      (freshFiber (programLeaf Nothing) Root) (registry subject) Refl)
+    before : Bool -> SystemState Nat Bool ProgramValue Bool String
+    before False = subject
+    before True = foreignAdded
+    begun : Bool -> SystemState Nat Bool ProgramValue Bool String
+    begun early = MkSystemState False (replaceBinding @{fst fixtureDictionaries} 2 (observingPayload False) (registry (before early)))
+    spawned : Bool -> SystemState Nat Bool ProgramValue Bool String
+    spawned False = MkSystemState False (insertBinding @{fst fixtureDictionaries} 3
+      (freshFiber (programLeaf (Just False)) (ChildOf 2)) (registry (begun False)) Refl)
+    spawned True = MkSystemState False (insertBinding @{fst fixtureDictionaries} 3
+      (freshFiber (programLeaf (Just False)) (ChildOf 2)) (registry (begun True)) Refl)
+    finished : Bool -> SystemState Nat Bool ProgramValue Bool String
+    finished early = MkSystemState True (replaceBinding @{fst fixtureDictionaries} 2 (observingPayload True) (registry (spawned early)))
+    oldLate : SystemState Nat Bool ProgramValue Bool String
+    oldLate = MkSystemState True (insertBinding @{fst fixtureDictionaries} 5
+      (freshFiber (programLeaf Nothing) Root) (registry (finished False)) Refl)
+    choose : Bool -> Nat -> SystemState Nat Bool ProgramValue Bool String
+    choose _ 0 = oldProvider
+    choose _ 1 = subject
+    choose early 2 = before early
+    choose early 3 = begun early
+    choose early 4 = spawned early
+    choose early 5 = finished early
+    choose False _ = oldLate
+    choose True _ = finished True
