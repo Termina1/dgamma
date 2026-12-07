@@ -8,13 +8,16 @@ import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.Section3Example
 import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19OriginalBlockClassSpike
 import DGamma.CP5O20BlockResolverFrameSpike
 import DGamma.CP5O20BeginObservationSpike
 import DGamma.CP5O20RightOpeningTransportSpike
 import DGamma.CP5RankedEarlyApplicabilitySpike
+import Data.List
 import Data.List.Elem
 import Data.Maybe
 import Decidable.Equality
+import Decidable.Decidable
 
 %default total
 %unbound_implicits off
@@ -77,9 +80,9 @@ r193FrameInstalled =
     (InstalledStep (LAdvance 2) LFinishTag Refl NoTransitions Refl (InstalledEnd Refl))
 
 public export
-0 r193FrameActorOnly : ActorLifecycleOnly 2 r193FrameBody
-r193FrameActorOnly = ActorYieldedRegistrationStep _ _ Refl
-  (ActorLifecycleStep _ _ Refl Refl ActorLifecycleEnd)
+0 r193FrameActorOnly : LegacyActorOnly 2 r193FrameBody
+r193FrameActorOnly = LegacyActorYield _ _ Refl
+  (LegacyActorStep _ _ Refl Refl LegacyActorEnd)
 
 public export
 0 r193FrameNoRightChild : NoGeneratedChild 1 r193FrameBody
