@@ -147,3 +147,21 @@ generatedPlacedAtFive = retireTerminalPlaced {name = Nat} {key = Bool} {world = 
   {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 4} {actor = 0} {component = anchorComponent True} {n = 2}
   {initial = groupState 0} {boundary = groupState 5} {oldEnd = generatedAfterLateRoot generatedSingletonSource}
   groupReleaseEpisode {base = groupBase} groupReady generatedSingletonNormal Refl
+
+||| The actual source block and exact original suffix; Root4 is not yet a
+||| member of this body. Both checked retirements remain in its original gap.
+public export
+0 generatedOriginalBlock : LocatedOpenEpisodeBlockAttached Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+  (snd fixtureDictionaries) 0 (appendTransitions (episodePrefixTrace groupReleaseEpisode)
+    (appendTransitions (generatedOldTrace generatedSingletonSource)
+      (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+        OInsertTag (generatedLateRoot generatedSingletonSource)) NoTransitions)))
+generatedOriginalBlock = originalReleaseBlock groupReleaseEpisode suffix
+  (NoLifecycleByStep _ _ (\life, _ => absurd life)
+    (NoLifecycleByStep _ _ (\life, _ => absurd life)
+      (NoLifecycleByStep _ _ (\life, _ => absurd life) NoLifecycleByEnd))) Refl
+  where
+    0 suffix : Transitions (groupState 5) (generatedAfterLateRoot generatedSingletonSource)
+    suffix = appendTransitions (generatedOldTrace generatedSingletonSource)
+      (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+        OInsertTag (generatedLateRoot generatedSingletonSource)) NoTransitions)
