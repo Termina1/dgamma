@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.Core
 import DGamma.CP5ProviderHeadObservedSpike
 import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4DeletionControlCore
 import Data.List
 import DGamma.Coeffects
 import DGamma.Metatheory
@@ -439,6 +440,30 @@ o20NativeRetirementResolverFrame nameEq keyEq deps actor (MkSystemState ambient 
   case retireSuccessView nameEq keyEq actor ambient source tag afterState
     (checkedActionProjects nameEq keyEq (ORetire actor) (MkSystemState ambient source) afterState tag checked) of
       MkRetireSuccessView old found => o20ResolveRetiredRegistry nameEq keyEq deps actor old source found
+
+||| Native removal is resolver-inert because its actual deleted fiber was
+||| inactive. The checked removal supplies both its guard and source lookup.
+export
+0 o20NativeRemovalResolverFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (deps : List key) ->
+  (actor : name) -> (before, afterState : SystemState name key value world error) -> (tag : RuleTag) ->
+  (checkedApplyAction @{nameEq} @{keyEq} (ORemove actor) before = Just (tag, afterState)) ->
+  (resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry afterState) =
+   resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry before))
+o20NativeRemovalResolverFrame nameEq keyEq deps actor (MkSystemState ambient source) afterState tag checked =
+  case removeSuccessView nameEq keyEq actor ambient source tag afterState
+    (checkedActionProjects nameEq keyEq (ORemove actor) (MkSystemState ambient source) afterState tag checked) of
+      MkRemoveSuccessView (MkFiber component parent flag table (Inactive outcome)) found removable noChild =>
+        resolveViewInactiveDelete nameEq keyEq deps actor component parent flag table outcome source found
+      MkRemoveSuccessView (MkFiber component parent False table lifecycle) found removable noChild =>
+        case removable of Refl impossible
+      MkRemoveSuccessView (MkFiber component parent True table (Reloading rest accumulator view)) found removable noChild =>
+        case removable of Refl impossible
+      MkRemoveSuccessView (MkFiber component parent True table (Active accumulator view)) found removable noChild =>
+        case removable of Refl impossible
+      MkRemoveSuccessView (MkFiber component parent True table (Unloading accumulator view outcome)) found removable noChild =>
+        case removable of Refl impossible
 
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
