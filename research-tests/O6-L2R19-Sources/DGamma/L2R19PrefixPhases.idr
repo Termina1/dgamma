@@ -1,0 +1,70 @@
+module DGamma.L2R19PrefixPhases
+
+import Builtin
+import Prelude.Types
+import Prelude.Interfaces
+import Prelude.Basics
+import Prelude.EqOrd
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R3Attached
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Phase
+import DGamma.L2R7ObservedAny
+import DGamma.L2R9OrdinalScan
+import DGamma.L2R10PhaseScan
+import DGamma.L2R12PhaseAccepted
+import DGamma.L2R13PhaseEntry
+import DGamma.L2R14PhaseRelease
+import DGamma.L2R14PhaseSeed
+import DGamma.L2R15PhaseActor
+import DGamma.L2R17PhaseInterval
+import DGamma.L2R18ForcedPhases
+import DGamma.L2R18LocalIntervals
+import DGamma.L2R18NativePassage
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Lift an owned interval in an exact unchanged prefix into a reached
+||| continuation. Catalog/anchor facts refer to the real destination trail;
+||| no destination phase or successful destination phase scan is an input.
+export
+0 phaseFromPreservedPrefixInterval : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, boundary, last : SystemState name key value world error} ->
+  {pre : Transitions first boundary} -> {trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (suffix : Transitions boundary last) -> (0 split : appendTransitions pre suffix = trace) ->
+  (entry, seed : RootCatalogEntry name key world error value) -> (slot : Nat) -> (actor : name) ->
+  (0 member : Elem seed (scanRootCatalog 0 trail)) ->
+  (0 earlier : LTE (catalogOrdinal seed) (catalogOrdinal entry)) ->
+  (0 forced : keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed) = True) ->
+  (0 anchor : anchorOf nameEq keyEq trail (catalogOrdinal entry) = Just (S slot)) ->
+  (0 beforeBirth : LTE (S slot) (catalogOrdinal entry)) ->
+  NativePhaseInterval name key world error value nameEq actor (catalogComponent seed) pre slot ->
+  ForcedRootPhase name key world error value nameEq keyEq trail entry
+phaseFromPreservedPrefixInterval nameEq keyEq trail suffix split entry seed slot actor member earlier forced anchor beforeBirth interval =
+  certify (appendAfterNativeInterval suffix split interval)
+  where
+    0 certify : (preserved : NativePhaseInterval name key world error value nameEq actor (catalogComponent seed) trace slot) ->
+      ForcedRootPhase name key world error value nameEq keyEq trail entry
+    certify preserved = MkForcedRootPhase seed member earlier forced actor (intervalStart preserved) (intervalEnd preserved)
+      (intervalPrefix preserved) (intervalCore preserved) (intervalSuffix preserved)
+      (intervalOwned preserved) (intervalSplit preserved) (intervalRelease preserved)
+      (lifeAction preserved) (intervalLife preserved) True (intervalIsLife preserved) Refl (intervalLifeActor preserved)
+      (intervalLifeStrictlyBefore preserved) (intervalReleaseLastCount preserved)
+      (trans anchor (cong Just (sym (intervalExclusiveOrdinal preserved))))
+      (replace {p = \end => LTE end (catalogOrdinal entry)}
+        (sym (trans (cong (transitionCount (intervalPrefix preserved) +) (intervalReleaseLastCount preserved))
+          (intervalExclusiveOrdinal preserved))) beforeBirth)
