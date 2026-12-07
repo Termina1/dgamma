@@ -156,7 +156,8 @@ groupState = choose
     spawned = MkSystemState () (insertBinding @{fst fixtureDictionaries} 1 released (registry opened) Refl)
     finished : SystemState Nat Bool (\key => Unit) Unit String
     finished = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 0
-      (setFiberRuntime base (fiberTable base) (Active (pushLocalUndo @{snd fixtureDictionaries}
+      (setFiberRuntime base (restrictOwnedPreservingOrder @{snd fixtureDictionaries}
+        (componentProvisions birthProgramComponent) (ownedValues (fiberTable base))) (Active (pushLocalUndo @{snd fixtureDictionaries}
         (componentProvisions birthProgramComponent) id id) EmptyView)) (registry spawned))
     retiredOne : SystemState Nat Bool (\key => Unit) Unit String
     retiredOne = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 1 (retireFiber released) (registry finished))
@@ -198,3 +199,7 @@ record GroupFixtureChecks where
   0 gRetire3 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORetire 3) (groupState 7) = Just (ORetireTag, groupState 8)
   0 gRoot5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
     (OInsert 5 Root (anchorComponent False)) (groupState 8) = Just (OInsertTag, groupState 9)
+
+public export
+0 groupFixtureChecks : GroupFixtureChecks
+groupFixtureChecks = MkGroupFixtureChecks Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl
