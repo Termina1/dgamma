@@ -126,3 +126,15 @@ provisionStageEffectRuns stage@(StageFromAdvance nameEq keyEq n tag checked loca
   Just (setEffectTable @{nameEq} actor emptyContext origin)
 provisionStageInverseClears nameEq keyEq actor (MkEffectState ambient tables) =
   rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables actor)) in Refl
+
+||| Unlike the rejected exhaustive dispatcher, this spine owns a row law
+||| produced at each real native edge, with no generic inversion of tags.
+public export
+data ProvisionNativeRows : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  Transitions first last -> Type where
+  NativeRowsEnd : {state : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    ProvisionNativeRows (NoTransitions {state})
+  NativeRowsStep : {first, next, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    (head : Transition first next) -> (rest : Transitions next last) ->
+    (0 locally : TotalRowMap Nat ToyKey ToyRuntime ToyValue (transitionActor head) (partialEffectMap head)) ->
+    ProvisionNativeRows rest -> ProvisionNativeRows (MoreTransitions head rest)
