@@ -134,3 +134,26 @@ triThirdPhases =
 public export
 0 triEndpointAgreement : RegistryExtensional Nat Nat Unit String (\key => Unit) (fst triDictionaries) (triState 10) (triState 14)
 triEndpointAgreement = snapshotIntoExtensional (fst triDictionaries) (triState 10) (triState 14) Refl
+
+||| Genuine three-member native production bundle. The second is justified
+||| by the first's local membership and the third specifically by the SECOND
+||| member already in this same bundle's history. Earlier than the first is
+||| empty, and history is never supplied by another bundle.
+public export
+0 triOrderedProductionBundle : DGamma.CP3.OrderedForcedRootBundle (fst triDictionaries) 0 (releaseCore triReleaseEpisode) []
+  (MoreTransitions (Fired {before = triState 5} {afterState = triState 6} (fst triDictionaries) (snd triDictionaries) (OInsert 4 Root (triLeaf (Just 0))) OInsertTag (gRoot4 triChecks))
+    (MoreTransitions (Fired {before = triState 6} {afterState = triState 11} (fst triDictionaries) (snd triDictionaries) (OInsert 5 Root (triLeaf (Just 1))) OInsertTag (gEarly5 triChecks))
+      (MoreTransitions (Fired {before = triState 11} {afterState = triState 12} (fst triDictionaries) (snd triDictionaries) (OInsert 7 Root (triLeaf (Just 2))) OInsertTag (gEarly7 triChecks)) NoTransitions)))
+triOrderedProductionBundle =
+  DGamma.CP3.ForcedBundleInsert 4 (triLeaf (Just 0)) firstEdge _ Refl
+    (DGamma.CP3.KeyReleased (productionRelease (episodeLocalRelease triReleaseEpisode)))
+    (DGamma.CP3.ForcedBundleInsert 5 (triLeaf (Just 1)) secondEdge _ Refl (DGamma.CP3.EarlierForcedRoot {earlier = 4} Here)
+      (DGamma.CP3.ForcedBundleInsert 7 (triLeaf (Just 2)) thirdEdge NoTransitions Refl
+        (DGamma.CP3.EarlierForcedRoot {earlier = 5} Here) DGamma.CP3.ForcedBundleEnd))
+  where
+    0 firstEdge : Transition (triState 5) (triState 6)
+    firstEdge = Fired {before = triState 5} {afterState = triState 6} (fst triDictionaries) (snd triDictionaries) (OInsert 4 Root (triLeaf (Just 0))) OInsertTag (gRoot4 triChecks)
+    0 secondEdge : Transition (triState 6) (triState 11)
+    secondEdge = Fired {before = triState 6} {afterState = triState 11} (fst triDictionaries) (snd triDictionaries) (OInsert 5 Root (triLeaf (Just 1))) OInsertTag (gEarly5 triChecks)
+    0 thirdEdge : Transition (triState 11) (triState 12)
+    thirdEdge = Fired {before = triState 11} {afterState = triState 12} (fst triDictionaries) (snd triDictionaries) (OInsert 7 Root (triLeaf (Just 2))) OInsertTag (gEarly7 triChecks)
