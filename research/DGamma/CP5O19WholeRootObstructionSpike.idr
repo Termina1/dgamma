@@ -254,3 +254,23 @@ o19WholeNoTwoSelectedRootBirths {source} {swap} {blocks} {safety} whole unique l
     impossibleAt (MkO19OccurrenceAt _ leftLoc leftOrdinal) (MkO19OccurrenceAt _ rightLoc rightOrdinal) Refl Refl =
       wholeSelectedCoordinateAliasImpossible whole leftPos rightPos leftBound rightBound
         (trans (sym leftOrdinal) (trans (uniqueInsertionPosition unique leftRoot Root Root leftComponent rightComponent leftLoc rightLoc) rightOrdinal))
+
+||| Empty prior history excludes an initial Retire/Remove. Any inhabited
+||| nonempty ordered tail therefore has a native first Root insertion.
+export
+0 o19EmptyHistoryTailBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {owner : name} ->
+  {coreStart, coreEnd, a, b : SystemState name key value world error} ->
+  {core : Transitions coreStart coreEnd} ->
+  (tail : Transitions a b) -> OrderedForcedRootBundle nameEq owner core [] tail ->
+  LT Z (transitionCount tail) ->
+  (root : name ** component : Component key value world error **
+    occurrence : LocatedActionOccurrence (OInsert root Root component) tail ** locatedActionOrdinal occurrence = Z)
+o19EmptyHistoryTailBirth NoTransitions ForcedBundleEnd bound = void (uninhabited bound)
+o19EmptyHistoryTailBirth _ (ForcedBundleInsert root component edge rest inserted forced later) bound =
+  (root ** component ** MkLocatedActionOccurrence _ _ NoTransitions edge rest inserted Refl ** Refl)
+o19EmptyHistoryTailBirth _ (ForcedBundleRetire root fiber edge rest prior found parent controlled later) bound =
+  void (uninhabited prior)
+o19EmptyHistoryTailBirth _ (ForcedBundleRemove root fiber edge rest prior found parent controlled later) bound =
+  void (uninhabited prior)
