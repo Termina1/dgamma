@@ -110,3 +110,18 @@ assembleIntervalAtHistoryCut nameEq actor component
         earlier (packetPrefixShift inner step) Refl
         (trans (sym (releaseAppendCount outer inner)) (cong transitionCount prefixSplit)) **
         (Refl, Refl, Refl))
+
+||| General inhabitant of the L2R17 research obligation: only an actual
+||| AttachedRelease and its authentic event-history acceptance are inputs.
+public export
+0 nativeOwnedIntervalFromReleaseHistory : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} ->
+  {trace : Transitions first finalState} ->
+  (nameEq : DecEq name) -> (actor : name) -> (component : Component key value world error) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  NativeOwnedIntervalFromReleaseHistoryObligation nameEq actor component trail
+nativeOwnedIntervalFromReleaseHistory nameEq actor component trail release accepted =
+  assembleIntervalAtHistoryCut nameEq actor component release
+    (selectReleaseHistoryCut nameEq actor (beforeActionOccurrence (releaseOccurrence release))
+      (locatedTransition (releaseOccurrence release)) (afterActionOccurrence (releaseOccurrence release))
+      trail (actionOccurrenceDecomposition (releaseOccurrence release)) accepted)
