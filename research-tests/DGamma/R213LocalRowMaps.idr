@@ -33,3 +33,33 @@ observedRowWrite nameEq actor selected table origin (Yes same) exact =
   rewrite exact in case same of Refl => Refl
 observedRowWrite nameEq actor selected table origin (No different) exact =
   rewrite exact in Refl
+
+||| Native row writes, including constant installation and empty clearing.
+public export
+0 totalRowWrite : {name, key, world : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (update : CoeffectContext key value -> CoeffectContext key value) ->
+  TotalRowMap name key world value actor
+    (\origin => Just (setEffectTable @{nameEq} actor (update (effectTables origin actor)) origin))
+totalRowWrite nameEq actor update = MkTotalRowMap update outputs
+  where
+    0 outputs : (origin : EffectState name key value world) ->
+      (output : EffectState name key value world **
+        (Just (setEffectTable @{nameEq} actor (update (effectTables origin actor)) origin) = Just output,
+         effectAmbient output = effectAmbient origin,
+         effectTables output actor = update (effectTables origin actor),
+         (other : name) -> Not (other = actor) -> effectTables output other = effectTables origin other))
+    outputs origin = (setEffectTable @{nameEq} actor (update (effectTables origin actor)) origin **
+      (Refl, Refl, own origin (decEq @{nameEq} actor actor) Refl,
+       \other, different => foreignAt origin other different (decEq @{nameEq} other actor) Refl))
+      where
+        0 own : (origin : EffectState name key value world) ->
+          (observed : Dec (actor = actor)) -> decEq @{nameEq} actor actor = observed ->
+          effectTables (setEffectTable @{nameEq} actor (update (effectTables origin actor)) origin) actor = update (effectTables origin actor)
+        own origin observed@(Yes same) exact = observedRowWrite nameEq actor actor (update (effectTables origin actor)) origin observed exact
+        own origin (No different) exact = void (different Refl)
+        0 foreignAt : (origin : EffectState name key value world) -> (other : name) -> Not (other = actor) ->
+          (observed : Dec (other = actor)) -> decEq @{nameEq} other actor = observed ->
+          effectTables (setEffectTable @{nameEq} actor (update (effectTables origin actor)) origin) other = effectTables origin other
+        foreignAt origin other different (Yes same) exact = void (different same)
+        foreignAt origin other _ observed@(No different) exact = observedRowWrite nameEq actor other (update (effectTables origin actor)) origin observed exact
