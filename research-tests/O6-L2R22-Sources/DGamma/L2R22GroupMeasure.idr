@@ -103,3 +103,11 @@ targetFromObservedRanks nameEq keyEq trail ordinal cut same anchored rank noBloc
     0 maxRightZero : (n : Nat) -> max n Z = n
     maxRightZero Z = Refl
     maxRightZero (S n) = Refl
+
+||| Change the list under an opaque predicate, not occurrences of the
+||| catalog underneath the predicate's anchor lookups.
+export
+0 filterOverCatalog : {a : Type} -> (test : a -> Bool) ->
+  {actual, observed, selected : List a} -> (0 catalog : actual = observed) ->
+  (0 kept : filter test observed = selected) -> filter test actual = selected
+filterOverCatalog test catalog kept = trans (cong (filter test) catalog) kept
