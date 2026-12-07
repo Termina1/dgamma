@@ -168,3 +168,19 @@ straightenReleaseRetireRun nameEq keyEq root owner component base ready (RetireS
             (physical, external) => MkRetireNormalization rootAfter end newRoot count restTrace rest
               (RetirePathAdvance physical external (replayedRetireEndpoint replayed)
                 (retireSchedulePhases base ready (RetireSnoc earlier crossed) oldRoot suffix) later)
+
+||| Compose the actual extensional endpoint across every produced edge and
+||| retain the terminal full phase family from the actual last trail.
+export
+0 retirePathTerminalFacts : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {n : Nat} ->
+  {initial, firstEnd, lastEnd : SystemState name key value world error} ->
+  {first : Transitions initial firstEnd} -> {last : Transitions initial lastEnd} ->
+  {start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value first} ->
+  {end : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value last} ->
+  RetirePhasePath nameEq keyEq n start end ->
+  (RegistryExtensional name key world error value nameEq firstEnd lastEnd, RetireSchedulePhaseFamily nameEq keyEq end)
+retirePathTerminalFacts (RetirePathAtCut trail phases) = (MkRegistryExtensional Refl (\wanted => Refl), phases)
+retirePathTerminalFacts (RetirePathAdvance physical external endpoint phases later) =
+  case retirePathTerminalFacts later of
+    (restEndpoint, finalPhases) => (extensionalTransitive endpoint restEndpoint, finalPhases)
