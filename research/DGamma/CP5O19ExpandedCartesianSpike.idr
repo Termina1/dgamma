@@ -194,3 +194,34 @@ record O19ExpandedRow
   expandedRow : O19WordRow name key world error value protocol nameEq keyEq source earlier left right later
   0 expandedRowSites : o19CrossingSites (cursorDerivation (mixedRowCursor (wordRow expandedRow))) =
     o19RowSites (transitionCount earlier) (transitionCount left)
+
+export
+0 o19CertifiedOrdinaryRow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, originalFinal, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (original : Transitions initial originalFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder original) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq original) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap original blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq original) ->
+  (source : Transitions initial sourceFinal) ->
+  (prior : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq original source) ->
+  (earlier : Transitions initial before) -> (spine : Transitions before rightBefore) ->
+  (right : Transition rightBefore rightAfter) -> (later : Transitions rightAfter sourceFinal) ->
+  (decomposition : appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = source) ->
+  (currentPremises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (currentUnique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (kind : Either (PaperActivationStep right) (PaperOrchestrationStep right)) ->
+  (0 classes : {first, last : SystemState name key value world error} ->
+    (step : Transition first last) -> OccursIn step spine ->
+    O19SourcePairObservation name key world error value (actorLeft swap) (actorRight swap) step right) ->
+  O19ExpandedRow name key world error value protocol nameEq keyEq source earlier spine right later
+o19CertifiedOrdinaryRow nameEq keyEq protocol swap original blocks premises safety unique source prior earlier spine right later
+  decomposition currentPremises currentUnique kind classes =
+  MkO19ExpandedRow
+    (o19BubbleWordRow nameEq keyEq protocol swap original blocks premises safety unique source prior earlier spine right later
+      decomposition currentPremises currentUnique kind classes)
+    (o19BubbleWordRowSites nameEq keyEq protocol swap original blocks premises safety unique source prior earlier spine right later
+      decomposition currentPremises currentUnique kind classes)
