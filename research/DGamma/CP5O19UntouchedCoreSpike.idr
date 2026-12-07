@@ -646,3 +646,38 @@ o19OperationalAllExpandedCores nameEq keyEq protocol swap source blocks bundle s
       OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety
     assemble whole = o19ExpandedOperationalFromPackages nameEq keyEq protocol swap source blocks bundle safety unique whole
       (o19ReachedFromAllExpandedCores nameEq keyEq protocol swap source blocks bundle safety unique whole allCore)
+
+||| Eliminate the four positional cases at the defining reduction boundary.
+||| Collateral producers and selected measured values share the actual target;
+||| no case claims its native cursor or needs its own ordering premise here.
+export
+0 o19ChooseMeasuredSite :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {sourceOrder, targetOrder : List name} ->
+  (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (leftIn : Elem (actorLeft swap) sourceOrder) -> (rightIn : Elem (actorRight swap) sourceOrder) ->
+  (O19MeasuredBlock name key world error value nameEq keyEq (actorRight swap) target
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) leftIn)))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) rightIn)),
+   O19MeasuredBlock name key world error value nameEq keyEq (actorLeft swap) target
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) leftIn)) +
+      actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) rightIn))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) leftIn))) ->
+  ({selected : name} -> (member : Elem selected (actorPrefix swap)) ->
+    O19MeasuredBlock name key world error value nameEq keyEq selected target
+      (transitionCount (traceBeforeBlock (decomposedBlock blocks selected (o19CoreSourceSiteMember swap leftIn rightIn (O19SiteBefore member)))))
+      (actorBlockTransitionCount (decomposedBlock blocks selected (o19CoreSourceSiteMember swap leftIn rightIn (O19SiteBefore member))))) ->
+  ({selected : name} -> (member : Elem selected (actorSuffix swap)) ->
+    O19MeasuredBlock name key world error value nameEq keyEq selected target
+      (transitionCount (traceBeforeBlock (decomposedBlock blocks selected (o19CoreSourceSiteMember swap leftIn rightIn (O19SiteAfter member)))))
+      (actorBlockTransitionCount (decomposedBlock blocks selected (o19CoreSourceSiteMember swap leftIn rightIn (O19SiteAfter member))))) ->
+  {selected : name} -> (site : O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) selected) ->
+  O19MeasuredBlock name key world error value nameEq keyEq selected target (o19CoreTargetSiteStart swap blocks leftIn rightIn site)
+    (actorBlockTransitionCount (decomposedBlock blocks selected (o19CoreSourceSiteMember swap leftIn rightIn site)))
+o19ChooseMeasuredSite swap blocks leftIn rightIn pair before after O19SiteRight = fst pair
+o19ChooseMeasuredSite swap blocks leftIn rightIn pair before after O19SiteLeft = snd pair
+o19ChooseMeasuredSite swap blocks leftIn rightIn pair before after (O19SiteBefore member) = before member
+o19ChooseMeasuredSite swap blocks leftIn rightIn pair before after (O19SiteAfter member) = after member
