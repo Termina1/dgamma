@@ -262,3 +262,49 @@ record GroupForcing (name, key, world, error : Type) (value : key -> Type)
   0 groupLaterAnchor : anchorOf nameEq keyEq trail (catalogOrdinal later) = Just cut
   0 groupFirstSeed : keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed) = True
   0 groupLaterNotSeed : keyForcedOrdinal nameEq keyEq trail (catalogOrdinal later) = False
+
+||| The suffix may have any number of checked Retires between or after the
+||| two births. Only the original prefix supplies the first release and
+||| absence of a local release for the second component.
+public export
+0 groupForcingFromRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, afterFirst, beforeSecond, afterSecond, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst beforeSecond} -> {post : Transitions afterSecond last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (before : RetireSpine nameEq keyEq later owner n past) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) beforeSecond = Just (OInsertTag, afterSecond)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  GroupForcing name key world error value nameEq keyEq
+    (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after)
+    (MkRootCatalogEntry (transitionCount pre + 0) seed firstComp)
+    (MkRootCatalogEntry (transitionCount past + S (transitionCount pre + 0)) later nextComp) (S (soleReleaseSlot ready))
+groupForcingFromRelease {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp}
+  {pre} {past} {post} base ready skipNext firstCheck before nextCheck after =
+  case twoBirthAnchorEquations nameEq keyEq actual seed later firstComp nextComp firstPosition nextPosition (soleReleaseSlot ready)
+    strict found released absent of
+    (firstAnchor, secondAnchor, firstForced, secondNotForced) =>
+      MkGroupForcing found strict firstAnchor secondAnchor firstForced secondNotForced
+  where
+    0 firstPosition : Nat
+    firstPosition = transitionCount pre + 0
+    0 nextPosition : Nat
+    nextPosition = transitionCount past + S firstPosition
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+        (appendTransitions past (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck) post))))
+    actual = groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after
+    0 strict : LT firstPosition nextPosition
+    strict = replace {p = LTE (S firstPosition)} (plusCommutative (S firstPosition) (transitionCount past)) (lteAddRight (S firstPosition))
+    0 found : scanRootCatalog 0 actual = [MkRootCatalogEntry firstPosition seed firstComp, MkRootCatalogEntry nextPosition later nextComp]
+    found = trans (fst (groupScheduleScans base firstCheck before nextCheck after firstComp firstPosition))
+      (rewrite releasePrefixCatalog ready in Refl)
+    0 released : scanReleaseOrdinals nameEq keyEq firstComp 0 firstPosition actual = [soleReleaseSlot ready]
+    released = trans (snd (groupScheduleScans base firstCheck before nextCheck after firstComp firstPosition))
+      (soleCompletedRelease ready firstPosition (lteAddRight (transitionCount pre)))
+    0 absent : scanReleaseOrdinals nameEq keyEq nextComp 0 nextPosition actual = []
+    absent = trans (snd (groupScheduleScans base firstCheck before nextCheck after nextComp nextPosition)) (skipNext nextPosition)
