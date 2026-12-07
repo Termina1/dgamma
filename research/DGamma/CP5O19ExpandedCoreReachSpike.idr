@@ -263,3 +263,58 @@ record O19ReachedCorePair
   reachedRightCore : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right trace
   reachedLeftCore : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left trace
   0 reachedCoreOrder : BlockBefore name key world error value nameEq keyEq trace right left reachedRightCore reachedLeftCore
+
+||| Produce both selected reached core-only episodes, including exact child
+||| Retire/Remove lookups and their native adjacent block order. The cut is
+||| selected from the OWN column result, never supplied by the caller.
+export
+0 o19ReachSelectedCorePair :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  {left, right : name} ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  ActorLifecycleCore nameEq left (blockBody leftBlock) -> ActorLifecycleCore nameEq right (blockBody rightBlock) ->
+  (run : O19ColumnRun name key world error value protocol nameEq keyEq source (traceBeforeBlock leftBlock)
+    (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock))) ->
+  O19ReachedCorePair name key world error value nameEq keyEq left right (cursorTrace (columnCursor run))
+o19ReachSelectedCorePair {left} {right} nameEq keyEq protocol source leftBlock rightBlock ordered bundle unique leftCore rightCore run =
+  consumeCut (o19ColumnLeftCut (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+    (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run)
+  where
+    0 consumeCut : (cut : O19WordCut name key world error value (o19ActionWord (actorBlockTrace leftBlock))
+      (o19ActionWord (traceAfterBlock rightBlock)) (columnRest run)) ->
+      O19ReachedCorePair name key world error value nameEq keyEq left right (cursorTrace (columnCursor run))
+    consumeCut cut = case o19ColumnCutAligned (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+      (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run cut of
+        (rightAligned, leftAligned, suffixAligned) =>
+          ranges (o19BeginRangeObserved nameEq keyEq right (columnRight run) (o19ActionWord (blockBody rightBlock)) rightAligned (columnRightWord run))
+            (o19BeginRangeObserved nameEq keyEq left (cutPrefix cut) (o19ActionWord (blockBody leftBlock)) leftAligned (cutLeftWord cut))
+      where
+        0 ranges : (rightRange : O19BeginRange name key world error value nameEq keyEq right (columnRight run) (o19ActionWord (blockBody rightBlock))) ->
+          (leftRange : O19BeginRange name key world error value nameEq keyEq left (cutPrefix cut) (o19ActionWord (blockBody leftBlock))) ->
+          O19ReachedCorePair name key world error value nameEq keyEq left right (cursorTrace (columnCursor run))
+        ranges rightRange leftRange = MkO19ReachedCorePair movedRightCore movedLeftCore
+          (MkBlockBefore NoTransitions
+            (cong (\leading => appendTransitions leading (MoreTransitions (beginTransition (rangeOpening leftRange)) NoTransitions))
+              (cong (appendTransitions (traceBeforeBlock leftBlock)) (sym (rangeDecomposition rightRange)))))
+          where
+            0 movedRightCore : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right (cursorTrace (columnCursor run))
+            movedRightCore = o19LocatedReachedCore nameEq keyEq protocol right source (cursorTrace (columnCursor run)) (cursorDerivation (columnCursor run))
+              bundle (cursorBundle (columnCursor run)) unique rightBlock rightCore
+              (traceBeforeBlock leftBlock) (columnRight run) (columnRest run) (columnDecomposition run) rightRange
+              (fst (fst (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+              (snd (fst (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+            0 movedLeftCore : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left (cursorTrace (columnCursor run))
+            movedLeftCore = o19LocatedReachedCore nameEq keyEq protocol left source (cursorTrace (columnCursor run)) (cursorDerivation (columnCursor run))
+              bundle (cursorBundle (columnCursor run)) unique leftBlock leftCore
+              (appendTransitions (traceBeforeBlock leftBlock) (columnRight run)) (cutPrefix cut) (cutSuffix cut)
+              (trans (appendTransitionsAssociative (traceBeforeBlock leftBlock) (columnRight run) (appendTransitions (cutPrefix cut) (cutSuffix cut)))
+                (o19ColumnCutDecomposition (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+                  (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run cut)) leftRange
+              (fst (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+              (snd (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
