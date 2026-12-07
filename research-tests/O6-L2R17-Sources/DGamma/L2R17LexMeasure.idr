@@ -27,3 +27,21 @@ data ExternalLexDecrease : {count : Nat} -> Vect count Nat -> Vect count Nat -> 
   ExternalEarlierEqual : {count, coordinate : Nat} -> {newerTail, olderTail : Vect count Nat} ->
     ExternalLexDecrease newerTail olderTail ->
     ExternalLexDecrease (coordinate :: newerTail) (coordinate :: olderTail)
+
+||| Each coordinate is computed from its actual catalog ordinal. No caller
+||| chooses the count, root order, or distance; unanchored roots contribute 0.
+public export
+externalRootMeasure : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, finalState : SystemState name key value world error} ->
+  {0 trace : Transitions first finalState} ->
+  DecEq name -> DecEq key ->
+  (trail : AvailabilityTrace name key world error value trace) ->
+  Vect (length (scanRootCatalog 0 trail)) Nat
+externalRootMeasure {name} {key} {world} {error} {value} nameEq keyEq trail =
+  coordinates (scanRootCatalog 0 trail)
+  where
+    coordinates : (catalog : List (RootCatalogEntry name key world error value)) ->
+      Vect (length catalog) Nat
+    coordinates [] = []
+    coordinates (root :: rest) =
+      rootDistance nameEq keyEq trail (catalogOrdinal root) :: coordinates rest
