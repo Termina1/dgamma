@@ -123,3 +123,24 @@ public export
 licensedAlignment LicensedEnd = AlignedEnd
 licensedAlignment (LicensedHead action tag checked license rest) =
   AlignedStep action tag checked (licensedTrace rest) (licensedAlignment rest)
+
+0 scanRegistrationHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) ->
+  {first, next, last : SystemState name key value world error} ->
+  (action : Action name key value world error) ->
+  RegistrationStepProvenance protocol nameEq action first ->
+  (rest : Transitions next last) -> Maybe (RegistrationStepDiscipline protocol nameEq action first rest)
+scanRegistrationHead protocol nameEq (OInsert child Root component) rank rest = Just rank
+scanRegistrationHead protocol nameEq (OInsert child (ChildOf parent) component) licensed rest =
+  case scanNoParentRecovery @{nameEq} parent rest of
+    Just recoveryFree => Just (licensed, ParentDoesNotRecover recoveryFree)
+    Nothing => case scanChildRetires @{nameEq} parent child rest of
+      Just retired => Just (licensed, ChildRetiredBeforeParent retired)
+      Nothing => Nothing
+scanRegistrationHead protocol nameEq (ORetire n) _ rest = Just ()
+scanRegistrationHead protocol nameEq (ORemove n) _ rest = Just ()
+scanRegistrationHead protocol nameEq (LBegin n) _ rest = Just ()
+scanRegistrationHead protocol nameEq (LAdvance n) _ rest = Just ()
+scanRegistrationHead protocol nameEq (LDivert n) _ rest = Just ()
+scanRegistrationHead protocol nameEq (LLeave n) _ rest = Just ()
+scanRegistrationHead protocol nameEq (LUnload n) _ rest = Just ()
