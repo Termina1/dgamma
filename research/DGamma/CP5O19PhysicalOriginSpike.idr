@@ -265,3 +265,15 @@ o19ForwardFinitePhysical
           (trans (forwardOrigin rest) (sym (atOrdinal previous))))
           (trans (sym (o19AdjacentSourceOrdinalExact (transitionCount earlier) (locatedActionOrdinal (atLocation previous)) _
             (operationalOrdinalRelation (swappedOccurrenceFold result) (atLocation previous)))) exact)))
+
+public export
+record O19ForwardLocalHit
+  (name, key, world, error : Type) (value : key -> Type)
+  {first, sourceLast, targetLast, enter, exit : SystemState name key value world error}
+  {source : Transitions first sourceLast} {target : Transitions first targetLast}
+  (map : ActionRegistrationReplayCorrespondence name key world error value source target)
+  (segment : Transitions enter exit) (absolute : Nat) where
+  constructor MkO19ForwardLocalHit
+  physicalHit : O19ForwardPhysicalHit name key world error value map absolute
+  0 physicalOriginInSegment : OccursIn (locatedTransition
+    (replayActionOrigin map (atLocation (forwardOccurrence physicalHit)))) segment
