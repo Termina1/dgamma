@@ -302,3 +302,26 @@ o19ControlRowOriginOrdinal earlier spine row action labelled =
         (o19RowPullAtStart (transitionCount earlier) (transitionCount spine)))),
    trans (replayActionTagPreserved (finiteDerivationOccurrenceCorrespondence (cursorDerivation (mixedRowCursor (wordRow (controlWord row)))))
       (o19ControlRowTargetOccurrence earlier row action labelled)) (mixedRowTag (wordRow (controlWord row))))
+
+||| A target occurrence beyond the crossed interval retains its precise
+||| pre-row ordinal through the actual suffix replays. In particular this is
+||| not an arbitrary matching by action in a suffix with repeated labels.
+export
+0 o19ControlRowSuffixOrigin :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> {earlier : Transitions initial before} ->
+  {spine : Transitions before rightBefore} -> {right : Transition rightBefore rightAfter} ->
+  {later : Transitions rightAfter sourceFinal} -> {controlled : name} -> {fiber : Fiber name key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber) ->
+  {action : Action name key value world error} ->
+  (occurrence : LocatedActionOccurrence action (cursorTrace (mixedRowCursor (wordRow (controlWord row))))) ->
+  (index : Nat) -> locatedActionOrdinal occurrence = (transitionCount earlier + S (transitionCount spine)) + index ->
+  locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation (mixedRowCursor (wordRow (controlWord row))))) occurrence) = locatedActionOrdinal occurrence
+o19ControlRowSuffixOrigin {earlier} {spine} row occurrence index offset =
+  trans (o19FiniteSiteOrigin (cursorDerivation (mixedRowCursor (wordRow (controlWord row)))) occurrence)
+    (trans (cong (\sites => o19SitesPull sites (locatedActionOrdinal occurrence)) (controlRowSites row))
+      (trans (o19RowSitesPull (transitionCount earlier) (transitionCount spine) (locatedActionOrdinal occurrence))
+        (trans (cong (o19RowPull (transitionCount earlier) (transitionCount spine)) offset)
+          (trans (o19RowPullBeyond (transitionCount earlier) (transitionCount spine) index) (sym offset)))))
