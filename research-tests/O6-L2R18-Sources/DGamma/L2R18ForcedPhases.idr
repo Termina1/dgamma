@@ -47,3 +47,31 @@ intervalExclusiveOrdinal interval =
   trans (sym (plusSuccRightSucc (transitionCount (intervalPrefix interval))
     (locatedActionOrdinal (releaseOccurrence (intervalRelease interval)))))
     (cong S (intervalReleaseGlobalOrdinal interval))
+
+||| The interval end agrees with the actual maximum. The core-length bound
+||| is transported from the accepted catalog anchor, not chosen separately.
+export
+0 assemblePhaseAtAnchor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} -> {trace : Transitions first finalState} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (entry, seed : RootCatalogEntry name key world error value) -> (anchor : Nat) ->
+  (0 seedMember : Elem seed (scanRootCatalog 0 trail)) ->
+  (0 seedAccepted : phaseAnchorSeedCheck nameEq keyEq trail entry anchor seed = True) ->
+  (0 found : anchorOf nameEq keyEq trail (catalogOrdinal entry) = Just anchor) ->
+  (0 bounded : LTE anchor (catalogOrdinal entry)) ->
+  (0 positive : S (pred anchor) = anchor) ->
+  (actor : name) ->
+  (interval : NativePhaseInterval name key world error value nameEq actor (catalogComponent seed) trace (pred anchor)) ->
+  ForcedRootPhase name key world error value nameEq keyEq trail entry
+assemblePhaseAtAnchor nameEq keyEq trail entry seed anchor seedMember seedAccepted found bounded positive actor interval =
+  MkForcedRootPhase seed seedMember (fst (phaseSeedAcceptedParts nameEq keyEq trail entry seed anchor seedAccepted))
+    (fst (snd (phaseSeedAcceptedParts nameEq keyEq trail entry seed anchor seedAccepted))) actor
+    (intervalStart interval) (intervalEnd interval) (intervalPrefix interval) (intervalCore interval) (intervalSuffix interval)
+    (intervalOwned interval) (intervalSplit interval) (intervalRelease interval) (lifeAction interval) (intervalLife interval)
+    True (intervalIsLife interval) Refl (intervalLifeActor interval) (intervalLifeStrictlyBefore interval)
+    (intervalReleaseLastCount interval)
+    (trans found (cong Just (sym (trans (intervalExclusiveOrdinal interval) positive))))
+    (replace {p = \endCount => LTE endCount (catalogOrdinal entry)}
+      (sym (trans (cong (transitionCount (intervalPrefix interval) +) (intervalReleaseLastCount interval))
+        (trans (intervalExclusiveOrdinal interval) positive))) bounded)
