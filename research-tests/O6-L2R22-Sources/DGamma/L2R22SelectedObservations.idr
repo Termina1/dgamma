@@ -174,3 +174,23 @@ nativeReleaseWindow {first} nameEq keyEq comp offset (S budget) (MoreTransitions
   if ownChildReleaseStep nameEq keyEq comp first (transitionAction step)
     then offset :: nativeReleaseWindow nameEq keyEq comp (S offset) budget rest
     else nativeReleaseWindow nameEq keyEq comp (S offset) budget rest
+
+||| A window contained in the actual common prefix cannot observe any of the
+||| replacement suffix, regardless of the native dictionaries in that suffix.
+export
+0 releaseWindowOnPre : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, boundary, last : SystemState name key value world error} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (comp : Component key value world error) -> (offset, budget : Nat) ->
+  (pre : Transitions first boundary) -> (post : Transitions boundary last) ->
+  (0 beforeCut : LTE budget (transitionCount pre)) ->
+  nativeReleaseWindow nameEq keyEq comp offset budget (appendTransitions pre post) = nativeReleaseWindow nameEq keyEq comp offset budget pre
+releaseWindowOnPre nameEq keyEq comp offset Z pre post beforeCut = Refl
+releaseWindowOnPre nameEq keyEq comp offset (S budget) NoTransitions post beforeCut = absurd beforeCut
+releaseWindowOnPre {first} nameEq keyEq comp offset (S budget) (MoreTransitions edge rest) post (LTESucc beforeTail) =
+  observed (ownChildReleaseStep nameEq keyEq comp first (transitionAction edge)) Refl
+  where
+    0 observed : (seen : Bool) -> (0 exact : ownChildReleaseStep nameEq keyEq comp first (transitionAction edge) = seen) ->
+      nativeReleaseWindow nameEq keyEq comp offset (S budget) (appendTransitions (MoreTransitions edge rest) post) =
+      nativeReleaseWindow nameEq keyEq comp offset (S budget) (MoreTransitions edge rest)
+    observed False exact = rewrite exact in releaseWindowOnPre nameEq keyEq comp (S offset) budget rest post beforeTail
+    observed True exact = rewrite exact in cong (offset ::) (releaseWindowOnPre nameEq keyEq comp (S offset) budget rest post beforeTail)
