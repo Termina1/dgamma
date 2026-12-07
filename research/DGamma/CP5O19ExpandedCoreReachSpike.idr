@@ -10,6 +10,7 @@ import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19GridCertificationSpike
 import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
 import DGamma.CP5O19ExpandedWholeSpike
@@ -200,3 +201,55 @@ o19LocatedReachedCore {before} {rangeEnd} {sourceLast} {targetLast} nameEq keyEq
     0 reachedExact : appendTransitions earlier (MoreTransitions (beginTransition (rangeOpening range))
       (appendTransitions (rangeBody range) later)) = target
     reachedExact = trans (cong (\segment => appendTransitions earlier (appendTransitions segment later)) (rangeDecomposition range)) exact
+
+||| Derive outside-lifecycle of both reached blocks from actual ordered
+||| original words and the actual output cuts. This also covers controls,
+||| without pretending a new Retire/Remove is a legacy lifecycle node.
+export
+0 o19ExpandedOutsideLifecycle :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast : SystemState name key value world error} -> {source : Transitions first sourceLast} ->
+  {left, right : name} ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  (run : O19ColumnRun name key world error value protocol nameEq keyEq source (traceBeforeBlock leftBlock)
+    (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock))) ->
+  (cut : O19WordCut name key world error value (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (traceAfterBlock rightBlock)) (columnRest run)) ->
+  ((NoLifecycleBy right (traceBeforeBlock leftBlock), NoLifecycleBy right (columnRest run)),
+   (NoLifecycleBy left (appendTransitions (traceBeforeBlock leftBlock) (columnRight run)), NoLifecycleBy left (cutSuffix cut)))
+o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut =
+  ((fst outer,
+    o19NoLifecycleFromWord right (columnRest run) (\action, member =>
+      o19ElemAppendCases (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (traceAfterBlock rightBlock))
+        (\inLeft => o19NoLifecycleWordMember right (traceBeforeBlock rightBlock) (noEarlierLifecycle rightBlock) action
+          (replace {p = Elem action} (sym sourceRightBefore)
+            (snd (o19ElemAppendInjections (o19ActionWord (traceBeforeBlock leftBlock))
+              (o19ActionWord (actorBlockTrace leftBlock) ++ o19ActionWord (betweenBlocks ordered)))
+              (fst (o19ElemAppendInjections (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (betweenBlocks ordered))) inLeft))))
+        (o19NoLifecycleWordMember right (traceAfterBlock rightBlock) (noLaterLifecycle rightBlock) action)
+        (replace {p = Elem action} (columnRestWord run) member))),
+   (o19NoLifecycleFromWord left (appendTransitions (traceBeforeBlock leftBlock) (columnRight run)) (\action, member =>
+      o19ElemAppendCases (o19ActionWord (traceBeforeBlock leftBlock)) (o19ActionWord (columnRight run))
+        (o19NoLifecycleWordMember left (traceBeforeBlock leftBlock) (noEarlierLifecycle leftBlock) action)
+        (\inRight => o19NoLifecycleWordMember left (traceAfterBlock leftBlock) (noLaterLifecycle leftBlock) action
+          (replace {p = Elem action} (sym (o19OrderedAfterWord leftBlock rightBlock ordered))
+            (snd (o19ElemAppendInjections (o19ActionWord (betweenBlocks ordered))
+              (o19ActionWord (actorBlockTrace rightBlock) ++ o19ActionWord (traceAfterBlock rightBlock)))
+              (fst (o19ElemAppendInjections (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)))
+                (replace {p = Elem action} (columnRightWord run) inRight)))))
+        (replace {p = Elem action} (o19ActionWordAppend (traceBeforeBlock leftBlock) (columnRight run)) member)),
+    o19NoLifecycleFromWord left (cutSuffix cut) (\action, member =>
+      o19NoLifecycleWordMember left (traceAfterBlock rightBlock) (snd outer) action (replace {p = Elem action} (cutRightWord cut) member))))
+  where
+    0 outer : (NoLifecycleBy right (traceBeforeBlock leftBlock), NoLifecycleBy left (traceAfterBlock rightBlock))
+    outer = o19OrderedOuterNoLifecycle leftBlock rightBlock ordered
+    0 sourceRightBefore : o19ActionWord (traceBeforeBlock rightBlock) = o19ActionWord (traceBeforeBlock leftBlock) ++
+      (o19ActionWord (actorBlockTrace leftBlock) ++ o19ActionWord (betweenBlocks ordered))
+    sourceRightBefore = trans (o19OrderedBeforeWord leftBlock rightBlock ordered)
+      (trans (cong (++ o19ActionWord (betweenBlocks ordered))
+        (trans (cong o19ActionWord (appendTransitionsAssociative (traceBeforeBlock leftBlock)
+          (MoreTransitions (beginTransition (blockOpening leftBlock)) NoTransitions) (blockBody leftBlock)))
+          (o19ActionWordAppend (traceBeforeBlock leftBlock) (actorBlockTrace leftBlock))))
+        (sym (appendAssociative (o19ActionWord (traceBeforeBlock leftBlock)) (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (betweenBlocks ordered)))))
