@@ -270,3 +270,11 @@ r214PairGeneratorReset actor (ActualForwardGenerator before afterState ne ke act
 r214PairGeneratorReset actor (IteratorForwardGenerator stage) = pairForwardReset stage (pairStageSemantics stage)
 r214PairGeneratorReset actor (IteratorYieldedGenerator stage yieldOrigin) =
   pairYieldedReset stage (pairStageSemantics stage) yieldOrigin
+
+||| Reuse the checked nonempty-key commutation algebra on an exact pointwise
+||| normal form. No comparison of DecEq records or function extensionality.
+0 resetRowLaw : (actor : Nat) -> {runtime : PartialEffectMap Nat ToyKey ToyValue ToyRuntime} ->
+  RowReset actor runtime -> TotalRowMap Nat ToyKey ToyRuntime ToyValue actor runtime
+resetRowLaw actor (RuntimeIdle runs) = totalRowCongruence runs (totalRowIdentity actor)
+resetRowLaw actor (RuntimeClear dictionary runs) =
+  totalRowCongruence runs (totalRowWrite dictionary actor (const emptyContext))
