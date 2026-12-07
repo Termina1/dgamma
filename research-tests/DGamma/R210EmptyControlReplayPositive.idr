@@ -85,3 +85,11 @@ public export
 0 r210EmptyTrace : Transitions (r210EmptyState 0) (r210EmptyState 5)
 r210EmptyTrace = appendTransitions r210EmptyPrefix
   (MoreTransitions r210Opening1 (MoreTransitions r210Retire2 (MoreTransitions r210Finish1 NoTransitions)))
+
+public export
+0 r210EmptyAligned : AlignedTransitions Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq r210EmptyTrace
+r210EmptyAligned = AlignedStep (OInsert 1 Root r23Component) OInsertTag Refl _
+  (AlignedStep (OInsert 2 Root r23Component) OInsertTag Refl _
+    (AlignedStep (LBegin 1) LBeginTag Refl _
+      (AlignedStep (ORetire 2) ORetireTag Refl _
+        (AlignedStep (LAdvance 1) LFinishTag Refl _ AlignedEnd))))
