@@ -144,3 +144,25 @@ o19ControlColumnInstalled {name} {key} {world} {error} {value} nameEq keyEq prot
     0 notUnload : {action : Action name key value world error} -> O19LocalControl controlled action -> action = LUnload actor -> Void
     notUnload LocalRetire nope = case nope of Refl impossible
     notUnload LocalRemove nope = case nope of Refl impossible
+
+||| Rebuild the actual reached child-control grammar at its physical cut.
+||| The exact parent and full source fiber are threaded from the original
+||| right edge through the row, not inferred from the residual action word.
+export
+0 o19ControlColumnChildCore :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> {earlier : Transitions initial before} ->
+  {spine : Transitions before rightBefore} -> {right : Transition rightBefore rightAfter} ->
+  {later : Transitions rightAfter sourceFinal} -> {controlled, owner : name} -> {fiber : Fiber name key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber) ->
+  {action : Action name key value world error} -> O19LocalControl controlled action -> transitionAction right = action ->
+  fiberParent fiber = ChildOf owner ->
+  ActorLifecycleCore nameEq owner (MoreTransitions (mixedRowRight (wordRow (controlWord row))) NoTransitions)
+o19ControlColumnChildCore {controlled} {fiber} row LocalRetire action parent =
+  CoreChildRetireStep (mixedRowRight (wordRow (controlWord row))) NoTransitions controlled fiber
+    (controlAtCut row) parent (trans (mixedRowAction (wordRow (controlWord row))) action) CoreLifecycleEnd
+o19ControlColumnChildCore {controlled} {fiber} row LocalRemove action parent =
+  CoreChildRemoveStep (mixedRowRight (wordRow (controlWord row))) NoTransitions controlled fiber
+    (controlAtCut row) parent (trans (mixedRowAction (wordRow (controlWord row))) action) CoreLifecycleEnd
