@@ -65,3 +65,19 @@ data ProvisionRowReads : {first, last : SystemState Nat ToyKey ToyValue ToyRunti
 observedProvisionEdge _ (ProvisionRowsStep head rest observed tail) OccursHere = observed
 observedProvisionEdge edge (ProvisionRowsStep head rest observed tail) (OccursLater later) =
   observedProvisionEdge edge tail later
+
+||| Common exact evaluator payload for a reachable registration-only stage.
+||| The undo is the native yielded inverse (not an assumed identity map).
+public export
+record ProvisionStageSemantics
+  {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String}
+  {trace : Transitions first last} {actor : Nat}
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor trace) where
+  constructor MkProvisionStageSemantics
+  stageNameEq : DecEq Nat
+  stageKeyEq : DecEq ToyKey
+  0 stageEvaluates : (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+    iteratorStageOutcome stage origin = Just (IteratorYielded
+      (setEffectTable @{stageNameEq} actor emptyContext origin)
+      (yieldedInverseEffectMap stageNameEq stageKeyEq actor toyEmptySpec id)
+      (MkIteratorContinuation {deps = []} {provision = toyEmptySpec} []))
