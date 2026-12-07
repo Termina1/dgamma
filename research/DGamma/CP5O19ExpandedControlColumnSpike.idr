@@ -186,3 +186,29 @@ o19InstalledBeforeOwnedActivationSpine {first} nameEq keyEq selected owner forei
         (\same => foreign (trans same (trans (sym (o19TransitionActorOwner (Fired nameEq keyEq action tag checked))) owned)))
         first middle tag (checkedActionProjects nameEq keyEq action first middle tag checked))
         (o19InstalledBeforeOwnedActivationSpine nameEq keyEq selected owner foreign rest tail (\step, occurs => classes step (OccursLater occurs)) installed)
+
+||| On the one-sided installed subdomain the initial bit is derived from
+||| the real source cut, and the reached singleton uses the row's own cut.
+export
+0 o19ControlColumnInstalledFromLater :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (spine : Transitions before rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = source ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  (owner, selected : name) -> Not (selected = owner) -> O19OwnedPaperActivations owner spine ->
+  installedAt @{nameEq} selected rightBefore = True ->
+  {controlled : name} -> {fiber : Fiber name key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber) ->
+  {action : Action name key value world error} -> O19LocalControl controlled action -> transitionAction right = action ->
+  InstalledTrace name key world error value nameEq keyEq selected (MoreTransitions (mixedRowRight (wordRow (controlWord row))) NoTransitions)
+o19ControlColumnInstalledFromLater {name} {key} {world} {error} {value} nameEq keyEq protocol source earlier spine right later exact bundle owner selected distinct classes installed row control labelled =
+  o19ControlColumnInstalled nameEq keyEq protocol earlier row control labelled selected
+    (o19InstalledBeforeOwnedActivationSpine nameEq keyEq selected owner distinct spine
+      (fst (alignedAppendSplit spine (MoreTransitions right later)
+        (snd (alignedAppendSplit earlier (appendTransitions spine (MoreTransitions right later))
+          (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym exact) (replayAligned bundle))))))
+      classes installed)
