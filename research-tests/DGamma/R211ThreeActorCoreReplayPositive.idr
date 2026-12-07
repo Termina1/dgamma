@@ -26,6 +26,8 @@ import Decidable.Equality
 import Decidable.Decidable
 
 import DGamma.CP5O19UntouchedCoreSpike
+import DGamma.CP5O19SurfaceSpike
+import Data.List.Elem
 import DGamma.CP5O19ExpandedCartesianSpike
 import DGamma.CP5O19OneSidedColumnsSpike
 import DGamma.CP5O19ReachedDecompositionSpike
@@ -260,3 +262,35 @@ r211Block3 = MkLocatedOpenEpisodeBlock (r211State 7) (r211State 8) (r211State 9)
   (InstalledStep (LAdvance 3) LFinishTag Refl _ Refl (InstalledEnd Refl))
   (ActorWithoutForcedRoots _ (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd)) NoTransitions
   (NoLifecycleByStep _ _ (\lifecycle => case lifecycle of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle => case lifecycle of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle => case lifecycle of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle, same => case same of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle, same => case same of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle, same => case same of Refl impossible) (NoLifecycleByStep _ _ (\lifecycle, same => case same of Refl impossible) NoLifecycleByEnd))))))) NoLifecycleByEnd Refl Refl
+
+public export
+0 r211Decomposition : ActorBlockDecomposition Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq [1,2,3] r211Trace
+r211Decomposition = MkActorBlockDecomposition pick ordered
+  (\a, b, ain, bin, order => o19OrderedBlockRangesDisjoint r211Trace (pick a ain) (pick b bin) (ordered a b ain bin order))
+  (CoveredOrchestrationStep _ _ Refl (CoveredOrchestrationStep _ _ Refl (CoveredOrchestrationStep _ _ Refl (CoveredLifecycleStep _ _ Refl (Here) (CoveredLifecycleStep _ _ Refl (Here) (CoveredLifecycleStep _ _ Refl ((There Here)) (CoveredLifecycleStep _ _ Refl ((There Here)) (CoveredLifecycleStep _ _ Refl ((There (There Here))) (CoveredLifecycleStep _ _ Refl ((There (There Here))) LifecycleActorsCoveredEnd)))))))))
+  where
+    0 pick : (actor : Nat) -> Elem actor [1,2,3] -> LocatedOpenEpisodeBlock Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq actor r211Trace
+    pick 1 member = r211Block1
+    pick 2 member = r211Block2
+    pick 3 member = r211Block3
+    pick Z member = case member of
+      Here impossible
+      There more => case more of Here impossible; There later => case later of Here impossible; There absent => void (uninhabited absent)
+    pick (S (S (S (S fresh)))) member = case member of
+      Here impossible
+      There more => case more of Here impossible; There later => case later of Here impossible; There absent => void (uninhabited absent)
+    0 ordered : (a, b : Nat) -> (ain : Elem a [1,2,3]) -> (bin : Elem b [1,2,3]) -> BeforeIn a b [1,2,3] ->
+      BlockBefore Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq r211Trace a b (pick a ain) (pick b bin)
+    ordered _ _ ain bin (BeforeHere following) = case following of
+      Here => MkBlockBefore NoTransitions Refl
+      There later => case later of
+        Here => MkBlockBefore (MoreTransitions (r211Edge (FS (FS (FS (FS (FS FZ))))))
+          (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS FZ))))))) NoTransitions)) Refl
+        There absent => void (uninhabited absent)
+    ordered _ _ ain bin (BeforeThere following) = case following of
+      BeforeHere later => case later of
+        Here => MkBlockBefore NoTransitions Refl
+        There absent => void (uninhabited absent)
+      BeforeThere further => case further of
+        BeforeHere absent => void (uninhabited absent)
+        BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
