@@ -83,3 +83,35 @@ o19AdvanceBeforeLocalControl {name} {key} {world} {error} {value} nameEq keyEq a
     (\deps => resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry first))
     (\deps => Refl)
     (\deps => o19ControlResolverFrame nameEq keyEq deps action control first middle tag checked) wellFormed
+
+||| Dispatch the genuine earlier guard using the actual aligned step and
+||| actual activation constructor. All three paper activation rules use
+||| their checked equations, not retagged or guessed early edges.
+export
+0 o19ControlActivationEarly :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, middle, last : SystemState name key value world error} ->
+  (left : Transition first middle) -> (right : Transition middle last) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions left (MoreTransitions right NoTransitions)) ->
+  {controlled : name} -> {action : Action name key value world error} ->
+  O19LocalControl controlled action -> transitionAction left = action -> PaperActivationStep right ->
+  Not (controlled = actionOwner (transitionAction right)) ->
+  registryWellFormed @{nameEq} @{keyEq} first = True ->
+  TraceIndependent name key world error value keyEq (MoreTransitions left (MoreTransitions right NoTransitions)) ->
+  CheckedEarlyApplication name key world error value nameEq keyEq first (transitionAction right) (transitionTag right)
+o19ControlActivationEarly {first} {middle} {last} nameEq keyEq _ _
+  (AlignedStep leftAction leftTag leftChecked _ (AlignedStep rightAction rightTag rightChecked _ AlignedEnd))
+  control leftExact activation distinct wellFormed independent =
+    case leftExact of
+      Refl => case activation of
+        PaperBeginStep {actor} exact tag => case exact of
+          Refl => case tag of
+            Refl => o19BeginBeforeLocalControl nameEq keyEq actor first middle last leftAction leftTag leftChecked
+              control (\same => distinct (sym (trans same (o19ControlOwner control)))) (MkBeginStep rightChecked) wellFormed
+        PaperIterStep {actor} exact tag => case exact of
+          Refl => o19AdvanceBeforeLocalControl nameEq keyEq actor first middle last leftAction leftTag rightTag leftChecked rightChecked
+            control (\same => distinct (trans (sym (o19ControlOwner control)) same)) (Left tag) independent wellFormed
+        PaperFinishStep {actor} exact tag => case exact of
+          Refl => o19AdvanceBeforeLocalControl nameEq keyEq actor first middle last leftAction leftTag rightTag leftChecked rightChecked
+            control (\same => distinct (trans (sym (o19ControlOwner control)) same)) (Right tag) independent wellFormed
