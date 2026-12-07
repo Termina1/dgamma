@@ -27,6 +27,8 @@ import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19ReachedBlocksSpike
 import DGamma.CP5O19WholeBlockSpike
 import DGamma.CP5O19ExpandedAssemblySpike
+import DGamma.CP5O19SameChainAssemblySpike
+import DGamma.CP5O19PaperBranchCompletenessSpike
 import DGamma.CP5O19SanctionedOpeningGuardSpike
 import Data.List
 import Data.List.Elem
@@ -382,3 +384,37 @@ o19ReplaySelectedAttachedBody nameEq keyEq protocol source leftBlock rightBlock 
           (cutPrefix cut) (appendTransitions (cutSuffix cut) (columnRest (expandedColumns columns)))
           originalCoreCut reachedCoreCut counts positions release of
             (reached ** ordinal) => reached
+
+export
+0 o19LocatedReachedFromGrammar :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) -> (selected : name) ->
+  {first, sourceLast, targetLast, before, rangeEnd : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  (earlier : Transitions first before) -> (middle : Transitions before rangeEnd) -> (later : Transitions rangeEnd targetLast) ->
+  (exact : appendTransitions earlier (appendTransitions middle later) = target) ->
+  (range : O19BeginRange name key world error value nameEq keyEq selected middle (o19ActionWord (blockBody block))) ->
+  ActorLifecycleOnly nameEq selected (rangeBody range) ->
+  NoLifecycleBy selected earlier -> NoLifecycleBy selected later ->
+  LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected target
+o19LocatedReachedFromGrammar {before} {rangeEnd} {sourceLast} {targetLast} nameEq keyEq protocol selected source target chain
+  sourceBundle block earlier middle later exact range grammar noEarlier noLater =
+  MkLocatedOpenEpisodeBlock before (rangeStart range) rangeEnd earlier (rangeOpening range) (rangeBody range)
+    (o19BeginRangeInstalled nameEq keyEq selected middle (o19ActionWord (blockBody block)) range
+      (fst (o19NoUnloadAppendSplit selected middle later
+        (snd (o19NoUnloadAppendSplit selected earlier (appendTransitions middle later)
+          (replace {p = NoParentUnload selected} (sym exact)
+            (o19NoUnloadFromOrigins selected source target (\occurrence => replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) occurrence)
+              (o19OriginalBlockNoUnload nameEq keyEq selected source block))))))))
+    grammar later noEarlier noLater
+    (trans (sym (o19SupportedActiveObserved nameEq selected sourceLast targetLast
+      (lookupFiber @{nameEq} selected (registry sourceLast)) (lookupFiber @{nameEq} selected (registry targetLast)) Refl Refl
+      (controlPointwise (replayedControls (o19FiniteEndpoint nameEq keyEq chain (replayFinalWellFormed sourceBundle))) selected)))
+      (blockActiveAtFinal block)) reachedExact
+  where
+    0 reachedExact : appendTransitions earlier (MoreTransitions (beginTransition (rangeOpening range))
+      (appendTransitions (rangeBody range) later)) = target
+    reachedExact = trans (cong (\segment => appendTransitions earlier (appendTransitions segment later)) (rangeDecomposition range)) exact
