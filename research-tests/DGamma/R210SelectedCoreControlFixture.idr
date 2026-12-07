@@ -11,6 +11,7 @@ import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5RankedEarlyApplicabilitySpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19PhysicalOriginSpike
 import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19CartesianCursorSpike
 import DGamma.CP5O19CartesianColumnsSpike
@@ -371,3 +372,41 @@ r210CoreSafety = MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here)
       (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
         (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible) NoGeneratedChildEnd))))
   (MkCheckedEarlyApplication _ Refl) Refl
+
+0 r210FixtureClasses :
+  (O19LocalLabels (O19OwnedPaperLabel 4) (actorBlockTrace r210FixtureLeft),
+   O19LocalLabels (O19ExpandedRightLabel 4 5) (actorBlockTrace r210FixtureRight))
+r210FixtureClasses =
+  (extend (O19OwnedPaperLabel 4) (beginTransition (blockOpening r210FixtureLeft)) _ OwnedBeginLabel
+    (extend (O19OwnedPaperLabel 4) (r210CoreEdge (FS (FS (FS FZ)))) NoTransitions OwnedFinishLabel (emptyLabels {label = O19OwnedPaperLabel 4})),
+   extend (O19ExpandedRightLabel 4 5) (beginTransition (blockOpening r210FixtureRight)) _ (ExpandedPaperLabel OwnedBeginLabel)
+    (extend (O19ExpandedRightLabel 4 5) (r210CoreEdge (FS (FS (FS (FS (FS FZ)))))) _
+      (ExpandedChildLabel 6 r45Child (\same => case same of Refl impossible))
+      (extend (O19ExpandedRightLabel 4 5) (r210CoreEdge (FS (FS (FS (FS (FS (FS FZ))))))) _
+        (ExpandedControlLabel 6 LocalRetire (\same => case same of Refl impossible))
+        (extend (O19ExpandedRightLabel 4 5) (r210CoreEdge (FS (FS (FS (FS (FS (FS (FS FZ)))))))) _
+          (ExpandedControlLabel 6 LocalRemove (\same => case same of Refl impossible))
+          (extend (O19ExpandedRightLabel 4 5) (Fired r45NameEq r45KeyEq (LAdvance 5) LFinishTag (DPair.snd r210CoreFinish))
+            NoTransitions (ExpandedPaperLabel OwnedFinishLabel) (emptyLabels {label = O19ExpandedRightLabel 4 5}))))))
+  where
+    0 nowhere : {state, before, afterState : SystemState Nat R45Key R45Value Unit String} ->
+      {step : Transition before afterState} -> OccursIn step (NoTransitions {state}) -> Void
+    nowhere OccursHere impossible
+    nowhere (OccursLater _) impossible
+    0 emptyLabels : {label : Action Nat R45Key R45Value Unit String -> RuleTag -> Type} ->
+      {state : SystemState Nat R45Key R45Value Unit String} -> O19LocalLabels label (NoTransitions {state})
+    emptyLabels occurrence = void (nowhere (o19LocatedMember occurrence))
+    0 extend : (label : Action Nat R45Key R45Value Unit String -> RuleTag -> Type) ->
+      {before, middle, end : SystemState Nat R45Key R45Value Unit String} ->
+      (head : Transition before middle) -> (tail : Transitions middle end) ->
+      label (transitionAction head) (transitionTag head) -> O19LocalLabels label tail ->
+      O19LocalLabels label (MoreTransitions head tail)
+    extend label head tail headLabel tailLabels occurrence =
+      replace {p = \action => label action (transitionTag (locatedTransition occurrence))}
+        (locatedAction occurrence) (memberLabel (locatedTransition occurrence) (o19LocatedMember occurrence))
+      where
+        0 memberLabel : {a, b : SystemState Nat R45Key R45Value Unit String} ->
+          (step : Transition a b) -> OccursIn step (MoreTransitions head tail) -> label (transitionAction step) (transitionTag step)
+        memberLabel _ OccursHere = headLabel
+        memberLabel step (OccursLater occurs) = case o19LocatedNativeTag tail step occurs of
+          (atTail ** tag) => replace {p = label (transitionAction step)} tag (tailLabels atTail)
