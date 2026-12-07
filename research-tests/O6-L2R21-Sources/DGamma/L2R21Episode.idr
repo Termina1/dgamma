@@ -120,3 +120,11 @@ installedAfterNonLife nameEq keyEq actor action tag before afterState notLife ch
     preserve (RemainedInstalled _ later) _ = later
     preserve OpenedInstallation Refl impossible
     preserve ClosedInstallation Refl impossible
+
+public export
+0 installedAtTraceEnd : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  InstalledTrace name key world error value nameEq keyEq actor trace -> installedAt @{nameEq} actor last = True
+installedAtTraceEnd (InstalledEnd finalCheck) = finalCheck
+installedAtTraceEnd (InstalledStep action tag checked rest startCheck tail) = installedAtTraceEnd tail
