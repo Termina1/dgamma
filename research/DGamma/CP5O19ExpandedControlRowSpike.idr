@@ -277,3 +277,28 @@ o19FiniteSiteOrigin (FiniteAdjacentSwapStep source earlier left right later orie
     (operationalOrdinalRelation (swappedOccurrenceFold result) (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) occurrence)))
     (cong (\position => fst (adjacentSwapOrdinalExhaustive (transitionCount earlier) position))
       (o19FiniteSiteOrigin tail occurrence))
+
+||| The authentic source occurrence of the moved control is the original
+||| right point, and its actual tag is preserved. No equality of tags alone
+||| is used to identify repeated occurrences.
+export
+0 o19ControlRowOriginOrdinal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> (earlier : Transitions initial before) ->
+  (spine : Transitions before rightBefore) -> {right : Transition rightBefore rightAfter} ->
+  {later : Transitions rightAfter sourceFinal} -> {controlled : name} -> {fiber : Fiber name key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber) ->
+  (action : Action name key value world error) -> (labelled : transitionAction right = action) ->
+  (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation (mixedRowCursor (wordRow (controlWord row)))))
+      (o19ControlRowTargetOccurrence earlier row action labelled)) = transitionCount earlier + transitionCount spine,
+   transitionTag (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation (mixedRowCursor (wordRow (controlWord row)))))
+      (o19ControlRowTargetOccurrence earlier row action labelled))) = transitionTag right)
+o19ControlRowOriginOrdinal earlier spine row action labelled =
+  (trans (o19FiniteSiteOrigin (cursorDerivation (mixedRowCursor (wordRow (controlWord row)))) (o19ControlRowTargetOccurrence earlier row action labelled))
+    (trans (cong (\sites => o19SitesPull sites (transitionCount earlier)) (controlRowSites row))
+      (trans (o19RowSitesPull (transitionCount earlier) (transitionCount spine) (transitionCount earlier))
+        (o19RowPullAtStart (transitionCount earlier) (transitionCount spine)))),
+   trans (replayActionTagPreserved (finiteDerivationOccurrenceCorrespondence (cursorDerivation (mixedRowCursor (wordRow (controlWord row)))))
+      (o19ControlRowTargetOccurrence earlier row action labelled)) (mixedRowTag (wordRow (controlWord row))))
