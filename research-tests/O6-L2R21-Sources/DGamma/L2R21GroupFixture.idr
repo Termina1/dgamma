@@ -239,3 +239,14 @@ groupReleaseEpisode = MkReleaseEpisode (groupState 0) (groupState 1) (groupState
     finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 0) LFinishTag (gFinish groupFixtureChecks)
     0 retire : Transition (groupState 3) (groupState 4)
     retire = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 1) ORetireTag (gRetire1 groupFixtureChecks)
+
+||| Reify exactly the source episode. No availability data are chosen.
+public export
+0 groupBase : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit)
+  (episodePrefixTrace groupReleaseEpisode)
+groupBase = reify (episodePrefixTrace groupReleaseEpisode)
+  where
+    0 reify : {first, last : SystemState Nat Bool (\key => Unit) Unit String} -> (trace : Transitions first last) ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace
+    reify {first} NoTransitions = DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd first
+    reify {first} (MoreTransitions step rest) = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first step rest (reify rest)
