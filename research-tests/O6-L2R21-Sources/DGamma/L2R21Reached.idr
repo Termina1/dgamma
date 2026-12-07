@@ -105,3 +105,11 @@ reachedReleaseEpisode = MkReleaseEpisode (anchorState 0) (anchorState 1) (anchor
     finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 0) LFinishTag (aFinish anchorNative)
     0 retire : Transition (anchorState 2) (anchorState 3)
     retire = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 1) ORetireTag (aRetire1 anchorNative)
+
+||| The native two-passage path now has an actual PlacedBundle endpoint.
+||| Both later retirements are foreign to moving Root4, not to their owner0.
+public export
+0 reachedPlacedAtFour : PlacedBundle Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (retireRootSchedule {component = anchorComponent True} (snd twoRetireReleasePrefix)
+    (RetireEmpty (anchorState 4)) (terminalRootCheck twoRetiresNormalized) (terminalRetireRun twoRetiresNormalized)) 4
+reachedPlacedAtFour = retireTerminalPlaced reachedReleaseEpisode twoRetireReleaseReady twoRetiresNormalized Refl
