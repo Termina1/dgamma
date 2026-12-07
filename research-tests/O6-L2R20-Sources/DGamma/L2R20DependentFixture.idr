@@ -121,3 +121,21 @@ reachedNonemptyViewRuns =
       (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 2) LBeginTag (shapeChecked (begunShape leg)))
       (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 2) LFinishTag
         (shapeChecked (finishedShape leg))) NoTransitions)
+
+||| Observe the actual dependent payload, the Unit stored under True, and
+||| the exact installed foreign fiber after the new native Finish.
+export
+0 reachedNonemptyViewObservations :
+  (resolveCommittedValues @{fst fixtureDictionaries} @{snd fixtureDictionaries} {value = \key => Unit}
+    {world = Unit} {error = String} (dependencies trueDependency) (ProviderView 0 EmptyView)
+    (registry (foreignSource dependentFixtureSources)) = Just (OneDepValue () NoDepValues),
+   lookupFiber @{fst fixtureDictionaries} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} 2
+    (registry (shapeTarget (finishedShape (newViewLeg nonemptyViewPair)))) =
+   lookupFiber @{fst fixtureDictionaries} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} 2
+    (registry (shapeTarget (finishedShape (oldViewLeg nonemptyViewPair)))),
+   lookupFiber @{fst fixtureDictionaries} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} 5
+    (registry (shapeTarget (finishedShape (newViewLeg nonemptyViewPair)))) = Just (freshFiber (anchorComponent False) Root))
+reachedNonemptyViewObservations =
+  (trans (committedValuesAgree nonemptyViewPair) (subjectResolvedValues dependentFixtureSources),
+   trans (finishedViewInstalled (newViewLeg nonemptyViewPair)) (sym (finishedViewInstalled (oldViewLeg nonemptyViewPair))),
+   trans (foreignLookupAfterLoad nonemptyViewPair) Refl)
