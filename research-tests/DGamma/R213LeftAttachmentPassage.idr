@@ -6,6 +6,9 @@ import DGamma.CalculusChecks
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5RawClosingRankSpike
+import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5O19OneSidedColumnsSpike
 import DGamma.Metatheory
 import DGamma.Section3Example
 import DGamma.R174O17ProvisionProtocol
@@ -123,3 +126,21 @@ r213LeftOnlyRightBlock = MkLocatedOpenEpisodeBlock (r213PairCut 10) (r213PairCut
     (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
     NoLifecycleByEnd))))))))))
   NoLifecycleByEnd Refl Refl
+
+||| Native per-edge labels indexed by the same constructor spine. These
+||| transport to the local observation surface without matching on a fixed
+||| dependent occurrence against multiple closed positions.
+public export
+data NativeLabelSpine :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (label : Action name key value world error -> RuleTag -> Type) ->
+  {first, last : SystemState name key value world error} -> Transitions first last -> Type where
+  NativeLabelsEnd : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {label : Action name key value world error -> RuleTag -> Type} ->
+    {state : SystemState name key value world error} -> NativeLabelSpine label (NoTransitions {state})
+  NativeLabelsStep : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {label : Action name key value world error -> RuleTag -> Type} ->
+    {first, middle, last : SystemState name key value world error} ->
+    (head : Transition first middle) -> (rest : Transitions middle last) ->
+    (0 observed : label (transitionAction head) (transitionTag head)) -> NativeLabelSpine label rest ->
+    NativeLabelSpine label (MoreTransitions head rest)
