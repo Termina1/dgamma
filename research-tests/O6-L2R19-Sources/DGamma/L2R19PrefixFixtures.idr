@@ -1,0 +1,72 @@
+module DGamma.L2R19PrefixFixtures
+
+import Builtin
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.L2R10OrdinalData
+import DGamma.L2R10PhaseScan
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R13NativeSuffixFrames
+import DGamma.L2R13TerminalMove
+import DGamma.L2R16AnchorNative
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R16AnchorSquare
+import DGamma.L2R16AnchorStates
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R16AnchorTrail
+import DGamma.L2R16ProductionBridge
+import DGamma.L2R17ExternalWord
+import DGamma.L2R17LexMeasure
+import DGamma.L2R17LexNative
+import DGamma.L2R17PhaseInterval
+import DGamma.L2R18AnchorPassage
+import DGamma.L2R18NativePassage
+import DGamma.L2R18PhaseLexMove
+import DGamma.L2R19Hoisted
+import DGamma.L2R19PrefixPhases
+import DGamma.L2R19Root5Passage
+import DGamma.L2R2SmallStates
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R6Phase
+import DGamma.L2R7CatalogBirth
+import DGamma.L2R8NativeWords
+import DGamma.L2R9OrdinalScan
+import DGamma.Metatheory
+import Data.Bool
+import Data.DPair
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Data.Vect
+import Decidable.Decidable
+import Decidable.Equality
+import Decidable.Equality.Core
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Num
+import Prelude.Types
+
+%default total
+%unbound_implicits off
+
+||| Measure the actual native crossing, not a supplied coordinate change.
+||| Root4 stays in place, Root5 loses its one positive coordinate, and
+||| both real root catalogs keep [4,5]. The earlier coordinate can stay >0.
+export
+0 root5ObservedProgress :
+  (toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries) (researchAvailability (anchorTrail True))) = [2, 1],
+   toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced)) = [2, 0],
+   map catalogRoot (scanRootCatalog 0 (researchAvailability (anchorTrail True))) = [4, 5],
+   map catalogRoot (scanRootCatalog 0 (snd root5Advanced)) = [4, 5])
+root5ObservedProgress = (Refl, Refl, Refl, Refl)
