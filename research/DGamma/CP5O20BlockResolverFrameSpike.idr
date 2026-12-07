@@ -685,6 +685,37 @@ o20PhysicalLeftBlockOwnerFrameExpanded nameEq keyEq left right distinct leftBefo
       (o20ExpandedActorBodyForeignOwners nameEq left right distinct body only noChild excluded))
       (o20EmptyGapKeepsLookup nameEq right gap empty))
 
+||| Expanded conditional twin of the observed earlier right Begin. The
+||| extra premise is the named no-right-root/control predicate, not a
+||| readiness equation, and zero-gap and generated-child checks are kept.
+export
+0 o20DisjointBlockObservedEarlierBeginExpandedConditional :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (left, right : name) -> Not (right = left) ->
+  (leftBefore, leftStart, leftEnd, rightBefore, rightStart : SystemState name key value world error) ->
+  BeginStep nameEq keyEq left leftBefore leftStart ->
+  (rightObserved : O20BeginObservation name key world error value nameEq keyEq right rightBefore rightStart) ->
+  (body : Transitions leftStart leftEnd) ->
+  InstalledTrace name key world error value nameEq keyEq left body ->
+  ActorLifecycleOnly nameEq left body -> NoGeneratedChild right body ->
+  O20AttachedRightOwnerExclusion name key world error value right body ->
+  (gap : Transitions leftEnd rightBefore) -> ZeroGapPending gap ->
+  (registryWellFormed {name} {key} {value} {world} {error} @{nameEq} @{keyEq} leftBefore = True) ->
+  (lastFiber : Fiber name key value world error) ->
+  (lookupFiber {name} {key} {value} {world} {error} @{nameEq} left (registry leftEnd) = Just lastFiber) ->
+  ((wanted : key) -> Elem wanted (dependencies (componentDependencies (beginObservedComponent rightObserved))) ->
+    Not (Elem wanted (dependencies (componentProvisions (fiberComponent lastFiber))))) ->
+  CheckedEarlyApplication name key world error value nameEq keyEq leftBefore (LBegin right) LBeginTag
+o20DisjointBlockObservedEarlierBeginExpandedConditional nameEq keyEq left right distinct leftBefore leftStart leftEnd _ rightStart
+  opening rightObserved body installed only noChild excluded NoTransitions empty wellFormed lastFiber lastFound disjoint =
+    o20RightBeginAtEarlierObservation nameEq keyEq right leftBefore leftEnd rightStart rightObserved wellFormed
+      (o20PhysicalLeftBlockOwnerFrameExpanded nameEq keyEq left right distinct leftBefore leftStart leftEnd leftEnd opening body
+        (o20InstalledBodyAligned nameEq keyEq left body installed) only noChild excluded NoTransitions empty)
+      (sym (o20WholeInstalledBlockResolverExpanded nameEq keyEq left (dependencies (componentDependencies (beginObservedComponent rightObserved)))
+        leftBefore leftStart leftEnd opening body installed only lastFiber lastFound disjoint))
+o20DisjointBlockObservedEarlierBeginExpandedConditional nameEq keyEq left right distinct leftBefore leftStart leftEnd rightBefore rightStart
+  opening rightObserved body installed only noChild excluded (MoreTransitions step rest) Refl wellFormed lastFiber lastFound disjoint impossible
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
