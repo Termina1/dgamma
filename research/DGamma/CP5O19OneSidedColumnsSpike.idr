@@ -3,6 +3,8 @@ module DGamma.CP5O19OneSidedColumnsSpike
 import DGamma.Core
 import DGamma.CP5O19ExpandedCartesianSpike
 import DGamma.CP5O19OneSidedRootRowSpike
+import DGamma.CP5O19OriginalBlockClassSpike
+import Data.List.Elem
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.Metatheory
@@ -238,3 +240,55 @@ o19OneSidedNativeAppend label NoTransitions right inspectLeft inspectRight step 
 o19OneSidedNativeAppend label (MoreTransitions head rest) right inspectLeft inspectRight _ OccursHere = inspectLeft head OccursHere
 o19OneSidedNativeAppend label (MoreTransitions head rest) right inspectLeft inspectRight step (OccursLater member) =
   o19OneSidedNativeAppend label rest right (\edge, there => inspectLeft edge (OccursLater there)) inspectRight step member
+
+||| The forcing grammar owns every root head and associates each control with
+||| an earlier native insertion. Start with no known roots. The accumulator
+||| receives its exclusions only at actual inserted heads.
+export
+0 o19ForcedNativeRightLabel :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (leftOwner, rightOwner : name) ->
+  {coreStart, coreEnd, first, last : SystemState name key value world error} ->
+  {core : Transitions coreStart coreEnd} -> {roots : List name} ->
+  (bundle : Transitions first last) -> OrderedForcedRootBundle nameEq rightOwner core roots bundle ->
+  AlignedTransitions name key world error value nameEq keyEq bundle ->
+  ({a, b : SystemState name key value world error} -> (birth : Transition a b) -> OccursIn birth bundle ->
+    (root : name) -> (component : Component key value world error) ->
+    transitionAction birth = OInsert root Root component -> Not (root = leftOwner)) ->
+  ((root : name) -> Elem root roots -> Not (root = leftOwner)) ->
+  {a, b : SystemState name key value world error} -> (step : Transition a b) -> OccursIn step bundle ->
+  O19OneSidedRightLabel leftOwner rightOwner (transitionAction step) (transitionTag step)
+o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner _ ForcedBundleEnd aligned birth known step member impossible
+o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner _ (ForcedBundleInsert root component edge rest inserted reason tail)
+  aligned birth known _ OccursHere =
+    replace {p = \action => O19OneSidedRightLabel leftOwner rightOwner action (transitionTag edge)} (sym inserted)
+      (replace {p = O19OneSidedRightLabel leftOwner rightOwner (OInsert root Root component)}
+        (sym (o19AlignedOriginalInsertTag nameEq keyEq root Root component _ _ edge
+          (fst (alignedAppendSplit (MoreTransitions edge NoTransitions) rest aligned)) inserted))
+        (OneSidedRootInsert root component (birth edge OccursHere root component inserted)))
+o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner _ (ForcedBundleInsert root component edge rest inserted reason tail)
+  aligned birth known step (OccursLater member) =
+    o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner rest tail
+      (snd (alignedAppendSplit (MoreTransitions edge NoTransitions) rest aligned))
+      (\first, there => birth first (OccursLater there))
+      (\wanted, within => case within of
+        Here => birth edge OccursHere root component inserted
+        There prior => known wanted prior) step member
+o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner _ (ForcedBundleRetire root fiber edge rest prior found parent controlled tail)
+  aligned birth known _ OccursHere =
+    replace {p = \action => O19OneSidedRightLabel leftOwner rightOwner action (transitionTag edge)} (sym controlled)
+      (OneSidedOrdinary (ExpandedControlLabel root LocalRetire (known root prior)))
+o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner _ (ForcedBundleRemove root fiber edge rest prior found parent controlled tail)
+  aligned birth known _ OccursHere =
+    replace {p = \action => O19OneSidedRightLabel leftOwner rightOwner action (transitionTag edge)} (sym controlled)
+      (OneSidedOrdinary (ExpandedControlLabel root LocalRemove (known root prior)))
+o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner _ (ForcedBundleRetire root fiber edge rest prior found parent controlled tail)
+  aligned birth known step (OccursLater member) =
+    o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner rest tail
+      (snd (alignedAppendSplit (MoreTransitions edge NoTransitions) rest aligned))
+      (\first, there => birth first (OccursLater there)) known step member
+o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner _ (ForcedBundleRemove root fiber edge rest prior found parent controlled tail)
+  aligned birth known step (OccursLater member) =
+    o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner rest tail
+      (snd (alignedAppendSplit (MoreTransitions edge NoTransitions) rest aligned))
+      (\first, there => birth first (OccursLater there)) known step member
