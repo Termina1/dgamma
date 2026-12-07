@@ -10,6 +10,9 @@ import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R2SmallStates
+import DGamma.L2R8NativeWords
+import DGamma.L2R13TerminalMove
+import DGamma.L2R16AnchorSegments
 import DGamma.L2R16AnchorNative
 import DGamma.L2R16AnchorStates
 import DGamma.L2R16AnchorTrace
@@ -21,6 +24,41 @@ import Data.DPair
 import Data.Maybe
 import Data.Nat
 import Decidable.Equality
+
+import DGamma.L2R10OrdinalData
+import DGamma.L2R10PhaseScan
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R13NativeSuffixFrames
+import DGamma.L2R16AnchorSquare
+import DGamma.L2R16ProductionBridge
+import DGamma.L2R17ExternalWord
+import DGamma.L2R17LexMeasure
+import DGamma.L2R17LexFixture
+import DGamma.L2R17LexNative
+import DGamma.L2R17PhaseInterval
+import DGamma.L2R18AnchorPassage
+import DGamma.L2R18PhaseLexMove
+import DGamma.L2R19Hoisted
+import DGamma.L2R19PrefixPhases
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R6Phase
+import DGamma.L2R7CatalogBirth
+import DGamma.L2R9OrdinalScan
+import Data.Bool
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Vect
+import Decidable.Decidable
+import Decidable.Equality.Core
+import Prelude.EqOrd
+import Prelude.Num
 
 %default total
 %unbound_implicits off
@@ -53,3 +91,28 @@ nativePassageCut passage =
         (trans (cong (\slot => nativeActionAt slot (appendTransitions pre (MoreTransitions (Fired ne ke actual tag ok) rest)))
           (sym (plusZeroRightNeutral (transitionCount pre))))
           (trans (nativeActionAtAfterPrefix pre (MoreTransitions (Fired ne ke actual tag ok) rest) 0) (cong Just label)))
+
+||| Root4's selected source birth is ordinal 6 on the actual advanced
+||| frontier. Any native adjacent Root4 passage at that birth crosses the
+||| actual Remove2 and puts its replacement birth at ordinal 5.
+export
+0 advancedRoot4Crossing : {newLast : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) newLast} ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (0 selectedRoot : passageRoot passage = 4) ->
+  (0 selectedComponent : passageComponent passage = anchorComponent True) ->
+  (passageCrossed passage = ORemove 2,
+   nativeActionAt 5 new = Just (OInsert 4 Root (anchorComponent True)))
+advancedRoot4Crossing {new} passage atSelectedBirth selectedRoot selectedComponent =
+  (sym (justInjective (trans (sym observedOld) (fst (nativePassageCut passage)))),
+   trans (trans (sym observedNew) (snd (nativePassageCut passage)))
+     (cong Just (trans (cong (\root => OInsert root Root (passageComponent passage)) selectedRoot)
+       (cong (OInsert 4 Root) selectedComponent))))
+  where
+    0 cut : transitionCount (passagePrefix passage) = 5
+    cut = cong pred atSelectedBirth
+    0 observedOld : nativeActionAt (transitionCount (passagePrefix passage)) (fst root5Advanced) = Just (ORemove 2)
+    observedOld = trans (cong (\slot => nativeActionAt slot (fst root5Advanced)) cut) Refl
+    0 observedNew : nativeActionAt (transitionCount (passagePrefix passage)) new = nativeActionAt 5 new
+    observedNew = cong (\slot => nativeActionAt slot new) cut
