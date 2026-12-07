@@ -62,3 +62,14 @@ r213Prefix False =
 r213Prefix True =
   LicensedHead {next = r213Cut True 1} (OInsert 4 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl)
     (LicensedHead (OInsert 0 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl) LicensedEnd)
+
+||| The observed iterator is still the singleton registration program at
+||| child allocation, and will be executed at the subsequent Finish.
+public export
+0 r213YieldAt : (parent : Nat) -> (source : SystemState Nat ToyKey ToyValue ToyRuntime String) ->
+  lookupFiber @{the (DecEq Nat) %search} parent (registry source) =
+    Just (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView)) ->
+  ParentRegistrationYield r174ProvisionProtocol (the (DecEq Nat) %search) parent providerComponent source
+r213YieldAt parent source found = MkParentRegistrationYield
+  (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView))
+  found r174ProvisionParentStep [] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
