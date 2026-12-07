@@ -433,3 +433,36 @@ public export
       _ => Nothing) = Just False
 observingRecoveredWorld False = Refl
 observingRecoveredWorld True = Refl
+
+||| Native full external-order evidence for the two complete runs. Child3
+||| is internal by its actual ChildOf action, not silently equated as a root.
+public export
+0 observingSameExternal : SameExternalOrchestration (fst fixtureDictionaries) (fst observingRuns) (snd observingRuns)
+observingSameExternal = MatchExternalInput (OInsert 2 Root observingComponent) subject _ (RootInsertStep Refl)
+  subject _ (RootInsertStep Refl) Refl Refl
+  (SkipLeftInternal (begin False) _ (internal (begin False) Refl)
+    (SkipLeftInternal (child False) _ (internal (child False) Refl)
+      (SkipLeftInternal (finish False) _ (internal (finish False) Refl)
+        (MatchExternalInput (OInsert 5 Root (programLeaf Nothing)) late _ (RootInsertStep Refl)
+          early _ (RootInsertStep Refl) Refl Refl
+          (SkipRightInternal (begin True) _ (internal (begin True) Refl)
+            (SkipRightInternal (child True) _ (internal (child True) Refl)
+              (SkipRightInternal (finish True) _ (internal (finish True) Refl) SameExternalOrchestrationEnd)))))))
+  where
+    0 subject : Transition (programState False 0) (programState False 1)
+    subject = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 2 Root observingComponent) OInsertTag (subjectInserted observingChecks)
+    0 late : Transition (programState False 5) (programState False 6)
+    late = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (programLeaf Nothing)) OInsertTag (foreignLate observingChecks)
+    0 early : Transition (programState False 1) (programState True 2)
+    early = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (programLeaf Nothing)) OInsertTag (foreignEarly observingChecks)
+    0 begin : (right : Bool) -> Transition (programState right 2) (programState right 3)
+    begin right = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 2) LBeginTag (programBegin observingChecks right)
+    0 child : (right : Bool) -> Transition (programState right 3) (programState right 4)
+    child right = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 3 (ChildOf 2) (programLeaf (Just False)))
+      OInsertTag (programChild observingChecks right)
+    0 finish : (right : Bool) -> Transition (programState right 4) (programState right 5)
+    finish right = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 2) LFinishTag (programFinish observingChecks right)
+    0 internal : {first, next : SystemState Nat Bool ProgramValue Bool String} -> (step : Transition first next) ->
+      (0 observed : phaseActionOwner (fst fixtureDictionaries) first (transitionAction step) = Just 2) ->
+      RootOrchestrationStep (fst fixtureDictionaries) step -> Void
+    internal step observed role = absurd (trans (sym observed) (rootInputHasNoPhaseOwner (fst fixtureDictionaries) step role))
