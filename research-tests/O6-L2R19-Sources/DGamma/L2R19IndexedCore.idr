@@ -99,3 +99,24 @@ nativeOwnedCoreExcludesRoot (ExtendedChildRemoveStep (Fired ne ke actual tag ok)
 nativeOwnedCoreExcludesRoot (ExtendedChildRemoveStep step rest child fiber lookup parent action grammar)
   tail (S position) root component (LTESucc inside) found =
   nativeOwnedCoreExcludesRoot grammar tail position root component inside found
+
+||| Localize a global slot between the exact core bounds and rule out a
+||| root birth there. An arbitrary same-word trace is not a premise.
+export
+0 nativeOwnedSpanExcludesRoot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, start, end, last : SystemState name key value world error} -> {core : Transitions start end} ->
+  (outside : Transitions first start) -> (0 grammar : ActorLifecycleOnlyExtended nameEq actor core) ->
+  (tail : Transitions end last) -> (position : Nat) -> (root : name) ->
+  (component : Component key value world error) ->
+  (0 afterStart : LTE (transitionCount outside) position) ->
+  (0 beforeEnd : LT position (transitionCount outside + transitionCount core)) ->
+  (0 found : nativeActionAt position (appendTransitions outside (appendTransitions core tail)) =
+    Just (OInsert root Root component)) -> Void
+nativeOwnedSpanExcludesRoot NoTransitions grammar tail position root component afterStart beforeEnd found =
+  nativeOwnedCoreExcludesRoot grammar tail position root component beforeEnd found
+nativeOwnedSpanExcludesRoot (MoreTransitions _ rest) grammar tail Z root component afterStart beforeEnd found =
+  absurd afterStart
+nativeOwnedSpanExcludesRoot (MoreTransitions _ rest) grammar tail (S position) root component
+  (LTESucc afterStart) (LTESucc beforeEnd) found =
+  nativeOwnedSpanExcludesRoot rest grammar tail position root component afterStart beforeEnd found
