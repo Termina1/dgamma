@@ -97,3 +97,17 @@ o19SelectOrdinal (MoreTransitions head rest) (S position) (LTESucc bound) =
       MkO19OccurrenceAt action
         (MkLocatedActionOccurrence before afterState (MoreTransitions head earlier) step later labelled (cong (MoreTransitions head) exact))
         (cong S index)
+
+export
+0 o19LocatedMember :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> {action : Action name key value world error} ->
+  (occurrence : LocatedActionOccurrence action trace) -> OccursIn (locatedTransition occurrence) trace
+o19LocatedMember occurrence = fromPhysical (o19LocatedPhysical occurrence)
+  where
+    0 fromPhysical : {start, end, before, afterState : SystemState name key value world error} ->
+      {whole : Transitions start end} -> {step : Transition before afterState} -> {position : Nat} ->
+      O19PhysicalAt step position whole -> OccursIn step whole
+    fromPhysical PhysicalHead = OccursHere
+    fromPhysical (PhysicalTail there) = OccursLater (fromPhysical there)
