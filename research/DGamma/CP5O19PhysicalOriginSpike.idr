@@ -182,3 +182,15 @@ o19TransposeBound (AdjacentPrefixOrdinal _) pair bound = bound
 o19TransposeBound AdjacentMovedRightOrdinal pair bound = pair
 o19TransposeBound AdjacentMovedLeftOrdinal (LTESucc pair) bound = LTESucc (lteSuccLeft pair)
 o19TransposeBound (AdjacentSuffixOrdinal _) pair bound = bound
+
+public export
+record O19ForwardPhysicalHit
+  (name, key, world, error : Type) (value : key -> Type)
+  {first, sourceLast, targetLast : SystemState name key value world error}
+  {source : Transitions first sourceLast} {target : Transitions first targetLast}
+  (map : ActionRegistrationReplayCorrespondence name key world error value source target)
+  (sourceOrdinal : Nat) where
+  constructor MkO19ForwardPhysicalHit
+  forwardOrdinal : Nat
+  forwardOccurrence : O19OccurrenceAt name key world error value target forwardOrdinal
+  0 forwardOrigin : locatedActionOrdinal (replayActionOrigin map (atLocation forwardOccurrence)) = sourceOrdinal
