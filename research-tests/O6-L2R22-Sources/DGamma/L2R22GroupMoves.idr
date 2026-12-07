@@ -91,3 +91,22 @@ groupMoveLiteralPassage {nameEq} {keyEq} {seed} {later} {firstComp} {nextComp} {
     lateRetire = foreignRetireEdge (swappedRetire (alternatePair kernel))
     0 newAfter : Transitions cut (replayedRetireEnd (alternateSuffix kernel))
     newAfter = MoreTransitions newRoot (MoreTransitions lateRetire (replayedRetireTrace (alternateSuffix kernel)))
+
+||| The crossed occurrence and the old group's second position are adjacent
+||| in the actual prefix, independent of which suffix follows the pair.
+export
+0 groupCrossingPosition : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, boundary, afterFirst, cut, oldBefore : SystemState name key value world error} ->
+  (pre : Transitions initial boundary) -> (firstEdge : Transition boundary afterFirst) ->
+  (past : Transitions afterFirst cut) -> (crossedEdge : Transition cut oldBefore) ->
+  transitionCount (appendTransitions past (MoreTransitions crossedEdge NoTransitions)) + S (transitionCount pre + 0) =
+    S (transitionCount (appendTransitions pre (MoreTransitions firstEdge past)))
+groupCrossingPosition pre firstEdge past crossedEdge =
+  trans (cong (\count => count + S (transitionCount pre + 0))
+    (trans (releaseAppendCount past (MoreTransitions crossedEdge NoTransitions))
+      (trans (sym (plusSuccRightSucc (transitionCount past) Z)) (cong S (plusZeroRightNeutral (transitionCount past))))))
+  (cong S (trans (cong (\count => transitionCount past + S count) (plusZeroRightNeutral (transitionCount pre)))
+    (trans (sym (plusSuccRightSucc (transitionCount past) (transitionCount pre)))
+      (trans (cong S (plusCommutative (transitionCount past) (transitionCount pre)))
+        (trans (plusSuccRightSucc (transitionCount pre) (transitionCount past))
+          (sym (releaseAppendCount pre (MoreTransitions firstEdge past))))))))
