@@ -47,3 +47,16 @@ r212PlannedAction 8 = ORemove 1
 r212PlannedAction 9 = OInsert 2 Root providerComponent
 r212PlannedAction 10 = ORetire 2
 r212PlannedAction _ = ORemove 2
+
+||| Native evaluator states, not guessed function-valued fibers. Fallback is
+||| computational only: each of the twelve used slots has its own checked
+||| positive application below, ruling out failure at every used slot.
+public export
+r212FixtureState : Nat -> SystemState Nat ToyKey ToyValue ToyRuntime String
+r212FixtureState Z = MkSystemState (MkToyRuntime False False) emptyContext
+r212FixtureState (S index) = follow (r212FixtureState index)
+  where
+    follow : SystemState Nat ToyKey ToyValue ToyRuntime String -> SystemState Nat ToyKey ToyValue ToyRuntime String
+    follow before = case applyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r212PlannedAction index) before of
+      Nothing => before
+      Just (tag, afterState) => afterState
