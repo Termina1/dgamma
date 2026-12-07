@@ -51,3 +51,14 @@ r213Cut both position = run position (r213Word both) (MkSystemState (MkToyRuntim
       case applyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} action state of
         Nothing => state
         Just (_, next) => run left rest next
+
+public export
+0 r213Prefix : (both : Bool) ->
+  LicensedActions r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (r213Cut both 0) (r213Cut both 2)
+r213Prefix False =
+  LicensedHead {next = r213Cut False 1} (OInsert 4 Root (MkComponent toyEmptySpec toyEmptySpec [])) OInsertTag Refl (1 ** Refl)
+    (LicensedHead (OInsert 0 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl) LicensedEnd)
+r213Prefix True =
+  LicensedHead {next = r213Cut True 1} (OInsert 4 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl)
+    (LicensedHead (OInsert 0 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl) LicensedEnd)
