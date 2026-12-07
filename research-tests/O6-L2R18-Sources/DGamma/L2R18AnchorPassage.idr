@@ -24,6 +24,7 @@ import DGamma.L2R16AnchorTrail
 import DGamma.L2R16ProductionBridge
 import DGamma.L2R16AnchorSegments
 import DGamma.L2R16AnchorSquare
+import DGamma.L2R17ExternalWord
 import DGamma.L2R18NativePassage
 import Data.List
 import Data.List.Quantifiers
@@ -75,3 +76,17 @@ export
   (fst fixtureDictionaries) (anchorState 9) (anchorState 12)
 anchorPassageEndpoint = nativeSuffixEndpoints (fst fixtureDictionaries) (snd fixtureDictionaries)
   anchorSuffixFrames (squareEndpoint anchorSquare)
+
+||| The complete checked words, not just the two local pair actions, and
+||| their fixed external root birth order. M6 also proves the full relation.
+export
+0 anchorPassageWords :
+  (nativeActionWord (researchAvailability (anchorTrail False)),
+   nativeActionWord (researchAvailability (anchorTrail True)),
+   rootBirthWord (anchorTrace False), rootBirthWord (anchorTrace True)) =
+  ([LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2, ORemove 2,
+    ORetire 3, OInsert 4 Root (anchorComponent True), OInsert 5 Root (anchorComponent False)],
+   [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2, ORemove 2,
+    OInsert 4 Root (anchorComponent True), ORetire 3, OInsert 5 Root (anchorComponent False)],
+   [4, 5], [4, 5])
+anchorPassageWords = Refl
