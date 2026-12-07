@@ -88,3 +88,22 @@ o19ReplayRelativeOccurrence {source} {target} chain sourcePrefix sourcePart sour
           (loc : LocatedActionOccurrence a1 targetPart) -> locatedActionOrdinal loc = locatedActionOrdinal old -> a1 = action ->
           (reached : LocatedActionOccurrence action targetPart ** locatedActionOrdinal reached = locatedActionOrdinal old)
         retag loc exact Refl = (loc ** exact)
+
+||| Factor the exact full trace at the native edge of a segment occurrence;
+||| the state in the result is that edge's own input, not a copied state.
+export
+0 o19FullOccurrenceCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, enter, exit, last : SystemState name key value world error} ->
+  (global : Transitions first last) -> (earlier : Transitions first enter) ->
+  (segment : Transitions enter exit) -> (later : Transitions exit last) ->
+  appendTransitions earlier (appendTransitions segment later) = global ->
+  {action : Action name key value world error} -> (local : LocatedActionOccurrence action segment) ->
+  appendTransitions (appendTransitions earlier (beforeActionOccurrence local))
+    (MoreTransitions (locatedTransition local) (appendTransitions (afterActionOccurrence local) later)) = global
+o19FullOccurrenceCut global earlier segment later exact
+  (MkLocatedActionOccurrence _ _ inside step rest _ cut) =
+    trans (appendTransitionsAssociative earlier inside (MoreTransitions step (appendTransitions rest later)))
+      (trans (cong (appendTransitions earlier)
+        (trans (sym (appendTransitionsAssociative inside (MoreTransitions step rest) later))
+          (cong (\serial => appendTransitions serial later) cut))) exact)
