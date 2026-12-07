@@ -94,3 +94,40 @@ providerInInactiveReplacement {name} {key} {world} {error} {value}
           providerIn @{nameEq} @{keyEq} {value} {world} {error} wanted (Bind current headFiber :: rest)
         headGuard True observed = rewrite observed in Refl
         headGuard False observed = rewrite observed in recursive (trans (sym skippedLookup) present)
+
+||| Fold the authentic provider invariant through the whole dependent View.
+||| This is the Finish-source resolution bridge needed after Begin; it does
+||| not posit that the earlier captured view happens to remain valid.
+export
+0 resolveViewInactiveReplacement : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (deps : List key) -> (actor : name) ->
+  (old, next : Fiber name key value world error) -> (fibers : Registry name key value world error) ->
+  (0 present : lookupFiber @{nameEq} actor fibers = Just old) ->
+  (0 beforeInactive : isActive (fiberLifecycle old) = False) ->
+  (0 afterInactive : isActive (fiberLifecycle next) = False) ->
+  resolveView @{nameEq} @{keyEq} {value} {world} {error} deps (replaceBinding @{nameEq} actor next fibers) =
+  resolveView @{nameEq} @{keyEq} {value} {world} {error} deps fibers
+resolveViewInactiveReplacement {name} {key} {world} {error} {value}
+  nameEq keyEq deps actor old next fibers present beforeInactive afterInactive = scan deps
+  where
+    0 providerFrame : (wanted : key) ->
+      providerOf @{nameEq} @{keyEq} {value} {world} {error} wanted (replaceBinding @{nameEq} actor next fibers) =
+      providerOf @{nameEq} @{keyEq} {value} {world} {error} wanted fibers
+    providerFrame wanted = trans (cong (providerIn @{nameEq} @{keyEq} {value} {world} {error} wanted)
+      (replaceBindingRuntimeBindings nameEq actor next fibers))
+      (providerInInactiveReplacement nameEq keyEq wanted actor old next (bindings fibers)
+        (lookupFiberEntries nameEq actor old fibers present) beforeInactive afterInactive)
+    0 atProvider : (wanted : key) -> (tail : List key) -> (seen : Maybe name) ->
+      (0 observed : providerOf @{nameEq} @{keyEq} {value} {world} {error} wanted fibers = seen) ->
+      (0 tailView : resolveView @{nameEq} @{keyEq} {value} {world} {error} tail (replaceBinding @{nameEq} actor next fibers) =
+        resolveView @{nameEq} @{keyEq} {value} {world} {error} tail fibers) ->
+      resolveView @{nameEq} @{keyEq} {value} {world} {error} (wanted :: tail) (replaceBinding @{nameEq} actor next fibers) =
+      resolveView @{nameEq} @{keyEq} {value} {world} {error} (wanted :: tail) fibers
+    atProvider wanted tail Nothing observed tailView = rewrite providerFrame wanted in rewrite observed in Refl
+    atProvider wanted tail (Just supplier) observed tailView =
+      rewrite providerFrame wanted in rewrite observed in cong (map (ProviderView supplier)) tailView
+    0 scan : (selected : List key) ->
+      resolveView @{nameEq} @{keyEq} {value} {world} {error} selected (replaceBinding @{nameEq} actor next fibers) =
+      resolveView @{nameEq} @{keyEq} {value} {world} {error} selected fibers
+    scan [] = Refl
+    scan (wanted :: tail) = atProvider wanted tail (providerOf @{nameEq} @{keyEq} {value} {world} {error} wanted fibers) Refl (scan tail)
