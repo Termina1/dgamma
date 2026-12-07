@@ -67,3 +67,14 @@ episodePrefixTrace : {name, key, world, error : Type} -> {value : key -> Type} -
   ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary -> Transitions initial boundary
 episodePrefixTrace source = appendTransitions (priorToBegin source)
   (MoreTransitions (beginTransition (checkedBegin source)) (releaseCore source))
+
+||| The actual release is physically last, with the original source lookup.
+public export
+0 episodeLocalRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  DGamma.L2R3Attached.AttachedRelease name key world error value nameEq actor (releaseCore source) component
+episodeLocalRelease {boundary} source = DGamma.L2R3Attached.MkAttachedRelease (childRemoved source) (activeDeclaration source)
+  (MkLocatedActionOccurrence (beforeRemove source) boundary (beforeRelease source) (releaseEdge source) NoTransitions Refl Refl)
+  (removalSourceLookup source) (ownRemovedChild source) (releasedProvision source) (childHadKey source) (rootWantsKey source)
