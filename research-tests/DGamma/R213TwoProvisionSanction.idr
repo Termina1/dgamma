@@ -196,3 +196,17 @@ r213PairBundleGivenIndependent independence = MkReplayInvariantBundle
 public export
 r213PairSwap : AdjacentActorOrderSwap Nat [4,0] [0,4]
 r213PairSwap = MkAdjacentActorOrderSwap [] 4 0 [] Refl Refl (\same => case same of Refl impossible)
+
+||| No unsupplied safety field remains beyond the bundle's one explicitly
+||| named independent premise. This does not claim that premise is inhabited.
+public export
+0 r213PairSafetyGivenIndependent :
+  (independence : TraceIndependent Nat ToyKey ToyRuntime String ToyValue (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)) ->
+  AdjacentActorSwapSafety Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
+    (licensedTrace r213PairPlan) r213PairDecomposition (r213PairBundleGivenIndependent independence)
+r213PairSafetyGivenIndependent independence =
+  MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here)
+    (decomposedBlocksFollowOrder r213PairDecomposition 4 0 Here (There Here) (BeforeHere Here))
+    (fst (snd r213PairSourceSafetyShape)) (snd (snd r213PairSourceSafetyShape))
+    (fst r213PairSourceSafetyShape) Refl
