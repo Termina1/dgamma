@@ -110,3 +110,12 @@ export
 root5AllPhasesFromPrefix = passagePrefixTestsProduceBothFamilies (fst fixtureDictionaries) (snd fixtureDictionaries)
   root5PrimitivePassage (snd root5SharedPrefix) (researchAvailability (anchorTrail True)) (snd root5Advanced)
   (fst root5PrefixAdmission) (snd root5PrefixAdmission)
+
+||| The authentic traces also satisfy the older full scanner test. These
+||| fixture observations are ONLY for the legacy NativePhaseLexMove record;
+||| the new all-phase construction above was checked without them.
+export
+0 root5LegacyScanAdmission :
+  (phaseScanOk (fst fixtureDictionaries) (snd fixtureDictionaries) (researchAvailability (anchorTrail True)) = True,
+   phaseScanOk (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) = True)
+root5LegacyScanAdmission = (Refl, Refl)
