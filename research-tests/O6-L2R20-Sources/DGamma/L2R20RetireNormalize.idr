@@ -72,3 +72,24 @@ data RetirePhasePath : {name, key, world, error : Type} -> {value : key -> Type}
     (0 endpoint : RegistryExtensional name key world error value nameEq oldEnd middleEnd) ->
     (0 phases : RetireSchedulePhaseFamily nameEq keyEq oldTrail) ->
     (later : RetirePhasePath nameEq keyEq n middleTrail endTrail) -> RetirePhasePath nameEq keyEq (S n) oldTrail endTrail
+
+||| Restricted terminal result: the same release prefix is immediately
+||| followed by the actual checked root, then the native retire suffix.
+||| No scalar distance, `PlacedBundle` or global NF is used as a synonym.
+public export
+record RetireNormalization (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (root, owner : name)
+  (component : Component key value world error) (steps : Nat)
+  {initial, boundary, oldEnd : SystemState name key value world error}
+  {pre : Transitions initial boundary} {oldTrace : Transitions initial oldEnd}
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre)
+  (start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace) where
+  constructor MkRetireNormalization
+  terminalRootAfter : SystemState name key value world error
+  terminalEnd : SystemState name key value world error
+  0 terminalRootCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) boundary = Just (OInsertTag, terminalRootAfter)
+  terminalRetireCount : Nat
+  terminalRetireTrace : Transitions terminalRootAfter terminalEnd
+  terminalRetireRun : RetireSpine nameEq keyEq root owner terminalRetireCount terminalRetireTrace
+  0 terminalNativePath : RetirePhasePath nameEq keyEq steps start
+    (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base (RetireEmpty boundary) terminalRootCheck terminalRetireRun)
