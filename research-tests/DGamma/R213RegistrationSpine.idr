@@ -19,3 +19,15 @@ recoveryOwner (LDivert parent) tag = Just parent
 recoveryOwner (LAdvance parent) LDivertTag = Just parent
 recoveryOwner (LAdvance parent) LRaiseTag = Just parent
 recoveryOwner _ _ = Nothing
+
+||| Native recovery evidence implies the scalar classification on this edge.
+export
+0 recoveryOwnerSound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, next : SystemState name key value world error} ->
+  (step : Transition first next) -> (parent : name) ->
+  ParentRecoveryStep parent step ->
+  recoveryOwner (transitionAction step) (transitionTag step) = Just parent
+recoveryOwnerSound step parent (ParentLeaves action) = rewrite action in Refl
+recoveryOwnerSound step parent (ParentDivertsBefore action) = rewrite action in Refl
+recoveryOwnerSound step parent (ParentDivertsAfter action tag) = rewrite action in rewrite tag in Refl
+recoveryOwnerSound step parent (ParentRaises action tag) = rewrite action in rewrite tag in Refl
