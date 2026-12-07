@@ -102,3 +102,36 @@ o19WholeFromExpandedSelectedColumns nameEq keyEq protocol swap source blocks bun
           (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
           (cong2 (\a, b => o19GridPairs a b (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
             (plusZeroRightNeutral (transitionCount (traceBeforeBlock leftBlock))) (plusZeroRightNeutral (transitionCount (traceBeforeBlock rightBlock)))))))
+
+||| Final right-band positions, not just crossing-node positions: the head
+||| of each completed column is fixed by every later column, while the
+||| previous row was the only step rotating its original end into place.
+export
+0 o19ColumnRightPhysicalPull : (start, width, height, index : Nat) -> LT index height ->
+  o19SitesPull (o19ColumnSites start width height) (start + index) = (start + width) + index
+o19ColumnRightPhysicalPull start width Z index bound = void (uninhabited bound)
+o19ColumnRightPhysicalPull start width (S height) Z bound =
+  trans (cong (o19SitesPull (o19ColumnSites start width (S height))) (plusZeroRightNeutral start))
+    (trans (o19SitesPullAppend (o19RowSites start width) (o19ColumnSites (S start) width height) start)
+      (trans (cong (o19SitesPull (o19RowSites start width)) (columnsBefore (S start) width height start reflexive))
+        (trans (o19RowSitesPull start width start) (trans (o19RowPullAtStart start width) (sym (plusZeroRightNeutral (start + width)))))))
+  where
+    0 rowBefore : (point, w, ordinal : Nat) -> LT ordinal point -> o19RowPull point w ordinal = ordinal
+    rowBefore Z w ordinal bound = void (uninhabited bound)
+    rowBefore (S point) w Z bound = Refl
+    rowBefore (S point) w (S ordinal) (LTESucc bound) = cong S (rowBefore point w ordinal bound)
+    0 columnsBefore : (point, w, h, ordinal : Nat) -> LT ordinal point ->
+      o19SitesPull (o19ColumnSites point w h) ordinal = ordinal
+    columnsBefore point w Z ordinal bound = Refl
+    columnsBefore point w (S h) ordinal bound =
+      trans (o19SitesPullAppend (o19RowSites point w) (o19ColumnSites (S point) w h) ordinal)
+        (trans (cong (o19SitesPull (o19RowSites point w)) (columnsBefore (S point) w h ordinal (lteSuccRight bound)))
+          (trans (o19RowSitesPull point w ordinal) (rowBefore point w ordinal bound)))
+o19ColumnRightPhysicalPull start width (S height) (S index) (LTESucc bound) =
+  trans (cong (o19SitesPull (o19ColumnSites start width (S height))) (sym (plusSuccRightSucc start index)))
+    (trans (o19SitesPullAppend (o19RowSites start width) (o19ColumnSites (S start) width height) (S start + index))
+      (trans (cong (o19SitesPull (o19RowSites start width))
+        (trans (o19ColumnRightPhysicalPull (S start) width height index bound) (cong (+ index) (plusSuccRightSucc start width))))
+        (trans (o19RowSitesPull start width ((start + S width) + index))
+          (trans (o19RowPullBeyond start width index)
+            (trans (cong (+ index) (sym (plusSuccRightSucc start width))) (plusSuccRightSucc (start + width) index))))))
