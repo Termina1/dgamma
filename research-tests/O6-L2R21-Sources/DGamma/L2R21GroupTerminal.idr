@@ -13,6 +13,7 @@ import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.CP5ActorLifecycleOnlyExtended
 import DGamma.L2R3Attached
 import DGamma.L2R3AttachedGap
+import DGamma.L2R3ForcedClosure
 import DGamma.L2R5RootCatalog
 import DGamma.L2R4OrdinalObservation
 import DGamma.L2R7PlacedCoverage
@@ -203,3 +204,20 @@ groupTerminalCoverage {name} {key} {world} {error} {value} {nameEq} {keyEq} {act
       (cong (placedRootsAt nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner = actor} {firstComp} {nextComp}
         base firstCheck (RetireEmpty afterFirst) (groupSecondCheck normal) (groupSuffixRun normal))) (sym (releaseCompletesPrefix ready))))
     root component birth
+
+||| Both phases are nonvacuously applicable: the first is KeyForces and
+||| the second is OrderForces from that same actual earlier catalog seed.
+export
+0 groupForcedWitnesses : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, last : SystemState name key value world error} -> {trace : Transitions initial last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {cut : Nat} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace} ->
+  {first, second : RootCatalogEntry name key world error value} ->
+  GroupForcing name key world error value nameEq keyEq trail first second cut ->
+  (ForcedOnTrace nameEq keyEq trail (catalogOrdinal first), ForcedOnTrace nameEq keyEq trail (catalogOrdinal second))
+groupForcedWitnesses {trail} {first} {second} observed =
+  case trans (cong (map catalogOrdinal) (groupCatalog observed)) Refl of
+    positions =>
+      (KeyForces (replace {p = Elem (catalogOrdinal first)} (sym positions) Here) (groupFirstSeed observed),
+       OrderForces (KeyForces (replace {p = Elem (catalogOrdinal first)} (sym positions) Here) (groupFirstSeed observed))
+         (replace {p = Elem (catalogOrdinal second)} (sym positions) (There Here)) (groupStrictOrder observed))
