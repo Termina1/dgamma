@@ -325,3 +325,25 @@ o19ControlRowSuffixOrigin {earlier} {spine} row occurrence index offset =
       (trans (o19RowSitesPull (transitionCount earlier) (transitionCount spine) (locatedActionOrdinal occurrence))
         (trans (cong (o19RowPull (transitionCount earlier) (transitionCount spine)) offset)
           (trans (o19RowPullBeyond (transitionCount earlier) (transitionCount spine) index) (sym offset)))))
+
+||| A REAL generated suffix birth retains its exact ordinal and registration
+||| identity. The specialized origin is the same all-action occurrence;
+||| parent and component are not reconstructed from a raw name.
+export
+0 o19ControlRowSuffixBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> {earlier : Transitions initial before} ->
+  {spine : Transitions before rightBefore} -> {right : Transition rightBefore rightAfter} ->
+  {later : Transitions rightAfter sourceFinal} -> {controlled, child, parent : name} ->
+  {fiber : Fiber name key value world error} -> {component : Component key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber) ->
+  (birth : LocatedGeneratedRegistration child parent component (cursorTrace (mixedRowCursor (wordRow (controlWord row))))) ->
+  (index : Nat) -> locatedActionOrdinal (generatedRegistrationActionOccurrence birth) = (transitionCount earlier + S (transitionCount spine)) + index ->
+  registrationGeneration (replayGeneratedRegistrationOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation (mixedRowCursor (wordRow (controlWord row))))) birth) = registrationGeneration birth
+o19ControlRowSuffixBirth {child} row birth index cut =
+  cong (MkRegistrationGeneration child)
+    (trans (cong locatedActionOrdinal
+      (replayGeneratedActionOriginCoherent (finiteDerivationOccurrenceCorrespondence (cursorDerivation (mixedRowCursor (wordRow (controlWord row))))) birth))
+      (o19ControlRowSuffixOrigin row (generatedRegistrationActionOccurrence birth) index cut))
