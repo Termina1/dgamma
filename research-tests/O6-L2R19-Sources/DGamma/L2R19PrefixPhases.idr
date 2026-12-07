@@ -92,3 +92,19 @@ prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot =
   (lte (catalogOrdinal seed) (catalogOrdinal entry) && keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed)) &&
   (elemDec slot (releaseOrdinalScan nameEq keyEq (catalogComponent seed) prefixTrail) &&
     prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail))
+
+||| The observed phase maximum selects precisely the physical ending slot;
+||| an unanchored root requires no interval, and a zero exclusive cut fails.
+public export
+prefixEntryCheck : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, boundary, last : SystemState name key value world error} ->
+  {0 pre : Transitions first boundary} -> {0 trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (entry : RootCatalogEntry name key world error value) -> Maybe Nat -> Bool
+prefixEntryCheck nameEq keyEq prefixTrail trail entry Nothing = True
+prefixEntryCheck nameEq keyEq prefixTrail trail entry (Just Z) = False
+prefixEntryCheck nameEq keyEq prefixTrail trail entry (Just (S slot)) =
+  lte (S slot) (catalogOrdinal entry) && any
+    (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail)
