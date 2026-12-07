@@ -55,3 +55,23 @@ record DependentFixtureSources where
   0 subjectResolvedValues : resolveCommittedValues @{fst fixtureDictionaries} @{snd fixtureDictionaries} {value = \key => Unit}
     {world = Unit} {error = String} (dependencies trueDependency) (ProviderView 0 EmptyView) (registry subjectSource) =
       Just (OneDepValue () NoDepValues)
+
+||| A valid active provider with a nonempty owned table is the starting
+||| environment. OInsert2 installs the real consumer; OInsert5 then installs
+||| a distinct inactive root that declares False, not the consumed key True.
+public export
+0 dependentFixtureSources : DependentFixtureSources
+dependentFixtureSources = MkDependentFixtureSources original withSubject withOther Refl Refl Refl Refl Refl Refl
+  where
+    provider : Fiber Nat Bool (\key => Unit) Unit String
+    provider = MkFiber (smallComponent True) Root False
+      (MkOwnedTable (insertBinding @{snd fixtureDictionaries} True () emptyContext Refl) (\key, present => present))
+      (Active id EmptyView)
+    original : SystemState Nat Bool (\key => Unit) Unit String
+    original = MkSystemState () (insertBinding @{fst fixtureDictionaries} 0 provider emptyContext Refl)
+    withSubject : SystemState Nat Bool (\key => Unit) Unit String
+    withSubject = MkSystemState () (insertBinding @{fst fixtureDictionaries} 2
+      (freshFiber (MkComponent trueDependency (MkCoeffectSpec [] UniqueNil) []) Root) (registry original) Refl)
+    withOther : SystemState Nat Bool (\key => Unit) Unit String
+    withOther = MkSystemState () (insertBinding @{fst fixtureDictionaries} 5
+      (freshFiber (anchorComponent False) Root) (registry withSubject) Refl)
