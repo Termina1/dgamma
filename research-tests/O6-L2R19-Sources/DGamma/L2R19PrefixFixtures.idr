@@ -90,3 +90,23 @@ export
   prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries)
     (researchAvailability (snd (snd hoistedAnchor))) (researchAvailability (snd (snd hoistedAnchor))) = False
 hoistedPrefixRejected = Refl
+
+||| Exercise the new constructive both-side producer on the later root5
+||| crossing. These are functions for EVERY forced root of each real word.
+export
+0 root5AllPhasesFromPrefix :
+  (((entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+      (0 member : Elem entry (scanRootCatalog 0 (researchAvailability (anchorTrail True)))) ->
+      (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (researchAvailability (anchorTrail True)) (catalogOrdinal entry)) ->
+      ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (researchAvailability (anchorTrail True)) entry),
+   ((entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+      (0 member : Elem entry (scanRootCatalog 0 (snd root5Advanced))) ->
+      (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (snd root5Advanced) (catalogOrdinal entry)) ->
+      ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (snd root5Advanced) entry))
+root5AllPhasesFromPrefix = passagePrefixTestsProduceBothFamilies (fst fixtureDictionaries) (snd fixtureDictionaries)
+  root5PrimitivePassage (snd root5SharedPrefix) (researchAvailability (anchorTrail True)) (snd root5Advanced)
+  (fst root5PrefixAdmission) (snd root5PrefixAdmission)
