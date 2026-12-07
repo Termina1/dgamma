@@ -58,3 +58,19 @@ o19InternalBirthHead step excluded = actionShape (transitionAction step) Refl
     actionShape (LDivert owner) exact = Refl
     actionShape (LLeave owner) exact = Refl
     actionShape (LUnload owner) exact = Refl
+
+export
+0 o19ExternalPreservesRootBirths :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {a, b, c, d : SystemState name key value world error} ->
+  {original : Transitions a b} -> {swapped : Transitions c d} ->
+  SameExternalOrchestration nameEq original swapped ->
+  o19RootBirthWord original = o19RootBirthWord swapped
+o19ExternalPreservesRootBirths SameExternalOrchestrationEnd = Refl
+o19ExternalPreservesRootBirths (SkipLeftInternal step rest excluded tail) =
+  rewrite o19InternalBirthHead step excluded in o19ExternalPreservesRootBirths tail
+o19ExternalPreservesRootBirths (SkipRightInternal step rest excluded tail) =
+  rewrite o19InternalBirthHead step excluded in o19ExternalPreservesRootBirths tail
+o19ExternalPreservesRootBirths (MatchExternalInput action left leftRest leftRoot right rightRest rightRoot leftExact rightExact tail) =
+  rewrite leftExact in rewrite rightExact in
+    cong (o19RootBirthHead action ++) (o19ExternalPreservesRootBirths tail)
