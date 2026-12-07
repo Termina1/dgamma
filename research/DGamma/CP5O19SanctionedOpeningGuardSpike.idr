@@ -27,6 +27,7 @@ import DGamma.CP5O19ExpandedControlActivationSpike
 import DGamma.CP5O20BeginObservationSpike
 import DGamma.CP5RankedEarlyApplicabilitySpike
 import Data.List
+import Data.List.Elem
 import Data.Maybe
 import Data.Nat
 import Decidable.Equality
@@ -495,3 +496,45 @@ o19SanctionedNativeBornControlRow nameEq keyEq protocol swap source blocks bundl
       (fiber ** found) => (fiber ** o19BubbleControlWordRow nameEq keyEq protocol (cursorTrace current) earlier spine right later exact
         (cursorBundle current) (cursorUnique current) (actorLeft swap) controlled control labelled fiber found activated
         (o19SanctionedRightBirthDistinctFromLeft nameEq keyEq protocol swap source blocks bundle safety unique birth there controlled parent component birthLabel))
+
+||| Empty-history production bundles own a real root insertion for EACH
+||| later Retire/Remove. Build the occurrence environment from actual native
+||| Insert heads; never interpret an arbitrary priorRoots list as history.
+export
+0 o19BundledControlBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {owner, controlled : name} ->
+  {coreStart, coreEnd, bundleStart, finalState, controlBefore, controlAfter : SystemState name key value world error} ->
+  {core : Transitions coreStart coreEnd} -> (bundle : Transitions bundleStart finalState) ->
+  OrderedForcedRootBundle nameEq owner core [] bundle ->
+  (step : Transition controlBefore controlAfter) -> OccursIn step bundle ->
+  {action : Action name key value world error} -> O19LocalControl controlled action -> transitionAction step = action ->
+  (component : Component key value world error **
+    LocatedActionOccurrence (OInsert controlled Root component) bundle)
+o19BundledControlBirth bundle grammar step there control labelled =
+  scan bundle grammar (\edge, occurs => occurs) (\root, member => case member of _ impossible) step there labelled
+  where
+    0 scan :
+      {start : SystemState name key value world error} -> {roots : List name} ->
+      (remaining : Transitions start finalState) -> OrderedForcedRootBundle nameEq owner core roots remaining ->
+      ({before, afterState : SystemState name key value world error} -> (edge : Transition before afterState) -> OccursIn edge remaining -> OccursIn edge bundle) ->
+      ((root : name) -> Elem root roots -> (component : Component key value world error ** LocatedActionOccurrence (OInsert root Root component) bundle)) ->
+      (chosen : Transition controlBefore controlAfter) -> OccursIn chosen remaining -> transitionAction chosen = action ->
+      (component : Component key value world error ** LocatedActionOccurrence (OInsert controlled Root component) bundle)
+    scan _ (ForcedBundleInsert root component edge rest inserted reason tail) embed past _ OccursHere exact =
+      void (o19ControlRejectsInsertion control root Root component (trans (sym exact) inserted))
+    scan _ (ForcedBundleInsert root component edge rest inserted reason tail) embed past chosen (OccursLater next) exact =
+      scan rest tail (\other, member => embed other (OccursLater member))
+        (\wanted, member => case member of
+          Here => (component ** o19LocateNativeOccurrence bundle edge (embed edge OccursHere) (OInsert root Root component) inserted)
+          There earlier => past wanted earlier) chosen next exact
+    scan {roots} _ (ForcedBundleRetire root fiber edge rest prior found parent retired tail) embed past _ OccursHere exact =
+      past controlled (replace {p = \selected => Elem selected roots}
+        (trans (cong actionOwner (trans (sym retired) exact)) (o19ControlOwner control)) prior)
+    scan {roots} _ (ForcedBundleRemove root fiber edge rest prior found parent removed tail) embed past _ OccursHere exact =
+      past controlled (replace {p = \selected => Elem selected roots}
+        (trans (cong actionOwner (trans (sym removed) exact)) (o19ControlOwner control)) prior)
+    scan _ (ForcedBundleRetire root fiber edge rest prior found parent retired tail) embed past chosen (OccursLater next) exact =
+      scan rest tail (\other, member => embed other (OccursLater member)) past chosen next exact
+    scan _ (ForcedBundleRemove root fiber edge rest prior found parent removed tail) embed past chosen (OccursLater next) exact =
+      scan rest tail (\other, member => embed other (OccursLater member)) past chosen next exact
