@@ -51,3 +51,21 @@ export
       (setFiberLifecycle fiber (Reloading (componentProgram (fiberComponent fiber)) id view)) (registry source)))
 nativeBeginRawAtFound nameEq keyEq actor source fiber view found inactive resolves =
   rewrite found in rewrite inactive in rewrite resolves in Refl
+
+||| Only the empty-program LFinish branch. It preserves ambient and the
+||| dynamic table; a nonempty effectful step must NOT use this shape lemma.
+export
+0 nativeEmptyFinishRawAtFound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  (source : SystemState name key value world error) -> (fiber : Fiber name key value world error) ->
+  (accumulator : LocalState key value world (componentProvisions (fiberComponent fiber)) ->
+    LocalState key value world (componentProvisions (fiberComponent fiber))) ->
+  (view : View name (dependencies (componentDependencies (fiberComponent fiber)))) ->
+  (0 found : lookupFiber @{nameEq} actor (registry source) = Just fiber) ->
+  (0 terminal : fiberLifecycle fiber = Reloading [] accumulator view) ->
+  (0 matches : targetMatches @{nameEq} (targetFiber @{nameEq} @{keyEq} fiber (registry source)) view = True) ->
+  applyAction @{nameEq} @{keyEq} (LAdvance actor) source = Just (LFinishTag,
+    MkSystemState (worldState source) (replaceBinding @{nameEq} actor
+      (setFiberLifecycle fiber (Active accumulator view)) (registry source)))
+nativeEmptyFinishRawAtFound nameEq keyEq actor source fiber accumulator view found terminal matches =
+  rewrite found in rewrite terminal in rewrite matches in Refl
