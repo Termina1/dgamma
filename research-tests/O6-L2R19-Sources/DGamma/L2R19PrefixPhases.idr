@@ -16,10 +16,12 @@ import DGamma.L2R6Anchors
 import DGamma.L2R6ForcedScan
 import DGamma.L2R6Phase
 import DGamma.L2R7ObservedAny
+import DGamma.L2R7Classifier
 import DGamma.L2R9OrdinalScan
 import DGamma.L2R10PhaseScan
 import DGamma.L2R12PhaseAccepted
 import DGamma.L2R13PhaseEntry
+import DGamma.L2R13ForcedAnchor
 import DGamma.L2R14PhaseRelease
 import DGamma.L2R14PhaseSeed
 import DGamma.L2R15PhaseActor
@@ -214,3 +216,31 @@ phaseFromPrefixAcceptedCut nameEq keyEq prefixTrail trail suffix split entry (S 
       (any (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail)) Refl
       (boolAndRight (lte (S slot) (catalogOrdinal entry))
         (any (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail)) accepted))
+
+||| Produce the complete forced-member family from an exact native prefix
+||| split and the executable side test. Neither a source nor a destination
+||| ForcedRootPhase family nor full-trail phaseScanOk is an input.
+public export
+0 prefixTestsProduceForcedFamily : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, boundary, last : SystemState name key value world error} ->
+  {pre : Transitions first boundary} -> {trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (suffix : Transitions boundary last) -> (0 split : appendTransitions pre suffix = trace) ->
+  (0 accepted : prefixPhasesCheck nameEq keyEq prefixTrail trail = True) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (scanRootCatalog 0 trail)) ->
+  (0 forced : ForcedOnTrace nameEq keyEq trail (catalogOrdinal entry)) ->
+  ForcedRootPhase name key world error value nameEq keyEq trail entry
+prefixTestsProduceForcedFamily nameEq keyEq prefixTrail trail suffix split accepted entry member forced =
+  case forcedAnchorJust nameEq keyEq trail (catalogOrdinal entry)
+    (any (\seed => catalogOrdinal seed <= catalogOrdinal entry &&
+      keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed)) (scanRootCatalog 0 trail)) Refl
+    (classifyForcedComplete nameEq keyEq trail entry
+      (any (\seed => catalogOrdinal seed <= catalogOrdinal entry &&
+        keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed)) (scanRootCatalog 0 trail)) Refl forced) of
+    (cut ** actual) => phaseFromPrefixAcceptedCut nameEq keyEq prefixTrail trail suffix split entry cut actual
+      (replace {p = \seen => prefixEntryCheck nameEq keyEq prefixTrail trail entry seen = True} actual
+        (phaseAllMember (\item => prefixEntryCheck nameEq keyEq prefixTrail trail item
+          (anchorOf nameEq keyEq trail (catalogOrdinal item))) member accepted))
