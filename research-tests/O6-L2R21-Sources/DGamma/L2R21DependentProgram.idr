@@ -402,3 +402,22 @@ public export
    lookupFiber {name = Nat} {key = Bool} {world = Bool} {error = String} {value = ProgramValue} @{fst fixtureDictionaries} 3 (registry (programState early 4)) = Just (freshFiber (programLeaf (Just False)) (ChildOf 2)))
 observingAllocation False = (Refl, Refl, Refl)
 observingAllocation True = (Refl, Refl, Refl)
+
+||| The moved foreign binding and provider lookups survive; both complete
+||| native paths have equal ambient world and pointwise equal fiber lookups.
+||| Ordered binding lists are not identified.
+public export
+0 observingEndpoint : RegistryExtensional Nat Bool Bool String ProgramValue (fst fixtureDictionaries)
+  (programState False 6) (programState True 5)
+observingEndpoint = MkRegistryExtensional Refl found
+  where
+    0 found : (wanted : Nat) -> lookupFiber {key = Bool} {value = ProgramValue} {world = Bool} {error = String}
+      @{fst fixtureDictionaries} wanted (registry (programState False 6)) =
+      lookupFiber @{fst fixtureDictionaries} wanted (registry (programState True 5))
+    found 0 = Refl
+    found 1 = Refl
+    found 2 = Refl
+    found 3 = Refl
+    found 4 = Refl
+    found 5 = Refl
+    found (S (S (S (S (S (S other)))))) = Refl
