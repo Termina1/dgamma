@@ -303,3 +303,17 @@ export
   selectedStateAtCut (transitionCount before) (appendTransitions before after) = Just boundary
 selectedStateAtAppend NoTransitions after = Refl
 selectedStateAtAppend (MoreTransitions _ rest) after = selectedStateAtAppend rest after
+
+||| Even for an arbitrary selected passage, its shared source at cut 5 is
+||| known literally from the OLD split. This does not align its new Fired
+||| dictionaries or establish the prefix's exact indexed history proof.
+public export
+0 advancedSelectedCutState : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) last} ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) -> passageSource passage = anchorState 5
+advancedSelectedCutState passage atSelectedBirth = justInjective
+  (trans (sym (selectedStateAtAppend (passagePrefix passage)
+    (MoreTransitions (passageOldCross passage) (MoreTransitions (passageOldRoot passage) (passageOldTail passage)))))
+    (trans (cong (selectedStateAtCut (transitionCount (passagePrefix passage))) (passageOldSplit passage))
+      (trans (cong (\slot => selectedStateAtCut slot (fst root5Advanced)) (cong pred atSelectedBirth)) Refl)))
