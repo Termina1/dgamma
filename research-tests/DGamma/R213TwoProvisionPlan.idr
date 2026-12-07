@@ -86,3 +86,10 @@ r213PairCut position = MkSystemState (MkToyRuntime False False) (at position)
     at (S (S offset)) =
       if offset <= 8 then episode 4 5 6 bothRoots offset
       else episode 0 1 2 (episode 4 5 6 bothRoots 8) (minus offset 8)
+
+public export
+0 r213PairPrefix : LicensedActions r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (r213PairCut 0) (r213PairCut 2)
+r213PairPrefix =
+  LicensedHead {next = r213PairCut 1} (OInsert 4 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl)
+    (LicensedHead {next = r213PairCut 2} (OInsert 0 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl) LicensedEnd)
