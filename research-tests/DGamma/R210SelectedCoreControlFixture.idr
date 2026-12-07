@@ -141,3 +141,40 @@ r210FixtureRight = MkLocatedOpenEpisodeBlock (r210CoreState 4) (r210CoreState 5)
       (NoLifecycleByStep _ _ (\active, same => case same of Refl impossible)
         (NoLifecycleByStep _ _ (\active, same => case same of Refl impossible) NoLifecycleByEnd))))
   NoLifecycleByEnd Refl Refl
+
+public export
+0 r210FixtureDecomposition : ActorBlockDecomposition Nat R45Key Unit String R45Value r45NameEq r45KeyEq [4,5] r210CoreTrace
+r210FixtureDecomposition = MkActorBlockDecomposition pick ordered
+  (\a, b, ain, bin, order => o19OrderedBlockRangesDisjoint r210CoreTrace (pick a ain) (pick b bin) (ordered a b ain bin order))
+  (CoveredOrchestrationStep _ _ Refl (CoveredOrchestrationStep _ _ Refl
+    (CoveredLifecycleStep _ _ Refl Here (CoveredLifecycleStep _ _ Refl Here
+      (CoveredLifecycleStep _ _ Refl (There Here) (CoveredOrchestrationStep _ _ Refl
+        (CoveredOrchestrationStep _ _ Refl (CoveredOrchestrationStep _ _ Refl
+          (CoveredLifecycleStep _ _ Refl (There Here) LifecycleActorsCoveredEnd)))))))))
+  where
+    0 pick : (actor : Nat) -> Elem actor [4,5] -> LocatedOpenEpisodeBlock Nat R45Key Unit String R45Value r45NameEq r45KeyEq actor r210CoreTrace
+    pick 4 member = r210FixtureLeft
+    pick 5 member = r210FixtureRight
+    pick Z member = case member of
+      Here impossible
+      There later => case later of Here impossible; There absent => void (uninhabited absent)
+    pick (S Z) member = case member of
+      Here impossible
+      There later => case later of Here impossible; There absent => void (uninhabited absent)
+    pick (S (S Z)) member = case member of
+      Here impossible
+      There later => case later of Here impossible; There absent => void (uninhabited absent)
+    pick (S (S (S Z))) member = case member of
+      Here impossible
+      There later => case later of Here impossible; There absent => void (uninhabited absent)
+    pick (S (S (S (S (S (S another)))))) member = case member of
+      Here impossible
+      There later => case later of Here impossible; There absent => void (uninhabited absent)
+    0 ordered : (a, b : Nat) -> (ain : Elem a [4,5]) -> (bin : Elem b [4,5]) -> BeforeIn a b [4,5] ->
+      BlockBefore Nat R45Key Unit String R45Value r45NameEq r45KeyEq r210CoreTrace a b (pick a ain) (pick b bin)
+    ordered _ _ ain bin (BeforeHere following) = case following of
+      Here => MkBlockBefore NoTransitions Refl
+      There absent => void (uninhabited absent)
+    ordered _ _ ain bin (BeforeThere following) = case following of
+      BeforeHere absent => void (uninhabited absent)
+      BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
