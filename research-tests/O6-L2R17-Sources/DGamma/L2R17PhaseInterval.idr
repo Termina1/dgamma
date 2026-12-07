@@ -132,3 +132,24 @@ phaseIntervalFromCertifiedPhase phase = MkNativePhaseInterval
     lastStepEnd NoTransitions step NoTransitions counted = Refl
     lastStepEnd NoTransitions step (MoreTransitions next later) counted = absurd (injective counted)
     lastStepEnd (MoreTransitions head rest) step post counted = lastStepEnd rest step post (injective counted)
+
+||| TYPE ONLY: localize an authentic, history-accepted global release in a
+||| contiguous native core. The cut locator alone cannot extract the core
+||| start or the strictly earlier lifecycle. No inhabitant is declared.
+public export
+NativeOwnedIntervalFromReleaseHistoryObligation :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} ->
+  {trace : Transitions first finalState} ->
+  (nameEq : DecEq name) -> (actor : name) -> (component : Component key value world error) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) -> Type
+NativeOwnedIntervalFromReleaseHistoryObligation {name} {key} {world} {error} {value} {trace}
+  nameEq actor component trail =
+  (release : DGamma.L2R3Attached.AttachedRelease name key world error value nameEq actor trace component) ->
+  (0 accepted : phaseReleaseCheck nameEq actor 0 (locatedActionOrdinal (releaseOccurrence release))
+    False (phaseEvents nameEq trail) = True) ->
+  (packet : NativePhaseInterval name key world error value nameEq actor component trace
+    (locatedActionOrdinal (releaseOccurrence release)) **
+    (releasedChild (intervalRelease packet) = releasedChild release,
+     actionBeforeState (releaseOccurrence (intervalRelease packet)) = actionBeforeState (releaseOccurrence release),
+     actionAfterState (releaseOccurrence (intervalRelease packet)) = actionAfterState (releaseOccurrence release)))
