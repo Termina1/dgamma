@@ -167,3 +167,12 @@ export
 twoRetiresNormalized = straightenReleaseRetireRun (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0
   (anchorComponent True) (snd twoRetireReleasePrefix) twoRetireReleaseReady (twoOldRun twoRetireSource)
   (checkedLateRoot4 twoRetireSource) (RetireEmpty (afterLateRoot twoRetireSource))
+
+||| The generic result exposes its actual terminal release placement at 4,
+||| including the checked occurrence and its independent anchor equation.
+export
+0 twoRetireTerminalAtFour : RetireCutPlacement Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (anchorComponent True)
+  (retireRootSchedule {component = anchorComponent True} (snd twoRetireReleasePrefix)
+    (RetireEmpty (anchorState 4)) (terminalRootCheck twoRetiresNormalized) (terminalRetireRun twoRetiresNormalized)) 4
+twoRetireTerminalAtFour = retireNormalizationPlacement twoRetireReleaseReady twoRetiresNormalized
