@@ -87,3 +87,29 @@ o19LocateNativeOccurrence (MoreTransitions head tail) step (OccursLater there) a
   case o19LocateNativeOccurrence tail step there action labelled of
     MkLocatedActionOccurrence chosenBefore chosenAfter earlier found later exact split =>
       MkLocatedActionOccurrence chosenBefore chosenAfter (MoreTransitions head earlier) found later exact (cong (MoreTransitions head) split)
+
+||| Only for a swap ALREADY sanctioned. The pre-left checked Begin supplies
+||| a clean, present (not yet installed) right fiber. On this same original
+||| trace there is no later insertion of its name, root or child.
+export
+0 o19SanctionedRightNoLaterBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState : SystemState name key value world error} -> (source : Transitions initial finalState) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (later : Transitions (blockPreStart (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) finalState) ->
+  appendTransitions (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) later = source ->
+  (parent : Parent name) -> (component : Component key value world error) ->
+  LocatedActionOccurrence (OInsert (actorRight swap) parent component) later -> Void
+o19SanctionedRightNoLaterBirth nameEq keyEq protocol swap source blocks bundle safety unique later exact parent component birth =
+  case o20ObserveActualBegin nameEq keyEq (actorRight swap)
+    (blockPreStart (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (earlyApplicationFinal (safetyRightOpeningEarly safety)) (MkBeginStep (earlyApplicationChecked (safetyRightOpeningEarly safety))) of
+      MkO20BeginObservation owner origin table view found resolved afterShape =>
+        o19PresentExcludesLaterBirth nameEq keyEq protocol source
+          (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) later exact bundle unique (actorRight swap)
+          (MkFiber owner origin False table (Inactive Nothing)) found parent component birth
