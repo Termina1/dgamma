@@ -36,3 +36,30 @@ export
 phasePhysicalEnd phase cut actual = trans
   (cong (transitionCount (phasePrefix phase) +) (phaseReleaseEndsCore phase))
   (justInjective (trans (sym (phaseAnchorEquation phase)) actual))
+
+||| A strict earlier lifecycle forces at least two edges in the core:
+||| one life and the final Remove. Thus its start is no later than end-2.
+export
+0 phaseStartsByPenultimate : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace} ->
+  {entry : RootCatalogEntry name key world error value} ->
+  (phase : ForcedRootPhase name key world error value nameEq keyEq trail entry) -> (slot : Nat) ->
+  (0 actual : anchorOf nameEq keyEq trail (catalogOrdinal entry) = Just (S (S slot))) ->
+  LTE (transitionCount (phasePrefix phase)) slot
+phaseStartsByPenultimate phase slot actual =
+  spanBound (transitionCount (phasePrefix phase)) (transitionCount (phaseCore phase))
+    (replace {p = LTE 2} (sym (phaseReleaseEndsCore phase))
+      (LTESucc (transitive (LTESucc LTEZero) (phaseLifeBeforeRelease phase))))
+    (phasePhysicalEnd phase (S (S slot)) actual)
+  where
+    0 spanBound : (left, size : Nat) -> (0 two : LTE 2 size) ->
+      (0 atEnd : left + size = S (S slot)) -> LTE left slot
+    spanBound left size two atEnd =
+      case replace {p = \end => LTE (S (S left)) end} atEnd
+        (replace {p = \start => LTE start (left + size)}
+          (sym (trans (cong S (trans (cong S (sym (plusZeroRightNeutral left))) (plusSuccRightSucc left 0)))
+            (plusSuccRightSucc left 1)))
+          (plusLteMonotoneLeft left 2 size two)) of
+        LTESucc (LTESucc bound) => bound
