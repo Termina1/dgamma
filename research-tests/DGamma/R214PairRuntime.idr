@@ -256,3 +256,17 @@ pairYieldedReset {actor} stage semantics yieldOrigin = RuntimeClear (stageNameEq
   trans (yieldedGeneratorProjectsStage stage yieldOrigin probe _ _ _
       (pairStageEffectRuns stage semantics yieldOrigin))
     (pairInverseRuns (stageNameEq semantics) (stageKeyEq semantics) actor probe))
+
+||| Complete Eq.54 generator classification on the exact native source.
+||| Change only the owner index via the old generator's own owner equation.
+||| Each effect law is over the proof-free runtime selected by that constructor.
+public export
+0 r214PairGeneratorReset : (actor : Nat) ->
+  (generator : TraceEffectGenerator Nat ToyKey ToyRuntime String ToyValue actor (licensedTrace r213PairPlan)) ->
+  RowReset actor (traceGeneratorMap generator)
+r214PairGeneratorReset actor (ActualForwardGenerator before afterState ne ke action tag checked location matches) =
+  case matches of
+    Refl => pairActualDescriptor before afterState ne ke action tag checked location
+r214PairGeneratorReset actor (IteratorForwardGenerator stage) = pairForwardReset stage (pairStageSemantics stage)
+r214PairGeneratorReset actor (IteratorYieldedGenerator stage yieldOrigin) =
+  pairYieldedReset stage (pairStageSemantics stage) yieldOrigin
