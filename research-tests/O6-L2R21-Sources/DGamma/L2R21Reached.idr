@@ -143,3 +143,13 @@ public export
       OInsertTag (terminalRootCheck twoRetiresNormalized)) (terminalRetireTrace twoRetiresNormalized)))
   (representativeAction reachedPlacedAtFour) (representativeOrdinal reachedPlacedAtFour)
 reachedProductionMember = productionBundleMember (placedMember reachedPlacedAtFour)
+
+||| The terminal trace has no speculative catalog inputs. Derive its whole
+||| catalog from the R20 scan theorem and the actual reached Retire suffix.
+public export
+0 reachedOnlyRoot : scanRootCatalog 0
+  (retireRootSchedule {component = anchorComponent True} (snd twoRetireReleasePrefix)
+    (RetireEmpty (anchorState 4)) (terminalRootCheck twoRetiresNormalized) (terminalRetireRun twoRetiresNormalized))
+  = [MkRootCatalogEntry 4 4 (anchorComponent True)]
+reachedOnlyRoot = fst (retireScheduleScans (snd twoRetireReleasePrefix) twoRetireReleaseReady
+  (RetireEmpty (anchorState 4)) (terminalRootCheck twoRetiresNormalized) (terminalRetireRun twoRetiresNormalized))
