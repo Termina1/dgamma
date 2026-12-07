@@ -150,3 +150,20 @@ nativeGapBirthFacts {name} {key} {world} {error} {value} {nameEq} {keyEq} {root}
     0 gapFacts : (transitionCount delayTrace = n, scanRootCatalog offset (retireSpineTrail delay) = [],
       scanReleaseOrdinals nameEq keyEq observing offset bound (retireSpineTrail delay) = [])
     gapFacts = retireSpineScans nameEq keyEq observing offset bound delay
+
+||| Producer-owned literal native reification and complete source history.
+||| No equality between differently reified availability proofs is required.
+public export
+record ObservedGroupTail (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  {initial, boundary, first, last : SystemState name key value world error}
+  {pre : Transitions initial boundary}
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre)
+  (trace : Transitions first last) where
+  constructor MkObservedGroupTail
+  observedGroupTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace
+  0 noNewGroupRelease : (observing : Component key value world error) -> (offset, bound : Nat) ->
+    scanReleaseOrdinals nameEq keyEq observing offset bound observedGroupTrail = []
+  0 actualLaterMembers : (offset : Nat) -> (entry : RootCatalogEntry name key world error value) ->
+    (0 member : Elem entry (scanRootCatalog offset observedGroupTrail)) ->
+    (LTE offset (catalogOrdinal entry), (bound : Nat) -> scanReleaseOrdinals nameEq keyEq (catalogComponent entry) 0 bound base = [])
