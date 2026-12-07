@@ -292,3 +292,19 @@ o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner _ (ForcedBundleRemov
     o19ForcedNativeRightLabel nameEq keyEq leftOwner rightOwner rest tail
       (snd (alignedAppendSplit (MoreTransitions edge NoTransitions) rest aligned))
       (\first, there => birth first (OccursLater there)) known step member
+
+||| The original right production split, including its independently
+||| observable core labels. No reached data is part of this restricted input.
+public export
+record O19SelectedAttachedBody
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (owner, leftOwner : name)
+  {first, last : SystemState name key value world error} (body : Transitions first last) where
+  constructor MkO19SelectedAttachedBody
+  attachedCoreEnd : SystemState name key value world error
+  attachedCore : Transitions first attachedCoreEnd
+  attachedTail : Transitions attachedCoreEnd last
+  0 attachedCutExact : appendTransitions attachedCore attachedTail = body
+  0 attachedSourceCore : ActorLifecycleCore nameEq owner attachedCore
+  0 attachedSourceTail : OrderedForcedRootBundle nameEq owner attachedCore [] attachedTail
+  0 attachedCoreLabels : O19LocalLabels (O19ExpandedRightLabel leftOwner owner) attachedCore
