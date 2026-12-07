@@ -100,3 +100,26 @@ public export
 advancedRoot4LocalReplay =
   (MkSystemState () (insertBinding @{fst fixtureDictionaries} 4 (freshFiber (anchorComponent True) Root)
     (registry (anchorState 5)) Refl) ** (Refl, Refl))
+
+||| Exact native target after the forced Root4 crossing, but still keeping
+||| the T22 suffix: Root5 THEN Retire3. The final state is literally shared.
+public export
+0 advancedRoot4Diagnostic :
+  (trace : Transitions (anchorState 0) (root5EarlyState True) **
+    DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace)
+advancedRoot4Diagnostic = pack (appendAvailability (snd advancedPreFive)
+  (appendAvailability
+    (nativePairTrail (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (anchorState 5) (fst advancedRoot4LocalReplay) (anchorState 10)
+      (OInsert 4 Root (anchorComponent True)) (ORemove 2) OInsertTag ORemoveTag
+      (fst (snd advancedRoot4LocalReplay)) (snd (snd advancedRoot4LocalReplay)))
+    (nativePairTrail (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (anchorState 10) (root5EarlyState False) (root5EarlyState True)
+      (OInsert 5 Root (anchorComponent False)) (ORetire 3) OInsertTag ORetireTag
+      (earlyChecked root5TerminalSquare) (laterChecked root5TerminalSquare))))
+  where
+    0 pack : {0 trace : Transitions (anchorState 0) (root5EarlyState True)} ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace ->
+      (global : Transitions (anchorState 0) (root5EarlyState True) **
+        DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) global)
+    pack {trace} trail = (trace ** trail)
