@@ -79,3 +79,17 @@ public export
   LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace
 productionAttachedBlock (MkLocatedOpenEpisodeBlockAttached pre opened cut before begin core installed grammar after earlier later active split) =
   MkLocatedOpenEpisodeBlock pre opened cut before begin core installed (productionAttachedBody grammar) after earlier later active split
+
+||| The physical occurrence and its two bounds survive the grammar embedding.
+public export
+0 productionBundleMember : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {action : Action name key value world error} -> {ordinal : Nat} ->
+  DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq trace action ordinal ->
+  DGamma.CP3.AttachedBundleOccurrence name key world error value nameEq keyEq trace action ordinal
+productionBundleMember (DGamma.L2R3AttachedGap.MkAttachedBundleOccurrence actor
+  (MkLocatedOpenEpisodeBlockAttached pre opened end before begin body installed grammar after earlier later active decomp)
+  cut core owned bundle ordered split occurrence offset offsetEq position lower upper) =
+  DGamma.CP3.MkAttachedBundleOccurrence actor
+    (MkLocatedOpenEpisodeBlock pre opened end before begin body installed (productionAttachedBody grammar) after earlier later active decomp)
+    cut core (productionCore owned) bundle (productionOrderedBirths ordered) split occurrence offset offsetEq position lower upper
