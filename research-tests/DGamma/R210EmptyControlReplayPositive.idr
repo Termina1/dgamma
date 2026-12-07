@@ -107,3 +107,12 @@ r210EmptyDiscipline = RegistrationDisciplineStep r210Root1 _ (Z ** Refl)
 r210EmptyTotal NoTransitions = TraceComponentsTotalEnd
 r210EmptyTotal (MoreTransitions step rest) = TraceComponentsTotalStep step rest
   (\fiber, found, active, key, member => case key of _ impossible) (r210EmptyTotal rest)
+
+0 r210EmptyRelated : (left, right : EffectState Nat R23Key R23Value Unit) ->
+  EffectStateRelated r23KeyEq left right
+r210EmptyRelated (MkEffectState () leftTables) (MkEffectState () rightTables) =
+  MkEffectStateRelated Refl (\selected => trans (empty (leftTables selected)) (sym (empty (rightTables selected))))
+  where
+    0 empty : (table : CoeffectContext R23Key R23Value) -> bindings table = []
+    empty (MkCoeffectContext [] _) = Refl
+    empty (MkCoeffectContext (Bind key _ :: _) _) = case key of _ impossible
