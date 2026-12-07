@@ -76,3 +76,10 @@ r210CoreEdge (FS (FS (FS (FS FZ)))) = Fired r45NameEq r45KeyEq (LBegin 5) LBegin
 r210CoreEdge (FS (FS (FS (FS (FS FZ))))) = Fired r45NameEq r45KeyEq (OInsert 6 (ChildOf 5) r45Child) OInsertTag Refl
 r210CoreEdge (FS (FS (FS (FS (FS (FS FZ)))))) = Fired r45NameEq r45KeyEq (ORetire 6) ORetireTag Refl
 r210CoreEdge (FS (FS (FS (FS (FS (FS (FS FZ))))))) = Fired r45NameEq r45KeyEq (ORemove 6) ORemoveTag Refl
+
+||| Observe the actual fully reduced checked Finish. Its destination is
+||| selected by the native evaluator, not equated to a guessed table proof.
+public export
+0 r210CoreFinish : (end : SystemState Nat R45Key R45Value Unit String **
+  checkedApplyAction @{r45NameEq} @{r45KeyEq} (LAdvance 5) (r210CoreState 8) = Just (LFinishTag, end))
+r210CoreFinish = (_ ** Refl)
