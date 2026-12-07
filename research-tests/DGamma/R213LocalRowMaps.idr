@@ -63,3 +63,8 @@ totalRowWrite nameEq actor update = MkTotalRowMap update outputs
           effectTables (setEffectTable @{nameEq} actor (update (effectTables origin actor)) origin) other = effectTables origin other
         foreignAt origin other different (Yes same) exact = void (different same)
         foreignAt origin other _ observed@(No different) exact = observedRowWrite nameEq actor other (update (effectTables origin actor)) origin observed exact
+
+public export
+0 totalRowIdentity : {name, key, world : Type} -> {value : key -> Type} ->
+  (actor : name) -> TotalRowMap name key world value actor partialIdentity
+totalRowIdentity actor = MkTotalRowMap id (\origin => (origin ** (Refl, Refl, Refl, \other, different => Refl)))
