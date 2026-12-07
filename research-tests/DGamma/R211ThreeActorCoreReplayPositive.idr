@@ -95,3 +95,12 @@ r211Trace = (MoreTransitions (r211Edge FZ) (MoreTransitions (r211Edge (FS FZ)) (
 r211CarrierTotal NoTransitions = TraceComponentsTotalEnd
 r211CarrierTotal (MoreTransitions step rest) = TraceComponentsTotalStep step rest
   (\fiber, found, active, key, member => case key of _ impossible) (r211CarrierTotal rest)
+
+0 r211CarrierRelated : (left, right : EffectState Nat R23Key R23Value Unit) ->
+  EffectStateRelated r23KeyEq left right
+r211CarrierRelated (MkEffectState () leftTables) (MkEffectState () rightTables) =
+  MkEffectStateRelated Refl (\selected => trans (empty (leftTables selected)) (sym (empty (rightTables selected))))
+  where
+    0 empty : (table : CoeffectContext R23Key R23Value) -> bindings table = []
+    empty (MkCoeffectContext [] _) = Refl
+    empty (MkCoeffectContext (Bind key _ :: _) _) = case key of _ impossible
