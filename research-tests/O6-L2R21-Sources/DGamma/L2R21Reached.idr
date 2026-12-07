@@ -132,3 +132,14 @@ reachedOriginalBlock = originalReleaseBlock reachedReleaseEpisode suffix
     suffix = appendTransitions (twoOldRetires twoRetireSource)
       (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
         OInsertTag (checkedLateRoot4 twoRetireSource)) NoTransitions)
+
+||| The same attained index has a member of the frozen CP3 grammar, not
+||| merely a same-word native run or a conversion between different traces.
+public export
+0 reachedProductionMember : DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (appendTransitions (fst twoRetireReleasePrefix) (MoreTransitions
+    (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+      OInsertTag (terminalRootCheck twoRetiresNormalized)) (terminalRetireTrace twoRetiresNormalized)))
+  (representativeAction reachedPlacedAtFour) (representativeOrdinal reachedPlacedAtFour)
+reachedProductionMember = productionBundleMember (placedMember reachedPlacedAtFour)
