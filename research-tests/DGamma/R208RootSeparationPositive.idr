@@ -11,6 +11,8 @@ import DGamma.CP3
 import DGamma.Section3Example
 import DGamma.CP5O19AttachedPairsSpike
 import DGamma.CP5O19RootInputSeparationSpike
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O20BlockResolverFrameSpike
 import DGamma.R206AttachedGrammarPositive
 import Data.List
 import Data.List.Elem
@@ -73,3 +75,25 @@ r208OneExternalBlockWithControls = Left (o19ExpandedCoreNoRoot
   (CoreChildRemoveStep r206ReleaseEdge NoTransitions 1
     (retireFiber (freshFiber DGamma.CalculusChecks.providerComponent (ChildOf 0)))
     Refl Refl Refl CoreLifecycleEnd))
+
+||| This actual attached-body fragment has NO generated child named 2, yet
+||| DOES insert root 2 after its native child release. Consequently the named
+||| right-owner restriction is not a consequence of NoGeneratedChild, even
+||| on a native production grammar. This is NOT a complete Begin countermodel.
+export
+0 r208ForcedRootNotExcludedByChildCheck :
+  ( NoGeneratedChild 2
+      (MoreTransitions r206ReleaseEdge (MoreTransitions r206RootInsertEdge
+        (MoreTransitions r206RootRetireEdge (MoreTransitions r206RootRemoveEdge NoTransitions))))
+  , Not (O20AttachedRightOwnerExclusion Nat ToyKey ToyRuntime String ToyValue 2
+      (MoreTransitions r206ReleaseEdge (MoreTransitions r206RootInsertEdge
+        (MoreTransitions r206RootRetireEdge (MoreTransitions r206RootRemoveEdge NoTransitions)))))
+  )
+r208ForcedRootNotExcludedByChildCheck =
+  ( NoGeneratedChildStep _ _ (\parent, component, same => case same of Refl impossible)
+      (NoGeneratedChildStep _ _ (\parent, component, same => case same of Refl impossible)
+        (NoGeneratedChildStep _ _ (\parent, component, same => case same of Refl impossible)
+          (NoGeneratedChildStep _ _ (\parent, component, same => case same of Refl impossible) NoGeneratedChildEnd)))
+  , \excluded => excludesRightRootInsert excluded r206RootInsertEdge (OccursLater OccursHere)
+      DGamma.CalculusChecks.providerComponent Refl
+  )
