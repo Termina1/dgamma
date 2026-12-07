@@ -96,3 +96,20 @@ triLeaf : Maybe Nat -> Component Nat (\key => Unit) Unit String
 triLeaf Nothing = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpec [] UniqueNil) []
 triLeaf (Just provision) = MkComponent (MkCoeffectSpec [] UniqueNil)
   (MkCoeffectSpec [provision] (UniqueCons (\member => uninhabited member) UniqueNil)) []
+
+||| The selected episode executes a real nonempty program and its tagged
+||| step licenses the release child's actual registration from a fresh name.
+public export
+triHost : Component Nat (\key => Unit) Unit String
+triHost = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpec [] UniqueNil)
+  [MkStepEffect (Just 7) (\_, local => Right (local, id)) witness]
+  where
+    0 witness : {auto keyEq : DecEq Nat} ->
+      (caps : DepValues Nat (\key => Unit) []) ->
+      (before, after : LocalState Nat (\key => Unit) Unit (MkCoeffectSpec [] UniqueNil)) ->
+      (undo : LocalState Nat (\key => Unit) Unit (MkCoeffectSpec [] UniqueNil) ->
+        LocalState Nat (\key => Unit) Unit (MkCoeffectSpec [] UniqueNil)) ->
+      Right {a = String} (before, id) = Right (after, undo) ->
+      normalizeLocal (MkCoeffectSpec [] UniqueNil) before = before ->
+      undo (normalizeLocal (MkCoeffectSpec [] UniqueNil) after) = before
+    witness caps before _ _ Refl canonical = canonical
