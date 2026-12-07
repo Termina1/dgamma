@@ -151,3 +151,12 @@ r212Segment start width fit = DPair.fst (r212AlignedSegment start width fit)
 public export
 0 r212FixtureTrace : Transitions (r212FixtureState 0) (r212FixtureState 12)
 r212FixtureTrace = r212Segment 0 12 reflexive
+
+public export
+0 r212FixtureTotal : TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r212FixtureTrace
+r212FixtureTotal = extract (checkTraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r212FixtureTrace) Refl
+  where
+    0 extract : (result : Maybe (TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r212FixtureTrace)) ->
+      isJust result = True -> TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r212FixtureTrace
+    extract Nothing passes = case passes of Refl impossible
+    extract (Just totality) passes = totality
