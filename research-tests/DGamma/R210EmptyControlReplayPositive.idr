@@ -181,3 +181,23 @@ r210EmptyMapsCommute left right leftRespects rightRespects origin =
           leftRuns (leftRespects (r210EmptyRelated origin afterRight)))
         (replace {p = \output => PartialRelated (EffectState Nat R23Key R23Value Unit) (EffectStateRelated r23KeyEq) output (right afterLeft)}
           rightRuns (rightRespects (r210EmptyRelated origin afterLeft)))
+
+0 r210EmptyIndependent :
+  {before, afterState : SystemState Nat R23Key R23Value Unit Unit} ->
+  {trace : Transitions before afterState} -> TraceIndependent Nat R23Key Unit Unit R23Value r23KeyEq trace
+r210EmptyIndependent = MkTraceIndependent
+  (\left, right, distinct, leftT, rightT => r210EmptyMapsCommute
+    (runTraceEffectTransformation leftT) (runTraceEffectTransformation rightT)
+    (r210EmptyTransformationRespects leftT) (r210EmptyTransformationRespects rightT))
+  (\left, right, distinct, stage, foreign, origin => stable stage
+    (runTraceEffectTransformation foreign) origin (runTraceEffectTransformation foreign origin) Refl)
+  where
+    0 stable : {actor : Nat} ->
+      (stage : IteratorStage Nat R23Key Unit Unit R23Value actor trace) ->
+      (foreign : PartialMap (EffectState Nat R23Key R23Value Unit)) ->
+      (origin : EffectState Nat R23Key R23Value Unit) ->
+      (observed : Maybe (EffectState Nat R23Key R23Value Unit)) ->
+      foreign origin = observed -> IteratorOutcomeStableUnder r23KeyEq stage foreign origin
+    stable stage foreign origin Nothing exact = rewrite exact in ()
+    stable stage foreign origin (Just moved) exact = rewrite exact in
+      iteratorStageOutcomeRelated r23KeyEq stage moved origin (r210EmptyRelated moved origin)
