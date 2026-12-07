@@ -98,3 +98,26 @@ frontSilentNativeStep {source} nameEq keyEq whole ordinal seen (Fired ne ke acti
     headSilent False True (a, b) = Refl
     headSilent True False (a, b) = Refl
     headSilent True True (a, b) = Refl
+
+||| Owned core heads do not constrain the later accepted region. We retain
+||| their physical offset and actual lifecycle-seen bit, not an empty prefix.
+export
+0 frontAcrossOwnedPrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final, source, mid, last : SystemState name key value world error} ->
+  {global : Transitions initial final} -> {pre : Transitions source mid} -> {post : Transitions mid last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner : name) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value global) ->
+  (ordinal : Nat) -> (seen : Bool) ->
+  (prior : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (suffix : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value post) ->
+  (0 owned : All (\event => fst event = Just owner) (phaseEvents nameEq prior)) ->
+  (0 tailOK : (flag : Bool) -> scanFrontDisposition nameEq keyEq whole (transitionCount pre + ordinal) flag suffix = (True, True)) ->
+  scanFrontDisposition nameEq keyEq whole ordinal seen (appendAvailability prior suffix) = (True, True)
+frontAcrossOwnedPrefix nameEq keyEq owner whole ordinal seen (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) suffix [] tailOK = tailOK seen
+frontAcrossOwnedPrefix {post} nameEq keyEq owner whole ordinal seen
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest tail) suffix (found :: restOwned) tailOK =
+  trans (frontSilentNativeStep nameEq keyEq whole ordinal seen (Fired ne ke action tag checked)
+    (appendAvailability tail suffix) (ownerExcludesRootInput nameEq source action owner found))
+    (frontAcrossOwnedPrefix nameEq keyEq owner whole (S ordinal) (seen || isLifecycleAction action) tail suffix restOwned
+      (\flag => replace {p = \at => scanFrontDisposition nameEq keyEq whole at flag suffix = (True, True)}
+        (plusSuccRightSucc (transitionCount rest) ordinal) (tailOK flag)))
