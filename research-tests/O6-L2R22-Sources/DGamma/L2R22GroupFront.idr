@@ -121,3 +121,46 @@ frontAcrossOwnedPrefix {post} nameEq keyEq owner whole ordinal seen
     (frontAcrossOwnedPrefix nameEq keyEq owner whole (S ordinal) (seen || isLifecycleAction action) tail suffix restOwned
       (\flag => replace {p = \at => scanFrontDisposition nameEq keyEq whole at flag suffix = (True, True)}
         (plusSuccRightSucc (transitionCount rest) ordinal) (tailOK flag)))
+
+||| Origin reconstruction uses the physical latest matching birth. It does
+||| not compare dictionaries or assume that a same-name earlier entry is absent.
+export
+0 originsAtBothBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (first, second : RootCatalogEntry name key world error value) ->
+  (0 order : LT (catalogOrdinal first) (catalogOrdinal second)) ->
+  (rootOriginAt nameEq (catalogRoot first) (catalogOrdinal first) [first, second] = Just (catalogOrdinal first),
+   rootOriginAt nameEq (catalogRoot second) (catalogOrdinal second) [first, second] = Just (catalogOrdinal second))
+originsAtBothBirths {name} {key} {world} {error} {value} nameEq first second order =
+  case groupNatComparisons (catalogOrdinal first) (catalogOrdinal second) order of
+    (firstLe, secondLe, before, notAfter, _, _, _, _, _, _, _, _) =>
+      (cong observedLatest (filterObservedTwo
+        (\entry => catalogOrdinal entry <= catalogOrdinal first && isYes (decEq @{nameEq} (catalogRoot first) (catalogRoot entry)))
+        first second True False (onLe firstLe (sameName (catalogRoot first))) (offLe notAfter)),
+       laterOrigin (isYes (decEq @{nameEq} (catalogRoot second) (catalogRoot first))) Refl before secondLe)
+  where
+    0 observedLatest : List (RootCatalogEntry name key world error value) -> Maybe Nat
+    observedLatest xs = map pred (lastReleaseCut (map catalogOrdinal xs))
+    0 self : (n : name) -> (answer : Dec (n = n)) -> isYes answer = True
+    self n (Yes ok) = Refl
+    self n (No bad) = absurd (bad Refl)
+    0 sameName : (n : name) -> isYes (decEq @{nameEq} n n) = True
+    sameName n = self n (decEq @{nameEq} n n)
+    0 offLe : {before, yesName : Bool} -> (0 early : before = False) -> (before && yesName) = False
+    offLe Refl = Refl
+    0 onLe : {before, yesName, seen : Bool} -> (0 early : before = True) -> (0 match : yesName = seen) -> (before && yesName) = seen
+    onLe Refl Refl = Refl
+    0 strictCompare : (x, y : Nat) -> (0 strict : LT x y) -> compareNat x y = LT
+    strictCompare Z (S y) _ = Refl
+    strictCompare (S x) (S y) (LTESucc strict) = strictCompare x y strict
+    strictCompare x Z strict = absurd strict
+    0 laterOrigin : (seen : Bool) -> (0 earlierName : isYes (decEq @{nameEq} (catalogRoot second) (catalogRoot first)) = seen) ->
+      (0 before : (catalogOrdinal first <= catalogOrdinal second) = True) ->
+      (0 secondLe : (catalogOrdinal second <= catalogOrdinal second) = True) ->
+      rootOriginAt nameEq (catalogRoot second) (catalogOrdinal second) [first, second] = Just (catalogOrdinal second)
+    laterOrigin False earlierName before secondLe = cong observedLatest
+      (filterObservedTwo (\entry => catalogOrdinal entry <= catalogOrdinal second && isYes (decEq @{nameEq} (catalogRoot second) (catalogRoot entry)))
+        first second False True (onLe before earlierName) (onLe secondLe (sameName (catalogRoot second))))
+    laterOrigin True earlierName before secondLe = trans (cong observedLatest
+      (filterObservedTwo (\entry => catalogOrdinal entry <= catalogOrdinal second && isYes (decEq @{nameEq} (catalogRoot second) (catalogRoot entry)))
+        first second True True (onLe before earlierName) (onLe secondLe (sameName (catalogRoot second)))))
+      (rewrite strictCompare (catalogOrdinal first) (catalogOrdinal second) order in Refl)
