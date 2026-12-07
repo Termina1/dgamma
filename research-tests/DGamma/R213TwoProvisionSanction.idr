@@ -192,3 +192,7 @@ r213PairBundleGivenIndependent independence = MkReplayInvariantBundle
     0 parents : RegistryParentRanksIncrease r174ProvisionProtocol (the (DecEq Nat) %search) (r213PairCut 18)
     parents = reachedRegistryParentRanksIncrease r174ProvisionProtocol (the (DecEq Nat) %search)
       (the (DecEq ToyKey) %search) reached (licensedProvenance r213PairPlan)
+
+public export
+r213PairSwap : AdjacentActorOrderSwap Nat [4,0] [0,4]
+r213PairSwap = MkAdjacentActorOrderSwap [] 4 0 [] Refl Refl (\same => case same of Refl impossible)
