@@ -113,3 +113,22 @@ advancedRoot4BreaksPhaseFamily phases = phasePenultimateRootContradiction
       (snd (snd (snd advancedRoot4CatalogAndSeed)))))
   5 4 (anchorComponent True) (snd (snd (snd advancedRoot4ReleaseFacts)))
   (snd (advancedRoot4Crossing advancedRoot4DiagnosticPassage Refl Refl Refl))
+
+||| The diagnostic crossing preserves the FULL native external relation.
+||| Remove2 is internal at both reached sources; the tail still matches
+||| Root5, independently skipping the child3 control in each run.
+export
+0 advancedRoot4DiagnosticExternal : SameExternalOrchestration (fst fixtureDictionaries)
+  (fst root5Advanced) (fst advancedRoot4Diagnostic)
+advancedRoot4DiagnosticExternal = nativePassageExternal (fst fixtureDictionaries) 0 advancedRoot4DiagnosticPassage
+  (snd advancedPreFive) [Refl, Refl, Refl, Refl, Refl] Refl Refl
+  (MatchExternalInput (OInsert 5 Root (anchorComponent False))
+    (passageNewRoot root5PrimitivePassage) (MoreTransitions (passageNewCross root5PrimitivePassage) NoTransitions) (RootInsertStep Refl)
+    (passageNewRoot root5PrimitivePassage) (MoreTransitions (passageNewCross root5PrimitivePassage) NoTransitions) (RootInsertStep Refl)
+    Refl Refl
+    (SkipLeftInternal (passageNewCross root5PrimitivePassage) NoTransitions
+      (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries)
+        (passageNewCross root5PrimitivePassage) root)) (Refl {x = Just (the Nat 0)})))
+      (SkipRightInternal (passageNewCross root5PrimitivePassage) NoTransitions
+        (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries)
+          (passageNewCross root5PrimitivePassage) root)) (Refl {x = Just (the Nat 0)}))) SameExternalOrchestrationEnd)))
