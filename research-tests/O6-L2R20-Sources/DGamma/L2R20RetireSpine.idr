@@ -133,3 +133,21 @@ ownedTrailsAppend nameEq owner (DGamma.CP5AvailabilityAwarePlacement.Availabilit
 ownedTrailsAppend nameEq owner
   (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later)
   right (headOwned :: tailOwned) afterOwned = headOwned :: ownedTrailsAppend nameEq owner later right tailOwned afterOwned
+
+||| Every edge of the admitted run is classified internal at its own
+||| source. The role follows from the actual installed child lookup.
+export
+0 retireSpineOwned : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {first, last : SystemState name key value world error} -> {n : Nat} -> {trace : Transitions first last} ->
+  (run : RetireSpine nameEq keyEq root owner n trace) ->
+  All (\event => fst event = Just owner) (phaseEvents nameEq (retireSpineTrail run))
+retireSpineOwned (RetireEmpty state) = []
+retireSpineOwned {nameEq} {owner} (RetireSnoc {cut} {last} earlier latest) =
+  ownedTrailsAppend nameEq owner (retireSpineTrail earlier)
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (foreignRetireEdge latest) NoTransitions
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd last))
+    (retireSpineOwned earlier) (owned :: [])
+  where
+    0 owned : phaseActionOwner nameEq cut (ORetire (retiredChild latest)) = Just owner
+    owned = rewrite retireFound latest in cong phaseParentOwner (retireParent latest)
