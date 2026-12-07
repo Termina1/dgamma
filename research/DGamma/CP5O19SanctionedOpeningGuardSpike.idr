@@ -7,6 +7,7 @@ import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ImmutableBirthMetadataSpike
+import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19CartesianLengthSpike
 import DGamma.CP5O19SurfaceSpike
@@ -34,3 +35,39 @@ o19LocatedOrdinalBound (MkLocatedActionOccurrence before afterState prefixTrace 
       replace {p = LTE (S (transitionCount prefixTrace))}
         (plusSuccRightSucc (transitionCount prefixTrace) (transitionCount tail))
         (LTESucc (lteAddRight (transitionCount prefixTrace)))
+
+||| A present name has a birth strictly within the already-executed prefix.
+||| Any birth in the actual suffix would have a different original ordinal,
+||| contradicting global raw-name insertion uniqueness. No state persistence
+||| hypothesis is taken here (removal is still possible).
+export
+0 o19PresentExcludesLaterBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, cut, finalState : SystemState name key value world error} ->
+  (whole : Transitions initial finalState) -> (earlier : Transitions initial cut) -> (later : Transitions cut finalState) ->
+  appendTransitions earlier later = whole ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq whole ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq whole ->
+  (selected : name) -> (fiber : Fiber name key value world error) -> lookupFiber @{nameEq} selected (registry cut) = Just fiber ->
+  (parent : Parent name) -> (component : Component key value world error) ->
+  LocatedActionOccurrence (OInsert selected parent component) later -> Void
+o19PresentExcludesLaterBirth {name} {key} {world} {error} {value} nameEq keyEq protocol whole earlier later exact bundle unique selected fiber found
+  parent component (MkLocatedActionOccurrence laterBefore laterAfter laterPrefix laterStep laterTail laterAction laterSplit) =
+    exclude (rawMetadataBirthAtPrefix name key world error value nameEq keyEq earlier earlier NoTransitions
+      (currentBirthTraceAppendEmpty name key world error value earlier)
+      (fst (alignedAppendSplit earlier later (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym exact) (replayAligned bundle))))
+      (replayInitialEmpty bundle) selected fiber found)
+  where
+    0 exclude : LocatedActionOccurrence (OInsert selected (fiberParent fiber) (fiberComponent fiber)) earlier -> Void
+    exclude birth@(MkLocatedActionOccurrence before afterState earlyPrefix earlyStep earlyTail earlyAction earlySplit) =
+      succNotLTEpred (transitive (o19LocatedOrdinalBound birth)
+        (replace {p = LTE (transitionCount earlier)}
+          (sym (trans (uniqueInsertionPosition unique selected (fiberParent fiber) parent (fiberComponent fiber) component
+            (MkLocatedActionOccurrence before afterState earlyPrefix earlyStep (appendTransitions earlyTail later) earlyAction
+              (trans (sym (appendTransitionsAssociative earlyPrefix (MoreTransitions earlyStep earlyTail) later))
+                (trans (cong (\segment => appendTransitions segment later) earlySplit) exact)))
+            (MkLocatedActionOccurrence laterBefore laterAfter (appendTransitions earlier laterPrefix) laterStep laterTail laterAction
+              (trans (appendTransitionsAssociative earlier laterPrefix (MoreTransitions laterStep laterTail))
+                (trans (cong (appendTransitions earlier) laterSplit) exact))))
+            (o19TransitionCountAppend earlier laterPrefix))) (lteAddRight (transitionCount earlier))))
