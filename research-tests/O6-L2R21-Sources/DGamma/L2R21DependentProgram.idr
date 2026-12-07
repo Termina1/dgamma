@@ -211,3 +211,23 @@ observingProtocol = MkRegistrationProtocol (\_ => Just (programLeaf (Just False)
       Elem wanted (dependencies (componentProvisions provider)) -> Elem wanted (dependencies (componentDependencies consumer)) -> LT p c
     precedence provider consumer p c pRank cRank wanted supplies consumes =
       precedes (decode (ranks provider) pRank) (decode (ranks consumer) cRank) wanted supplies consumes
+
+||| The Begin and Finish payloads use the same captured provider view.
+||| The latter is calculated by running the one effect on the actual
+||| committed Bool; it retains the resulting inverse and confined table.
+public export
+observingPayload : Bool -> Fiber Nat Bool ProgramValue Bool String
+observingPayload False = setFiberLifecycle (freshFiber observingComponent Root)
+  (Reloading (componentProgram observingComponent) id (ProviderView 0 EmptyView))
+observingPayload True = finish (runStepEffect (head (componentProgram observingComponent))
+  (OneDepValue True NoDepValues) (MkLocalState False
+    (restrictOwnedPreservingOrder @{snd fixtureDictionaries} (componentProvisions observingComponent)
+      (ownedValues (fiberTable (freshFiber {name = Nat} observingComponent Root))))))
+  where
+    finish : Either String (LocalState Bool ProgramValue Bool (componentProvisions observingComponent),
+      LocalState Bool ProgramValue Bool (componentProvisions observingComponent) ->
+      LocalState Bool ProgramValue Bool (componentProvisions observingComponent)) -> Fiber Nat Bool ProgramValue Bool String
+    finish (Left issue) = setFiberLifecycle (freshFiber observingComponent Root)
+      (Unloading id (ProviderView 0 EmptyView) (Just issue))
+    finish (Right (local, undo)) = setFiberRuntime (freshFiber observingComponent Root) (localTable local)
+      (Active (pushLocalUndo @{snd fixtureDictionaries} (componentProvisions observingComponent) id undo) (ProviderView 0 EmptyView))
