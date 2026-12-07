@@ -48,6 +48,7 @@ scanNoParentRecovery parent (MoreTransitions step rest) =
       Just tail => Just (NoParentRecoveryStep step rest
         (\observed => excluded (recoveryOwnerSound step parent observed)) tail)
 
+public export
 0 observedRetirement : {name, key, world, error : Type} -> {value : key -> Type} ->
   DecEq name => (action : Action name key value world error) -> (child : name) ->
   Maybe (action = ORetire child)
@@ -124,6 +125,7 @@ licensedAlignment LicensedEnd = AlignedEnd
 licensedAlignment (LicensedHead action tag checked license rest) =
   AlignedStep action tag checked (licensedTrace rest) (licensedAlignment rest)
 
+public export
 0 scanRegistrationHead : {name, key, world, error : Type} -> {value : key -> Type} ->
   (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) ->
   {first, next, last : SystemState name key value world error} ->
@@ -238,3 +240,17 @@ checkedLicensedDiscipline plan = extract (scanLicensedDiscipline plan)
       isJust result = True -> RegistrationDiscipline protocol nameEq (licensedTrace plan)
     extract Nothing passed = case passed of Refl impossible
     extract (Just discipline) passed = discipline
+
+||| The rank premise is already stored by the license producer, independently
+||| of whether a future suffix passes the retirement scanner.
+public export
+0 licensedProvenance : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} ->
+  (plan : LicensedActions protocol nameEq keyEq first last) ->
+  RegistrationProvenance protocol nameEq (licensedTrace plan)
+licensedProvenance LicensedEnd = RegistrationProvenanceEnd
+licensedProvenance {nameEq} {keyEq} (LicensedHead action tag checked license rest) =
+  RegistrationProvenanceStep (Fired nameEq keyEq action tag checked) (licensedTrace rest)
+    license (licensedProvenance rest)
