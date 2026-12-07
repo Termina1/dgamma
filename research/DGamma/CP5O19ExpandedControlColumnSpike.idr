@@ -73,3 +73,20 @@ o19ControlRowOriginPositions {source} {earlier} {spine} row =
         (transitionCount earlier) (transitionCount earlier + transitionCount spine)
         (\index, bound => o19IdentityOrdinalMapPoint source (transitionCount earlier + index))
         (o19IdentityOrdinalMapPoint source (transitionCount earlier + transitionCount spine))))
+
+||| Nonempty left spine supplies a nonempty native chain, not a separately
+||| chosen sequence of equivalent states. The chain projection is exact.
+export
+0 o19ControlColumnNonEmpty :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, before, leftMiddle, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> {earlier : Transitions initial before} ->
+  {head : Transition before leftMiddle} -> {rest : Transitions leftMiddle rightBefore} ->
+  {right : Transition rightBefore rightAfter} -> {later : Transitions rightAfter sourceFinal} ->
+  {controlled : name} -> {fiber : Fiber name key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier (MoreTransitions head rest) right later controlled fiber) ->
+  O19NonEmptyChain name key world error value protocol nameEq keyEq (cursorDerivation (mixedRowCursor (wordRow (controlWord row))))
+o19ControlColumnNonEmpty row =
+  o19ObserveNonEmptyChain (cursorDerivation (mixedRowCursor (wordRow (controlWord row))))
+    (\zero => uninhabited (trans (sym (mixedRowNodeCount (wordRow (controlWord row)))) zero))
