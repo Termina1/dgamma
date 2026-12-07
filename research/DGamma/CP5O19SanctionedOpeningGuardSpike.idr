@@ -407,3 +407,53 @@ o19SanctionedCoreLeftOneExternal nameEq swap safety core =
     (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
     (o19ActivationInternal nameEq (beginTransition (blockOpening (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))) (PaperBeginStep Refl Refl))
     (o19ExpandedCoreNoRoot core))
+
+||| Opposite-side birth guard. The original left actor was present at its
+||| own checked opening. A name with an ACTUAL birth in the selected right
+||| body, even a forced root, cannot be that left actor. Mere prior-root list
+||| membership is not taken as a physical original birth.
+export
+0 o19SanctionedRightBirthDistinctFromLeft :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState, birthBefore, birthAfter : SystemState name key value world error} -> (source : Transitions initial finalState) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (birth : Transition birthBefore birthAfter) ->
+  OccursIn birth (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  (controlled : name) -> (parent : Parent name) -> (component : Component key value world error) ->
+  transitionAction birth = OInsert controlled parent component -> Not (controlled = actorLeft swap)
+o19SanctionedRightBirthDistinctFromLeft nameEq keyEq protocol swap source blocks bundle safety unique birth there controlled parent component labelled same =
+  exclude (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))
+    (safetyBlocksOrdered safety) there
+  where
+    0 exclude :
+      (left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source) ->
+      (right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source) ->
+      (order : BlockBefore name key world error value nameEq keyEq source (actorLeft swap) (actorRight swap) left right) ->
+      OccursIn birth (blockBody right) -> Void
+    exclude left right order member =
+      frame (appendTransitions (actorBlockTrace left) (betweenBlocks order))
+        (appendTransitions (actorBlockTrace right) (traceAfterBlock right))
+        (trans (cong (appendTransitions (traceBeforeBlock left)) (appendTransitionsAssociative (actorBlockTrace left) (betweenBlocks order)
+          (appendTransitions (actorBlockTrace right) (traceAfterBlock right)))) (o19ActualBlockSpines left right order))
+        (appendLeftOccurrenceEmbedding (actorBlockTrace right) (traceAfterBlock right) birth (OccursLater member))
+      where
+        0 frame : (window : Transitions (blockPreStart left) (blockPreStart right)) ->
+          (suffix : Transitions (blockPreStart right) finalState) ->
+          appendTransitions (traceBeforeBlock left) (appendTransitions window suffix) = source -> OccursIn birth suffix -> Void
+        frame window suffix exact inSuffix =
+          case o20ObserveActualBegin nameEq keyEq (actorLeft swap) (blockPreStart left) (blockStart left) (blockOpening left) of
+            MkO20BeginObservation own birthParent table view found resolved afterShape =>
+              o19PresentExcludesLaterBirth nameEq keyEq protocol source (traceBeforeBlock left) (appendTransitions window suffix) exact bundle unique
+                (actorLeft swap) (MkFiber own birthParent False table (Inactive Nothing)) found parent component
+                (o19LocateNativeOccurrence (appendTransitions window suffix) birth (appendIntoSuffix window suffix inSuffix)
+                  (OInsert (actorLeft swap) parent component) (trans labelled (cong (\owner => OInsert owner parent component) same)))
+          where
+            0 appendIntoSuffix : {from : SystemState name key value world error} -> (first : Transitions from (blockPreStart right)) ->
+              (following : Transitions (blockPreStart right) finalState) -> OccursIn birth following -> OccursIn birth (appendTransitions first following)
+            appendIntoSuffix NoTransitions following inFollowing = inFollowing
+            appendIntoSuffix (MoreTransitions step rest) following inFollowing = OccursLater (appendIntoSuffix rest following inFollowing)
