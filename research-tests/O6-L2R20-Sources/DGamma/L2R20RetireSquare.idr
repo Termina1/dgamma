@@ -1,0 +1,58 @@
+module DGamma.L2R20RetireSquare
+
+import Builtin
+import Prelude.Types
+import Prelude.Basics
+import Prelude.Interfaces
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.CP4DeletionCommuteCore
+import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4DeletionSelectedForeignOrchestration
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.CP5L2R1ChildRelocation
+import DGamma.L2R2CheckedSnapshot
+import DGamma.L2R2RetireInsert
+import DGamma.L2R4InsertReplay
+import DGamma.L2R5Extensional
+import DGamma.L2R11ClassifierSquare
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+
+||| Reverse the native Retire effects on name freshness and declaration
+||| disjointness. Derive a checked early Root insertion from the historical
+||| checked pair; its applicability is not a predicate assumed of the target.
+export
+0 checkedRootBeforeRetire : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, child : name) ->
+  (component : Component key value world error) ->
+  (source, retired, oldEnd : SystemState name key value world error) ->
+  (0 different : Not (child = root)) ->
+  (0 valid : registryWellFormed @{nameEq} @{keyEq} source = True) ->
+  (0 oldRetire : checkedApplyAction @{nameEq} @{keyEq} (ORetire child) source = Just (ORetireTag, retired)) ->
+  (0 oldRoot : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) retired = Just (OInsertTag, oldEnd)) ->
+  (early : SystemState name key value world error **
+    checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) source = Just (OInsertTag, early))
+checkedRootBeforeRetire {name} {key} {world} {error} {value} nameEq keyEq root child component
+  (MkSystemState ambient fibers) retired oldEnd different valid oldRetire oldRoot =
+  case retireSuccessView nameEq keyEq child ambient fibers ORetireTag retired
+    (checkedActionProjects nameEq keyEq (ORetire child) (MkSystemState ambient fibers) retired ORetireTag oldRetire) of
+    MkRetireSuccessView old found =>
+      case foreignInsertPlanView nameEq keyEq root Root component ambient
+        (replaceBinding @{nameEq} child (retireFiber old) fibers) OInsertTag oldEnd
+        (checkedActionProjects nameEq keyEq (OInsert root Root component)
+          (MkSystemState ambient (replaceBinding @{nameEq} child (retireFiber old) fibers)) oldEnd OInsertTag oldRoot) of
+        MkForeignInsertPlanView absent free =>
+          case checkedRootInsert nameEq keyEq root component ambient fibers
+            (trans (sym (lookupReplaceOther @{nameEq} root child (\same => different (sym same)) (retireFiber old) fibers)) absent)
+            (trans (sym (provisionsDisjointRetireEntries nameEq keyEq (componentProvisions component)
+              (bindings fibers) child old (lookupFiberEntries nameEq child old fibers found)))
+              (trans (cong (provisionsDisjointFrom {name} {key} {world} {error} {value} @{keyEq} (componentProvisions component))
+                (sym (replaceBindingRuntimeBindings nameEq child (retireFiber old) fibers))) free)) valid of
+            MkCheckedSnapshotStep early checked _ => (early ** checked)
