@@ -6,6 +6,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19CartesianCursorSpike
@@ -98,3 +99,39 @@ o19ControlRowPrepend nameEq keyEq protocol source earlier left rest right later 
           (cong (\sites => sites ++ [transitionCount earlier])
             (trans (controlRowSites previous)
               (cong (\start => o19RowSites start (transitionCount rest)) (transitionPrefixLength earlier left)))))
+
+||| Bubble one actual Retire or Remove across any finite owned paper-
+||| activation spine. The only owner-side restriction is between the fixed
+||| controlled name and the spine actor; every intermediate lookup and all
+||| replay data are produced recursively, never passed as a row oracle.
+export
+0 o19BubbleControlWordRow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (spine : Transitions before rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  (appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = source) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (owner, controlled : name) -> {action : Action name key value world error} ->
+  O19LocalControl controlled action -> transitionAction right = action ->
+  (fiber : Fiber name key value world error) -> lookupFiber @{nameEq} controlled (registry rightBefore) = Just fiber ->
+  O19OwnedPaperActivations owner spine -> Not (controlled = owner) ->
+  O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber
+o19BubbleControlWordRow {sourceFinal} {rightAfter} nameEq keyEq protocol source earlier NoTransitions right later
+  decomposition bundle unique owner controlled control action fiber found classes distinct =
+    MkO19ControlWordRow (MkO19WordRow
+      (MkO19MixedRow (MkO19ReachedCursor sourceFinal source bundle unique FiniteAdjacentSwapDone)
+        rightAfter right later decomposition Refl Refl Refl (Right (o19ControlOrchestration right control action)) Refl) Refl) found Refl
+o19BubbleControlWordRow nameEq keyEq protocol source earlier (MoreTransitions left rest) right later
+  decomposition bundle unique owner controlled control action fiber found classes distinct =
+    case classes left OccursHere of
+      (activation, owned) =>
+        o19ControlRowPrepend nameEq keyEq protocol source earlier left rest right later fiber control action
+          activation (\same => distinct (trans same owned))
+          (o19BubbleControlWordRow nameEq keyEq protocol source (appendTransitions earlier (MoreTransitions left NoTransitions)) rest right later
+            (trans (appendTransitionsAssociative earlier (MoreTransitions left NoTransitions)
+              (appendTransitions rest (MoreTransitions right later))) decomposition) bundle unique owner controlled control action fiber found
+            (\step, occurs => classes step (OccursLater occurs)) distinct)
