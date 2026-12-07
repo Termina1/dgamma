@@ -1,0 +1,45 @@
+module DGamma.R214PairRuntime
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.Section3Example
+import DGamma.Unified
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213LocalRowMaps
+import DGamma.R213ProvisionIndependence
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import Data.List
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Native read class. Only the two genuine Finish events need a registry
+||| observation. No evaluator, effect map, generator, or commutation in it.
+public export
+data PairActionRead : SystemState Nat ToyKey ToyValue ToyRuntime String ->
+  DecEq Nat -> DecEq ToyKey -> Action Nat ToyKey ToyValue ToyRuntime String -> RuleTag -> Type where
+  PairInsert : {before : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    {nameEq : DecEq Nat} -> {keyEq : DecEq ToyKey} ->
+    {actor : Nat} -> {parent : Parent Nat} -> {component : Component ToyKey ToyValue ToyRuntime String} ->
+    PairActionRead before nameEq keyEq (OInsert actor parent component) OInsertTag
+  PairRemove : {before : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    {nameEq : DecEq Nat} -> {keyEq : DecEq ToyKey} -> {actor : Nat} ->
+    PairActionRead before nameEq keyEq (ORemove actor) ORemoveTag
+  PairRetire : {before : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    {nameEq : DecEq Nat} -> {keyEq : DecEq ToyKey} -> {actor : Nat} ->
+    PairActionRead before nameEq keyEq (ORetire actor) ORetireTag
+  PairBegin : {before : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    {nameEq : DecEq Nat} -> {keyEq : DecEq ToyKey} -> {actor : Nat} ->
+    PairActionRead before nameEq keyEq (LBegin actor) LBeginTag
+  PairFinish : {before : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    {nameEq : DecEq Nat} -> {keyEq : DecEq ToyKey} -> {actor : Nat} ->
+    (0 found : lookupFiber @{nameEq} actor (registry before) =
+      Just (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView))) ->
+    PairActionRead before nameEq keyEq (LAdvance actor) LFinishTag
