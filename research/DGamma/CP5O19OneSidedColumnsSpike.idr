@@ -206,3 +206,16 @@ o19OneSidedAdjacency {leftEnd} {rightEnd} nameEq keyEq protocol swap source bloc
     (MkO19OneSidedBand leftEnd rightEnd left right later exact Refl Refl Refl leftClass rightClass)
 o19OneSidedAdjacency nameEq keyEq protocol swap source blocks bundle safety unique earlier left (MoreTransitions step rest) right later exact adjacent leftClass rightClass =
   void (uninhabited adjacent)
+
+||| Convert an exact native occurrence (located by its cut rather than by a
+||| search for its action) to the row classifier interface.
+export
+0 o19OneSidedNativeLabels :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (label : Action name key value world error -> RuleTag -> Type) ->
+  ({a, b : SystemState name key value world error} -> (step : Transition a b) -> OccursIn step trace ->
+    label (transitionAction step) (transitionTag step)) -> O19LocalLabels label trace
+o19OneSidedNativeLabels label inspect occurrence =
+  replace {p = \action => label action (transitionTag (locatedTransition occurrence))} (locatedAction occurrence)
+    (inspect (locatedTransition occurrence) (o19LocatedMember occurrence))
