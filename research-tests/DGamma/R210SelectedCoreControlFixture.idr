@@ -355,3 +355,7 @@ r210CoreUnique = MkUniqueRawNameInsertions (\selected, parentA, parentB, compone
     stamp selected ((S (S (S (S (S (S (S Z)))))))) exact = case exact of Refl impossible
     stamp selected ((S (S (S (S (S (S (S (S Z))))))))) exact = case exact of Refl impossible
     stamp selected (S (S (S (S (S (S (S (S (S later))))))))) exact = case exact of Refl impossible
+
+public export
+r210CoreSwap : AdjacentActorOrderSwap Nat [4,5] [5,4]
+r210CoreSwap = MkAdjacentActorOrderSwap [] 4 5 [] Refl Refl (\same => case same of Refl impossible)
