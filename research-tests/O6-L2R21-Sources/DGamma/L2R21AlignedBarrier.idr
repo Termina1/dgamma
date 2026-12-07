@@ -106,3 +106,21 @@ record AlignedSelectedRoot4 (last : SystemState Nat Bool (\key => Unit) Unit Str
   alignedSuffix : Transitions crossedEnd last
   alignedSuffixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) alignedSuffix
   0 alignedTailLabels : nativeActionWord alignedSuffixTrail = [OInsert 5 Root (anchorComponent False), ORetire 3]
+
+||| Reify the candidate's actual native split. The first five edges stay
+||| literal, while the two checked local moves and entire new suffix are
+||| supplied by the actual reached inhabitant.
+public export
+0 selectedAlignedTarget : {last : SystemState Nat Bool (\key => Unit) Unit String} -> AlignedSelectedRoot4 last ->
+  (trace : Transitions (anchorState 0) last ** DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace)
+selectedAlignedTarget candidate = pack (appendAvailability (snd advancedPreFive)
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (anchorState 5)
+    (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag (movedCheck candidate))
+    _ (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (movedSource candidate)
+      (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag (crossedCheck candidate))
+      (alignedSuffix candidate) (alignedSuffixTrail candidate))))
+  where
+    0 pack : {0 trace : Transitions (anchorState 0) last} ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace ->
+      (word : Transitions (anchorState 0) last ** DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) word)
+    pack {trace} trail = (trace ** trail)
