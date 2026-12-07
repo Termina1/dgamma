@@ -538,3 +538,23 @@ o19BundledControlBirth bundle grammar step there control labelled =
       scan rest tail (\other, member => embed other (OccursLater member)) past chosen next exact
     scan _ (ForcedBundleRemove root fiber edge rest prior found parent removed tail) embed past chosen (OccursLater next) exact =
       scan rest tail (\other, member => embed other (OccursLater member)) past chosen next exact
+
+||| Embed the step of its actual located right occurrence in a joined trace.
+||| The chosen edge and its native states are retained literally.
+export
+0 o19LocatedNativeInRight :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, last : SystemState name key value world error} ->
+  (left : Transitions first middle) -> (right : Transitions middle last) ->
+  {action : Action name key value world error} -> (located : LocatedActionOccurrence action right) ->
+  OccursIn (locatedTransition located) (appendTransitions left right)
+o19LocatedNativeInRight (MoreTransitions step rest) right located =
+  OccursLater (o19LocatedNativeInRight rest right located)
+o19LocatedNativeInRight NoTransitions right (MkLocatedActionOccurrence before afterState earlier step later exact split) =
+  replace {p = OccursIn step} split (fromCut earlier step later)
+  where
+    0 fromCut : {first, before, afterState, last : SystemState name key value world error} ->
+      (earlier : Transitions first before) -> (step : Transition before afterState) -> (later : Transitions afterState last) ->
+      OccursIn step (appendTransitions earlier (MoreTransitions step later))
+    fromCut NoTransitions step later = OccursHere
+    fromCut (MoreTransitions head rest) step later = OccursLater (fromCut rest step later)
