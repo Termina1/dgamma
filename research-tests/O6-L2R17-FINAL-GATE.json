@@ -1,0 +1,34 @@
+{
+  "shift": "L2R17b",
+  "receivedUTC": "2026-12-07T15:39:13.550270+00:00",
+  "authority": "dgamma-orchestrator, authoritative ruling relayed by parent steer after revive",
+  "rulingVerbatim": "L2R17b ACCEPTED at 8de8fe1f; seal the 11 files in proposal 8ffb5d62… plus ruling receipt only; report SHA and stand down.",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "acceptedHead": "8de8fe1f6fed6ec0e0dd86d31047b77a80fe2fcd",
+  "proposalSHA256": "8ffb5d620f9c443ca69bba219fe0fbc9a1f8e3c45a0e95d19aabd13013d6f087",
+  "proposedPathsAndSHA256": {
+    "research-tests/O6-L2R17-GRIND-SHIFT-AUDIT.md": "7e09c4ed58911eef0318cd903747b26d6a234be1b7e3a63da1b9d64c5f7e36a3",
+    "research-tests/O6-L2R17-COMMIT-RECEIPTS.json": "d4eb4e13ef9a731004b031ab7697dfa7246bee6c964201bfbfd65ab727b30d7b",
+    "research-tests/O6-L2R17-COMPILER-LEDGER.json": "ca1de6128856a42b4d034ec8f734d23646ec75fcc4605f002112969c790dccdb",
+    "research-tests/O6-L2R17-FINAL-SUMMARY.json": "0696d480e81514e5cd18b091ec85294429dbb29306e2fadf8e2a071e93e0c844",
+    "research-tests/O6-L2R17-FINAL-VALIDATION-PLAN.json": "baf8308853f75c8c05ed599184a80cafae1d2feaa075539bdc17508d9416ddba",
+    "research-tests/O6-L2R17-FINAL-VALIDATION-RESULT.json": "995854b901bd6c115433c97129e651efcefa9db0d3c8da4074def5da4e6ef158",
+    "research-tests/O6-L2R17-INDEPENDENT-VERIFICATION.json": "31c2f3fe5c9f64856ef8d7ee9e050778ba5f45e74c0f3207bd5215eaa86d0ccc",
+    "research-tests/O6-L2R17-MICRO-UNIT-LEDGER.json": "b9614f6a6322e3f8873212f71dafa5e7cbffd4b969c530492059ec017c8f1b21",
+    "research-tests/O6-L2R17-RAW-EVIDENCE-MANIFEST.json": "64e649a62d752d15c866d4fa6279bb8ece7595dad8dfd9dfe480e79e3603d0a5",
+    "research-tests/O6-L2R17-RAW-EVIDENCE.tar.gz": "0c50ff523f1385e3987c0d7407bb055092bfe19af3373e3d66230c76213d101a",
+    "research-tests/O6-L2R17-TIER2-STATUS.md": "5b780fd3309a44009ca8d4ebee37b8ff45f648c1f706313ce9c95c2cf5ac1abb"
+  },
+  "selfPath": "research-tests/O6-L2R17-FINAL-GATE.json",
+  "mathematicalReview": "ACCEPT-WITH-NOTES; three P2 items deferred to next lane shift by parent",
+  "nativeValidation": "13/13 fresh own-target checks + zero-Building seeded package, 207 unchanged seeds",
+  "inheritedValidation": "194/200 accepted from L2R16; six R206 blockers untouched",
+  "scope": "Docs/evidence only, no source/tool edits, no merge or push; stand down after seal",
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    1
+  ]
+}

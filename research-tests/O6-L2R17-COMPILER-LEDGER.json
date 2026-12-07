@@ -1,0 +1,2439 @@
+{
+  "scope": "L2R17b post-restart only; no fabricated pre-interruption receipts",
+  "frozenChecks": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "cp3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "cp3StatementChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "protectedModuleHashes": {
+      "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+      "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+      "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+      "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+      "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+    },
+    "regions": {
+      "adjacentSwapSuffixSpike": {
+        "bytes": 1470,
+        "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+      },
+      "O19Body": {
+        "bytes": 1286,
+        "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+      },
+      "ReplayedCanonicalEndpointBridge": {
+        "bytes": 3243,
+        "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+      },
+      "LocalDiamond": {
+        "bytes": 1561565,
+        "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+      },
+      "DeletionChain": {
+        "bytes": 1991779,
+        "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+      }
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ],
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    }
+  },
+  "records": [
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "X11-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr"
+      ],
+      "start": "2026-12-07T14:34:38.430452+00:00",
+      "end": "2026-12-07T14:34:39.039334+00:00",
+      "seconds": 0.6088965404778719,
+      "exit": 1,
+      "fresh": true,
+      "passed": false,
+      "interrupted": false,
+      "maxSampleRSSKiB": 198432,
+      "sourceSHA256": "087f53acbb22cf46b27bcf969f56b7406bcb78f41ba62e340a69b7b21ff61e8a",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)\nError: While processing right hand side of rootBirthWord. first is not accessible in this context.\n\nDGamma.L2R17ExternalWord:32:10--32:45\n 28 |   Transitions first finalState -> List name\n 29 | rootBirthWord NoTransitions = []\n 30 | rootBirthWord (MoreTransitions step rest) =\n 31 |   if isExternalRootBirthAction (transitionAction step)\n 32 |     then actionOwner (transitionAction step) :: rootBirthWord rest\n               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": false,
+      "rssLimitKiB": 18874368,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "oldMtimeNs": 1796654063084621974,
+        "newMtimeNs": 1796654078430221000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:26:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "X11-2",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr"
+      ],
+      "start": "2026-12-07T14:35:06.740972+00:00",
+      "end": "2026-12-07T14:35:07.353992+00:00",
+      "seconds": 0.6130333356559277,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 206736,
+      "sourceSHA256": "7d115ea3f70588be1355c47686da36c7df625126fff97da53641e746d557ca0f",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": false,
+      "rssLimitKiB": 18874368,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "oldMtimeNs": 1796654097421829026,
+        "newMtimeNs": 1796654106740805000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:26:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "X12-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr"
+      ],
+      "start": "2026-12-07T14:36:36.828252+00:00",
+      "end": "2026-12-07T14:36:38.357908+00:00",
+      "seconds": 1.5296630430966616,
+      "exit": 1,
+      "fresh": true,
+      "passed": false,
+      "interrupted": false,
+      "maxSampleRSSKiB": 260528,
+      "sourceSHA256": "9b4a436b91e8d74e07909345e7c5711ba84de02c943a76d8e7bfde20a42bca4a",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)\nError: While processing right hand side of sameExternalRootBirthWord. While processing right hand side of sameExternalRootBirthWord,walk. Can't solve constraint between: if isExternalRootBirthAction action then actionOwner action :: rootBirthWord rightRest else rootBirthWord rightRest and if isExternalRootBirthAction action then actionOwner action :: rootBirthWord rightRest else rootBirthWord rightRest.\n\nDGamma.L2R17ExternalWord:88:14--90:75\n 88 |             (sym (cong (\\a => if isExternalRootBirthAction a\n 89 |                               then actionOwner a :: rootBirthWord rightRest\n 90 |                               else rootBirthWord rightRest) rightObserved)))\n\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": false,
+      "rssLimitKiB": 18874368,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "oldMtimeNs": 1796654196700769220,
+        "newMtimeNs": 1796654196828008000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:26:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "X12-2",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr"
+      ],
+      "start": "2026-12-07T14:37:09.107074+00:00",
+      "end": "2026-12-07T14:37:10.916135+00:00",
+      "seconds": 1.8090577516704798,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 278560,
+      "sourceSHA256": "e30df7832c35520c8c74309a4896bc7d774c09615d3b8359d06cabfb8142c48d",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": false,
+      "rssLimitKiB": 18874368,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "oldMtimeNs": 1796654223747653285,
+        "newMtimeNs": 1796654229106830000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:26:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17NativeExternalRejection (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "X13-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr"
+      ],
+      "start": "2026-12-07T14:37:36.860014+00:00",
+      "end": "2026-12-07T14:37:37.463355+00:00",
+      "seconds": 0.6033362075686455,
+      "exit": 1,
+      "fresh": true,
+      "passed": false,
+      "interrupted": false,
+      "maxSampleRSSKiB": 211840,
+      "sourceSHA256": "ee1d8c186c4d1cec45d28e9528d24567259fee983648b2e5c5588448de460ead",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17NativeExternalRejection (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr)\nError: While processing right hand side of twinsRootBirthWords. Can't solve constraint between: [4, 5] and rootBirthWord (snd (twinsSegment False 0 10)).\n\nDGamma.L2R17NativeExternalRejection:37:23--37:27\n 33 | public export\n 34 | 0 twinsRootBirthWords :\n 35 |   (rootBirthWord (snd (twinsSegment False 0 10)),\n 36 |    rootBirthWord (snd (twinsSegment True 0 10))) = ([4, 5], [5, 4])\n 37 | twinsRootBirthWords = Refl\n                            ^^^^\n\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:37:36.860014+00:00",
+          "lastObservedUTC": "2026-12-07T14:37:37.461650+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+        "oldMtimeNs": 1796654256733666397,
+        "newMtimeNs": 1796654256859822000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17NativeExternalRejection (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "X13-2",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr"
+      ],
+      "start": "2026-12-07T14:38:19.750017+00:00",
+      "end": "2026-12-07T14:38:20.682580+00:00",
+      "seconds": 0.9325555842369795,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 276320,
+      "sourceSHA256": "b9a8d873095a1d99c2d811ff25c6ae35a54870e0404da987f7880226094737ce",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17NativeExternalRejection (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:38:19.750017+00:00",
+          "lastObservedUTC": "2026-12-07T14:38:20.680735+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+        "oldMtimeNs": 1796654292875717454,
+        "newMtimeNs": 1796654299749865000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17NativeExternalRejection (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "X14-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr"
+      ],
+      "start": "2026-12-07T14:38:50.839949+00:00",
+      "end": "2026-12-07T14:38:51.753394+00:00",
+      "seconds": 0.9134601633995771,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 265808,
+      "sourceSHA256": "89e9ea5fa88f42e185f9fd2d045e23a5911847a32a6dd75a5b89e0de0d9f9b4f",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17NativeExternalRejection (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+        "oldMtimeNs": 1796654330709827975,
+        "newMtimeNs": 1796654330839779000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N1-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr"
+      ],
+      "start": "2026-12-07T14:39:39.174237+00:00",
+      "end": "2026-12-07T14:39:39.786501+00:00",
+      "seconds": 0.6122807078063488,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 202064,
+      "sourceSHA256": "d17c9ee93fcdb7640ec36c1eec0f5045d4e27ce197eeb1c6c787365ffb0b1754",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "oldMtimeNs": 1796654379045358703,
+        "newMtimeNs": 1796654379174101000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N2-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr"
+      ],
+      "start": "2026-12-07T14:39:53.927397+00:00",
+      "end": "2026-12-07T14:39:54.233919+00:00",
+      "seconds": 0.3065387923270464,
+      "exit": 1,
+      "fresh": true,
+      "passed": false,
+      "interrupted": false,
+      "maxSampleRSSKiB": 0,
+      "sourceSHA256": "48c2a8dfaa6c12dfd2e64193168d90d41fce8a7a95ac43f94010a958c30536d7",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)\nError: While processing right hand side of externalLexAccessible. While processing type of externalLexAccessible,lexPair. Undefined name n. \n\nDGamma.L2R17LexMeasure:42:20--42:21\n 38 | externalLexAccessible (older :: olderTail) =\n 39 |   lexPair older (wellFounded {rel = LT} older) olderTail (externalLexAccessible olderTail)\n 40 |   where\n 41 |     0 lexPair : (head : Nat) -> Accessible LT head ->\n 42 |       (tail : Vect n Nat) -> Accessible ExternalLexDecrease tail ->\n                         ^\n\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "oldMtimeNs": 1796654393814240788,
+        "newMtimeNs": 1796654393927226000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N2-2",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr"
+      ],
+      "start": "2026-12-07T14:40:15.620627+00:00",
+      "end": "2026-12-07T14:40:15.938039+00:00",
+      "seconds": 0.31745370849967003,
+      "exit": 1,
+      "fresh": true,
+      "passed": false,
+      "interrupted": false,
+      "maxSampleRSSKiB": 0,
+      "sourceSHA256": "98ca5a650ace760416fd325bf0a5506cf57eb970143876bdf4e0f4b78546faf8",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)\nError: While processing right hand side of externalLexAccessible. While processing right hand side of externalLexAccessible,lexPair. While processing left hand side of externalLexAccessible,lexPair,next. When unifying:\n    head :: ?nTail\nand:\n    ?sameHead :: ?nTail\nPattern variable sameHead unifies with: head.\n\nDGamma.L2R17LexMeasure:50:15--50:67\n    |\n 50 |         next (sameHead :: nTail) (ExternalEarlierEqual smallerTail) =\n    |               ^^^^^^^^            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n\nSuggestion: Use the same name for both pattern variables, since they unify.\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "oldMtimeNs": 1796654408797904233,
+        "newMtimeNs": 1796654415620421000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N2-3",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr"
+      ],
+      "start": "2026-12-07T14:40:41.620319+00:00",
+      "end": "2026-12-07T14:40:41.934245+00:00",
+      "seconds": 0.3139421660453081,
+      "exit": 1,
+      "fresh": true,
+      "passed": false,
+      "interrupted": false,
+      "maxSampleRSSKiB": 0,
+      "sourceSHA256": "6675f2021a788ec14d7b7b3643b54a4d964f3b0cf8680dbe7039e3660fcced01",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)\nError: externalLexAccessible is not total, possibly not terminating due to function DGamma.L2R17LexMeasure.7340:2031:next being reachable via DGamma.L2R17LexMeasure.7296:1982:lexPair -> DGamma.L2R17LexMeasure.7340:2031:next\n\nDGamma.L2R17LexMeasure:31:1--36:38\n 31 | ||| Well-founded on each fixed external-root count. For a strict first\n 32 | ||| coordinate drop the tail accessibility restarts; otherwise it descends.\n 33 | ||| This induction has no operational move/phase preservation content.\n 34 | public export\n 35 | 0 externalLexAccessible : {count : Nat} -> (word : Vect count Nat) ->\n 36 |   Accessible ExternalLexDecrease word\n\nError: externalLexAccessible,lexPair is not total, possibly not terminating due to call to DGamma.L2R17LexMeasure.7340:2031:next\n\nDGamma.L2R17LexMeasure:41:5--43:52\n 41 |     0 lexPair : {n : Nat} -> (head : Nat) -> Accessible LT head ->\n 42 |       (tail : Vect n Nat) -> Accessible ExternalLexDecrease tail ->\n 43 |       Accessible ExternalLexDecrease (head :: tail)\n\nError: externalLexAccessible,lexPair,next is not total, possibly not terminating due to recursive path DGamma.L2R17LexMeasure.7296:1982:lexPair -> DGamma.L2R17LexMeasure.7340:2031:next -> DGamma.L2R17LexMeasure.7296:1982:lexPair -> DGamma.L2R17LexMeasure.7340:2031:next -> DGamma.L2R17LexMeasure.7296:1982:lexPair -> DGamma.L2R17LexMeasure.7340:2031:next -> DGamma.L2R17LexMeasure.7296:1982:lexPair -> DGamma.L2R17LexMeasure.7340:2031:next -> DGamma.L2R17LexMeasure.7296:1982:lexPair -> DGamma.L2R17LexMeasure.7340:2031:next\n\nDGamma.L2R17LexMeasure:46:9--47:91\n 46 |         0 next : (newer : Vect (S n) Nat) ->\n 47 |           ExternalLexDecrease newer (head :: tail) -> Accessible ExternalLexDecrease newer\n\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "oldMtimeNs": 1796654436485823085,
+        "newMtimeNs": 1796654441620121000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N3-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr"
+      ],
+      "start": "2026-12-07T14:41:16.201517+00:00",
+      "end": "2026-12-07T14:41:16.842002+00:00",
+      "seconds": 0.640500333160162,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 190240,
+      "sourceSHA256": "b9c07cc69170090621e3351fabd056f79622e1dc5d6342445412ecda99bb9fbb",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "oldMtimeNs": 1796654476051340187,
+        "newMtimeNs": 1796654476201315000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexNative (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N4-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr"
+      ],
+      "start": "2026-12-07T14:41:34.068164+00:00",
+      "end": "2026-12-07T14:41:34.681965+00:00",
+      "seconds": 0.613815039396286,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 184144,
+      "sourceSHA256": "15dc449aef780be1b1f6591a68a69f326edd01ff4ee415922a74ed288c58f70e",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexNative (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr",
+        "oldMtimeNs": 1796654493929717335,
+        "newMtimeNs": 1796654494068038000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N5-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:42:07.877538+00:00",
+      "end": "2026-12-07T14:42:08.785478+00:00",
+      "seconds": 0.9079503323882818,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 264576,
+      "sourceSHA256": "14237f15125a8639cce70629966449c06b228b1b8cdf2242a5fbf4d8178f0c5d",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654527753368667,
+        "newMtimeNs": 1796654527877348000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N6-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:42:25.346332+00:00",
+      "end": "2026-12-07T14:42:26.253394+00:00",
+      "seconds": 0.9070779997855425,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 267840,
+      "sourceSHA256": "e97a6d8c41304ee317096a4d2237d1f2502b65652c23806ad1e4ac5ed56980d7",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654545220921049,
+        "newMtimeNs": 1796654545346175000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [],
+      "buildingCount": 0,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N7-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:42:48.814043+00:00",
+      "end": "2026-12-07T14:45:40.973811+00:00",
+      "seconds": 172.1576280388981,
+      "exit": -15,
+      "fresh": false,
+      "passed": false,
+      "interrupted": true,
+      "maxSampleRSSKiB": 50349840,
+      "sourceSHA256": "3ff90727f955c26b8a8cbdcc99fd8d2031a31ca0eae4fb27a656820657f0628b",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:42:53.345871+00:00",
+          "lastObservedUTC": "2026-12-07T14:42:53.345871+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:42:53.647653+00:00",
+          "lastObservedUTC": "2026-12-07T14:42:57.004148+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:43:08.416033+00:00",
+          "lastObservedUTC": "2026-12-07T14:43:12.465403+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:43:31.604766+00:00",
+          "lastObservedUTC": "2026-12-07T14:43:35.644198+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:44:22.628381+00:00",
+          "lastObservedUTC": "2026-12-07T14:44:22.628381+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:44:22.940693+00:00",
+          "lastObservedUTC": "2026-12-07T14:44:24.500437+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:44:53.373335+00:00",
+          "lastObservedUTC": "2026-12-07T14:44:53.373335+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:44:53.688582+00:00",
+          "lastObservedUTC": "2026-12-07T14:44:57.708068+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654568693925767,
+        "newMtimeNs": 1796654568813911000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N7-2",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:46:10.373124+00:00",
+      "end": "2026-12-07T14:46:11.905101+00:00",
+      "seconds": 1.5319834984838963,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 257712,
+      "sourceSHA256": "cc67a6d4f9683071c9ddc16a4761b704252357631cb1f2361e41ede0cd6aebe6",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654761578690676,
+        "newMtimeNs": 1796654770372932000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N8-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:46:44.836945+00:00",
+      "end": "2026-12-07T14:46:46.987913+00:00",
+      "seconds": 2.1509671676903963,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 284544,
+      "sourceSHA256": "46cf46703ad83e1e54d64384f5ec87d89a3d17e8a74678c154ad63c42d34aa69",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654804701346774,
+        "newMtimeNs": 1796654804836573000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N9-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:47:06.785606+00:00",
+      "end": "2026-12-07T14:47:08.951491+00:00",
+      "seconds": 2.165854623541236,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 263696,
+      "sourceSHA256": "c7978889a6d07a6fed5991eb0c475e964f24b70133b93dfdd89257d8802f1c08",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:47:06.785606+00:00",
+          "lastObservedUTC": "2026-12-07T14:47:08.949966+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654826640765478,
+        "newMtimeNs": 1796654826785361000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N10-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr"
+      ],
+      "start": "2026-12-07T14:47:28.882354+00:00",
+      "end": "2026-12-07T14:47:29.505970+00:00",
+      "seconds": 0.6236353758722544,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 190208,
+      "sourceSHA256": "3d6ed002ce3ab29074e6d21d811b29888896ccf8d75361047e5655dee4ef9d4b",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "oldMtimeNs": 1796654848743854026,
+        "newMtimeNs": 1796654848882155000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "2/2: Building DGamma.L2R17LexIterations (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N11-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr"
+      ],
+      "start": "2026-12-07T14:48:02.159304+00:00",
+      "end": "2026-12-07T14:48:03.397663+00:00",
+      "seconds": 1.2383741680532694,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1128896,
+      "sourceSHA256": "558a6d58bc6d93cbae6e142a8c33d73f8f6b0b15ef2475e9c0e9c541d4e88104",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "2/2: Building DGamma.L2R17LexIterations (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+        "oldMtimeNs": 1796654882027361592,
+        "newMtimeNs": 1796654882159129000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "2/2: Building DGamma.L2R17LexIterations (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N12-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr"
+      ],
+      "start": "2026-12-07T14:48:34.639149+00:00",
+      "end": "2026-12-07T14:48:35.253266+00:00",
+      "seconds": 0.6141339186578989,
+      "exit": 1,
+      "fresh": true,
+      "passed": false,
+      "interrupted": false,
+      "maxSampleRSSKiB": 215024,
+      "sourceSHA256": "7822cf5148e56dab3cb8d19780ab62c03dd1993f5407729f7ad01ff5285f4c50",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "2/2: Building DGamma.L2R17LexIterations (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr)\nError: Unsolved holes:\nDGamma.L2R17LexIterations.{olderTail:5237} introduced at: \nDGamma.L2R17LexIterations:59:44--59:81\n 55 |   (LexVectorIteration [1] [0], LexVectorIteration [1, 1] [0, 0])\n 56 | nativeLexFixtureIterations =\n 57 |   (LexVectorMove (ExternalEarlierLess (LTESucc LTEZero)) (LexVectorDone [0]),\n 58 |    LexVectorMove (ExternalEarlierLess (LTESucc LTEZero))\n 59 |      (LexVectorMove (ExternalEarlierEqual (ExternalEarlierLess (LTESucc LTEZero)))\n                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nDGamma.L2R17LexIterations.{right:5238} introduced at: \nDGamma.L2R17LexIterations:59:65--59:80\n 55 |   (LexVectorIteration [1] [0], LexVectorIteration [1, 1] [0, 0])\n 56 | nativeLexFixtureIterations =\n 57 |   (LexVectorMove (ExternalEarlierLess (LTESucc LTEZero)) (LexVectorDone [0]),\n 58 |    LexVectorMove (ExternalEarlierLess (LTESucc LTEZero))\n 59 |      (LexVectorMove (ExternalEarlierEqual (ExternalEarlierLess (LTESucc LTEZero)))\n                                                                      ^^^^^^^^^^^^^^^\n\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+        "oldMtimeNs": 1796654914501278710,
+        "newMtimeNs": 1796654914638974000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "2/2: Building DGamma.L2R17LexIterations (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N12-2",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr"
+      ],
+      "start": "2026-12-07T14:49:08.482986+00:00",
+      "end": "2026-12-07T14:49:09.705249+00:00",
+      "seconds": 1.222273126244545,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1128864,
+      "sourceSHA256": "ae43116fa7336f0d1670bc40a49f47ff03246859e0d2264b572315bb95766424",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "2/2: Building DGamma.L2R17LexIterations (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+        "oldMtimeNs": 1796654941478625362,
+        "newMtimeNs": 1796654948482755000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N13-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:49:24.369067+00:00",
+      "end": "2026-12-07T14:49:27.761003+00:00",
+      "seconds": 3.3919176664203405,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 320416,
+      "sourceSHA256": "1b031c063f227e34e16f7bcb6409ab3f7491002d348278dd57f523f854c4ec8f",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654964228433635,
+        "newMtimeNs": 1796654964368822000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "N14-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:49:35.991021+00:00",
+      "end": "2026-12-07T14:49:39.347810+00:00",
+      "seconds": 3.356762668117881,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 258432,
+      "sourceSHA256": "d5e50de2f7e4a74116a3d1f4119a0a74b648b2eb65a2d9f839a5461fa3a8fe01",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654975853124716,
+        "newMtimeNs": 1796654975990686000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "P1-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr"
+      ],
+      "start": "2026-12-07T14:49:49.845673+00:00",
+      "end": "2026-12-07T14:49:51.086502+00:00",
+      "seconds": 1.2408372089266777,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1399728,
+      "sourceSHA256": "6f75cd18d2764b81473351a7375de9f58dc1c8cee5c73f3a43bf22e8c68b9743",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "oldMtimeNs": 1796654989706240528,
+        "newMtimeNs": 1796654989845499000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "P2-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr"
+      ],
+      "start": "2026-12-07T14:50:12.577979+00:00",
+      "end": "2026-12-07T14:50:12.887873+00:00",
+      "seconds": 0.30992954038083553,
+      "exit": 1,
+      "fresh": true,
+      "passed": false,
+      "interrupted": false,
+      "maxSampleRSSKiB": 0,
+      "sourceSHA256": "f309152a4890deee21c995fa07c1c322524769f62f55396a03872d78154542c4",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)\nError: Expected '=>' or 'impossible'.\n\nDGamma.L2R17PhaseInterval:70:28--70:34\n 66 | phaseNativeCutAt (S count) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) bounded = absurd bounded\n 67 | phaseNativeCutAt (S count) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source step rest later)\n 68 |   (LTESucc bounded) =\n 69 |     case phaseNativeCutAt count later bounded of\n 70 |       MkPhaseNativeCut cut prefix suffix prefixTrail suffixTrail counted split =>\n                                 ^^^^^^\n\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "oldMtimeNs": 1796655012440350104,
+        "newMtimeNs": 1796655012577842000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "P2-2",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr"
+      ],
+      "start": "2026-12-07T14:50:49.325331+00:00",
+      "end": "2026-12-07T14:50:50.554529+00:00",
+      "seconds": 1.229187374934554,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1210032,
+      "sourceSHA256": "217a957623efba31dbffd98e089d4dfd570aebc005ba03881cbb0315b817c0df",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:50:49.325331+00:00",
+          "lastObservedUTC": "2026-12-07T14:50:49.325331+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:50:49.641132+00:00",
+          "lastObservedUTC": "2026-12-07T14:50:50.552867+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "oldMtimeNs": 1796655042781323429,
+        "newMtimeNs": 1796655049325122000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "P3-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr"
+      ],
+      "start": "2026-12-07T14:51:13.993532+00:00",
+      "end": "2026-12-07T14:51:15.552479+00:00",
+      "seconds": 1.5589303728193045,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1362576,
+      "sourceSHA256": "af9e6d592840bd86afcf2a42c4c7895f0e36933364159564bc5d9a6cefa92c88",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:51:13.993532+00:00",
+          "lastObservedUTC": "2026-12-07T14:51:15.550643+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "oldMtimeNs": 1796655073853655756,
+        "newMtimeNs": 1796655073993247000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "P4-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr"
+      ],
+      "start": "2026-12-07T14:51:38.484522+00:00",
+      "end": "2026-12-07T14:51:40.038280+00:00",
+      "seconds": 1.5537414997816086,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1117808,
+      "sourceSHA256": "a4d33c0a01127561e3a045fd9b52f574edca835c21f0901ceaa716c6d7114e16",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:51:38.484522+00:00",
+          "lastObservedUTC": "2026-12-07T14:51:40.036341+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "oldMtimeNs": 1796655098347292767,
+        "newMtimeNs": 1796655098484270000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "P5-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr"
+      ],
+      "start": "2026-12-07T14:52:00.349962+00:00",
+      "end": "2026-12-07T14:52:01.917877+00:00",
+      "seconds": 1.5678979996591806,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 963056,
+      "sourceSHA256": "1f032ff1779abcd79a110509fbf5ab00d5dcf4336e3c70b240d6a3113fc0faca",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:52:00.349962+00:00",
+          "lastObservedUTC": "2026-12-07T14:52:01.916177+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "oldMtimeNs": 1796655120208033185,
+        "newMtimeNs": 1796655120349729000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "P6-1",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr"
+      ],
+      "start": "2026-12-07T14:52:14.281197+00:00",
+      "end": "2026-12-07T14:52:16.147518+00:00",
+      "seconds": 1.8663004152476788,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1259776,
+      "sourceSHA256": "2c4660bd5212353ec3353b55bb000b137939a3cc54f8942bca314c8713f7afd6",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:52:14.281197+00:00",
+          "lastObservedUTC": "2026-12-07T14:52:16.145784+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "oldMtimeNs": 1796655134142701561,
+        "newMtimeNs": 1796655134280944000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17AnchorOmega (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17AnchorOmega.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1700",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17AnchorOmega.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17AnchorOmega.idr"
+      ],
+      "start": "2026-12-07T14:55:59.031095+00:00",
+      "end": "2026-12-07T14:56:04.890171+00:00",
+      "seconds": 5.859001748263836,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 797616,
+      "sourceSHA256": "22c0ceebd32ae420cbcd1fe5c09684b363bc6abf5c1cb4912fac910290137846",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17AnchorOmega (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17AnchorOmega.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:55:59.031095+00:00",
+          "lastObservedUTC": "2026-12-07T14:56:04.888683+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17AnchorOmega.idr",
+        "oldMtimeNs": 1789018901221179000,
+        "newMtimeNs": 1796655359030845000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1701",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr"
+      ],
+      "start": "2026-12-07T14:56:05.102933+00:00",
+      "end": "2026-12-07T14:56:06.922923+00:00",
+      "seconds": 1.8199686259031296,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 261824,
+      "sourceSHA256": "e30df7832c35520c8c74309a4896bc7d774c09615d3b8359d06cabfb8142c48d",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17ExternalWord (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:56:05.102933+00:00",
+          "lastObservedUTC": "2026-12-07T14:56:06.921422+00:00"
+        }
+      ],
+      "declaredHeavy": false,
+      "rssLimitKiB": 18874368,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "oldMtimeNs": 1796654229106830000,
+        "newMtimeNs": 1796655365101868000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:26:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1702",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr"
+      ],
+      "start": "2026-12-07T14:56:07.164166+00:00",
+      "end": "2026-12-07T14:56:07.782892+00:00",
+      "seconds": 0.6187221668660641,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 199792,
+      "sourceSHA256": "3d6ed002ce3ab29074e6d21d811b29888896ccf8d75361047e5655dee4ef9d4b",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexMeasure (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:56:07.164166+00:00",
+          "lastObservedUTC": "2026-12-07T14:56:07.781043+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "oldMtimeNs": 1796654848882155000,
+        "newMtimeNs": 1796655367163929000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17LexNative (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1703",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr"
+      ],
+      "start": "2026-12-07T14:56:08.221000+00:00",
+      "end": "2026-12-07T14:56:08.843697+00:00",
+      "seconds": 0.6226933747529984,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 189792,
+      "sourceSHA256": "15dc449aef780be1b1f6591a68a69f326edd01ff4ee415922a74ed288c58f70e",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17LexNative (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:56:08.221000+00:00",
+          "lastObservedUTC": "2026-12-07T14:56:08.842008+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr",
+        "oldMtimeNs": 1796654494068038000,
+        "newMtimeNs": 1796655368220785000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1704",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr"
+      ],
+      "start": "2026-12-07T14:56:09.268123+00:00",
+      "end": "2026-12-07T14:56:10.818441+00:00",
+      "seconds": 1.5503074992448092,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 978032,
+      "sourceSHA256": "2c4660bd5212353ec3353b55bb000b137939a3cc54f8942bca314c8713f7afd6",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17PhaseInterval (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:56:09.268123+00:00",
+          "lastObservedUTC": "2026-12-07T14:56:10.816253+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "oldMtimeNs": 1796655134280944000,
+        "newMtimeNs": 1796655369267792000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17SanctionedStates (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1705",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr"
+      ],
+      "start": "2026-12-07T14:56:11.330264+00:00",
+      "end": "2026-12-07T14:57:11.220500+00:00",
+      "seconds": 59.88948754221201,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 247936,
+      "sourceSHA256": "c7c6b373813c0e4a1491e9932132b0a263eda9b53afd51615c6e7d09a1d70211",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17SanctionedStates (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:56:11.330264+00:00",
+          "lastObservedUTC": "2026-12-07T14:57:11.218762+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr",
+        "oldMtimeNs": 1789019704751382000,
+        "newMtimeNs": 1796655371329737000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "1/1: Building DGamma.L2R17TwinsNative (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17TwinsNative.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1706",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17TwinsNative.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17TwinsNative.idr"
+      ],
+      "start": "2026-12-07T14:57:11.674431+00:00",
+      "end": "2026-12-07T14:57:12.584036+00:00",
+      "seconds": 0.9095978327095509,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 287584,
+      "sourceSHA256": "3030d8a816f6dd34f694a89cd53bebf6106be65e8f82a3dd0bce181a058cadcd",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.L2R17TwinsNative (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17TwinsNative.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:57:11.674431+00:00",
+          "lastObservedUTC": "2026-12-07T14:57:12.582436+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17TwinsNative.idr",
+        "oldMtimeNs": 1789019308828856000,
+        "newMtimeNs": 1796655431674157000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "2/2: Building DGamma.L2R17FrameRetirement (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17FrameRetirement.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1707",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17FrameRetirement.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17FrameRetirement.idr"
+      ],
+      "start": "2026-12-07T14:57:12.722266+00:00",
+      "end": "2026-12-07T14:57:14.262566+00:00",
+      "seconds": 1.5402861647307873,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1284832,
+      "sourceSHA256": "f6c73a3d9b6115125aeb09ef6fcc48849e628d001e4848c2857396903576a1c7",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "2/2: Building DGamma.L2R17FrameRetirement (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17FrameRetirement.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:57:12.722266+00:00",
+          "lastObservedUTC": "2026-12-07T14:57:14.260700+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17FrameRetirement.idr",
+        "oldMtimeNs": 1789018935965676000,
+        "newMtimeNs": 1796655432722059000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1708",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr"
+      ],
+      "start": "2026-12-07T14:57:14.805902+00:00",
+      "end": "2026-12-07T14:57:18.162260+00:00",
+      "seconds": 3.356314791366458,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 359568,
+      "sourceSHA256": "d5e50de2f7e4a74116a3d1f4119a0a74b648b2eb65a2d9f839a5461fa3a8fe01",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17LexFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:57:14.805902+00:00",
+          "lastObservedUTC": "2026-12-07T14:57:18.160570+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "oldMtimeNs": 1796654975990686000,
+        "newMtimeNs": 1796655434805623000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "2/2: Building DGamma.L2R17LexIterations (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1709",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr"
+      ],
+      "start": "2026-12-07T14:57:18.374230+00:00",
+      "end": "2026-12-07T14:57:19.611305+00:00",
+      "seconds": 1.2370606251060963,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1128864,
+      "sourceSHA256": "ae43116fa7336f0d1670bc40a49f47ff03246859e0d2264b572315bb95766424",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "2/2: Building DGamma.L2R17LexIterations (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:57:18.374230+00:00",
+          "lastObservedUTC": "2026-12-07T14:57:19.609828+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+        "oldMtimeNs": 1796654948482755000,
+        "newMtimeNs": 1796655438374066000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "3/3: Building DGamma.L2R17NativeExternalRejection (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1710",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr"
+      ],
+      "start": "2026-12-07T14:57:19.908009+00:00",
+      "end": "2026-12-07T14:57:20.829775+00:00",
+      "seconds": 0.9217555001378059,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 265824,
+      "sourceSHA256": "89e9ea5fa88f42e185f9fd2d045e23a5911847a32a6dd75a5b89e0de0d9f9b4f",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.L2R17NativeExternalRejection (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:57:19.908009+00:00",
+          "lastObservedUTC": "2026-12-07T14:57:20.828320+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+        "oldMtimeNs": 1796654330839779000,
+        "newMtimeNs": 1796655439907793000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "2/2: Building DGamma.L2R17SanctionedBlocks (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedBlocks.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1711",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedBlocks.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedBlocks.idr"
+      ],
+      "start": "2026-12-07T14:57:20.961219+00:00",
+      "end": "2026-12-07T14:57:21.876581+00:00",
+      "seconds": 0.9153529573231936,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 257792,
+      "sourceSHA256": "b5a12c1f64124d547d90f0c7d0abe59be415ad6959a173900256f08cb936886a",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "2/2: Building DGamma.L2R17SanctionedBlocks (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedBlocks.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:57:20.961219+00:00",
+          "lastObservedUTC": "2026-12-07T14:57:21.874986+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedBlocks.idr",
+        "oldMtimeNs": 1789021609587224202,
+        "newMtimeNs": 1796655440961018000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    },
+    {
+      "buildingLines": [
+        "2/2: Building DGamma.L2R17SanctionedNative (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedNative.idr)"
+      ],
+      "buildingCount": 1,
+      "bundleSources": [],
+      "bundleFresh": true,
+      "unit": "V1712",
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedNative.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/src",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+        "--source-dir",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+        "--check",
+        "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedNative.idr"
+      ],
+      "start": "2026-12-07T14:57:21.999106+00:00",
+      "end": "2026-12-07T15:06:36.311007+00:00",
+      "seconds": 554.3049570433795,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 47329856,
+      "sourceSHA256": "a7cac7770a9f5c2da243c9acc4688104707e0ec8083cded1cce40894f5d7e122",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "2/2: Building DGamma.L2R17SanctionedNative (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedNative.idr)\n",
+      "overlapTimestampsOnly": true,
+      "separateCompilerObservations": [
+        {
+          "firstObservedUTC": "2026-12-07T14:57:21.999106+00:00",
+          "lastObservedUTC": "2026-12-07T14:59:19.343338+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:59:21.592588+00:00",
+          "lastObservedUTC": "2026-12-07T14:59:21.592588+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T14:59:21.931858+00:00",
+          "lastObservedUTC": "2026-12-07T15:00:45.438154+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T15:00:47.295419+00:00",
+          "lastObservedUTC": "2026-12-07T15:00:48.525050+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T15:00:50.048126+00:00",
+          "lastObservedUTC": "2026-12-07T15:00:50.048126+00:00"
+        },
+        {
+          "firstObservedUTC": "2026-12-07T15:00:50.357338+00:00",
+          "lastObservedUTC": "2026-12-07T15:06:36.307427+00:00"
+        }
+      ],
+      "declaredHeavy": true,
+      "rssLimitKiB": 50331648,
+      "targetMtimeTouch": {
+        "path": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedNative.idr",
+        "oldMtimeNs": 1789020935508930000,
+        "newMtimeNs": 1796655441998069000,
+        "authority": "L2R17 task BUILD SEED; target only, unchanged own dependency rebuilds REJECTED"
+      },
+      "sourceMutationObserved": false,
+      "deadlineStopUTC": "2026-12-07T18:23:59+00:00",
+      "deadlineInterrupted": false
+    }
+  ],
+  "seededPackage": {
+    "passed": true,
+    "startedCompiler": true,
+    "exit": 0,
+    "start": "2026-12-07T15:06:36.763184+00:00",
+    "end": "2026-12-07T15:07:11.755004+00:00",
+    "command": [
+      "idris2",
+      "--build",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/dgamma.ipkg"
+    ],
+    "buildingLines": [],
+    "seedsVerified": 207,
+    "seedsUnchanged": true,
+    "stopReason": null,
+    "rssLimitKiB": 18874368,
+    "maxSampleRSSKiB": 226256,
+    "overlaps": [
+      {
+        "firstObservedUTC": "2026-12-07T15:06:37.405642+00:00",
+        "lastObservedUTC": "2026-12-07T15:07:10.922086+00:00"
+      }
+    ],
+    "freshTargetProofs": 0,
+    "transcript": ""
+  },
+  "nonCompilerRejections": [
+    {
+      "recordedUTC": "2026-12-07T14:50:49.241142+00:00",
+      "unit": "N12-1",
+      "event": "source commit guard rejected non-PASS receipt",
+      "startedCompiler": false,
+      "firstGuard": "passed/fresh/not interrupted/not mutated",
+      "sourceStaged": false,
+      "budget": "no additional compiler invocation"
+    },
+    {
+      "recordedUTC": "2026-12-07T14:50:49.241374+00:00",
+      "unit": "P2-1",
+      "event": "source commit guard rejected non-PASS receipt",
+      "startedCompiler": false,
+      "firstGuard": "passed/fresh/not interrupted/not mutated",
+      "sourceStaged": false,
+      "budget": "no additional compiler invocation"
+    }
+  ],
+  "overlaps": "Only first/last observed timestamps; never foreign process identity or RSS"
+}

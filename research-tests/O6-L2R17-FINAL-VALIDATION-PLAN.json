@@ -1,0 +1,119 @@
+{
+  "baseline": "a9e789a9",
+  "sourceHead": "8de8fe1f6fed6ec0e0dd86d31047b77a80fe2fcd",
+  "startPolicy": "changed/new L2R17 sources from sealed L2R16 plus full reverse-import closure",
+  "inheritedClosurePolicy": "194/200 inherited accepted; six R206 external blockers, not reclassified or in invalidation closure",
+  "sourceInventory": 766,
+  "targetCount": 13,
+  "changedSources": [
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17AnchorOmega.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17FrameRetirement.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedBlocks.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedNative.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr",
+    "research-tests/O6-L2R17-Sources/DGamma/L2R17TwinsNative.idr"
+  ],
+  "addedDependents": [],
+  "targets": [
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17AnchorOmega.idr",
+      "sourceSHA256": "22c0ceebd32ae420cbcd1fe5c09684b363bc6abf5c1cb4912fac910290137846",
+      "declaredGiB": 48,
+      "inClosureImports": []
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+      "sourceSHA256": "e30df7832c35520c8c74309a4896bc7d774c09615d3b8359d06cabfb8142c48d",
+      "declaredGiB": 18,
+      "inClosureImports": []
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+      "sourceSHA256": "3d6ed002ce3ab29074e6d21d811b29888896ccf8d75361047e5655dee4ef9d4b",
+      "declaredGiB": 48,
+      "inClosureImports": []
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr",
+      "sourceSHA256": "15dc449aef780be1b1f6591a68a69f326edd01ff4ee415922a74ed288c58f70e",
+      "declaredGiB": 48,
+      "inClosureImports": []
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+      "sourceSHA256": "2c4660bd5212353ec3353b55bb000b137939a3cc54f8942bca314c8713f7afd6",
+      "declaredGiB": 48,
+      "inClosureImports": []
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr",
+      "sourceSHA256": "c7c6b373813c0e4a1491e9932132b0a263eda9b53afd51615c6e7d09a1d70211",
+      "declaredGiB": 48,
+      "inClosureImports": []
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17TwinsNative.idr",
+      "sourceSHA256": "3030d8a816f6dd34f694a89cd53bebf6106be65e8f82a3dd0bce181a058cadcd",
+      "declaredGiB": 48,
+      "inClosureImports": []
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17FrameRetirement.idr",
+      "sourceSHA256": "f6c73a3d9b6115125aeb09ef6fcc48849e628d001e4848c2857396903576a1c7",
+      "declaredGiB": 48,
+      "inClosureImports": [
+        "research-tests/O6-L2R17-Sources/DGamma/L2R17AnchorOmega.idr"
+      ]
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+      "sourceSHA256": "d5e50de2f7e4a74116a3d1f4119a0a74b648b2eb65a2d9f839a5461fa3a8fe01",
+      "declaredGiB": 48,
+      "inClosureImports": [
+        "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr"
+      ]
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+      "sourceSHA256": "ae43116fa7336f0d1670bc40a49f47ff03246859e0d2264b572315bb95766424",
+      "declaredGiB": 48,
+      "inClosureImports": [
+        "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr"
+      ]
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+      "sourceSHA256": "89e9ea5fa88f42e185f9fd2d045e23a5911847a32a6dd75a5b89e0de0d9f9b4f",
+      "declaredGiB": 48,
+      "inClosureImports": [
+        "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "research-tests/O6-L2R17-Sources/DGamma/L2R17TwinsNative.idr"
+      ]
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedBlocks.idr",
+      "sourceSHA256": "b5a12c1f64124d547d90f0c7d0abe59be415ad6959a173900256f08cb936886a",
+      "declaredGiB": 48,
+      "inClosureImports": [
+        "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr"
+      ]
+    },
+    {
+      "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedNative.idr",
+      "sourceSHA256": "a7cac7770a9f5c2da243c9acc4688104707e0ec8083cded1cce40894f5d7e122",
+      "declaredGiB": 48,
+      "inClosureImports": [
+        "research-tests/O6-L2R17-Sources/DGamma/L2R17SanctionedStates.idr"
+      ]
+    }
+  ],
+  "package": "guarded seeded dgamma.ipkg; zero Building required, not fresh source certification"
+}

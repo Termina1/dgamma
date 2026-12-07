@@ -1,0 +1,481 @@
+{
+  "preInterruptionDispositions": {
+    "U1\u2013U5": "Historical declarations committed; original raw requests, timer/RSS/log/source-snapshot and guarded receipts not recovered. Recorded U3-1 failure/U3-2 pass not reissued.",
+    "X1\u2013X4, X6\u2013X8": "Historical commits retained; original logs/timing/receipts not recovered. X3-1 and X3-2 remain charged. X8 remains TYPE only.",
+    "X5": "Exhausted 3/3; historical audit notes RSS stops, original requested snapshots and failed records not recovered. No restart retry.",
+    "X9": "Exhausted 3/3 by restart authority. Audit mentions X9-1 deliberate interruption, X9-2 stale dependency rejection; exact raw records and X9-3 source/result absent. No restart retry.",
+    "X9prime": "No durable authority/use/PASS receipt found. Unused authority unestablished. Never launched in L2R17b; fallback taken.",
+    "X10": "X10-1 historical check recorded in audit; X10-2 preflight rejection charged. Exact historical logs/timers/request/receipt absent. Final own-source recheck, not recovery of historical evidence.",
+    "V1": "Historical audit refers to separate native-packet refresh. Old execution/status not authenticated.",
+    "general": "Old /tmp/dgamma-l2r17 absent at restart; no tracked L2R17 durable archive or ledger. Historical timestamps/git commit tree changes remain provenance, not native receipts."
+  },
+  "postRestartUnits": {
+    "X11": [
+      {
+        "unit": "X11-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "passed": false,
+        "exactSourceSHA256": "087f53acbb22cf46b27bcf969f56b7406bcb78f41ba62e340a69b7b21ff61e8a",
+        "seconds": 0.6088965404778719,
+        "declaredHeavy": false,
+        "sampledMaxRSSKiB": 198432,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": null
+      },
+      {
+        "unit": "X11-2",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "passed": true,
+        "exactSourceSHA256": "7d115ea3f70588be1355c47686da36c7df625126fff97da53641e746d557ca0f",
+        "seconds": 0.6130333356559277,
+        "declaredHeavy": false,
+        "sampledMaxRSSKiB": 206736,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "cbcb6158842bf05d55017856b365399cf9304ceb"
+      }
+    ],
+    "X12": [
+      {
+        "unit": "X12-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "passed": false,
+        "exactSourceSHA256": "9b4a436b91e8d74e07909345e7c5711ba84de02c943a76d8e7bfde20a42bca4a",
+        "seconds": 1.5296630430966616,
+        "declaredHeavy": false,
+        "sampledMaxRSSKiB": 260528,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": null
+      },
+      {
+        "unit": "X12-2",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17ExternalWord.idr",
+        "passed": true,
+        "exactSourceSHA256": "e30df7832c35520c8c74309a4896bc7d774c09615d3b8359d06cabfb8142c48d",
+        "seconds": 1.8090577516704798,
+        "declaredHeavy": false,
+        "sampledMaxRSSKiB": 278560,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "f22166a71ee5120574496183d383ff93498468cc"
+      }
+    ],
+    "X13": [
+      {
+        "unit": "X13-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+        "passed": false,
+        "exactSourceSHA256": "ee1d8c186c4d1cec45d28e9528d24567259fee983648b2e5c5588448de460ead",
+        "seconds": 0.6033362075686455,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 211840,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": null
+      },
+      {
+        "unit": "X13-2",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+        "passed": true,
+        "exactSourceSHA256": "b9a8d873095a1d99c2d811ff25c6ae35a54870e0404da987f7880226094737ce",
+        "seconds": 0.9325555842369795,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 276320,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "877839353410f0c7265de80ea1054da93b6589aa"
+      }
+    ],
+    "X14": [
+      {
+        "unit": "X14-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17NativeExternalRejection.idr",
+        "passed": true,
+        "exactSourceSHA256": "89e9ea5fa88f42e185f9fd2d045e23a5911847a32a6dd75a5b89e0de0d9f9b4f",
+        "seconds": 0.9134601633995771,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 265808,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "d688ca0fe7b61daaf5e51d2bdfba399ec88ada36"
+      }
+    ],
+    "N1": [
+      {
+        "unit": "N1-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "passed": true,
+        "exactSourceSHA256": "d17c9ee93fcdb7640ec36c1eec0f5045d4e27ce197eeb1c6c787365ffb0b1754",
+        "seconds": 0.6122807078063488,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 202064,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "27ec88c06caed04a664833ac476c207b48051cd1"
+      }
+    ],
+    "N2": [
+      {
+        "unit": "N2-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "passed": false,
+        "exactSourceSHA256": "48c2a8dfaa6c12dfd2e64193168d90d41fce8a7a95ac43f94010a958c30536d7",
+        "seconds": 0.3065387923270464,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 0,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": null
+      },
+      {
+        "unit": "N2-2",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "passed": false,
+        "exactSourceSHA256": "98ca5a650ace760416fd325bf0a5506cf57eb970143876bdf4e0f4b78546faf8",
+        "seconds": 0.31745370849967003,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 0,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": null
+      },
+      {
+        "unit": "N2-3",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "passed": false,
+        "exactSourceSHA256": "6675f2021a788ec14d7b7b3643b54a4d964f3b0cf8680dbe7039e3660fcced01",
+        "seconds": 0.3139421660453081,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 0,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": null
+      }
+    ],
+    "N3": [
+      {
+        "unit": "N3-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "passed": true,
+        "exactSourceSHA256": "b9c07cc69170090621e3351fabd056f79622e1dc5d6342445412ecda99bb9fbb",
+        "seconds": 0.640500333160162,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 190240,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "db3e5e5151e196689d4e5210286a213437edc3ad"
+      }
+    ],
+    "N4": [
+      {
+        "unit": "N4-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexNative.idr",
+        "passed": true,
+        "exactSourceSHA256": "15dc449aef780be1b1f6591a68a69f326edd01ff4ee415922a74ed288c58f70e",
+        "seconds": 0.613815039396286,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 184144,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "8e5278da921e356d6e8c1bd1bd9c0fda7a50be70"
+      }
+    ],
+    "N5": [
+      {
+        "unit": "N5-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "passed": true,
+        "exactSourceSHA256": "14237f15125a8639cce70629966449c06b228b1b8cdf2242a5fbf4d8178f0c5d",
+        "seconds": 0.9079503323882818,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 264576,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "919bf842ccb7b30c105fe5c86401353fc52667ef"
+      }
+    ],
+    "N6": [
+      {
+        "unit": "N6-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "passed": true,
+        "exactSourceSHA256": "e97a6d8c41304ee317096a4d2237d1f2502b65652c23806ad1e4ac5ed56980d7",
+        "seconds": 0.9070779997855425,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 267840,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "997348f0c49623eef04612bc31fdef6ca99a7986"
+      }
+    ],
+    "N7": [
+      {
+        "unit": "N7-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "passed": false,
+        "exactSourceSHA256": "3ff90727f955c26b8a8cbdcc99fd8d2031a31ca0eae4fb27a656820657f0628b",
+        "seconds": 172.1576280388981,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 50349840,
+        "buildingCount": 0,
+        "interrupted": true,
+        "commit": null
+      },
+      {
+        "unit": "N7-2",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "passed": true,
+        "exactSourceSHA256": "cc67a6d4f9683071c9ddc16a4761b704252357631cb1f2361e41ede0cd6aebe6",
+        "seconds": 1.5319834984838963,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 257712,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "61b8a5012fd828ee5a6d58260fad97fb751c121d"
+      }
+    ],
+    "N8": [
+      {
+        "unit": "N8-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "passed": true,
+        "exactSourceSHA256": "46cf46703ad83e1e54d64384f5ec87d89a3d17e8a74678c154ad63c42d34aa69",
+        "seconds": 2.1509671676903963,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 284544,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "13e9bce66e8791d8fbd092a23ad042a2e2053996"
+      }
+    ],
+    "N9": [
+      {
+        "unit": "N9-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "passed": true,
+        "exactSourceSHA256": "c7978889a6d07a6fed5991eb0c475e964f24b70133b93dfdd89257d8802f1c08",
+        "seconds": 2.165854623541236,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 263696,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "d02fad6b06c02fad2e6728ca0280d26807aeb13a"
+      }
+    ],
+    "N10": [
+      {
+        "unit": "N10-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+        "passed": true,
+        "exactSourceSHA256": "3d6ed002ce3ab29074e6d21d811b29888896ccf8d75361047e5655dee4ef9d4b",
+        "seconds": 0.6236353758722544,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 190208,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "74df9677ffa60881874c2faf589993ba08f79ba6"
+      }
+    ],
+    "N11": [
+      {
+        "unit": "N11-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+        "passed": true,
+        "exactSourceSHA256": "558a6d58bc6d93cbae6e142a8c33d73f8f6b0b15ef2475e9c0e9c541d4e88104",
+        "seconds": 1.2383741680532694,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 1128896,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "490c725ab34703137d32304814d49df82526ba73"
+      }
+    ],
+    "N12": [
+      {
+        "unit": "N12-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+        "passed": false,
+        "exactSourceSHA256": "7822cf5148e56dab3cb8d19780ab62c03dd1993f5407729f7ad01ff5285f4c50",
+        "seconds": 0.6141339186578989,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 215024,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": null
+      },
+      {
+        "unit": "N12-2",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexIterations.idr",
+        "passed": true,
+        "exactSourceSHA256": "ae43116fa7336f0d1670bc40a49f47ff03246859e0d2264b572315bb95766424",
+        "seconds": 1.222273126244545,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 1128864,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "38af3907b2748fc9434c024918fa2e2d256d8043"
+      }
+    ],
+    "N13": [
+      {
+        "unit": "N13-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "passed": true,
+        "exactSourceSHA256": "1b031c063f227e34e16f7bcb6409ab3f7491002d348278dd57f523f854c4ec8f",
+        "seconds": 3.3919176664203405,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 320416,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "9ae0a8aad18c41a1ddcc2c4cffc2f688c2c3a08e"
+      }
+    ],
+    "N14": [
+      {
+        "unit": "N14-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexFixture.idr",
+        "passed": true,
+        "exactSourceSHA256": "d5e50de2f7e4a74116a3d1f4119a0a74b648b2eb65a2d9f839a5461fa3a8fe01",
+        "seconds": 3.356762668117881,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 258432,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "f825465321a78e2f8b8fff368c4c4ba7d6d249ba"
+      }
+    ],
+    "P1": [
+      {
+        "unit": "P1-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "passed": true,
+        "exactSourceSHA256": "6f75cd18d2764b81473351a7375de9f58dc1c8cee5c73f3a43bf22e8c68b9743",
+        "seconds": 1.2408372089266777,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 1399728,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "c4e91e3095cb5f8e64495e0dd5b16c31570199aa"
+      }
+    ],
+    "P2": [
+      {
+        "unit": "P2-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "passed": false,
+        "exactSourceSHA256": "f309152a4890deee21c995fa07c1c322524769f62f55396a03872d78154542c4",
+        "seconds": 0.30992954038083553,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 0,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": null
+      },
+      {
+        "unit": "P2-2",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "passed": true,
+        "exactSourceSHA256": "217a957623efba31dbffd98e089d4dfd570aebc005ba03881cbb0315b817c0df",
+        "seconds": 1.229187374934554,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 1210032,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "7e2aeb53604c2f2a70b02c91cabe1ef3e5ed5649"
+      }
+    ],
+    "P3": [
+      {
+        "unit": "P3-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "passed": true,
+        "exactSourceSHA256": "af9e6d592840bd86afcf2a42c4c7895f0e36933364159564bc5d9a6cefa92c88",
+        "seconds": 1.5589303728193045,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 1362576,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "dc18277fbed79c09fe0541624670247f39dc2b23"
+      }
+    ],
+    "P4": [
+      {
+        "unit": "P4-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "passed": true,
+        "exactSourceSHA256": "a4d33c0a01127561e3a045fd9b52f574edca835c21f0901ceaa716c6d7114e16",
+        "seconds": 1.5537414997816086,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 1117808,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "fe4d652213ba9c7a74425c1a88b3ccad897ef0b8"
+      }
+    ],
+    "P5": [
+      {
+        "unit": "P5-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "passed": true,
+        "exactSourceSHA256": "1f032ff1779abcd79a110509fbf5ab00d5dcf4336e3c70b240d6a3113fc0faca",
+        "seconds": 1.5678979996591806,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 963056,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "5d342ac081fee99ea7a6af2892f194ab719de821"
+      }
+    ],
+    "P6": [
+      {
+        "unit": "P6-1",
+        "target": "research-tests/O6-L2R17-Sources/DGamma/L2R17PhaseInterval.idr",
+        "passed": true,
+        "exactSourceSHA256": "2c4660bd5212353ec3353b55bb000b137939a3cc54f8942bca314c8713f7afd6",
+        "seconds": 1.8663004152476788,
+        "declaredHeavy": true,
+        "sampledMaxRSSKiB": 1259776,
+        "buildingCount": 1,
+        "interrupted": false,
+        "commit": "7af9b2997d78d35a9c30785976f81e90ae009c99"
+      }
+    ]
+  },
+  "counts": {
+    "unitCaps": {
+      "U": 6,
+      "X": 14,
+      "N": 14,
+      "P": 6,
+      "D": 3
+    },
+    "postRestartRequests": 32,
+    "retained": 23
+  },
+  "stopped": {
+    "event": "FULL REVERT",
+    "unit": "N2",
+    "attempts": [
+      "N2-1",
+      "N2-2",
+      "N2-3"
+    ],
+    "statement": "full fixed-count Accessible ExternalLexDecrease via nested recursive Access callbacks",
+    "reason": "totality checker rejects nested cyclic recursion after two lexical repairs; no equivalent retry",
+    "path": "research-tests/O6-L2R17-Sources/DGamma/L2R17LexMeasure.idr",
+    "restoredSHA256": "d17c9ee93fcdb7640ec36c1eec0f5045d4e27ce197eeb1c6c787365ffb0b1754",
+    "timestampUTC": "2026-12-07T14:41:16.043681+00:00"
+  },
+  "sourceClosed": {
+    "sourceHead": "8de8fe1f6fed6ec0e0dd86d31047b77a80fe2fcd",
+    "timestampUTC": "2026-12-07T14:55:50.327938+00:00",
+    "targetCount": 13
+  },
+  "artifactStages": [
+    "D1 tools",
+    "D2 audit/disposition + evidence",
+    "D3 seal pending supervisor ruling"
+  ]
+}

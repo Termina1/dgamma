@@ -1,0 +1,189 @@
+{
+  "status": "CHECKED-PARTIAL proposal; no final gate or seal yet",
+  "checkedHEAD": "8de8fe1f6fed6ec0e0dd86d31047b77a80fe2fcd",
+  "restartFrontier": "a9e412b4de34d5746ccc7eb98529fde9360cb9c4",
+  "sourceProofBoundary": "7af9b2997d78d35a9c30785976f81e90ae009c99",
+  "inherited": {
+    "seal": "a9e789a973d5bb8f0d26e0a9a0ef8be2c26cc1f0",
+    "passed": 194,
+    "total": 200,
+    "blockers": [
+      {
+        "path": "research-tests/DGamma/L2R1R191Relocation.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R11-Sources/DGamma/L2R11R191Inventory.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Segments.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12InventoryDomain.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12ClosedFold.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Whole.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      }
+    ],
+    "recheckedByThisShift": false
+  },
+  "sourceDispositions": {
+    "PASSED": 13
+  },
+  "seededPackage": {
+    "passed": true,
+    "startedCompiler": true,
+    "exit": 0,
+    "start": "2026-12-07T15:06:36.763184+00:00",
+    "end": "2026-12-07T15:07:11.755004+00:00",
+    "command": [
+      "idris2",
+      "--build",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/dgamma.ipkg"
+    ],
+    "buildingLines": [],
+    "seedsVerified": 207,
+    "seedsUnchanged": true,
+    "stopReason": null,
+    "rssLimitKiB": 18874368,
+    "maxSampleRSSKiB": 226256,
+    "overlaps": [
+      {
+        "firstObservedUTC": "2026-12-07T15:06:37.405642+00:00",
+        "lastObservedUTC": "2026-12-07T15:07:10.922086+00:00"
+      }
+    ],
+    "freshTargetProofs": 0,
+    "transcript": ""
+  },
+  "proofChecks": 32,
+  "totalNativeReceipts": 46,
+  "perTargetPasses": 36,
+  "perTargetRejections": 9,
+  "compilerFreeTests": 29,
+  "noStagedFiles": true,
+  "ownCompilerRunning": false,
+  "findings": {
+    "unconditionalFrameRejection": "anchorGlobalFrameRejected (research contract only)",
+    "externalOrder": "twinsExternalOrderRejected, d688ca0f, X14-1: native ten-edge traces, not sanctioned block certificate",
+    "hoist": "all nine checked edges; external birth order retained; verified lex decrease but actual root5 release history and phase scan reject",
+    "physical": "bounded native cut producer + exact four fixture intervals; general history-to-interval TYPE only"
+  },
+  "frozen": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "cp3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "cp3StatementChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "protectedModuleHashes": {
+      "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+      "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+      "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+      "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+      "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+    },
+    "regions": {
+      "adjacentSwapSuffixSpike": {
+        "bytes": 1470,
+        "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+      },
+      "O19Body": {
+        "bytes": 1286,
+        "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+      },
+      "ReplayedCanonicalEndpointBridge": {
+        "bytes": 3243,
+        "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+      },
+      "LocalDiamond": {
+        "bytes": 1561565,
+        "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+      },
+      "DeletionChain": {
+        "bytes": 1991779,
+        "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+      }
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ],
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    }
+  },
+  "statusDocument": "research-tests/O6-L2R17-TIER2-STATUS.md",
+  "missingHistoricalReceipts": {
+    "U1\u2013U5": "Historical declarations committed; original raw requests, timer/RSS/log/source-snapshot and guarded receipts not recovered. Recorded U3-1 failure/U3-2 pass not reissued.",
+    "X1\u2013X4, X6\u2013X8": "Historical commits retained; original logs/timing/receipts not recovered. X3-1 and X3-2 remain charged. X8 remains TYPE only.",
+    "X5": "Exhausted 3/3; historical audit notes RSS stops, original requested snapshots and failed records not recovered. No restart retry.",
+    "X9": "Exhausted 3/3 by restart authority. Audit mentions X9-1 deliberate interruption, X9-2 stale dependency rejection; exact raw records and X9-3 source/result absent. No restart retry.",
+    "X9prime": "No durable authority/use/PASS receipt found. Unused authority unestablished. Never launched in L2R17b; fallback taken.",
+    "X10": "X10-1 historical check recorded in audit; X10-2 preflight rejection charged. Exact historical logs/timers/request/receipt absent. Final own-source recheck, not recovery of historical evidence.",
+    "V1": "Historical audit refers to separate native-packet refresh. Old execution/status not authenticated.",
+    "general": "Old /tmp/dgamma-l2r17 absent at restart; no tracked L2R17 durable archive or ledger. Historical timestamps/git commit tree changes remain provenance, not native receipts."
+  },
+  "mathematicalReview": "Parent-owned review pending; mechanical verification is independent of the check runner."
+}
