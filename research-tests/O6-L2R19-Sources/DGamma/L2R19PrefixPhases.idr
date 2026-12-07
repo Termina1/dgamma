@@ -32,6 +32,7 @@ import Data.List.Elem
 import Data.Maybe
 import Data.Nat
 import Decidable.Equality
+import Decidable.Decidable
 
 %default total
 %unbound_implicits off
@@ -121,3 +122,27 @@ prefixPhasesCheck : {name, key, world, error : Type} -> {value : key -> Type} ->
 prefixPhasesCheck nameEq keyEq prefixTrail trail = all
   (\entry => prefixEntryCheck nameEq keyEq prefixTrail trail entry (anchorOf nameEq keyEq trail (catalogOrdinal entry)))
   (scanRootCatalog 0 trail)
+
+||| Decode the prefix release and its actor from actual prefix observations.
+||| Align the source-aware event with the AttachedRelease whose lookup and
+||| ChildOf witness refer to precisely the same native Remove edge.
+export
+0 intervalFromPrefixTests : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, boundary : SystemState name key value world error} -> {pre : Transitions first boundary} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (component : Component key value world error) -> (slot : Nat) ->
+  (0 releaseBit : elemDec slot (releaseOrdinalScan nameEq keyEq component prefixTrail) = True) ->
+  (0 historyBit : prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail) = True) ->
+  (actor : name ** NativePhaseInterval name key world error value nameEq actor component pre slot)
+intervalFromPrefixTests nameEq keyEq prefixTrail component slot releaseBit historyBit =
+  case phaseActorAtEvent nameEq (phaseEvents nameEq prefixTrail) slot
+    (head' (drop slot (phaseEvents nameEq prefixTrail))) Refl historyBit of
+    (actor ** (flag ** (event, history))) =>
+      case phaseReleaseAtOrdinal nameEq keyEq component prefixTrail slot
+        (phaseMemberAtDecision (the (DecEq Nat) %search) slot (releaseOrdinalScan nameEq keyEq component prefixTrail)
+          (isElem @{the (DecEq Nat) %search} slot (releaseOrdinalScan nameEq keyEq component prefixTrail)) Refl releaseBit) of
+        ((authentic ** release) ** ordinal) =>
+          (authentic ** intervalAtAcceptedOrdinal nameEq prefixTrail authentic component slot release ordinal
+            (replace {p = \selected => phaseReleaseCheck nameEq selected 0 slot False (phaseEvents nameEq prefixTrail) = True}
+              (phaseReleaseActorIdentity nameEq prefixTrail authentic actor component release slot flag ordinal event) history))
