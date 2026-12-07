@@ -202,3 +202,23 @@ public export
   (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
   transitionCount (episodePrefixTrace source) = transitionCount (priorToBegin source) + S (transitionCount (releaseCore source))
 episodePhysicalCut source = releaseAppendCount (priorToBegin source) (MoreTransitions (beginTransition (checkedBegin source)) (releaseCore source))
+
+||| Attach an independently constructed ordered birth suffix at the exact
+||| physical release cut. This does not claim existence of that suffix.
+public export
+0 attachBirthBody : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary, end, last : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  (bundle : Transitions boundary end) -> (suffix : Transitions end last) ->
+  (0 ordered : DGamma.L2R3Attached.OrderedForcedRootBundle nameEq actor (releaseCore source) [] bundle) ->
+  (0 bundleInstalled : InstalledTrace name key world error value nameEq keyEq actor bundle) ->
+  (0 noLaterLife : NoLifecycleBy actor suffix) -> (0 finalActive : supportedActiveAt @{nameEq} actor last = True) ->
+  LocatedOpenEpisodeBlockAttached name key world error value nameEq keyEq actor
+    (appendTransitions (episodePrefixTrace source) (appendTransitions bundle suffix))
+attachBirthBody {end} source bundle suffix ordered bundleInstalled noLaterLife finalActive =
+  MkLocatedOpenEpisodeBlockAttached (beforeBegin source) (afterBegin source) end (priorToBegin source)
+    (checkedBegin source) (appendTransitions (releaseCore source) bundle)
+    (appendInstalledTrace (releaseCore source) bundle (episodeInstalledCore source) bundleInstalled)
+    (AttachedWithRoots (releaseCore source) (episodeOwnedCore source) bundle ordered)
+    suffix (noPriorLife source) noLaterLife finalActive (episodeAttachSplit source bundle suffix)
