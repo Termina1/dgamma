@@ -56,3 +56,13 @@ export
    nativeActionAt 5 (fst (snd hoistedAnchor)) = Just (OInsert 4 Root (anchorComponent True)),
    nativeActionAt 6 (fst (snd hoistedAnchor)) = Just (ORemove 2))
 hoistedAnchorStructuralFacts = (Refl, Refl, Refl)
+
+||| Structural rejection, not the negation of the PhaseScan Bool. The
+||| maximum fixes core end 7. A strictly earlier life forces its start by
+||| 5, so the real Root4 at 5 would be inside the actor-only native core.
+export
+0 hoistedRoot5HasNoStructuralPhase :
+  ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (snd (snd hoistedAnchor))) (MkRootCatalogEntry 8 5 (anchorComponent False)) -> Void
+hoistedRoot5HasNoStructuralPhase phase = phasePenultimateRootContradiction phase 5 4 (anchorComponent True)
+  (fst hoistedAnchorStructuralFacts) (fst (snd hoistedAnchorStructuralFacts))
