@@ -155,3 +155,40 @@ nativeGroupPassageMeasures {name} {key} {world} {error} {value} {nameEq} {keyEq}
     cutAt = S (soleReleaseSlot ready)
     0 seedEquation : seedAt = cutAt
     seedEquation = trans (plusZeroRightNeutral (transitionCount pre)) (releaseCompletesPrefix ready)
+
+||| Produce the EXISTING scoped L2R6 move: the two indexed traces, exact
+||| full word and occurrences, true foreign-child crossing, both checked
+||| declaration-free cuts, actual drop, and replay-owned endpoint.
+export
+0 admittedOrderedRetire : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, afterFirst, cut, oldBefore, oldMiddle, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst cut} -> {post : Transitions oldMiddle oldEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (earlier : RetireSpine nameEq keyEq later owner n past) ->
+  (crossed : ForeignRetire name key world error value nameEq keyEq later owner cut oldBefore) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) oldBefore = Just (OInsertTag, oldMiddle)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  (kernel : RetirePassageKernel name key world error value nameEq keyEq later owner nextComp m {oldLocalEnd = oldMiddle} crossed after) ->
+  AdmittedDistanceMove name key world error value nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireSnoc earlier crossed) nextCheck after) (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck earlier (swappedRootCheck (alternatePair kernel))
+       (prependRetireSpine (swappedRetire (alternatePair kernel)) (replayedRetireRun (alternateSuffix kernel))))
+admittedOrderedRetire {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} {n} {boundary} {afterFirst} {cut} {oldBefore} {oldMiddle} {pre} {past}
+  base ready skipNext firstCheck earlier crossed nextCheck after kernel =
+  case nativeGroupPassageMeasures base ready skipNext firstCheck earlier crossed nextCheck after kernel of
+    (beforeLaw, afterLaw) => admittedFromLiteralPassage nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireSnoc earlier crossed) nextCheck after) (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck earlier (swappedRootCheck (alternatePair kernel))
+       (prependRetireSpine (swappedRetire (alternatePair kernel)) (replayedRetireRun (alternateSuffix kernel))))
+      (groupMoveLiteralPassage {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} {pre} {past} firstCheck crossed nextCheck after kernel)
+      (CrossChildRetire {parent = owner} (retiredPayload crossed) (retireFound crossed) (retireParent crossed) (retireForeign crossed))
+      (replace {p = ForcedOnTrace nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireSnoc earlier crossed) nextCheck after)} (groupCrossingPosition pre firstEdge past (foreignRetireEdge crossed))
+        (snd (groupForcedWitnesses (groupForcingFromRelease base ready skipNext firstCheck (RetireSnoc earlier crossed) nextCheck after))))
+      (checkedRootCurrentAvailable nameEq keyEq later nextComp oldBefore oldMiddle OInsertTag nextCheck)
+      (checkedRootCurrentAvailable nameEq keyEq later nextComp cut (earlyRootState (alternatePair kernel)) OInsertTag
+        (swappedRootCheck (alternatePair kernel)))
+      n beforeLaw afterLaw (replayedRetireEndpoint (alternateSuffix kernel))
+  where
+    0 firstEdge : Transition boundary afterFirst
+    firstEdge = Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck
