@@ -140,3 +140,46 @@ o19MatchLocalControl nameEq LocalRetire left right leftAction rightAction fiber 
 o19MatchLocalControl nameEq LocalRemove left right leftAction rightAction fiber Root parent leftFound rightFound leftTail rightTail tail =
   MatchExternalInput (ORemove _) left leftTail (RootRemoveStep fiber leftFound parent leftAction)
     right rightTail (RootRemoveStep fiber rightFound parent rightAction) leftAction rightAction tail
+
+||| Seal the actual A/O pair and its suffix, carrying the SAME fiber into
+||| the exact earlier source of the moved control. Root controls contribute
+||| exactly one matched input; no claim about two external blocks is made.
+export
+0 o19ActivationControlReplay :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, first, middle, last, finalState : SystemState name key value world error} ->
+  (source : Transitions initial finalState) -> (earlier : Transitions initial first) ->
+  (left : Transition first middle) -> (right : Transition middle last) ->
+  (later : Transitions last finalState) ->
+  (appendTransitions earlier (MoreTransitions left (MoreTransitions right later)) = source) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  PaperActivationStep left ->
+  {controlled : name} -> {action : Action name key value world error} ->
+  O19LocalControl controlled action -> transitionAction right = action ->
+  Not (controlled = transitionActor left) ->
+  (fiber : Fiber name key value world error) ->
+  lookupFiber @{nameEq} controlled (registry middle) = Just fiber ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+    (AdjacentSwapResult name key world error value protocol nameEq keyEq source earlier left right later diamond,
+     lookupFiber @{nameEq} controlled (registry first) = Just fiber))
+o19ActivationControlReplay nameEq keyEq protocol source earlier left right later decomposition bundle activation control action distinct fiber found =
+  finish (o19ActivationControlDiamond nameEq keyEq protocol source earlier left right later decomposition bundle activation control action distinct)
+  where
+    0 finish : (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+      (diamondOut : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+        (AdjacentSwapResult name key world error value protocol nameEq keyEq source earlier left right later diamondOut,
+         lookupFiber @{nameEq} controlled (registry first) = Just fiber))
+    finish diamond =
+      case o19RightControlBeforeSwap nameEq keyEq controlled left right
+        (fst (o19SourcePairFacts nameEq keyEq protocol source earlier left right later decomposition bundle))
+        diamond fiber found (\same => distinct (trans same (sym (o19TransitionActorOwner left)))) of
+        (earlyFound, movedAction, movedTag) =>
+          (diamond ** (adjacentSwapSuffixSpike nameEq keyEq protocol source earlier left right later decomposition bundle diamond
+            (SkipLeftInternal left (MoreTransitions right NoTransitions) (o19ActivationInternal nameEq left activation)
+              (o19MatchLocalControl nameEq control right (movedRight diamond) action (trans movedAction action)
+                fiber (fiberParent fiber) Refl found earlyFound NoTransitions (MoreTransitions (movedLeft diamond) NoTransitions)
+                (SkipRightInternal (movedLeft diamond) NoTransitions
+                  (o19ActivationInternal nameEq (movedLeft diamond) (movedLeftActivationBranch diamond activation))
+                  SameExternalOrchestrationEnd))), earlyFound))
