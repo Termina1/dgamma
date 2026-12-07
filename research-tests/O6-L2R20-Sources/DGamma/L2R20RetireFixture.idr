@@ -176,3 +176,21 @@ export
   (retireRootSchedule {component = anchorComponent True} (snd twoRetireReleasePrefix)
     (RetireEmpty (anchorState 4)) (terminalRootCheck twoRetiresNormalized) (terminalRetireRun twoRetiresNormalized)) 4
 twoRetireTerminalAtFour = retireNormalizationPlacement twoRetireReleaseReady twoRetiresNormalized
+
+||| The endpoint is not presumed: fold the two actual moves. The checked
+||| original birth was at 6 and the final one is located, anchored and free
+||| at 4. The terminal full structural phase family is also recoverable.
+export
+0 twoRetireTerminalEvidence :
+  (nativeActionAt 6 (appendTransitions (fst twoRetireReleasePrefix) (appendTransitions (twoOldRetires twoRetireSource)
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+      OInsertTag (checkedLateRoot4 twoRetireSource)) NoTransitions))) = Just (OInsert 4 Root (anchorComponent True)),
+   locatedActionOrdinal (cutBirth twoRetireTerminalAtFour) = 4,
+   RegistryExtensional Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+     (afterLateRoot twoRetireSource) (terminalEnd twoRetiresNormalized),
+   RetireSchedulePhaseFamily (fst fixtureDictionaries) (snd fixtureDictionaries)
+     (retireRootSchedule {component = anchorComponent True} (snd twoRetireReleasePrefix)
+       (RetireEmpty (anchorState 4)) (terminalRootCheck twoRetiresNormalized) (terminalRetireRun twoRetiresNormalized)))
+twoRetireTerminalEvidence = (Refl, cutBirthOrdinal twoRetireTerminalAtFour,
+  fst (retirePathTerminalFacts (terminalNativePath twoRetiresNormalized)),
+  snd (retirePathTerminalFacts (terminalNativePath twoRetiresNormalized)))
