@@ -418,3 +418,28 @@ record O19ExpandedColumns
   expandedColumns : O19ColumnRun name key world error value protocol nameEq keyEq source earlier leftWord rightWord suffixWord
   0 expandedColumnSites : o19CrossingSites (cursorDerivation (columnCursor expandedColumns)) =
     o19ColumnSites (transitionCount earlier) (length leftWord) (length rightWord)
+
+export
+0 o19ExpandedColumnsCons :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (earlier : Transitions first before) -> (left : Transitions before rightBefore) ->
+  (right : Transition rightBefore rightAfter) -> (later : Transitions rightAfter sourceLast) ->
+  (leftWord : List (Action name key value world error)) -> (head : Action name key value world error) ->
+  (remaining, suffixWord : List (Action name key value world error)) ->
+  (row : O19ExpandedRow name key world error value protocol nameEq keyEq source earlier left right later) ->
+  (width : transitionCount left = length leftWord) -> (labelled : transitionAction right = head) ->
+  (smaller : O19ExpandedColumns name key world error value protocol nameEq keyEq
+    (cursorTrace (mixedRowCursor (wordRow (expandedRow row))))
+    (appendTransitions earlier (MoreTransitions (mixedRowRight (wordRow (expandedRow row))) NoTransitions))
+    leftWord remaining suffixWord) ->
+  O19ExpandedColumns name key world error value protocol nameEq keyEq source earlier leftWord (head :: remaining) suffixWord
+o19ExpandedColumnsCons source earlier left right later leftWord head remaining suffixWord row width labelled smaller =
+  MkO19ExpandedColumns
+    (o19ColumnPrepend source earlier left right later leftWord head remaining suffixWord (expandedRow row) width labelled (expandedColumns smaller))
+    (trans (o19ColumnPrependSites source earlier left right later leftWord head remaining suffixWord (expandedRow row) width labelled (expandedColumns smaller))
+      (cong2 (++) (trans (expandedRowSites row) (cong (o19RowSites (transitionCount earlier)) width))
+        (trans (expandedColumnSites smaller)
+          (cong (\start => o19ColumnSites start (length leftWord) (length remaining))
+            (transitionPrefixLength earlier (mixedRowRight (wordRow (expandedRow row))))))))
