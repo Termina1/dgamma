@@ -199,3 +199,37 @@ record RetireCutPlacement (name, key, world, error : Type) (value : key -> Type)
   0 cutBirthAnchor : anchorOf nameEq keyEq trail (locatedActionOrdinal cutBirth) = Just physicalCut
   0 cutBirthFree : DGamma.CP5AvailabilityAwarePlacement.rootDeclaredProvisionsFree name key world error value keyEq
     component (actionBeforeState cutBirth) = True
+
+||| Derive location, exact release anchor and declaration check on the
+||| actual produced terminal trace. Nothing is reconstructed from a Nat 0.
+export
+0 retireNormalizationPlacement : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {component : Component key value world error} -> {n : Nat} ->
+  {initial, boundary, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {oldTrace : Transitions initial oldEnd} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  {start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace} ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner component base) ->
+  (normal : RetireNormalization name key world error value nameEq keyEq root owner component n base start) ->
+  RetireCutPlacement name key world error value nameEq keyEq root component
+    (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base (RetireEmpty boundary)
+      (terminalRootCheck normal) (terminalRetireRun normal)) (transitionCount pre)
+retireNormalizationPlacement {name} {key} {world} {error} {value} {nameEq} {keyEq} {root} {owner} {component}
+  {initial} {boundary} {pre} {base} ready normal =
+  case retireScheduleScans base ready (RetireEmpty boundary) (terminalRootCheck normal) (terminalRetireRun normal) of
+    (catalog, releases, ordered) => MkRetireCutPlacement birth Refl
+      (trans (cong (anchorOf nameEq keyEq atTerminal) (sym (plusZeroRightNeutral (transitionCount pre))))
+        (trans (fst (singletonReleaseAnchor nameEq keyEq root component atTerminal (transitionCount pre + 0)
+          (soleReleaseSlot ready) catalog releases)) (cong Just (sym (releaseCompletesPrefix ready)))))
+      (checkedRootCurrentAvailable nameEq keyEq root component boundary (terminalRootAfter normal) OInsertTag (terminalRootCheck normal))
+  where
+    0 edge : Transition boundary (terminalRootAfter normal)
+    edge = Fired nameEq keyEq (OInsert root Root component) OInsertTag (terminalRootCheck normal)
+    0 atTerminal : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions pre (MoreTransitions edge (terminalRetireTrace normal)))
+    atTerminal = retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base (RetireEmpty boundary)
+      (terminalRootCheck normal) (terminalRetireRun normal)
+    0 birth : LocatedActionOccurrence (OInsert root Root component)
+      (appendTransitions pre (MoreTransitions edge (terminalRetireTrace normal)))
+    birth = MkLocatedActionOccurrence boundary (terminalRootAfter normal) pre edge (terminalRetireTrace normal) Refl Refl
