@@ -144,3 +144,17 @@ export
   OccursIn (locatedTransition (atLocation (o19EmbedLocalOrdinal global earlier body later exact position local))) body
 o19EmbeddedLocalMember global earlier body later exact position
   (MkO19OccurrenceAt action location@(MkLocatedActionOccurrence _ _ _ _ _ _ _) index) = o19LocatedMember location
+
+||| Includes coordinate zero at the checked opening, then every core and
+||| attached-bundle transition without reclassifying the production body.
+export
+0 o19SelectBlockOrdinal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  {first, last : SystemState name key value world error} -> {global : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor global) ->
+  (position : Nat) -> LT position (transitionCount (actorBlockTrace block)) ->
+  O19OccurrenceAt name key world error value global (transitionCount (traceBeforeBlock block) + position)
+o19SelectBlockOrdinal {global} block position bound =
+  o19EmbedLocalOrdinal global (traceBeforeBlock block) (actorBlockTrace block) (traceAfterBlock block)
+    (blockDecomposition block) position (o19SelectOrdinal (actorBlockTrace block) position bound)
