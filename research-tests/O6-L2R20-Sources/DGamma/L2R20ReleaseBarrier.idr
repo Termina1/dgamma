@@ -87,3 +87,16 @@ advancedPreFive = pack (appendAvailability
       (pre : Transitions (anchorState 0) (anchorState 5) **
         DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) pre)
     pack {trace} trail = (trace ** trail)
+
+||| Diagnostic pair ONLY. The post-pair state is exactly the original
+||| Root5 source at cut 7, so this target need not replay the later tail.
+public export
+0 advancedRoot4LocalReplay :
+  (middle : SystemState Nat Bool (\key => Unit) Unit String **
+    (checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+       (OInsert 4 Root (anchorComponent True)) (anchorState 5) = Just (OInsertTag, middle),
+     checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+       (ORemove 2) middle = Just (ORemoveTag, anchorState 10)))
+advancedRoot4LocalReplay =
+  (MkSystemState () (insertBinding @{fst fixtureDictionaries} 4 (freshFiber (anchorComponent True) Root)
+    (registry (anchorState 5)) Refl) ** (Refl, Refl))
