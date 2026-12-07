@@ -171,3 +171,35 @@ export
   scanRootCatalog 0 trail = placedRootsAt nameEq keyEq trail cut
 groupCatalogAtCut {nameEq} {keyEq} {trail} {first} {second} {cut} observed = trans (groupCatalog observed)
   (twoBirthPlacedCatalog nameEq keyEq trail first second cut (groupCatalog observed) (groupFirstAnchor observed) (groupLaterAnchor observed))
+
+||| Complete physical output coverage of the scoped two-root normalizer.
+||| Every reached native root birth gets its own occurrence and bounds.
+public export
+0 groupTerminalCoverage : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor, seed, later : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n : Nat} ->
+  {initial, boundary, afterFirst, oldEnd : SystemState name key value world error} -> {oldTrace : Transitions initial oldEnd} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor firstComp initial boundary) ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace source)} ->
+  {start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace} ->
+  {0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)} ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq actor firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (normal : GroupNormalization name key world error value nameEq keyEq seed later actor firstComp nextComp n base firstCheck start) ->
+  (0 originalActive : supportedActiveAt @{nameEq} actor oldEnd = True) ->
+  (root : name) -> (component : Component key value world error) ->
+  (birth : LocatedActionOccurrence (OInsert root Root component)
+    (appendTransitions (episodePrefixTrace source) (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (groupSecondCheck normal)) (groupSuffix normal))))) ->
+  DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq
+    (appendTransitions (episodePrefixTrace source) (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (groupSecondCheck normal)) (groupSuffix normal))))
+    (OInsert root Root component) (locatedActionOrdinal birth)
+groupTerminalCoverage {name} {key} {world} {error} {value} {nameEq} {keyEq} {actor} {seed} {later} {firstComp} {nextComp}
+  {afterFirst} source {base} {firstCheck} ready skipNext normal originalActive root component birth =
+  allPhysicalBirthsPlaced (groupTerminalPlaced source ready skipNext normal originalActive)
+    (trans (groupCatalogAtCut (groupForcingFromRelease base ready skipNext firstCheck (RetireEmpty afterFirst)
+      (groupSecondCheck normal) (groupSuffixRun normal)))
+      (cong (placedRootsAt nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner = actor} {firstComp} {nextComp}
+        base firstCheck (RetireEmpty afterFirst) (groupSecondCheck normal) (groupSuffixRun normal))) (sym (releaseCompletesPrefix ready))))
+    root component birth
