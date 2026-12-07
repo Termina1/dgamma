@@ -323,3 +323,35 @@ o19RootBirthAtAttachedStart {source} block core tail bodyExact grammar nonempty 
             (locatedActionOrdinal local ** bound ** root ** component **
               (o19SameOrdinalAction source (atLocation (o19SelectBlockOrdinal block (locatedActionOrdinal local) bound)) global
                 (trans (atOrdinal (o19SelectBlockOrdinal block (locatedActionOrdinal local) bound)) (sym ordinal)), exact))
+
+||| Structural form of the necessary condition: two physically nonempty
+||| original ordered tails, one per selected block, rule out any Whole on
+||| the uniquely born source. No construction of such a source is asserted.
+export
+0 o19WholeNoTwoNonemptyForcedTails :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {sourceOrder, targetOrder : List name} -> {swap : AdjacentActorOrderSwap name sourceOrder targetOrder} ->
+  {first, sourceLast, targetLast, leftCoreEnd, rightCoreEnd : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  {blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source} ->
+  {bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source} ->
+  {safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle} ->
+  (whole : WholeBlockSwapDerivation name key world error value protocol nameEq keyEq swap source blocks bundle safety target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (leftCore : Transitions (blockStart (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) leftCoreEnd) ->
+  (leftTail : Transitions leftCoreEnd (blockEnd (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))) ->
+  appendTransitions leftCore leftTail = blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) ->
+  OrderedForcedRootBundle nameEq (actorLeft swap) leftCore [] leftTail -> LT Z (transitionCount leftTail) ->
+  (rightCore : Transitions (blockStart (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) rightCoreEnd) ->
+  (rightTail : Transitions rightCoreEnd (blockEnd (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))) ->
+  appendTransitions rightCore rightTail = blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) ->
+  OrderedForcedRootBundle nameEq (actorRight swap) rightCore [] rightTail -> LT Z (transitionCount rightTail) -> Void
+o19WholeNoTwoNonemptyForcedTails {swap} {blocks} {safety} whole unique leftCore leftTail leftExact leftForced leftNonempty rightCore rightTail rightExact rightForced rightNonempty =
+  case o19RootBirthAtAttachedStart (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+    leftCore leftTail leftExact leftForced leftNonempty of
+      (leftPos ** leftBound ** leftRoot ** leftComponent ** (leftBirth, _)) =>
+        case o19RootBirthAtAttachedStart (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))
+          rightCore rightTail rightExact rightForced rightNonempty of
+            (rightPos ** rightBound ** rightRoot ** rightComponent ** (rightBirth, _)) =>
+              o19WholeNoTwoSelectedRootBirths whole unique leftPos rightPos leftBound rightBound leftBirth rightBirth
