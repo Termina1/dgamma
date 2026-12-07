@@ -174,3 +174,15 @@ nativePrefixFromHistory nameEq actor (MoreTransitions _ pre) releaseStep post
   seen (HistoryReset path) =
   closeNativeRunAtReset (Fired ne ke action tag checked) pre
     (nativePrefixFromHistory nameEq actor pre releaseStep post later False path)
+
+||| At the actual initial False history an open run necessarily contains its
+||| own earlier life; if there was a reset, keep the already selected cut.
+export
+0 closeInitialNativeRun : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, releaseSource : SystemState name key value world error} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  (pre : Transitions first releaseSource) -> NativePrefixHistory nameEq actor False pre ->
+  NativeHistoryCut name key world error value nameEq actor pre
+closeInitialNativeRun {first} pre (NativeRunOpen extended life) =
+  MkNativeHistoryCut first NoTransitions pre Refl extended (life Refl)
+closeInitialNativeRun pre (NativeRunClosed cut) = cut
