@@ -44,3 +44,30 @@ record PhaseNativeCut
   cutSuffixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value cutSuffix
   0 exactPrefixCount : transitionCount cutPrefix = count
   0 nativeCutSplit : appendTransitions cutPrefix cutSuffix = trace
+
+||| Back a bounded physical cut by actual prefix and suffix transitions and
+||| their source snapshots. This doesn't choose where an owned core starts.
+public export
+0 phaseNativeCutAt : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} ->
+  {trace : Transitions first finalState} ->
+  (count : Nat) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (0 bounded : LTE count (transitionCount trace)) ->
+  PhaseNativeCut name key world error value count trace
+phaseNativeCutAt Z (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) bounded =
+  MkPhaseNativeCut state NoTransitions NoTransitions
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state)
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) Refl Refl
+phaseNativeCutAt Z (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source step rest later) bounded =
+  MkPhaseNativeCut source NoTransitions (MoreTransitions step rest)
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd source)
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source step rest later) Refl Refl
+phaseNativeCutAt (S count) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) bounded = absurd bounded
+phaseNativeCutAt (S count) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source step rest later)
+  (LTESucc bounded) =
+    case phaseNativeCutAt count later bounded of
+      MkPhaseNativeCut cut pre post prefixTrail suffixTrail counted split =>
+        MkPhaseNativeCut cut (MoreTransitions step pre) post
+          (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source step pre prefixTrail)
+          suffixTrail (cong S counted) (cong (MoreTransitions step) split)
