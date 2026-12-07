@@ -11,6 +11,8 @@ import DGamma.CP5O19AttachedTransportSpike
 import DGamma.CP5O19CartesianCursorSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5ConfluenceCanonicalSortSpike
+import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP5O19SourceShapeSpike
 import Data.List
 import Data.Maybe
 import Decidable.Equality
@@ -225,3 +227,22 @@ o19AdvanceActivationControl {name} {key} {world} {error} {value} nameEq keyEq pr
                (AdjacentActivationOrchestration left right activation (o19ControlOrchestration right control action))
                diamond result (swappedTrace result) FiniteAdjacentSwapDone) (cursorUnique cursor),
            beforeFound)))
+
+||| A native successful Remove must find an inactive source fiber. Recover
+||| the exact installedness bit directly from the evaluator's remove guard.
+export
+0 o19NativeRemoveStartsUninstalled :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (controlled : name) ->
+  (before, afterState : SystemState name key value world error) -> (tag : RuleTag) ->
+  (checkedApplyAction @{nameEq} @{keyEq} (ORemove controlled) before = Just (tag, afterState)) ->
+  installedAt @{nameEq} controlled before = False
+o19NativeRemoveStartsUninstalled nameEq keyEq controlled (MkSystemState ambient source) afterState tag checked =
+  case removeSuccessView nameEq keyEq controlled ambient source tag afterState
+    (checkedActionProjects nameEq keyEq (ORemove controlled) (MkSystemState ambient source) afterState tag checked) of
+      MkRemoveSuccessView fiber found removable noChild =>
+        case inactiveLifecycleWitness (fiberLifecycle fiber)
+          (boolAndLeft (isInactive (fiberLifecycle fiber)) (not (hasChild @{nameEq} controlled source))
+            (boolAndRight (retired fiber) (isInactive (fiberLifecycle fiber) && not (hasChild @{nameEq} controlled source)) removable)) of
+              (outcome ** inactive) => trans (installedAtFound nameEq controlled (MkSystemState ambient source) fiber found)
+                (trans (cong installed inactive) Refl)
