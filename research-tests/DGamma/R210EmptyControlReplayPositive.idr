@@ -220,3 +220,17 @@ r210EmptyBundle = MkReplayInvariantBundle r210EmptyAligned r210EmptyDiscipline R
     protocolRanked = reachedRegistryProtocolRanked r23Protocol r23NameEq r23KeyEq reached provenance
     0 parentRanks : RegistryParentRanksIncrease r23Protocol r23NameEq (r210EmptyState 5)
     parentRanks = reachedRegistryParentRanksIncrease r23Protocol r23NameEq r23KeyEq reached provenance
+
+public export
+0 r210EmptyUnique : UniqueRawNameInsertions Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq r210EmptyTrace
+r210EmptyUnique = MkUniqueRawNameInsertions (\selected, leftParent, rightParent, leftComponent, rightComponent, left, right =>
+  injective (trans (position selected (locatedActionOrdinal left) (rawInsertionNameAtLocated Nat R23Key Unit Unit R23Value r210EmptyTrace selected leftParent leftComponent left))
+    (sym (position selected (locatedActionOrdinal right) (rawInsertionNameAtLocated Nat R23Key Unit Unit R23Value r210EmptyTrace selected rightParent rightComponent right)))))
+  where
+    0 position : (selected, ordinal : Nat) -> rawInsertionNameAt Nat R23Key Unit Unit R23Value ordinal r210EmptyTrace = Just selected -> S ordinal = selected
+    position selected Z exact = justInjective exact
+    position selected (S Z) exact = justInjective exact
+    position selected (S (S Z)) exact = case exact of Refl impossible
+    position selected (S (S (S Z))) exact = case exact of Refl impossible
+    position selected (S (S (S (S Z)))) exact = case exact of Refl impossible
+    position selected (S (S (S (S (S later))))) exact = case exact of Refl impossible
