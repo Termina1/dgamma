@@ -200,3 +200,16 @@ stageEffectProjectsYield (StageFromAdvance ne ke _ tag checked location fiber fo
   traceGeneratorMap (IteratorForwardGenerator stage) origin =
     map (\(next, undo, continuation) => next) (iteratorStageEffect stage origin)
 forwardGeneratorProjectsStage (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach) origin = Refl
+
+||| The yielded generator obtains the inverse at the specified yield-origin,
+||| then applies it at a different arbitrary probe.
+0 yieldedGeneratorProjectsStage : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> {actor : Nat} ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor trace) ->
+  (yieldOrigin, probe, next : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  (undo : PartialEffectMap Nat ToyKey ToyValue ToyRuntime) ->
+  (continuation : IteratorContinuation ToyKey ToyValue ToyRuntime String) ->
+  iteratorStageEffect stage yieldOrigin = Just (next, undo, continuation) ->
+  traceGeneratorMap (IteratorYieldedGenerator stage yieldOrigin) probe = undo probe
+yieldedGeneratorProjectsStage (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach) yieldOrigin probe next undo continuation observed =
+  rewrite observed in Refl
