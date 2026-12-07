@@ -3,6 +3,7 @@ module DGamma.CP5O20BlockResolverFrameSpike
 import DGamma.Calculus
 import DGamma.Core
 import DGamma.CP5ProviderHeadObservedSpike
+import DGamma.CP5O19AttachedPairsSpike
 import DGamma.CP4DeletionBoundaryDeleted
 import DGamma.CP4DeletionControlCore
 import Data.List
@@ -464,6 +465,58 @@ o20NativeRemovalResolverFrame nameEq keyEq deps actor (MkSystemState ambient sou
         case removable of Refl impossible
       MkRemoveSuccessView (MkFiber component parent True table (Unloading accumulator view outcome)) found removable noChild =>
         case removable of Refl impossible
+
+||| Consume all seven native edge classes at the exact installed source.
+||| Only lifecycle steps use the endpoint declaration exclusion; child and
+||| root orchestration are resolver-inert independently of their owner.
+export
+0 o20ExpandedInstalledEdgeResolver :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) -> (deps : List key) ->
+  {coreFirst, coreLast : SystemState name key value world error} ->
+  {core : Transitions coreFirst coreLast} ->
+  (before, middle, finalState : SystemState name key value world error) ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (checked : checkedApplyAction @{nameEq} @{keyEq} action before = Just (tag, middle)) ->
+  O19AttachedEdge name key world error value nameEq actor core
+    (Fired {before} {afterState = middle} nameEq keyEq action tag checked) ->
+  (rest : Transitions middle finalState) ->
+  (installedAt @{nameEq} actor before = True) ->
+  InstalledTrace name key world error value nameEq keyEq actor rest ->
+  (lastFiber : Fiber name key value world error) ->
+  (lookupFiber @{nameEq} actor (registry finalState) = Just lastFiber) ->
+  ((wanted : key) -> Elem wanted deps -> Not (Elem wanted (dependencies (componentProvisions (fiberComponent lastFiber))))) ->
+  (resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry middle) =
+   resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry before))
+o20ExpandedInstalledEdgeResolver {name} {key} {world} {error} {value} nameEq keyEq actor deps before middle finalState action tag checked
+  (AttachedLifecycle lifecycle owned) rest installed tailInstalled lastFiber lastFound excluded =
+    o20InstalledHeadResolver nameEq keyEq actor deps before middle finalState action tag checked
+      (trans (sym (o19TransitionActorOwner (Fired nameEq keyEq action tag checked))) owned)
+      rest installed tailInstalled lastFiber lastFound excluded
+o20ExpandedInstalledEdgeResolver {name} {key} {world} {error} {value} nameEq keyEq actor deps before middle finalState action tag checked
+  (AttachedChildInsert child component inserted) rest installed tailInstalled lastFiber lastFound excluded =
+    o20NativeInsertionResolverFrame nameEq keyEq deps child (ChildOf actor) component before middle tag
+      (replace {p = \candidate => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} candidate before = Just (tag, middle)} inserted checked)
+o20ExpandedInstalledEdgeResolver {name} {key} {world} {error} {value} nameEq keyEq actor deps before middle finalState action tag checked
+  (AttachedChildRetire child fiber found parent inserted) rest installed tailInstalled lastFiber lastFound excluded =
+    o20NativeRetirementResolverFrame nameEq keyEq deps child before middle tag
+      (replace {p = \candidate => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} candidate before = Just (tag, middle)} inserted checked)
+o20ExpandedInstalledEdgeResolver {name} {key} {world} {error} {value} nameEq keyEq actor deps before middle finalState action tag checked
+  (AttachedChildRemove child fiber found parent inserted) rest installed tailInstalled lastFiber lastFound excluded =
+    o20NativeRemovalResolverFrame nameEq keyEq deps child before middle tag
+      (replace {p = \candidate => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} candidate before = Just (tag, middle)} inserted checked)
+o20ExpandedInstalledEdgeResolver {name} {key} {world} {error} {value} nameEq keyEq actor deps before middle finalState action tag checked
+  (AttachedRootInsert root component prior inserted forced) rest installed tailInstalled lastFiber lastFound excluded =
+    o20NativeInsertionResolverFrame nameEq keyEq deps root Root component before middle tag
+      (replace {p = \candidate => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} candidate before = Just (tag, middle)} inserted checked)
+o20ExpandedInstalledEdgeResolver {name} {key} {world} {error} {value} nameEq keyEq actor deps before middle finalState action tag checked
+  (AttachedRootRetire root fiber prior bundled found parent inserted) rest installed tailInstalled lastFiber lastFound excluded =
+    o20NativeRetirementResolverFrame nameEq keyEq deps root before middle tag
+      (replace {p = \candidate => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} candidate before = Just (tag, middle)} inserted checked)
+o20ExpandedInstalledEdgeResolver {name} {key} {world} {error} {value} nameEq keyEq actor deps before middle finalState action tag checked
+  (AttachedRootRemove root fiber prior bundled found parent inserted) rest installed tailInstalled lastFiber lastFound excluded =
+    o20NativeRemovalResolverFrame nameEq keyEq deps root before middle tag
+      (replace {p = \candidate => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} candidate before = Just (tag, middle)} inserted checked)
 
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
