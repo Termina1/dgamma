@@ -13,6 +13,7 @@ import DGamma.R213ProvisionSource
 import Data.List
 import Data.List.Elem
 import Data.Maybe
+import Decidable.Decidable
 import Decidable.Equality
 
 %default total
@@ -136,3 +137,9 @@ r213PairPlan = licensedAppend r213PairPrefix
     (licensedAppend r213PairLeftCore (licensedAppend r213PairLeftTail
       (LicensedHead {next = r213PairCut 11} (LBegin 0) LBeginTag Refl ()
         (licensedAppend r213PairRightCore r213PairRightTail)))))
+
+||| Both genuine child yields are licensed, and both actual future native
+||| words satisfy the retirement/recovery condition simultaneously.
+public export
+0 r213PairDiscipline : RegistrationDiscipline r174ProvisionProtocol (the (DecEq Nat) %search) (licensedTrace r213PairPlan)
+r213PairDiscipline = checkedLicensedDiscipline r213PairPlan Refl
