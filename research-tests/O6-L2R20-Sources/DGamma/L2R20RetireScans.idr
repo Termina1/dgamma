@@ -99,3 +99,42 @@ retireNativeScanAppend nameEq keyEq component offset bound
            (cong (\start => rootCatalogStep offset action (scanRootCatalog (S offset) later) ++ scanRootCatalog start suffix)
              (sym (plusSuccRightSucc (transitionCount rest) offset)))),
        releaseAtGuard (offset < bound && ownChildReleaseStep nameEq keyEq component source action) Refl releases)
+
+||| No birth, no key release, and exact consecutive physical length on a
+||| checked retire run. These are prover-produced facts at arbitrary offsets.
+export
+0 retireSpineScans : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {root, owner : name} -> {n : Nat} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (component : Component key value world error) ->
+  (offset, bound : Nat) -> (run : RetireSpine nameEq keyEq root owner n trace) ->
+  (transitionCount trace = n,
+   scanRootCatalog offset (retireSpineTrail run) = [],
+   scanReleaseOrdinals nameEq keyEq component offset bound (retireSpineTrail run) = [])
+retireSpineScans nameEq keyEq component offset bound (RetireEmpty state) = (Refl, Refl, Refl)
+retireSpineScans nameEq keyEq component offset bound (RetireSnoc {cut} {last} {pre} earlier latest) =
+  case retireSpineScans nameEq keyEq component offset bound earlier of
+    (size, noCatalog, noRelease) =>
+      (trans (snocCount pre (foreignRetireEdge latest)) (cong S size),
+       trans (fst scans) (rewrite noCatalog in Refl),
+       trans (snd scans) (rewrite noRelease in rewrite andFalseFalse (transitionCount pre + offset < bound) in Refl))
+  where
+    0 scans :
+      (scanRootCatalog offset (retireSpineTrail (RetireSnoc earlier latest)) =
+        scanRootCatalog offset (retireSpineTrail earlier) ++
+          scanRootCatalog (transitionCount pre + offset)
+            (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (foreignRetireEdge latest) NoTransitions
+              (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd last)),
+       scanReleaseOrdinals nameEq keyEq component offset bound (retireSpineTrail (RetireSnoc earlier latest)) =
+        scanReleaseOrdinals nameEq keyEq component offset bound (retireSpineTrail earlier) ++
+          scanReleaseOrdinals nameEq keyEq component (transitionCount pre + offset) bound
+            (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (foreignRetireEdge latest) NoTransitions
+              (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd last)))
+    scans = retireNativeScanAppend nameEq keyEq component offset bound (retireSpineTrail earlier)
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (foreignRetireEdge latest) NoTransitions
+        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd last))
+    0 snocCount : {start, middle, end : SystemState name key value world error} ->
+      (old : Transitions start middle) -> (edge : Transition middle end) ->
+      transitionCount (appendTransitions old (MoreTransitions edge NoTransitions)) = S (transitionCount old)
+    snocCount NoTransitions edge = Refl
+    snocCount (MoreTransitions firstEdge rest) edge = cong S (snocCount rest edge)
