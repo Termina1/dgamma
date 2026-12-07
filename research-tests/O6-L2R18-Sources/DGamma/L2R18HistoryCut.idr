@@ -107,3 +107,22 @@ earlierLifeAtOwnedHead nameEq actor step pre action actual owned False False obs
 earlierLifeAtOwnedHead {first} nameEq actor step pre action actual owned False True observed tailLife Refl =
   EarlierLifeHere step pre (trans (cong isLifecycleAction actual) observed)
     (trans (cong actionOwner actual) (phaseLifeOwnerDecoded nameEq actor first action owned observed))
+
+||| Grow the open core, or leave the later reset's cut untouched. The
+||| ownership decoder consults the real native lookup for child controls.
+export
+0 growOwnedNativeRun : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, releaseSource : SystemState name key value world error} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (step : Transition first middle) -> (pre : Transitions middle releaseSource) ->
+  (action : Action name key value world error) ->
+  (0 actual : transitionAction step = action) ->
+  (0 owned : phaseActionOwner nameEq first action = Just actor) ->
+  (seen : Bool) ->
+  NativePrefixHistory nameEq actor (seen || isLifecycleAction action) pre ->
+  NativePrefixHistory nameEq actor seen (MoreTransitions step pre)
+growOwnedNativeRun nameEq actor step pre action actual owned seen (NativeRunOpen extended life) =
+  NativeRunOpen (phaseActionExtended nameEq actor step pre action actual owned extended)
+    (earlierLifeAtOwnedHead nameEq actor step pre action actual owned seen (isLifecycleAction action) Refl life)
+growOwnedNativeRun nameEq actor step pre action actual owned seen (NativeRunClosed cut) =
+  NativeRunClosed (prefixBeforeHistoryCut step cut)
