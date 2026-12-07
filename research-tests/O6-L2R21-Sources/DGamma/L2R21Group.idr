@@ -308,3 +308,40 @@ groupForcingFromRelease {name} {key} {world} {error} {value} {nameEq} {keyEq} {s
       (soleCompletedRelease ready firstPosition (lteAddRight (transitionCount pre)))
     0 absent : scanReleaseOrdinals nameEq keyEq nextComp 0 nextPosition actual = []
     absent = trans (snd (groupScheduleScans base firstCheck before nextCheck after nextComp nextPosition)) (skipNext nextPosition)
+
+||| Native phase family at every placement of the second root, with the
+||| same actual release cut. No target admission or target phases are input.
+public export
+0 groupSchedulePhases : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, afterFirst, beforeSecond, afterSecond, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst beforeSecond} -> {post : Transitions afterSecond last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (before : RetireSpine nameEq keyEq later owner n past) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) beforeSecond = Just (OInsertTag, afterSecond)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  RetireSchedulePhaseFamily nameEq keyEq
+    (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after)
+groupSchedulePhases {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp}
+  {boundary} {last} {pre} {past} {post} base ready skipNext firstCheck before nextCheck after =
+  case intervalFromPrefixTests nameEq keyEq base firstComp (soleReleaseSlot ready) (physicalReleaseBit ready) (releaseHistoryBit ready) of
+    (actor ** interval) => phasesFromTwoBirths nameEq keyEq actor actual continuation Refl left right (soleReleaseSlot ready)
+      (groupCatalog observed) (groupStrictOrder observed) (groupFirstSeed observed)
+      (groupFirstAnchor observed) (groupLaterAnchor observed)
+      (replace {p = \cut => LTE cut (catalogOrdinal left)} (releaseCompletesPrefix ready) (lteAddRight (transitionCount pre))) interval
+  where
+    0 left : RootCatalogEntry name key world error value
+    left = MkRootCatalogEntry (transitionCount pre + 0) seed firstComp
+    0 right : RootCatalogEntry name key world error value
+    right = MkRootCatalogEntry (transitionCount past + S (transitionCount pre + 0)) later nextComp
+    0 continuation : Transitions boundary last
+    continuation = MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (appendTransitions past (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck) post))
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions pre continuation)
+    actual = groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after
+    0 observed : GroupForcing name key world error value nameEq keyEq actual left right (S (soleReleaseSlot ready))
+    observed = groupForcingFromRelease base ready skipNext firstCheck before nextCheck after
