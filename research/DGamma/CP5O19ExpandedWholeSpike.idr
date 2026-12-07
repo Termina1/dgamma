@@ -6,6 +6,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ExpandedCartesianSpike
@@ -57,3 +58,47 @@ o19ExpandedGlobalGrid {source} leftBlock rightBlock ordered exact result =
         (\index, bound => o19IdentityOrdinalMapPoint source (transitionCount (traceBeforeBlock leftBlock) + index))
         (\index, bound => trans (o19IdentityOrdinalMapPoint source ((transitionCount (traceBeforeBlock leftBlock) + actorBlockTransitionCount leftBlock) + index))
           (cong (+ index) (sym (o19AdjacentBlockStartCount leftBlock rightBlock ordered exact))))))
+
+export
+0 o19WholeFromExpandedSelectedColumns :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (result : O19ExpandedColumns name key world error value protocol nameEq keyEq source
+    (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+    (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))
+    (o19ActionWord (traceAfterBlock (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))) ->
+  O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique
+o19WholeFromExpandedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique result =
+  MkO19WholeBlockUnconditionalObligation (expandedColumns result) count nonempty
+    (o19WholeFromObservedChain nameEq keyEq protocol swap source blocks bundle safety
+      (cursorTrace (columnCursor (expandedColumns result))) (cursorDerivation (columnCursor (expandedColumns result))) nonempty count localPlan)
+  where
+    0 leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source
+    leftBlock = decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)
+    0 rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source
+    rightBlock = decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)
+    0 count : finiteAdjacentSwapNodeCount (cursorDerivation (columnCursor (expandedColumns result))) =
+      actorBlockTransitionCount leftBlock * actorBlockTransitionCount rightBlock
+    count = trans (columnNodeCount (expandedColumns result))
+      (cong2 (*) (o19ActionWordLength (actorBlockTrace leftBlock)) (o19ActionWordLength (actorBlockTrace rightBlock)))
+    0 nonempty : O19NonEmptyChain name key world error value protocol nameEq keyEq (cursorDerivation (columnCursor (expandedColumns result)))
+    nonempty = o19ObserveNonEmptyChain (cursorDerivation (columnCursor (expandedColumns result))) (\zero => uninhabited (trans (sym count) zero))
+    0 localPlan : BlockCrossingOriginPlan name key world error value protocol nameEq keyEq source leftBlock rightBlock
+      (identityActionRegistrationReplayCorrespondence source) (cursorDerivation (columnCursor (expandedColumns result)))
+      (o19GridPairs Z Z (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
+    localPlan = o19LocalizeGlobalPlan leftBlock rightBlock
+      (globalCrossingPlan (o19BuildGlobalOriginPlan (identityActionRegistrationReplayCorrespondence source) (o19IdentityOrdinalMap source)
+        (cursorDerivation (columnCursor (expandedColumns result)))))
+      (o19GridPairs Z Z (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
+      (trans (o19ExpandedGlobalGrid leftBlock rightBlock (safetyBlocksOrdered safety) (safetyBlocksAdjacent safety) result)
+        (sym (trans (o19GridPairsShift (transitionCount (traceBeforeBlock leftBlock)) (transitionCount (traceBeforeBlock rightBlock)) Z Z
+          (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
+          (cong2 (\a, b => o19GridPairs a b (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
+            (plusZeroRightNeutral (transitionCount (traceBeforeBlock leftBlock))) (plusZeroRightNeutral (transitionCount (traceBeforeBlock rightBlock)))))))
