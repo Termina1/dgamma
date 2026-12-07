@@ -54,3 +54,16 @@ anchorPrimitivePassage = MkNativeRootPassage 4 (anchorComponent True) (ORetire 3
       DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace ->
       Transitions first finalState
     trailTrace {trace} trail = trace
+
+||| Exact production relation for the two native words. The actual ChildOf0
+||| Retire3 is not a root control at EITHER source, and Root5 is matched on
+||| the real continuation edges. No global orchestration premise is used.
+export
+0 anchorPassageExternal : SameExternalOrchestration (fst fixtureDictionaries) (anchorTrace False) (anchorTrace True)
+anchorPassageExternal = nativePassageExternal (fst fixtureDictionaries) 0 anchorPrimitivePassage
+  (anchorSegment 0) [Refl, Refl, Refl, Refl, Refl, Refl] Refl Refl
+  (MatchExternalInput (OInsert 5 Root (anchorComponent False))
+    (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag (aRoot5 anchorNative))
+    NoTransitions (RootInsertStep Refl)
+    (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag (aLateRoot5 anchorNative))
+    NoTransitions (RootInsertStep Refl) Refl Refl SameExternalOrchestrationEnd)
