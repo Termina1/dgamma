@@ -11,6 +11,8 @@ import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5RankedEarlyApplicabilitySpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19WholeBlockSpike
+import DGamma.CP5O19ExpandedWholeSpike
 import DGamma.CP5O19PhysicalOriginSpike
 import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19CartesianCursorSpike
@@ -410,3 +412,13 @@ r210FixtureClasses =
         memberLabel _ OccursHere = headLabel
         memberLabel step (OccursLater occurs) = case o19LocatedNativeTag tail step occurs of
           (atTail ** tag) => replace {p = label (transitionAction step)} tag (tailLabels atTail)
+
+||| A concrete 2 by 5 expanded grid. Both complete selected episodes and the
+||| original child birth + Retire + Remove are crossed on ONE sealed history.
+public export
+0 r210FixtureWhole : O19WholeBlockUnconditionalObligation Nat R45Key Unit String R45Value
+  r45NameEq r45KeyEq r45Protocol r210CoreSwap r210CoreTrace r210FixtureDecomposition r210CoreBundle r210CoreSafety r210CoreUnique
+r210FixtureWhole = o19WholeFromExpandedSelectedColumns r45NameEq r45KeyEq r45Protocol
+  r210CoreSwap r210CoreTrace r210FixtureDecomposition r210CoreBundle r210CoreSafety r210CoreUnique
+  (o19ExpandedSelectedColumns r45NameEq r45KeyEq r45Protocol r210CoreSwap r210CoreTrace r210FixtureDecomposition r210CoreBundle
+    r210CoreSafety r210CoreUnique (fst r210FixtureClasses) (snd r210FixtureClasses))
