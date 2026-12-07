@@ -88,3 +88,15 @@ public export
 episodeOwnedCore source = appendOwnedReleaseTrace (MoreTransitions (releaseEdge source) NoTransitions) (nativeCoreOwned source)
   (ExtendedChildRemoveStep (releaseEdge source) NoTransitions (childRemoved source) (activeDeclaration source)
     (removalSourceLookup source) (ownRemovedChild source) Refl ExtendedLifecycleEnd)
+
+||| Recover the strict local earlier-life bound, not a phase-acceptance bit.
+public export
+0 episodeLifeBeforeRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  (action : Action name key value world error **
+    (occurrence : LocatedActionOccurrence action (releaseCore source) **
+      (isLifecycleAction action = True, actionOwner action = actor,
+       LT (locatedActionOrdinal occurrence) (locatedActionOrdinal (DGamma.L2R3Attached.AttachedRelease.releaseOccurrence (episodeLocalRelease source))))))
+episodeLifeBeforeRelease source = locateEarlierNativeLife (releaseEdge source) (earlierOwnLife source)
