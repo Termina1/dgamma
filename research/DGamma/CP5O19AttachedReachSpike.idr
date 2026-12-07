@@ -269,3 +269,18 @@ o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle tar
               (trans (appendTransitionsAssociative sourcePrefix (MoreTransitions original NoTransitions) (appendTransitions rest sourceSuffix)) sourceExact)
               (trans (appendTransitionsAssociative targetPrefix (MoreTransitions moved NoTransitions) (appendTransitions movedRest targetSuffix)) targetExact)
               (snd (consInjective words)) tail)
+
+||| W25 on body coordinates: both native core prefixes include their actual
+||| Begin, so the complete-right-band coordinate is S index (not index).
+export
+0 o19RightBodySitePull :
+  (sites : List Nat) -> (start, width, bodySize, sourceStart, sourcePrefix, targetPrefix : Nat) ->
+  sites = o19ColumnSites start width (S bodySize) ->
+  sourceStart = start + width -> sourcePrefix = S sourceStart -> targetPrefix = S start ->
+  (index : Nat) -> LT index bodySize ->
+  o19SitesPull sites (targetPrefix + index) = sourcePrefix + index
+o19RightBodySitePull sites start width bodySize sourceStart sourcePrefix targetPrefix siteExact sourceAt sourceCut targetCut index bounded =
+  trans (cong2 o19SitesPull siteExact (trans (cong (+ index) targetCut) (plusSuccRightSucc start index)))
+    (trans (o19ColumnRightPhysicalPull start width (S bodySize) (S index) (LTESucc bounded))
+      (trans (sym (plusSuccRightSucc (start + width) index))
+        (cong (+ index) (trans (cong S (sym sourceAt)) (sym sourceCut)))))
