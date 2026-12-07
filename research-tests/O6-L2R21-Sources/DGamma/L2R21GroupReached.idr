@@ -154,3 +154,13 @@ public export
 groupSourceTrail = groupSchedule {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {seed = 4} {later = 5} {owner = 0}
   {firstComp = anchorComponent True} {nextComp = anchorComponent False}
   groupBase (gRoot4 groupFixtureChecks) (snd groupSourceRun) (gRoot5 groupFixtureChecks) (RetireEmpty (groupState 9))
+
+||| Actual source distance vector and two same-anchor targets. Root5's
+||| target is rank one (6), not rank zero (the shared release cut 5).
+public export
+0 groupSourceMeasure :
+  (map catalogOrdinal (scanRootCatalog 0 groupSourceTrail) = [5, 8],
+   targetPosition (fst fixtureDictionaries) (snd fixtureDictionaries) groupSourceTrail 5 = 5,
+   targetPosition (fst fixtureDictionaries) (snd fixtureDictionaries) groupSourceTrail 8 = 6,
+   toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries) groupSourceTrail) = [0, 2])
+groupSourceMeasure = (Refl, Refl, Refl, Refl)
