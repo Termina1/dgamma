@@ -36,3 +36,17 @@ public export
   (rootBirthWord (snd (twinsSegment False 0 10)),
    rootBirthWord (snd (twinsSegment True 0 10))) = ([4, 5], [5, 4])
 twinsRootBirthWords = Refl
+
+||| Native-only refutation on these two exact runs. A claimed production
+||| external-input match would identify two different first root births.
+||| This does not inhabit SanctionedBlocks or any replay/safety premise.
+public export
+0 twinsExternalOrderRejected :
+  SameExternalOrchestration (fst fixtureDictionaries)
+    (snd (twinsSegment False 0 10)) (snd (twinsSegment True 0 10)) -> Void
+twinsExternalOrderRejected relation =
+  reject (trans (sym (cong fst twinsRootBirthWords))
+    (trans (sameExternalRootBirthWord relation) (cong snd twinsRootBirthWords)))
+  where
+    0 reject : (the (List Nat) [4, 5] = [5, 4]) -> Void
+    reject Refl impossible
