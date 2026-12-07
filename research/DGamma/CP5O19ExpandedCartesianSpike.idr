@@ -96,3 +96,13 @@ o19PaperFromLabel step _ _ exact tagged OwnedIterLabel =
   (PaperIterStep exact tagged, trans (o19TransitionActorOwner step) (cong actionOwner exact))
 o19PaperFromLabel step _ _ exact tagged OwnedFinishLabel =
   (PaperFinishStep exact tagged, trans (o19TransitionActorOwner step) (cong actionOwner exact))
+
+export
+0 o19OwnedActivationsFromLabels :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} ->
+  (owner : name) -> (spine : Transitions before afterState) ->
+  O19LocalLabels (O19OwnedPaperLabel owner) spine -> O19OwnedPaperActivations owner spine
+o19OwnedActivationsFromLabels owner spine classes step member =
+  case o19LocatedNativeTag spine step member of
+    (loc ** tag) => o19PaperFromLabel step (transitionAction step) (transitionTag (locatedTransition loc)) Refl (sym tag) (classes loc)
