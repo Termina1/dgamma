@@ -395,3 +395,26 @@ export
    transitionActor left = transitionActor right)
 o19SamePhysicalLabels PhysicalHead PhysicalHead = (Refl, Refl, Refl)
 o19SamePhysicalLabels (PhysicalTail left) (PhysicalTail right) = o19SamePhysicalLabels left right
+
+||| The authentic generated-birth stamp uses the specialized origin of the
+||| SAME finite chain. All-action coherence is essential; there is no such
+||| inference here for an arbitrary external-root correspondence.
+export
+0 o19PhysicalGeneratedStamp :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedGeneratedRegistration child parent component target) ->
+  (absolute : Nat) ->
+  locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain)
+    (generatedRegistrationActionOccurrence birth)) = absolute ->
+  generationForward (replayGenerationRenaming (finiteDerivationOccurrenceCorrespondence chain))
+    (MkRegistrationGeneration child absolute) = registrationGeneration birth
+o19PhysicalGeneratedStamp {child} chain birth absolute exact =
+  replace {p = \ordinal => generationForward (replayGenerationRenaming (finiteDerivationOccurrenceCorrespondence chain))
+    (MkRegistrationGeneration child ordinal) = registrationGeneration birth}
+    (trans (cong locatedActionOrdinal (replayGeneratedActionOriginCoherent (finiteDerivationOccurrenceCorrespondence chain) birth)) exact)
+    (replayGeneratedOrdinalPreserved (finiteDerivationOccurrenceCorrespondence chain) birth)
