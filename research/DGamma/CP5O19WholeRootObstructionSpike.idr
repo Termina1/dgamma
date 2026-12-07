@@ -187,3 +187,31 @@ o19CrossedRootCoordinatesAgree
   (BlockCrossingsStep original prior left right later orientation diamond result target rest origins leftLabel rightLabel positions labels)
   (There member) leftHit rightHit leftExact rightExact =
     o19CrossedRootCoordinatesAgree labels member leftHit rightHit leftExact rightExact
+
+||| Necessary at the Whole conclusion, regardless of how its adjacent
+||| results were produced. The premises identify two native source positions;
+||| they do not supply a local pair obstruction or a second reached trace.
+export
+0 o19WholeSelectedRootBirthsAgree :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {sourceOrder, targetOrder : List name} -> {swap : AdjacentActorOrderSwap name sourceOrder targetOrder} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  {blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source} ->
+  {bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source} ->
+  {safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle} ->
+  (whole : WholeBlockSwapDerivation name key world error value protocol nameEq keyEq swap source blocks bundle safety target) ->
+  (leftPos, rightPos : Nat) ->
+  (leftBound : LT leftPos (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))) ->
+  (rightBound : LT rightPos (actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))) ->
+  {leftRoot, rightRoot : name} -> {leftComponent, rightComponent : Component key value world error} ->
+  atAction (o19SelectBlockOrdinal (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) leftPos leftBound) = OInsert leftRoot Root leftComponent ->
+  atAction (o19SelectBlockOrdinal (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) rightPos rightBound) = OInsert rightRoot Root rightComponent ->
+  leftRoot = rightRoot
+o19WholeSelectedRootBirthsAgree {swap} {blocks} {safety} whole leftPos rightPos leftBound rightBound leftExact rightExact =
+  o19CrossedRootCoordinatesAgree (blockCrossingLabels whole)
+    (everyBlockPairCrossed whole leftPos rightPos leftBound rightBound)
+    (o19SelectBlockOrdinal (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) leftPos leftBound)
+    (o19SelectBlockOrdinal (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) rightPos rightBound)
+    leftExact rightExact
