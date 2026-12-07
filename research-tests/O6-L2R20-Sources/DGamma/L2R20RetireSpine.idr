@@ -116,3 +116,20 @@ replayRetireSpine nameEq keyEq current (RetireSnoc {n = m} {cut} {last} earlier 
               (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep newCut (foreignRetireEdge late) NoTransitions
                 (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd newEnd)))))))
       endpoint (checkedActionTargetValid nameEq keyEq (ORetire (retiredChild late)) newCut newEnd ORetireTag (retireChecked late))
+
+||| Preserve the proof of source-aware owner classification across physical
+||| concatenation. Neither list labels nor matching raw names prove this.
+export
+0 ownedTrailsAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, last : SystemState name key value world error} ->
+  {pre : Transitions first cut} -> {post : Transitions cut last} ->
+  (nameEq : DecEq name) -> (owner : name) ->
+  (left : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (right : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value post) ->
+  (0 beforeOwned : All (\event => fst event = Just owner) (phaseEvents nameEq left)) ->
+  (0 afterOwned : All (\event => fst event = Just owner) (phaseEvents nameEq right)) ->
+  All (\event => fst event = Just owner) (phaseEvents nameEq (appendAvailability left right))
+ownedTrailsAppend nameEq owner (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) right beforeOwned afterOwned = afterOwned
+ownedTrailsAppend nameEq owner
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later)
+  right (headOwned :: tailOwned) afterOwned = headOwned :: ownedTrailsAppend nameEq owner later right tailOwned afterOwned
