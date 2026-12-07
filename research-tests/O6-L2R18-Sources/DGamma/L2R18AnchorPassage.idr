@@ -1,0 +1,56 @@
+module DGamma.L2R18AnchorPassage
+
+import Builtin
+import Prelude.Types
+import Prelude.Interfaces
+import Prelude.Basics
+import Prelude.EqOrd
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R2SmallStates
+import DGamma.L2R5Extensional
+import DGamma.L2R6Iteration
+import DGamma.L2R10OrdinalData
+import DGamma.L2R10PhaseScan
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R13NativeSuffixFrames
+import DGamma.L2R16AnchorStates
+import DGamma.L2R16AnchorNative
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R16AnchorTrail
+import DGamma.L2R16ProductionBridge
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R16AnchorSquare
+import DGamma.L2R18NativePassage
+import Data.List
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Equality.Core
+
+%default total
+%unbound_implicits off
+
+||| Literal physical six-edge prefix, then two adjacent native orders and
+||| their checked Root5 continuations. Refl checks the exact indexed splits.
+public export
+0 anchorPrimitivePassage : NativeRootPassage Nat Bool Unit String (\key => Unit) (anchorTrace False) (anchorTrace True)
+anchorPrimitivePassage = MkNativeRootPassage 4 (anchorComponent True) (ORetire 3)
+  (anchorState 6) (anchorState 7) (anchorState 8) (anchorState 10) (anchorState 11)
+  (trailTrace (anchorSegment 0))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 3) ORetireTag (aRetire3 anchorNative))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag (aRoot4 anchorNative))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag (aEarlyRoot4 anchorNative))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 3) ORetireTag (aLateRetire3 anchorNative))
+  (trailTrace (anchorSegment 1)) (trailTrace (anchorSegment 2))
+  (anchorSegment 1) (anchorSegment 2) Refl Refl Refl Refl Refl Refl Refl
+  where
+    0 trailTrace : {first, finalState : SystemState Nat Bool (\key => Unit) Unit String} ->
+      {0 trace : Transitions first finalState} ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace ->
+      Transitions first finalState
+    trailTrace {trace} trail = trace
