@@ -155,3 +155,12 @@ public export
    quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 18) = True,
    noFailedFibers (r213PairCut 18) = True)
 r213PairBoundaries = (Refl, Refl, Refl, Refl, Refl)
+
+public export
+0 r213PairTotal : TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)
+r213PairTotal = require (checkTraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)) Refl
+  where
+    0 require : (found : Maybe (TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan))) ->
+      isJust found = True -> TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)
+    require Nothing positive = case positive of Refl impossible
+    require (Just totality) positive = totality
