@@ -163,3 +163,22 @@ beginRetainsTargetView {value} {world} {error} nameEq keyEq actor parent deps pr
     (freshFiber (MkComponent deps provision []) parent) (viewLifecyclePayload {value} {world} {error} deps provision parent view False)
     fibers actual Refl Refl) resolved in
   trans (viewEqSameNameList nameEq view view) (sameNameListReflexive nameEq (DGamma.Calculus.viewProviders view))
+
+||| Native Begin and Finish shapes owned at their actual source cuts.
+||| Both table replacements use the same dependent captured View parameter.
+public export
+record EmptyViewLeg (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (actor : name) (parent : Parent name)
+  (deps, provision : CoeffectSpec key) (view : View name (dependencies deps))
+  (source : SystemState name key value world error) where
+  constructor MkEmptyViewLeg
+  begunShape : NativeActionShape name key world error value nameEq keyEq (LBegin actor) source LBeginTag
+    (MkRuntimeSnapshot (worldState source) (replaceEntries @{nameEq} actor
+      (viewLifecyclePayload {value} {world} {error} deps provision parent view False) (bindings (registry source))))
+  finishedShape : NativeActionShape name key world error value nameEq keyEq (LAdvance actor) (shapeTarget begunShape) LFinishTag
+    (MkRuntimeSnapshot (worldState (shapeTarget begunShape)) (replaceEntries @{nameEq} actor
+      (viewLifecyclePayload {value} {world} {error} deps provision parent view True) (bindings (registry (shapeTarget begunShape)))))
+  0 begunViewInstalled : lookupFiber @{nameEq} actor (registry (shapeTarget begunShape)) =
+    Just (viewLifecyclePayload {value} {world} {error} deps provision parent view False)
+  0 finishedViewInstalled : lookupFiber @{nameEq} actor (registry (shapeTarget finishedShape)) =
+    Just (viewLifecyclePayload {value} {world} {error} deps provision parent view True)
