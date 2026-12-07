@@ -33,3 +33,28 @@ o19RetireAtExactSource nameEq keyEq controlled (MkSystemState ambient source) fi
   o19CheckObservedRawMove nameEq keyEq (ORetire controlled) ORetireTag (MkSystemState ambient source) wellFormed
     (MkRawActivationMove (MkSystemState ambient (replaceBinding @{nameEq} controlled (retireFiber fiber) source))
       (rewrite found in Refl))
+
+||| Right Retire crosses ANY aligned foreign local update. The native later
+||| success certifies its tag and fiber, and locality preserves that fiber.
+export
+0 o19RetireBeforeForeignEdge :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (controlled : name) ->
+  {first, middle, last : SystemState name key value world error} ->
+  (left : Transition first middle) -> (right : Transition middle last) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions left (MoreTransitions right NoTransitions)) ->
+  transitionAction right = ORetire controlled ->
+  Not (controlled = actionOwner (transitionAction left)) -> registryWellFormed @{nameEq} @{keyEq} first = True ->
+  CheckedEarlyApplication name key world error value nameEq keyEq first (transitionAction right) (transitionTag right)
+o19RetireBeforeForeignEdge {first} {middle = MkSystemState ambient source} {last} nameEq keyEq controlled _ _
+  (AlignedStep leftAction leftTag leftChecked _ (AlignedStep rightAction rightTag rightChecked _ AlignedEnd))
+  exact distinct wellFormed =
+    case exact of
+      Refl => case retireSuccessView nameEq keyEq controlled ambient source rightTag last
+        (checkedActionProjects nameEq keyEq (ORetire controlled) (MkSystemState ambient source) last rightTag rightChecked) of
+          MkRetireSuccessView fiber found =>
+            o19RetireAtExactSource nameEq keyEq controlled first fiber
+              (trans (sym (systemLocalUpdateForeign nameEq controlled (actionOwner leftAction) distinct first (MkSystemState ambient source)
+                (applyActionLocalUpdate nameEq keyEq leftAction first (MkSystemState ambient source) leftTag
+                  (checkedActionProjects nameEq keyEq leftAction first (MkSystemState ambient source) leftTag leftChecked)))) found)
+              wellFormed
