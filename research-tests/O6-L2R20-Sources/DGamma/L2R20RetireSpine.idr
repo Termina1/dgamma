@@ -42,3 +42,15 @@ data RetireSpine : {name, key, world, error : Type} -> {value : key -> Type} ->
     (earlier : RetireSpine nameEq keyEq root owner n pre) ->
     (latest : ForeignRetire name key world error value nameEq keyEq root owner cut last) ->
     RetireSpine nameEq keyEq root owner (S n) (appendTransitions pre (MoreTransitions (foreignRetireEdge latest) NoTransitions))
+
+||| Reify indexed source snapshots without rerunning the evaluator.
+public export
+0 retireSpineTrail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {first, last : SystemState name key value world error} -> {n : Nat} -> {trace : Transitions first last} ->
+  RetireSpine nameEq keyEq root owner n trace ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace
+retireSpineTrail (RetireEmpty state) = DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state
+retireSpineTrail (RetireSnoc {cut} {last} earlier latest) = appendAvailability (retireSpineTrail earlier)
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (foreignRetireEdge latest) NoTransitions
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd last))
