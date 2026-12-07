@@ -99,3 +99,22 @@ o19SourceAdjacentWords leftBlock rightBlock ordered adjacent =
     emptyWord (MoreTransitions step rest) zero = void (uninhabited zero)
     0 noGap : o19ActionWord (betweenBlocks ordered) = []
     noGap = emptyWord (betweenBlocks ordered) adjacent
+
+||| Exact collateral word frame; the cutter below obtains the two actual
+||| reached native segments from these word equations on the same trace.
+public export
+record O19UntouchedWordFrame
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (selected : name)
+  {first, sourceLast, targetLast : SystemState name key value world error}
+  {source : Transitions first sourceLast} (target : Transitions first targetLast)
+  (original : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) where
+  constructor MkO19UntouchedWordFrame
+  untouchedBeforeWord : List (Action name key value world error)
+  untouchedAfterWord : List (Action name key value world error)
+  0 untouchedFrameWord : o19ActionWord target = untouchedBeforeWord ++ (o19ActionWord (actorBlockTrace original) ++ untouchedAfterWord)
+  0 untouchedFrameBeforeCount : length untouchedBeforeWord = transitionCount (traceBeforeBlock original)
+  0 untouchedFrameNoEarlier : (action : Action name key value world error) -> Elem action untouchedBeforeWord ->
+    isLifecycleAction action = True -> Not (actionOwner action = selected)
+  0 untouchedFrameNoLater : (action : Action name key value world error) -> Elem action untouchedAfterWord ->
+    isLifecycleAction action = True -> Not (actionOwner action = selected)
