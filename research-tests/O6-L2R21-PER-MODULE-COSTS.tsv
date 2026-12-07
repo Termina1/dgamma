@@ -1,0 +1,12 @@
+path	unit	disposition	seconds	peakKiB	capKiB	expectedDiagnostic
+research-tests/O6-L2R21-Sources/DGamma/L2R21Episode.idr	D1	fresh own positive PASS	1.685	1089536	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21Grammar.idr	D2	fresh own positive PASS	0.886	270944	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21Terminal.idr	D3	fresh own positive PASS	2.48	810256	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21AlignedBarrier.idr	D4	fresh own positive PASS	10.929	1303904	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21DependentProgram.idr	D5	fresh own positive PASS	3.309	1409488	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21Group.idr	D6	fresh own positive PASS	3.701	1063744	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21GroupTerminal.idr	D7	fresh own positive PASS	2.131	1427424	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21GroupFixture.idr	D8	fresh own positive PASS	111.539	1067520	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21GeneratedSingleton.idr	D9	fresh own positive PASS	33.172	1411056	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21GroupReached.idr	D10	fresh own positive PASS	157.776	1326416	50331648	-
+research-tests/O6-L2R21-Sources/DGamma/L2R21Reached.idr	D11	fresh own positive PASS	4.965	1429984	50331648	-

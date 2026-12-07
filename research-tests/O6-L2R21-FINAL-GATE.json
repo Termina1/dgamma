@@ -1,0 +1,60 @@
+{
+  "shift": "L2R21",
+  "utc": "2026-12-07T22:18:54.784688+00:00",
+  "authority": "parent orchestrator (final steering)",
+  "authorityVerbatim": "FINAL RULING: L2R21 ACCEPT CHECKED-PARTIAL source c1b475808ca8dd90420d3e372aa31e0deb38b8d5, reviewer cf964bb6 ACCEPT-WITH-NOTES/no P1; parent verified all 10 size/SHA proposal pins 752aad21…, 116 source bindings, 2145/2145 archive hashes, 11/11 targets over 806 paths/8607 edges, protected/census. Authorize one guarded docs/evidence-only seal: EXACT ten proposed byte files plus ONE research-tests/O6-L2R21-FINAL-GATE.json authority receipt. Put BOTH review qualifications in receipt, no rewrite of pinned 10: (1) source has actual release-ending core/Begin but is `AttachedWithoutRoots`; ordered singleton, root history/placedRootsAt of that bundle are terminal not original. Seeded vs genuinely generated children clear; initial registry still seeded. (2) five entries in `regions` = THREE proper subregion pins plus two whole-module spans LocalDiamond/DeletionChain ALSO among six module hashes. Note no full sanction/unrestricted NF, no terminal distance vector, Q aligned class only, P finite. Upstream still d880ccda intentional until seal; no child push/merge/fetch or source/compiler/tool edits. Return SHA/stand down.",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "externalReview": {
+    "id": "cf964bb6",
+    "ruling": "ACCEPT-WITH-NOTES",
+    "P1": false
+  },
+  "reviewQualifications": [
+    "The original/source episode has a real Begin and a release-ending owned core, but its source block uses AttachedWithoutRoots. The ordered singleton, its native local root history from empty, and its exact placedRootsAt catalog refer to the reached terminal attached body, not the original. The earlier R20 children are seeded; the new release child is genuinely generated and protocol-disciplined; the initial actor/spare-child registry is still seeded.",
+    "The five entries in frozen.regions comprise three proper protected subregion pins (adjacentSwapSuffixSpike, O19Body, ReplayedCanonicalEndpointBridge) plus two whole-module spans (LocalDiamond, DeletionChain), which are also counted among the six protected module hashes."
+  ],
+  "sourceHead": "c1b475808ca8dd90420d3e372aa31e0deb38b8d5",
+  "proposalSHA256": "752aad21f321a4043ee7bc4c75dbdc435f7d9e46e0c9e28b03011905df828efc",
+  "upstreamAtSeal": "d880ccdad584a3cc56dd3eff4ac5cd93be237130",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R21-GRIND-SHIFT-AUDIT.md": "38a7908a56a2c6ad167baadd8284a84f64442b58429f417b2fbbbe3f29e534e5",
+    "research-tests/O6-L2R21-TIER2-STATUS.md": "965129e58d36dd3fa090680f51784308e15d4252967871f916cfe7c17d4f4d54",
+    "research-tests/O6-L2R21-CLOSURE-PLAN.json": "2353c9c6b00fa1e70490ec8126eebb63d55b04fd2370d25f54f77a924276c0b7",
+    "research-tests/O6-L2R21-CLOSURE-DISPOSITION.json": "0001cd634d350c1891cb66b8ab24a62f41789ec5be47289a186f15fe700524b0",
+    "research-tests/O6-L2R21-PER-MODULE-COSTS.tsv": "ce27fdaf12b454f52133887cf7bf76cfd3f4d33e9b97e0096d6041ca902881f9",
+    "research-tests/O6-L2R21-SOURCE-RECEIPTS.json": "328b911769eab9e93849460d21f16189f96560fde5986361f53c9bd5a0e1a2c9",
+    "research-tests/O6-L2R21-VERIFICATION.json": "540b0d2d2385fbc7f0da37595d6ec846b62e0978a174cbe243392c46b6533be8",
+    "research-tests/O6-L2R21-RAW-EVIDENCE.tar.gz": "bbf3ecc075ee44d96302aae3840643a2f0b8053daf403f4e4db0a9a96962b6b6",
+    "research-tests/O6-L2R21-RAW-EVIDENCE-MANIFEST.json": "cf5e8dd50899c653ba00315317d8a61d829f66b156b7d17111e45b04d3411129",
+    "research-tests/O6-L2R21-FINAL-SUMMARY.json": "0d943c99f85638574e2fcf2d556a5504048ffa5c57911dc899ef4c26197fd796"
+  },
+  "selfPath": "research-tests/O6-L2R21-FINAL-GATE.json",
+  "checks": {
+    "proofBindings": 116,
+    "archiveHashesVerified": 2145,
+    "archiveMemberCount": 2145,
+    "incrementalClosureFresh": 11,
+    "pathInventory": 806,
+    "importEdges": 8607,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "unchangedUsableTTCs": 604,
+    "inheritedBroken": 3,
+    "inheritedBlocked": 139,
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  "scope": "One guarded new-docs/evidence-only seal. No changes to the ten pinned proposal bytes or source/tool/compiler/shared-root files. No child push, fetch or merge.",
+  "residuals": [
+    "No full frozen sanction or unrestricted attached normal form/motion, and no certified terminal distance vector.",
+    "Q obstruction is only on the literal-prefix/fixture-pair-aligned selected native class.",
+    "P is a finite actual typed nonempty program fixture, not unrestricted lifecycle laws."
+  ]
+}
