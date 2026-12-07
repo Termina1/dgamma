@@ -15,6 +15,8 @@ import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ReachedDecompositionSpike
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import Data.Bool
 import DGamma.Metatheory
 import DGamma.Section3Example
 import DGamma.R174O17ProvisionProtocol
@@ -79,3 +81,28 @@ r213PairDecomposition = MkActorBlockDecomposition pick ordered
     ordered _ _ ain bin (BeforeThere following) = case following of
       BeforeHere absent => void (uninhabited absent)
       BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
+
+||| Exact safety shape, independent of the still-unsupplied effect bundle.
+||| The selected early application really is at the left pre-opening cut.
+public export
+0 r213PairSourceSafetyShape :
+  (CheckedEarlyApplication Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (r213PairCut 2) (LBegin 0) LBeginTag,
+   NoGeneratedChild 0 (blockBody r213PairLeftBlock),
+   NoGeneratedChild 4 (blockBody r213PairRightBlock))
+r213PairSourceSafetyShape = (MkCheckedEarlyApplication _ Refl,
+  (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    NoGeneratedChildEnd))))))),
+  (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    NoGeneratedChildEnd))))))))
