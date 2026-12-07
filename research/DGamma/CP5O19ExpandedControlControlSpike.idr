@@ -6,6 +6,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4DeletionGenerationScan
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
@@ -70,3 +71,44 @@ export
   transitionAction step = action -> RegistrationStepDiscipline protocol nameEq (transitionAction step) first tail
 o19ControlStepDiscipline protocol nameEq _ LocalRetire step tail exact = rewrite exact in ()
 o19ControlStepDiscipline protocol nameEq _ LocalRemove step tail exact = rewrite exact in ()
+
+||| The actual early Retire and scanned untouched prefix supply O/O safety
+||| on the same pair. Insertion-specific licensing is impossible, not assumed.
+export
+0 o19ControlRetireSafety :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, first, middle, last : SystemState name key value world error} ->
+  (earlier : Transitions initial first) -> (left : Transition first middle) -> (right : Transition middle last) ->
+  {leftName, rightName : name} -> {leftAction : Action name key value world error} ->
+  O19LocalControl leftName leftAction -> transitionAction left = leftAction ->
+  transitionAction right = ORetire rightName ->
+  (early : CheckedEarlyApplication name key world error value nameEq keyEq first (transitionAction right) (transitionTag right)) ->
+  (safety : OrchestrationSwapSafety name key world error value protocol nameEq keyEq left right **
+    AlignedTransitions name key world error value nameEq keyEq (MoreTransitions (earlyRight safety) NoTransitions))
+o19ControlRetireSafety {first} nameEq keyEq protocol earlier left right control leftExact retired early =
+  fromPrefix (scanGenerations nameEq 0 [] earlier)
+  where
+    0 fromPrefix : (prefixScan : GenerationScanResult name key world error value nameEq 0 [] earlier) ->
+      (safety : OrchestrationSwapSafety name key world error value protocol nameEq keyEq left right **
+        AlignedTransitions name key world error value nameEq keyEq (MoreTransitions (earlyRight safety) NoTransitions))
+    fromPrefix prefixScan =
+      finish (scanGenerations nameEq (scanFinalOrdinal prefixScan) (scanFinalLive prefixScan) (MoreTransitions left (MoreTransitions right NoTransitions)))
+      where
+        0 finish : (pairScan : GenerationScanResult name key world error value nameEq (scanFinalOrdinal prefixScan) (scanFinalLive prefixScan) (MoreTransitions left (MoreTransitions right NoTransitions))) ->
+          (safety : OrchestrationSwapSafety name key world error value protocol nameEq keyEq left right **
+            AlignedTransitions name key world error value nameEq keyEq (MoreTransitions (earlyRight safety) NoTransitions))
+        finish pairScan =
+          (MkOrchestrationSwapSafety (earlyApplicationFinal early)
+            (Fired {before = first} {afterState = earlyApplicationFinal early} nameEq keyEq
+              (transitionAction right) (transitionTag right) (earlyApplicationChecked early)) Refl Refl
+            (RegistrationDisciplineStep left (MoreTransitions right NoTransitions)
+              (o19ControlStepDiscipline protocol nameEq leftAction control left (MoreTransitions right NoTransitions) leftExact)
+              (RegistrationDisciplineStep right NoTransitions
+                (o19ControlStepDiscipline protocol nameEq (ORetire rightName) LocalRetire right NoTransitions retired) RegistrationDisciplineEnd))
+            (scanFinalOrdinal prefixScan) (scanFinalLive prefixScan) (scanFinalOrdinal pairScan) (scanFinalLive pairScan) (generationScan pairScan)
+            (\child, other, parent, otherParent, component, otherComponent, inserted, _ =>
+              void (o19ControlRejectsInsertion control child parent component (trans (sym leftExact) inserted)))
+            (\child, owner, other, otherOwner, component, otherComponent, inserted, _ =>
+              void (o19ControlRejectsInsertion control child (ChildOf owner) component (trans (sym leftExact) inserted))) **
+            AlignedStep (transitionAction right) (transitionTag right) (earlyApplicationChecked early) NoTransitions AlignedEnd)
