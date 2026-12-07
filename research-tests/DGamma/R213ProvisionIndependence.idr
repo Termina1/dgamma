@@ -118,3 +118,11 @@ observeProvisionStage rows
      MkIteratorContinuation {deps = []} {provision = toyEmptySpec} [])
 provisionStageEffectRuns stage@(StageFromAdvance nameEq keyEq n tag checked location fiber found remaining acc view life step rest suffix) semantics origin =
   rewrite stageEvaluates semantics origin in Refl
+
+||| The yielded inverse is a genuine clear of the owning actor's row.
+0 provisionStageInverseClears : (nameEq : DecEq Nat) -> (keyEq : DecEq ToyKey) -> (actor : Nat) ->
+  (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  yieldedInverseEffectMap nameEq keyEq actor toyEmptySpec id origin =
+  Just (setEffectTable @{nameEq} actor emptyContext origin)
+provisionStageInverseClears nameEq keyEq actor (MkEffectState ambient tables) =
+  rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables actor)) in Refl
