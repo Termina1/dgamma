@@ -136,3 +136,13 @@ programLeaf : Maybe Bool -> Component Bool ProgramValue Bool String
 programLeaf Nothing = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpec [] UniqueNil) []
 programLeaf (Just key) = MkComponent (MkCoeffectSpec [] UniqueNil)
   (MkCoeffectSpec [key] (UniqueCons (\none => uninhabited none) UniqueNil)) []
+
+||| Static admissibility classes for this fixture's checked, finite host.
+||| A dependent consumer is ranked above the only eligible True provider;
+||| an emitter can never be one of the empty-program rank-two leaves.
+public export
+data ProgramRankClass : List Bool -> List Bool -> Bool -> Nat -> Type where
+  RankTrueProvider : {empty : Bool} -> ProgramRankClass [] [True] empty 0
+  RankTrueConsumer : {empty : Bool} -> ProgramRankClass [True] [] empty 1
+  RankFalseLeaf : ProgramRankClass [] [False] True 2
+  RankNeutralLeaf : ProgramRankClass [] [] True 2
