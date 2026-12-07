@@ -92,3 +92,24 @@ export
      [MkRootCatalogEntry 5 4 (anchorComponent True), MkRootCatalogEntry 7 5 (anchorComponent False)],
    keyForcedOrdinal (fst fixtureDictionaries) (snd fixtureDictionaries) (snd advancedRoot4Diagnostic) 7 = True)
 advancedRoot4CatalogAndSeed = (Refl, Refl, Refl, Refl)
+
+||| This is the T22-frontier obstruction: a full structural family on its
+||| reached adjacent diagnostic destination would have to contain the phase
+||| of Root5 at 7. The actual maximum is 7, and the newly seated Root4 at 5
+||| interrupts every eligible owned interval ending there. Not scan failure.
+export
+0 advancedRoot4BreaksPhaseFamily :
+  ((entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+    (0 member : Elem entry (scanRootCatalog 0 (snd advancedRoot4Diagnostic))) ->
+    (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (snd advancedRoot4Diagnostic) (catalogOrdinal entry)) ->
+    ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (snd advancedRoot4Diagnostic) entry) -> Void
+advancedRoot4BreaksPhaseFamily phases = phasePenultimateRootContradiction
+  (phases (MkRootCatalogEntry 7 5 (anchorComponent False))
+    (replace {p = Elem (MkRootCatalogEntry 7 5 (anchorComponent False))} (sym (fst (snd (snd advancedRoot4CatalogAndSeed)))) (There Here))
+    (KeyForces
+      (replace {p = Elem 7} (sym (cong (map catalogOrdinal) (fst (snd (snd advancedRoot4CatalogAndSeed))))) (There Here))
+      (snd (snd (snd advancedRoot4CatalogAndSeed)))))
+  5 4 (anchorComponent True) (snd (snd (snd advancedRoot4ReleaseFacts)))
+  (snd (advancedRoot4Crossing advancedRoot4DiagnosticPassage Refl Refl Refl))
