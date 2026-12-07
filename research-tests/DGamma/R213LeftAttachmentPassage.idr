@@ -32,3 +32,20 @@ r213LeftOnlyPlan = licensedAppend r213PairPrefix
   (LicensedHead {next = r213PairCut 3} (LBegin 4) LBeginTag Refl ()
     (licensedAppend r213PairLeftCore (licensedAppend r213PairLeftTail
       (LicensedHead {next = r213PairCut 11} (LBegin 0) LBeginTag Refl () r213PairRightCore))))
+
+||| Native early right Begin from the last left-tail control's source, then
+||| real ORemove of the left forced root. This is a local passage, not a
+||| claimed globally sanctioned swapped replay. Its initial source is the
+||| actual cut of r213LeftOnlyPlan (left selected child was retired/removed).
+public export
+0 r213LeftTailControlPassage : Transitions (r213PairCut 9) (r213PairCut 11)
+r213LeftTailControlPassage =
+  MoreTransitions (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (LBegin 0) LBeginTag Refl)
+    (MoreTransitions (Fired {before = beforeRemove} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+      (ORemove 6) ORemoveTag Refl) NoTransitions)
+  where
+    beforeRemove : SystemState Nat ToyKey ToyValue ToyRuntime String
+    beforeRemove = MkSystemState (MkToyRuntime False False)
+      (replaceBinding @{the (DecEq Nat) %search} 0
+        (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView))
+        (registry (r213PairCut 9)))
