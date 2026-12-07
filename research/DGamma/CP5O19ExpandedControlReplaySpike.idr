@@ -84,3 +84,33 @@ o19ControlChildInternal nameEq step LocalRemove action fiber found childParent (
   case cong actionOwner (trans (sym action) rootAction) of
     Refl => case justInjective (trans (sym found) rootFound) of
       Refl => case trans (sym childParent) rootParent of Refl impossible
+
+||| Native A/O guard producer. The frozen A/O proof moves Retire via exact
+||| foreign lookup and Remove via that lookup and static-parent `hasChild`.
+||| No CheckedEarlyApplication is an input to this orientation.
+export
+0 o19ActivationControlDiamond :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, first, middle, last, finalState : SystemState name key value world error} ->
+  (source : Transitions initial finalState) -> (earlier : Transitions initial first) ->
+  (left : Transition first middle) -> (right : Transition middle last) ->
+  (later : Transitions last finalState) ->
+  (appendTransitions earlier (MoreTransitions left (MoreTransitions right later)) = source) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  PaperActivationStep left ->
+  {controlled : name} -> {action : Action name key value world error} ->
+  O19LocalControl controlled action -> transitionAction right = action ->
+  Not (controlled = transitionActor left) ->
+  LocalRelationalDiamond name key world error value nameEq keyEq left right
+o19ActivationControlDiamond nameEq keyEq protocol source earlier left right later decomposition bundle activation control action foreignOwner =
+  case o19SourcePairFacts nameEq keyEq protocol source earlier left right later decomposition bundle of
+    (aligned, wellFormed, independent) =>
+      activationOrchestrationDiamondSpike nameEq keyEq left right aligned activation
+        (o19ControlOrchestration right control action)
+        (\same => foreignOwner (trans (sym (trans (cong actionOwner action) (o19ControlOwner control)))
+          (trans (sym (o19TransitionActorOwner right)) (sym same))))
+        (\child, owner, component, inserted =>
+          void (o19ControlRejectsInsertion control child (ChildOf owner) component (trans (sym action) inserted)))
+        wellFormed independent
