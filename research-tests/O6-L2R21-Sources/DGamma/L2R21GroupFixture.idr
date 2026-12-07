@@ -101,3 +101,33 @@ birthProgramComponent = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpe
       normalizeLocal (MkCoeffectSpec [] UniqueNil) before = before ->
       undo (normalizeLocal (MkCoeffectSpec [] UniqueNil) after) = before
     witness caps before _ _ Refl canonical = canonical
+
+||| This host has a singleton child catalog (all tags name the same child
+||| component). Only dependency-free components are ranked; an emitter has
+||| rank zero, and the empty child program has rank one.
+public export
+birthProtocol : RegistrationProtocol Bool (\key => Unit) Unit String
+birthProtocol = MkRegistrationProtocol (\_ => Just (anchorComponent True)) rank emitOrder noDependency
+  where
+    rank : Component Bool (\key => Unit) Unit String -> Maybe Nat
+    rank (MkComponent (MkCoeffectSpec (_ :: _) _) _ _) = Nothing
+    rank (MkComponent (MkCoeffectSpec [] _) _ []) = Just 1
+    rank (MkComponent (MkCoeffectSpec [] _) _ (_ :: _)) = Just 0
+    0 emitterRank : (parent : Component Bool (\key => Unit) Unit String) ->
+      (step : StepEffect Bool (\key => Unit) Unit String (dependencies (componentDependencies parent)) (componentProvisions parent)) ->
+      (r : Nat) -> (0 inProgram : Elem step (componentProgram parent)) -> (0 ranked : rank parent = Just r) -> 0 = r
+    emitterRank (MkComponent (MkCoeffectSpec (_ :: _) _) _ _) _ _ _ ranked = absurd (nothingIsNotJust ranked)
+    emitterRank (MkComponent (MkCoeffectSpec [] _) _ []) _ _ inProgram _ = absurd inProgram
+    emitterRank (MkComponent (MkCoeffectSpec [] _) _ (_ :: _)) _ _ _ ranked = justInjective ranked
+    0 emitOrder : (parent, child : Component Bool (\key => Unit) Unit String) ->
+      (step : StepEffect Bool (\key => Unit) Unit String (dependencies (componentDependencies parent)) (componentProvisions parent)) ->
+      (tag, p, c : Nat) -> Elem step (componentProgram parent) -> rank parent = Just p -> rank child = Just c ->
+      registrationYieldTag step = Just tag -> Just (anchorComponent True) = Just child -> LT p c
+    emitOrder parent child step tag p c inProgram ranked childRanked _ fromCatalog =
+      replace {p = \r => LT p r} (justInjective (trans (cong rank (justInjective fromCatalog)) childRanked))
+        (replace {p = \r => LT r 1} (emitterRank parent step p inProgram ranked) (LTESucc LTEZero))
+    0 noDependency : (provider, consumer : Component Bool (\key => Unit) Unit String) ->
+      (p, c : Nat) -> rank provider = Just p -> rank consumer = Just c -> (wanted : Bool) ->
+      Elem wanted (dependencies (componentProvisions provider)) -> Elem wanted (dependencies (componentDependencies consumer)) -> LT p c
+    noDependency _ (MkComponent (MkCoeffectSpec [] _) _ _) _ _ _ _ _ _ needed = absurd needed
+    noDependency _ (MkComponent (MkCoeffectSpec (_ :: _) _) _ _) _ _ _ ranked _ _ _ = absurd (nothingIsNotJust ranked)
