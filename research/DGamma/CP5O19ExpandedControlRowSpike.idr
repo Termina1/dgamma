@@ -523,3 +523,27 @@ o19ControlRemoveRowDistinct nameEq keyEq protocol source earlier head (MoreTrans
   o19ControlRemoveRowDistinct nameEq keyEq protocol source (appendTransitions earlier (MoreTransitions head NoTransitions)) next tail right later
     (trans (appendTransitionsAssociative earlier (MoreTransitions head NoTransitions) (appendTransitions (MoreTransitions next tail) (MoreTransitions right later))) exact)
     bundle owner controlled action (\step, occurs => classes step (OccursLater occurs)) same
+
+||| Nonempty owned-activation / Remove row without an extra owner or lookup
+||| premise. The current trace itself supplies both; the row is otherwise
+||| restricted to the exact paper-activation spine and the actual Remove.
+export
+0 o19BubbleOwnedRemove :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, middle, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (head : Transition before middle) -> (rest : Transitions middle rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  appendTransitions earlier (appendTransitions (MoreTransitions head rest) (MoreTransitions right later)) = source ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (owner, controlled : name) -> transitionAction right = ORemove controlled ->
+  O19OwnedPaperActivations owner (MoreTransitions head rest) ->
+  (fiber : Fiber name key value world error **
+    O19ControlWordRow name key world error value protocol nameEq keyEq source earlier (MoreTransitions head rest) right later controlled fiber)
+o19BubbleOwnedRemove nameEq keyEq protocol source earlier head rest right later exact bundle unique owner controlled action classes =
+  case o19ControlRowSourceFiber nameEq keyEq protocol source earlier (MoreTransitions head rest) right later exact bundle controlled LocalRemove action of
+    (fiber ** found) => (fiber ** o19BubbleControlWordRow nameEq keyEq protocol source earlier (MoreTransitions head rest) right later exact
+      bundle unique owner controlled LocalRemove action fiber found classes
+      (o19ControlRemoveRowDistinct nameEq keyEq protocol source earlier head rest right later exact bundle owner controlled action classes))
