@@ -100,3 +100,15 @@ data LicensedActions :
     (0 license : RegistrationStepProvenance protocol nameEq action first) ->
     LicensedActions protocol nameEq keyEq next last ->
     LicensedActions protocol nameEq keyEq first last
+
+||| Native edges are emitted from the same head fields, not reconstructed
+||| by comparing against a trace previously built by a different producer.
+public export
+licensedTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} ->
+  LicensedActions protocol nameEq keyEq first last -> Transitions first last
+licensedTrace LicensedEnd = NoTransitions
+licensedTrace {nameEq} {keyEq} (LicensedHead action tag checked license rest) =
+  MoreTransitions (Fired nameEq keyEq action tag checked) (licensedTrace rest)
