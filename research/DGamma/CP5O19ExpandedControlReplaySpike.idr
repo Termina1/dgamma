@@ -37,3 +37,11 @@ export
   O19LocalControl controlled action -> transitionAction step = action -> PaperOrchestrationStep step
 o19ControlOrchestration step LocalRetire exact = PaperRetireStep exact
 o19ControlOrchestration step LocalRemove exact = PaperRemoveStep exact
+
+export
+0 o19ControlOwner :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {controlled : name} -> {action : Action name key value world error} ->
+  O19LocalControl controlled action -> actionOwner action = controlled
+o19ControlOwner LocalRetire = Refl
+o19ControlOwner LocalRemove = Refl
