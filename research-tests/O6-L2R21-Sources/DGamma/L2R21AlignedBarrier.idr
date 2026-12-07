@@ -255,3 +255,15 @@ selectedAlignedMaximum candidate = case selectedAlignedScans candidate of
        keyForcedOrdinal (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7 = True)
     observed trail cat l r =
       (rewrite cat in rewrite l in rewrite r in Refl, rewrite cat in rewrite r in Refl)
+
+||| Exclude a structural interval at the actually selected Root5 entry.
+||| It would need a strict earlier lifecycle and release at 6, which puts
+||| the real root at 5 inside the owned core. This theorem takes one phase,
+||| not an unrestricted admitted-move premise or a global family oracle.
+public export
+0 selectedAlignedRoot5Impossible : {last : SystemState Nat Bool (\key => Unit) Unit String} -> (candidate : AlignedSelectedRoot4 last) ->
+  ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (snd (selectedAlignedTarget candidate)) (MkRootCatalogEntry 7 5 (anchorComponent False)) -> Void
+selectedAlignedRoot5Impossible candidate phase =
+  phasePenultimateRootContradiction phase 5 4 (anchorComponent True)
+    (fst (selectedAlignedMaximum candidate)) (snd (advancedRoot4Crossing (selectedAlignedPassage candidate) Refl Refl Refl))
