@@ -313,3 +313,16 @@ export
 o19PrefixThroughRightHead earlier left right rest suffix =
   trans (appendTransitionsAssociative earlier (appendTransitions left (MoreTransitions right NoTransitions)) (appendTransitions rest suffix))
     (cong (appendTransitions earlier) (appendTransitionsAssociative left (MoreTransitions right NoTransitions) (appendTransitions rest suffix)))
+
+export
+0 o19PrefixThroughRightCount :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, before, middle, afterState : SystemState name key value world error} ->
+  (earlier : Transitions first before) -> (left : Transitions before middle) ->
+  (right : Transition middle afterState) ->
+  transitionCount (appendTransitions earlier (appendTransitions left (MoreTransitions right NoTransitions))) =
+    transitionCount earlier + S (transitionCount left)
+o19PrefixThroughRightCount earlier left right =
+  trans (o19TransitionCountAppend earlier (appendTransitions left (MoreTransitions right NoTransitions)))
+    (cong (transitionCount earlier +) (trans (o19TransitionCountAppend left (MoreTransitions right NoTransitions))
+      (trans (sym (plusSuccRightSucc (transitionCount left) Z)) (cong S (plusZeroRightNeutral (transitionCount left))))))
