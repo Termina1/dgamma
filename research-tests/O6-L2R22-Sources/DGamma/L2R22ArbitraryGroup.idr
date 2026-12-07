@@ -241,3 +241,35 @@ public export
 orderedWholeTrail {nameEq} {keyEq} {seed} {firstComp} {boundary} {post} base firstCheck run =
   appendAvailability base (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary
     (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) post (observedGroupTrail run))
+
+||| Native whole catalog: one seed followed by the actual dynamically sized
+||| tail. Releases of every observed component are prefix-local.
+export
+0 orderedWholeScans : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, owner : name} ->
+  {firstComp : Component key value world error} ->
+  {initial, boundary, afterFirst, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {post : Transitions afterFirst last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (run : ObservedGroupTail name key world error value nameEq keyEq base post) ->
+  (observing : Component key value world error) -> (bound : Nat) ->
+  (scanRootCatalog 0 (orderedWholeTrail {nameEq} {keyEq} {seed} {firstComp} base firstCheck run) =
+    MkRootCatalogEntry (transitionCount pre + 0) seed firstComp :: scanRootCatalog (S (transitionCount pre + 0)) (observedGroupTrail run),
+   scanReleaseOrdinals nameEq keyEq observing 0 bound (orderedWholeTrail {nameEq} {keyEq} {seed} {firstComp} base firstCheck run) =
+    scanReleaseOrdinals nameEq keyEq observing 0 bound base)
+orderedWholeScans {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {firstComp} {boundary} {afterFirst} {pre} {post}
+  base ready firstCheck run observing bound =
+  case retireNativeScanAppend nameEq keyEq observing 0 bound base continuation of
+    (catalog, release) =>
+      (trans catalog (rewrite releasePrefixCatalog ready in Refl),
+       trans release (rewrite andFalseFalse ((transitionCount pre + 0) < bound) in
+         trans (cong (scanReleaseOrdinals nameEq keyEq observing 0 bound base ++)
+           (noNewGroupRelease run observing (S (transitionCount pre + 0)) bound))
+           (appendNilRightNeutral (scanReleaseOrdinals nameEq keyEq observing 0 bound base))))
+  where
+    0 continuation : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (MoreTransitions (Fired {before = boundary} {afterState = afterFirst} nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) post)
+    continuation = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary
+      (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) post (observedGroupTrail run)
