@@ -164,3 +164,24 @@ originsAtBothBirths {name} {key} {world} {error} {value} nameEq first second ord
       (filterObservedTwo (\entry => catalogOrdinal entry <= catalogOrdinal second && isYes (decEq @{nameEq} (catalogRoot second) (catalogRoot entry)))
         first second True True (onLe before earlierName) (onLe secondLe (sameName (catalogRoot second)))))
       (rewrite strictCompare (catalogOrdinal first) (catalogOrdinal second) order in Refl)
+
+||| Connect the two native order/rank observations to the OLD origin-based
+||| front predicate, which is not the inductive ForceOnTrace definition.
+export
+0 bothGroupOriginsForced : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {global : Transitions initial final} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value global) ->
+  (first, second : RootCatalogEntry name key world error value) -> (cut : Nat) ->
+  (0 actual : GroupForcing name key world error value nameEq keyEq whole first second cut) ->
+  (originForced nameEq keyEq whole (rootOriginAt nameEq (catalogRoot first) (catalogOrdinal first) (scanRootCatalog 0 whole)) = True,
+   originForced nameEq keyEq whole (rootOriginAt nameEq (catalogRoot second) (catalogOrdinal second) (scanRootCatalog 0 whole)) = True)
+bothGroupOriginsForced nameEq keyEq whole first second cut (MkGroupForcing catalog order firstAnchor secondAnchor _ _) =
+  case originsAtBothBirths nameEq first second order of
+    (firstOrigin, secondOrigin) =>
+      (trans (cong (originForced nameEq keyEq whole)
+        (trans (cong (rootOriginAt nameEq (catalogRoot first) (catalogOrdinal first)) catalog) firstOrigin))
+        (rewrite firstAnchor in Refl),
+       trans (cong (originForced nameEq keyEq whole)
+        (trans (cong (rootOriginAt nameEq (catalogRoot second) (catalogOrdinal second)) catalog) secondOrigin))
+        (rewrite secondAnchor in Refl))
