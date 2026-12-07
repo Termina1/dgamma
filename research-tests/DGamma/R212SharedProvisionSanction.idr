@@ -17,6 +17,7 @@ import DGamma.Section3Example
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5O19OneSidedColumnsSpike
 import DGamma.CP5O19ExpandedCartesianSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
@@ -76,3 +77,14 @@ r212TailShape = ForcedBundleInsert 2 providerComponent (r212EdgeAt (FS (FS (FS (
 public export
 0 r212OriginalAttachment : ActorLifecycleOnly (the (DecEq Nat) %search) 0 (appendTransitions r212RightCore r212ForcedTail)
 r212OriginalAttachment = ActorWithForcedRoots r212RightCore r212RightCoreShape r212ForcedTail r212TailShape
+
+||| Literal native ordinals of the same original schedule: the owner Finish
+||| is inside the core, before the released child's ORemove and the forced
+||| root birth. The first tail does not identify root2 with child1.
+public export
+0 r212OriginalSharedCutOrdinals :
+  (locatedActionOrdinal (releaseOccurrence r212OriginalRelease) = 3,
+   rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 7 r212FixtureTrace = Just (LAdvance 0),
+   rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 8 r212FixtureTrace = Just (ORemove 1),
+   rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 9 r212FixtureTrace = Just (OInsert 2 Root providerComponent))
+r212OriginalSharedCutOrdinals = (Refl, Refl, Refl, Refl)
