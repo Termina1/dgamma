@@ -307,3 +307,33 @@ r211Safety = MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here)
   (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible) NoGeneratedChildEnd)
   (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible) NoGeneratedChildEnd)
   (MkCheckedEarlyApplication _ Refl) Refl
+
+||| Real operational consumption with a trailing untouched actor; no equality
+||| with the two-name target from W22 can inhabit this fixture.
+public export
+0 r211Operational : OperationalAdjacentBlockSwap Nat R23Key Unit Unit R23Value r23Protocol r23NameEq r23KeyEq
+  r211Swap r211Trace r211Decomposition r211Bundle r211Safety
+r211Operational = snd (o19OperationalAllExpandedCores r23NameEq r23KeyEq r23Protocol r211Swap r211Trace r211Decomposition
+  r211Bundle r211Safety r211Unique allCore
+  (o19OneSidedNativeLabels (O19OwnedPaperLabel 1) left)
+  (o19OneSidedNativeLabels (O19ExpandedRightLabel 1 2) right))
+  where
+    0 allCore : (actor : Nat) -> (member : Elem actor [1,2,3]) -> ActorLifecycleCore r23NameEq actor
+      (blockBody (decomposedBlock r211Decomposition actor member))
+    allCore 1 member = CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd
+    allCore 2 member = CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd
+    allCore 3 member = CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd
+    allCore Z member = case member of
+      Here impossible
+      There more => case more of Here impossible; There later => case later of Here impossible; There absent => void (uninhabited absent)
+    allCore (S (S (S (S fresh)))) member = case member of
+      Here impossible
+      There more => case more of Here impossible; There later => case later of Here impossible; There absent => void (uninhabited absent)
+    0 left : {a, b : SystemState Nat R23Key R23Value Unit Unit} -> (step : Transition a b) ->
+      OccursIn step (actorBlockTrace r211Block1) -> O19OwnedPaperLabel 1 (transitionAction step) (transitionTag step)
+    left _ OccursHere = OwnedBeginLabel
+    left _ (OccursLater OccursHere) = OwnedFinishLabel
+    0 right : {a, b : SystemState Nat R23Key R23Value Unit Unit} -> (step : Transition a b) ->
+      OccursIn step (actorBlockTrace r211Block2) -> O19ExpandedRightLabel 1 2 (transitionAction step) (transitionTag step)
+    right _ OccursHere = ExpandedPaperLabel OwnedBeginLabel
+    right _ (OccursLater OccursHere) = ExpandedPaperLabel OwnedFinishLabel
