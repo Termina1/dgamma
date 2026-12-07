@@ -13,6 +13,7 @@ import DGamma.CP4RecoveryEffectRespect
 import DGamma.CP4DeletionSelectedForeignLifecycleAnchorEndpoint
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ReachedDecompositionSpike
 import DGamma.CP5RankedEarlyApplicabilitySpike
@@ -210,3 +211,20 @@ r213PairSafetyGivenIndependent independence =
     (decomposedBlocksFollowOrder r213PairDecomposition 4 0 Here (There Here) (BeforeHere Here))
     (fst (snd r213PairSourceSafetyShape)) (snd (snd r213PairSourceSafetyShape))
     (fst r213PairSourceSafetyShape) Refl
+
+||| Both first forced births are selected by actual bounded physical block
+||| ordinals. We exercise the independent disjointness producer at those exact
+||| coordinates, without constructing or hypothesizing a swapped Whole.
+public export
+0 r213PairPhysicalTailHeads :
+  (transitionCount (traceBeforeBlock r213PairLeftBlock) + 5 = 7,
+   transitionCount (traceBeforeBlock r213PairRightBlock) + 5 = 15,
+   rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 7 (licensedTrace r213PairPlan) = Just (OInsert 6 Root providerComponent),
+   rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 15 (licensedTrace r213PairPlan) = Just (OInsert 2 Root providerComponent),
+   Not (transitionCount (traceBeforeBlock r213PairLeftBlock) + 5 =
+     transitionCount (traceBeforeBlock r213PairRightBlock) + 5))
+r213PairPhysicalTailHeads = (Refl, Refl, Refl, Refl,
+  o19OrderedBlockRangesDisjoint (licensedTrace r213PairPlan) r213PairLeftBlock r213PairRightBlock
+    (decomposedBlocksFollowOrder r213PairDecomposition 4 0 Here (There Here) (BeforeHere Here)) 5 5
+    (LTESucc (LTESucc (LTESucc (LTESucc (LTESucc (LTESucc LTEZero))))))
+    (LTESucc (LTESucc (LTESucc (LTESucc (LTESucc (LTESucc LTEZero)))))))
