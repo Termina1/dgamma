@@ -79,3 +79,14 @@ public export
   (r213Cut False 2) (r213Cut False 4)
 r213OneLeft = LicensedHead {next = r213Cut False 3} (LBegin 4) LBeginTag Refl ()
   (LicensedHead (LAdvance 4) LFinishTag Refl () LicensedEnd)
+
+||| Between opening and release, the native sequence includes a yielded
+||| child, its explicit retirement, and the parent's successful Finish.
+public export
+0 r213OneRightCore : LicensedActions r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (r213Cut False 5) (r213Cut False 9)
+r213OneRightCore = LicensedHead {next = r213Cut False 6} (OInsert 1 (ChildOf 0) providerComponent) OInsertTag Refl
+  (r213YieldAt 0 (r213Cut False 5) Refl)
+  (LicensedHead {next = r213Cut False 7} (ORetire 1) ORetireTag Refl ()
+    (LicensedHead {next = r213Cut False 8} (LAdvance 0) LFinishTag Refl ()
+      (LicensedHead (ORemove 1) ORemoveTag Refl () LicensedEnd)))
