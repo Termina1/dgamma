@@ -101,3 +101,51 @@ retireTailScans {name} {key} {world} {error} {value} {nameEq} {keyEq} {root} {ow
     0 postFacts : (transitionCount post = m, scanRootCatalog (S (transitionCount past + offset)) (retireSpineTrail after) = [],
       scanReleaseOrdinals nameEq keyEq observing (S (transitionCount past + offset)) bound (retireSpineTrail after) = [])
     postFacts = retireSpineScans nameEq keyEq observing (S (transitionCount past + offset)) bound after
+
+||| The complete catalog keeps both native ranks; every component's release
+||| scan is exactly its original prefix scan, at any desired bound.
+export
+0 groupScheduleScans : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, afterFirst, beforeSecond, afterSecond, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst beforeSecond} -> {post : Transitions afterSecond last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (before : RetireSpine nameEq keyEq later owner n past) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) beforeSecond = Just (OInsertTag, afterSecond)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  (observing : Component key value world error) -> (bound : Nat) ->
+  (scanRootCatalog 0 (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after) =
+     scanRootCatalog 0 base ++ [MkRootCatalogEntry (transitionCount pre + 0) seed firstComp,
+       MkRootCatalogEntry (transitionCount past + S (transitionCount pre + 0)) later nextComp],
+   scanReleaseOrdinals nameEq keyEq observing 0 bound
+      (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after) =
+     scanReleaseOrdinals nameEq keyEq observing 0 bound base)
+groupScheduleScans {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp}
+  {boundary} {afterFirst} {pre} {past} {post} base firstCheck before nextCheck after observing bound =
+  (trans (fst scanned) (rewrite fst tailFacts in Refl),
+   trans (snd scanned) (rewrite andFalseFalse ((transitionCount pre + 0) < bound) in
+     rewrite snd tailFacts in appendNilRightNeutral (scanReleaseOrdinals nameEq keyEq observing 0 bound base)))
+  where
+    0 secondPart : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions past (MoreTransitions (Fired {before = beforeSecond} {afterState = afterSecond} nameEq keyEq
+        (OInsert later Root nextComp) OInsertTag nextCheck) post))
+    secondPart = retireRootSchedule {nameEq} {keyEq} {root = later} {owner} {component = nextComp}
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd afterFirst) before nextCheck after
+    0 firstTail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (MoreTransitions (Fired {before = boundary} {afterState = afterFirst} nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+        (appendTransitions past (MoreTransitions (Fired {before = beforeSecond} {afterState = afterSecond} nameEq keyEq
+          (OInsert later Root nextComp) OInsertTag nextCheck) post)))
+    firstTail = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary
+      (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) _ secondPart
+    0 scanned : (scanRootCatalog 0 (appendAvailability base firstTail) =
+      scanRootCatalog 0 base ++ scanRootCatalog (transitionCount pre + 0) firstTail,
+      scanReleaseOrdinals nameEq keyEq observing 0 bound (appendAvailability base firstTail) =
+      scanReleaseOrdinals nameEq keyEq observing 0 bound base ++
+        scanReleaseOrdinals nameEq keyEq observing (transitionCount pre + 0) bound firstTail)
+    scanned = retireNativeScanAppend nameEq keyEq observing 0 bound base firstTail
+    0 tailFacts : (scanRootCatalog (S (transitionCount pre + 0)) secondPart =
+      [MkRootCatalogEntry (transitionCount past + S (transitionCount pre + 0)) later nextComp],
+      scanReleaseOrdinals nameEq keyEq observing (S (transitionCount pre + 0)) bound secondPart = [])
+    tailFacts = retireTailScans observing (S (transitionCount pre + 0)) bound before nextCheck after
