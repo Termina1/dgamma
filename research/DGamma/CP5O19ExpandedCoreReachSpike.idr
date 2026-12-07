@@ -154,3 +154,49 @@ o19ReplayCoreGrammar {name} {key} {world} {error} {value} nameEq keyEq protocol 
                 (trans (appendTransitionsAssociative sourcePrefix (MoreTransitions step NoTransitions) (appendTransitions rest sourceSuffix)) sourceExact)
                 (trans (appendTransitionsAssociative targetPrefix (MoreTransitions reached NoTransitions) (appendTransitions targetRest targetSuffix)) targetExact)
                 (snd (consInjective words)) tail)
+
+||| Produce a reached located core from the actual aligned range, original
+||| core grammar and real outside-lifecycle facts. Both Begin and every body
+||| point are refreshed on the same resulting native trace.
+export
+0 o19LocatedReachedCore :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) -> (selected : name) ->
+  {first, sourceLast, targetLast, before, rangeEnd : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (targetBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  ActorLifecycleCore nameEq selected (blockBody block) ->
+  (earlier : Transitions first before) -> (middle : Transitions before rangeEnd) -> (later : Transitions rangeEnd targetLast) ->
+  (exact : appendTransitions earlier (appendTransitions middle later) = target) ->
+  (range : O19BeginRange name key world error value nameEq keyEq selected middle (o19ActionWord (blockBody block))) ->
+  NoLifecycleBy selected earlier -> NoLifecycleBy selected later ->
+  LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected target
+o19LocatedReachedCore {before} {rangeEnd} {sourceLast} {targetLast} nameEq keyEq protocol selected source target chain
+  sourceBundle targetBundle unique block core earlier middle later exact range noEarlier noLater =
+  MkLocatedOpenEpisodeBlock before (rangeStart range) rangeEnd earlier (rangeOpening range) (rangeBody range)
+    (o19BeginRangeInstalled nameEq keyEq selected middle (o19ActionWord (blockBody block)) range
+      (fst (o19NoUnloadAppendSplit selected middle later
+        (snd (o19NoUnloadAppendSplit selected earlier (appendTransitions middle later)
+          (replace {p = NoParentUnload selected} (sym exact)
+            (o19NoUnloadFromOrigins selected source target (\occurrence => replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) occurrence)
+              (o19OriginalBlockNoUnload nameEq keyEq selected source block))))))))
+    (ActorWithoutForcedRoots (rangeBody range) (o19ReplayCoreGrammar nameEq keyEq protocol source target chain sourceBundle targetBundle unique selected
+      (prefixToBlockOpening block) (blockBody block) (traceAfterBlock block)
+      (appendTransitions earlier (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)) (rangeBody range) later
+      (trans (appendTransitionsAssociative (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)
+        (appendTransitions (blockBody block) (traceAfterBlock block))) (blockDecomposition block))
+      (trans (appendTransitionsAssociative earlier (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)
+        (appendTransitions (rangeBody range) later)) reachedExact)
+      (rangeBodyWord range) core)) later noEarlier noLater
+    (trans (sym (o19SupportedActiveObserved nameEq selected sourceLast targetLast
+      (lookupFiber @{nameEq} selected (registry sourceLast)) (lookupFiber @{nameEq} selected (registry targetLast)) Refl Refl
+      (controlPointwise (replayedControls (o19FiniteEndpoint nameEq keyEq chain (replayFinalWellFormed sourceBundle))) selected)))
+      (blockActiveAtFinal block)) reachedExact
+  where
+    0 reachedExact : appendTransitions earlier (MoreTransitions (beginTransition (rangeOpening range))
+      (appendTransitions (rangeBody range) later)) = target
+    reachedExact = trans (cong (\segment => appendTransitions earlier (appendTransitions segment later)) (rangeDecomposition range)) exact
