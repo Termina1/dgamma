@@ -114,3 +114,16 @@ groupReachedSecond = MkLocatedActionOccurrence (groupState 6) (groupAfterSecond 
     0 secondEdge : Transition (groupState 6) (groupAfterSecond twoRootsNormalized)
     secondEdge = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False))
       OInsertTag (groupSecondCheck twoRootsNormalized)
+
+||| The complete-group producer covers the physically second member in
+||| both grammars, with the old lane proof embedded by constructors.
+public export
+0 groupReachedSecondInProduction : DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) groupReachedTrace (OInsert 5 Root (anchorComponent False)) 6
+groupReachedSecondInProduction = productionBundleMember
+  (groupTerminalCoverage {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {actor = 0} {seed = 4} {later = 5}
+    {firstComp = anchorComponent True} {nextComp = anchorComponent False} {n = 2}
+    {initial = groupState 0} {boundary = groupState 5} {afterFirst = groupState 6} {oldEnd = groupState 9}
+    groupReleaseEpisode {base = groupBase} {firstCheck = gRoot4 groupFixtureChecks} groupReady groupNoSecondRelease
+    twoRootsNormalized Refl 5 (anchorComponent False) groupReachedSecond)
