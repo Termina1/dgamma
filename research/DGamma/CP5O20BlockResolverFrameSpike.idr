@@ -518,6 +518,30 @@ o20ExpandedInstalledEdgeResolver {name} {key} {world} {error} {value} nameEq key
     o20NativeRemovalResolverFrame nameEq keyEq deps root before middle tag
       (replace {p = \candidate => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} candidate before = Just (tag, middle)} inserted checked)
 
+||| Consume the grammar scan and the InstalledTrace on the SAME trace.
+||| The shared final fiber is transported through the real installed suffix.
+export
+0 o20ExpandedInstalledScanResolver :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) -> (deps : List key) ->
+  {coreFirst, coreLast, first, finalState : SystemState name key value world error} ->
+  {core : Transitions coreFirst coreLast} ->
+  (body : Transitions first finalState) ->
+  InstalledTrace name key world error value nameEq keyEq actor body ->
+  O19AttachedScan name key world error value nameEq actor core body ->
+  (lastFiber : Fiber name key value world error) ->
+  (lookupFiber @{nameEq} actor (registry finalState) = Just lastFiber) ->
+  ((wanted : key) -> Elem wanted deps -> Not (Elem wanted (dependencies (componentProvisions (fiberComponent lastFiber))))) ->
+  (resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry finalState) =
+   resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry first))
+o20ExpandedInstalledScanResolver nameEq keyEq actor deps NoTransitions installed AttachedScanEnd lastFiber lastFound excluded = Refl
+o20ExpandedInstalledScanResolver {first} {finalState} nameEq keyEq actor deps _
+  (InstalledStep {middle} action tag checked rest installed tailInstalled)
+  (AttachedScanStep _ _ edge later) lastFiber lastFound excluded =
+    trans (o20ExpandedInstalledScanResolver nameEq keyEq actor deps rest tailInstalled later lastFiber lastFound excluded)
+      (o20ExpandedInstalledEdgeResolver nameEq keyEq actor deps first middle finalState action tag checked
+        edge rest installed tailInstalled lastFiber lastFound excluded)
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
