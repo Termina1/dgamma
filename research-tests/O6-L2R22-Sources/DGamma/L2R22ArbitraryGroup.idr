@@ -167,3 +167,46 @@ record ObservedGroupTail (name, key, world, error : Type) (value : key -> Type)
   0 actualLaterMembers : (offset : Nat) -> (entry : RootCatalogEntry name key world error value) ->
     (0 member : Elem entry (scanRootCatalog offset observedGroupTrail)) ->
     (LTE offset (catalogOrdinal entry), (bound : Nat) -> scanReleaseOrdinals nameEq keyEq (catalogComponent entry) 0 bound base = [])
+
+||| Prepend one checked delayed birth to the producer's actual reified tail.
+||| The selected release history and physical bound follow from membership
+||| in the newly scanned catalog, never from a caller-selected target list.
+export
+0 observeDelayedBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner, root : name} -> {n : Nat} ->
+  {initial, boundary, first, cut, born, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {delayTrace : Transitions first cut} -> {rest : Transitions born last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  (component : Component key value world error) ->
+  (delay : RetireSpine nameEq keyEq root owner n delayTrace) ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) cut = Just (OInsertTag, born)) ->
+  (0 noOwnRelease : (b : Nat) -> scanReleaseOrdinals nameEq keyEq component 0 b base = []) ->
+  ObservedGroupTail name key world error value nameEq keyEq base rest ->
+  ObservedGroupTail name key world error value nameEq keyEq base
+    (appendTransitions delayTrace (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) rest))
+observeDelayedBirth {name} {key} {world} {error} {value} {nameEq} {keyEq} {root} {n} {cut} {born} {base} {delayTrace} {rest}
+  component delay checked noOwnRelease (MkObservedGroupTail laterTrail laterSilent laterMembers) =
+  MkObservedGroupTail actual silent newMembers
+  where
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions delayTrace (MoreTransitions (Fired {before = cut} {afterState = born} nameEq keyEq (OInsert root Root component) OInsertTag checked) rest))
+    actual = appendAvailability (retireSpineTrail delay) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut
+      (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) rest laterTrail)
+    0 silent : (observing : Component key value world error) -> (offset, bound : Nat) ->
+      scanReleaseOrdinals nameEq keyEq observing offset bound actual = []
+    silent observing offset bound = trans (snd (nativeGapBirthFacts component observing offset bound delay checked laterTrail))
+      (laterSilent observing (S (n + offset)) bound)
+    0 newMembers : (offset : Nat) -> (entry : RootCatalogEntry name key world error value) ->
+      (0 member : Elem entry (scanRootCatalog offset actual)) ->
+      (LTE offset (catalogOrdinal entry), (bound : Nat) -> scanReleaseOrdinals nameEq keyEq (catalogComponent entry) 0 bound base = [])
+    newMembers offset entry member = select entry (replace {p = Elem entry}
+      (fst (nativeGapBirthFacts component component offset 0 delay checked laterTrail)) member)
+      where
+        0 boundHere : LTE offset (n + offset)
+        boundHere = replace {p = LTE offset} (plusCommutative offset n) (lteAddRight offset)
+        0 select : (item : RootCatalogEntry name key world error value) ->
+          (0 found : Elem item (MkRootCatalogEntry (n + offset) root component :: scanRootCatalog (S (n + offset)) laterTrail)) ->
+          (LTE offset (catalogOrdinal item), (bound : Nat) -> scanReleaseOrdinals nameEq keyEq (catalogComponent item) 0 bound base = [])
+        select _ Here = (boundHere, noOwnRelease)
+        select item (There found) = case laterMembers (S (n + offset)) item found of
+          (laterBound, absent) => (transitive (lteSuccRight boundHere) laterBound, absent)
