@@ -245,3 +245,57 @@ record DependentLifecycleInsertPair (name, key, world, error : Type) (value : ke
   0 foreignLookupAfterLoad : lookupFiber {name} {key} {value} {world} {error} @{nameEq} inserted (registry (shapeTarget (finishedShape newViewLeg))) =
     lookupFiber {name} {key} {value} {world} {error} @{nameEq} inserted (registry newSource)
   0 finishedWorldsAgree : worldState (shapeTarget (finishedShape oldViewLeg)) = worldState (shapeTarget (finishedShape newViewLeg))
+
+||| Produce the two native Begin/Finish pairs from ONE resolved old view and
+||| actual checked foreign insertion. Both Finish guards are derived, not
+||| supplied. The inserted fiber is preserved by the new lifecycle pair.
+export
+0 loadViewAcrossCheckedInsert : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (inserted, actor : name) ->
+  (insertParent, actorParent : Parent name) -> (foreignComponent : Component key value world error) ->
+  (deps, provision : CoeffectSpec key) -> (view : View name (dependencies deps)) ->
+  (before, afterState : SystemState name key value world error) ->
+  (0 beforeValid : registryWellFormed @{nameEq} @{keyEq} before = True) ->
+  (0 distinct : Not (actor = inserted)) ->
+  (0 installed : lookupFiber @{nameEq} {value} {world} {error} actor (registry before) =
+    Just (freshFiber (MkComponent deps provision []) actorParent)) ->
+  (0 resolved : resolveView @{nameEq} @{keyEq} {value} {world} {error} (dependencies deps) (registry before) = Just view) ->
+  (0 insertedChecked : checkedApplyAction @{nameEq} @{keyEq}
+    (OInsert inserted insertParent foreignComponent) before = Just (OInsertTag, afterState)) ->
+  DependentLifecycleInsertPair name key world error value nameEq keyEq inserted actor insertParent actorParent
+    foreignComponent deps provision view before afterState
+loadViewAcrossCheckedInsert {name} {key} {world} {error} {value} nameEq keyEq inserted actor
+  insertParent actorParent foreignComponent deps provision view before afterState beforeValid distinct installed resolved insertedChecked =
+  case checkedInsertKeepsDependencies nameEq keyEq inserted insertParent foreignComponent (dependencies deps) view
+    before afterState insertedChecked of
+    (sameTarget, sameValues) => assemble
+      (loadEmptyProgramAtView nameEq keyEq actor actorParent deps provision view before installed beforeValid resolved)
+      (loadEmptyProgramAtView nameEq keyEq actor actorParent deps provision view afterState
+        (trans (childForeignLookupFrame nameEq keyEq actor (OInsert inserted insertParent foreignComponent) OInsertTag insertedChecked distinct) installed)
+        (checkedActionTargetValid nameEq keyEq (OInsert inserted insertParent foreignComponent) before afterState OInsertTag insertedChecked)
+        (trans sameTarget resolved)) sameValues
+  where
+    0 insertionWorld : (old, new : SystemState name key value world error) ->
+      (0 check : checkedApplyAction @{nameEq} @{keyEq} (OInsert inserted insertParent foreignComponent) old = Just (OInsertTag, new)) ->
+      worldState new = worldState old
+    insertionWorld (MkSystemState ambient entries) new check =
+      case foreignInsertPlanView nameEq keyEq inserted insertParent foreignComponent ambient entries OInsertTag new
+        (checkedActionProjects nameEq keyEq (OInsert inserted insertParent foreignComponent) (MkSystemState ambient entries) new OInsertTag check) of
+        MkForeignInsertPlanView absent guards => Refl
+    0 legWorld : {source : SystemState name key value world error} ->
+      (leg : EmptyViewLeg name key world error value nameEq keyEq actor actorParent deps provision view source) ->
+      worldState (shapeTarget (finishedShape leg)) = worldState source
+    legWorld leg = trans (cong snapshotWorld (shapeSnapshot (finishedShape leg))) (cong snapshotWorld (shapeSnapshot (begunShape leg)))
+    0 assemble :
+      (old : EmptyViewLeg name key world error value nameEq keyEq actor actorParent deps provision view before) ->
+      (new : EmptyViewLeg name key world error value nameEq keyEq actor actorParent deps provision view afterState) ->
+      (0 values : resolveCommittedValues @{nameEq} @{keyEq} {value} {world} {error} (dependencies deps) view (registry afterState) =
+        resolveCommittedValues @{nameEq} @{keyEq} {value} {world} {error} (dependencies deps) view (registry before)) ->
+      DependentLifecycleInsertPair name key world error value nameEq keyEq inserted actor insertParent actorParent
+        foreignComponent deps provision view before afterState
+    assemble old new values = MkDependentLifecycleInsertPair insertedChecked old new values
+      (trans (childForeignLookupFrame nameEq keyEq inserted (LAdvance actor) LFinishTag (shapeChecked (finishedShape new))
+        (\same => distinct (sym same)))
+        (childForeignLookupFrame nameEq keyEq inserted (LBegin actor) LBeginTag (shapeChecked (begunShape new))
+          (\same => distinct (sym same))))
+      (trans (legWorld old) (trans (sym (insertionWorld before afterState insertedChecked)) (sym (legWorld new))))
