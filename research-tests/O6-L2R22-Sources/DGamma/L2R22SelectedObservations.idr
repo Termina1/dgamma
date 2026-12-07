@@ -150,3 +150,14 @@ public export
 checkedChainCatalog offset NoTransitions = []
 checkedChainCatalog offset (MoreTransitions step rest) =
   rootCatalogStep offset (transitionAction step) (checkedChainCatalog (S offset) rest)
+
+||| Catalog observations do not depend on availability snapshot assembly:
+||| a consumer may use the literal chain even when a reifier is opaque.
+export
+0 catalogFromExactChain : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (offset : Nat) -> (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  scanRootCatalog offset trail = checkedChainCatalog offset trace
+catalogFromExactChain offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
+catalogFromExactChain offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest tail) =
+  cong (rootCatalogStep offset action) (catalogFromExactChain (S offset) tail)
