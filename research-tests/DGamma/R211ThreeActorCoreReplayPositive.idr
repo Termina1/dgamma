@@ -189,3 +189,25 @@ r211CarrierIndependent = MkTraceIndependent
     stable stage foreign origin Nothing exact = rewrite exact in ()
     stable stage foreign origin (Just moved) exact = rewrite exact in
       iteratorStageOutcomeRelated r23KeyEq stage moved origin (r211CarrierRelated moved origin)
+
+public export
+0 r211Bundle : ReplayInvariantBundle Nat R23Key Unit Unit R23Value r23Protocol r23NameEq r23KeyEq r211Trace
+r211Bundle = MkReplayInvariantBundle aligned discipline Refl Refl Refl Refl Refl
+  (r211CarrierTotal r211Trace) r211CarrierIndependent provenance protocolRanked parentRanks
+  (disciplinedEndpointPrecedenceAcyclic r23Protocol r23NameEq r23KeyEq (r211State 9) reached discipline)
+  (supportCombinedWellFounded r23Protocol r23NameEq (r211State 9) protocolRanked parentRanks)
+  (deletionPremisesGiveSupportMatchesActive r23Protocol r23NameEq r23KeyEq (r211State 0) (r211State 9)
+    r211Trace aligned discipline Refl Refl Refl Refl (r211CarrierTotal r211Trace))
+  where
+    0 aligned : AlignedTransitions Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq r211Trace
+    aligned = (AlignedStep (OInsert 1 Root r23Component) OInsertTag Refl _ (AlignedStep (OInsert 2 Root r23Component) OInsertTag Refl _ (AlignedStep (OInsert 3 Root r23Component) OInsertTag Refl _ (AlignedStep (LBegin 1) LBeginTag Refl _ (AlignedStep (LAdvance 1) LFinishTag Refl _ (AlignedStep (LBegin 2) LBeginTag Refl _ (AlignedStep (LAdvance 2) LFinishTag Refl _ (AlignedStep (LBegin 3) LBeginTag Refl _ (AlignedStep (LAdvance 3) LFinishTag Refl _ AlignedEnd)))))))))
+    0 discipline : RegistrationDiscipline r23Protocol r23NameEq r211Trace
+    discipline = (RegistrationDisciplineStep (r211Edge FZ) _ (Z ** Refl) (RegistrationDisciplineStep (r211Edge (FS FZ)) _ (Z ** Refl) (RegistrationDisciplineStep (r211Edge (FS (FS FZ))) _ (Z ** Refl) (RegistrationDisciplineStep (r211Edge (FS (FS (FS FZ)))) _ () (RegistrationDisciplineStep (r211Edge (FS (FS (FS (FS FZ))))) _ () (RegistrationDisciplineStep (r211Edge (FS (FS (FS (FS (FS FZ)))))) _ () (RegistrationDisciplineStep (r211Edge (FS (FS (FS (FS (FS (FS FZ))))))) _ () (RegistrationDisciplineStep (r211Edge (FS (FS (FS (FS (FS (FS (FS FZ)))))))) _ () (RegistrationDisciplineStep (r211Edge (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) _ () RegistrationDisciplineEnd)))))))))
+    0 reached : ReachedFromEmpty Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq (r211State 9)
+    reached = MkReachedFromEmpty (r211State 0) r211Trace aligned Refl Refl
+    0 provenance : RegistrationProvenance r23Protocol r23NameEq r211Trace
+    provenance = registrationDisciplineProvenance r23Protocol r23NameEq r211Trace discipline
+    0 protocolRanked : RegistryProtocolRanked r23Protocol r23NameEq (r211State 9)
+    protocolRanked = reachedRegistryProtocolRanked r23Protocol r23NameEq r23KeyEq reached provenance
+    0 parentRanks : RegistryParentRanksIncrease r23Protocol r23NameEq (r211State 9)
+    parentRanks = reachedRegistryParentRanksIncrease r23Protocol r23NameEq r23KeyEq reached provenance
