@@ -163,3 +163,26 @@ nativeActionAtWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) 
 nativeActionAtWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag ok) rest later) Z = Refl
 nativeActionAtWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag ok) rest later) (S slot) =
   nativeActionAtWord later slot
+
+||| Native suffix labels are unchanged by a passage at EVERY corresponding
+||| suffix slot. Only the proof of label equality uses the tail action word.
+export
+0 nativePassageSuffixSlots : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions initial oldLast} -> {new : Transitions initial newLast} ->
+  (passage : NativeRootPassage name key world error value old new) -> (slot : Nat) ->
+  nativeActionAt (transitionCount (passagePrefix passage) + S (S slot)) old =
+  nativeActionAt (transitionCount (passagePrefix passage) + S (S slot)) new
+nativePassageSuffixSlots passage slot =
+  trans (cong (nativeActionAt position) (sym (passageOldSplit passage)))
+    (trans (nativeActionAtAfterPrefix (passagePrefix passage)
+      (MoreTransitions (passageOldCross passage) (MoreTransitions (passageOldRoot passage) (passageOldTail passage))) (S (S slot)))
+      (trans (nativeActionAtWord (passageOldTailTrail passage) slot)
+        (trans (cong (\word => head' (drop slot word)) (passageTailWord passage))
+          (trans (sym (nativeActionAtWord (passageNewTailTrail passage) slot))
+            (trans (sym (nativeActionAtAfterPrefix (passagePrefix passage)
+              (MoreTransitions (passageNewRoot passage) (MoreTransitions (passageNewCross passage) (passageNewTail passage))) (S (S slot))))
+              (cong (nativeActionAt position) (passageNewSplit passage)))))))
+  where
+    position : Nat
+    position = transitionCount (passagePrefix passage) + S (S slot)
