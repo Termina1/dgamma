@@ -95,3 +95,38 @@ public export
 ProgramValue : Bool -> Type
 ProgramValue True = Bool
 ProgramValue False = Nat
+
+||| The provider value decides whether the world flips. The emitted undo
+||| captures that exact value; it is not the R20 identity accumulator.
+public export
+observingComponent : Component Bool ProgramValue Bool String
+observingComponent = MkComponent trueDependency (MkCoeffectSpec [] UniqueNil)
+  [MkStepEffect (Just 7) run witness]
+  where
+    flipObserved : Bool -> LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil) ->
+      LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil)
+    flipObserved False local = local
+    flipObserved True (MkLocalState ambient table) = MkLocalState (not ambient) table
+    run : DepValues Bool ProgramValue [True] -> LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil) ->
+      Either String (LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil),
+        LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil) -> LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil))
+    run (OneDepValue observed NoDepValues) local = Right (flipObserved observed local, flipObserved observed)
+    0 commutes : {auto keyEq : DecEq Bool} -> (observed : Bool) ->
+      (local : LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil)) ->
+      normalizeLocal (MkCoeffectSpec [] UniqueNil) (flipObserved observed local) =
+        flipObserved observed (normalizeLocal (MkCoeffectSpec [] UniqueNil) local)
+    commutes False local = Refl
+    commutes True (MkLocalState ambient table) = Refl
+    0 twice : (observed : Bool) -> (local : LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil)) ->
+      flipObserved observed (flipObserved observed local) = local
+    twice False local = Refl
+    twice True (MkLocalState False table) = Refl
+    twice True (MkLocalState True table) = Refl
+    0 witness : {auto keyEq : DecEq Bool} -> (caps : DepValues Bool ProgramValue [True]) ->
+      (before, after : LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil)) ->
+      (undo : LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil) -> LocalState Bool ProgramValue Bool (MkCoeffectSpec [] UniqueNil)) ->
+      run caps before = Right (after, undo) -> normalizeLocal (MkCoeffectSpec [] UniqueNil) before = before ->
+      undo (normalizeLocal (MkCoeffectSpec [] UniqueNil) after) = before
+    witness (OneDepValue observed NoDepValues) before _ _ Refl canonical =
+      trans (cong (flipObserved observed) (commutes observed before))
+        (trans (twice observed (normalizeLocal (MkCoeffectSpec [] UniqueNil) before)) canonical)
