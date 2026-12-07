@@ -81,3 +81,19 @@ record O19OccurrenceAt
   atAction : Action name key value world error
   atLocation : LocatedActionOccurrence atAction trace
   0 atOrdinal : locatedActionOrdinal atLocation = position
+
+export
+0 o19SelectOrdinal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> (position : Nat) -> LT position (transitionCount trace) ->
+  O19OccurrenceAt name key world error value trace position
+o19SelectOrdinal NoTransitions _ bound = void (uninhabited bound)
+o19SelectOrdinal (MoreTransitions step rest) Z bound =
+  MkO19OccurrenceAt (transitionAction step) (MkLocatedActionOccurrence _ _ NoTransitions step rest Refl Refl) Refl
+o19SelectOrdinal (MoreTransitions head rest) (S position) (LTESucc bound) =
+  case o19SelectOrdinal rest position bound of
+    MkO19OccurrenceAt action (MkLocatedActionOccurrence before afterState earlier step later labelled exact) index =>
+      MkO19OccurrenceAt action
+        (MkLocatedActionOccurrence before afterState (MoreTransitions head earlier) step later labelled (cong (MoreTransitions head) exact))
+        (cong S index)
