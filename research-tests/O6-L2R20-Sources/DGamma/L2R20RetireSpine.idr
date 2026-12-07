@@ -54,3 +54,18 @@ retireSpineTrail (RetireEmpty state) = DGamma.CP5AvailabilityAwarePlacement.Avai
 retireSpineTrail (RetireSnoc {cut} {last} earlier latest) = appendAvailability (retireSpineTrail earlier)
   (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (foreignRetireEdge latest) NoTransitions
     (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd last))
+
+||| Replayed suffix capital, not a suffix oracle: the consumer gets the
+||| produced exact native spine, its action word and the pointwise endpoint.
+public export
+record ReplayedRetireSpine (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (root, owner : name) (n : Nat)
+  {oldFirst, oldEnd, current : SystemState name key value world error} {oldTrace : Transitions oldFirst oldEnd}
+  (0 original : RetireSpine nameEq keyEq root owner n oldTrace) where
+  constructor MkReplayedRetireSpine
+  replayedRetireEnd : SystemState name key value world error
+  replayedRetireTrace : Transitions current replayedRetireEnd
+  replayedRetireRun : RetireSpine nameEq keyEq root owner n replayedRetireTrace
+  0 replayedRetireWord : nativeActionWord (retireSpineTrail original) = nativeActionWord (retireSpineTrail replayedRetireRun)
+  0 replayedRetireEndpoint : RegistryExtensional name key world error value nameEq oldEnd replayedRetireEnd
+  0 replayedRetireValid : registryWellFormed @{nameEq} @{keyEq} replayedRetireEnd = True
