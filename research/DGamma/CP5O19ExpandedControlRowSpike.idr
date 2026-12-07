@@ -159,3 +159,19 @@ export
 o19SanctionedBirthControlDistinct swap safety birth there controlled component inserted same =
   o20NoGeneratedChildAtOccurrence (actorLeft swap) (safetyRightDoesNotGenerateLeft safety) birth there (actorRight swap) component
     (trans inserted (cong (\child => OInsert child (ChildOf (actorRight swap)) component) same))
+
+||| The selected right occurrence on the ACTUAL input of a row: native
+||| prefix/spine split, exact action, and physical decomposition.
+export
+0 o19ControlRowInputOccurrence :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (spine : Transitions before rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = source ->
+  (action : Action name key value world error) -> transitionAction right = action ->
+  LocatedActionOccurrence action source
+o19ControlRowInputOccurrence {rightBefore} {rightAfter} source earlier spine right later exact action labelled =
+  MkLocatedActionOccurrence rightBefore rightAfter (appendTransitions earlier spine) right later labelled
+    (trans (appendTransitionsAssociative earlier spine (MoreTransitions right later)) exact)
