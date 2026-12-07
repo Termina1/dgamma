@@ -127,3 +127,38 @@ triDelayedTail = (_ ** OrderedTailBirth 5 (triLeaf (Just 1))
     skipSeven 3 = Refl
     skipSeven 4 = Refl
     skipSeven (S (S (S (S (S later))))) = Refl
+
+||| A genuinely checked compacted alternative, with independent provenance
+||| for each actual root and both replayed-order child Retire actions after
+||| the roots. This declaration alone does not assert an iteration path.
+public export
+0 triCompactTail : (trace : Transitions (triState 6) (triState 14) **
+  ObservedGroupTail Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries) triBase trace)
+triCompactTail = (_ ** observeDelayedBirth {root = 5} {owner = 0} (triLeaf (Just 1)) (RetireEmpty (triState 6)) (gEarly5 triChecks) skipFive
+  (observeDelayedBirth {root = 7} {owner = 0} (triLeaf (Just 2)) (RetireEmpty (triState 11)) (gEarly7 triChecks) skipSeven
+    (observeRetirementAfterGroup (RetireSnoc (RetireSnoc (RetireEmpty (triState 12)) retireTwo) retireThree))))
+  where
+    0 notOwner : Not (the Nat 0 = 7)
+    notOwner Refl impossible
+    0 notTwo : Not (the Nat 2 = 7)
+    notTwo Refl impossible
+    0 notThree : Not (the Nat 3 = 7)
+    notThree Refl impossible
+    0 retireTwo : ForeignRetire Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries) 7 0 (triState 12) (triState 13)
+    retireTwo = MkForeignRetire 2 (freshFiber (triLeaf Nothing) (ChildOf 0)) Refl Refl notOwner notTwo Refl (gTail2 triChecks)
+    0 retireThree : ForeignRetire Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries) 7 0 (triState 13) (triState 14)
+    retireThree = MkForeignRetire 3 (freshFiber (triLeaf Nothing) (ChildOf 0)) Refl Refl notOwner notThree Refl (gTail3 triChecks)
+    0 skipFive : (bound : Nat) -> scanReleaseOrdinals (fst triDictionaries) (snd triDictionaries) (triLeaf (Just 1)) 0 bound triBase = []
+    skipFive 0 = Refl
+    skipFive 1 = Refl
+    skipFive 2 = Refl
+    skipFive 3 = Refl
+    skipFive 4 = Refl
+    skipFive (S (S (S (S (S later))))) = Refl
+    0 skipSeven : (bound : Nat) -> scanReleaseOrdinals (fst triDictionaries) (snd triDictionaries) (triLeaf (Just 2)) 0 bound triBase = []
+    skipSeven 0 = Refl
+    skipSeven 1 = Refl
+    skipSeven 2 = Refl
+    skipSeven 3 = Refl
+    skipSeven 4 = Refl
+    skipSeven (S (S (S (S (S later))))) = Refl
