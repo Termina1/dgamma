@@ -308,3 +308,62 @@ record O19SelectedAttachedBody
   0 attachedSourceCore : ActorLifecycleCore nameEq owner attachedCore
   0 attachedSourceTail : OrderedForcedRootBundle nameEq owner attachedCore [] attachedTail
   0 attachedCoreLabels : O19LocalLabels (O19ExpandedRightLabel leftOwner owner) attachedCore
+
+||| Observe the selected attached block on its original native range.
+||| Root inserts and both controls come from the stated original grammar;
+||| no distinctness or right-tail label oracle is required from the caller.
+export
+0 o19SelectedAttachedLabels :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  O19SelectedAttachedBody name key world error value nameEq (actorRight swap) (actorLeft swap)
+    (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  O19LocalLabels (O19OneSidedRightLabel (actorLeft swap) (actorRight swap))
+    (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
+o19SelectedAttachedLabels nameEq keyEq protocol swap source blocks bundle safety unique attached =
+  observe (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) Refl attached
+  where
+    0 label : Action name key value world error -> RuleTag -> Type
+    label = O19OneSidedRightLabel (actorLeft swap) (actorRight swap)
+    0 observe :
+      (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source) ->
+      block = decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety) ->
+      O19SelectedAttachedBody name key world error value nameEq (actorRight swap) (actorLeft swap) (blockBody block) ->
+      O19LocalLabels label (actorBlockTrace block)
+    observe block same (MkO19SelectedAttachedBody _ core roots cut coreGrammar rootGrammar coreLabels) =
+      o19OneSidedNativeLabels label inspect
+      where
+        0 bodyAligned : AlignedTransitions name key world error value nameEq keyEq (blockBody block)
+        bodyAligned = fst (alignedAppendSplit (blockBody block) (traceAfterBlock block)
+          (snd (alignedAppendSplit (prefixToBlockOpening block) (appendTransitions (blockBody block) (traceAfterBlock block))
+            (replace {p = AlignedTransitions name key world error value nameEq keyEq}
+              (sym (trans (appendTransitionsAssociative (traceBeforeBlock block)
+                (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)
+                (appendTransitions (blockBody block) (traceAfterBlock block))) (blockDecomposition block))) (replayAligned bundle)))))
+        0 embedRight : {start, middle, end, a, b : SystemState name key value world error} ->
+          (prior : Transitions start middle) -> (tail : Transitions middle end) ->
+          (step : Transition a b) -> OccursIn step tail -> OccursIn step (appendTransitions prior tail)
+        embedRight NoTransitions tail step there = there
+        embedRight (MoreTransitions edge rest) tail step there = OccursLater (embedRight rest tail step there)
+        0 inspectBody : {a, b : SystemState name key value world error} -> (step : Transition a b) ->
+          OccursIn step (appendTransitions core roots) -> label (transitionAction step) (transitionTag step)
+        inspectBody = o19OneSidedNativeAppend label core roots
+          (\step, member => case o19LocatedNativeTag core step member of
+            (loc ** tag) => OneSidedOrdinary (replace {p = O19ExpandedRightLabel (actorLeft swap) (actorRight swap) (transitionAction step)} tag (coreLabels loc)))
+          (o19ForcedNativeRightLabel nameEq keyEq (actorLeft swap) (actorRight swap) roots rootGrammar
+            (snd (alignedAppendSplit core roots (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym cut) bodyAligned)))
+            (\edge, member, root, component, inserted => o19SanctionedRightBirthDistinctFromLeft nameEq keyEq protocol
+              swap source blocks bundle safety unique edge
+              (replace {p = \ep => OccursIn edge (blockBody ep)} same
+                (replace {p = OccursIn edge} cut (embedRight core roots edge member))) root Root component inserted)
+            (\root, absent => case absent of _ impossible))
+        0 inspect : {a, b : SystemState name key value world error} -> (step : Transition a b) ->
+          OccursIn step (actorBlockTrace block) -> label (transitionAction step) (transitionTag step)
+        inspect _ OccursHere = OneSidedOrdinary (ExpandedPaperLabel OwnedBeginLabel)
+        inspect step (OccursLater member) = inspectBody step (replace {p = OccursIn step} (sym cut) member)
