@@ -72,3 +72,19 @@ record ForeignRetire (name, key, world, error : Type) (value : key -> Type)
   0 retireDifferent : Not (retiredChild = root)
   0 retireSourceValid : registryWellFormed @{nameEq} @{keyEq} source = True
   0 retireChecked : checkedApplyAction @{nameEq} @{keyEq} (ORetire retiredChild) source = Just (ORetireTag, target)
+
+||| A root pulled before the selected verified child control. The produced
+||| late edge has the SAME actual child and role, including source lookup.
+public export
+record RootRetireSwap (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (root, owner : name)
+  (component : Component key value world error)
+  {source, middle, oldEnd : SystemState name key value world error}
+  (0 original : ForeignRetire name key world error value nameEq keyEq root owner source middle) where
+  constructor MkRootRetireSwap
+  earlyRootState : SystemState name key value world error
+  swappedLocalEnd : SystemState name key value world error
+  0 swappedRootCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) source = Just (OInsertTag, earlyRootState)
+  swappedRetire : ForeignRetire name key world error value nameEq keyEq root owner earlyRootState swappedLocalEnd
+  0 swappedChildExact : retiredChild swappedRetire = retiredChild original
+  0 swappedLocalEndpoint : RegistryExtensional name key world error value nameEq oldEnd swappedLocalEnd
