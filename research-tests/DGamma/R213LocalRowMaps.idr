@@ -120,3 +120,12 @@ distinctTotalRowsCommute nameEq keyEq left right distinct leftOwned rightOwned o
                               (sym (trans rlRow (cong (rowAction rightOwned) (leftOther right offLeft))))
                           No offRight => trans (trans (lrOther candidate offLeft) (rightOther candidate offRight))
                             (sym (trans (rlOther candidate offRight) (leftOther candidate offLeft))))))
+
+public export
+0 totalRowCongruence : {name, key, world : Type} -> {value : key -> Type} ->
+  {actor : name} -> {runtime, known : PartialEffectMap name key value world} ->
+  ((origin : EffectState name key value world) -> runtime origin = known origin) ->
+  TotalRowMap name key world value actor known -> TotalRowMap name key world value actor runtime
+totalRowCongruence same law = MkTotalRowMap (rowAction law) (\origin =>
+  case rowResult law origin of
+    (output ** (runs, worldSame, own, foreignRows)) => (output ** (trans (same origin) runs, worldSame, own, foreignRows)))
