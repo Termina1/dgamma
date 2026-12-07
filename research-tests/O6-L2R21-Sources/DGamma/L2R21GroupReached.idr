@@ -97,3 +97,20 @@ groupReachedTrace = appendTransitions (episodePrefixTrace groupReleaseEpisode)
     (OInsert 4 Root (anchorComponent True)) OInsertTag (gRoot4 groupFixtureChecks))
     (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
       (OInsert 5 Root (anchorComponent False)) OInsertTag (groupSecondCheck twoRootsNormalized)) (groupSuffix twoRootsNormalized)))
+
+||| Second birth is located in its own right on the actual reached trace.
+||| Its pre-index includes the literal first root, never an exchanged word.
+public export
+0 groupReachedSecond : LocatedActionOccurrence (OInsert 5 Root (anchorComponent False)) groupReachedTrace
+groupReachedSecond = MkLocatedActionOccurrence (groupState 6) (groupAfterSecond twoRootsNormalized)
+  (appendTransitions (episodePrefixTrace groupReleaseEpisode) (MoreTransitions firstEdge NoTransitions))
+  secondEdge (groupSuffix twoRootsNormalized) Refl
+  (appendTransitionsAssociative (episodePrefixTrace groupReleaseEpisode) (MoreTransitions firstEdge NoTransitions)
+    (MoreTransitions secondEdge (groupSuffix twoRootsNormalized)))
+  where
+    0 firstEdge : Transition (groupState 5) (groupState 6)
+    firstEdge = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+      OInsertTag (gRoot4 groupFixtureChecks)
+    0 secondEdge : Transition (groupState 6) (groupAfterSecond twoRootsNormalized)
+    secondEdge = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False))
+      OInsertTag (groupSecondCheck twoRootsNormalized)
