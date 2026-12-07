@@ -10,6 +10,7 @@ import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5RawClosingRankSpike
 import DGamma.CP4DeletionSelectedOwn
+import DGamma.CP4DeletionBoundaryDeleted
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19CartesianLengthSpike
 import DGamma.CP5O19SurfaceSpike
@@ -171,3 +172,27 @@ o19CleanBeforeNoBirthSpine {name} {key} {world} {error} {value} {first} nameEq k
               (parent ** (component ** exact)) => noBirth (Fired nameEq keyEq action tag checked) OccursHere parent component
                 (trans exact (cong (\owner => OInsert owner parent component) (sym same))))
           next nextFound nextClean
+
+||| Native Retire and Remove cannot produce a clean present lookup of the
+||| same actor immediately after the edge.
+export
+0 o19CleanTargetExcludesControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected : name) ->
+  {first, middle, last : SystemState name key value world error} ->
+  (step : Transition first middle) -> (tail : Transitions middle last) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions step tail) ->
+  (fiber : Fiber name key value world error) -> lookupFiber @{nameEq} selected (registry middle) = Just fiber -> retired fiber = False ->
+  (Not (transitionAction step = ORetire selected), Not (transitionAction step = ORemove selected))
+o19CleanTargetExcludesControl {first = MkSystemState ambient source} {middle} nameEq keyEq selected _ _
+  (AlignedStep action tag checked _ aligned) fiber found clean =
+    (\exact => case exact of
+      Refl => case retireSuccessView nameEq keyEq selected ambient source tag middle
+        (checkedActionProjects nameEq keyEq (ORetire selected) (MkSystemState ambient source) middle tag checked) of
+          MkRetireSuccessView old@(MkFiber _ _ _ _ _) oldFound =>
+            uninhabited (trans (cong retired (justInjective (trans (sym (lookupReplacedFiber @{nameEq} selected old (retireFiber old) source oldFound)) found))) clean),
+     \exact => case exact of
+      Refl => case removeSuccessView nameEq keyEq selected ambient source tag middle
+        (checkedActionProjects nameEq keyEq (ORemove selected) (MkSystemState ambient source) middle tag checked) of
+          MkRemoveSuccessView old oldFound removable noChild =>
+            nothingIsNotJust (trans (sym (DGamma.CP4DeletionSelectedOwn.lookupDeleteSelf @{nameEq} selected source)) found))
