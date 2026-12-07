@@ -189,3 +189,83 @@ o19ReplayAttachedRelease nameEq keyEq protocol source target chain sourceBundle 
               (trans (sym (cong fst immutable)) (releaseParent original)) (sharedProvision original)
               (replace {p = \component => Elem (sharedProvision original) (dependencies (componentProvisions component))}
                 (cong snd immutable) (childDeclares original)) (rootDeclares original) ** ordinal)
+
+||| Rebuild the tail in native order. Prior roots are advanced only by the
+||| two actual corresponding Insert heads; Retire and Remove preserve that
+||| shared ordered history and refer to their own checked reached lookup.
+export
+0 o19ReplayForcedBundle :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast, targetLast, a, b, c, d, coreStart, coreEnd, movedStart, movedEnd : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (targetBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  {owner : name} -> {roots : List name} ->
+  {core : Transitions coreStart coreEnd} -> {movedCore : Transitions movedStart movedEnd} ->
+  ({component : Component key value world error} -> AttachedRelease name key world error value nameEq owner core component ->
+    AttachedRelease name key world error value nameEq owner movedCore component) ->
+  (sourcePrefix : Transitions first a) -> (tail : Transitions a b) -> (sourceSuffix : Transitions b sourceLast) ->
+  (targetPrefix : Transitions first c) -> (movedTail : Transitions c d) -> (targetSuffix : Transitions d targetLast) ->
+  appendTransitions sourcePrefix (appendTransitions tail sourceSuffix) = source ->
+  appendTransitions targetPrefix (appendTransitions movedTail targetSuffix) = target ->
+  o19ActionWord movedTail = o19ActionWord tail ->
+  OrderedForcedRootBundle nameEq owner core roots tail -> OrderedForcedRootBundle nameEq owner movedCore roots movedTail
+o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle targetBundle unique relocate
+  sourcePrefix _ sourceSuffix targetPrefix NoTransitions targetSuffix sourceExact targetExact words grammar = ForcedBundleEnd
+o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle targetBundle unique relocate
+  sourcePrefix _ sourceSuffix targetPrefix (MoreTransitions moved movedRest) targetSuffix sourceExact targetExact words ForcedBundleEnd =
+  void (uninhabited (cong length words))
+o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle targetBundle unique {owner} {roots} {core} {movedCore} relocate
+  sourcePrefix _ sourceSuffix targetPrefix (MoreTransitions moved movedRest) targetSuffix sourceExact targetExact words
+  (ForcedBundleInsert root component original rest inserted reason tail) =
+    ForcedBundleInsert root component moved movedRest (trans (fst (consInjective words)) inserted)
+      (moveReason reason)
+      (o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle targetBundle unique relocate
+        (appendTransitions sourcePrefix (MoreTransitions original NoTransitions)) rest sourceSuffix
+        (appendTransitions targetPrefix (MoreTransitions moved NoTransitions)) movedRest targetSuffix
+        (trans (appendTransitionsAssociative sourcePrefix (MoreTransitions original NoTransitions) (appendTransitions rest sourceSuffix)) sourceExact)
+        (trans (appendTransitionsAssociative targetPrefix (MoreTransitions moved NoTransitions) (appendTransitions movedRest targetSuffix)) targetExact)
+        (snd (consInjective words)) tail)
+  where
+    0 moveReason : AttachedReason nameEq owner core roots component -> AttachedReason nameEq owner movedCore roots component
+    moveReason (KeyReleased release) = KeyReleased (relocate release)
+    moveReason (EarlierForcedRoot earlier) = EarlierForcedRoot earlier
+o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle targetBundle unique relocate
+  sourcePrefix _ sourceSuffix targetPrefix (MoreTransitions moved movedRest) targetSuffix sourceExact targetExact words
+  (ForcedBundleRetire root oldFiber original rest bundled found parent controlled tail) =
+    case o19ReplayControlMetadata nameEq keyEq protocol source target chain sourceBundle targetBundle unique
+      sourcePrefix (MoreTransitions original rest) sourceSuffix
+      targetPrefix (MoreTransitions moved movedRest) targetSuffix sourceExact targetExact root LocalRetire
+      (MkLocatedActionOccurrence _ _ NoTransitions original rest controlled Refl)
+      (MkLocatedActionOccurrence _ _ NoTransitions moved movedRest (trans (fst (consInjective words)) controlled) Refl)
+      oldFiber found of
+        (fiber ** (reachedFound, immutable)) =>
+          ForcedBundleRetire root fiber moved movedRest bundled reachedFound
+            (trans (sym (cong fst immutable)) parent) (trans (fst (consInjective words)) controlled)
+            (o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle targetBundle unique relocate
+              (appendTransitions sourcePrefix (MoreTransitions original NoTransitions)) rest sourceSuffix
+              (appendTransitions targetPrefix (MoreTransitions moved NoTransitions)) movedRest targetSuffix
+              (trans (appendTransitionsAssociative sourcePrefix (MoreTransitions original NoTransitions) (appendTransitions rest sourceSuffix)) sourceExact)
+              (trans (appendTransitionsAssociative targetPrefix (MoreTransitions moved NoTransitions) (appendTransitions movedRest targetSuffix)) targetExact)
+              (snd (consInjective words)) tail)
+o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle targetBundle unique relocate
+  sourcePrefix _ sourceSuffix targetPrefix (MoreTransitions moved movedRest) targetSuffix sourceExact targetExact words
+  (ForcedBundleRemove root oldFiber original rest bundled found parent controlled tail) =
+    case o19ReplayControlMetadata nameEq keyEq protocol source target chain sourceBundle targetBundle unique
+      sourcePrefix (MoreTransitions original rest) sourceSuffix
+      targetPrefix (MoreTransitions moved movedRest) targetSuffix sourceExact targetExact root LocalRemove
+      (MkLocatedActionOccurrence _ _ NoTransitions original rest controlled Refl)
+      (MkLocatedActionOccurrence _ _ NoTransitions moved movedRest (trans (fst (consInjective words)) controlled) Refl)
+      oldFiber found of
+        (fiber ** (reachedFound, immutable)) =>
+          ForcedBundleRemove root fiber moved movedRest bundled reachedFound
+            (trans (sym (cong fst immutable)) parent) (trans (fst (consInjective words)) controlled)
+            (o19ReplayForcedBundle nameEq keyEq protocol source target chain sourceBundle targetBundle unique relocate
+              (appendTransitions sourcePrefix (MoreTransitions original NoTransitions)) rest sourceSuffix
+              (appendTransitions targetPrefix (MoreTransitions moved NoTransitions)) movedRest targetSuffix
+              (trans (appendTransitionsAssociative sourcePrefix (MoreTransitions original NoTransitions) (appendTransitions rest sourceSuffix)) sourceExact)
+              (trans (appendTransitionsAssociative targetPrefix (MoreTransitions moved NoTransitions) (appendTransitions movedRest targetSuffix)) targetExact)
+              (snd (consInjective words)) tail)
