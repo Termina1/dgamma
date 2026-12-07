@@ -158,3 +158,24 @@ record ReleaseCompletePrefix (name, key, world, error : Type) (value : key -> Ty
     scanReleaseOrdinals nameEq keyEq component 0 cut base = [soleReleaseSlot]
   0 physicalReleaseBit : elemDec @{the (DecEq Nat) %search} soleReleaseSlot (releaseOrdinalScan nameEq keyEq component base) = True
   0 releaseHistoryBit : prefixHistoryCheck nameEq soleReleaseSlot (phaseEvents nameEq base) = True
+
+||| Reify a reached schedule with one checked root in the retire run. The
+||| prefix is literal, and the two run indices identify all source states.
+public export
+0 retireRootSchedule : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {component : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, beforeRoot, afterRoot, finalState : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions boundary beforeRoot} ->
+  {after : Transitions afterRoot finalState} ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre ->
+  RetireSpine nameEq keyEq root owner n past ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) beforeRoot = Just (OInsertTag, afterRoot)) ->
+  RetireSpine nameEq keyEq root owner m after ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+    (appendTransitions pre (appendTransitions past
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) after)))
+retireRootSchedule {nameEq} {keyEq} {root} {component} {beforeRoot} {after}
+  base before checked later = appendAvailability base (appendAvailability (retireSpineTrail before)
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep beforeRoot
+      (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) after (retireSpineTrail later)))
