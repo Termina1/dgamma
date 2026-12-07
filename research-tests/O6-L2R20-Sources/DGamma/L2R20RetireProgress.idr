@@ -91,3 +91,36 @@ retireKernelNativePassage {nameEq} {keyEq} {root} {component} {source} {middle} 
     (foreignRetireEdge (swappedRetire pair)) oldSuffix (replayedRetireTrace replayed)
     (retireSpineTrail suffix) (retireSpineTrail (replayedRetireRun replayed)) Refl
     (cong ORetire (swappedChildExact pair)) Refl Refl Refl Refl (replayedRetireWord replayed)
+
+||| The generated passage matches the actual external Root input, skips the
+||| independently classified child on both sides, and preserves the earlier
+||| literal owner-only prefix and the external-empty retirement suffix.
+export
+0 retireKernelExternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {component : Component key value world error} -> {n : Nat} ->
+  {initial, source, middle, oldLocalEnd, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial source} -> {oldSuffix : Transitions oldLocalEnd oldEnd} ->
+  {crossed : ForeignRetire name key world error value nameEq keyEq root owner source middle} ->
+  {suffix : RetireSpine nameEq keyEq root owner n oldSuffix} ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (0 prefixInternal : All (\event => fst event = Just owner) (phaseEvents nameEq prefixTrail)) ->
+  (0 oldRoot : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) middle = Just (OInsertTag, oldLocalEnd)) ->
+  (kernel : RetirePassageKernel name key world error value nameEq keyEq root owner component n {oldLocalEnd} crossed suffix) ->
+  SameExternalOrchestration nameEq
+    (appendTransitions pre (MoreTransitions (foreignRetireEdge crossed)
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot) oldSuffix)))
+    (appendTransitions pre
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag (swappedRootCheck (alternatePair kernel)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))))
+retireKernelExternal {nameEq} {keyEq} {root} {owner} {pre} {crossed} {suffix}
+  prefixTrail prefixInternal oldRoot (MkRetirePassageKernel pair replayed) =
+  nativePassageExternal nameEq owner (retireKernelNativePassage pre oldRoot (MkRetirePassageKernel pair replayed))
+    prefixTrail prefixInternal (retirementOwned crossed) (retirementOwned (swappedRetire pair))
+    (ownedSuffixesExternal nameEq owner (retireSpineTrail suffix) (retireSpineTrail (replayedRetireRun replayed))
+      (retireSpineOwned suffix) (retireSpineOwned (replayedRetireRun replayed)))
+  where
+    0 retirementOwned : {start, end : SystemState name key value world error} ->
+      (edge : ForeignRetire name key world error value nameEq keyEq root owner start end) ->
+      phaseActionOwner nameEq start (transitionAction (foreignRetireEdge edge)) = Just owner
+    retirementOwned edge = rewrite retireFound edge in cong phaseParentOwner (retireParent edge)
