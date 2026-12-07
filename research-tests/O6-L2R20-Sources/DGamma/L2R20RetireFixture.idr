@@ -90,3 +90,19 @@ twoRetireReleasePrefix = pack (appendAvailability
       (actual : Transitions (anchorState 0) (anchorState 4) **
         DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) actual)
     pack {trace} trail = (trace ** trail)
+
+||| Prefix-only domain tests. The authentic Remove1 at 3 is the sole
+||| True-key release at every bound at/after this actual four-edge cut.
+export
+0 twoRetireReleaseReady : ReleaseCompletePrefix Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (anchorComponent True) (snd twoRetireReleasePrefix)
+twoRetireReleaseReady = MkReleaseCompletePrefix 3 Refl Refl [Refl, Refl, Refl, Refl] scanned Refl Refl
+  where
+    0 scanned : (bound : Nat) -> (0 afterPrefix : LTE 4 bound) ->
+      scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 bound
+        (snd twoRetireReleasePrefix) = [3]
+    scanned (S (S (S (S bound)))) afterPrefix = Refl
+    scanned 3 (LTESucc (LTESucc (LTESucc tooShort))) = absurd tooShort
+    scanned 2 (LTESucc (LTESucc tooShort)) = absurd tooShort
+    scanned 1 (LTESucc tooShort) = absurd tooShort
+    scanned 0 tooShort = absurd tooShort
