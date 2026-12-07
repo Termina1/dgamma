@@ -5,6 +5,7 @@ import DGamma.Calculus
 import DGamma.CalculusChecks
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5RawClosingRankSpike
 import DGamma.Metatheory
 import DGamma.Section3Example
 import DGamma.R174O17ProvisionProtocol
@@ -49,3 +50,14 @@ r213LeftTailControlPassage =
       (replaceBinding @{the (DecEq Nat) %search} 0
         (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView))
         (registry (r213PairCut 9)))
+
+||| The original adjacent O/A cells and the A/O passage are checked between
+||| exactly the same state indices, with source ordinals from this one-sided
+||| word. No assumption of external-root commutation is made.
+public export
+0 r213LeftTailPassageWords :
+  (rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 9 (licensedTrace r213LeftOnlyPlan) = Just (ORemove 6),
+   rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 10 (licensedTrace r213LeftOnlyPlan) = Just (LBegin 0),
+   rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 0 r213LeftTailControlPassage = Just (LBegin 0),
+   rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 1 r213LeftTailControlPassage = Just (ORemove 6))
+r213LeftTailPassageWords = (Refl, Refl, Refl, Refl)
