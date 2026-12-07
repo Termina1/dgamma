@@ -140,3 +140,13 @@ arbitrarySelectedReleaseBit passage atSelectedBirth selectedRoot selectedCompone
     0 inserted : transitionAction (passageNewRoot passage) = OInsert 4 Root (anchorComponent True)
     inserted = trans (passageNewRootAction passage)
       (trans (cong (\root => OInsert root Root (passageComponent passage)) selectedRoot) (cong (OInsert 4 Root) selectedComponent))
+
+||| Chronological birth catalog over the actual indexed chain. Its interface
+||| does not consume, compare, or reconstruct Fired dictionaries.
+public export
+0 checkedChainCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  Nat -> Transitions first last -> List (RootCatalogEntry name key world error value)
+checkedChainCatalog offset NoTransitions = []
+checkedChainCatalog offset (MoreTransitions step rest) =
+  rootCatalogStep offset (transitionAction step) (checkedChainCatalog (S offset) rest)
