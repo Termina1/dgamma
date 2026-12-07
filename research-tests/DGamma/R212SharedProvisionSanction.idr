@@ -48,3 +48,13 @@ r212RightCoreShape = CoreYieldedRegistrationStep (r212EdgeAt (FS (FS (FS (FS (FS
   (CoreChildRetireStep (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions)) 1 (freshFiber providerComponent (ChildOf 0)) Refl Refl Refl
     (CoreLifecycleStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions) Refl Refl
       (CoreChildRemoveStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions 1 (retireFiber (freshFiber providerComponent (ChildOf 0))) Refl Refl Refl CoreLifecycleEnd)))
+
+||| Actual shared ServiceA, in both declarations. The located native removal
+||| is at the final edge of the selected source core, not a local mock cut.
+public export
+0 r212OriginalRelease : AttachedRelease Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) 0 r212RightCore providerComponent
+r212OriginalRelease = MkAttachedRelease 1 (retireFiber (freshFiber providerComponent (ChildOf 0)))
+  (MkLocatedActionOccurrence (r212FixtureState 8) (r212FixtureState 9)
+    (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) NoTransitions)))
+    (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions Refl Refl)
+  Refl Refl ServiceA Here Here
