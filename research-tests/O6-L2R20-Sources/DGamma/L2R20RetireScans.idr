@@ -242,3 +242,25 @@ retireScheduleScans {name} {key} {world} {error} {value} {nameEq} {keyEq} {root}
     0 postFacts : (transitionCount after = m, scanRootCatalog (S ordinal) (retireSpineTrail post) = [],
       scanReleaseOrdinals nameEq keyEq component (S ordinal) ordinal (retireSpineTrail post) = [])
     postFacts = retireSpineScans nameEq keyEq component (S ordinal) ordinal post
+
+||| Convert the derived actual singleton catalog and release scan into this
+||| side's exact maximum and independent key-seed observation.
+export
+0 singletonReleaseAnchor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, finalState : SystemState name key value world error} -> {trace : Transitions initial finalState} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root : name) -> (component : Component key value world error) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (ordinal, slot : Nat) ->
+  (0 actualCatalog : scanRootCatalog 0 trail = [MkRootCatalogEntry ordinal root component]) ->
+  (0 actualRelease : scanReleaseOrdinals nameEq keyEq component 0 ordinal trail = [slot]) ->
+  (anchorOf nameEq keyEq trail ordinal = Just (S slot), keyForcedOrdinal nameEq keyEq trail ordinal = True)
+singletonReleaseAnchor nameEq keyEq root component trail ordinal slot actualCatalog actualRelease =
+  (rewrite actualCatalog in rewrite natAtMostSelf ordinal in rewrite actualRelease in Refl,
+   rewrite actualCatalog in rewrite natEqSelf ordinal in rewrite actualRelease in Refl)
+  where
+    0 natAtMostSelf : (n : Nat) -> (n <= n) = True
+    natAtMostSelf Z = Refl
+    natAtMostSelf (S k) = natAtMostSelf k
+    0 natEqSelf : (n : Nat) -> (n == n) = True
+    natEqSelf Z = Refl
+    natEqSelf (S k) = natEqSelf k
