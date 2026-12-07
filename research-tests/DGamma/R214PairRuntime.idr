@@ -141,3 +141,16 @@ pairReads = appendPairReads pairPrefixReads
   PairReadSpine trace -> OccursIn edge trace -> pairActionAt edge
 pairReadAt _ (PairReadHead head rest observed tail) OccursHere = observed
 pairReadAt edge (PairReadHead head rest observed tail) (OccursLater later) = pairReadAt edge tail later
+
+||| Classify the actual runtime descriptor after selecting the native read
+||| from this one original. The owner is still the action's owner, not a
+||| separately supplied actor index.
+0 pairActualDescriptor : (before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String) ->
+  (nameEq : DecEq Nat) -> (keyEq : DecEq ToyKey) -> (action : Action Nat ToyKey ToyValue ToyRuntime String) -> (tag : RuleTag) ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} action before = Just (tag, afterState)) ->
+  (0 occurrence : OccursIn (Fired {before} {afterState} nameEq keyEq action tag checked) (licensedTrace r213PairPlan)) ->
+  RowReset (actionOwner action)
+    (traceGeneratorRuntimeMap (ActualForwardRuntime {actor = actionOwner action} before nameEq keyEq action tag))
+pairActualDescriptor before afterState nameEq keyEq action tag checked occurrence =
+  pairReadReset before nameEq keyEq action tag
+    (pairReadAt (Fired {before} {afterState} nameEq keyEq action tag checked) pairReads occurrence)
