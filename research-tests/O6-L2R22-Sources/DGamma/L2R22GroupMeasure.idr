@@ -29,3 +29,19 @@ export
   filter test (head :: tail) = (if observed then head :: filter test tail else filter test tail)
 filterObservedHead test head tail False known = rewrite known in Refl
 filterObservedHead test head tail True known = rewrite known in Refl
+
+||| Both head tests are consumed separately, before the next test reduces.
+export
+0 filterObservedTwo : {a : Type} -> (test : a -> Bool) -> (first, second : a) ->
+  (observedFirst, observedSecond : Bool) ->
+  (0 firstKnown : test first = observedFirst) -> (0 secondKnown : test second = observedSecond) ->
+  filter test [first, second] =
+    ((if observedFirst then [first] else []) ++ (if observedSecond then [second] else []))
+filterObservedTwo test first second False False firstKnown secondKnown =
+  trans (filterObservedHead test first [second] False firstKnown) (filterObservedHead test second [] False secondKnown)
+filterObservedTwo test first second False True firstKnown secondKnown =
+  trans (filterObservedHead test first [second] False firstKnown) (filterObservedHead test second [] True secondKnown)
+filterObservedTwo test first second True False firstKnown secondKnown =
+  trans (filterObservedHead test first [second] True firstKnown) (cong (first ::) (filterObservedHead test second [] False secondKnown))
+filterObservedTwo test first second True True firstKnown secondKnown =
+  trans (filterObservedHead test first [second] True firstKnown) (cong (first ::) (filterObservedHead test second [] True secondKnown))
