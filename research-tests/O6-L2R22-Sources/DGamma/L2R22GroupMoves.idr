@@ -1,0 +1,93 @@
+module DGamma.L2R22GroupMoves
+
+import Builtin
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5CurrentCut
+import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R8NativeWords
+import DGamma.L2R10PhaseScan
+import DGamma.L2R11WordInventory
+import DGamma.L2R18NativePassage
+import DGamma.L2R18ReleaseInterval
+import DGamma.L2R20RetireNormalize
+import DGamma.L2R20RetireProgress
+import DGamma.L2R20RetireScans
+import DGamma.L2R20RetireSpine
+import DGamma.L2R20RetireSquare
+import DGamma.L2R21Group
+import DGamma.L2R21GroupTerminal
+import DGamma.L2R22Admitted
+import DGamma.L2R22GroupMeasure
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| The literal passage reuses the native pair and suffix kernel, through
+||| the exact first-root prefix and associativity of the transition chain.
+||| Keep its two decompositions as fields, so the common source stays visible.
+export
+0 groupMoveLiteralPassage : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {m : Nat} ->
+  {initial, boundary, afterFirst, cut, oldBefore, oldMiddle, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst cut} -> {post : Transitions oldMiddle oldEnd} ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (crossed : ForeignRetire name key world error value nameEq keyEq later owner cut oldBefore) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) oldBefore = Just (OInsertTag, oldMiddle)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  (kernel : RetirePassageKernel name key world error value nameEq keyEq later owner nextComp m {oldLocalEnd = oldMiddle} crossed after) ->
+  NativeRootPassage name key world error value
+    (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (appendTransitions (appendTransitions past (MoreTransitions (foreignRetireEdge crossed) NoTransitions))
+        (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck) post))))
+    (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (appendTransitions past (MoreTransitions
+        (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (swappedRootCheck (alternatePair kernel)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))))))
+groupMoveLiteralPassage {nameEq} {keyEq} {seed} {later} {firstComp} {nextComp} {m}
+  {boundary} {afterFirst} {cut} {oldBefore} {oldMiddle} {pre} {past} {post}
+  firstCheck crossed nextCheck after kernel =
+  MkNativeRootPassage later nextComp (ORetire (retiredChild crossed)) cut oldBefore oldMiddle
+    (earlyRootState (alternatePair kernel)) (swappedLocalEnd (alternatePair kernel))
+    (appendTransitions pre (MoreTransitions firstEdge past)) (foreignRetireEdge crossed) oldRoot newRoot lateRetire
+    post (replayedRetireTrace (alternateSuffix kernel)) (retireSpineTrail after) (retireSpineTrail (replayedRetireRun (alternateSuffix kernel)))
+    Refl (cong ORetire (swappedChildExact (alternatePair kernel))) Refl Refl
+    (trans (appendTransitionsAssociative pre (MoreTransitions firstEdge past) (MoreTransitions (foreignRetireEdge crossed) oldAfter))
+      (cong (\remaining => appendTransitions pre (MoreTransitions firstEdge remaining))
+        (sym (appendTransitionsAssociative past (MoreTransitions (foreignRetireEdge crossed) NoTransitions) oldAfter))))
+    (appendTransitionsAssociative pre (MoreTransitions firstEdge past)
+      newAfter)
+    (replayedRetireWord (alternateSuffix kernel))
+  where
+    0 firstEdge : Transition boundary afterFirst
+    firstEdge = Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck
+    0 oldRoot : Transition oldBefore oldMiddle
+    oldRoot = Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck
+    0 oldAfter : Transitions oldBefore oldEnd
+    oldAfter = MoreTransitions oldRoot post
+    0 newRoot : Transition cut (earlyRootState (alternatePair kernel))
+    newRoot = Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (swappedRootCheck (alternatePair kernel))
+    0 lateRetire : Transition (earlyRootState (alternatePair kernel)) (swappedLocalEnd (alternatePair kernel))
+    lateRetire = foreignRetireEdge (swappedRetire (alternatePair kernel))
+    0 newAfter : Transitions cut (replayedRetireEnd (alternateSuffix kernel))
+    newAfter = MoreTransitions newRoot (MoreTransitions lateRetire (replayedRetireTrace (alternateSuffix kernel)))
