@@ -126,3 +126,16 @@ o19BubbleRootAcrossOwned nameEq keyEq protocol owner root component source earli
           (trans (appendTransitionsAssociative earlier (MoreTransitions left NoTransitions)
             (appendTransitions rest (MoreTransitions right later))) exact) premises unique inserted
           (\step, member => owned step (OccursLater member)) foreignRoot)
+
+||| Positional crossing labels. The original bundle grammar, not this
+||| payload type, distinguishes a forced root from a standalone input.
+public export
+data O19OneSidedRightLabel :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  name -> name -> Action name key value world error -> RuleTag -> Type where
+  OneSidedOrdinary : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {left, right : name} -> {action : Action name key value world error} -> {tag : RuleTag} ->
+    O19ExpandedRightLabel left right action tag -> O19OneSidedRightLabel left right action tag
+  OneSidedRootInsert : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {left, right : name} -> (root : name) -> (component : Component key value world error) ->
+    Not (root = left) -> O19OneSidedRightLabel left right (OInsert root Root component) OInsertTag
