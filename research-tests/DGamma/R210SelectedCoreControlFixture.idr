@@ -330,3 +330,28 @@ r210CoreBundle = MkReplayInvariantBundle (fst r210CoreStructural) (fst (snd r210
     protocolRanked = reachedRegistryProtocolRanked r45Protocol r45NameEq r45KeyEq reached provenance
     0 parentRanks : RegistryParentRanksIncrease r45Protocol r45NameEq (DPair.fst r210CoreFinish)
     parentRanks = reachedRegistryParentRanksIncrease r45Protocol r45NameEq r45KeyEq reached provenance
+
+public export
+0 r210CoreUnique : UniqueRawNameInsertions Nat R45Key Unit String R45Value r45NameEq r45KeyEq r210CoreTrace
+r210CoreUnique = MkUniqueRawNameInsertions (\selected, parentA, parentB, componentA, componentB, a, b =>
+  trans (stamp selected (locatedActionOrdinal a)
+    (rawInsertionNameAtLocated Nat R45Key Unit String R45Value r210CoreTrace selected parentA componentA a))
+    (sym (stamp selected (locatedActionOrdinal b)
+      (rawInsertionNameAtLocated Nat R45Key Unit String R45Value r210CoreTrace selected parentB componentB b))))
+  where
+    birth : Nat -> Nat
+    birth 4 = 0
+    birth 5 = 1
+    birth 6 = 5
+    birth _ = 0
+    0 stamp : (selected, ordinal : Nat) -> rawInsertionNameAt Nat R45Key Unit String R45Value ordinal r210CoreTrace = Just selected -> ordinal = birth selected
+    stamp selected Z exact = case exact of Refl => Refl
+    stamp selected ((S Z)) exact = case exact of Refl => Refl
+    stamp selected ((S (S Z))) exact = case exact of Refl impossible
+    stamp selected ((S (S (S Z)))) exact = case exact of Refl impossible
+    stamp selected ((S (S (S (S Z))))) exact = case exact of Refl impossible
+    stamp selected ((S (S (S (S (S Z)))))) exact = case exact of Refl => Refl
+    stamp selected ((S (S (S (S (S (S Z))))))) exact = case exact of Refl impossible
+    stamp selected ((S (S (S (S (S (S (S Z)))))))) exact = case exact of Refl impossible
+    stamp selected ((S (S (S (S (S (S (S (S Z))))))))) exact = case exact of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S later))))))))) exact = case exact of Refl impossible
