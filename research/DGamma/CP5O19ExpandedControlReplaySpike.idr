@@ -56,3 +56,31 @@ o19ControlRejectsInsertion LocalRetire child parent component exact =
   case exact of Refl impossible
 o19ControlRejectsInsertion LocalRemove child parent component exact =
   case exact of Refl impossible
+
+||| A concrete child-source lookup rules out the corresponding external input.
+export
+0 o19ControlChildInternal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> {controlled, owner : name} ->
+  {before, afterState : SystemState name key value world error} ->
+  {action : Action name key value world error} -> (step : Transition before afterState) ->
+  O19LocalControl controlled action -> transitionAction step = action ->
+  (fiber : Fiber name key value world error) ->
+  lookupFiber @{nameEq} controlled (registry before) = Just fiber ->
+  fiberParent fiber = ChildOf owner -> Not (RootOrchestrationStep nameEq step)
+o19ControlChildInternal nameEq step LocalRetire action fiber found childParent (RootInsertStep rootAction) =
+  case trans (sym action) rootAction of Refl impossible
+o19ControlChildInternal nameEq step LocalRetire action fiber found childParent (RootRetireStep rootFiber rootFound rootParent rootAction) =
+  case cong actionOwner (trans (sym action) rootAction) of
+    Refl => case justInjective (trans (sym found) rootFound) of
+      Refl => case trans (sym childParent) rootParent of Refl impossible
+o19ControlChildInternal nameEq step LocalRetire action fiber found childParent (RootRemoveStep rootFiber rootFound rootParent rootAction) =
+  case trans (sym action) rootAction of Refl impossible
+o19ControlChildInternal nameEq step LocalRemove action fiber found childParent (RootInsertStep rootAction) =
+  case trans (sym action) rootAction of Refl impossible
+o19ControlChildInternal nameEq step LocalRemove action fiber found childParent (RootRetireStep rootFiber rootFound rootParent rootAction) =
+  case trans (sym action) rootAction of Refl impossible
+o19ControlChildInternal nameEq step LocalRemove action fiber found childParent (RootRemoveStep rootFiber rootFound rootParent rootAction) =
+  case cong actionOwner (trans (sym action) rootAction) of
+    Refl => case justInjective (trans (sym found) rootFound) of
+      Refl => case trans (sym childParent) rootParent of Refl impossible
