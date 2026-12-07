@@ -27,6 +27,8 @@ import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19ReachedBlocksSpike
 import DGamma.CP5O19WholeBlockSpike
 import DGamma.CP5O19ExpandedAssemblySpike
+import DGamma.CP5O19RootInputSeparationSpike
+import DGamma.CP5O19ReachedDecompositionSpike
 import DGamma.CP5O19SameChainAssemblySpike
 import DGamma.CP5O19PaperBranchCompletenessSpike
 import DGamma.CP5O19SanctionedOpeningGuardSpike
@@ -493,3 +495,86 @@ o19ReachSelectedAttachedPair {left} {right} nameEq keyEq protocol source leftBlo
                   (rangeBodyWord leftRange) leftCore))
               (fst (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
               (snd (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+
+||| Same-chain one-sided production attachment; neither reached grammar nor
+||| reached lookup is a caller hypothesis. The other block is root-free.
+export
+0 o19OperationalTwoOneSidedAttached :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  targetOrder = [actorRight swap, actorLeft swap] ->
+  ActorLifecycleCore nameEq (actorLeft swap) (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  O19LocalLabels (O19OwnedPaperLabel (actorLeft swap)) (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  O19SelectedAttachedBody name key world error value nameEq (actorRight swap) (actorLeft swap)
+    (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  (O19AtMostOneExternalBlock nameEq (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+      (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))),
+   OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety)
+o19OperationalTwoOneSidedAttached nameEq keyEq protocol swap source blocks bundle safety unique twoActors leftCore leftLabels attached =
+  (o19SanctionedCoreLeftOneExternal nameEq swap safety leftCore,
+    assemble (o19OneSidedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique leftLabels attached))
+  where
+    0 wholeAndRun :
+      (result : O19ExpandedColumns name key world error value protocol nameEq keyEq source
+        (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+        (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+        (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))
+        (o19ActionWord (traceAfterBlock (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))) ->
+      (whole : O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique **
+        expandedRun whole = expandedColumns result)
+    wholeAndRun result =
+      (MkO19WholeBlockUnconditionalObligation (expandedColumns result) count nonempty
+        (o19WholeFromObservedChain nameEq keyEq protocol swap source blocks bundle safety
+          (cursorTrace (columnCursor (expandedColumns result))) (cursorDerivation (columnCursor (expandedColumns result))) nonempty count localPlan) ** Refl)
+      where
+        0 leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source
+        leftBlock = decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)
+        0 rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source
+        rightBlock = decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)
+        0 count : finiteAdjacentSwapNodeCount (cursorDerivation (columnCursor (expandedColumns result))) =
+          actorBlockTransitionCount leftBlock * actorBlockTransitionCount rightBlock
+        count = trans (columnNodeCount (expandedColumns result))
+          (cong2 (*) (o19ActionWordLength (actorBlockTrace leftBlock)) (o19ActionWordLength (actorBlockTrace rightBlock)))
+        0 nonempty : O19NonEmptyChain name key world error value protocol nameEq keyEq (cursorDerivation (columnCursor (expandedColumns result)))
+        nonempty = o19ObserveNonEmptyChain (cursorDerivation (columnCursor (expandedColumns result))) (\zero => uninhabited (trans (sym count) zero))
+        0 localPlan : BlockCrossingOriginPlan name key world error value protocol nameEq keyEq source leftBlock rightBlock
+          (identityActionRegistrationReplayCorrespondence source) (cursorDerivation (columnCursor (expandedColumns result)))
+          (o19GridPairs Z Z (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
+        localPlan = o19LocalizeGlobalPlan leftBlock rightBlock
+          (globalCrossingPlan (o19BuildGlobalOriginPlan (identityActionRegistrationReplayCorrespondence source) (o19IdentityOrdinalMap source)
+            (cursorDerivation (columnCursor (expandedColumns result)))))
+          (o19GridPairs Z Z (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
+          (trans (o19ExpandedGlobalGrid leftBlock rightBlock (safetyBlocksOrdered safety) (safetyBlocksAdjacent safety) result)
+            (sym (trans (o19GridPairsShift (transitionCount (traceBeforeBlock leftBlock)) (transitionCount (traceBeforeBlock rightBlock)) Z Z
+              (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
+              (cong2 (\a, b => o19GridPairs a b (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock))
+                (plusZeroRightNeutral (transitionCount (traceBeforeBlock leftBlock))) (plusZeroRightNeutral (transitionCount (traceBeforeBlock rightBlock)))))))
+    0 assemble : (columns : O19ExpandedColumns name key world error value protocol nameEq keyEq source
+      (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+      (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+      (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))
+      (o19ActionWord (traceAfterBlock (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))) ->
+      OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety
+    assemble columns = apply columns (wholeAndRun columns)
+      where
+        0 apply : (result : O19ExpandedColumns name key world error value protocol nameEq keyEq source
+          (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+          (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+          (o19ActionWord (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))
+          (o19ActionWord (traceAfterBlock (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))) ->
+          (whole : O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique **
+            expandedRun whole = expandedColumns result) ->
+          OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety
+        apply result (whole ** sameRun) = o19ExpandedOperationalFromPackages nameEq keyEq protocol swap source blocks bundle safety unique whole
+          (o19ReachedFromTwoCorePair nameEq keyEq protocol swap source blocks bundle safety unique whole twoActors
+            (replace {p = \run => O19ReachedCorePair name key world error value nameEq keyEq (actorLeft swap) (actorRight swap) (cursorTrace (columnCursor run))}
+              (sym sameRun) (o19ReachSelectedAttachedPair nameEq keyEq protocol source
+                (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+                (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))
+                (safetyBlocksOrdered safety) (safetyBlocksAdjacent safety) bundle unique leftCore attached result)))
