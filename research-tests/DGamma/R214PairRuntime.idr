@@ -90,3 +90,13 @@ pairReadReset before nameEq keyEq _ _ (PairFinish found) = RuntimeClear nameEq (
 0 pairActionAt : {before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
   Transition before afterState -> Type
 pairActionAt {before} (Fired nameEq keyEq action tag checked) = PairActionRead before nameEq keyEq action tag
+
+||| Attached to the native transition values. This extension has no effect
+||| laws, only a finite read classification on each native spine cell.
+data PairReadSpine : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  Transitions first last -> Type where
+  PairReadEnd : {state : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    PairReadSpine (NoTransitions {state})
+  PairReadHead : {first, next, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    (edge : Transition first next) -> (rest : Transitions next last) ->
+    (0 observed : pairActionAt edge) -> PairReadSpine rest -> PairReadSpine (MoreTransitions edge rest)
