@@ -165,3 +165,25 @@ r213PairLeftGrammar =
       (MkLocatedActionOccurrence (r213PairCut 6) (r213PairCut 7)
         (MoreTransitions (Fired {before = r213PairCut 3} {afterState = r213PairCut 4} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (OInsert 5 (ChildOf 4) providerComponent) OInsertTag Refl) (MoreTransitions (Fired {before = r213PairCut 4} {afterState = r213PairCut 5} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORetire 5) ORetireTag Refl) (MoreTransitions (Fired {before = r213PairCut 5} {afterState = r213PairCut 6} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (LAdvance 4) LFinishTag Refl) NoTransitions))) (Fired {before = r213PairCut 6} {afterState = r213PairCut 7} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 5) ORemoveTag Refl) NoTransitions Refl Refl)
       Refl Refl ServiceA Here Here
+
+||| Real release of the generated child supplies both nonempty ServiceA
+||| declarations at the first forced insertion. Its own controls consume
+||| the just-introduced historical root, not an earlier unrelated root.
+public export
+0 r213PairRightGrammar :
+  (ActorLifecycleCore (the (DecEq Nat) %search) 0 (licensedTrace r213PairRightCore),
+   OrderedForcedRootBundle (the (DecEq Nat) %search) 0 (licensedTrace r213PairRightCore) [] (licensedTrace r213PairRightTail))
+r213PairRightGrammar =
+  (CoreYieldedRegistrationStep _ _ Refl
+    (CoreChildRetireStep _ _ 1 (freshFiber providerComponent (ChildOf 0)) Refl Refl Refl
+      (CoreLifecycleStep _ _ Refl Refl
+        (CoreChildRemoveStep _ _ 1 (retireFiber (freshFiber providerComponent (ChildOf 0))) Refl Refl Refl CoreLifecycleEnd))),
+   ForcedBundleInsert 2 providerComponent _ _ Refl (KeyReleased release)
+     (ForcedBundleRetire 2 (freshFiber providerComponent Root) _ _ Here Refl Refl Refl
+       (ForcedBundleRemove 2 (retireFiber (freshFiber providerComponent Root)) _ _ Here Refl Refl Refl ForcedBundleEnd)))
+  where
+    0 release : AttachedRelease Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) 0 (licensedTrace r213PairRightCore) providerComponent
+    release = MkAttachedRelease 1 (retireFiber (freshFiber providerComponent (ChildOf 0)))
+      (MkLocatedActionOccurrence (r213PairCut 14) (r213PairCut 15)
+        (MoreTransitions (Fired {before = r213PairCut 11} {afterState = r213PairCut 12} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (OInsert 1 (ChildOf 0) providerComponent) OInsertTag Refl) (MoreTransitions (Fired {before = r213PairCut 12} {afterState = r213PairCut 13} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORetire 1) ORetireTag Refl) (MoreTransitions (Fired {before = r213PairCut 13} {afterState = r213PairCut 14} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (LAdvance 0) LFinishTag Refl) NoTransitions))) (Fired {before = r213PairCut 14} {afterState = r213PairCut 15} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 1) ORemoveTag Refl) NoTransitions Refl Refl)
+      Refl Refl ServiceA Here Here
