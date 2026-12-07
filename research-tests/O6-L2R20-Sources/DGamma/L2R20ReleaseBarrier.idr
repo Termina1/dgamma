@@ -123,3 +123,30 @@ advancedRoot4Diagnostic = pack (appendAvailability (snd advancedPreFive)
       (global : Transitions (anchorState 0) (root5EarlyState True) **
         DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) global)
     pack {trace} trail = (trace ** trail)
+
+||| Authenticate both splits of this diagnostic passage. The exact
+||| Root5/Retire3 continuation is used twice, not matched by labels alone.
+public export
+0 advancedRoot4DiagnosticPassage : NativeRootPassage Nat Bool Unit String (\key => Unit)
+  (fst root5Advanced) (fst advancedRoot4Diagnostic)
+advancedRoot4DiagnosticPassage = MkNativeRootPassage 4 (anchorComponent True) (ORemove 2)
+  (anchorState 5) (anchorState 6) (anchorState 10) (fst advancedRoot4LocalReplay) (anchorState 10)
+  (fst advancedPreFive)
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag (aRemove2 anchorNative))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag (aEarlyRoot4 anchorNative))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag (fst (snd advancedRoot4LocalReplay)))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag (snd (snd advancedRoot4LocalReplay)))
+  (fst authenticTail) (fst authenticTail) (snd authenticTail) (snd authenticTail) Refl Refl Refl Refl Refl Refl Refl
+  where
+    0 pack : {0 tail : Transitions (anchorState 10) (root5EarlyState True)} ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) tail ->
+      (actual : Transitions (anchorState 10) (root5EarlyState True) **
+        DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) actual)
+    pack {tail} trail = (tail ** trail)
+    0 authenticTail :
+      (tail : Transitions (anchorState 10) (root5EarlyState True) **
+        DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) tail)
+    authenticTail = pack (nativePairTrail (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (anchorState 10) (root5EarlyState False) (root5EarlyState True)
+      (OInsert 5 Root (anchorComponent False)) (ORetire 3) OInsertTag ORetireTag
+      (earlyChecked root5TerminalSquare) (laterChecked root5TerminalSquare))
