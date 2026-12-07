@@ -22,3 +22,14 @@ record TotalRowMap (name, key, world : Type) (value : key -> Type)
        effectAmbient output = effectAmbient origin,
        effectTables output actor = rowAction (effectTables origin actor),
        (other : name) -> Not (other = actor) -> effectTables output other = effectTables origin other))
+
+0 observedRowWrite : {name, key, world : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (actor, selected : name) ->
+  (table : CoeffectContext key value) -> (origin : EffectState name key value world) ->
+  (observed : Dec (selected = actor)) -> decEq @{nameEq} selected actor = observed ->
+  effectTables (setEffectTable @{nameEq} actor table origin) selected =
+    (case observed of Yes _ => table; No _ => effectTables origin selected)
+observedRowWrite nameEq actor selected table origin (Yes same) exact =
+  rewrite exact in case same of Refl => Refl
+observedRowWrite nameEq actor selected table origin (No different) exact =
+  rewrite exact in Refl
