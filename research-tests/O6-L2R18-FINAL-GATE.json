@@ -1,0 +1,24 @@
+{
+  "shift": "L2R18",
+  "receivedUTC": "2026-12-07T16:30:44.496851+00:00",
+  "authority": "dgamma supervisor via contact_supervisor final need_decision",
+  "rulingVerbatim": "L2R18 accepted CHECKED-PARTIAL at ab154ba9, proof source 815d0431. Authorized: ONE guarded docs/evidence-only D3 seal with the exact 10 path/hash pairs of FINAL-GATE-PROPOSAL.json f9dca8bec77a8f3a85b899d6d6f55ed59f89ac915747de17e1cd825de99f2aab + research-tests/O6-L2R18-FINAL-GATE.json ruling receipt ONLY. I independently checked 53 proof source commits/receipts, changed/import-closed 12, 12/12 fresh own records, archive 737 members, frozen hashes/census and no lane compiler. H native history and G scan-accepted phase producer closed; M scoped native intervention/lex fixtures only; C quiet actor2 only. No general normalizer, unrestricted payload, structural impossibility, or new paper claim. No further source/tool edit, checks, push or merge. Return seal SHA and stand down.",
+  "disposition": "CHECKED-PARTIAL",
+  "acceptedArtifactHead": "ab154ba94c35eee914137352e94aaed81ead2f57",
+  "acceptedSourceHead": "815d0431e2d795549983c261d0f6875783e38ede",
+  "proposalSHA256": "f9dca8bec77a8f3a85b899d6d6f55ed59f89ac915747de17e1cd825de99f2aab",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R18-GRIND-SHIFT-AUDIT.md": "594adf7a9b18dee91225a321bb447388d151cece55569a53101b1ea8fe5beaae",
+    "research-tests/O6-L2R18-TIER2-STATUS.md": "27b3abeaad0916ef77f6f8461fc330b38f2c5a16b908dfbdd8e2bca6d1163525",
+    "research-tests/O6-L2R18-COMPILER-LEDGER.json": "ce5488fd31a09da8c55b9d30101b302283881bcb8686eea31104f6906c864253",
+    "research-tests/O6-L2R18-MICRO-UNIT-LEDGER.json": "1c1cd2ba40026359794043f096712601c0674a00f7105a02206172c8053d6514",
+    "research-tests/O6-L2R18-COMMIT-RECEIPTS.json": "f619910565b0be86c6d8607c3aeef040ce75dcb86efd3784674eb378f659ada3",
+    "research-tests/O6-L2R18-FINAL-VALIDATION-RESULT.json": "10aa510b94774dfe3115ce586f28c9825b28b422e63d825d45f693226aca933d",
+    "research-tests/O6-L2R18-INDEPENDENT-VERIFICATION.json": "267975c567278df50593cb3d3735539385dac114512b0dc5435de4515042da8a",
+    "research-tests/O6-L2R18-RAW-EVIDENCE-MANIFEST.json": "678e443c4693ac12bfdbfec6a01d4b2fb749283c0469bdc5f64c928d9c4d5997",
+    "research-tests/O6-L2R18-RAW-EVIDENCE.tar.gz": "9d34c2a82a59bf496eb0740d73c2d3ecf3b6a376ae6bc2c7c9879936674239fa",
+    "research-tests/O6-L2R18-FINAL-SUMMARY.json": "c830ffee81fec11959431fa1f5328d932af88e95cf176424bd96204b7c6a1d17"
+  },
+  "selfPath": "research-tests/O6-L2R18-FINAL-GATE.json",
+  "scope": "Docs/evidence only; one D3 seal; no further source/tool changes or compiler launches; no push or merge."
+}

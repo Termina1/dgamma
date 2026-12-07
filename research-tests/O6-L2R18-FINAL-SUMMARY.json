@@ -1,0 +1,190 @@
+{
+  "disposition": "CHECKED-PARTIAL proposal",
+  "sourceHead": "815d0431e2d795549983c261d0f6875783e38ede",
+  "artifactHead": "ab154ba94c35eee914137352e94aaed81ead2f57",
+  "proofAttempts": 62,
+  "guardedSourceCommits": 53,
+  "allRejections": [
+    "H1-1",
+    "H14-1",
+    "G7-1",
+    "G7-2",
+    "M16-1",
+    "M18-1",
+    "M18-2",
+    "M18-3",
+    "C6-1"
+  ],
+  "freshClosure": 12,
+  "additionalDependents": 0,
+  "seededPackage": {
+    "passed": true,
+    "startedCompiler": true,
+    "exit": 0,
+    "start": "2026-12-07T16:27:38.467875+00:00",
+    "end": "2026-12-07T16:27:53.583011+00:00",
+    "command": [
+      "idris2",
+      "--build",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/dgamma.ipkg"
+    ],
+    "buildingLines": [],
+    "seedsVerified": 207,
+    "seedsUnchanged": true,
+    "stopReason": null,
+    "rssLimitKiB": 18874368,
+    "maxSampleRSSKiB": 217808,
+    "overlaps": [
+      {
+        "firstObservedUTC": "2026-12-07T16:27:38.769125+00:00",
+        "lastObservedUTC": "2026-12-07T16:27:38.769125+00:00"
+      }
+    ],
+    "freshTargetProofs": 0,
+    "transcript": ""
+  },
+  "inheritedL2R16": {
+    "seal": "a9e789a973d5bb8f0d26e0a9a0ef8be2c26cc1f0",
+    "passed": 194,
+    "total": 200,
+    "blockers": [
+      {
+        "path": "research-tests/DGamma/L2R1R191Relocation.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R11-Sources/DGamma/L2R11R191Inventory.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Segments.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12InventoryDomain.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12ClosedFold.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Whole.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      }
+    ],
+    "recheckedByThisShift": false
+  },
+  "inheritedL2R17b": {
+    "freshAccepted": 13,
+    "head": "8de8fe1f6fed6ec0e0dd86d31047b77a80fe2fcd",
+    "recheckedThisShift": false
+  },
+  "frozen": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "cp3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "cp3StatementChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "protectedModuleHashes": {
+      "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+      "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+      "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+      "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+      "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+    },
+    "regions": {
+      "adjacentSwapSuffixSpike": {
+        "bytes": 1470,
+        "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+      },
+      "O19Body": {
+        "bytes": 1286,
+        "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+      },
+      "ReplayedCanonicalEndpointBridge": {
+        "bytes": 3243,
+        "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+      },
+      "LocalDiamond": {
+        "bytes": 1561565,
+        "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+      },
+      "DeletionChain": {
+        "bytes": 1991779,
+        "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+      }
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ],
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    }
+  },
+  "scopes": {
+    "H": "INHABITED general from actual release and accepted history",
+    "G": "INHABITED all forced members on accepted scan and exact birth",
+    "M": "checked fixture steps, no general existence/normalizer, M18 exhausted and fully reverted",
+    "C": "four shapes under one independently justified quiet entry lookup; fixture RETAINED"
+  },
+  "independentArchiveMembers": 737,
+  "stage": "D2 prepared, D3 requires supervisor final gate",
+  "upstream": "fae4ecb93050dedb40da26db8660011551d952d4",
+  "noPushByWorker": true
+}
