@@ -14,6 +14,8 @@ import DGamma.CP5ActorLifecycleOnlyExtended
 import DGamma.L2R3Attached
 import DGamma.L2R3AttachedGap
 import DGamma.L2R5RootCatalog
+import DGamma.L2R4OrdinalObservation
+import DGamma.L2R7PlacedCoverage
 import DGamma.L2R5Extensional
 import DGamma.L2R6Anchors
 import DGamma.L2R6ForcedScan
@@ -131,3 +133,30 @@ retireTerminalPlaced {name} {key} {world} {error} {value} {nameEq} {keyEq} {root
     0 bundleTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (memberBundle member)
     bundleTrail = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary edge NoTransitions
       (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (terminalRootAfter normal))
+
+||| Complete physical coverage of every actual birth, on a singleton whole
+||| catalog. Does not claim that root controls are births.
+public export
+0 singletonPhysicalCoverage : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace} ->
+  {root : name} -> {component : Component key value world error} -> {cut : Nat} ->
+  (placement : PlacedBundle name key world error value nameEq keyEq trail cut) ->
+  (0 wholeCatalog : scanRootCatalog 0 trail = [MkRootCatalogEntry cut root component]) ->
+  (0 anchored : anchorOf nameEq keyEq trail cut = Just cut) ->
+  (child : name) -> (comp : Component key value world error) ->
+  (location : LocatedActionOccurrence (OInsert child Root comp) trace) ->
+  DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq trace
+    (OInsert child Root comp) (locatedActionOrdinal location)
+singletonPhysicalCoverage {name} {key} {world} {error} {value} {trace} {nameEq} {keyEq} {trail} {root} {component} {cut}
+  placement wholeCatalog anchored child comp location =
+  case scanRootLookupComplete 0 trail (locatedActionOrdinal location) child comp (occurrenceObserved location) of
+    MkRootCatalogContains item found samePlace sameAction =>
+      replace {p = \action => DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq trace
+        action (locatedActionOrdinal location)} sameAction
+        (replace {p = DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq trace
+          (OInsert (catalogRoot item) Root (catalogComponent item))} samePlace
+          (placedCatalogCoverage placement item
+            (replace {p = Elem item} (singletonPlacedCatalog nameEq keyEq trail root component cut wholeCatalog anchored)
+              (replace {p = Elem item} wholeCatalog found))))
