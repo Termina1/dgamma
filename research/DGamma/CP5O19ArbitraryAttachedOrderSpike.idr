@@ -266,3 +266,49 @@ o19MeasureOneSidedSiteFromCollateralCores nameEq keyEq protocol swap source bloc
       where
         0 originalMember : Elem selected sourceOrder
         originalMember = o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) (O19SiteAfter member)
+
+||| Rebuild all mixed Located/BlockBefore fields, with no supplied target selector.
+export
+0 o19ReachedFromOneSidedAndCollateralCores :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (whole : O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique) ->
+  ((actor : name) -> (member : Elem actor (actorPrefix swap)) -> ActorLifecycleCore nameEq actor
+    (blockBody (decomposedBlock blocks actor (o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) (O19SiteBefore member))))) ->
+  ((actor : name) -> (member : Elem actor (actorSuffix swap)) -> ActorLifecycleCore nameEq actor
+    (blockBody (decomposedBlock blocks actor (o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) (O19SiteAfter member))))) ->
+  (pair : (O19MeasuredBlock name key world error value nameEq keyEq (actorRight swap) (cursorTrace (columnCursor (expandedRun whole)))
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))),
+   O19MeasuredBlock name key world error value nameEq keyEq (actorLeft swap) (cursorTrace (columnCursor (expandedRun whole)))
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) +
+      actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))) ->
+  O19ReachedUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique whole
+o19ReachedFromOneSidedAndCollateralCores nameEq keyEq protocol swap source blocks bundle safety unique whole beforeCore afterCore pair =
+  MkO19ReachedUnconditionalObligation (\actor, member => measuredBlock (choose member))
+    (\early, late, earlyIn, lateIn, order => physicalOrder (choose earlyIn) (choose lateIn)
+      (o19CoreSiteBoundary nameEq keyEq protocol swap source blocks bundle safety (site earlyIn) (site lateIn) order))
+  where
+    0 site : {actor : name} -> Elem actor targetOrder -> O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) actor
+    site {actor} member = o19ClassifySwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap)
+      (replace {p = Elem actor} (actorAfterExact swap) member)
+    0 choose : {actor : name} -> (member : Elem actor targetOrder) ->
+      O19MeasuredBlock name key world error value nameEq keyEq actor (cursorTrace (columnCursor (expandedRun whole)))
+        (o19CoreTargetSiteStart swap blocks (safetyLeftInOrder safety) (safetyRightInOrder safety) (site member))
+        (actorBlockTransitionCount (decomposedBlock blocks actor (o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) (site member))))
+    choose member = o19MeasureOneSidedSiteFromCollateralCores nameEq keyEq protocol swap source blocks bundle safety unique whole beforeCore afterCore pair (site member)
+    0 physicalOrder : {early, late : name} -> {earlyStart, earlyWidth, lateStart, lateWidth : Nat} ->
+      (a : O19MeasuredBlock name key world error value nameEq keyEq early (cursorTrace (columnCursor (expandedRun whole))) earlyStart earlyWidth) ->
+      (b : O19MeasuredBlock name key world error value nameEq keyEq late (cursorTrace (columnCursor (expandedRun whole))) lateStart lateWidth) ->
+      LTE (earlyStart + earlyWidth) lateStart ->
+      BlockBefore name key world error value nameEq keyEq (cursorTrace (columnCursor (expandedRun whole))) early late (measuredBlock a) (measuredBlock b)
+    physicalOrder a b bound = o19BlockBeforeByCount (cursorTrace (columnCursor (expandedRun whole))) (measuredBlock a) (measuredBlock b)
+      (replace {p = \ends => LTE (fst ends) (snd ends)}
+        (sym (cong2 MkPair (trans (o19PrefixThroughCount (measuredBlock a)) (cong2 (+) (measuredStart a) (measuredWidth a))) (measuredStart b))) bound)
