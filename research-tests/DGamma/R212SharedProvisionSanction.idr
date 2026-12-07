@@ -109,3 +109,18 @@ r212OriginalRightInstalled =
   (InstalledStep (ORetire 2) ORetireTag (r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions) Refl
   (InstalledStep (ORemove 2) ORemoveTag (r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions Refl
     (InstalledEnd Refl)))))))
+
+||| True original exclusion: neither the yielded child1 nor the separately
+||| forced Root2 is a generated child named4. This says nothing by itself
+||| about same-owner guards in a replayed state.
+public export
+0 r212OriginalRightNoChild4 : NoGeneratedChild 4 (appendTransitions r212RightCore r212ForcedTail)
+r212OriginalRightNoChild4 =
+  NoGeneratedChildStep (r212EdgeAt (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)))))) (\parent, component, exact => case exact of Refl impossible)
+  (NoGeneratedChildStep (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions))))) (\parent, component, exact => case exact of Refl impossible)
+  (NoGeneratedChildStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)))) (\parent, component, exact => case exact of Refl impossible)
+  (NoGeneratedChildStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions))) (\parent, component, exact => case exact of Refl impossible)
+  (NoGeneratedChildStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)) (\parent, component, exact => case exact of Refl impossible)
+  (NoGeneratedChildStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions) (\parent, component, exact => case exact of Refl impossible)
+  (NoGeneratedChildStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions (\parent, component, exact => case exact of Refl impossible)
+    NoGeneratedChildEnd))))))
