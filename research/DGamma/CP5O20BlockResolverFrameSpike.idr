@@ -3,6 +3,7 @@ module DGamma.CP5O20BlockResolverFrameSpike
 import DGamma.Calculus
 import DGamma.Core
 import DGamma.CP5ProviderHeadObservedSpike
+import DGamma.CP4DeletionBoundaryDeleted
 import Data.List
 import DGamma.Coeffects
 import DGamma.Metatheory
@@ -423,6 +424,21 @@ o20ResolveRetiredRegistry {name} {key} {world} {error} {value} nameEq keyEq (wan
       (providerOf {name} {key} {value} {world} {error} @{nameEq} @{keyEq} wanted source)
       (o20RetireEntriesProvider nameEq keyEq wanted actor old entries found) Refl
       (o20ResolveRetiredRegistry nameEq keyEq rest actor old source found)
+
+||| Native retirement is resolver-inert even for an active provider.
+||| Decode the checked evaluator result, not a caller-chosen post-state.
+export
+0 o20NativeRetirementResolverFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (deps : List key) ->
+  (actor : name) -> (before, afterState : SystemState name key value world error) -> (tag : RuleTag) ->
+  (checkedApplyAction @{nameEq} @{keyEq} (ORetire actor) before = Just (tag, afterState)) ->
+  (resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry afterState) =
+   resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry before))
+o20NativeRetirementResolverFrame nameEq keyEq deps actor (MkSystemState ambient source) afterState tag checked =
+  case retireSuccessView nameEq keyEq actor ambient source tag afterState
+    (checkedActionProjects nameEq keyEq (ORetire actor) (MkSystemState ambient source) afterState tag checked) of
+      MkRetireSuccessView old found => o20ResolveRetiredRegistry nameEq keyEq deps actor old source found
 
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
