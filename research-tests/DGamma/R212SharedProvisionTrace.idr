@@ -29,3 +29,21 @@ import Decidable.Decidable
 public export
 r212BareActor : Component ToyKey ToyValue ToyRuntime String
 r212BareActor = MkComponent toyEmptySpec toyEmptySpec []
+
+||| The right actor finishes while still inside its core. The immediately
+||| following ORemove releases ServiceA for a distinct forced root; that
+||| root is retired and removed natively, leaving just the installed actors.
+public export
+r212PlannedAction : Nat -> Action Nat ToyKey ToyValue ToyRuntime String
+r212PlannedAction 0 = OInsert 4 Root r212BareActor
+r212PlannedAction 1 = OInsert 0 Root r174ProvisionParent
+r212PlannedAction 2 = LBegin 4
+r212PlannedAction 3 = LAdvance 4
+r212PlannedAction 4 = LBegin 0
+r212PlannedAction 5 = OInsert 1 (ChildOf 0) providerComponent
+r212PlannedAction 6 = ORetire 1
+r212PlannedAction 7 = LAdvance 0
+r212PlannedAction 8 = ORemove 1
+r212PlannedAction 9 = OInsert 2 Root providerComponent
+r212PlannedAction 10 = ORetire 2
+r212PlannedAction _ = ORemove 2
