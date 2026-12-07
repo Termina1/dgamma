@@ -186,3 +186,21 @@ nativePassageSuffixSlots passage slot =
   where
     position : Nat
     position = transitionCount (passagePrefix passage) + S (S slot)
+
+||| The suffix stays in its T22 order, unlike the old hoisted example:
+||| Root5 is at 7, while Retire3 remains at 8. This does not equate any
+||| of their source states to the old trace's source states.
+export
+0 advancedRoot4KeepsTailSlots : {newLast : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) newLast} ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (nativeActionAt 7 new = Just (OInsert 5 Root (anchorComponent False)),
+   nativeActionAt 8 new = Just (ORetire 3))
+advancedRoot4KeepsTailSlots {new} passage atSelectedBirth =
+  (trans (sym (atFixedCut 0)) Refl,
+   trans (sym (atFixedCut 1)) Refl)
+  where
+    0 atFixedCut : (slot : Nat) -> nativeActionAt (5 + S (S slot)) (fst root5Advanced) = nativeActionAt (5 + S (S slot)) new
+    atFixedCut slot = replace {p = \cut => nativeActionAt (cut + S (S slot)) (fst root5Advanced) = nativeActionAt (cut + S (S slot)) new}
+      (cong pred atSelectedBirth) (nativePassageSuffixSlots passage slot)
