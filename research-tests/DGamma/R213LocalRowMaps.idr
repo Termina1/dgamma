@@ -68,3 +68,22 @@ public export
 0 totalRowIdentity : {name, key, world : Type} -> {value : key -> Type} ->
   (actor : name) -> TotalRowMap name key world value actor partialIdentity
 totalRowIdentity actor = MkTotalRowMap id (\origin => (origin ** (Refl, Refl, Refl, \other, different => Refl)))
+
+||| Composing two owned transformers combines their row endomorphisms; no
+||| function extensionality, quotient compatibility, or proof irrelevance.
+public export
+0 totalRowCompose : {name, key, world : Type} -> {value : key -> Type} ->
+  {actor : name} -> {after, before : PartialEffectMap name key value world} ->
+  TotalRowMap name key world value actor after ->
+  TotalRowMap name key world value actor before ->
+  TotalRowMap name key world value actor (partialCompose after before)
+totalRowCompose {after} {before} second first =
+  MkTotalRowMap (rowAction second . rowAction first) (\origin =>
+    case rowResult first origin of
+      (middle ** (beforeRuns, middleWorld, middleRow, middleForeign)) =>
+        case rowResult second middle of
+          (output ** (afterRuns, outputWorld, outputRow, outputForeign)) =>
+            (output ** (rewrite beforeRuns in afterRuns,
+              trans outputWorld middleWorld,
+              trans outputRow (cong (rowAction second) middleRow),
+              \other, distinct => trans (outputForeign other distinct) (middleForeign other distinct))))
