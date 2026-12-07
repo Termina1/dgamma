@@ -90,3 +90,9 @@ import DGamma.L2R22ArbitraryGroup
 public export
 triDictionaries : (DecEq Nat, DecEq Nat)
 triDictionaries = (%search, %search)
+
+public export
+triLeaf : Maybe Nat -> Component Nat (\key => Unit) Unit String
+triLeaf Nothing = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpec [] UniqueNil) []
+triLeaf (Just provision) = MkComponent (MkCoeffectSpec [] UniqueNil)
+  (MkCoeffectSpec [provision] (UniqueCons (\member => uninhabited member) UniqueNil)) []
