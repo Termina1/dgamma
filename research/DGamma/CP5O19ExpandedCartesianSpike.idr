@@ -40,3 +40,18 @@ public export
   (label : Action name key value world error -> RuleTag -> Type) -> Transitions first last -> Type
 O19LocalLabels label trace = {action : _} -> (occurrence : LocatedActionOccurrence action trace) ->
   label action (transitionTag (locatedTransition occurrence))
+
+export
+0 o19LocatedNativeTag :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last, before, afterState : SystemState name key value world error} ->
+  (trace : Transitions first last) -> (step : Transition before afterState) -> OccursIn step trace ->
+  (location : LocatedActionOccurrence (transitionAction step) trace **
+    transitionTag (locatedTransition location) = transitionTag step)
+o19LocatedNativeTag (MoreTransitions _ tail) step OccursHere =
+  (MkLocatedActionOccurrence _ _ NoTransitions step tail Refl Refl ** Refl)
+o19LocatedNativeTag (MoreTransitions head tail) step (OccursLater there) =
+  case o19LocatedNativeTag tail step there of
+    (MkLocatedActionOccurrence foundBefore foundAfter earlier found later exact split ** same) =>
+      (MkLocatedActionOccurrence foundBefore foundAfter (MoreTransitions head earlier)
+        found later exact (cong (MoreTransitions head) split) ** same)
