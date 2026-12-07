@@ -167,3 +167,69 @@ o19ExpandedUntouchedBeforeFrame leftBlock rightBlock pair adjacent run untouched
         (cong (++ gap) (o19PrefixThroughWord untouched))))
         (trans (sym (appendAssociative (priorUntouched ++ bodyUntouched) gap movedTail))
           (sym (appendAssociative priorUntouched bodyUntouched (gap ++ movedTail)))))
+
+||| Exact physical word placement for an untouched block after the pair.
+||| Outside-lifecycle is transported only in the flank that rotated.
+export
+0 o19ExpandedUntouchedAfterFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, last : SystemState name key value world error} -> {source : Transitions first last} ->
+  {left, right, selected : name} ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (pair : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  transitionCount (betweenBlocks pair) = 0 ->
+  (run : O19ColumnRun name key world error value protocol nameEq keyEq source (traceBeforeBlock leftBlock)
+    (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock))) ->
+  (untouched : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  (nearby : BlockBefore name key world error value nameEq keyEq source right selected rightBlock untouched) ->
+  O19UntouchedWordFrame name key world error value nameEq keyEq selected (cursorTrace (columnCursor run)) untouched
+o19ExpandedUntouchedAfterFrame leftBlock rightBlock pair adjacent run untouched nearby =
+  MkO19UntouchedWordFrame (prefixWord ++ (rightWord ++ (leftWord ++ gap))) suffixUntouched placement beforeLength
+    (\action, member => o19NoLifecycleWordMember selected (traceBeforeBlock untouched) (noEarlierLifecycle untouched) action
+      (replace {p = Elem action} (sym originalFlank) (o19SwapWordMember prefixWord leftWord rightWord gap member)))
+    (o19NoLifecycleWordMember selected (traceAfterBlock untouched) (noLaterLifecycle untouched))
+  where
+    0 prefixWord : List (Action name key value world error)
+    prefixWord = o19ActionWord (traceBeforeBlock leftBlock)
+    0 leftWord : List (Action name key value world error)
+    leftWord = o19ActionWord (actorBlockTrace leftBlock)
+    0 rightWord : List (Action name key value world error)
+    rightWord = o19ActionWord (actorBlockTrace rightBlock)
+    0 suffixWord : List (Action name key value world error)
+    suffixWord = o19ActionWord (traceAfterBlock rightBlock)
+    0 gap : List (Action name key value world error)
+    gap = o19ActionWord (betweenBlocks nearby)
+    0 bodyUntouched : List (Action name key value world error)
+    bodyUntouched = o19ActionWord (actorBlockTrace untouched)
+    0 suffixUntouched : List (Action name key value world error)
+    suffixUntouched = o19ActionWord (traceAfterBlock untouched)
+    0 originalFlank : o19ActionWord (traceBeforeBlock untouched) = prefixWord ++ (leftWord ++ (rightWord ++ gap))
+    originalFlank = trans (o19OrderedBeforeWord rightBlock untouched nearby)
+      (trans (cong (++ gap) (trans (o19PrefixThroughWord rightBlock)
+        (cong (++ rightWord) (fst (o19SourceAdjacentWords leftBlock rightBlock pair adjacent)))))
+        (trans (sym (appendAssociative (prefixWord ++ leftWord) rightWord gap))
+          (sym (appendAssociative prefixWord leftWord (rightWord ++ gap)))))
+    0 beforeLength : length (prefixWord ++ (rightWord ++ (leftWord ++ gap))) = transitionCount (traceBeforeBlock untouched)
+    beforeLength = trans (lengthSwap prefixWord leftWord rightWord gap)
+      (trans (sym (cong length originalFlank)) (o19ActionWordLength (traceBeforeBlock untouched)))
+      where
+        0 lengthSwap : {item : Type} -> (prior, leftPart, rightPart, rest : List item) ->
+          length (prior ++ (rightPart ++ (leftPart ++ rest))) = length (prior ++ (leftPart ++ (rightPart ++ rest)))
+        lengthSwap prior leftPart rightPart rest = trans (o19ListLengthAppend prior (rightPart ++ (leftPart ++ rest)))
+          (trans (cong (length prior +) middle) (sym (o19ListLengthAppend prior (leftPart ++ (rightPart ++ rest)))))
+          where
+            0 inner : (a, b : List item) -> length (a ++ (b ++ rest)) = (length a + length b) + length rest
+            inner a b = trans (o19ListLengthAppend a (b ++ rest))
+              (trans (cong (length a +) (o19ListLengthAppend b rest)) (plusAssociative (length a) (length b) (length rest)))
+            0 middle : length (rightPart ++ (leftPart ++ rest)) = length (leftPart ++ (rightPart ++ rest))
+            middle = trans (inner rightPart leftPart)
+              (trans (cong (+ length rest) (plusCommutative (length rightPart) (length leftPart))) (sym (inner leftPart rightPart)))
+    0 placement : o19ActionWord (cursorTrace (columnCursor run)) =
+      (prefixWord ++ (rightWord ++ (leftWord ++ gap))) ++ (bodyUntouched ++ suffixUntouched)
+    placement = trans (o19ExpandedSwapWord (traceBeforeBlock leftBlock) leftWord rightWord suffixWord run)
+      (trans (cong (\tail => prefixWord ++ (rightWord ++ (leftWord ++ tail))) (o19OrderedAfterWord rightBlock untouched nearby))
+        (trans (cong (\tail => prefixWord ++ (rightWord ++ tail)) (appendAssociative leftWord gap (bodyUntouched ++ suffixUntouched)))
+          (trans (cong (prefixWord ++) (appendAssociative rightWord (leftWord ++ gap) (bodyUntouched ++ suffixUntouched)))
+            (appendAssociative prefixWord (rightWord ++ (leftWord ++ gap)) (bodyUntouched ++ suffixUntouched)))))
