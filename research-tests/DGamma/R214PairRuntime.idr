@@ -172,3 +172,7 @@ pairProvisionEdge (Fired nameEq keyEq action tag checked) observed =
 pairProvisionFold PairReadEnd = ProvisionRowsEnd
 pairProvisionFold (PairReadHead edge rest observed tail) =
   ProvisionRowsStep edge rest (pairProvisionEdge edge observed) (pairProvisionFold tail)
+
+public export
+0 r214PairProvisionReads : ProvisionRowReads (licensedTrace r213PairPlan)
+r214PairProvisionReads = pairProvisionFold pairReads
