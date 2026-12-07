@@ -283,3 +283,52 @@ o19MeasureReachedCore nameEq keyEq protocol selected source target chain sourceB
         (start, width) => MkO19MeasuredBlock
           (o19LocatedReachedFromGrammar nameEq keyEq protocol selected source target chain sourceBundle block earlier middle later exact range grammar noEarlier noLater)
           start width
+
+||| Cut around the original block word in the actual reached trace. Native
+||| suffix replay may change states: no original suffix state is identified
+||| with the reached one, and child controls are re-inverted on the new cuts.
+export
+0 o19ReachUntouchedCoreInFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (targetBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  {selected : name} -> (original : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  ActorLifecycleCore nameEq selected (blockBody original) ->
+  (frame : O19UntouchedWordFrame name key world error value nameEq keyEq selected target original) ->
+  O19MeasuredBlock name key world error value nameEq keyEq selected target
+    (transitionCount (traceBeforeBlock original)) (actorBlockTransitionCount original)
+o19ReachUntouchedCoreInFrame nameEq keyEq protocol source target chain sourceBundle targetBundle unique original core frame =
+  cutPrefixAt (o19CutByWord (untouchedBeforeWord frame) (o19ActionWord (actorBlockTrace original) ++ untouchedAfterWord frame)
+    target (untouchedFrameWord frame))
+  where
+    0 cutPrefixAt : (prefixCut : O19WordCut name key world error value (untouchedBeforeWord frame)
+      (o19ActionWord (actorBlockTrace original) ++ untouchedAfterWord frame) target) ->
+      O19MeasuredBlock name key world error value nameEq keyEq selected target
+        (transitionCount (traceBeforeBlock original)) (actorBlockTransitionCount original)
+    cutPrefixAt prefixCut = cutBodyAt (o19CutByWord (o19ActionWord (actorBlockTrace original)) (untouchedAfterWord frame)
+      (cutSuffix prefixCut) (cutRightWord prefixCut))
+      where
+        0 cutBodyAt : (bodyCut : O19WordCut name key world error value (o19ActionWord (actorBlockTrace original))
+          (untouchedAfterWord frame) (cutSuffix prefixCut)) ->
+          O19MeasuredBlock name key world error value nameEq keyEq selected target
+            (transitionCount (traceBeforeBlock original)) (actorBlockTransitionCount original)
+        cutBodyAt bodyCut = case o19MeasureReachedCore nameEq keyEq protocol selected source target chain sourceBundle targetBundle unique original core
+          (cutPrefix prefixCut) (cutPrefix bodyCut) (cutSuffix bodyCut)
+          (trans (cong (appendTransitions (cutPrefix prefixCut)) (cutDecomposition bodyCut)) (cutDecomposition prefixCut))
+          (o19BeginRangeObserved nameEq keyEq selected (cutPrefix bodyCut) (o19ActionWord (blockBody original))
+            (fst (alignedAppendSplit (cutPrefix bodyCut) (cutSuffix bodyCut) (replace {p = AlignedTransitions name key world error value nameEq keyEq}
+              (sym (cutDecomposition bodyCut)) (snd (alignedAppendSplit (cutPrefix prefixCut) (cutSuffix prefixCut)
+                (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym (cutDecomposition prefixCut)) (replayAligned targetBundle)))))))
+            (cutLeftWord bodyCut))
+          (o19NoLifecycleFromWord selected (cutPrefix prefixCut)
+            (\action, member => untouchedFrameNoEarlier frame action (replace {p = Elem action} (cutLeftWord prefixCut) member)))
+          (o19NoLifecycleFromWord selected (cutSuffix bodyCut)
+            (\action, member => untouchedFrameNoLater frame action (replace {p = Elem action} (cutRightWord bodyCut) member))) of
+              MkO19MeasuredBlock reached start width => MkO19MeasuredBlock reached
+                (trans start (trans (cutLeftCount prefixCut) (untouchedFrameBeforeCount frame)))
+                (trans width (trans (cutLeftCount bodyCut) (o19ActionWordLength (actorBlockTrace original))))
