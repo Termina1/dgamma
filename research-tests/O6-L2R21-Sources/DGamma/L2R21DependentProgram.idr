@@ -493,3 +493,30 @@ observingPacketDiscipline early suffix restDiscipline noRecovery = RegistrationD
     notRecovery (ParentDivertsBefore Refl) impossible
     notRecovery (ParentDivertsAfter exact Refl) impossible
     notRecovery (ParentRaises exact Refl) impossible
+
+||| Complete registration discipline for the same two reached paths. This
+||| still starts from a seeded active provider, not an empty-registry run.
+public export
+0 observingRunDiscipline :
+  (RegistrationDiscipline observingProtocol (fst fixtureDictionaries) (fst observingRuns),
+   RegistrationDiscipline observingProtocol (fst fixtureDictionaries) (snd observingRuns))
+observingRunDiscipline =
+  (RegistrationDisciplineStep subject _ (1 ** Refl)
+    (observingPacketDiscipline False (MoreTransitions late NoTransitions)
+      (RegistrationDisciplineStep late NoTransitions (2 ** Refl) RegistrationDisciplineEnd)
+      (NoParentRecoveryStep late NoTransitions noRecovery NoParentRecoveryEnd)),
+   RegistrationDisciplineStep subject _ (1 ** Refl)
+     (RegistrationDisciplineStep early _ (2 ** Refl)
+       (observingPacketDiscipline True NoTransitions RegistrationDisciplineEnd NoParentRecoveryEnd)))
+  where
+    0 subject : Transition (programState False 0) (programState False 1)
+    subject = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 2 Root observingComponent) OInsertTag (subjectInserted observingChecks)
+    0 late : Transition (programState False 5) (programState False 6)
+    late = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (programLeaf Nothing)) OInsertTag (foreignLate observingChecks)
+    0 early : Transition (programState False 1) (programState True 2)
+    early = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (programLeaf Nothing)) OInsertTag (foreignEarly observingChecks)
+    0 noRecovery : ParentRecoveryStep 2 late -> Void
+    noRecovery (ParentLeaves Refl) impossible
+    noRecovery (ParentDivertsBefore Refl) impossible
+    noRecovery (ParentDivertsAfter Refl wrong) impossible
+    noRecovery (ParentRaises Refl wrong) impossible
