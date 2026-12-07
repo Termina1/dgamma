@@ -72,3 +72,28 @@ public export
    supportedActiveAt @{the (DecEq Nat) %search} 0 (r213PairCut 15) = True,
    quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 15) = True)
 r213LeftOnlyBoundary = (checkedLicensedDiscipline r213LeftOnlyPlan Refl, fst r213PairRightGrammar, Refl, Refl, Refl)
+
+||| The selected block owns the native opening, the physical core-plus-tail,
+||| installedness to its end, and all outside-lifecycle exclusions.
+public export
+0 r213LeftOnlyLeftBlock : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 4 (licensedTrace r213LeftOnlyPlan)
+r213LeftOnlyLeftBlock = MkLocatedOpenEpisodeBlock (r213PairCut 2) (r213PairCut 3) (r213PairCut 10)
+  (licensedTrace r213PairPrefix) (MkBeginStep Refl) (appendTransitions (licensedTrace r213PairLeftCore) (licensedTrace r213PairLeftTail))
+  (InstalledStep (OInsert 5 (ChildOf 4) providerComponent) OInsertTag Refl _ Refl
+    (InstalledStep (ORetire 5) ORetireTag Refl _ Refl
+    (InstalledStep (LAdvance 4) LFinishTag Refl _ Refl
+    (InstalledStep (ORemove 5) ORemoveTag Refl _ Refl
+    (InstalledStep (OInsert 6 Root providerComponent) OInsertTag Refl _ Refl
+    (InstalledStep (ORetire 6) ORetireTag Refl _ Refl
+    (InstalledStep (ORemove 6) ORemoveTag Refl _ Refl
+    (InstalledEnd Refl))))))))
+  (ActorWithForcedRoots (licensedTrace r213PairLeftCore) (fst r213PairLeftGrammar) (licensedTrace r213PairLeftTail) (snd r213PairLeftGrammar))
+  (MoreTransitions (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (LBegin 0) LBeginTag Refl) (licensedTrace r213PairRightCore))
+  (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    NoLifecycleByEnd))
+  (NoLifecycleByStep _ _ (\life, same => case same of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life, same => case same of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible) NoLifecycleByEnd))))) Refl Refl
