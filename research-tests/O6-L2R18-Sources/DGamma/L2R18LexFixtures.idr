@@ -32,6 +32,7 @@ import DGamma.L2R16AnchorTrail
 import DGamma.L2R16ProductionBridge
 import DGamma.L2R16AnchorDistance
 import DGamma.L2R17LexMeasure
+import DGamma.L2R17LexNative
 import DGamma.L2R17LexFixture
 import DGamma.L2R18ForcedPhases
 import DGamma.L2R18NativePassage
@@ -90,3 +91,13 @@ bundleNativePhaseLexTwoSteps =
     (produceForcedRootPhases (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleMiddleTrail iterationFixtures) Refl)
     (produceForcedRootPhases (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleAfterTrail iterationFixtures) Refl),
    Refl)
+
+||| The next Remove2 hoist reaches a native trace and decreases lexically,
+||| but it cannot be admitted on this SCANNER-scoped domain (Root5 rejects).
+||| This is NOT a structural impossibility result for ForcedRootPhase.
+export
+0 anchorNextHoistRejected : {count : Nat} -> {roots : Vect count Nat} ->
+  {older, newer : Vect count Nat} ->
+  NativePhaseLexMove Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (anchorTrail True)) (researchAvailability (snd (snd hoistedAnchor))) roots older newer -> Void
+anchorNextHoistRejected move = snd (snd anchorLexCandidateSeparation) (phaseLexNewScan move)
