@@ -143,3 +143,25 @@ r213PairPlan = licensedAppend r213PairPrefix
 public export
 0 r213PairDiscipline : RegistrationDiscipline r174ProvisionProtocol (the (DecEq Nat) %search) (licensedTrace r213PairPlan)
 r213PairDiscipline = checkedLicensedDiscipline r213PairPlan Refl
+
+||| Real release of the generated child supplies both nonempty ServiceA
+||| declarations at the first forced insertion. Its own controls consume
+||| the just-introduced historical root, not an earlier unrelated root.
+public export
+0 r213PairLeftGrammar :
+  (ActorLifecycleCore (the (DecEq Nat) %search) 4 (licensedTrace r213PairLeftCore),
+   OrderedForcedRootBundle (the (DecEq Nat) %search) 4 (licensedTrace r213PairLeftCore) [] (licensedTrace r213PairLeftTail))
+r213PairLeftGrammar =
+  (CoreYieldedRegistrationStep _ _ Refl
+    (CoreChildRetireStep _ _ 5 (freshFiber providerComponent (ChildOf 4)) Refl Refl Refl
+      (CoreLifecycleStep _ _ Refl Refl
+        (CoreChildRemoveStep _ _ 5 (retireFiber (freshFiber providerComponent (ChildOf 4))) Refl Refl Refl CoreLifecycleEnd))),
+   ForcedBundleInsert 6 providerComponent _ _ Refl (KeyReleased release)
+     (ForcedBundleRetire 6 (freshFiber providerComponent Root) _ _ Here Refl Refl Refl
+       (ForcedBundleRemove 6 (retireFiber (freshFiber providerComponent Root)) _ _ Here Refl Refl Refl ForcedBundleEnd)))
+  where
+    0 release : AttachedRelease Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) 4 (licensedTrace r213PairLeftCore) providerComponent
+    release = MkAttachedRelease 5 (retireFiber (freshFiber providerComponent (ChildOf 4)))
+      (MkLocatedActionOccurrence (r213PairCut 6) (r213PairCut 7)
+        (MoreTransitions (Fired {before = r213PairCut 3} {afterState = r213PairCut 4} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (OInsert 5 (ChildOf 4) providerComponent) OInsertTag Refl) (MoreTransitions (Fired {before = r213PairCut 4} {afterState = r213PairCut 5} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORetire 5) ORetireTag Refl) (MoreTransitions (Fired {before = r213PairCut 5} {afterState = r213PairCut 6} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (LAdvance 4) LFinishTag Refl) NoTransitions))) (Fired {before = r213PairCut 6} {afterState = r213PairCut 7} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 5) ORemoveTag Refl) NoTransitions Refl Refl)
+      Refl Refl ServiceA Here Here
