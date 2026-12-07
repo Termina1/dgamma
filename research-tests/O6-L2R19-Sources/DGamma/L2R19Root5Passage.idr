@@ -107,3 +107,18 @@ root5Advanced = pack (appendAvailability (snd root5SharedPrefix)
       (actual : Transitions (anchorState 0) (root5EarlyState True) **
         DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) actual)
     pack {trace} trail = (trace ** trail)
+
+||| The complete indexed old/new traces have the same physical prefix;
+||| both exact decompositions are checked, not inferred from a word.
+public export
+0 root5PrimitivePassage : NativeRootPassage Nat Bool Unit String (\key => Unit) (anchorTrace True) (fst root5Advanced)
+root5PrimitivePassage = MkNativeRootPassage 5 (anchorComponent False) (ORetire 3)
+  (anchorState 10) (anchorState 11) (anchorState 12) (root5EarlyState False) (root5EarlyState True)
+  (fst root5SharedPrefix)
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 3) ORetireTag (aLateRetire3 anchorNative))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag (aLateRoot5 anchorNative))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag (earlyChecked root5TerminalSquare))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 3) ORetireTag (laterChecked root5TerminalSquare))
+  NoTransitions NoTransitions
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (anchorState 12))
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (root5EarlyState True)) Refl Refl Refl Refl Refl Refl Refl
