@@ -59,3 +59,11 @@ releaseCore : {name, key, world, error : Type} -> {value : key -> Type} ->
   (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
   Transitions (afterBegin source) boundary
 releaseCore source = appendTransitions (beforeRelease source) (MoreTransitions (releaseEdge source) NoTransitions)
+
+public export
+episodePrefixTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary -> Transitions initial boundary
+episodePrefixTrace source = appendTransitions (priorToBegin source)
+  (MoreTransitions (beginTransition (checkedBegin source)) (releaseCore source))
