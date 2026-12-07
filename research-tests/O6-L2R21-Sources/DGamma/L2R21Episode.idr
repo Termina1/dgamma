@@ -1,0 +1,45 @@
+module DGamma.L2R21Episode
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5ActorLifecycleOnlyExtended
+import DGamma.L2R3Attached
+import DGamma.L2R18HistoryCut
+import DGamma.L2R18ReleaseInterval
+import DGamma.L2R5Extensional
+import DGamma.L2R20RetireSquare
+import DGamma.L2R20RetireSpine
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Source-local episode data ending at the release. The released fiber and
+||| shared key are known at the *source* of ORemove, not after moving a root.
+||| No candidate placement, attached block, catalog or target is an input.
+public export
+record ReleaseEpisode (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (actor : name)
+  (component : Component key value world error)
+  (initial, boundary : SystemState name key value world error) where
+  constructor MkReleaseEpisode
+  beforeBegin, afterBegin, beforeRemove : SystemState name key value world error
+  priorToBegin : Transitions initial beforeBegin
+  checkedBegin : BeginStep nameEq keyEq actor beforeBegin afterBegin
+  beforeRelease : Transitions afterBegin beforeRemove
+  childRemoved : name
+  activeDeclaration : Fiber name key value world error
+  releasedProvision : key
+  0 checkedRemove : checkedApplyAction @{nameEq} @{keyEq} (ORemove childRemoved) beforeRemove = Just (ORemoveTag, boundary)
+  0 noPriorLife : NoLifecycleBy actor priorToBegin
+  0 nativeCoreOwned : ActorLifecycleOnlyExtended nameEq actor beforeRelease
+  0 earlierOwnLife : EarlierNativeLife actor beforeRelease
+  0 nativeCoreInstalled : InstalledTrace name key world error value nameEq keyEq actor beforeRelease
+  0 removalSourceLookup : lookupFiber @{nameEq} childRemoved (registry beforeRemove) = Just activeDeclaration
+  0 ownRemovedChild : fiberParent activeDeclaration = ChildOf actor
+  0 childHadKey : Elem releasedProvision (dependencies (componentProvisions (fiberComponent activeDeclaration)))
+  0 rootWantsKey : Elem releasedProvision (dependencies (componentProvisions component))
