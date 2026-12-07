@@ -125,3 +125,13 @@ anchorPhaseFromCommonPrefix True False = assemblePhaseAtAnchor (fst fixtureDicti
   (appendAfterNativeInterval (MoreTransitions (passageNewRoot anchorPrimitivePassage)
     (MoreTransitions (passageNewCross anchorPrimitivePassage) (passageNewTail anchorPrimitivePassage)))
     (passageNewSplit anchorPrimitivePassage) (anchorSharedReleaseInterval False))
+
+||| Cover the ENTIRE actual catalog on both sides. Neither the moved root
+||| alone nor a mere scan equation supplies this local phase preservation.
+export
+0 anchorAllLocalPhases : (crossed : Bool) ->
+  All (ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (anchorTrail crossed)))
+    (scanRootCatalog 0 (researchAvailability (anchorTrail crossed)))
+anchorAllLocalPhases False = [anchorPhaseFromCommonPrefix False True, anchorPhaseFromCommonPrefix False False]
+anchorAllLocalPhases True = [anchorPhaseFromCommonPrefix True True, anchorPhaseFromCommonPrefix True False]
