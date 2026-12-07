@@ -190,3 +190,13 @@ r214PairProvisionReads = pairProvisionFold pairReads
   iteratorStageEffect stage origin = Just (next, undo, continuation)
 stageEffectProjectsYield (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach) origin next undo continuation observed =
   rewrite observed in Refl
+
+||| Commuting diagram between proof-free forward generator runtime and the
+||| public successful-stage observation. No choice of new dictionaries.
+0 forwardGeneratorProjectsStage : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> {actor : Nat} ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor trace) ->
+  (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  traceGeneratorMap (IteratorForwardGenerator stage) origin =
+    map (\(next, undo, continuation) => next) (iteratorStageEffect stage origin)
+forwardGeneratorProjectsStage (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach) origin = Refl
