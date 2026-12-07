@@ -6,6 +6,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP3Support
 import DGamma.CP4Support
+import DGamma.CP4SupportSolution
 import DGamma.CP4SupportQuiescence
 import DGamma.CP4RecoveryEffectRespect
 import DGamma.CP4DeletionSelectedForeignLifecycleAnchorEndpoint
@@ -201,3 +202,21 @@ r210EmptyIndependent = MkTraceIndependent
     stable stage foreign origin Nothing exact = rewrite exact in ()
     stable stage foreign origin (Just moved) exact = rewrite exact in
       iteratorStageOutcomeRelated r23KeyEq stage moved origin (r210EmptyRelated moved origin)
+
+public export
+0 r210EmptyBundle : ReplayInvariantBundle Nat R23Key Unit Unit R23Value r23Protocol r23NameEq r23KeyEq r210EmptyTrace
+r210EmptyBundle = MkReplayInvariantBundle r210EmptyAligned r210EmptyDiscipline Refl Refl Refl Refl Refl
+  (r210EmptyTotal r210EmptyTrace) r210EmptyIndependent provenance protocolRanked parentRanks
+  (disciplinedEndpointPrecedenceAcyclic r23Protocol r23NameEq r23KeyEq (r210EmptyState 5) reached r210EmptyDiscipline)
+  (supportCombinedWellFounded r23Protocol r23NameEq (r210EmptyState 5) protocolRanked parentRanks)
+  (deletionPremisesGiveSupportMatchesActive r23Protocol r23NameEq r23KeyEq (r210EmptyState 0) (r210EmptyState 5)
+    r210EmptyTrace r210EmptyAligned r210EmptyDiscipline Refl Refl Refl Refl (r210EmptyTotal r210EmptyTrace))
+  where
+    0 reached : ReachedFromEmpty Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq (r210EmptyState 5)
+    reached = MkReachedFromEmpty (r210EmptyState 0) r210EmptyTrace r210EmptyAligned Refl Refl
+    0 provenance : RegistrationProvenance r23Protocol r23NameEq r210EmptyTrace
+    provenance = registrationDisciplineProvenance r23Protocol r23NameEq r210EmptyTrace r210EmptyDiscipline
+    0 protocolRanked : RegistryProtocolRanked r23Protocol r23NameEq (r210EmptyState 5)
+    protocolRanked = reachedRegistryProtocolRanked r23Protocol r23NameEq r23KeyEq reached provenance
+    0 parentRanks : RegistryParentRanksIncrease r23Protocol r23NameEq (r210EmptyState 5)
+    parentRanks = reachedRegistryParentRanksIncrease r23Protocol r23NameEq r23KeyEq reached provenance
