@@ -386,6 +386,24 @@ o20RetireEntriesStep nameEq keyEq wanted actor current old fiber rest (No distin
     (isActive (fiberLifecycle fiber) && memberKey @{keyEq} wanted (ownedValues (fiberTable fiber))) Refl
     (tailFrame (trans (sym (rewrite decision in Refl)) found))
 
+||| Retirement changes only the flag at the actual located entry. Preserve
+||| native provider order and the full resolver candidate at each head.
+export
+0 o20RetireEntriesProvider :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (wanted : key) ->
+  (actor : name) -> (old : Fiber name key value world error) ->
+  (entries : List (Binding name (FiberAt name key value world error))) ->
+  (lookupEntries @{nameEq} actor entries = Just old) ->
+  (providerIn {name} {key} {value} {world} {error} @{nameEq} @{keyEq} wanted
+      (replaceEntries @{nameEq} actor (retireFiber old) entries) =
+   providerIn {name} {key} {value} {world} {error} @{nameEq} @{keyEq} wanted entries)
+o20RetireEntriesProvider nameEq keyEq wanted actor old [] found = Refl
+o20RetireEntriesProvider nameEq keyEq wanted actor old (Bind current fiber :: rest) found =
+  o20RetireEntriesStep nameEq keyEq wanted actor current old fiber rest
+    (decEq @{nameEq} actor current) Refl found
+    (o20RetireEntriesProvider nameEq keyEq wanted actor old rest)
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
