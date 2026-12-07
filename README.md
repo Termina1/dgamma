@@ -1324,3 +1324,14 @@ See the [R210 audit](research-tests/O6-R210-AUDIT.md) and
 | Thm 73 / unconditional O19 | `CP5ConfluenceCrossTraceSpike:operationalAdjacentBlockSwapSpike` | Open; unchanged failure `VFULL-277`, not discharged by the restricted producers |
 
 See `research-tests/O6-R212-AUDIT.md` for exact scopes, compiler evidence and unsettled premises.
+
+## R213 — native two-tail source diagnostic
+
+| Paper correspondence | Idris | Status |
+| --- | --- | --- |
+| Def. 47 / Lemmas 68, 70: checked registration provenance | `R213RegistrationSpine:scanLicensedDiscipline`, `licensedProvenance`; `R213TwoProvisionPlan:r213PairDiscipline` | Proved on the licensed native spine/positive scan domain, with a genuine two-tail source instance |
+| Def. 60 / Eq. 55: full effect independence | `R213LocalRowMaps:distinctTotalRowsCommute`, `traceIndependentFromTotalRows`; `R213ProvisionIndependence:observeProvisionStage`, `provisionYieldStable` | Partial: total actor-row and stage laws proved; concrete generated trace independence not assembled |
+| Thm. 73 / O19: source and adjacent swap | `R213TwoProvisionSanction:r213PairDecomposition`, `r213PairBundleGivenIndependent`, `r213PairSafetyGivenIndependent`, `r213PairPhysicalTailHeads` | Partial: one real two-tail source, exact remaining `TraceIndependent` premise; no unconditional O19 refutation or producer |
+| Thm. 73 / O19: oriented one-tail local passage | `R213LeftAttachmentPassage:r213LeftTailControlPassage`, `r213RightCoreNativeLabels`, `r213OriginalLeftRemoveFiber` | Checked local only: left attachment/right core, same-cut native O/A ↔ A/O; not a whole block swap |
+
+See `research-tests/O6-R213-AUDIT.md` for the immutable evidence boundary, validation, and exact open scopes.

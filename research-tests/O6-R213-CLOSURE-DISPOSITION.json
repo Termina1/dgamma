@@ -1,0 +1,148 @@
+{
+  "utc": "2026-12-07T23:00:25.462130+00:00",
+  "sourceHead": "37d6510ade8010bb94482ccb002a7bb1c9a119e9",
+  "planSHA": "e9ecc0a3cf6d61a3b373f8833d69f38251a01a1546cbd81d44e09b4764c91e1c",
+  "inheritedOutside": 582,
+  "inheritedCrossTrace": "VFULL-277",
+  "package": {
+    "unit": "V213-PACKAGE",
+    "recordSHA256": "e8a90b206126a33205245bb406bb28e0fa0face92ed0275efa84780ddac092d1",
+    "passed": true,
+    "buildingLines": [],
+    "exit": 0,
+    "productionSeeds": 207
+  },
+  "counts": {
+    "fresh own positive PASS": 8
+  },
+  "entries": [
+    {
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "sourceSHA256": "6d1011264098fe9e8c524dd98fa0ad2e27ce7df7a0257683a9a4c396d57a0675",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V213-01",
+      "recordSHA256": "96bfb596427fb91d754b10bba58a38682e704535549371a4ea4da2514dec27f3",
+      "exit": 0,
+      "evidenceFinishedUTC": "2026-12-07T22:56:54.814834+00:00",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R213RegistrationSpine.ttc",
+        "bytes": 225597,
+        "mtimeNs": 1796684213991490215,
+        "sha256": "9409fce2ea83e5fcd72150dd3f939ec06db4573b19e250b02b204ad670d57536"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R213ProvisionSource.idr",
+      "sourceSHA256": "02dda48e01f859281b006d56041052bc244ac35a74e023cf70e608b684b6f7f5",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V213-02",
+      "recordSHA256": "83c7299501b180fb7529e9f07f78fd515728afea3cb8590e6ce8f66b722f403a",
+      "exit": 0,
+      "evidenceFinishedUTC": "2026-12-07T22:59:31.029619+00:00",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R213ProvisionSource.ttc",
+        "bytes": 230621,
+        "mtimeNs": 1796684369836728333,
+        "sha256": "48db9f2069066c90281b9d69899bb353d58f6582d4c674b6039185c3de065f57"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "sourceSHA256": "200dc1d8fe8f88b31a4189c7affd6082c94d7376c127fa0191406dfd6a340adb",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V213-03",
+      "recordSHA256": "81fae378ab5a88f3cd220faad2fa1366ca154666bc049f6b1fb096f00dcceed5",
+      "exit": 0,
+      "evidenceFinishedUTC": "2026-12-07T22:59:34.373654+00:00",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R213TwoProvisionPlan.ttc",
+        "bytes": 635746,
+        "mtimeNs": 1796684372665846665,
+        "sha256": "65a35bb1a400d79656bf6724dff68f78a9c293239593bb3ad9031d17cdd32fa3"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R213TwoProvisionBlocks.idr",
+      "sourceSHA256": "79ee2ab174a931033f43de831ac3f96f6768910a58357ca49f5c01af22d77d89",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V213-04",
+      "recordSHA256": "ba594ca08c9daf9e1d27f9af0959f0edc6e47b87278d6c79fa1d5b381674962c",
+      "exit": 0,
+      "evidenceFinishedUTC": "2026-12-07T22:59:37.694062+00:00",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R213TwoProvisionBlocks.ttc",
+        "bytes": 545919,
+        "mtimeNs": 1796684376004496161,
+        "sha256": "aacb0119c0819802f0f929b2b2a1166ca1efc30ce9ad462d49396be0c4145c22"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "sourceSHA256": "d9f7e60f692c814b6de4d5b621f88be97be4ee5ddeb6f85ce5ce6bb3eed8f529",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V213-05",
+      "recordSHA256": "90e8888a4e1c411614a0ccc5f2f1c1b20daa268b5a40604bd977cf6259a6b4b8",
+      "exit": 0,
+      "evidenceFinishedUTC": "2026-12-07T22:59:44.129566+00:00",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R213LeftAttachmentPassage.ttc",
+        "bytes": 736955,
+        "mtimeNs": 1796684381989819837,
+        "sha256": "8d7d73302ada108fca5792c64a1e20648405e09534cbf8d4c8b2fd519fe22414"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "sourceSHA256": "75ba28f461b4bb7050222fddc2bdcec37b416785d7402ef0984179d7963e22af",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V213-06",
+      "recordSHA256": "5be9cc86908ceb406c08817da1ece492c3907a4ddb07f3631d10da5ea222e298",
+      "exit": 0,
+      "evidenceFinishedUTC": "2026-12-07T22:59:46.189954+00:00",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R213LocalRowMaps.ttc",
+        "bytes": 406598,
+        "mtimeNs": 1796684385463426105,
+        "sha256": "c4ac067c1a3f57cee66948379df9ebd7d173218987582fea9c2cbc4d095f993e"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "sourceSHA256": "b2126a7ae7ce05eecde401a3e4ef03e769ca3b12e24f685ad5a6c4caee9fb832",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V213-07",
+      "recordSHA256": "8612a454458e2d3ca440c3b3122816ccc0e5f2d298b6ca7a4b8ec88054f5807f",
+      "exit": 0,
+      "evidenceFinishedUTC": "2026-12-07T23:00:02.119392+00:00",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R213ProvisionIndependence.ttc",
+        "bytes": 1076286,
+        "mtimeNs": 1796684400740531640,
+        "sha256": "a644fb2ad983bf98e1dad4423d9b852e3c1d8800243d91e72c1cff5a5cf6f820"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "sourceSHA256": "fbd85964620ef266098f49106d403e48cdba78257d5fe0ec087380656bebff3e",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V213-08",
+      "recordSHA256": "fd511daa0475239e4629f233e61cc18ee4a66710ddf9c1daadef8f32c2593c77",
+      "exit": 0,
+      "evidenceFinishedUTC": "2026-12-07T23:00:24.484801+00:00",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R213TwoProvisionSanction.ttc",
+        "bytes": 210073287,
+        "mtimeNs": 1796684422744641890,
+        "sha256": "3920331d6031b447d7d856fd88ee3ad6205dccc1aae9e7571b5130f4ce73e70b"
+      }
+    }
+  ]
+}
