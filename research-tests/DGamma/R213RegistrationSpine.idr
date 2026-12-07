@@ -73,3 +73,30 @@ scanChildRetires parent child (MoreTransitions step rest) =
         Nothing => Nothing
         Just later => Just (ChildRetiresLater step rest
           (\observed => excluded (recoveryOwnerSound step parent observed)) later)
+
+||| A root license or the actual installed iterator yield, as appropriate.
+||| No future annotation or RegistrationStepDiscipline is carried on this
+||| input; the output's suffix-indexed retirement provenance is computed.
+public export
+data LicensedActions :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  SystemState name key value world error ->
+  SystemState name key value world error -> Type where
+  LicensedEnd :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {protocol : RegistrationProtocol key value world error} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+    {state : SystemState name key value world error} ->
+    LicensedActions protocol nameEq keyEq state state
+  LicensedHead :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {protocol : RegistrationProtocol key value world error} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+    {first, next, last : SystemState name key value world error} ->
+    (action : Action name key value world error) -> (tag : RuleTag) ->
+    (checked : checkedApplyAction @{nameEq} @{keyEq} action first = Just (tag, next)) ->
+    (0 license : RegistrationStepProvenance protocol nameEq action first) ->
+    LicensedActions protocol nameEq keyEq next last ->
+    LicensedActions protocol nameEq keyEq first last
