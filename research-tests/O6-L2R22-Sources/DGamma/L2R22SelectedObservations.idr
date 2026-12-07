@@ -194,3 +194,23 @@ releaseWindowOnPre {first} nameEq keyEq comp offset (S budget) (MoreTransitions 
       nativeReleaseWindow nameEq keyEq comp offset (S budget) (MoreTransitions edge rest)
     observed False exact = rewrite exact in releaseWindowOnPre nameEq keyEq comp (S offset) budget rest post beforeTail
     observed True exact = rewrite exact in cong (offset ::) (releaseWindowOnPre nameEq keyEq comp (S offset) budget rest post beforeTail)
+
+||| Prefix-release lists from the arbitrary selected passage's actual old
+||| split. They do not compare or constrain the new pair dictionaries.
+export
+0 actualSelectedPrefixReleases : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) last} ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 5 (passagePrefix passage) = [3],
+   nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 5 (passagePrefix passage) = [])
+actualSelectedPrefixReleases passage atSelectedBirth =
+  (trans (recover (anchorComponent True)) Refl, trans (recover (anchorComponent False)) Refl)
+  where
+    0 recover : (component : Component Bool (\key => Unit) Unit String) ->
+      nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) component 0 5 (passagePrefix passage) =
+      nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) component 0 5 (fst root5Advanced)
+    recover component = trans (sym (releaseWindowOnPre (fst fixtureDictionaries) (snd fixtureDictionaries) component 0 5
+      (passagePrefix passage) (MoreTransitions (passageOldCross passage) (MoreTransitions (passageOldRoot passage) (passageOldTail passage)))
+      (replace {p = LTE 5} (sym (cong pred atSelectedBirth)) reflexive)))
+      (cong (nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) component 0 5) (passageOldSplit passage))
