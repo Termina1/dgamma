@@ -34,3 +34,23 @@ export
 trailObservesIndexedWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
 trailObservesIndexedWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep state (Fired ne ke action tag checked) rest tail) =
   cong (action ::) (trailObservesIndexedWord tail)
+
+||| Read the exact pair and tail out of a literal native split of a trail.
+export
+0 wordFromNativeSplit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, source, middle, localEnd, last : SystemState name key value world error} ->
+  {global : Transitions initial last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value global) ->
+  (pre : Transitions initial source) -> (first : Transition source middle) -> (second : Transition middle localEnd) ->
+  (tail : Transitions localEnd last) ->
+  (0 split : appendTransitions pre (MoreTransitions first (MoreTransitions second tail)) = global) ->
+  nativeActionWord trail = replayActionWord pre ++ transitionAction first :: transitionAction second :: replayActionWord tail
+wordFromNativeSplit trail pre (Fired ne ke a tagA checkedA) (Fired nextNe nextKe b tagB checkedB) tail split =
+  trans (trailObservesIndexedWord trail)
+    (trans (cong replayActionWord (sym split)) (wordAppend pre (MoreTransitions (Fired ne ke a tagA checkedA) (MoreTransitions (Fired nextNe nextKe b tagB checkedB) tail))))
+  where
+    0 wordAppend : {firstState, seam, lastState : SystemState name key value world error} ->
+      (before : Transitions firstState seam) -> (after : Transitions seam lastState) ->
+      replayActionWord (appendTransitions before after) = replayActionWord before ++ replayActionWord after
+    wordAppend NoTransitions after = Refl
+    wordAppend (MoreTransitions (Fired dname dkey action tag check) rest) after = cong (action ::) (wordAppend rest after)
