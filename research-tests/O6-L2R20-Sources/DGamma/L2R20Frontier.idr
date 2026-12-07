@@ -116,3 +116,19 @@ advancedRoot4Crossing {new} passage atSelectedBirth selectedRoot selectedCompone
     observedOld = trans (cong (\slot => nativeActionAt slot (fst root5Advanced)) cut) Refl
     0 observedNew : nativeActionAt (transitionCount (passagePrefix passage)) new = nativeActionAt 5 new
     observedNew = cong (\slot => nativeActionAt slot new) cut
+
+||| Observe an indexed edge one step after a native prefix; the first edge
+||| is retained at the genuine source and no state equality is inferred.
+export
+0 nativePassageNext : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, boundary, middle, afterState, end : SystemState name key value world error} ->
+  {global : Transitions initial end} ->
+  (pre : Transitions initial boundary) -> (firstEdge : Transition boundary middle) ->
+  (edge : Transition middle afterState) -> (rest : Transitions afterState end) ->
+  (0 split : appendTransitions pre (MoreTransitions firstEdge (MoreTransitions edge rest)) = global) ->
+  nativeActionAt (S (transitionCount pre)) global = Just (transitionAction edge)
+nativePassageNext pre firstEdge (Fired ne ke action tag ok) rest split =
+  trans (cong (nativeActionAt (S (transitionCount pre))) (sym split))
+    (trans (cong (\slot => nativeActionAt slot (appendTransitions pre (MoreTransitions firstEdge (MoreTransitions (Fired ne ke action tag ok) rest))))
+      (trans (cong S (sym (plusZeroRightNeutral (transitionCount pre)))) (plusSuccRightSucc (transitionCount pre) 0)))
+      (nativeActionAtAfterPrefix pre (MoreTransitions firstEdge (MoreTransitions (Fired ne ke action tag ok) rest)) 1))
