@@ -391,3 +391,14 @@ observingRuns = (MoreTransitions initial (appendTransitions (observingPacket Fal
     early = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (programLeaf Nothing)) OInsertTag (foreignEarly observingChecks)
     0 late : Transition (programState False 5) (programState False 6)
     late = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (programLeaf Nothing)) OInsertTag (foreignLate observingChecks)
+
+||| Availability/freshness are about the actual child's allocation source,
+||| not inferred from the fact that its parent's request is licensed.
+public export
+0 observingAllocation : (early : Bool) ->
+  (lookupFiber {name = Nat} {key = Bool} {world = Bool} {error = String} {value = ProgramValue} @{fst fixtureDictionaries} 3 (registry (programState early 3)) = Nothing,
+   DGamma.CP5AvailabilityAwarePlacement.rootDeclaredProvisionsFree Nat Bool Bool String ProgramValue
+      (snd fixtureDictionaries) (programLeaf (Just False)) (programState early 3) = True,
+   lookupFiber {name = Nat} {key = Bool} {world = Bool} {error = String} {value = ProgramValue} @{fst fixtureDictionaries} 3 (registry (programState early 4)) = Just (freshFiber (programLeaf (Just False)) (ChildOf 2)))
+observingAllocation False = (Refl, Refl, Refl)
+observingAllocation True = (Refl, Refl, Refl)
