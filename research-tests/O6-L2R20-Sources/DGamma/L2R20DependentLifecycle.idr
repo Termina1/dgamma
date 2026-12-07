@@ -182,3 +182,47 @@ record EmptyViewLeg (name, key, world, error : Type) (value : key -> Type)
     Just (viewLifecyclePayload {value} {world} {error} deps provision parent view False)
   0 finishedViewInstalled : lookupFiber @{nameEq} actor (registry (shapeTarget finishedShape)) =
     Just (viewLifecyclePayload {value} {world} {error} deps provision parent view True)
+
+||| Produce BOTH checked lifecycle edges and raw replacement shapes from
+||| source-native lookup, validity and resolution only. The Finish-source
+||| lookup and target-matches Boolean are consequences of the actual Begin.
+export
+0 loadEmptyProgramAtView : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) -> (parent : Parent name) ->
+  (deps, provision : CoeffectSpec key) -> (view : View name (dependencies deps)) ->
+  (source : SystemState name key value world error) ->
+  (0 actual : lookupFiber @{nameEq} {value} {world} {error} actor (registry source) = Just (freshFiber (MkComponent deps provision []) parent)) ->
+  (0 valid : registryWellFormed @{nameEq} @{keyEq} source = True) ->
+  (0 resolves : resolveView @{nameEq} @{keyEq} {value} {world} {error} (dependencies deps) (registry source) = Just view) ->
+  EmptyViewLeg name key world error value nameEq keyEq actor parent deps provision view source
+loadEmptyProgramAtView {name} {key} {world} {error} {value} nameEq keyEq actor parent deps provision view source actual valid resolves =
+  MkEmptyViewLeg
+    (MkNativeActionShape begun beginChecked
+      (nativeReplaceSnapshot nameEq actor begunPayload (worldState source) (registry source)))
+    (MkNativeActionShape finished finishChecked
+      (nativeReplaceSnapshot nameEq actor finishedPayload (worldState begun) (registry begun)))
+    begunFound (replacementLookup (registry begun) begunPayload finishedPayload begunFound)
+  where
+    baseFiber : Fiber name key value world error
+    baseFiber = freshFiber (MkComponent deps provision []) parent
+    begunPayload : Fiber name key value world error
+    begunPayload = viewLifecyclePayload deps provision parent view False
+    finishedPayload : Fiber name key value world error
+    finishedPayload = viewLifecyclePayload deps provision parent view True
+    begun : SystemState name key value world error
+    begun = MkSystemState (worldState source) (replaceBinding @{nameEq} actor begunPayload (registry source))
+    finished : SystemState name key value world error
+    finished = MkSystemState (worldState begun) (replaceBinding @{nameEq} actor finishedPayload (registry begun))
+    0 replacementLookup : (fibers : Registry name key value world error) -> (old, next : Fiber name key value world error) ->
+      (0 found : lookupFiber @{nameEq} {value} {world} {error} actor fibers = Just old) -> lookupFiber @{nameEq} {value} {world} {error} actor (replaceBinding @{nameEq} actor next fibers) = Just next
+    replacementLookup (MkCoeffectContext entries unique) old next found = lookupReplaceEntries @{nameEq} actor old next entries found
+    0 begunFound : lookupFiber @{nameEq} {value} {world} {error} actor (registry begun) = Just begunPayload
+    begunFound = replacementLookup (registry source) baseFiber begunPayload actual
+    0 beginChecked : checkedApplyAction @{nameEq} @{keyEq} (LBegin actor) source = Just (LBeginTag, begun)
+    beginChecked = checkedFromRaw nameEq keyEq (LBegin actor) source begun LBeginTag valid
+      (nativeBeginRawAtFound nameEq keyEq actor source baseFiber view actual Refl resolves)
+    0 finishChecked : checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) begun = Just (LFinishTag, finished)
+    finishChecked = checkedFromRaw nameEq keyEq (LAdvance actor) begun finished LFinishTag
+      (checkedActionTargetValid nameEq keyEq (LBegin actor) source begun LBeginTag beginChecked)
+      (nativeEmptyFinishRawAtFound nameEq keyEq actor begun begunPayload id view begunFound Refl
+        (beginRetainsTargetView nameEq keyEq actor parent deps provision view (registry source) actual resolves))
