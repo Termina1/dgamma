@@ -127,3 +127,12 @@ r213PairRightTail =
   LicensedHead {next = r213PairCut 16} (OInsert 2 Root providerComponent) OInsertTag Refl (1 ** Refl)
     (LicensedHead {next = r213PairCut 17} (ORetire 2) ORetireTag Refl ()
       (LicensedHead {next = r213PairCut 18} (ORemove 2) ORemoveTag Refl () LicensedEnd))
+
+public export
+0 r213PairPlan : LicensedActions r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (r213PairCut 0) (r213PairCut 18)
+r213PairPlan = licensedAppend r213PairPrefix
+  (LicensedHead {next = r213PairCut 3} (LBegin 4) LBeginTag Refl ()
+    (licensedAppend r213PairLeftCore (licensedAppend r213PairLeftTail
+      (LicensedHead {next = r213PairCut 11} (LBegin 0) LBeginTag Refl ()
+        (licensedAppend r213PairRightCore r213PairRightTail)))))
