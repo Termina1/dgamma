@@ -104,3 +104,16 @@ r211CarrierRelated (MkEffectState () leftTables) (MkEffectState () rightTables) 
     0 empty : (table : CoeffectContext R23Key R23Value) -> bindings table = []
     empty (MkCoeffectContext [] _) = Refl
     empty (MkCoeffectContext (Bind key _ :: _) _) = case key of _ impossible
+
+0 r211CarrierTransformationRespects :
+  {before, afterState : SystemState Nat R23Key R23Value Unit Unit} ->
+  {trace : Transitions before afterState} -> {actor : Nat} ->
+  (transformation : TraceEffectTransformation Nat R23Key Unit Unit R23Value actor trace) ->
+  PartialMapsRelated (EffectStateEquivalence r23KeyEq)
+    (runTraceEffectTransformation transformation) (runTraceEffectTransformation transformation)
+r211CarrierTransformationRespects TraceIdentity related = PartialDefined related
+r211CarrierTransformationRespects (TraceGenerator generator) related =
+  replayTraceGeneratorMapRespects r23KeyEq generator related
+r211CarrierTransformationRespects (TraceCompose after before) {x} {y} related =
+  r39PartialMapsRelatedCompose {keyEq = r23KeyEq}
+    (r211CarrierTransformationRespects after) (r211CarrierTransformationRespects before) related
