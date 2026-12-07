@@ -106,3 +106,15 @@ twoRetireReleaseReady = MkReleaseCompletePrefix 3 Refl Refl [Refl, Refl, Refl, R
     scanned 2 (LTESucc (LTESucc tooShort)) = absurd tooShort
     scanned 1 (LTESucc tooShort) = absurd tooShort
     scanned 0 tooShort = absurd tooShort
+
+||| Real source capital for the two-edge retirement example. No future
+||| target, phase, square or terminal schedule is part of the input.
+public export
+record TwoRetireSource where
+  constructor MkTwoRetireSource
+  beforeLateRoot : SystemState Nat Bool (\key => Unit) Unit String
+  afterLateRoot : SystemState Nat Bool (\key => Unit) Unit String
+  twoOldRetires : Transitions (anchorState 4) beforeLateRoot
+  twoOldRun : RetireSpine (fst fixtureDictionaries) (snd fixtureDictionaries) 4 0 2 twoOldRetires
+  0 checkedLateRoot4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 4 Root (anchorComponent True)) beforeLateRoot = Just (OInsertTag, afterLateRoot)
