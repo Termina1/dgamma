@@ -119,3 +119,25 @@ r210FixtureLeft = MkLocatedOpenEpisodeBlock (r210CoreState 2) (r210CoreState 3) 
       (NoLifecycleByStep _ _ (\active => case active of Refl impossible)
         (NoLifecycleByStep _ _ (\active => case active of Refl impossible)
           (NoLifecycleByStep _ _ (\active, same => case same of Refl impossible) NoLifecycleByEnd))))) Refl Refl
+
+public export
+0 r210FixtureRight : LocatedOpenEpisodeBlock Nat R45Key Unit String R45Value r45NameEq r45KeyEq 5 r210CoreTrace
+r210FixtureRight = MkLocatedOpenEpisodeBlock (r210CoreState 4) (r210CoreState 5) (DPair.fst r210CoreFinish)
+  (MoreTransitions (r210CoreEdge FZ) (MoreTransitions (r210CoreEdge (FS FZ))
+    (MoreTransitions (r210CoreEdge (FS (FS FZ))) (MoreTransitions (r210CoreEdge (FS (FS (FS FZ)))) NoTransitions))))
+  (MkBeginStep Refl) r210RightCore
+  (InstalledStep (OInsert 6 (ChildOf 5) r45Child) OInsertTag Refl _ Refl
+    (InstalledStep (ORetire 6) ORetireTag Refl _ Refl
+      (InstalledStep (ORemove 6) ORemoveTag Refl _ Refl
+        (InstalledStep (LAdvance 5) LFinishTag (DPair.snd r210CoreFinish) _ Refl (InstalledEnd Refl)))))
+  (ActorWithoutForcedRoots r210RightCore
+    (CoreYieldedRegistrationStep _ _ Refl
+      (CoreChildRetireStep _ _ 6 (freshFiber r45Child (ChildOf 5)) Refl Refl Refl
+        (CoreChildRemoveStep _ _ 6 (retireFiber (freshFiber r45Child (ChildOf 5))) Refl Refl Refl
+          (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd)))))
+  NoTransitions
+  (NoLifecycleByStep _ _ (\active => case active of Refl impossible)
+    (NoLifecycleByStep _ _ (\active => case active of Refl impossible)
+      (NoLifecycleByStep _ _ (\active, same => case same of Refl impossible)
+        (NoLifecycleByStep _ _ (\active, same => case same of Refl impossible) NoLifecycleByEnd))))
+  NoLifecycleByEnd Refl Refl
