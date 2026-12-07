@@ -102,9 +102,11 @@ public export
 0 r193FrameEarlierRightBegin :
   CheckedEarlyApplication Nat ToyKey ToyRuntime String ToyValue %search %search r193FrameBefore (LBegin 1) LBeginTag
 r193FrameEarlierRightBegin =
-  o20DisjointBlockActualEarlierBegin %search %search 2 1 (\Refl impossible)
-    r193FrameBefore r193FrameStart r193FrameEnd r193FrameEnd r193FrameRightStart
-    r193FrameLeftOpening r193FrameRightOpening r193FrameBody r193FrameInstalled r193FrameActorOnly r193FrameNoRightChild
+  o20DisjointBlockActualEarlierBeginExpandedConditional (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    2 1 (\Refl impossible) r193FrameBefore r193FrameStart r193FrameEnd r193FrameEnd r193FrameRightStart
+    r193FrameLeftOpening r193FrameRightOpening r193FrameBody r193FrameInstalled
+    (ActorWithoutForcedRoots r193FrameBody (o19LegacyActorCore (the (DecEq Nat) %search) r193FrameActorOnly))
+    r193FrameNoRightChild (o20LegacyRightOwnerExclusion 2 1 r193FrameBody r193FrameActorOnly)
     NoTransitions Refl Refl r193FrameLastFiber Refl (\wanted, needed, provided => absurd provided)
 
 ||| Nonempty coeffect query really resolves to live provider0 on BOTH sides;
