@@ -294,3 +294,15 @@ pairStageStable keyEq stage semantics foreign origin = observe (foreign origin) 
     observe (Just moved) exact = rewrite exact in rewrite stageEvaluates semantics moved in
       rewrite stageEvaluates semantics origin in
         IteratorSuccessfulYieldsAgree Refl (\probe => PartialDefined (effectStateReflexive keyEq _))
+
+||| The missing field of the *original* R213 bundle: all full generated
+||| monoids on arbitrary origins commute for distinct actors, and every
+||| reachable iterator stage keeps the native continuation and yielded inverse.
+public export
+0 r214PairIndependent :
+  TraceIndependent Nat ToyKey ToyRuntime String ToyValue (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)
+r214PairIndependent = traceIndependentFromTotalRows (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (\actor, generator => resetRowLaw actor (r214PairGeneratorReset actor generator))
+  (\left, right, distinct, stage, foreign, origin =>
+    pairStageStable (the (DecEq ToyKey) %search) stage (pairStageSemantics stage)
+      (runTraceEffectTransformation foreign) origin)
