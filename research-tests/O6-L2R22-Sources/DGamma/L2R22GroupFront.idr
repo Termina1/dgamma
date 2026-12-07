@@ -55,3 +55,20 @@ ownedControlsAreNotRoots {name} {key} {world} {error} {value} nameEq source chil
            DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value nameEq (ORemove child) source = False)
         fromParent Root stateParent selected = absurd selected
         fromParent (ChildOf host) stateParent _ = rewrite lookupExact in rewrite stateParent in (Refl, Refl)
+
+||| Translate an ACTUAL owner observation to absence of a root at this edge.
+export
+0 ownerExcludesRootInput : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (source : SystemState name key value world error) ->
+  (action : Action name key value world error) -> (owner : name) ->
+  (0 actual : phaseActionOwner nameEq source action = Just owner) ->
+  DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value nameEq action source = False
+ownerExcludesRootInput nameEq source (OInsert actor Root comp) owner actual = absurd actual
+ownerExcludesRootInput nameEq source (OInsert actor (ChildOf host) comp) owner actual = Refl
+ownerExcludesRootInput nameEq source (ORetire child) owner actual = fst (ownedControlsAreNotRoots nameEq source child owner actual)
+ownerExcludesRootInput nameEq source (ORemove child) owner actual = snd (ownedControlsAreNotRoots nameEq source child owner actual)
+ownerExcludesRootInput nameEq source (LBegin actor) owner actual = Refl
+ownerExcludesRootInput nameEq source (LAdvance actor) owner actual = Refl
+ownerExcludesRootInput nameEq source (LDivert actor) owner actual = Refl
+ownerExcludesRootInput nameEq source (LUnload actor) owner actual = Refl
+ownerExcludesRootInput nameEq source (LLeave actor) owner actual = Refl
