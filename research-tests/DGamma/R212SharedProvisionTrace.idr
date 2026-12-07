@@ -188,3 +188,11 @@ r212FixtureUnique = MkUniqueRawNameInsertions
     (rawInsertionNameAtLocated Nat ToyKey ToyRuntime String ToyValue r212FixtureTrace selected leftParent leftComponent left))
     (sym (r212InsertionPosition selected (locatedActionOrdinal right)
       (rawInsertionNameAtLocated Nat ToyKey ToyRuntime String ToyValue r212FixtureTrace selected rightParent rightComponent right))))
+
+||| The actual installed iterator in the checked parent licenses the child
+||| by the existing rank/catalog protocol, before the child is inserted.
+public export
+0 r212SourceYield : ParentRegistrationYield r174ProvisionProtocol (the (DecEq Nat) %search) 0 providerComponent (r212FixtureState 5)
+r212SourceYield = MkParentRegistrationYield
+  (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView))
+  Refl r174ProvisionParentStep [] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
