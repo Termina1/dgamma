@@ -293,3 +293,13 @@ export
 selectedStateAtCut {first} Z _ = Just first
 selectedStateAtCut (S slot) NoTransitions = Nothing
 selectedStateAtCut (S slot) (MoreTransitions _ rest) = selectedStateAtCut slot rest
+
+||| The cut at the physical end of a chosen native prefix reads that exact
+||| intermediate state, independent of the suffix.
+export
+0 selectedStateAtAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, boundary, last : SystemState name key value world error} ->
+  (before : Transitions first boundary) -> (after : Transitions boundary last) ->
+  selectedStateAtCut (transitionCount before) (appendTransitions before after) = Just boundary
+selectedStateAtAppend NoTransitions after = Refl
+selectedStateAtAppend (MoreTransitions _ rest) after = selectedStateAtAppend rest after
