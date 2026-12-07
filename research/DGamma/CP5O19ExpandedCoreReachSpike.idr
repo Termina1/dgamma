@@ -318,3 +318,55 @@ o19ReachSelectedCorePair {left} {right} nameEq keyEq protocol source leftBlock r
                   (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run cut)) leftRange
               (fst (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
               (snd (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+
+||| Two-episode order has no unchecked untouched-block selector. The
+||| actual reordered pair supplies ALL of its target blocks and order cases.
+export
+0 o19ReachedFromTwoCorePair :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (whole : O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique) ->
+  targetOrder = [actorRight swap, actorLeft swap] ->
+  O19ReachedCorePair name key world error value nameEq keyEq (actorLeft swap) (actorRight swap) (cursorTrace (columnCursor (expandedRun whole))) ->
+  O19ReachedUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique whole
+o19ReachedFromTwoCorePair nameEq keyEq protocol swap source blocks bundle safety unique whole orderExact pair =
+  MkO19ReachedUnconditionalObligation
+    (\actor, member => pick actor (replace {p = Elem actor} orderExact member))
+    (\early, late, earlyIn, lateIn, order => pairOrder early late
+      (replace {p = Elem early} orderExact earlyIn) (replace {p = Elem late} orderExact lateIn)
+      (replace {p = BeforeIn early late} orderExact order))
+  where
+    0 pick : (actor : name) -> Elem actor [actorRight swap, actorLeft swap] ->
+      LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor (cursorTrace (columnCursor (expandedRun whole)))
+    pick _ member = case member of
+      Here => reachedRightCore pair
+      There later => case later of
+        Here => reachedLeftCore pair
+        There absent => void (uninhabited absent)
+    0 compareMembers : (early, late : name) -> (earlyIn : Elem early [actorRight swap, actorLeft swap]) ->
+      (lateIn : Elem late [actorRight swap, actorLeft swap]) -> early = actorRight swap -> late = actorLeft swap ->
+      BlockBefore name key world error value nameEq keyEq (cursorTrace (columnCursor (expandedRun whole))) early late (pick early earlyIn) (pick late lateIn)
+    compareMembers _ _ earlyIn lateIn rightExact leftExact = case earlyIn of
+      Here => case lateIn of
+        Here => void (actorDistinct swap (sym leftExact))
+        There later => case later of
+          Here => reachedCoreOrder pair
+          There absent => void (uninhabited absent)
+      There later => case later of
+        Here => void (actorDistinct swap rightExact)
+        There absent => void (uninhabited absent)
+    0 pairOrder : (early, late : name) -> (earlyIn : Elem early [actorRight swap, actorLeft swap]) ->
+      (lateIn : Elem late [actorRight swap, actorLeft swap]) -> BeforeIn early late [actorRight swap, actorLeft swap] ->
+      BlockBefore name key world error value nameEq keyEq (cursorTrace (columnCursor (expandedRun whole))) early late (pick early earlyIn) (pick late lateIn)
+    pairOrder _ late earlyIn lateIn (BeforeHere following) = case following of
+      Here => compareMembers (actorRight swap) _ earlyIn lateIn Refl Refl
+      There absent => void (uninhabited absent)
+    pairOrder early late earlyIn lateIn (BeforeThere following) = case following of
+      BeforeHere absent => void (uninhabited absent)
+      BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
