@@ -381,3 +381,17 @@ o19SanctionedControlFromCoordinate nameEq keyEq protocol swap source blocks bund
     consume hit = (hit ** (\control =>
       o19SanctionedControlNotRightOwnerAtOrigin nameEq keyEq protocol swap source blocks bundle safety unique current
         (atLocation (forwardOccurrence (physicalHit hit))) (physicalOriginInSegment hit) control))
+
+||| Equality of the physical index implies identical node labels. The
+||| converse is deliberately absent; equal values may still be distinct hits.
+export
+0 o19SamePhysicalLabels :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last, a, b, c, d : SystemState name key value world error} ->
+  {global : Transitions first last} -> {ordinal : Nat} ->
+  {left : Transition a b} -> {right : Transition c d} ->
+  O19PhysicalAt left ordinal global -> O19PhysicalAt right ordinal global ->
+  (transitionAction left = transitionAction right, transitionTag left = transitionTag right,
+   transitionActor left = transitionActor right)
+o19SamePhysicalLabels PhysicalHead PhysicalHead = (Refl, Refl, Refl)
+o19SamePhysicalLabels (PhysicalTail left) (PhysicalTail right) = o19SamePhysicalLabels left right
