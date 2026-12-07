@@ -253,3 +253,13 @@ o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut =
           (MoreTransitions (beginTransition (blockOpening leftBlock)) NoTransitions) (blockBody leftBlock)))
           (o19ActionWordAppend (traceBeforeBlock leftBlock) (actorBlockTrace leftBlock))))
         (sym (appendAssociative (o19ActionWord (traceBeforeBlock leftBlock)) (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (betweenBlocks ordered)))))
+
+public export
+record O19ReachedCorePair
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (left, right : name)
+  {first, last : SystemState name key value world error} (trace : Transitions first last) where
+  constructor MkO19ReachedCorePair
+  reachedRightCore : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right trace
+  reachedLeftCore : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left trace
+  0 reachedCoreOrder : BlockBefore name key world error value nameEq keyEq trace right left reachedRightCore reachedLeftCore
