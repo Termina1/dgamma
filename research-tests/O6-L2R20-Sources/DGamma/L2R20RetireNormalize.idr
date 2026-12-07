@@ -93,3 +93,45 @@ record RetireNormalization (name, key, world, error : Type) (value : key -> Type
   terminalRetireRun : RetireSpine nameEq keyEq root owner terminalRetireCount terminalRetireTrace
   0 terminalNativePath : RetirePhasePath nameEq keyEq steps start
     (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base (RetireEmpty boundary) terminalRootCheck terminalRetireRun)
+
+||| Reassociate the two EXACT native spines seen by structural recursion.
+||| The continuation extends the very state produced by alternate replay.
+export
+0 retireReassociateStep : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {component : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, cut, oldBefore, oldMiddle, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions boundary cut} -> {oldSuffix : Transitions oldMiddle oldEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (0 baseInternal : All (\event => fst event = Just owner) (phaseEvents nameEq base)) ->
+  (earlier : RetireSpine nameEq keyEq root owner n past) ->
+  (crossed : ForeignRetire name key world error value nameEq keyEq root owner cut oldBefore) ->
+  (0 oldRoot : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) oldBefore = Just (OInsertTag, oldMiddle)) ->
+  (suffix : RetireSpine nameEq keyEq root owner m oldSuffix) ->
+  (kernel : RetirePassageKernel name key world error value nameEq keyEq root owner component m {oldLocalEnd = oldMiddle} crossed suffix) ->
+  (NativeRootPassage name key world error value
+    (appendTransitions pre (appendTransitions (appendTransitions past (MoreTransitions (foreignRetireEdge crossed) NoTransitions))
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot) oldSuffix)))
+    (appendTransitions pre (appendTransitions past
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag (swappedRootCheck (alternatePair kernel)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))))),
+   SameExternalOrchestration nameEq
+    (appendTransitions pre (appendTransitions (appendTransitions past (MoreTransitions (foreignRetireEdge crossed) NoTransitions))
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot) oldSuffix)))
+    (appendTransitions pre (appendTransitions past
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag (swappedRootCheck (alternatePair kernel)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))))))
+retireReassociateStep {nameEq} {keyEq} {root} {owner} {component} {pre} {past} {oldSuffix}
+  base baseInternal earlier crossed oldRoot suffix kernel =
+  rewrite appendTransitionsAssociative past (MoreTransitions (foreignRetireEdge crossed) NoTransitions) oldTail in
+  rewrite sym (appendTransitionsAssociative pre past (MoreTransitions (foreignRetireEdge crossed) oldTail)) in
+  rewrite sym (appendTransitionsAssociative pre past newTail) in
+  (retireKernelNativePassage (appendTransitions pre past) oldRoot kernel,
+   retireKernelExternal (appendAvailability base (retireSpineTrail earlier))
+    (ownedTrailsAppend nameEq owner base (retireSpineTrail earlier) baseInternal (retireSpineOwned earlier)) oldRoot kernel)
+  where
+    0 oldTail : Transitions oldBefore oldEnd
+    oldTail = MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot) oldSuffix
+    0 newTail : Transitions cut (replayedRetireEnd (alternateSuffix kernel))
+    newTail = MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag (swappedRootCheck (alternatePair kernel)))
+      (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))
