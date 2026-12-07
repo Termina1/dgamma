@@ -73,3 +73,12 @@ record NativePhaseLexMove
     (0 member : Elem entry (scanRootCatalog 0 newTrail)) ->
     (0 forced : ForcedOnTrace nameEq keyEq newTrail (catalogOrdinal entry)) ->
     ForcedRootPhase name key world error value nameEq keyEq newTrail entry
+
+||| Erase root selection to the existing L2R17 lex relation. This structural
+||| proof is independent of the exhausted nested accessibility attempt.
+export
+0 rootProgressRefinesLex : {name : Type} -> {count : Nat} ->
+  {roots : Vect count name} -> {root : name} -> {newer, older : Vect count Nat} ->
+  RootLexProgress roots root newer older -> ExternalLexDecrease newer older
+rootProgressRefinesLex (RootLexAt smaller) = ExternalEarlierLess smaller
+rootProgressRefinesLex (RootLexPast later) = ExternalEarlierEqual (rootProgressRefinesLex later)
