@@ -158,3 +158,16 @@ allPhysicalBirthsPlaced {name} {key} {world} {error} {value} {trace} {nameEq} {k
         (replace {p = DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq trace
           (OInsert (catalogRoot item) Root (catalogComponent item))} samePlace
           (placedCatalogCoverage placement item (replace {p = Elem item} wholeGroup found)))
+
+||| Group-wide equality on the two-birth domain, with the exact native
+||| catalog and observed anchor equations already derived by the producer.
+export
+0 groupCatalogAtCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, last : SystemState name key value world error} -> {trace : Transitions initial last} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {cut : Nat} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace} ->
+  {first, second : RootCatalogEntry name key world error value} ->
+  GroupForcing name key world error value nameEq keyEq trail first second cut ->
+  scanRootCatalog 0 trail = placedRootsAt nameEq keyEq trail cut
+groupCatalogAtCut {nameEq} {keyEq} {trail} {first} {second} {cut} observed = trans (groupCatalog observed)
+  (twoBirthPlacedCatalog nameEq keyEq trail first second cut (groupCatalog observed) (groupFirstAnchor observed) (groupLaterAnchor observed))
