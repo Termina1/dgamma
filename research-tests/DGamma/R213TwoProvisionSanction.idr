@@ -164,3 +164,31 @@ r213PairTotal = require (checkTraceComponentsTotal (the (DecEq Nat) %search) (th
       isJust found = True -> TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)
     require Nothing positive = case positive of Refl impossible
     require (Just totality) positive = totality
+
+||| Exactly one unsupplied bundle field: generated trace independence.
+||| All other fields are constructed here and this is not a sanctioned source
+||| until the argument is actually inhabited for this exact original.
+public export
+0 r213PairBundleGivenIndependent :
+  TraceIndependent Nat ToyKey ToyRuntime String ToyValue (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan) ->
+  ReplayInvariantBundle Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)
+r213PairBundleGivenIndependent independence = MkReplayInvariantBundle
+  (licensedAlignment r213PairPlan) r213PairDiscipline Refl Refl Refl Refl Refl
+  r213PairTotal independence (licensedProvenance r213PairPlan) ranked parents
+  (disciplinedEndpointPrecedenceAcyclic r174ProvisionProtocol (the (DecEq Nat) %search)
+    (the (DecEq ToyKey) %search) (r213PairCut 18) reached r213PairDiscipline)
+  (supportCombinedWellFounded r174ProvisionProtocol (the (DecEq Nat) %search) (r213PairCut 18) ranked parents)
+  (deletionPremisesGiveSupportMatchesActive r174ProvisionProtocol (the (DecEq Nat) %search)
+    (the (DecEq ToyKey) %search) (r213PairCut 0) (r213PairCut 18) (licensedTrace r213PairPlan)
+    (licensedAlignment r213PairPlan) r213PairDiscipline Refl Refl Refl Refl r213PairTotal)
+  where
+    0 reached : ReachedFromEmpty Nat ToyKey ToyRuntime String ToyValue
+      (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (r213PairCut 18)
+    reached = MkReachedFromEmpty (r213PairCut 0) (licensedTrace r213PairPlan) (licensedAlignment r213PairPlan) Refl Refl
+    0 ranked : RegistryProtocolRanked r174ProvisionProtocol (the (DecEq Nat) %search) (r213PairCut 18)
+    ranked = reachedRegistryProtocolRanked r174ProvisionProtocol (the (DecEq Nat) %search)
+      (the (DecEq ToyKey) %search) reached (licensedProvenance r213PairPlan)
+    0 parents : RegistryParentRanksIncrease r174ProvisionProtocol (the (DecEq Nat) %search) (r213PairCut 18)
+    parents = reachedRegistryParentRanksIncrease r174ProvisionProtocol (the (DecEq Nat) %search)
+      (the (DecEq ToyKey) %search) reached (licensedProvenance r213PairPlan)
