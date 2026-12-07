@@ -194,3 +194,45 @@ export
   ownChildReleaseStep (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False)
     (movedSource candidate) (ORemove 2) = True
 selectedReleaseObserved candidate = rewrite selectedReleaseSourceLookup candidate in Refl
+
+||| Compute the entire catalog and both relevant release lists for any
+||| candidate, without a destination trace-equality or endpoint premise.
+public export
+0 selectedAlignedScans : {last : SystemState Nat Bool (\key => Unit) Unit String} -> (candidate : AlignedSelectedRoot4 last) ->
+  (scanRootCatalog 0 (snd (selectedAlignedTarget candidate)) =
+      [MkRootCatalogEntry 5 4 (anchorComponent True), MkRootCatalogEntry 7 5 (anchorComponent False)],
+   scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 5
+      (snd (selectedAlignedTarget candidate)) = [3],
+   scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7
+      (snd (selectedAlignedTarget candidate)) = [6])
+selectedAlignedScans {last} candidate =
+  (trans (fst trueScan) (cong (MkRootCatalogEntry 5 4 (anchorComponent True) ::) (fst trueSuffix)),
+   trans (snd trueScan) (cong (3 ::) (snd trueSuffix)),
+   trans (snd falseScan) (rewrite selectedReleaseObserved candidate in cong (6 ::) (snd falseSuffix)))
+  where
+    0 moved : Transition (anchorState 5) (movedSource candidate)
+    moved = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag (movedCheck candidate)
+    0 displaced : Transition (movedSource candidate) (crossedEnd candidate)
+    displaced = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag (crossedCheck candidate)
+    0 reached : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit)
+      (MoreTransitions moved (MoreTransitions displaced (alignedSuffix candidate)))
+    reached = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (anchorState 5) moved _
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (movedSource candidate) displaced _ (alignedSuffixTrail candidate))
+    0 trueScan : (scanRootCatalog 0 (snd (selectedAlignedTarget candidate)) = scanRootCatalog 5 reached,
+      scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 5
+        (snd (selectedAlignedTarget candidate)) =
+        3 :: scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 5 5 reached)
+    trueScan = retireNativeScanAppend (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 5 (snd advancedPreFive) reached
+    0 falseScan : (scanRootCatalog 0 (snd (selectedAlignedTarget candidate)) = scanRootCatalog 5 reached,
+      scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7
+        (snd (selectedAlignedTarget candidate)) =
+        scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 5 7 reached)
+    falseScan = retireNativeScanAppend (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 (snd advancedPreFive) reached
+    0 trueSuffix : (scanRootCatalog 7 (alignedSuffixTrail candidate) = [MkRootCatalogEntry 7 5 (anchorComponent False)],
+      scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 7 5 (alignedSuffixTrail candidate) = [])
+    trueSuffix = selectedAlignedSuffixScans (fst fixtureDictionaries) (snd fixtureDictionaries) 5 3 (anchorComponent False)
+      (alignedSuffixTrail candidate) (alignedTailLabels candidate) (anchorComponent True) 7 5
+    0 falseSuffix : (scanRootCatalog 7 (alignedSuffixTrail candidate) = [MkRootCatalogEntry 7 5 (anchorComponent False)],
+      scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 7 7 (alignedSuffixTrail candidate) = [])
+    falseSuffix = selectedAlignedSuffixScans (fst fixtureDictionaries) (snd fixtureDictionaries) 5 3 (anchorComponent False)
+      (alignedSuffixTrail candidate) (alignedTailLabels candidate) (anchorComponent False) 7 7
