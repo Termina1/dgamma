@@ -30,3 +30,14 @@ r209OwnBeginThenRetire =
     (MkSystemState (MkToyRuntime True False)
       (replaceBinding @{the (DecEq Nat) %search} 1 (MkFiber emptyConsumerComponent Root True emptyOwned (Reloading [] id (ProviderView 0 EmptyView))) (registry r193FrameBefore)) **
       (Refl, Refl)))
+
+||| Moving that Retire first makes the very same Begin inapplicable. The
+||| obstruction is the native retired bit, not external-root order.
+export
+0 r209OwnRetireBeforeBeginFails :
+  (retiredFirst : SystemState Nat ToyKey ToyValue ToyRuntime String **
+    (checkedApplyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (ORetire 1) r193FrameBefore = Just (ORetireTag, retiredFirst),
+     checkedApplyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (LBegin 1) retiredFirst = Nothing))
+r209OwnRetireBeforeBeginFails =
+  (MkSystemState (MkToyRuntime True False)
+    (replaceBinding @{the (DecEq Nat) %search} 1 (retireFiber (freshFiber emptyConsumerComponent Root)) (registry r193FrameBefore)) ** (Refl, Refl))
