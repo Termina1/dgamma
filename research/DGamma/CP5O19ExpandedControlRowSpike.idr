@@ -19,6 +19,8 @@ import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
 import DGamma.CP5O19ExpandedControlActivationSpike
+import DGamma.CP5O19AttachedTransportSpike
+import DGamma.CP5O19ExpandedControlControlSpike
 import DGamma.CP5O19PairObservationSpike
 import DGamma.CP5O20BlockResolverFrameSpike
 import Data.List
@@ -407,3 +409,56 @@ o19BubbleActivationOverControls nameEq keyEq protocol source earlier (MoreTransi
                    (AdjacentOrchestrationActivation left (mixedRowRight (wordRow previous)) (o19ControlOrchestration left control labelled) reached) (diamond ** result))
                    (cong (\points => points ++ [transitionCount earlier])
                      (trans sites (cong (\start => o19RowSites start (transitionCount rest)) (transitionPrefixLength earlier left)))))
+
+||| Prepend one native child control to the left of a Retire row. This is
+||| the real new O/O row node, including its reached fiber and exact sites.
+export
+0 o19ControlRetireRowPrepend :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, middle, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (left : Transition before middle) -> (rest : Transitions middle rightBefore) ->
+  (right : Transition rightBefore rightAfter) -> (later : Transitions rightAfter sourceFinal) ->
+  {leftName, rightName, leftParent : name} -> {leftAction : Action name key value world error} -> {rightFiber : Fiber name key value world error} ->
+  O19LocalControl leftName leftAction -> transitionAction left = leftAction -> transitionAction right = ORetire rightName ->
+  Not (rightName = leftName) -> (leftFiber : Fiber name key value world error) ->
+  lookupFiber @{nameEq} leftName (registry before) = Just leftFiber -> fiberParent leftFiber = ChildOf leftParent ->
+  O19ControlWordRow name key world error value protocol nameEq keyEq source
+    (appendTransitions earlier (MoreTransitions left NoTransitions)) rest right later rightName rightFiber ->
+  O19ControlWordRow name key world error value protocol nameEq keyEq source earlier (MoreTransitions left rest) right later rightName rightFiber
+o19ControlRetireRowPrepend nameEq keyEq protocol source earlier left rest right later control labelled retired distinct leftFiber leftFound parent previous =
+  cross (trans (sym (appendTransitionsAssociative earlier (MoreTransitions left NoTransitions)
+    (MoreTransitions (mixedRowRight (wordRow (controlWord previous))) (mixedRowRest (wordRow (controlWord previous))))))
+    (mixedRowDecomposition (wordRow (controlWord previous))))
+  where
+    0 cross : appendTransitions earlier (MoreTransitions left (MoreTransitions (mixedRowRight (wordRow (controlWord previous))) (mixedRowRest (wordRow (controlWord previous))))) = cursorTrace (mixedRowCursor (wordRow (controlWord previous))) ->
+      O19ControlWordRow name key world error value protocol nameEq keyEq source earlier (MoreTransitions left rest) right later rightName rightFiber
+    cross exact =
+      case o19ChildControlRetireReplay nameEq keyEq protocol (cursorTrace (mixedRowCursor (wordRow (controlWord previous)))) earlier left
+        (mixedRowRight (wordRow (controlWord previous))) (mixedRowRest (wordRow (controlWord previous))) exact
+        (cursorBundle (mixedRowCursor (wordRow (controlWord previous)))) control labelled
+        (trans (mixedRowAction (wordRow (controlWord previous))) retired) distinct leftFiber leftFound parent of
+          (diamond ** result) =>
+            case o19RightControlBeforeSwap nameEq keyEq rightName left (mixedRowRight (wordRow (controlWord previous)))
+              (fst (o19SourcePairFacts nameEq keyEq protocol (cursorTrace (mixedRowCursor (wordRow (controlWord previous)))) earlier left
+                (mixedRowRight (wordRow (controlWord previous))) (mixedRowRest (wordRow (controlWord previous))) exact
+                (cursorBundle (mixedRowCursor (wordRow (controlWord previous))))))
+              diamond rightFiber (controlAtCut previous)
+              (\same => distinct (trans same (trans (cong actionOwner labelled) (o19ControlOwner control)))) of
+                (beforeFound, movedAction, movedTag) =>
+                  finish beforeFound (AdjacentOrchestrationOrchestration left (mixedRowRight (wordRow (controlWord previous)))
+                    (o19ControlOrchestration left control labelled) (PaperRetireStep (trans (mixedRowAction (wordRow (controlWord previous))) retired))) (diamond ** result)
+      where
+        0 finish : lookupFiber @{nameEq} rightName (registry before) = Just rightFiber ->
+          (orientation : AdjacentSwapOrientationEvidence left (mixedRowRight (wordRow (controlWord previous)))) ->
+          (produced : (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left (mixedRowRight (wordRow (controlWord previous))) **
+            AdjacentSwapResult name key world error value protocol nameEq keyEq (cursorTrace (mixedRowCursor (wordRow (controlWord previous))))
+              earlier left (mixedRowRight (wordRow (controlWord previous))) (mixedRowRest (wordRow (controlWord previous))) diamond)) ->
+          O19ControlWordRow name key world error value protocol nameEq keyEq source earlier (MoreTransitions left rest) right later rightName rightFiber
+        finish beforeFound orientation produced =
+          MkO19ControlWordRow (o19WordRowStepObserved nameEq keyEq protocol source earlier left rest right later (controlWord previous) orientation produced)
+            beforeFound
+            (trans (o19WordRowStepObservedSites nameEq keyEq protocol source earlier left rest right later (controlWord previous) orientation produced)
+              (cong (\sites => sites ++ [transitionCount earlier]) (trans (controlRowSites previous)
+                (cong (\start => o19RowSites start (transitionCount rest)) (transitionPrefixLength earlier left)))))
