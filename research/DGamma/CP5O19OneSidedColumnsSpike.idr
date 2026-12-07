@@ -219,3 +219,22 @@ export
 o19OneSidedNativeLabels label inspect occurrence =
   replace {p = \action => label action (transitionTag (locatedTransition occurrence))} (locatedAction occurrence)
     (inspect (locatedTransition occurrence) (o19LocatedMember occurrence))
+
+||| Dispatch membership in a physical append without reducing it to
+||| equality of action values.
+export
+0 o19OneSidedNativeAppend :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, last : SystemState name key value world error} ->
+  (label : Action name key value world error -> RuleTag -> Type) ->
+  (left : Transitions first middle) -> (right : Transitions middle last) ->
+  ({a, b : SystemState name key value world error} -> (step : Transition a b) -> OccursIn step left ->
+    label (transitionAction step) (transitionTag step)) ->
+  ({a, b : SystemState name key value world error} -> (step : Transition a b) -> OccursIn step right ->
+    label (transitionAction step) (transitionTag step)) ->
+  {a, b : SystemState name key value world error} -> (step : Transition a b) -> OccursIn step (appendTransitions left right) ->
+  label (transitionAction step) (transitionTag step)
+o19OneSidedNativeAppend label NoTransitions right inspectLeft inspectRight step member = inspectRight step member
+o19OneSidedNativeAppend label (MoreTransitions head rest) right inspectLeft inspectRight _ OccursHere = inspectLeft head OccursHere
+o19OneSidedNativeAppend label (MoreTransitions head rest) right inspectLeft inspectRight step (OccursLater member) =
+  o19OneSidedNativeAppend label rest right (\edge, there => inspectLeft edge (OccursLater there)) inspectRight step member
