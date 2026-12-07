@@ -170,3 +170,24 @@ public export
 groupReachedTrail = groupSchedule {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {seed = 4} {later = 5} {owner = 0}
   {firstComp = anchorComponent True} {nextComp = anchorComponent False}
   groupBase (gRoot4 groupFixtureChecks) (RetireEmpty (groupState 6)) (groupSecondCheck twoRootsNormalized) (groupSuffixRun twoRootsNormalized)
+
+||| Exercise the terminal family on the actual order-forced second birth.
+||| It is not accepted vacuously by absence of a closure witness.
+public export
+0 groupReachedSecondPhase : ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+  groupReachedTrail (MkRootCatalogEntry 6 5 (anchorComponent False))
+groupReachedSecondPhase = groupSchedulePhases {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+  {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {seed = 4} {later = 5} {owner = 0}
+  {firstComp = anchorComponent True} {nextComp = anchorComponent False} {n = 0} {m = groupSuffixCount twoRootsNormalized}
+  {initial = groupState 0} {boundary = groupState 5} {afterFirst = groupState 6} {beforeSecond = groupState 6}
+  {afterSecond = groupAfterSecond twoRootsNormalized} {last = groupEnd twoRootsNormalized}
+  groupBase groupReady groupNoSecondRelease (gRoot4 groupFixtureChecks) (RetireEmpty (groupState 6))
+  (groupSecondCheck twoRootsNormalized) (groupSuffixRun twoRootsNormalized) (MkRootCatalogEntry 6 5 (anchorComponent False))
+  (replace {p = Elem (MkRootCatalogEntry 6 5 (anchorComponent False))} (sym (groupCatalog observed)) (There Here))
+  (snd (groupForcedWitnesses observed))
+  where
+    0 observed : GroupForcing Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) groupReachedTrail
+      (MkRootCatalogEntry 5 4 (anchorComponent True)) (MkRootCatalogEntry 6 5 (anchorComponent False)) 5
+    observed = groupForcingFromRelease {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {seed = 4} {later = 5} {owner = 0}
+      {firstComp = anchorComponent True} {nextComp = anchorComponent False} groupBase groupReady groupNoSecondRelease
+      (gRoot4 groupFixtureChecks) (RetireEmpty (groupState 6)) (groupSecondCheck twoRootsNormalized) (groupSuffixRun twoRootsNormalized)
