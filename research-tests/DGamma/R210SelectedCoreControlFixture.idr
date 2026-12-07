@@ -13,6 +13,7 @@ import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ExpandedCartesianSpike
 import DGamma.CP5O19WholeBlockSpike
 import DGamma.CP5O19ExpandedWholeSpike
+import DGamma.CP5O19ExpandedCoreReachSpike
 import DGamma.CP5O19PhysicalOriginSpike
 import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19CartesianCursorSpike
@@ -422,3 +423,17 @@ r210FixtureWhole = o19WholeFromExpandedSelectedColumns r45NameEq r45KeyEq r45Pro
   r210CoreSwap r210CoreTrace r210FixtureDecomposition r210CoreBundle r210CoreSafety r210CoreUnique
   (o19ExpandedSelectedColumns r45NameEq r45KeyEq r45Protocol r210CoreSwap r210CoreTrace r210FixtureDecomposition r210CoreBundle
     r210CoreSafety r210CoreUnique (fst r210FixtureClasses) (snd r210FixtureClasses))
+
+||| First complete nonlegacy fixture: real 2x5 episodes, exact reached
+||| core including child lookups, and actual operational consumption.
+public export
+0 r210FixtureOperational : OperationalAdjacentBlockSwap Nat R45Key Unit String R45Value r45Protocol r45NameEq r45KeyEq
+  r210CoreSwap r210CoreTrace r210FixtureDecomposition r210CoreBundle r210CoreSafety
+r210FixtureOperational = snd (o19OperationalTwoExpandedCores r45NameEq r45KeyEq r45Protocol
+  r210CoreSwap r210CoreTrace r210FixtureDecomposition r210CoreBundle r210CoreSafety r210CoreUnique Refl
+  (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd)
+  (CoreYieldedRegistrationStep _ _ Refl
+    (CoreChildRetireStep _ _ 6 (freshFiber r45Child (ChildOf 5)) Refl Refl Refl
+      (CoreChildRemoveStep _ _ 6 (retireFiber (freshFiber r45Child (ChildOf 5))) Refl Refl Refl
+        (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd))))
+  (fst r210FixtureClasses) (snd r210FixtureClasses))
