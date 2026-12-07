@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Copied from L2R16; L2R17 bounded new-source/validation runner.
 One new declaration per U/X/N/P invocation, <=3 attempts; caps 6/14/14/6.
+Restart adopts fallback: no U, X1–10 or X9prime source attempt can start.
 TYPE checks are not inhabitants; status is recorded in the declaration ledger.
 RSS = maximum sampled RSS over command-matching idris2 processes.
 18 GiB light; 48 GiB only if predeclared. Target-only touch, mutation monitor,
@@ -11,7 +12,7 @@ import datetime, hashlib, json, os, pathlib, re, signal, subprocess, sys, time
 ROOT = pathlib.Path('/Users/vyacheslavshebanov/Work/dgamma-lane2')
 OUT = pathlib.Path('/tmp/dgamma-l2r17')
 unit, path = sys.argv[1:3]
-assert re.fullmatch(r'(?:[UXNPD][1-9]\d*-[1-3]|V\d+)', unit), 'Bounded attempt or validation ID required'
+assert re.fullmatch(r'(?:[XNPD][1-9]\d*-[1-3]|V17\d\d)', unit), 'L2R17b bounded attempt or reserved validation ID required'
 diagnostic = sys.argv[3] if len(sys.argv)>3 else None
 symbol = sys.argv[4] if len(sys.argv)>4 else None
 assert pathlib.Path.cwd() == ROOT
@@ -39,9 +40,11 @@ bundle=[]
 
 def declarations(data):
  text=data.decode();return set(re.findall(r'^(?:[01] )?([^\W\d]\w*)\s*:',text,re.M)+re.findall(r'^(?:record|data)\s+([A-Za-z_]\w*)',text,re.M))
-if re.fullmatch(r'[UXNPD]\d+-\d+',unit):
+if re.fullmatch(r'[XNPD]\d+-\d+',unit):
  assert not (OUT/'source-closed.json').exists()
- assert int(unit.split('-')[0][1:]) <= {'U':6,'X':14,'N':14,'P':6,'D':3}[unit[0]]
+ assert unit.rsplit('-',1)[0] not in plan['forbiddenUnits']
+ assert int(unit.split('-')[0][1:]) <= {'X':14,'N':14,'P':6,'D':3}[unit[0]]
+ assert path.startswith('research-tests/O6-L2R17-Sources/'), 'Only L2R17 owned source for new work'
  old=subprocess.run(['git','show','HEAD:'+path],cwd=ROOT,capture_output=True)
  assert len(declarations(snapshot)-declarations(old.stdout if old.returncode==0 else b''))==1, 'ONE new declaration'
  assert not re.search(r'\b(?:with|let)\b','\n'.join(l.split('--')[0] for l in snapshot.decode().splitlines() if not l.lstrip().startswith('|||')))
