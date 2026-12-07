@@ -351,3 +351,70 @@ firstCatalogMemberKeyForced nameEq keyEq whole first later slot actual released 
       foldl (\acc, item => acc || test item) True xs = True
     alreadyTrue test [] = Refl
     alreadyTrue test (_ :: rest) = alreadyTrue test rest
+
+||| All native members of the arbitrarily delayed same-release group have an
+||| actual phase. Their common historical interval is rebuilt once from the
+||| owned release prefix, without a list of target phases or target members.
+export
+0 arbitraryGroupPhases : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner, seed : name} ->
+  {firstComp : Component key value world error} ->
+  {initial, boundary, afterFirst, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {post : Transitions afterFirst last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (observed : ObservedGroupTail name key world error value nameEq keyEq base post) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (scanRootCatalog 0 (orderedWholeTrail {nameEq} {keyEq} {seed} {firstComp} base firstCheck observed))) ->
+  (ForcedOnTrace nameEq keyEq (orderedWholeTrail {nameEq} {keyEq} {seed} {firstComp} base firstCheck observed) (catalogOrdinal entry),
+   ForcedRootPhase name key world error value nameEq keyEq (orderedWholeTrail {nameEq} {keyEq} {seed} {firstComp} base firstCheck observed) entry)
+arbitraryGroupPhases {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {firstComp}
+  {boundary} {last} {pre} {post} base ready firstCheck observed entry member =
+  case intervalFromPrefixTests nameEq keyEq base firstComp (soleReleaseSlot ready) (physicalReleaseBit ready) (releaseHistoryBit ready) of
+    (actor ** interval) => byRank actor interval entry (replace {p = Elem entry} catalog member)
+  where
+    0 firstPosition : Nat
+    firstPosition = transitionCount pre + 0
+    0 firstEntry : RootCatalogEntry name key world error value
+    firstEntry = MkRootCatalogEntry firstPosition seed firstComp
+    0 laterEntries : List (RootCatalogEntry name key world error value)
+    laterEntries = scanRootCatalog (S firstPosition) (observedGroupTrail observed)
+    0 continuation : Transitions boundary last
+    continuation = MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) post
+    0 whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions pre continuation)
+    whole = orderedWholeTrail {nameEq} {keyEq} {seed} {firstComp} base firstCheck observed
+    0 sourceBeforeSeed : LTE (transitionCount pre) firstPosition
+    sourceBeforeSeed = lteAddRight (transitionCount pre)
+    0 catalog : scanRootCatalog 0 whole = firstEntry :: laterEntries
+    catalog = fst (orderedWholeScans base ready firstCheck observed firstComp firstPosition)
+    0 seedMember : Elem firstEntry (scanRootCatalog 0 whole)
+    seedMember = replace {p = Elem firstEntry} (sym catalog) Here
+    0 released : scanReleaseOrdinals nameEq keyEq firstComp 0 firstPosition whole = [soleReleaseSlot ready]
+    released = trans (snd (orderedWholeScans base ready firstCheck observed firstComp firstPosition))
+      (soleCompletedRelease ready firstPosition sourceBeforeSeed)
+    0 noOther : (item : RootCatalogEntry name key world error value) -> (0 found : Elem item laterEntries) ->
+      scanReleaseOrdinals nameEq keyEq (catalogComponent item) 0 (catalogOrdinal item) whole = []
+    noOther item found = trans (snd (orderedWholeScans base ready firstCheck observed (catalogComponent item) (catalogOrdinal item)))
+      (snd (actualLaterMembers observed (S firstPosition) item found) (catalogOrdinal item))
+    0 seedForced : keyForcedOrdinal nameEq keyEq whole firstPosition = True
+    seedForced = firstCatalogMemberKeyForced nameEq keyEq whole firstEntry laterEntries (soleReleaseSlot ready) catalog released
+    0 keySeed : ForcedOnTrace nameEq keyEq whole firstPosition
+    keySeed = KeyForces (elemMap catalogOrdinal seedMember) seedForced
+    0 makePhase : (actor : name) -> NativePhaseInterval name key world error value nameEq actor firstComp pre (soleReleaseSlot ready) ->
+      (item : RootCatalogEntry name key world error value) -> (0 afterSeed : LTE firstPosition (catalogOrdinal item)) ->
+      ForcedRootPhase name key world error value nameEq keyEq whole item
+    makePhase actor interval item afterSeed = phaseFromPreservedPrefixInterval nameEq keyEq whole continuation Refl item firstEntry
+      (soleReleaseSlot ready) actor seedMember afterSeed seedForced
+      (inheritedAnchorAt nameEq keyEq whole firstEntry laterEntries (soleReleaseSlot ready) (catalogOrdinal item) catalog afterSeed released noOther)
+      (transitive (replace {p = \bound => LTE bound firstPosition} (releaseCompletesPrefix ready) sourceBeforeSeed) afterSeed) interval
+    0 byRank : (actor : name) -> NativePhaseInterval name key world error value nameEq actor firstComp pre (soleReleaseSlot ready) ->
+      (item : RootCatalogEntry name key world error value) -> (0 found : Elem item (firstEntry :: laterEntries)) ->
+      (ForcedOnTrace nameEq keyEq whole (catalogOrdinal item), ForcedRootPhase name key world error value nameEq keyEq whole item)
+    byRank actor interval _ Here = (keySeed, makePhase actor interval firstEntry reflexive)
+    byRank actor interval item (There found) = laterPhase (fst (actualLaterMembers observed (S firstPosition) item found))
+      where
+        0 laterPhase : (0 ordered : LT firstPosition (catalogOrdinal item)) ->
+          (ForcedOnTrace nameEq keyEq whole (catalogOrdinal item), ForcedRootPhase name key world error value nameEq keyEq whole item)
+        laterPhase ordered = (OrderForces keySeed (elemMap catalogOrdinal (replace {p = Elem item} (sym catalog) (There found))) ordered,
+          makePhase actor interval item (lteSuccLeft ordered))
