@@ -194,3 +194,11 @@ episodeAttachSplit source bundle suffix =
     (appendTransitionsAssociative (releaseCore source) bundle suffix))
     (sym (appendTransitionsAssociative (priorToBegin source)
       (MoreTransitions (beginTransition (checkedBegin source)) (releaseCore source)) (appendTransitions bundle suffix)))
+
+public export
+0 episodePhysicalCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  transitionCount (episodePrefixTrace source) = transitionCount (priorToBegin source) + S (transitionCount (releaseCore source))
+episodePhysicalCut source = releaseAppendCount (priorToBegin source) (MoreTransitions (beginTransition (checkedBegin source)) (releaseCore source))
