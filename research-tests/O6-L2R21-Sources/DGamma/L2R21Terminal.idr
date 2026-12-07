@@ -66,3 +66,24 @@ singletonEpisodeMember {name} {key} {world} {error} {value} {nameEq} {keyEq} {ac
       (installedAtTraceEnd (episodeInstalledCore source))
       (InstalledEnd (installedAfterNonLife nameEq keyEq actor (OInsert root Root component) OInsertTag boundary afterRoot
         Refl inserted (installedAtTraceEnd (episodeInstalledCore source))))
+||| All, not just some, catalog births at a scoped singleton release cut.
+public export
+0 singletonPlacedCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (root : name) -> (component : Component key value world error) -> (cut : Nat) ->
+  (0 wholeCatalog : scanRootCatalog 0 trail = [MkRootCatalogEntry cut root component]) ->
+  (0 anchor : anchorOf nameEq keyEq trail cut = Just cut) ->
+  [MkRootCatalogEntry cut root component] = placedRootsAt nameEq keyEq trail cut
+singletonPlacedCatalog nameEq keyEq trail root component cut wholeCatalog anchor =
+  sym (trans (cong (filter (\entry => anchorOf nameEq keyEq trail (catalogOrdinal entry) == Just cut)) wholeCatalog)
+    (retain (\entry => anchorOf nameEq keyEq trail (catalogOrdinal entry) == Just cut)
+      (MkRootCatalogEntry cut root component) (rewrite anchor in sameCut cut)))
+  where
+    0 sameCut : (n : Nat) -> (n == n) = True
+    sameCut Z = Refl
+    sameCut (S n) = sameCut n
+    0 retain : {a : Type} -> (test : a -> Bool) -> (item : a) -> (0 yes : test item = True) ->
+      filter test [item] = [item]
+    retain test item yes = rewrite yes in Refl
