@@ -164,3 +164,9 @@ public export
    targetPosition (fst fixtureDictionaries) (snd fixtureDictionaries) groupSourceTrail 8 = 6,
    toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries) groupSourceTrail) = [0, 2])
 groupSourceMeasure = (Refl, Refl, Refl, Refl)
+
+public export
+0 groupReachedTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) groupReachedTrace
+groupReachedTrail = groupSchedule {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {seed = 4} {later = 5} {owner = 0}
+  {firstComp = anchorComponent True} {nextComp = anchorComponent False}
+  groupBase (gRoot4 groupFixtureChecks) (RetireEmpty (groupState 6)) (groupSecondCheck twoRootsNormalized) (groupSuffixRun twoRootsNormalized)
