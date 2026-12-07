@@ -38,3 +38,19 @@ data EarlierNativeLife : {name, key, world, error : Type} -> {value : key -> Typ
     {actor : name} -> {first, middle, end : SystemState name key value world error} ->
     (step : Transition first middle) -> {rest : Transitions middle end} ->
     EarlierNativeLife actor rest -> EarlierNativeLife actor (MoreTransitions step rest)
+
+||| Splits only the prefix preceding the actual release. The suffix of that
+||| prefix begins just after the last reset and includes an earlier life.
+public export
+record NativeHistoryCut
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (actor : name)
+  {first, releaseSource : SystemState name key value world error}
+  (beforeRelease : Transitions first releaseSource) where
+  constructor MkNativeHistoryCut
+  historyStart : SystemState name key value world error
+  historyOutside : Transitions first historyStart
+  historyInside : Transitions historyStart releaseSource
+  0 historySplit : appendTransitions historyOutside historyInside = beforeRelease
+  0 historyOwned : ActorLifecycleOnlyExtended nameEq actor historyInside
+  0 historyEarlierLife : EarlierNativeLife actor historyInside
