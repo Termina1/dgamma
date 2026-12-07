@@ -300,3 +300,16 @@ record O19ExpandedBand
   0 bandSuffixWord : o19ActionWord bandSuffix = suffixWord
   0 bandLeftClass : O19LocalLabels (O19OwnedPaperLabel leftActor) bandLeft
   0 bandRightClass : O19LocalLabels (O19ExpandedRightLabel leftActor rightActor) bandRight
+
+export
+0 o19PrefixThroughRightHead :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, before, middle, afterState, end, last : SystemState name key value world error} ->
+  (earlier : Transitions first before) -> (left : Transitions before middle) ->
+  (right : Transition middle afterState) -> (rest : Transitions afterState end) -> (suffix : Transitions end last) ->
+  appendTransitions (appendTransitions earlier (appendTransitions left (MoreTransitions right NoTransitions)))
+    (appendTransitions rest suffix) =
+  appendTransitions earlier (appendTransitions left (MoreTransitions right (appendTransitions rest suffix)))
+o19PrefixThroughRightHead earlier left right rest suffix =
+  trans (appendTransitionsAssociative earlier (appendTransitions left (MoreTransitions right NoTransitions)) (appendTransitions rest suffix))
+    (cong (appendTransitions earlier) (appendTransitionsAssociative left (MoreTransitions right NoTransitions) (appendTransitions rest suffix)))
