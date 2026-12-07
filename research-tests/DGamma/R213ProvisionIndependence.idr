@@ -26,3 +26,15 @@ public export
 noOwnedValues (MkOwnedTable (MkCoeffectContext [] UniqueNil) sound) = Refl
 noOwnedValues (MkOwnedTable (MkCoeffectContext (Bind selected observed :: rows) unique) sound) =
   case sound selected Here of _ impossible
+
+||| The actual pre-Finish lookup distinguishes the idle iterator from the
+||| still-unexecuted registration callback. A tag alone does not distinguish.
+public export
+ProvisionAdvanceRead : (nameEq : DecEq Nat) -> (actor : Nat) ->
+  SystemState Nat ToyKey ToyValue ToyRuntime String -> Type
+ProvisionAdvanceRead nameEq actor source =
+  Either
+    (lookupFiber @{nameEq} actor (registry source) =
+      Just (setFiberLifecycle (freshFiber (MkComponent toyEmptySpec toyEmptySpec []) Root) (Reloading [] id EmptyView)))
+    (lookupFiber @{nameEq} actor (registry source) =
+      Just (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView)))
