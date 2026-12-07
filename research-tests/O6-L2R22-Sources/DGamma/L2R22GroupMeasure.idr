@@ -45,3 +45,34 @@ filterObservedTwo test first second True False firstKnown secondKnown =
   trans (filterObservedHead test first [second] True firstKnown) (cong (first ::) (filterObservedHead test second [] False secondKnown))
 filterObservedTwo test first second True True firstKnown secondKnown =
   trans (filterObservedHead test first [second] True firstKnown) (cong (first ::) (filterObservedHead test second [] True secondKnown))
+
+||| The rank filters include the DIFFERENT-anchor lower bound. On this whole
+||| catalog it is empty, because the only earlier position shares the cut.
+export
+0 orderedRankFilters : {a : Type} -> (pos : a -> Nat) -> (anchor : Nat -> Maybe Nat) ->
+  (first, second : a) -> (cut : Nat) ->
+  (0 order : LT (pos first) (pos second)) ->
+  (0 firstCut : anchor (pos first) = Just cut) -> (0 secondCut : anchor (pos second) = Just cut) ->
+  (filter (\e => pos e < pos first && anchor (pos e) == anchor (pos first)) [first, second] = [],
+   filter (\e => pos e < pos first && not (anchor (pos e) == anchor (pos first))) [first, second] = [],
+   filter (\e => pos e < pos second && anchor (pos e) == anchor (pos second)) [first, second] = [first],
+   filter (\e => pos e < pos second && not (anchor (pos e) == anchor (pos second))) [first, second] = [])
+orderedRankFilters pos anchor first second cut order firstCut secondCut =
+  case groupNatComparisons (pos first) (pos second) order of
+    (_, _, _, _, earlier, notLater, notFirst, notSecond, _, _, _, _) =>
+      (filterObservedTwo _ first second False False (skip notFirst) (skip notLater),
+       filterObservedTwo _ first second False False (skip notFirst) (skip notLater),
+       filterObservedTwo _ first second True False (takeSame earlier same) (skip notSecond),
+       filterObservedTwo _ first second False False (takeDifferent earlier same) (skip notSecond))
+  where
+    0 skip : {guard, next : Bool} -> (0 no : guard = False) -> (guard && next) = False
+    skip Refl = Refl
+    0 takeSame : {guard, next : Bool} -> (0 yes : guard = True) -> (0 yesNext : next = True) -> (guard && next) = True
+    takeSame Refl Refl = Refl
+    0 takeDifferent : {guard, next : Bool} -> (0 yes : guard = True) -> (0 yesNext : next = True) -> (guard && not next) = False
+    takeDifferent Refl Refl = Refl
+    0 sameNat : (n : Nat) -> (n == n) = True
+    sameNat Z = Refl
+    sameNat (S n) = sameNat n
+    0 same : (anchor (pos first) == anchor (pos second)) = True
+    same = rewrite firstCut in rewrite secondCut in sameNat cut
