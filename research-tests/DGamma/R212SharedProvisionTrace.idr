@@ -142,3 +142,8 @@ r212AlignedSegment start (S width) fit =
     build rest aligned runs =
       (MoreTransitions (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (r212PlannedAction start) (r212PlannedTag start) runs) rest **
         AlignedStep (r212PlannedAction start) (r212PlannedTag start) runs rest aligned)
+
+public export
+0 r212Segment : (start, width : Nat) -> (0 fit : LTE (r212SegmentEnd start width) 12) ->
+  Transitions (r212FixtureState start) (r212FixtureState (r212SegmentEnd start width))
+r212Segment start width fit = DPair.fst (r212AlignedSegment start width fit)
