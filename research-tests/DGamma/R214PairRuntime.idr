@@ -58,3 +58,16 @@ data PairActionRead : SystemState Nat ToyKey ToyValue ToyRuntime String ->
 pairFinishClears nameEq keyEq actor before found (MkEffectState ambient tables) =
   rewrite found in
     rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables actor)) in Refl
+
+||| Pointwise effect-word normal form. Both cases are total on every origin;
+||| clear carries the matched descriptor's actual equality dictionary.
+public export
+data RowReset : (actor : Nat) -> PartialEffectMap Nat ToyKey ToyValue ToyRuntime -> Type where
+  RuntimeIdle : {actor : Nat} -> {runtime : PartialEffectMap Nat ToyKey ToyValue ToyRuntime} ->
+    (0 runs : (origin : EffectState Nat ToyKey ToyValue ToyRuntime) -> runtime origin = Just origin) ->
+    RowReset actor runtime
+  RuntimeClear : {actor : Nat} -> {runtime : PartialEffectMap Nat ToyKey ToyValue ToyRuntime} ->
+    (dictionary : DecEq Nat) ->
+    (0 runs : (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+      runtime origin = Just (setEffectTable @{dictionary} actor emptyContext origin)) ->
+    RowReset actor runtime
