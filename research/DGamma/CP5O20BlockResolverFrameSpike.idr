@@ -565,6 +565,27 @@ o20InstalledActorBodyResolverExpanded nameEq keyEq actor deps body installed onl
     ObservedBundledBody core bundle scan =>
       o20ExpandedInstalledScanResolver nameEq keyEq actor deps (appendTransitions core bundle) installed scan lastFiber lastFound excluded
 
+||| Expanded counterpart of o20WholeInstalledBlockResolver. The actual
+||| opening and the entire attached production body retain the same resolver.
+export
+0 o20WholeInstalledBlockResolverExpanded :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) -> (deps : List key) ->
+  (before, start, finalState : SystemState name key value world error) ->
+  BeginStep nameEq keyEq actor before start ->
+  (body : Transitions start finalState) ->
+  InstalledTrace name key world error value nameEq keyEq actor body ->
+  ActorLifecycleOnly nameEq actor body ->
+  (lastFiber : Fiber name key value world error) ->
+  (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalState) = Just lastFiber) ->
+  ((wanted : key) -> Elem wanted deps -> Not (Elem wanted (dependencies (componentProvisions (fiberComponent lastFiber))))) ->
+  (resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry finalState) =
+   resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry before))
+o20WholeInstalledBlockResolverExpanded nameEq keyEq actor deps before start finalState opening body installed only lastFiber lastFound excluded =
+  trans (o20InstalledActorBodyResolverExpanded nameEq keyEq actor deps body installed only lastFiber lastFound excluded)
+    (o20InstalledOpeningResolver nameEq keyEq actor deps before start finalState opening
+      (o20ObserveActualBegin nameEq keyEq actor before start opening) body installed lastFiber lastFound excluded)
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
