@@ -211,3 +211,22 @@ frontForcedBirthStep nameEq keyEq root comp whole ordinal True checked tail forc
   where
     0 neutral : (result : (Bool, Bool)) -> frontControlHead True True result = result
     neutral (a, b) = Refl
+
+||| A complete owned suffix is front/control quiet for any global catalog and
+||| incoming lifecycle bit; this is genuinely about native source owners.
+export
+0 frontOwnedTail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final, source, last : SystemState name key value world error} ->
+  {global : Transitions initial final} -> {rest : Transitions source last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner : name) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value global) ->
+  (ordinal : Nat) -> (seen : Bool) ->
+  (tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest) ->
+  (0 each : All (\event => fst event = Just owner) (phaseEvents nameEq tail)) ->
+  scanFrontDisposition nameEq keyEq whole ordinal seen tail = (True, True)
+frontOwnedTail nameEq keyEq owner whole ordinal seen (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) [] = Refl
+frontOwnedTail nameEq keyEq owner whole ordinal seen
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest tail) (owned :: more) =
+  trans (frontSilentNativeStep nameEq keyEq whole ordinal seen (Fired ne ke action tag checked) tail
+    (ownerExcludesRootInput nameEq source action owner owned))
+    (frontOwnedTail nameEq keyEq owner whole (S ordinal) (seen || isLifecycleAction action) tail more)
