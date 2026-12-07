@@ -48,3 +48,13 @@ export
   O19PhysicalAt step (transitionCount earlier) (appendTransitions earlier (MoreTransitions step later))
 o19PhysicalForPrefix NoTransitions step later = PhysicalHead
 o19PhysicalForPrefix (MoreTransitions head rest) step later = PhysicalTail (o19PhysicalForPrefix rest step later)
+
+export
+0 o19LocatedPhysical :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> {action : Action name key value world error} ->
+  (location : LocatedActionOccurrence action trace) ->
+  O19PhysicalAt (locatedTransition location) (locatedActionOrdinal location) trace
+o19LocatedPhysical (MkLocatedActionOccurrence _ _ earlier step later labelled exact) =
+  replace {p = O19PhysicalAt step (transitionCount earlier)} exact (o19PhysicalForPrefix earlier step later)
