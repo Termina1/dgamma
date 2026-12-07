@@ -51,3 +51,11 @@ releaseEdge : {name, key, world, error : Type} -> {value : key -> Type} ->
   (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
   Transition (beforeRemove source) boundary
 releaseEdge {nameEq} {keyEq} source = Fired nameEq keyEq (ORemove (childRemoved source)) ORemoveTag (checkedRemove source)
+
+public export
+releaseCore : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  Transitions (afterBegin source) boundary
+releaseCore source = appendTransitions (beforeRelease source) (MoreTransitions (releaseEdge source) NoTransitions)
