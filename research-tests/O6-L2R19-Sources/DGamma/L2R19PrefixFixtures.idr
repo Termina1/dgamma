@@ -70,3 +70,13 @@ export
    map catalogRoot (scanRootCatalog 0 (researchAvailability (anchorTrail True))) = [4, 5],
    map catalogRoot (scanRootCatalog 0 (snd root5Advanced)) = [4, 5])
 root5ObservedProgress = (Refl, Refl, Refl, Refl)
+
+||| Both actual orders pass the stricter common-prefix test, even though
+||| the common prefix itself contains the earlier external Root4.
+export
+0 root5PrefixAdmission :
+  (prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5SharedPrefix)
+    (researchAvailability (anchorTrail True)) = True,
+   prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5SharedPrefix)
+    (snd root5Advanced) = True)
+root5PrefixAdmission = (Refl, Refl)
