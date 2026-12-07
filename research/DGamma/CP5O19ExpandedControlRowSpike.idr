@@ -500,3 +500,26 @@ o19BubbleRetireOverMixed nameEq keyEq protocol source earlier (MoreTransitions l
       Left (activation, distinct) => o19ControlRowPrepend nameEq keyEq protocol source earlier left rest right later fiber LocalRetire retired activation distinct previous
       Right (child ** (action ** (childFiber ** (control, labelled, distinct, childFound, parent)))) =>
         o19ControlRetireRowPrepend nameEq keyEq protocol source earlier left rest right later control labelled retired distinct childFiber childFound parent previous
+
+||| Native right Remove excludes the single owner of ANY nonempty owned
+||| paper-activation spine: its actual last activation leaves it installed.
+export
+0 o19ControlRemoveRowDistinct :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, middle, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (head : Transition before middle) -> (rest : Transitions middle rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  appendTransitions earlier (appendTransitions (MoreTransitions head rest) (MoreTransitions right later)) = source ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  (owner, controlled : name) -> transitionAction right = ORemove controlled ->
+  O19OwnedPaperActivations owner (MoreTransitions head rest) -> Not (controlled = owner)
+o19ControlRemoveRowDistinct nameEq keyEq protocol source earlier head NoTransitions right later exact bundle owner controlled action classes same =
+  case classes head OccursHere of
+    (activation, owned) => o19ActivationRemoveDistinct nameEq keyEq controlled head right
+      (fst (o19SourcePairFacts nameEq keyEq protocol source earlier head right later exact bundle)) activation action (trans same (sym owned))
+o19ControlRemoveRowDistinct nameEq keyEq protocol source earlier head (MoreTransitions next tail) right later exact bundle owner controlled action classes same =
+  o19ControlRemoveRowDistinct nameEq keyEq protocol source (appendTransitions earlier (MoreTransitions head NoTransitions)) next tail right later
+    (trans (appendTransitionsAssociative earlier (MoreTransitions head NoTransitions) (appendTransitions (MoreTransitions next tail) (MoreTransitions right later))) exact)
+    bundle owner controlled action (\step, occurs => classes step (OccursLater occurs)) same
