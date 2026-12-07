@@ -62,3 +62,11 @@ r212OriginalRelease = MkAttachedRelease 1 (retireFiber (freshFiber providerCompo
 public export
 0 r212ForcedTail : Transitions (r212FixtureState 9) (r212FixtureState 12)
 r212ForcedTail = (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)))
+
+||| Earlier history is initially empty. The actual root2 phase carries
+||| KeyReleased from child1; the later root controls consume root2's entry.
+public export
+0 r212TailShape : OrderedForcedRootBundle (the (DecEq Nat) %search) 0 r212RightCore [] r212ForcedTail
+r212TailShape = ForcedBundleInsert 2 providerComponent (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)) Refl (KeyReleased r212OriginalRelease)
+  (ForcedBundleRetire 2 (freshFiber providerComponent Root) (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions) Here Refl Refl Refl
+    (ForcedBundleRemove 2 (retireFiber (freshFiber providerComponent Root)) (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions Here Refl Refl Refl ForcedBundleEnd))
