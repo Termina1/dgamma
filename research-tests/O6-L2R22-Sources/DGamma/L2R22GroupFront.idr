@@ -185,3 +185,29 @@ bothGroupOriginsForced nameEq keyEq whole first second cut (MkGroupForcing catal
        trans (cong (originForced nameEq keyEq whole)
         (trans (cong (rootOriginAt nameEq (catalogRoot second) (catalogOrdinal second)) catalog) secondOrigin))
         (rewrite secondAnchor in Refl))
+
+||| A root birth whose native latest origin is forced is accepted even if
+||| the core already saw lifecycle. An insertion is not a root control.
+export
+0 frontForcedBirthStep : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final, source, mid, last : SystemState name key value world error} ->
+  {global : Transitions initial final} -> {rest : Transitions mid last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root : name) -> (comp : Component key value world error) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value global) ->
+  (ordinal : Nat) -> (seen : Bool) ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root comp) source = Just (OInsertTag, mid)) ->
+  (tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest) ->
+  (0 forcedOrigin : originForced nameEq keyEq whole (rootOriginAt nameEq root ordinal (scanRootCatalog 0 whole)) = True) ->
+  scanFrontDisposition nameEq keyEq whole ordinal seen
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired nameEq keyEq (OInsert root Root comp) OInsertTag checked) rest tail) =
+  scanFrontDisposition nameEq keyEq whole (S ordinal) seen tail
+frontForcedBirthStep nameEq keyEq root comp whole ordinal False checked tail forcedOrigin =
+  neutral (scanFrontDisposition nameEq keyEq whole (S ordinal) False tail)
+  where
+    0 neutral : (result : (Bool, Bool)) -> frontControlHead True True result = result
+    neutral (a, b) = Refl
+frontForcedBirthStep nameEq keyEq root comp whole ordinal True checked tail forcedOrigin =
+  rewrite forcedOrigin in neutral (scanFrontDisposition nameEq keyEq whole (S ordinal) True tail)
+  where
+    0 neutral : (result : (Bool, Bool)) -> frontControlHead True True result = result
+    neutral (a, b) = Refl
