@@ -1,0 +1,101 @@
+module DGamma.L2R20RetireScans
+
+import Builtin
+import Prelude.Types
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.EqOrd
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R6Phase
+import DGamma.L2R8NativeWords
+import DGamma.L2R9OrdinalScan
+import DGamma.L2R10PhaseScan
+import DGamma.L2R19PrefixPhases
+import DGamma.L2R20RetireSquare
+import DGamma.L2R20RetireSpine
+import Data.Bool
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Partition the actual root catalog and bounded key-release scan at a
+||| literal native cut. The right scan begins at the physical shifted offset.
+export
+0 retireNativeScanAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cutState, last : SystemState name key value world error} ->
+  {pre : Transitions first cutState} -> {post : Transitions cutState last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (component : Component key value world error) ->
+  (offset, bound : Nat) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (suffix : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value post) ->
+  (scanRootCatalog offset (appendAvailability prefixTrail suffix) =
+    scanRootCatalog offset prefixTrail ++ scanRootCatalog (transitionCount pre + offset) suffix,
+   scanReleaseOrdinals nameEq keyEq component offset bound (appendAvailability prefixTrail suffix) =
+    scanReleaseOrdinals nameEq keyEq component offset bound prefixTrail ++
+      scanReleaseOrdinals nameEq keyEq component (transitionCount pre + offset) bound suffix)
+retireNativeScanAppend nameEq keyEq component offset bound
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) suffix = (Refl, Refl)
+retireNativeScanAppend nameEq keyEq component offset bound
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later) suffix =
+  combine (retireNativeScanAppend nameEq keyEq component (S offset) bound later suffix)
+  where
+    0 catalogHead : (act : Action name key value world error) -> (left, right : List (RootCatalogEntry name key world error value)) ->
+      rootCatalogStep offset act (left ++ right) = rootCatalogStep offset act left ++ right
+    catalogHead (OInsert actor Root comp) left right = Refl
+    catalogHead (OInsert actor (ChildOf parent) comp) left right = Refl
+    catalogHead (ORetire actor) left right = Refl
+    catalogHead (ORemove actor) left right = Refl
+    catalogHead (LBegin actor) left right = Refl
+    catalogHead (LAdvance actor) left right = Refl
+    catalogHead (LDivert actor) left right = Refl
+    catalogHead (LUnload actor) left right = Refl
+    catalogHead (LLeave actor) left right = Refl
+    0 releaseAtGuard : (seen : Bool) ->
+      (0 observed : (offset < bound && ownChildReleaseStep nameEq keyEq component source action) = seen) ->
+      (0 next : scanReleaseOrdinals nameEq keyEq component (S offset) bound (appendAvailability later suffix) =
+        scanReleaseOrdinals nameEq keyEq component (S offset) bound later ++
+          scanReleaseOrdinals nameEq keyEq component (transitionCount rest + S offset) bound suffix) ->
+      scanReleaseOrdinals nameEq keyEq component offset bound (appendAvailability
+        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later) suffix) =
+        scanReleaseOrdinals nameEq keyEq component offset bound
+          (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later) ++
+          scanReleaseOrdinals nameEq keyEq component (S (transitionCount rest + offset)) bound suffix
+    releaseAtGuard False observed next = rewrite observed in trans next
+      (cong (\start => scanReleaseOrdinals nameEq keyEq component (S offset) bound later ++
+        scanReleaseOrdinals nameEq keyEq component start bound suffix) (sym (plusSuccRightSucc (transitionCount rest) offset)))
+    releaseAtGuard True observed next = rewrite observed in cong (offset ::) (trans next
+      (cong (\start => scanReleaseOrdinals nameEq keyEq component (S offset) bound later ++
+        scanReleaseOrdinals nameEq keyEq component start bound suffix) (sym (plusSuccRightSucc (transitionCount rest) offset))))
+    0 combine :
+      (scanRootCatalog (S offset) (appendAvailability later suffix) =
+        scanRootCatalog (S offset) later ++ scanRootCatalog (transitionCount rest + S offset) suffix,
+       scanReleaseOrdinals nameEq keyEq component (S offset) bound (appendAvailability later suffix) =
+        scanReleaseOrdinals nameEq keyEq component (S offset) bound later ++
+          scanReleaseOrdinals nameEq keyEq component (transitionCount rest + S offset) bound suffix) ->
+      (scanRootCatalog offset (appendAvailability (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later) suffix) =
+        scanRootCatalog offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later) ++
+          scanRootCatalog (S (transitionCount rest + offset)) suffix,
+       scanReleaseOrdinals nameEq keyEq component offset bound (appendAvailability (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later) suffix) =
+        scanReleaseOrdinals nameEq keyEq component offset bound (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later) ++
+          scanReleaseOrdinals nameEq keyEq component (S (transitionCount rest + offset)) bound suffix)
+    combine (catalog, releases) =
+      (trans (cong (rootCatalogStep offset action) catalog)
+         (trans (catalogHead action (scanRootCatalog (S offset) later) (scanRootCatalog (transitionCount rest + S offset) suffix))
+           (cong (\start => rootCatalogStep offset action (scanRootCatalog (S offset) later) ++ scanRootCatalog start suffix)
+             (sym (plusSuccRightSucc (transitionCount rest) offset)))),
+       releaseAtGuard (offset < bound && ownChildReleaseStep nameEq keyEq component source action) Refl releases)
