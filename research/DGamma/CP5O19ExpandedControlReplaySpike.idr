@@ -1,0 +1,29 @@
+module DGamma.CP5O19ExpandedControlReplaySpike
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5O19AdjacentReplayProducerSpike
+import DGamma.CP5O19AttachedTransportSpike
+import Data.List
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Only the two native controls of a registered name, not a lifecycle or
+||| insertion tag. Source equations and lookups will refer to this same name.
+public export
+data O19LocalControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  name -> Action name key value world error -> Type where
+  LocalRetire : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {controlled : name} -> O19LocalControl {name} {key} {world} {error} {value}
+      controlled (ORetire controlled)
+  LocalRemove : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {controlled : name} -> O19LocalControl {name} {key} {world} {error} {value}
+      controlled (ORemove controlled)
