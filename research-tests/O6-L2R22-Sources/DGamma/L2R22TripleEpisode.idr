@@ -113,3 +113,14 @@ triReleaseEpisode = MkReleaseEpisode (triState 0) (triState 1) (triState 4) NoTr
     finish = Fired (fst triDictionaries) (snd triDictionaries) (LAdvance 0) LFinishTag (gFinish triChecks)
     0 retire : Transition (triState 3) (triState 4)
     retire = Fired (fst triDictionaries) (snd triDictionaries) (ORetire 1) ORetireTag (gRetire1 triChecks)
+
+||| Reify exactly the source episode. No availability data are chosen.
+public export
+0 triBase : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Nat Unit String (\key => Unit)
+  (episodePrefixTrace triReleaseEpisode)
+triBase = reify (episodePrefixTrace triReleaseEpisode)
+  where
+    0 reify : {first, last : SystemState Nat Nat (\key => Unit) Unit String} -> (trace : Transitions first last) ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Nat Unit String (\key => Unit) trace
+    reify {first} NoTransitions = DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd first
+    reify {first} (MoreTransitions step rest) = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first step rest (reify rest)
