@@ -127,6 +127,8 @@ public export
    resolveView {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String}
       [ServiceA] (registry r193FrameBefore))
 r193FrameWholeResolverEquality =
-  o20WholeInstalledBlockResolver %search %search 2 [ServiceA] r193FrameBefore r193FrameStart r193FrameEnd
-    r193FrameLeftOpening r193FrameBody r193FrameInstalled r193FrameActorOnly r193FrameLastFiber Refl
+  o20WholeInstalledBlockResolverExpanded (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    2 [ServiceA] r193FrameBefore r193FrameStart r193FrameEnd r193FrameLeftOpening r193FrameBody r193FrameInstalled
+    (ActorWithoutForcedRoots r193FrameBody (o19LegacyActorCore (the (DecEq Nat) %search) r193FrameActorOnly))
+    r193FrameLastFiber Refl
     (\wanted, needed, provided => absurd provided)
