@@ -1,0 +1,332 @@
+{
+  "predecessor": "O6-R207-CROSSTRACE-NEEDS.json",
+  "predecessorSHA": "e11612192fd38a5a15d7e9ee05acb5c084910cc790d0672d8d2e07ea08009f73",
+  "numberOfNeeds": 36,
+  "exactUniversalProducer": false,
+  "entries": [
+    {
+      "id": 1,
+      "name": "operationalAdjacentBlockSwapSpike",
+      "path": "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+      "frozen": true,
+      "disposition": "frozen-broken-open",
+      "note": "VFULL-277: unchanged legacy-vs-expanded mismatch. No universal inhabitant or migration.",
+      "archivedStatementSHA": "e81d83c165b65ae6d4f6e29347b53fa6b7db83d6f5f29d6c6b07c0f9d09c11e8"
+    },
+    {
+      "id": 2,
+      "name": "o19ActualOperationalBlockSwap",
+      "path": "research/DGamma/CP5O19OperationalAssemblySpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "o19OperationalTwoExpandedCores, W22/W23: produces both packages on one entire two-actor core-only run under original local label checks.",
+      "archivedStatementSHA": "f7fbf437f3f713547c8ed55fd150d80d1941bbaef768c933da1a6b8dc7dccc2c"
+    },
+    {
+      "id": 3,
+      "name": "o19ActualTargetEndpoint",
+      "path": "research/DGamma/CP5O19OperationalAssemblySpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "o19ExpandedTargetEndpoint on W22 actual WholeBlock; no endpoint oracle.",
+      "archivedStatementSHA": "b0103db5a3127d24717e2676d293d4996c6e1c58abbaf5f01909fb370276ea1e"
+    },
+    {
+      "id": 4,
+      "name": "o19ActualTargetPremises",
+      "path": "research/DGamma/CP5O19OperationalAssemblySpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "o19ExpandedTargetPremises on W22 actual WholeBlock; source bundle and reached bundle on same cursor.",
+      "archivedStatementSHA": "2c0860b86e44ac1f45936c6e2fb624f203de4038c27484865d33b53ad8a22df3"
+    },
+    {
+      "id": 5,
+      "name": "o19ActualTargetSameExternalInputs",
+      "path": "research/DGamma/CP5O19OperationalAssemblySpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "o19ExpandedTargetSameExternalInputs on W22 actual chain; core-only left supplies O19AtMostOneExternalBlock. No two-external-order extension.",
+      "archivedStatementSHA": "943a027397195e31355b2fc2809c4eced95423e8e28725e9f4805f11233f5e20"
+    },
+    {
+      "id": 6,
+      "name": "o19ActualWholeBlock",
+      "path": "research/DGamma/CP5O19WholeBlockSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "o19WholeFromExpandedSelectedColumns, W02/W14: authentic shifted coordinate plan and count; restricted columns supplied by C21 established locally.",
+      "archivedStatementSHA": "50a943c0d39b13ec3116b3182c9ada3408e0917475171bdc762f3bb780138f8f"
+    },
+    {
+      "id": 7,
+      "name": "o19ActualFiniteProductCount",
+      "path": "research/DGamma/CP5O19WholeBlockSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "o19WholeFromExpandedSelectedColumns count from actual columnNodeCount and block lengths; 10 measured W24.",
+      "archivedStatementSHA": "dd7f04541ced1eac1195e9be3bd57af57c2c4e5907ea79e489c3f897fca57157"
+    },
+    {
+      "id": 8,
+      "name": "o19ActualNonEmptyChain",
+      "path": "research/DGamma/CP5O19WholeBlockSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W02 nonempty from two checked openings/product; same chain.",
+      "archivedStatementSHA": "a7855413c212bca6069c20e85fff815ee2e167612805ef1ffbf9e16437e590fa"
+    },
+    {
+      "id": 9,
+      "name": "o19ActualTargetDecomposition",
+      "path": "research/DGamma/CP5O19ReachedDecompositionSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W21/W22 supply both original target selector/order fields and call conditional o19ExpandedTargetDecomposition.",
+      "archivedStatementSHA": "25bba68e2daee900bac743d61f96bb7719361c3ec489aeda9d02bc1d62e4af7c"
+    },
+    {
+      "id": 10,
+      "name": "o19ActualTargetLifecycleCoverage",
+      "path": "research/DGamma/CP5O19ReachedDecompositionSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W22 coverage from actual finite replay correspondence and original decomposedLifecycleCoverage.",
+      "archivedStatementSHA": "1b8b11f0e2ca64d4f677129ba2b4d1483d0c1bb8cf76ac9972cb2e70951cebca"
+    },
+    {
+      "id": 11,
+      "name": "o19ActualTargetBlock",
+      "path": "research/DGamma/CP5O19ReachedBlocksSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W20/W21 actual reordered core-only target blocks. Arbitrary untouched and attached targets not produced.",
+      "archivedStatementSHA": "d66fce11dd67f58f890706c990bbde03ac779b6e127c5c635c3c934079d8fa44"
+    },
+    {
+      "id": 12,
+      "name": "o19ActualTargetBlocksFollowOrder",
+      "path": "research/DGamma/CP5O19ReachedBlocksSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W20/W21 physical BlockBefore for the reordered pair with zero gap; other target actors excluded by named two-actor condition.",
+      "archivedStatementSHA": "86c710ea3548bf5532bf7e0acbc3929d424861ce415b0719931dd45dfc6c0535"
+    },
+    {
+      "id": 13,
+      "name": "o19ActualMovedBodiesActorOnly",
+      "path": "research/DGamma/CP5O19ReachedBlocksSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "o19ReplayCoreGrammar + o19LocatedReachedCore, W16/W17, including exact child control lookups.",
+      "archivedStatementSHA": "c26fa9ccedebe333e75639ecba67b4ab35f278f714700c697ca3441a82cfae7f"
+    },
+    {
+      "id": 14,
+      "name": "o19ActorOnlySameWord",
+      "path": "research/DGamma/CP5O19ReachedBlocksSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "Legacy same-word unchanged; expanded core reconstruction needs exact source/reached native cuts, active sealed chain and original unique births. General attached reasons/parents not implied by word.",
+      "archivedStatementSHA": "0c85a816c727d74f7c76e93180977ecb7dbd2bd59513d297fd89322ff34e8511"
+    },
+    {
+      "id": 15,
+      "name": "o19ActorOnlyFromWord",
+      "path": "research/DGamma/CP5O19ReachedBlocksSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W16 checks lifecycle/yield and source-to-reached exact child fiber metadata for core body; no arbitrary attached-body reconstruction from word.",
+      "archivedStatementSHA": "42ac0213ba78790316ff1ca797d3a4b8c9009eee9e7da33d2d0c85f99a828e8b"
+    },
+    {
+      "id": 16,
+      "name": "o19ActualMovedOutsideLifecycle",
+      "path": "research/DGamma/CP5O19ReachedBlocksSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W18 o19ExpandedOutsideLifecycle uses original ordered words and actual run/cut, no legacy premise.",
+      "archivedStatementSHA": "2990692026b64fe15ec0b86af6b548ac1e8854261a144a0dcc0ab2b1f0e823a0"
+    },
+    {
+      "id": 17,
+      "name": "o19ActualMovedBlocksOrdered",
+      "path": "research/DGamma/CP5O19ReachedBlocksSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W20 reachedCoreOrder on actual reached complete core pair; no attached generalization.",
+      "archivedStatementSHA": "552f6c9dbb4189cdff00761e78a99c6cf7a1562f57412ff2d07ac6b6531edf32"
+    },
+    {
+      "id": 18,
+      "name": "o19CartesianActualBlocks",
+      "path": "research/DGamma/CP5O19ActualCartesianSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "C21 full selected opening+native residual, actual multi-column row calls with nonlegacy child controls. Forced-root insert still unsupported here.",
+      "archivedStatementSHA": "83ee5000659aed2a99560d5f3b1a8f8db3903540d3384004757f5eabe87ac52b"
+    },
+    {
+      "id": 19,
+      "name": "o19ActualLocalOriginPlan",
+      "path": "research/DGamma/CP5O19ActualCartesianSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W01/W02 exact local origin plan by shifted sealed site grid; P physical transport independent of repeated labels.",
+      "archivedStatementSHA": "93ad58d3f715eaa9ff3f5a516520e4dea403172242133cbd080c055be946a4c7"
+    },
+    {
+      "id": 20,
+      "name": "o19ActualGlobalOriginProductCount",
+      "path": "research/DGamma/CP5O19ActualCartesianSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "W01/W02 native grid and checked product; W24 concrete literal ten.",
+      "archivedStatementSHA": "b2e52a6c73e8dbb79ad5fbea6c825eed60b14198fc535de586a19f97433584a2"
+    },
+    {
+      "id": 21,
+      "name": "o19CartesianSourceSpines",
+      "path": "research/DGamma/CP5O19CartesianColumnsSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "C20 takes the two actual source spines with shape, zero gap and native decomposition; C21 derives those spines/cuts from the production blocks.",
+      "archivedStatementSHA": "8cd37fb95e375b5bc06abe24bfc9938ccc2ccea8541ec2fe5c759c884ac82dc5"
+    },
+    {
+      "id": 22,
+      "name": "o19CartesianColumns",
+      "path": "research/DGamma/CP5O19CartesianColumnsSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "C19 simultaneous loop on actual current native bands, product and site law; no supplied future guard or reached-cut classes.",
+      "archivedStatementSHA": "27dbf24d990c7898b2958dc4636360e018c5260b8efe6c35b2934d727c34656d"
+    },
+    {
+      "id": 23,
+      "name": "o19OriginalPairAtReplayOrigins",
+      "path": "research/DGamma/CP5O19CartesianColumnsSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "P15/P17/P18 same physical forward/native origin; C08 classes from relative expected native index. Not a proof that raw action Elem identifies any original pair.",
+      "archivedStatementSHA": "735b1930ae357ba2083e0b8e2f838e3c6ea6b59ee6c51cb0396e8d287c61ceda"
+    },
+    {
+      "id": 24,
+      "name": "o19ReplayRowSourceClasses",
+      "path": "research/DGamma/CP5O19CartesianColumnsSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "C16 transports both next native band classes by exact row positions and tags from same cursor. Loop consumes them.",
+      "archivedStatementSHA": "ccf5acc44702685355e55ec2a07c028948f7a3dc34ef87cb909c9e56d638c4c6"
+    },
+    {
+      "id": 25,
+      "name": "o19BubbleWordRow",
+      "path": "research/DGamma/CP5O19CartesianWordRowSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "C10/C12 ordinary AA/child-AO plus R209 actual A/control rows on owned-paper-activation left subdomain.",
+      "archivedStatementSHA": "454171cc2692ad899801327405a0627682baad0a2c8c3a4e69b2630150b0e671"
+    },
+    {
+      "id": 26,
+      "name": "o19WordRowStep",
+      "path": "research/DGamma/CP5O19CartesianWordRowSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "C12 reuses R209 sealed node construction and simultaneous row output; root insertion vs activation, arbitrary mixed left remain debt.",
+      "archivedStatementSHA": "bb3e82f117a8119854f517735cc3d0ef14909585d4a7655b4ae0eeee0678dc28"
+    },
+    {
+      "id": 27,
+      "name": "o19ObservedPairReplay",
+      "path": "research/DGamma/CP5O19PairObservationSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "Native ordinary legacy observed dispatcher plus C12 real R209 controls; no all-form expanded dispatcher.",
+      "archivedStatementSHA": "6764ba40984aab2d835f935a5af7fe8c58b75c39bcb08695ad195b40429a95b0"
+    },
+    {
+      "id": 28,
+      "name": "o19ObservedAAReplay",
+      "path": "research/DGamma/CP5O19PairObservationSpike.idr",
+      "frozen": false,
+      "disposition": "inherited-local",
+      "note": "Exact existing AA observation producer already checked with local original safety; C12 calls it in ORDINARY AA path (not an expanded global hypothesis).",
+      "archivedStatementSHA": "ef40640221152437a0c5c1d159fa6688d00ea78d5e393ce859436730762a0a59"
+    },
+    {
+      "id": 29,
+      "name": "o19ObservedOAReplay",
+      "path": "research/DGamma/CP5O19PairObservationSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "Legacy O/A insertion and R209 local O/control\u2013A; P25 K20 positional guard; no arbitrary left expanded row in C21.",
+      "archivedStatementSHA": "df6f10ac8fa704db4a6910d9220dcbdf8002fcb3855ece9d5df15c1edb1708bb"
+    },
+    {
+      "id": 30,
+      "name": "o19ObservedAOReplay",
+      "path": "research/DGamma/CP5O19PairObservationSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "Legacy child A/O and R209 native A/Retire, A/Remove; C12 runs them in same selected columns. Forced-root insertion crossing still not implemented.",
+      "archivedStatementSHA": "1f153b43d105fa08200c46e1f1974c9923c2a1a8ae70487562135f15696b9a06"
+    },
+    {
+      "id": 31,
+      "name": "o19ObservedOOReplay",
+      "path": "research/DGamma/CP5O19PairObservationSpike.idr",
+      "frozen": false,
+      "disposition": "checked-restricted",
+      "note": "Legacy generated O/O and R209 internal child-control/foreign Retire. Root/root local obstruction stays real, not a sanctioned counterexample.",
+      "archivedStatementSHA": "ba1d631e3f737be97496ec65141eab349232153d5e83751a0d0841a83bf59346"
+    },
+    {
+      "id": 32,
+      "name": "activationActivationDiamondSpike",
+      "path": "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr",
+      "frozen": true,
+      "disposition": "inherited-frozen-local",
+      "note": "Frozen witnessed native primitive already inhabited on its exact inputs (VFULL-217); not checked anew here or assumed to yield public block-level capital.",
+      "archivedStatementSHA": "84800172e8ec70f1a41bbba0af5e802264b3f34cf4379b3626f87d0509af4c79"
+    },
+    {
+      "id": 33,
+      "name": "activationOrchestrationDiamondSpike",
+      "path": "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr",
+      "frozen": true,
+      "disposition": "inherited-frozen-local",
+      "note": "Frozen witnessed native primitive already inhabited on its exact inputs (VFULL-217); not checked anew here or assumed to yield public block-level capital.",
+      "archivedStatementSHA": "49ba183caa5c8c829abdf85faa5d87e7bed910db39acfca64c9b07bbb2cb9b70"
+    },
+    {
+      "id": 34,
+      "name": "orchestrationActivationDiamondSpike",
+      "path": "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr",
+      "frozen": true,
+      "disposition": "inherited-frozen-local",
+      "note": "Frozen witnessed native primitive already inhabited on its exact inputs (VFULL-217); not checked anew here or assumed to yield public block-level capital.",
+      "archivedStatementSHA": "1f9b5abab0a99a7213c9b1843c762f70fbd03dcdfcc737941fe606b1b6af2f0b"
+    },
+    {
+      "id": 35,
+      "name": "orchestrationOrchestrationDiamondSpike",
+      "path": "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr",
+      "frozen": true,
+      "disposition": "inherited-frozen-local",
+      "note": "Frozen witnessed native primitive already inhabited on its exact inputs (VFULL-217); not checked anew here or assumed to yield public block-level capital.",
+      "archivedStatementSHA": "9ec033698275b08571ed57031516810041abf9e192e23cef2df3ba6721aef741"
+    },
+    {
+      "id": 36,
+      "name": "adjacentSwapSuffixSpike",
+      "path": "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr",
+      "frozen": true,
+      "disposition": "inherited-frozen-local",
+      "note": "Frozen witnessed native primitive already inhabited on its exact inputs (VFULL-217); not checked anew here or assumed to yield public block-level capital.",
+      "archivedStatementSHA": "14ca45f65a91a5c8f1b4be56936b4ecacb171019c90777eb7ae8317acb2e1ef7"
+    }
+  ]
+}

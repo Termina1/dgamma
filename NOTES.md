@@ -5498,3 +5498,26 @@ C ineligible. No escapes or frozen/hole changes. Eight fresh research targets
 plus seeded package PASS on the changed/dependent scope; CrossTrace inherits
 VFULL-277 (BROKEN), and 102 descendants remain blocked. See
 `research-tests/O6-R209-AUDIT.md` for exact scopes, fixture reverts and receipts.
+
+## Status — R210 positional expanded core replay
+
+**Proved on explicit subdomains:** the distinct R23 empty-program carrier
+inhabits the full cursor and executes a sealed Begin/foreign-Retire with a
+real Finish suffix; it is not a selected attachment fixture. Native ordinal
+transport distinguishes even identical transition values and is consumed by
+post-sanction K19/K20. The reached-band induction crosses both complete
+selected episodes, not just one control. On the two-actor core-only domain
+with the original local label checks, `o19OperationalTwoExpandedCores`
+produces WholeBlock and Reached on one chain and calls the R208b assembler.
+The native 4/5 fixture includes the genuine owned birth, retirement and
+removal of child 6 and proves the full 2×5 product (ten crossings).
+
+**Partial/open:** forced-root insertion/phase, attachment histories,
+stronger left shapes and reconstruction of additional untouched target
+blocks remain research obligations. The named one-external-block restriction
+is derived for the core domain, not a proof of arbitrary root/root order.
+The exact unconditional O19/CrossTrace and Theorem 73 remain open;
+VFULL-277 and its 102 import-blocked descendants are inherited, not retried.
+V/A15, B/D5, and A ordered zip/synchronization remain blocked. No new
+holes, proof escapes or production/frozen changes. See the
+[R210 audit](research-tests/O6-R210-AUDIT.md) and its 36-entry disposition.

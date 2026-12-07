@@ -1,0 +1,122 @@
+{
+  "utc": "2026-12-07T18:36:08.435916+00:00",
+  "sourceHead": "181e839a4843ce502e212b727f45f8ab73179ba9",
+  "planSHA": "cce29bfcdae736054f891f3ab67a70754bdb6f1885f86f4a4ce77890dbc434db",
+  "inheritedOutside": 563,
+  "inheritedCrossTrace": "VFULL-277",
+  "package": {
+    "unit": "V210-PACKAGE",
+    "recordSHA256": "575fed99c7f4965735b5fa0e9b84ea58a2740b05a9bab94f3054f3c704058b22",
+    "passed": true
+  },
+  "counts": {
+    "fresh own positive PASS": 7
+  },
+  "entries": [
+    {
+      "path": "research-tests/DGamma/R210EmptyControlReplayPositive.idr",
+      "sourceSHA256": "d06a198083fcb13dab5c67f6607611a81b728c8d4d250670ff8b0da373f6aab1",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V210-01",
+      "recordSHA256": "a3a8561e099885ba321eb423d88e9dd68bb1365ac9e350720df044cc7a1b0ff7",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R210EmptyControlReplayPositive.ttc",
+        "bytes": 33836124,
+        "mtimeNs": 1796668499357468903,
+        "sha256": "49214f94ace156c93c0f693e0027df36a79120b21513fd59cf9e08d5c64cbdb5"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19PhysicalOriginSpike.idr",
+      "sourceSHA256": "e2cf5ca7b077ed86ac2fa8a4fa18b0baa4a626d8eff0237ac693204ea3fc2a31",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V210-02",
+      "recordSHA256": "29a809db8c19bafcd3709bb8ca3de82d15da7a4e207752a6bb97661191e8c0ff",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19PhysicalOriginSpike.ttc",
+        "bytes": 1173859,
+        "mtimeNs": 1796668507023746116,
+        "sha256": "400307f2a830585e661078d7b9db798c80fb07cbaad6d3b7f05f0b5d8e74c9b3"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R210RepeatedNativePositionsPositive.idr",
+      "sourceSHA256": "e54d0d55041fa33a378c1fb0c209f4cedad4d1cb5aef86609e51c04ddebfdecd",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V210-03",
+      "recordSHA256": "1ce26d85a6567243e7b439307d228208bed9f4398e30fc3cc385286d1d5f1f69",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R210RepeatedNativePositionsPositive.ttc",
+        "bytes": 72228,
+        "mtimeNs": 1796668512427273358,
+        "sha256": "1e1297ce14e156df6c581de0ebf3bbe5253b9c27cdd80fbdca8da2f80ebfee27"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19ExpandedCartesianSpike.idr",
+      "sourceSHA256": "83e438b4086f394175b9363c6e7e6b8ba3f3999f82a80900c8291ad5e5cfcd12",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V210-04",
+      "recordSHA256": "a95c945d18239c41f46f33a5c36143421447b785b9c07a77ba7c6fc6a55a1880",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19ExpandedCartesianSpike.ttc",
+        "bytes": 1935620,
+        "mtimeNs": 1796668520581814673,
+        "sha256": "a53492a0a83ec60ff81403b1dc5f24c3af620fe2d39ab8c8f4133f7df48dc4fd"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19ExpandedWholeSpike.idr",
+      "sourceSHA256": "299b04d8c08cb3b2cf6746cb0c6660fcdfe8148e0040e11bf2654437febf52d1",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V210-05",
+      "recordSHA256": "a715c44ed598b69bb209015ac666d439b60fdba1361714db96908aff22e51c46",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19ExpandedWholeSpike.ttc",
+        "bytes": 626406,
+        "mtimeNs": 1796668526697189148,
+        "sha256": "2d80482974746a6b5814e11c7439e1b88409a5a497f1f485799e7caa411cb879"
+      }
+    },
+    {
+      "path": "research/DGamma/CP5O19ExpandedCoreReachSpike.idr",
+      "sourceSHA256": "ef2f8130827ee2ea00fe3cd21817b75db8a38765a5fe7fb198107e2dbceb48b1",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V210-06",
+      "recordSHA256": "6ba57e50a8a5451c38ce1d96cce45a157d075fc7040ef7f1e18db36f6d2b068f",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19ExpandedCoreReachSpike.ttc",
+        "bytes": 2738431,
+        "mtimeNs": 1796668535265697980,
+        "sha256": "8d75393835c371d9740a989e3704634618394cd61e1d16991c89f9d7a5e751c6"
+      }
+    },
+    {
+      "path": "research-tests/DGamma/R210SelectedCoreControlFixture.idr",
+      "sourceSHA256": "21a53c905b8498add32836babbd87660605316a3248d753c20d227c75b1dd60f",
+      "status": "fresh own positive PASS",
+      "usableAsImport": true,
+      "invocation": "V210-07",
+      "recordSHA256": "995697a485d629aa8dc5bf0dc5d6ef8f34c8d8f6fd4494176122e3cc696c7572",
+      "exit": 0,
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R210SelectedCoreControlFixture.ttc",
+        "bytes": 66957465,
+        "mtimeNs": 1796668564461413187,
+        "sha256": "390948984df442af18cbc7cff1e0126da38c4e5d82d46861ce38ef35bf26a9a1"
+      }
+    }
+  ]
+}

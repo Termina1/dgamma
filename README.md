@@ -1299,3 +1299,16 @@ The two-run L2R17b X fallback negates native external order for those runs only.
 Seeded package PASS, no production re-elaboration. [Full dispositions](research-tests/O6-R208b-FULL-DISPOSITION.json)
 (555 paths): 207 seeded production (package verified; not individually re-elaborated); 193 fresh own positive PASS; 1 fresh own BROKEN; 102 blocked by untrusted/missing import; 39 fresh expected-negative contract PASS; 11 legacy not applicable; standing gate; 1 pre-existing R137 BROKEN (record only; standing gate); 1 retired source; execute neither moved file nor old TTC. [Audit](research-tests/O6-R208b-AUDIT.md).
 Candidate checked-partial; no claim that Thm 73 or the full research tree passes.
+
+## R210 — Theorem 73 / positional selected replay
+
+| Research refinement | Idris correspondence | Status |
+|---|---|---|
+| Lemma 71 / exact selected occurrence transport | `CP5O19PhysicalOriginSpike`: `o19ForwardBlockPhysical`, `o19SanctionedControlActivationAtCoordinate` | Proved on the actual finite replay chain; labels never identify positions |
+| Thm 73 / O19 expanded Cartesian replay | `CP5O19ExpandedCartesianSpike:o19ExpandedSelectedColumns`, `CP5O19ExpandedWholeSpike:o19WholeFromExpandedSelectedColumns` | Checked restricted: two full selected words, owned activations on left; activations, child birth and foreign controls on right |
+| Thm 73 / O19 reached grammar and operation | `CP5O19ExpandedCoreReachSpike:o19OperationalTwoExpandedCores` | Checked restricted: core-only, exact two-actor target, local source label checks; same-run Whole/Reached consumed |
+| Thm 73 / complete nonlegacy core fixture | `R210SelectedCoreControlFixture:r210FixtureOperational`, `r210FixtureWholeMeasurements` | Native worked instance, 2×5 crossings including insertion/retirement/removal of the right child |
+| Thm 73 / unconditional O19 | `CP5ConfluenceCrossTraceSpike:operationalAdjacentBlockSwapSpike` | Open; attached-bundle and untouched-block producers still missing |
+
+See the [R210 audit](research-tests/O6-R210-AUDIT.md) and
+[exact needs disposition](research-tests/O6-R210-NEEDS-DISPOSITION.json).
