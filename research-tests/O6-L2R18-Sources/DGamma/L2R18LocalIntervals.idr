@@ -91,3 +91,37 @@ anchorSharedReleaseInterval True = localIntervalFromReleaseScan (fst fixtureDict
   (anchorSegment 0) 0 (anchorComponent True) 3 Here Refl Refl
 anchorSharedReleaseInterval False = localIntervalFromReleaseScan (fst fixtureDictionaries) (snd fixtureDictionaries)
   (anchorSegment 0) 0 (anchorComponent False) 5 Here Refl Refl
+
+||| Both roots keep their physically unchanged owned interval. Attach the
+||| appropriate continuation, then use the real maximal anchor and seed
+||| equations at the new catalog positions. This never borrows anchorPhase.
+export
+0 anchorPhaseFromCommonPrefix : (crossed, firstRoot : Bool) ->
+  ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (anchorTrail crossed))
+    (MkRootCatalogEntry (if firstRoot then (if crossed then 6 else 7) else 8)
+      (if firstRoot then 4 else 5) (anchorComponent firstRoot))
+anchorPhaseFromCommonPrefix False True = assemblePhaseAtAnchor (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (researchAvailability (anchorTrail False)) (MkRootCatalogEntry 7 4 (anchorComponent True))
+  (MkRootCatalogEntry 7 4 (anchorComponent True)) 4 Here Refl Refl (lteReflectsLTE 4 7 Refl) Refl 0
+  (appendAfterNativeInterval (MoreTransitions (passageOldCross anchorPrimitivePassage)
+    (MoreTransitions (passageOldRoot anchorPrimitivePassage) (passageOldTail anchorPrimitivePassage)))
+    (passageOldSplit anchorPrimitivePassage) (anchorSharedReleaseInterval True))
+anchorPhaseFromCommonPrefix False False = assemblePhaseAtAnchor (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (researchAvailability (anchorTrail False)) (MkRootCatalogEntry 8 5 (anchorComponent False))
+  (MkRootCatalogEntry 8 5 (anchorComponent False)) 6 (There Here) Refl Refl (lteReflectsLTE 6 8 Refl) Refl 0
+  (appendAfterNativeInterval (MoreTransitions (passageOldCross anchorPrimitivePassage)
+    (MoreTransitions (passageOldRoot anchorPrimitivePassage) (passageOldTail anchorPrimitivePassage)))
+    (passageOldSplit anchorPrimitivePassage) (anchorSharedReleaseInterval False))
+anchorPhaseFromCommonPrefix True True = assemblePhaseAtAnchor (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (researchAvailability (anchorTrail True)) (MkRootCatalogEntry 6 4 (anchorComponent True))
+  (MkRootCatalogEntry 6 4 (anchorComponent True)) 4 Here Refl Refl (lteReflectsLTE 4 6 Refl) Refl 0
+  (appendAfterNativeInterval (MoreTransitions (passageNewRoot anchorPrimitivePassage)
+    (MoreTransitions (passageNewCross anchorPrimitivePassage) (passageNewTail anchorPrimitivePassage)))
+    (passageNewSplit anchorPrimitivePassage) (anchorSharedReleaseInterval True))
+anchorPhaseFromCommonPrefix True False = assemblePhaseAtAnchor (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (researchAvailability (anchorTrail True)) (MkRootCatalogEntry 8 5 (anchorComponent False))
+  (MkRootCatalogEntry 8 5 (anchorComponent False)) 6 (There Here) Refl Refl (lteReflectsLTE 6 8 Refl) Refl 0
+  (appendAfterNativeInterval (MoreTransitions (passageNewRoot anchorPrimitivePassage)
+    (MoreTransitions (passageNewCross anchorPrimitivePassage) (passageNewTail anchorPrimitivePassage)))
+    (passageNewSplit anchorPrimitivePassage) (anchorSharedReleaseInterval False))
