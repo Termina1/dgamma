@@ -194,3 +194,32 @@ record O19ForwardPhysicalHit
   forwardOrdinal : Nat
   forwardOccurrence : O19OccurrenceAt name key world error value target forwardOrdinal
   0 forwardOrigin : locatedActionOrdinal (replayActionOrigin map (atLocation forwardOccurrence)) = sourceOrdinal
+
+export
+0 o19ForwardAdjacentPhysical :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, before, middle, afterState, sourceLast : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (earlier : Transitions first before) ->
+  (left : Transition before middle) -> (right : Transition middle afterState) -> (later : Transitions afterState sourceLast) ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+  (result : AdjacentSwapResult name key world error value protocol nameEq keyEq source earlier left right later diamond) ->
+  (index : Nat) -> LT index (transitionCount source) ->
+  O19ForwardPhysicalHit name key world error value (swappedOccurrenceCorrespondence result) index
+o19ForwardAdjacentPhysical source earlier left right later diamond result index bound =
+  case adjacentSwapOrdinalExhaustive (transitionCount earlier) index of
+    (image ** transposition) => atImage image transposition
+      (o19SelectOrdinal (swappedTrace result) image
+        (replace {p = LT image} (sym (o19AdjacentResultCount source earlier left right later diamond result))
+          (o19TransposeBound transposition
+            (o19SwapPointBound source earlier left right later (originalDecomposition result)) bound)))
+  where
+    0 atImage : (image : Nat) -> AdjacentSwapOrdinalRelation (transitionCount earlier) index image ->
+      (hit : O19OccurrenceAt name key world error value (swappedTrace result) image) ->
+      O19ForwardPhysicalHit name key world error value (swappedOccurrenceCorrespondence result) index
+    atImage image relation hit = MkO19ForwardPhysicalHit image hit
+      (trans (o19AdjacentSourceOrdinalExact (transitionCount earlier) (locatedActionOrdinal (atLocation hit))
+        (locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence result) (atLocation hit)))
+        (operationalOrdinalRelation (swappedOccurrenceFold result) (atLocation hit)))
+        (trans (cong (\position => fst (adjacentSwapOrdinalExhaustive (transitionCount earlier) position)) (atOrdinal hit))
+          (sym (o19AdjacentSourceOrdinalExact (transitionCount earlier) image index (o19AdjacentOrdinalSymmetric relation)))))
