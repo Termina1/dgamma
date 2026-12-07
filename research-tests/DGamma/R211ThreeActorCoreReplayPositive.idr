@@ -89,3 +89,9 @@ r211Edge (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) = Fired r23NameEq r23KeyEq (
 public export
 0 r211Trace : Transitions (r211State 0) (r211State 9)
 r211Trace = (MoreTransitions (r211Edge FZ) (MoreTransitions (r211Edge (FS FZ)) (MoreTransitions (r211Edge (FS (FS FZ))) (MoreTransitions (r211Edge (FS (FS (FS FZ)))) (MoreTransitions (r211Edge (FS (FS (FS (FS FZ))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions)))))))))
+
+0 r211CarrierTotal : {before, afterState : SystemState Nat R23Key R23Value Unit Unit} ->
+  (trace : Transitions before afterState) -> TraceComponentsTotal r23NameEq r23KeyEq trace
+r211CarrierTotal NoTransitions = TraceComponentsTotalEnd
+r211CarrierTotal (MoreTransitions step rest) = TraceComponentsTotalStep step rest
+  (\fiber, found, active, key, member => case key of _ impossible) (r211CarrierTotal rest)
