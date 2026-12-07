@@ -190,3 +190,26 @@ twoBirthAnchorEquations nameEq keyEq trail seed later firstComp nextComp x y slo
        rewrite catalog in rewrite xy in rewrite yy in rewrite fromFirst in rewrite fromNext in Refl,
        rewrite catalog in rewrite exx in rewrite fromFirst in Refl,
        rewrite catalog in rewrite exy in rewrite eyy in rewrite fromNext in Refl)
+
+||| The complete same-cut group retains both physical births, in order.
+export
+0 twoBirthPlacedCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, last : SystemState name key value world error} -> {trace : Transitions initial last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (left, right : RootCatalogEntry name key world error value) -> (cut : Nat) ->
+  (0 catalog : scanRootCatalog 0 trail = [left, right]) ->
+  (0 leftAnchor : anchorOf nameEq keyEq trail (catalogOrdinal left) = Just cut) ->
+  (0 rightAnchor : anchorOf nameEq keyEq trail (catalogOrdinal right) = Just cut) ->
+  [left, right] = placedRootsAt nameEq keyEq trail cut
+twoBirthPlacedCatalog nameEq keyEq trail left right cut catalog leftAnchor rightAnchor =
+  sym (trans (cong (filter (\entry => anchorOf nameEq keyEq trail (catalogOrdinal entry) == Just cut)) catalog)
+    (retain (\entry => anchorOf nameEq keyEq trail (catalogOrdinal entry) == Just cut) left right
+      (rewrite leftAnchor in sameCut cut) (rewrite rightAnchor in sameCut cut)))
+  where
+    0 sameCut : (n : Nat) -> (n == n) = True
+    sameCut Z = Refl
+    sameCut (S n) = sameCut n
+    0 retain : {a : Type} -> (test : a -> Bool) -> (l, r : a) ->
+      (0 lhs : test l = True) -> (0 rhs : test r = True) -> filter test [l,r] = [l,r]
+    retain test l r lhs rhs = rewrite lhs in rewrite rhs in Refl
