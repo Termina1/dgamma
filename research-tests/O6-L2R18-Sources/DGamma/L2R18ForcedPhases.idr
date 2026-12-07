@@ -140,3 +140,19 @@ produceForcedRootPhaseAndBirth nameEq keyEq trail accepted entry member forced =
         keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed)) (scanRootCatalog 0 trail)) Refl forced) of
     (anchor ** (observed, hit, birth)) =>
       (phaseFromAcceptedSeedHit nameEq keyEq trail entry anchor member accepted observed hit, birth)
+
+||| All forced catalog members of a scanner-accepted trail have phases.
+||| This family can be passed directly to the existing research consumers;
+||| it is not an all-phase move existence or a normalization theorem.
+public export
+0 produceForcedRootPhases : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} -> {trace : Transitions first finalState} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (0 accepted : phaseScanOk nameEq keyEq trail = True) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (scanRootCatalog 0 trail)) ->
+  (0 forced : ForcedOnTrace nameEq keyEq trail (catalogOrdinal entry)) ->
+  ForcedRootPhase name key world error value nameEq keyEq trail entry
+produceForcedRootPhases nameEq keyEq trail accepted entry member forced =
+  fst (produceForcedRootPhaseAndBirth nameEq keyEq trail accepted entry member forced)
