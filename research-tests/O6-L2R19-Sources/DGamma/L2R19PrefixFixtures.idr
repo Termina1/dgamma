@@ -19,6 +19,7 @@ import DGamma.L2R16AnchorTrail
 import DGamma.L2R16ProductionBridge
 import DGamma.L2R17ExternalWord
 import DGamma.L2R17LexMeasure
+import DGamma.L2R17LexFixture
 import DGamma.L2R17LexNative
 import DGamma.L2R17PhaseInterval
 import DGamma.L2R18AnchorPassage
@@ -80,3 +81,12 @@ export
    prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5SharedPrefix)
     (snd root5Advanced) = True)
 root5PrefixAdmission = (Refl, Refl)
+
+||| Even the entire authentic hoisted word as a prefix of itself cannot
+||| pass the proposed prefix test. Extending the observed prefix all the
+||| way through its real release does not restore the split owner history.
+export
+0 hoistedPrefixRejected :
+  prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (snd (snd hoistedAnchor))) (researchAvailability (snd (snd hoistedAnchor))) = False
+hoistedPrefixRejected = Refl
