@@ -126,3 +126,59 @@ o19EmbedLocatedTagged global earlier segment later exact
         (trans (sym (appendTransitionsAssociative inside (MoreTransitions step tail) later))
           (cong (\serial => appendTransitions serial later) bodyExact))) exact)) **
     (o19TransitionCountAppend earlier inside, Refl))
+
+||| Rebuild a target class on a real segment by one shared LOCAL coordinate.
+||| The only abstract input here is an arithmetic law about actual chain
+||| sites; the rotation producer below proves it, not its public caller.
+export
+0 o19RelativeClasses :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, targetLast, a, b, c, d : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (label : Action name key value world error -> RuleTag -> Type) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourcePrefix : Transitions first a) -> (sourcePart : Transitions a b) -> (sourceSuffix : Transitions b sourceLast) ->
+  (targetPrefix : Transitions first c) -> (targetPart : Transitions c d) -> (targetSuffix : Transitions d targetLast) ->
+  appendTransitions sourcePrefix (appendTransitions sourcePart sourceSuffix) = source ->
+  appendTransitions targetPrefix (appendTransitions targetPart targetSuffix) = target ->
+  transitionCount targetPart = transitionCount sourcePart ->
+  ((index : Nat) -> LT index (transitionCount targetPart) ->
+    o19SitesPull (o19CrossingSites chain) (transitionCount targetPrefix + index) = transitionCount sourcePrefix + index) ->
+  O19LocalLabels label sourcePart -> O19LocalLabels label targetPart
+o19RelativeClasses {source} {target} label chain sourcePrefix sourcePart sourceSuffix targetPrefix targetPart targetSuffix
+  sourceExact targetExact count positions classes {action} atTarget =
+  case o19SelectOrdinal sourcePart (locatedActionOrdinal atTarget)
+    (replace {p = LT (locatedActionOrdinal atTarget)} count (o19LocatedOrdinalBound atTarget)) of
+    MkO19OccurrenceAt originalAction atSource sameOrdinal =>
+      case o19EmbedLocatedTagged source sourcePrefix sourcePart sourceSuffix sourceExact atSource of
+        (sourceHit ** (sourceOrdinal, sourceTag)) =>
+          case o19EmbedLocatedTagged target targetPrefix targetPart targetSuffix targetExact atTarget of
+            (targetHit ** (targetOrdinal, targetTag)) =>
+              finish atSource sourceHit targetHit sourceTag targetTag
+                (trans (o19FiniteSiteOrigin chain targetHit)
+                  (trans (cong (o19SitesPull (o19CrossingSites chain)) targetOrdinal)
+                    (trans (positions (locatedActionOrdinal atTarget) (o19LocatedOrdinalBound atTarget))
+                      (sym (trans sourceOrdinal (cong (transitionCount sourcePrefix +) sameOrdinal))))))
+  where
+    0 finish : {originalAction : Action name key value world error} ->
+      (atSource : LocatedActionOccurrence originalAction sourcePart) ->
+      (sourceHit : LocatedActionOccurrence originalAction source) ->
+      (targetHit : LocatedActionOccurrence action target) ->
+      transitionTag (locatedTransition sourceHit) = transitionTag (locatedTransition atSource) ->
+      transitionTag (locatedTransition targetHit) = transitionTag (locatedTransition atTarget) ->
+      locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) targetHit) = locatedActionOrdinal sourceHit ->
+      label action (transitionTag (locatedTransition atTarget))
+    finish atSource sourceHit targetHit sourceTag targetTag ordinal =
+      case o19SamePhysicalLabels
+        (replace {p = \n => O19PhysicalAt (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) targetHit)) n source}
+          ordinal (o19LocatedPhysical (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) targetHit)))
+        (o19LocatedPhysical sourceHit) of
+          (actions, tags, _) =>
+            replace {p = label action}
+              (trans (sym sourceTag) (trans (sym tags) (trans
+                (replayActionTagPreserved (finiteDerivationOccurrenceCorrespondence chain) targetHit) targetTag)))
+              (replace {p = \a => label a (transitionTag (locatedTransition atSource))}
+                (trans (sym (locatedAction sourceHit)) (trans (sym actions)
+                  (locatedAction (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) targetHit))))
+                (classes atSource))
