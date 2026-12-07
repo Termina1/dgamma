@@ -80,3 +80,15 @@ export
       (snd advancedRoot4Diagnostic) = [6],
    anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (snd advancedRoot4Diagnostic) 7 = Just 7)
 advancedRoot4ReleaseFacts = (Refl, Refl, Refl, Refl)
+
+||| Root4 at 6 is genuinely the earliest positive catalog entry on T22's
+||| frontier; Root5 is already at zero. In the exact alternate native
+||| schedule Root5 at 7 is a key seed in its own right, not just a barrier.
+export
+0 advancedRoot4CatalogAndSeed :
+  (map catalogOrdinal (scanRootCatalog 0 (snd root5Advanced)) = [6, 7],
+   toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced)) = [2, 0],
+   scanRootCatalog 0 (snd advancedRoot4Diagnostic) =
+     [MkRootCatalogEntry 5 4 (anchorComponent True), MkRootCatalogEntry 7 5 (anchorComponent False)],
+   keyForcedOrdinal (fst fixtureDictionaries) (snd fixtureDictionaries) (snd advancedRoot4Diagnostic) 7 = True)
+advancedRoot4CatalogAndSeed = (Refl, Refl, Refl, Refl)
