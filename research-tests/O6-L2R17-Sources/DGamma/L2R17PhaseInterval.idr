@@ -153,3 +153,15 @@ NativeOwnedIntervalFromReleaseHistoryObligation {name} {key} {world} {error} {va
     (releasedChild (intervalRelease packet) = releasedChild release,
      actionBeforeState (releaseOccurrence (intervalRelease packet)) = actionBeforeState (releaseOccurrence release),
      actionAfterState (releaseOccurrence (intervalRelease packet)) = actionAfterState (releaseOccurrence release)))
+
+||| All four old structural phases yield concrete native intervals. Their
+||| global release ordinals are 3 and 5, hence end cuts 4 and 6. The hoist
+||| past Remove2 is deliberately not in this fixture family.
+public export
+0 anchorNativePhaseIntervals : (crossed, firstRoot : Bool) ->
+  NativePhaseInterval Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+    0 (anchorComponent firstRoot) (anchorTrace crossed) (if firstRoot then 3 else 5)
+anchorNativePhaseIntervals False True = phaseIntervalFromCertifiedPhase (anchorPhase False True)
+anchorNativePhaseIntervals False False = phaseIntervalFromCertifiedPhase (anchorPhase False False)
+anchorNativePhaseIntervals True True = phaseIntervalFromCertifiedPhase (anchorPhase True True)
+anchorNativePhaseIntervals True False = phaseIntervalFromCertifiedPhase (anchorPhase True False)
