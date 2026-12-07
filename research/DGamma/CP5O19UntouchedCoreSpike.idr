@@ -73,3 +73,29 @@ o19SwapWordMember prior left right later =
         (\inRight => snd (o19ElemAppendInjections left (right ++ later)) (fst (o19ElemAppendInjections right later) inRight))
         (o19ElemAppendCases left later (fst (o19ElemAppendInjections left (right ++ later)))
           (\inLater => snd (o19ElemAppendInjections left (right ++ later)) (snd (o19ElemAppendInjections right later) inLater))) inTail))
+
+||| The original adjacent pair, with its zero native gap removed, gives
+||| both bordering words as the literal concatenation at the source cut.
+export
+0 o19SourceAdjacentWords :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {first, last : SystemState name key value world error} -> {source : Transitions first last} ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  transitionCount (betweenBlocks ordered) = 0 ->
+  (o19ActionWord (traceBeforeBlock rightBlock) = o19ActionWord (traceBeforeBlock leftBlock) ++ o19ActionWord (actorBlockTrace leftBlock),
+   o19ActionWord (traceAfterBlock leftBlock) = o19ActionWord (actorBlockTrace rightBlock) ++ o19ActionWord (traceAfterBlock rightBlock))
+o19SourceAdjacentWords leftBlock rightBlock ordered adjacent =
+  (trans (o19OrderedBeforeWord leftBlock rightBlock ordered)
+    (trans (cong (o19ActionWord (prefixThroughBlock leftBlock) ++) noGap)
+      (trans (appendNilRightNeutral (o19ActionWord (prefixThroughBlock leftBlock))) (o19PrefixThroughWord leftBlock))),
+   trans (o19OrderedAfterWord leftBlock rightBlock ordered) (cong (++ (o19ActionWord (actorBlockTrace rightBlock) ++ o19ActionWord (traceAfterBlock rightBlock))) noGap))
+  where
+    0 emptyWord : {a, b : SystemState name key value world error} -> (spine : Transitions a b) -> transitionCount spine = 0 ->
+      o19ActionWord spine = []
+    emptyWord NoTransitions zero = Refl
+    emptyWord (MoreTransitions step rest) zero = void (uninhabited zero)
+    0 noGap : o19ActionWord (betweenBlocks ordered) = []
+    noGap = emptyWord (betweenBlocks ordered) adjacent
