@@ -182,3 +182,15 @@ o19RelativeClasses {source} {target} label chain sourcePrefix sourcePart sourceS
                 (trans (sym (locatedAction sourceHit)) (trans (sym actions)
                   (locatedAction (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) targetHit))))
                 (classes atSource))
+
+public export
+record O19ExpandedRow
+  (name, key, world, error : Type) (value : key -> Type)
+  (protocol : RegistrationProtocol key value world error) (nameEq : DecEq name) (keyEq : DecEq key)
+  {first, sourceLast, before, rightBefore, rightAfter : SystemState name key value world error}
+  (source : Transitions first sourceLast) (earlier : Transitions first before)
+  (left : Transitions before rightBefore) (right : Transition rightBefore rightAfter) (later : Transitions rightAfter sourceLast) where
+  constructor MkO19ExpandedRow
+  expandedRow : O19WordRow name key world error value protocol nameEq keyEq source earlier left right later
+  0 expandedRowSites : o19CrossingSites (cursorDerivation (mixedRowCursor (wordRow expandedRow))) =
+    o19RowSites (transitionCount earlier) (transitionCount left)
