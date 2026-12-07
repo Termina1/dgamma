@@ -128,3 +128,16 @@ public export
   InstalledTrace name key world error value nameEq keyEq actor trace -> installedAt @{nameEq} actor last = True
 installedAtTraceEnd (InstalledEnd finalCheck) = finalCheck
 installedAtTraceEnd (InstalledStep action tag checked rest startCheck tail) = installedAtTraceEnd tail
+
+public export
+0 episodeInstalledCore : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  InstalledTrace name key world error value nameEq keyEq actor (releaseCore source)
+episodeInstalledCore {nameEq} {keyEq} {actor} {boundary} source =
+  appendInstalledTrace (beforeRelease source) (MoreTransitions (releaseEdge source) NoTransitions) (nativeCoreInstalled source)
+    (InstalledStep (ORemove (childRemoved source)) ORemoveTag (checkedRemove source) NoTransitions
+      (installedAtTraceEnd (nativeCoreInstalled source))
+      (InstalledEnd (installedAfterNonLife nameEq keyEq actor (ORemove (childRemoved source)) ORemoveTag
+        (beforeRemove source) boundary Refl (checkedRemove source) (installedAtTraceEnd (nativeCoreInstalled source)))))
