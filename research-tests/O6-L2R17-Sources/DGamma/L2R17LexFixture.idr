@@ -53,3 +53,12 @@ hoistedAnchor = runNativeAvailability (fst fixtureDictionaries) (snd fixtureDict
   [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
    OInsert 4 Root (anchorComponent True), ORemove 2, ORetire 3,
    OInsert 5 Root (anchorComponent False)]
+
+||| The evaluator actually reached all nine edges. At the two physical cuts
+||| the real root birth breaks owner history before the still-owned release.
+public export
+0 hoistedAnchorNativeShape :
+  (transitionCount (fst (snd hoistedAnchor)) = 9,
+   Data.List.take 2 (Data.List.drop 5 (phaseEvents (fst fixtureDictionaries)
+     (researchAvailability (snd (snd hoistedAnchor))))) = [(Nothing, False), (Just 0, False)])
+hoistedAnchorNativeShape = (Refl, Refl)
