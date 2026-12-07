@@ -223,3 +223,35 @@ retireDisciplineBefore protocol (RetireSnoc {pre = earlierTrace} earlier latest)
   rewrite appendTransitionsAssociative earlierTrace (MoreTransitions (foreignRetireEdge latest) NoTransitions) tail in
   retireDisciplineBefore protocol earlier (MoreTransitions (foreignRetireEdge latest) tail)
     (RegistrationDisciplineStep (foreignRetireEdge latest) tail () rest)
+
+||| Two complete disciplined executions for the same nonempty tagged
+||| prefix: original delayed root and actual attained attach-first normal.
+||| The initial actor/spare pool remains seeded, not reached from empty.
+public export
+0 generatedBothDisciplined :
+  (RegistrationDiscipline birthProtocol (fst fixtureDictionaries)
+    (appendTransitions (episodePrefixTrace groupReleaseEpisode) (appendTransitions (generatedOldTrace generatedSingletonSource)
+      (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+        OInsertTag (generatedLateRoot generatedSingletonSource)) NoTransitions))),
+   RegistrationDiscipline birthProtocol (fst fixtureDictionaries)
+    (appendTransitions (episodePrefixTrace groupReleaseEpisode)
+      (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True))
+        OInsertTag (terminalRootCheck generatedSingletonNormal)) (terminalRetireTrace generatedSingletonNormal))))
+generatedBothDisciplined =
+  (generatedPrefixDiscipline _ (retireDisciplineBefore birthProtocol (generatedOldSpine generatedSingletonSource)
+    (MoreTransitions late NoTransitions) (RegistrationDisciplineStep late NoTransitions (1 ** Refl) RegistrationDisciplineEnd)),
+   generatedPrefixDiscipline _ (RegistrationDisciplineStep early (terminalRetireTrace generatedSingletonNormal) (1 ** Refl)
+     (replace {p = RegistrationDiscipline birthProtocol (fst fixtureDictionaries)}
+       (trimEmpty (terminalRetireTrace generatedSingletonNormal))
+       (retireDisciplineBefore birthProtocol (terminalRetireRun generatedSingletonNormal) NoTransitions RegistrationDisciplineEnd))))
+  where
+    0 late : Transition (generatedBeforeLateRoot generatedSingletonSource) (generatedAfterLateRoot generatedSingletonSource)
+    late = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag
+      (generatedLateRoot generatedSingletonSource)
+    0 early : Transition (groupState 5) (terminalRootAfter generatedSingletonNormal)
+    early = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag
+      (terminalRootCheck generatedSingletonNormal)
+    0 trimEmpty : {first, last : SystemState Nat Bool (\key => Unit) Unit String} -> (steps : Transitions first last) ->
+      appendTransitions steps NoTransitions = steps
+    trimEmpty NoTransitions = Refl
+    trimEmpty (MoreTransitions step rest) = cong (MoreTransitions step) (trimEmpty rest)
