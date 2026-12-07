@@ -77,3 +77,36 @@ locateEarlierNativeLife releaseStep (EarlierLifeThere step later) =
     (action ** (MkLocatedActionOccurrence before afterState preLife lifeStep suffix actual split ** (lifecycle, owner, earlier))) =>
       (action ** (MkLocatedActionOccurrence before afterState (MoreTransitions step preLife) lifeStep suffix actual
         (cong (MoreTransitions step) split) ** (lifecycle, owner, LTESucc earlier)))
+
+||| Reuse the exact release edge, dictionaries and provision evidence in
+||| the newly selected region. Neither a word match nor a fresh execution
+||| is used to identify the release.
+export
+0 assembleIntervalAtHistoryCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} -> {global : Transitions first finalState} ->
+  (nameEq : DecEq name) -> (actor : name) -> (component : Component key value world error) ->
+  (release : DGamma.L2R3Attached.AttachedRelease name key world error value nameEq actor global component) ->
+  NativeHistoryCut name key world error value nameEq actor (beforeActionOccurrence (releaseOccurrence release)) ->
+  (packet : NativePhaseInterval name key world error value nameEq actor component global
+    (locatedActionOrdinal (releaseOccurrence release)) **
+    (releasedChild (intervalRelease packet) = releasedChild release,
+     actionBeforeState (releaseOccurrence (intervalRelease packet)) = actionBeforeState (releaseOccurrence release),
+     actionAfterState (releaseOccurrence (intervalRelease packet)) = actionAfterState (releaseOccurrence release)))
+assembleIntervalAtHistoryCut nameEq actor component
+  (MkAttachedRelease child fiber (MkLocatedActionOccurrence source target pre step post actual globalSplit)
+    found parent provision childKey rootKey)
+  (MkNativeHistoryCut start outer inner prefixSplit owned life) =
+  case locateEarlierNativeLife step life of
+    (action ** (occurrence ** (lifecycle, owner, earlier))) =>
+      (MkNativePhaseInterval start target outer (appendTransitions inner (MoreTransitions step NoTransitions)) post
+        (trans (cong (appendTransitions outer) (appendTransitionsAssociative inner (MoreTransitions step NoTransitions) post))
+          (trans (sym (appendTransitionsAssociative outer inner (MoreTransitions step post)))
+            (trans (cong (\beforePart => appendTransitions beforePart (MoreTransitions step post)) prefixSplit) globalSplit)))
+        (appendOwnedReleaseTrace (MoreTransitions step NoTransitions) owned
+          (ExtendedChildRemoveStep step NoTransitions child fiber found parent actual ExtendedLifecycleEnd))
+        action occurrence lifecycle owner
+        (MkAttachedRelease child fiber (MkLocatedActionOccurrence source target inner step NoTransitions actual Refl)
+          found parent provision childKey rootKey)
+        earlier (packetPrefixShift inner step) Refl
+        (trans (sym (releaseAppendCount outer inner)) (cong transitionCount prefixSplit)) **
+        (Refl, Refl, Refl))
