@@ -55,3 +55,17 @@ record NativeRootPassage
   0 passageNewSplit : appendTransitions passagePrefix
     (MoreTransitions passageNewRoot (MoreTransitions passageNewCross passageNewTail)) = newTrace
   0 passageTailWord : nativeActionWord passageOldTailTrail = nativeActionWord passageNewTailTrail
+
+||| A root input cannot belong to an actor core. Retire and Remove use
+||| the root witness's lookup equation at the actual checked source.
+export
+0 rootInputHasNoPhaseOwner : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} ->
+  (nameEq : DecEq name) -> (step : Transition before afterState) ->
+  RootOrchestrationStep nameEq step ->
+  phaseActionOwner nameEq before (transitionAction step) = Nothing
+rootInputHasNoPhaseOwner nameEq step (RootInsertStep actual) = rewrite actual in Refl
+rootInputHasNoPhaseOwner nameEq step (RootRetireStep fiber found parent actual) =
+  rewrite actual in rewrite found in cong phaseParentOwner parent
+rootInputHasNoPhaseOwner nameEq step (RootRemoveStep fiber found parent actual) =
+  rewrite actual in rewrite found in cong phaseParentOwner parent
