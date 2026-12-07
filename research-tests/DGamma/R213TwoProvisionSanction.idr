@@ -145,3 +145,13 @@ r213PairUnique = MkUniqueRawNameInsertions (\selected, leftParent, rightParent, 
     stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))))))) observed = case observed of Refl impossible
     stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))))) observed = case observed of Refl impossible
     stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S later)))))))))))))))))) observed = case observed of Refl impossible
+
+||| Native boundary checks independent of trace independence.
+public export
+0 r213PairBoundaries :
+  (registryWellFormed @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 0) = True,
+   bindings (registry (r213PairCut 0)) = [],
+   registryWellFormed @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 18) = True,
+   quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 18) = True,
+   noFailedFibers (r213PairCut 18) = True)
+r213PairBoundaries = (Refl, Refl, Refl, Refl, Refl)
