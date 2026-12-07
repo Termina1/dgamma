@@ -157,3 +157,89 @@ o19ReplayUntouchedBodyGrammar nameEq keyEq protocol source target chain sourceBu
           sourcePrefix core (appendTransitions tail sourceSuffix)
           targetPrefix (cutPrefix cut) (appendTransitions (cutSuffix cut) targetSuffix)
           sourceCoreExact targetCoreExact coreCount (\index, bound => positions index (transitive bound inside)) original)
+
+||| Cut the unchanged absolute collateral range on the actual reached trace.
+export
+0 o19ReachUntouchedGrammarInFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (targetBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  {selected : name} -> (original : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  (frame : O19UntouchedWordFrame name key world error value nameEq keyEq selected target original) ->
+  ((index : Nat) -> LT index (actorBlockTransitionCount original) ->
+    o19SitesPull (o19CrossingSites chain) (transitionCount (traceBeforeBlock original) + index) =
+      transitionCount (traceBeforeBlock original) + index) ->
+  O19MeasuredBlock name key world error value nameEq keyEq selected target
+    (transitionCount (traceBeforeBlock original)) (actorBlockTransitionCount original)
+o19ReachUntouchedGrammarInFrame nameEq keyEq protocol source target chain sourceBundle targetBundle unique original frame unchanged =
+  cutPrefixAt (o19CutByWord (untouchedBeforeWord frame) (o19ActionWord (actorBlockTrace original) ++ untouchedAfterWord frame)
+    target (untouchedFrameWord frame))
+  where
+    0 cutPrefixAt : (prefixCut : O19WordCut name key world error value (untouchedBeforeWord frame)
+      (o19ActionWord (actorBlockTrace original) ++ untouchedAfterWord frame) target) ->
+      O19MeasuredBlock name key world error value nameEq keyEq selected target
+        (transitionCount (traceBeforeBlock original)) (actorBlockTransitionCount original)
+    cutPrefixAt prefixCut = cutBodyAt (o19CutByWord (o19ActionWord (actorBlockTrace original)) (untouchedAfterWord frame)
+      (cutSuffix prefixCut) (cutRightWord prefixCut))
+      where
+        0 cutBodyAt : (bodyCut : O19WordCut name key world error value (o19ActionWord (actorBlockTrace original))
+          (untouchedAfterWord frame) (cutSuffix prefixCut)) ->
+          O19MeasuredBlock name key world error value nameEq keyEq selected target
+            (transitionCount (traceBeforeBlock original)) (actorBlockTransitionCount original)
+        cutBodyAt bodyCut = observe (o19BeginRangeObserved nameEq keyEq selected (cutPrefix bodyCut) (o19ActionWord (blockBody original))
+          (fst (alignedAppendSplit (cutPrefix bodyCut) (cutSuffix bodyCut) (replace {p = AlignedTransitions name key world error value nameEq keyEq}
+            (sym (cutDecomposition bodyCut)) (snd (alignedAppendSplit (cutPrefix prefixCut) (cutSuffix prefixCut)
+              (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym (cutDecomposition prefixCut)) (replayAligned targetBundle)))))))
+          (cutLeftWord bodyCut))
+          where
+            0 exact : appendTransitions (cutPrefix prefixCut) (appendTransitions (cutPrefix bodyCut) (cutSuffix bodyCut)) = target
+            exact = trans (cong (appendTransitions (cutPrefix prefixCut)) (cutDecomposition bodyCut)) (cutDecomposition prefixCut)
+            0 beforeCount : transitionCount (cutPrefix prefixCut) = transitionCount (traceBeforeBlock original)
+            beforeCount = trans (cutLeftCount prefixCut) (untouchedFrameBeforeCount frame)
+            0 noEarlier : NoLifecycleBy selected (cutPrefix prefixCut)
+            noEarlier = o19NoLifecycleFromWord selected (cutPrefix prefixCut)
+              (\action, member => untouchedFrameNoEarlier frame action (replace {p = Elem action} (cutLeftWord prefixCut) member))
+            0 noLater : NoLifecycleBy selected (cutSuffix bodyCut)
+            noLater = o19NoLifecycleFromWord selected (cutSuffix bodyCut)
+              (\action, member => untouchedFrameNoLater frame action (replace {p = Elem action} (cutRightWord bodyCut) member))
+            0 observe : (range : O19BeginRange name key world error value nameEq keyEq selected (cutPrefix bodyCut) (o19ActionWord (blockBody original))) ->
+              O19MeasuredBlock name key world error value nameEq keyEq selected target
+                (transitionCount (traceBeforeBlock original)) (actorBlockTransitionCount original)
+            observe range = case o19LocatedReachedGrammarCounts nameEq keyEq protocol selected source target chain sourceBundle original
+              (cutPrefix prefixCut) (cutPrefix bodyCut) (cutSuffix bodyCut) exact range grammar noEarlier noLater of
+                (start, width) => MkO19MeasuredBlock
+                  (o19LocatedReachedFromGrammar nameEq keyEq protocol selected source target chain sourceBundle original
+                    (cutPrefix prefixCut) (cutPrefix bodyCut) (cutSuffix bodyCut) exact range grammar noEarlier noLater)
+                  (trans start beforeCount) (trans width (trans (cutLeftCount bodyCut) (o19ActionWordLength (actorBlockTrace original))))
+              where
+                0 reachedEarlier : Transitions first (rangeStart range)
+                reachedEarlier = appendTransitions (cutPrefix prefixCut) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)
+                0 reachedSplit : appendTransitions reachedEarlier (appendTransitions (rangeBody range) (cutSuffix bodyCut)) = target
+                reachedSplit = trans (appendTransitionsAssociative (cutPrefix prefixCut) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)
+                  (appendTransitions (rangeBody range) (cutSuffix bodyCut)))
+                  (trans (cong (\part => appendTransitions (cutPrefix prefixCut) (appendTransitions part (cutSuffix bodyCut))) (rangeDecomposition range)) exact)
+                0 oldSplit : appendTransitions (prefixToBlockOpening original) (appendTransitions (blockBody original) (traceAfterBlock original)) = source
+                oldSplit = trans (appendTransitionsAssociative (traceBeforeBlock original) (MoreTransitions (beginTransition (blockOpening original)) NoTransitions)
+                  (appendTransitions (blockBody original) (traceAfterBlock original))) (blockDecomposition original)
+                0 sourcePosition : (index : Nat) -> transitionCount (prefixToBlockOpening original) + index = transitionCount (traceBeforeBlock original) + S index
+                sourcePosition index = trans (cong (+ index) (transitionPrefixLength (traceBeforeBlock original) (beginTransition (blockOpening original))))
+                  (plusSuccRightSucc (transitionCount (traceBeforeBlock original)) index)
+                0 targetPosition : (index : Nat) -> transitionCount reachedEarlier + index = transitionCount (traceBeforeBlock original) + S index
+                targetPosition index = trans (cong (+ index) (transitionPrefixLength (cutPrefix prefixCut) (beginTransition (rangeOpening range))))
+                  (trans (cong (\count => S count + index) beforeCount) (plusSuccRightSucc (transitionCount (traceBeforeBlock original)) index))
+                0 bodyCount : transitionCount (rangeBody range) = transitionCount (blockBody original)
+                bodyCount = trans (sym (o19ActionWordLength (rangeBody range)))
+                  (trans (cong length (rangeBodyWord range)) (o19ActionWordLength (blockBody original)))
+                0 bodyPositions : (index : Nat) -> LT index (transitionCount (rangeBody range)) ->
+                  o19SitesPull (o19CrossingSites chain) (transitionCount reachedEarlier + index) = transitionCount (prefixToBlockOpening original) + index
+                bodyPositions index bound = trans (cong (o19SitesPull (o19CrossingSites chain)) (targetPosition index))
+                  (trans (unchanged (S index) (LTESucc (replace {p = LT index} bodyCount bound))) (sym (sourcePosition index)))
+                0 grammar : ActorLifecycleOnly nameEq selected (rangeBody range)
+                grammar = o19ReplayUntouchedBodyGrammar nameEq keyEq protocol source target chain sourceBundle targetBundle unique selected
+                  (prefixToBlockOpening original) (blockBody original) (traceAfterBlock original)
+                  reachedEarlier (rangeBody range) (cutSuffix bodyCut) oldSplit reachedSplit (rangeBodyWord range) bodyPositions (blockActorOnly original)
