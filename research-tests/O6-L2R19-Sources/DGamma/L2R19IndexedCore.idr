@@ -120,3 +120,18 @@ nativeOwnedSpanExcludesRoot (MoreTransitions _ rest) grammar tail Z root compone
 nativeOwnedSpanExcludesRoot (MoreTransitions _ rest) grammar tail (S position) root component
   (LTESucc afterStart) (LTESucc beforeEnd) found =
   nativeOwnedSpanExcludesRoot rest grammar tail position root component afterStart beforeEnd found
+
+||| A global lookup points to the exact located local edge under the
+||| checked three-way split, without comparing state names or words.
+export
+0 nativeActionAtSplitOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, start, end, last : SystemState name key value world error} ->
+  {core : Transitions start end} -> {global : Transitions first last} ->
+  (outside : Transitions first start) -> (tail : Transitions end last) ->
+  (0 split : appendTransitions outside (appendTransitions core tail) = global) ->
+  (action : Action name key value world error) -> (location : LocatedActionOccurrence action core) ->
+  nativeActionAt (transitionCount outside + locatedActionOrdinal location) global = Just action
+nativeActionAtSplitOccurrence {core} outside tail split action location =
+  trans (cong (nativeActionAt (transitionCount outside + locatedActionOrdinal location)) (sym split))
+    (trans (nativeActionAtAfterPrefix outside (appendTransitions core tail) (locatedActionOrdinal location))
+      (nativeActionAtLocated action location tail))
