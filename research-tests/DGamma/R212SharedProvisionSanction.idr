@@ -95,3 +95,17 @@ public export
 0 r212OriginalEarlyRight : CheckedEarlyApplication Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
   (r212FixtureState 2) (LBegin 0) LBeginTag
 r212OriginalEarlyRight = MkCheckedEarlyApplication _ Refl
+
+||| The native complete right body stays installed, including the forced
+||| root controls after the real Finish. This is not a full sanction.
+public export
+0 r212OriginalRightInstalled : InstalledTrace Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 (appendTransitions r212RightCore r212ForcedTail)
+r212OriginalRightInstalled =
+  InstalledStep (OInsert 1 (ChildOf 0) providerComponent) OInsertTag (r212CheckedAt (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)))))) Refl
+  (InstalledStep (ORetire 1) ORetireTag (r212CheckedAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions))))) Refl
+  (InstalledStep (LAdvance 0) LFinishTag (r212CheckedAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)))) Refl
+  (InstalledStep (ORemove 1) ORemoveTag (r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions))) Refl
+  (InstalledStep (OInsert 2 Root providerComponent) OInsertTag (r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)) Refl
+  (InstalledStep (ORetire 2) ORetireTag (r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions) Refl
+  (InstalledStep (ORemove 2) ORemoveTag (r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions Refl
+    (InstalledEnd Refl)))))))
