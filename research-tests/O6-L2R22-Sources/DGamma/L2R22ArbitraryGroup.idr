@@ -325,3 +325,29 @@ inheritedAnchorAt {name} {key} {world} {error} {value} nameEq keyEq whole first 
     nativeLe Z (S y) _ = Refl
     nativeLe (S x) (S y) (LTESucc earlier) = nativeLe x y earlier
     nativeLe (S x) Z ordered = absurd ordered
+
+||| The first actual catalog member is key-forced by its owned release.
+||| No condition on the number of ordered later births is needed.
+export
+0 firstCatalogMemberKeyForced : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {trace : Transitions initial final} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (first : RootCatalogEntry name key world error value) -> (later : List (RootCatalogEntry name key world error value)) -> (slot : Nat) ->
+  (0 actual : scanRootCatalog 0 whole = first :: later) ->
+  (0 released : scanReleaseOrdinals nameEq keyEq (catalogComponent first) 0 (catalogOrdinal first) whole = [slot]) ->
+  keyForcedOrdinal nameEq keyEq whole (catalogOrdinal first) = True
+firstCatalogMemberKeyForced nameEq keyEq whole first later slot actual released =
+  trans (cong (any (\entry => catalogOrdinal entry == catalogOrdinal first &&
+    not (null (scanReleaseOrdinals nameEq keyEq (catalogComponent entry) 0 (catalogOrdinal entry) whole)))) actual)
+    (rewrite selfEq (catalogOrdinal first) in rewrite released in alreadyTrue
+      (\entry => catalogOrdinal entry == catalogOrdinal first &&
+        not (null (scanReleaseOrdinals nameEq keyEq (catalogComponent entry) 0 (catalogOrdinal entry) whole))) later)
+  where
+    0 selfEq : (n : Nat) -> (n == n) = True
+    selfEq Z = Refl
+    selfEq (S n) = selfEq n
+    0 alreadyTrue : {a : Type} -> (test : a -> Bool) -> (xs : List a) ->
+      foldl (\acc, item => acc || test item) True xs = True
+    alreadyTrue test [] = Refl
+    alreadyTrue test (_ :: rest) = alreadyTrue test rest
