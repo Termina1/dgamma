@@ -17,6 +17,8 @@ import DGamma.CP5O20BlockResolverFrameSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19CartesianLengthSpike
 import DGamma.CP5O19ActualCartesianSpike
+import DGamma.CP5O19RootInputSeparationSpike
+import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19CartesianCursorSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
@@ -383,3 +385,25 @@ o19SanctionedControlActivationAtOrigin nameEq keyEq protocol swap source blocks 
       (\same => o19SanctionedControlNotRightOwnerAtOrigin nameEq keyEq protocol swap source blocks bundle safety unique current
         (locatedFirstAfterPrefix (cursorTrace current) earlier left (MoreTransitions right later) exact) there
         (replace {p = O19LocalControl controlled} (sym labelled) control) (trans same owned))
+
+||| A real core-only left block supplies the named one-external-block
+||| premise for these full selected traces (including their openings).
+||| This does NOT supply R208b's expanded WholeBlock/Reached packages.
+export
+0 o19SanctionedCoreLeftOneExternal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState : SystemState name key value world error} -> {source : Transitions initial finalState} ->
+  {blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source} ->
+  {bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source} ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  ActorLifecycleCore nameEq (actorLeft swap) (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  O19AtMostOneExternalBlock nameEq
+    (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
+o19SanctionedCoreLeftOneExternal nameEq swap safety core =
+  Left (NoRootOrchestrationStep (beginTransition (blockOpening (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+    (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (o19ActivationInternal nameEq (beginTransition (blockOpening (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))) (PaperBeginStep Refl Refl))
+    (o19ExpandedCoreNoRoot core))
