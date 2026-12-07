@@ -166,3 +166,9 @@ pairProvisionEdge (Fired nameEq keyEq action tag checked) observed =
     PairRetire => ()
     PairBegin => ()
     PairFinish found => (Refl, Right found)
+
+0 pairProvisionFold : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> PairReadSpine trace -> ProvisionRowReads trace
+pairProvisionFold PairReadEnd = ProvisionRowsEnd
+pairProvisionFold (PairReadHead edge rest observed tail) =
+  ProvisionRowsStep edge rest (pairProvisionEdge edge observed) (pairProvisionFold tail)
