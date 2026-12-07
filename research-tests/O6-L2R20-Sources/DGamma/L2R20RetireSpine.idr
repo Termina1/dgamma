@@ -1,0 +1,44 @@
+module DGamma.L2R20RetireSpine
+
+import Builtin
+import Prelude.Types
+import Prelude.Basics
+import Prelude.Interfaces
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5Extensional
+import DGamma.L2R5ExtensionalRetire
+import DGamma.L2R6Iteration
+import DGamma.L2R8NativeWords
+import DGamma.L2R10PhaseScan
+import DGamma.L2R18NativePassage
+import DGamma.L2R20RetireSquare
+import Data.DPair
+import Data.List
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Honest source domain: a finite snoc run of physical checked child Retires
+||| owned by one actor foreign to the selected root. The index is the actual
+||| native trace, and the count is independent of saturating rootDistance.
+public export
+data RetireSpine : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name -> DecEq key -> name -> name -> Nat ->
+  {first, last : SystemState name key value world error} -> Transitions first last -> Type where
+  RetireEmpty : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+    (state : SystemState name key value world error) -> RetireSpine nameEq keyEq root owner 0 (NoTransitions {state})
+  RetireSnoc : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} -> {n : Nat} ->
+    {first, cut, last : SystemState name key value world error} -> {pre : Transitions first cut} ->
+    (earlier : RetireSpine nameEq keyEq root owner n pre) ->
+    (latest : ForeignRetire name key world error value nameEq keyEq root owner cut last) ->
+    RetireSpine nameEq keyEq root owner (S n) (appendTransitions pre (MoreTransitions (foreignRetireEdge latest) NoTransitions))
