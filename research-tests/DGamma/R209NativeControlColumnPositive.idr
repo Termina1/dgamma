@@ -57,3 +57,9 @@ r209ColumnState (S (S (S (S (S _))))) = MkSystemState ()
     (replaceBinding @{r45NameEq} 2 (MkFiber r45Child Root False emptyOwned (Reloading [] id EmptyView))
     (insertBinding @{r45NameEq} 2 (freshFiber r45Child Root)
     (replaceBinding @{r45NameEq} 0 (MkFiber r45Parent Root False emptyOwned (Active id EmptyView)) r45SourceFinalRegistry) Refl))))
+
+||| Both exact native activation edges at the child-release cut.
+public export
+0 r209ColumnSpine : Transitions (r209ColumnState 2) (r209ColumnState 4)
+r209ColumnSpine = MoreTransitions (Fired {before = r209ColumnState 2} {afterState = r209ColumnState 3} r45NameEq r45KeyEq (LBegin 2) LBeginTag Refl)
+  (MoreTransitions (Fired {before = r209ColumnState 3} {afterState = r209ColumnState 4} r45NameEq r45KeyEq (LAdvance 2) LFinishTag Refl) NoTransitions)
