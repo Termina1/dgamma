@@ -90,3 +90,20 @@ root5SharedPrefix =
      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (anchorState 6)
        (passageNewRoot anchorPrimitivePassage) NoTransitions
        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (anchorState 10))))
+
+||| Reach the new frontier by reusing the authentic prefix, firing Root5
+||| earlier, then retiring child3 with the square's exact witness.
+public export
+0 root5Advanced :
+  (trace : Transitions (anchorState 0) (root5EarlyState True) **
+    DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace)
+root5Advanced = pack (appendAvailability (snd root5SharedPrefix)
+  (nativePairTrail (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorState 10)
+    (root5EarlyState False) (root5EarlyState True) (OInsert 5 Root (anchorComponent False)) (ORetire 3)
+    OInsertTag ORetireTag (earlyChecked root5TerminalSquare) (laterChecked root5TerminalSquare)))
+  where
+    0 pack : {0 trace : Transitions (anchorState 0) (root5EarlyState True)} ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace ->
+      (actual : Transitions (anchorState 0) (root5EarlyState True) **
+        DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) actual)
+    pack {trace} trail = (trace ** trail)
