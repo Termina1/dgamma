@@ -88,3 +88,10 @@ public export
    rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 8 r212FixtureTrace = Just (ORemove 1),
    rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 9 r212FixtureTrace = Just (OInsert 2 Root providerComponent))
 r212OriginalSharedCutOrdinals = (Refl, Refl, Refl, Refl)
+
+||| Actual early right opening at the left pre-Begin cut. There is no
+||| speculative early edge or independence/selector premise in this check.
+public export
+0 r212OriginalEarlyRight : CheckedEarlyApplication Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (r212FixtureState 2) (LBegin 0) LBeginTag
+r212OriginalEarlyRight = MkCheckedEarlyApplication _ Refl
