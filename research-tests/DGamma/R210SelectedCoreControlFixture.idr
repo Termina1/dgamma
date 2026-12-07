@@ -17,6 +17,12 @@ import DGamma.CP5O19CartesianColumnsSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
 import DGamma.CP5O19ReachedDecompositionSpike
 import DGamma.R45BareDiamondDisciplineCounterexamplePositive
+import DGamma.CP4Support
+import DGamma.CP4SupportSolution
+import DGamma.CP4RecoveryEffectRespect
+import DGamma.CP4DeletionSelectedForeignLifecycleAnchorEndpoint
+import DGamma.R39RelationalMapAlgebraPositive
+import DGamma.Unified
 import DGamma.R210EmptyControlReplayPositive
 import Data.List
 import Data.List.Elem
@@ -178,3 +184,37 @@ r210FixtureDecomposition = MkActorBlockDecomposition pick ordered
     ordered _ _ ain bin (BeforeThere following) = case following of
       BeforeHere absent => void (uninhabited absent)
       BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
+
+0 r210CoreStructural :
+  (AlignedTransitions Nat R45Key Unit String R45Value r45NameEq r45KeyEq r210CoreTrace,
+   RegistrationDiscipline r45Protocol r45NameEq r210CoreTrace,
+   TraceComponentsTotal r45NameEq r45KeyEq r210CoreTrace)
+r210CoreStructural =
+  ((AlignedStep (OInsert 4 Root r45Child) OInsertTag Refl _
+    (AlignedStep (OInsert 5 Root r45Parent) OInsertTag Refl _
+    (AlignedStep (LBegin 4) LBeginTag Refl _
+    (AlignedStep (LAdvance 4) LFinishTag Refl _
+    (AlignedStep (LBegin 5) LBeginTag Refl _
+    (AlignedStep (OInsert 6 (ChildOf 5) r45Child) OInsertTag Refl _
+    (AlignedStep (ORetire 6) ORetireTag Refl _
+    (AlignedStep (ORemove 6) ORemoveTag Refl _
+    (AlignedStep (LAdvance 5) LFinishTag (DPair.snd r210CoreFinish) _
+      AlignedEnd))))))))),
+  (RegistrationDisciplineStep (r210CoreEdge FZ) _ (1 ** Refl)
+    (RegistrationDisciplineStep (r210CoreEdge (FS FZ)) _ (0 ** Refl)
+    (RegistrationDisciplineStep (r210CoreEdge (FS (FS FZ))) _ ()
+    (RegistrationDisciplineStep (r210CoreEdge (FS (FS (FS FZ)))) _ ()
+    (RegistrationDisciplineStep (r210CoreEdge (FS (FS (FS (FS FZ))))) _ ()
+    (RegistrationDisciplineStep (r210CoreEdge (FS (FS (FS (FS (FS FZ)))))) _ (MkParentRegistrationYield r45ParentBegun Refl r45YieldingStep [] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl,
+        ChildRetiredBeforeParent (ChildRetiresNow (r210CoreEdge (FS (FS (FS (FS (FS (FS FZ))))))) _ Refl))
+    (RegistrationDisciplineStep (r210CoreEdge (FS (FS (FS (FS (FS (FS FZ))))))) _ ()
+    (RegistrationDisciplineStep (r210CoreEdge (FS (FS (FS (FS (FS (FS (FS FZ)))))))) _ ()
+    (RegistrationDisciplineStep (Fired r45NameEq r45KeyEq (LAdvance 5) LFinishTag (DPair.snd r210CoreFinish)) _ ()
+      RegistrationDisciplineEnd))))))))),
+  totalOnR45 r210CoreTrace)
+  where
+    0 totalOnR45 : {start, end : SystemState Nat R45Key R45Value Unit String} ->
+      (trace : Transitions start end) -> TraceComponentsTotal r45NameEq r45KeyEq trace
+    totalOnR45 NoTransitions = TraceComponentsTotalEnd
+    totalOnR45 (MoreTransitions step rest) = TraceComponentsTotalStep step rest
+      (\fiber, found, active, key, member => case key of _ impossible) (totalOnR45 rest)
