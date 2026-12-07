@@ -88,3 +88,29 @@ record RootRetireSwap (name, key, world, error : Type) (value : key -> Type)
   swappedRetire : ForeignRetire name key world error value nameEq keyEq root owner earlyRootState swappedLocalEnd
   0 swappedChildExact : retiredChild swappedRetire = retiredChild original
   0 swappedLocalEndpoint : RegistryExtensional name key world error value nameEq oldEnd swappedLocalEnd
+
+||| Consume the original native pair to produce both checked alternate
+||| edges, rederive the late child lookup, and retain the actual endpoint.
+export
+0 swapForeignRetire : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, owner : name) ->
+  (component : Component key value world error) ->
+  {source, middle, oldEnd : SystemState name key value world error} ->
+  (original : ForeignRetire name key world error value nameEq keyEq root owner source middle) ->
+  (0 oldRoot : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) middle = Just (OInsertTag, oldEnd)) ->
+  RootRetireSwap name key world error value nameEq keyEq root owner component {oldEnd = oldEnd} original
+swapForeignRetire nameEq keyEq root owner component {source} {middle} {oldEnd} original oldRoot =
+  case checkedRootBeforeRetire nameEq keyEq root (retiredChild original) component source middle oldEnd
+    (retireDifferent original) (retireSourceValid original) (retireChecked original) oldRoot of
+    (early ** earlyCheck) =>
+      case produceRetireClassifierSquare nameEq keyEq (retiredChild original) owner root (retiredPayload original)
+        component source middle oldEnd early (retireFound original) (retireParent original)
+        (retireForeign original) (retireDifferent original) (retireSourceValid original) (retireChecked original) oldRoot earlyCheck of
+        MkClassifierSquare earlyState end earlyOk lateOk admitted free same =>
+          MkRootRetireSwap earlyState end earlyOk
+            (MkForeignRetire (retiredChild original) (retiredPayload original)
+              (trans (childForeignLookupFrame nameEq keyEq (retiredChild original)
+                (OInsert root Root component) OInsertTag earlyOk (retireDifferent original)) (retireFound original))
+              (retireParent original) (retireForeign original) (retireDifferent original)
+              (checkedActionTargetValid nameEq keyEq (OInsert root Root component) source earlyState OInsertTag earlyOk) lateOk)
+            Refl same
