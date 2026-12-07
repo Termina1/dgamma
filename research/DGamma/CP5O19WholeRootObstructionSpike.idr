@@ -39,3 +39,22 @@ public export
 o19RootBirthWord NoTransitions = []
 o19RootBirthWord (MoreTransitions step rest) =
   o19RootBirthHead (transitionAction step) ++ o19RootBirthWord rest
+
+0 o19InternalBirthHead :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, next : SystemState name key value world error} ->
+  (step : Transition first next) -> (RootOrchestrationStep nameEq step -> Void) ->
+  o19RootBirthHead (transitionAction step) = []
+o19InternalBirthHead step excluded = actionShape (transitionAction step) Refl
+  where
+    0 actionShape : (observed : Action name key value world error) ->
+      transitionAction step = observed -> o19RootBirthHead observed = []
+    actionShape (OInsert root Root component) exact = void (excluded (RootInsertStep exact))
+    actionShape (OInsert child (ChildOf parent) component) exact = Refl
+    actionShape (ORetire owner) exact = Refl
+    actionShape (ORemove owner) exact = Refl
+    actionShape (LBegin owner) exact = Refl
+    actionShape (LAdvance owner) exact = Refl
+    actionShape (LDivert owner) exact = Refl
+    actionShape (LLeave owner) exact = Refl
+    actionShape (LUnload owner) exact = Refl
