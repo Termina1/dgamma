@@ -38,3 +38,11 @@ ProvisionAdvanceRead nameEq actor source =
       Just (setFiberLifecycle (freshFiber (MkComponent toyEmptySpec toyEmptySpec []) Root) (Reloading [] id EmptyView)))
     (lookupFiber @{nameEq} actor (registry source) =
       Just (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView)))
+
+public export
+ProvisionEdgeRead : {first, next : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  Transition first next -> Type
+ProvisionEdgeRead {first} (Fired nameEq keyEq (LAdvance actor) tag checked) =
+  (tag = LFinishTag, ProvisionAdvanceRead nameEq actor first)
+ProvisionEdgeRead (Fired _ _ (LUnload _) _ _) = Void
+ProvisionEdgeRead (Fired _ _ _ _ _) = Unit
