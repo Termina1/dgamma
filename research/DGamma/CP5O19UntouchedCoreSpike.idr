@@ -332,3 +332,62 @@ o19ReachUntouchedCoreInFrame nameEq keyEq protocol source target chain sourceBun
               MkO19MeasuredBlock reached start width => MkO19MeasuredBlock reached
                 (trans start (trans (cutLeftCount prefixCut) (untouchedFrameBeforeCount frame)))
                 (trans width (trans (cutLeftCount bodyCut) (o19ActionWordLength (actorBlockTrace original))))
+
+||| Both selected measured core ranges, obtained from the same existing
+||| native column run as the untouched blocks.  Right begins at old left;
+||| left follows it immediately, and each keeps its original width.
+export
+0 o19ReachedSelectedMeasured :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  {left, right : name} ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  ActorLifecycleCore nameEq left (blockBody leftBlock) -> ActorLifecycleCore nameEq right (blockBody rightBlock) ->
+  (run : O19ColumnRun name key world error value protocol nameEq keyEq source (traceBeforeBlock leftBlock)
+    (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock))) ->
+  (O19MeasuredBlock name key world error value nameEq keyEq right (cursorTrace (columnCursor run))
+    (transitionCount (traceBeforeBlock leftBlock)) (actorBlockTransitionCount rightBlock),
+   O19MeasuredBlock name key world error value nameEq keyEq left (cursorTrace (columnCursor run))
+    (transitionCount (traceBeforeBlock leftBlock) + actorBlockTransitionCount rightBlock) (actorBlockTransitionCount leftBlock))
+o19ReachedSelectedMeasured nameEq keyEq protocol source leftBlock rightBlock ordered bundle unique leftCore rightCore run =
+  consume (o19ColumnLeftCut (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+    (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run)
+  where
+    0 rightSize : transitionCount (columnRight run) = actorBlockTransitionCount rightBlock
+    rightSize = trans (sym (o19ActionWordLength (columnRight run))) (trans (cong length (columnRightWord run))
+      (o19ActionWordLength (actorBlockTrace rightBlock)))
+    0 consume : (cut : O19WordCut name key world error value (o19ActionWord (actorBlockTrace leftBlock))
+      (o19ActionWord (traceAfterBlock rightBlock)) (columnRest run)) ->
+      (O19MeasuredBlock name key world error value nameEq keyEq right (cursorTrace (columnCursor run))
+        (transitionCount (traceBeforeBlock leftBlock)) (actorBlockTransitionCount rightBlock),
+       O19MeasuredBlock name key world error value nameEq keyEq left (cursorTrace (columnCursor run))
+        (transitionCount (traceBeforeBlock leftBlock) + actorBlockTransitionCount rightBlock) (actorBlockTransitionCount leftBlock))
+    consume cut = case o19ColumnCutAligned (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+      (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run cut of
+        (rightAligned, leftAligned, _) =>
+          case o19MeasureReachedCore nameEq keyEq protocol right source (cursorTrace (columnCursor run)) (cursorDerivation (columnCursor run))
+            bundle (cursorBundle (columnCursor run)) unique rightBlock rightCore
+            (traceBeforeBlock leftBlock) (columnRight run) (columnRest run) (columnDecomposition run)
+            (o19BeginRangeObserved nameEq keyEq right (columnRight run) (o19ActionWord (blockBody rightBlock)) rightAligned (columnRightWord run))
+            (fst (fst (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+            (snd (fst (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut))) of
+              MkO19MeasuredBlock movedRight rightStart rightWidth =>
+                case o19MeasureReachedCore nameEq keyEq protocol left source (cursorTrace (columnCursor run)) (cursorDerivation (columnCursor run))
+                  bundle (cursorBundle (columnCursor run)) unique leftBlock leftCore
+                  (appendTransitions (traceBeforeBlock leftBlock) (columnRight run)) (cutPrefix cut) (cutSuffix cut)
+                  (trans (appendTransitionsAssociative (traceBeforeBlock leftBlock) (columnRight run) (appendTransitions (cutPrefix cut) (cutSuffix cut)))
+                    (o19ColumnCutDecomposition (traceBeforeBlock leftBlock) (o19ActionWord (actorBlockTrace leftBlock))
+                      (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock)) run cut))
+                  (o19BeginRangeObserved nameEq keyEq left (cutPrefix cut) (o19ActionWord (blockBody leftBlock)) leftAligned (cutLeftWord cut))
+                  (fst (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut)))
+                  (snd (snd (o19ExpandedOutsideLifecycle leftBlock rightBlock ordered run cut))) of
+                    MkO19MeasuredBlock movedLeft leftStart leftWidth =>
+                      (MkO19MeasuredBlock movedRight rightStart (trans rightWidth rightSize),
+                       MkO19MeasuredBlock movedLeft (trans leftStart (trans (o19TransitionCountAppend (traceBeforeBlock leftBlock) (columnRight run))
+                         (cong (transitionCount (traceBeforeBlock leftBlock) +) rightSize)))
+                         (trans leftWidth (trans (cutLeftCount cut) (o19ActionWordLength (actorBlockTrace leftBlock)))))
