@@ -84,3 +84,9 @@ pairReadReset before nameEq keyEq _ _ PairRemove = RuntimeClear nameEq (\origin 
 pairReadReset before nameEq keyEq _ _ PairRetire = RuntimeIdle (\origin => Refl)
 pairReadReset before nameEq keyEq _ _ PairBegin = RuntimeIdle (\origin => Refl)
 pairReadReset before nameEq keyEq _ _ (PairFinish found) = RuntimeClear nameEq (pairFinishClears nameEq keyEq _ before found)
+
+||| Read only the fields of the actual transition; the checked equation is
+||| carried by the value but not inspected or compared to another proof.
+0 pairActionAt : {before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  Transition before afterState -> Type
+pairActionAt {before} (Fired nameEq keyEq action tag checked) = PairActionRead before nameEq keyEq action tag
