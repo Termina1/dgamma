@@ -81,3 +81,29 @@ record ProvisionStageSemantics
       (setEffectTable @{stageNameEq} actor emptyContext origin)
       (yieldedInverseEffectMap stageNameEq stageKeyEq actor toyEmptySpec id)
       (MkIteratorContinuation {deps = []} {provision = toyEmptySpec} []))
+
+||| Inversion on the native occurrence and actual remaining singleton. An
+||| idle Finish cannot produce a stage; registration Finish does produce a
+||| stage with the original no-dependency, constant tagged callback.
+public export
+0 observeProvisionStage : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> {actor : Nat} -> ProvisionRowReads trace ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor trace) -> ProvisionStageSemantics stage
+observeProvisionStage rows
+  (StageFromAdvance {before} {afterState} nameEq keyEq actor tag checked position fiber found remaining acc view life step rest partialSuffix) =
+    case observedProvisionEdge (Fired {before} {afterState} nameEq keyEq (LAdvance actor) tag checked) rows position of
+      (_, Left idle) => case justInjective (trans (sym found) idle) of
+        Refl => case life of
+          Refl => void (noStage partialSuffix)
+      (_, Right parent) => case justInjective (trans (sym found) parent) of
+        Refl => case life of
+          Refl => case partialSuffix of
+            SuffixHere => MkProvisionStageSemantics nameEq keyEq
+              (\(MkEffectState ambient tables) =>
+                rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables actor)) in Refl)
+            SuffixLater none => void (noStage none)
+  where
+    0 noStage : {item : Type} -> {head : item} -> {tail : List item} ->
+      ReachableSuffix [] (head :: tail) -> Void
+    noStage SuffixHere impossible
+    noStage (SuffixLater earlier) impossible
