@@ -624,6 +624,44 @@ o20NoGeneratedChildAtOccurrence right (NoGeneratedChildStep _ _ rejected _) _ Oc
 o20NoGeneratedChildAtOccurrence right (NoGeneratedChildStep _ _ _ later) step (OccursLater occurs) parent component same =
   o20NoGeneratedChildAtOccurrence right later step occurs parent component same
 
+||| Native occurrence analysis combines the original child restriction and
+||| the named right-root/control exclusion. These premises describe actions,
+||| not lookup equality, resolver equality or Begin success.
+export
+0 o20ExpandedActorBodyForeignOwners :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (left, right : name) -> Not (right = left) ->
+  {first, finalState : SystemState name key value world error} ->
+  (body : Transitions first finalState) -> ActorLifecycleOnly nameEq left body ->
+  NoGeneratedChild right body -> O20AttachedRightOwnerExclusion name key world error value right body ->
+  {before, afterState : SystemState name key value world error} ->
+  (step : Transition before afterState) -> OccursIn step body ->
+  Not (right = actionOwner (transitionAction step))
+o20ExpandedActorBodyForeignOwners nameEq left right distinct body only noChild excluded step occurs same =
+  case o19AttachedBodyOccurrence step (o19ObserveAttachedBody nameEq left body only) occurs of
+    (_ ** (_ ** AttachedLifecycle lifecycle owned)) =>
+      distinct (trans same (trans (sym (o19TransitionActorOwner step)) owned))
+    (_ ** (_ ** AttachedChildInsert child component inserted)) =>
+      o20NoGeneratedChildAtOccurrence right noChild step occurs left component
+        (trans inserted (cong (\owner => OInsert owner (ChildOf left) component)
+          (sym (trans same (cong actionOwner inserted)))))
+    (_ ** (_ ** AttachedChildRetire child fiber found parent retiredAction)) =>
+      excludesRightRetire excluded step occurs
+        (trans retiredAction (cong ORetire (sym (trans same (cong actionOwner retiredAction)))))
+    (_ ** (_ ** AttachedChildRemove child fiber found parent removedAction)) =>
+      excludesRightRemove excluded step occurs
+        (trans removedAction (cong ORemove (sym (trans same (cong actionOwner removedAction)))))
+    (_ ** (_ ** AttachedRootInsert root component prior inserted forced)) =>
+      excludesRightRootInsert excluded step occurs component
+        (trans inserted (cong (\owner => OInsert owner Root component)
+          (sym (trans same (cong actionOwner inserted)))))
+    (_ ** (_ ** AttachedRootRetire root fiber prior bundled found parent retiredAction)) =>
+      excludesRightRetire excluded step occurs
+        (trans retiredAction (cong ORetire (sym (trans same (cong actionOwner retiredAction)))))
+    (_ ** (_ ** AttachedRootRemove root fiber prior bundled found parent removedAction)) =>
+      excludesRightRemove excluded step occurs
+        (trans removedAction (cong ORemove (sym (trans same (cong actionOwner removedAction)))))
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
