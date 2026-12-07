@@ -150,3 +150,16 @@ advancedRoot4DisplacesRemove {new} passage atSelectedBirth selectedRoot selected
       (passageNewCross passage) (passageNewTail passage) (passageNewSplit passage))
       (cong Just (trans (passageNewCrossAction passage)
         (fst (advancedRoot4Crossing passage atSelectedBirth selectedRoot selectedComponent)))))
+
+||| Labels may be transported by a word equation; THIS observation says
+||| nothing about the source states, endpoints, dictionaries or release keys.
+export
+0 nativeActionAtWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (slot : Nat) -> nativeActionAt slot trace = head' (drop slot (nativeActionWord trail))
+nativeActionAtWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) Z = Refl
+nativeActionAtWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) (S slot) = Refl
+nativeActionAtWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag ok) rest later) Z = Refl
+nativeActionAtWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag ok) rest later) (S slot) =
+  nativeActionAtWord later slot
