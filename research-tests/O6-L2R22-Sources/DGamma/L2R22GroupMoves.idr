@@ -192,3 +192,15 @@ admittedOrderedRetire {name} {key} {world} {error} {value} {nameEq} {keyEq} {see
   where
     0 firstEdge : Transition boundary afterFirst
     firstEdge = Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck
+
+||| Count constructors of the old finite iteration, not the current scalar.
+export
+0 admittedIterationLength : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldEnd, newEnd : SystemState name key value world error} ->
+  {oldTrace : Transitions initial oldEnd} -> {newTrace : Transitions initial newEnd} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value newTrace} ->
+  DistanceIteration nameEq keyEq oldTrail newTrail -> Nat
+admittedIterationLength (IterationDone trail) = 0
+admittedIterationLength (IterationMove move rest) = S (admittedIterationLength rest)
