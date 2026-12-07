@@ -213,3 +213,10 @@ forwardGeneratorProjectsStage (StageFromAdvance ne ke _ tag checked location fib
   traceGeneratorMap (IteratorYieldedGenerator stage yieldOrigin) probe = undo probe
 yieldedGeneratorProjectsStage (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach) yieldOrigin probe next undo continuation observed =
   rewrite observed in Refl
+
+||| The concrete read fold licenses the R213 inversion of *every* native
+||| stage, so the two singleton suffixes yield no-dependency resets.
+0 pairStageSemantics : {actor : Nat} ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor (licensedTrace r213PairPlan)) ->
+  ProvisionStageSemantics stage
+pairStageSemantics = observeProvisionStage r214PairProvisionReads
