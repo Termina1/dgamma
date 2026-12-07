@@ -220,3 +220,13 @@ yieldedGeneratorProjectsStage (StageFromAdvance ne ke _ tag checked location fib
   (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor (licensedTrace r213PairPlan)) ->
   ProvisionStageSemantics stage
 pairStageSemantics = observeProvisionStage r214PairProvisionReads
+
+0 pairStageEffectRuns : {actor : Nat} ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor (licensedTrace r213PairPlan)) ->
+  (semantics : ProvisionStageSemantics stage) -> (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  iteratorStageEffect stage origin = Just
+    (setEffectTable @{stageNameEq semantics} actor emptyContext origin,
+     yieldedInverseEffectMap (stageNameEq semantics) (stageKeyEq semantics) actor toyEmptySpec id,
+     MkIteratorContinuation {deps = []} {provision = toyEmptySpec} [])
+pairStageEffectRuns stage semantics origin =
+  stageEffectProjectsYield stage origin _ _ _ (stageEvaluates semantics origin)
