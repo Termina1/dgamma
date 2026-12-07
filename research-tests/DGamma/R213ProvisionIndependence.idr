@@ -46,3 +46,15 @@ ProvisionEdgeRead {first} (Fired nameEq keyEq (LAdvance actor) tag checked) =
   (tag = LFinishTag, ProvisionAdvanceRead nameEq actor first)
 ProvisionEdgeRead (Fired _ _ (LUnload _) _ _) = Void
 ProvisionEdgeRead (Fired _ _ _ _ _) = Unit
+
+||| Trace-local runtime class; no assumptions about states at arbitrary
+||| application origins, and no association of action values to ordinals.
+public export
+data ProvisionRowReads : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  Transitions first last -> Type where
+  ProvisionRowsEnd : {state : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    ProvisionRowReads (NoTransitions {state})
+  ProvisionRowsStep : {first, next, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    (head : Transition first next) -> (rest : Transitions next last) ->
+    (0 observed : ProvisionEdgeRead head) -> ProvisionRowReads rest ->
+    ProvisionRowReads (MoreTransitions head rest)
