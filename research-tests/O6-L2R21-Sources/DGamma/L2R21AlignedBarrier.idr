@@ -139,3 +139,14 @@ selectedAlignedPassage candidate = MkNativeRootPassage 4 (anchorComponent True) 
   (passageOldTail advancedRoot4DiagnosticPassage) (alignedSuffix candidate)
   (passageOldTailTrail advancedRoot4DiagnosticPassage) (alignedSuffixTrail candidate)
   Refl Refl Refl Refl Refl Refl (sym (alignedTailLabels candidate))
+
+||| The moved Root4 cannot change child2 at the actual source of Remove2.
+||| This uses the candidate's native check, not the diagnostic target state.
+public export
+0 selectedReleaseSourceLookup : {last : SystemState Nat Bool (\key => Unit) Unit String} -> (candidate : AlignedSelectedRoot4 last) ->
+  lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    @{fst fixtureDictionaries} 2 (registry (movedSource candidate)) =
+      Just (retireFiber (freshFiber (anchorComponent False) (ChildOf 0)))
+selectedReleaseSourceLookup candidate = trans
+  (childForeignLookupFrame (fst fixtureDictionaries) (snd fixtureDictionaries) 2 {before = anchorState 5} {afterState = movedSource candidate} (OInsert 4 Root (anchorComponent True))
+    OInsertTag (movedCheck candidate) (\same => case same of Refl impossible)) Refl
