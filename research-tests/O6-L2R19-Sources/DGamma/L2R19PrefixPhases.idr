@@ -146,3 +146,46 @@ intervalFromPrefixTests nameEq keyEq prefixTrail component slot releaseBit histo
           (authentic ** intervalAtAcceptedOrdinal nameEq prefixTrail authentic component slot release ordinal
             (replace {p = \selected => phaseReleaseCheck nameEq selected 0 slot False (phaseEvents nameEq prefixTrail) = True}
               (phaseReleaseActorIdentity nameEq prefixTrail authentic actor component release slot flag ordinal event) history))
+
+||| Consume one checked prefix seed. The sealed interval is produced from
+||| observations, not presupposed; it keeps its physical release and life.
+export
+0 phaseFromPrefixHit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, boundary, last : SystemState name key value world error} ->
+  {pre : Transitions first boundary} -> {trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (suffix : Transitions boundary last) -> (0 split : appendTransitions pre suffix = trace) ->
+  (entry : RootCatalogEntry name key world error value) -> (slot : Nat) ->
+  (0 anchor : anchorOf nameEq keyEq trail (catalogOrdinal entry) = Just (S slot)) ->
+  (0 beforeBirth : LTE (S slot) (catalogOrdinal entry)) ->
+  AnyHit (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail) ->
+  ForcedRootPhase name key world error value nameEq keyEq trail entry
+phaseFromPrefixHit nameEq keyEq prefixTrail trail suffix split entry slot anchor beforeBirth
+  (MkAnyHit seed member accepted) =
+  case intervalFromPrefixTests nameEq keyEq prefixTrail (catalogComponent seed) slot
+    (boolAndLeft (elemDec slot (releaseOrdinalScan nameEq keyEq (catalogComponent seed) prefixTrail))
+      (prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail)) releaseBits)
+    (boolAndRight (elemDec slot (releaseOrdinalScan nameEq keyEq (catalogComponent seed) prefixTrail))
+      (prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail)) releaseBits) of
+    (actor ** interval) => phaseFromPreservedPrefixInterval nameEq keyEq trail suffix split entry seed slot actor member
+      (lteReflectsLTE (catalogOrdinal seed) (catalogOrdinal entry)
+        (boolAndLeft (lte (catalogOrdinal seed) (catalogOrdinal entry))
+          (keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed)) seedBits))
+      (boolAndRight (lte (catalogOrdinal seed) (catalogOrdinal entry))
+        (keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed)) seedBits)
+      anchor beforeBirth interval
+  where
+    0 seedBits : lte (catalogOrdinal seed) (catalogOrdinal entry) &&
+      keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed) = True
+    seedBits = boolAndLeft
+      (lte (catalogOrdinal seed) (catalogOrdinal entry) && keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed))
+      (elemDec slot (releaseOrdinalScan nameEq keyEq (catalogComponent seed) prefixTrail) &&
+        prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail)) accepted
+    0 releaseBits : elemDec slot (releaseOrdinalScan nameEq keyEq (catalogComponent seed) prefixTrail) &&
+      prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail) = True
+    releaseBits = boolAndRight
+      (lte (catalogOrdinal seed) (catalogOrdinal entry) && keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed))
+      (elemDec slot (releaseOrdinalScan nameEq keyEq (catalogComponent seed) prefixTrail) &&
+        prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail)) accepted
