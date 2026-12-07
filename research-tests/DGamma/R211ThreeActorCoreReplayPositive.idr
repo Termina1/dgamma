@@ -85,3 +85,7 @@ r211Edge (FS (FS (FS (FS (FS FZ))))) = Fired r23NameEq r23KeyEq (LBegin 2) LBegi
 r211Edge (FS (FS (FS (FS (FS (FS FZ)))))) = Fired r23NameEq r23KeyEq (LAdvance 2) LFinishTag Refl
 r211Edge (FS (FS (FS (FS (FS (FS (FS FZ))))))) = Fired r23NameEq r23KeyEq (LBegin 3) LBeginTag Refl
 r211Edge (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) = Fired r23NameEq r23KeyEq (LAdvance 3) LFinishTag Refl
+
+public export
+0 r211Trace : Transitions (r211State 0) (r211State 9)
+r211Trace = (MoreTransitions (r211Edge FZ) (MoreTransitions (r211Edge (FS FZ)) (MoreTransitions (r211Edge (FS (FS FZ))) (MoreTransitions (r211Edge (FS (FS (FS FZ)))) (MoreTransitions (r211Edge (FS (FS (FS (FS FZ))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r211Edge (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions)))))))))
