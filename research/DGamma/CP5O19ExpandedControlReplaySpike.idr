@@ -8,6 +8,9 @@ import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19AttachedTransportSpike
+import DGamma.CP5O19CartesianCursorSpike
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5ConfluenceCanonicalSortSpike
 import Data.List
 import Data.Maybe
 import Decidable.Equality
@@ -183,3 +186,42 @@ o19ActivationControlReplay nameEq keyEq protocol source earlier left right later
                 (SkipRightInternal (movedLeft diamond) NoTransitions
                   (o19ActivationInternal nameEq (movedLeft diamond) (movedLeftActivationBranch diamond activation))
                   SameExternalOrchestrationEnd))), earlyFound))
+
+||| Produce a nonempty native node on the exact current cursor and retain
+||| its own new uniqueness proof. Nothing is re-run at a separate endpoint.
+export
+0 o19AdvanceActivationControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, first, middle, last : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} ->
+  (cursor : O19ReachedCursor name key world error value protocol nameEq keyEq source) ->
+  (earlier : Transitions initial first) -> (left : Transition first middle) -> (right : Transition middle last) ->
+  (later : Transitions last (cursorFinal cursor)) ->
+  (appendTransitions earlier (MoreTransitions left (MoreTransitions right later)) = cursorTrace cursor) ->
+  PaperActivationStep left ->
+  {controlled : name} -> {action : Action name key value world error} ->
+  O19LocalControl controlled action -> transitionAction right = action ->
+  Not (controlled = transitionActor left) ->
+  (fiber : Fiber name key value world error) ->
+  lookupFiber @{nameEq} controlled (registry middle) = Just fiber ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+    (result : AdjacentSwapResult name key world error value protocol nameEq keyEq (cursorTrace cursor) earlier left right later diamond **
+      (NonEmptyFiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq (cursorTrace cursor) (swappedTrace result),
+       UniqueRawNameInsertions name key world error value nameEq keyEq (swappedTrace result),
+       lookupFiber @{nameEq} controlled (registry first) = Just fiber)))
+o19AdvanceActivationControl {name} {key} {world} {error} {value} nameEq keyEq protocol cursor earlier left right later decomposition
+  activation control action distinct fiber found =
+  case o19ActivationControlReplay nameEq keyEq protocol (cursorTrace cursor) earlier left right later decomposition
+    (cursorBundle cursor) activation control action distinct fiber found of
+      (diamond ** (result, beforeFound)) =>
+        (diamond ** (result **
+          (NonEmptyAdjacentSwap (cursorTrace cursor) earlier left right later
+            (AdjacentActivationOrchestration left right activation (o19ControlOrchestration right control action))
+            diamond result (swappedTrace result) FiniteAdjacentSwapDone,
+           uniqueInsertionsAfterFiniteDerivation name key world error value protocol nameEq keyEq
+             (FiniteAdjacentSwapStep (cursorTrace cursor) earlier left right later
+               (AdjacentActivationOrchestration left right activation (o19ControlOrchestration right control action))
+               diamond result (swappedTrace result) FiniteAdjacentSwapDone) (cursorUnique cursor),
+           beforeFound)))
