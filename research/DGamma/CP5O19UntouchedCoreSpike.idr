@@ -428,3 +428,58 @@ o19CoreTargetSiteStart swap blocks leftIn rightIn O19SiteLeft =
   transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) leftIn)) + actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) rightIn)
 o19CoreTargetSiteStart swap blocks leftIn rightIn (O19SiteAfter member) =
   transitionCount (traceBeforeBlock (decomposedBlock blocks _ (o19CoreSourceSiteMember swap leftIn rightIn (O19SiteAfter member))))
+
+||| Complete positional selection of the reached blocks. The selected pair
+||| is produced once, and unrelated core ranges are rebuilt from their own
+||| original blocks and actual before/after cuts on that same trace.
+export
+0 o19MeasureCoreAtSite :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (whole : O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique) ->
+  ((actor : name) -> (member : Elem actor sourceOrder) -> ActorLifecycleCore nameEq actor (blockBody (decomposedBlock blocks actor member))) ->
+  (O19MeasuredBlock name key world error value nameEq keyEq (actorRight swap) (cursorTrace (columnCursor (expandedRun whole)))
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))),
+   O19MeasuredBlock name key world error value nameEq keyEq (actorLeft swap) (cursorTrace (columnCursor (expandedRun whole)))
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) +
+      actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))) ->
+  {selected : name} -> (site : O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) selected) ->
+  O19MeasuredBlock name key world error value nameEq keyEq selected (cursorTrace (columnCursor (expandedRun whole)))
+    (o19CoreTargetSiteStart swap blocks (safetyLeftInOrder safety) (safetyRightInOrder safety) site)
+    (actorBlockTransitionCount (decomposedBlock blocks selected (o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) site)))
+o19MeasureCoreAtSite nameEq keyEq protocol swap source blocks bundle safety unique whole allCore pair O19SiteRight = fst pair
+o19MeasureCoreAtSite nameEq keyEq protocol swap source blocks bundle safety unique whole allCore pair O19SiteLeft = snd pair
+o19MeasureCoreAtSite {selected} nameEq keyEq protocol swap source blocks bundle safety unique whole allCore pair (O19SiteBefore member) =
+  o19ReachUntouchedCoreInFrame nameEq keyEq protocol source (cursorTrace (columnCursor (expandedRun whole)))
+    (cursorDerivation (columnCursor (expandedRun whole))) bundle (cursorBundle (columnCursor (expandedRun whole))) unique
+    (decomposedBlock blocks selected originalMember) (allCore selected originalMember)
+    (o19ExpandedUntouchedBeforeFrame (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+      (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) (safetyBlocksOrdered safety) (safetyBlocksAdjacent safety)
+      (expandedRun whole) (decomposedBlock blocks selected originalMember)
+      (decomposedBlocksFollowOrder blocks selected (actorLeft swap) originalMember (safetyLeftInOrder safety)
+        (replace {p = BeforeIn selected (actorLeft swap)} (sym (actorBeforeExact swap))
+          (o19BeforeAppendedSelected (actorPrefix swap) (actorLeft swap) (actorRight swap :: actorSuffix swap) member))))
+  where
+    0 originalMember : Elem selected sourceOrder
+    originalMember = o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) (O19SiteBefore member)
+o19MeasureCoreAtSite {selected} nameEq keyEq protocol swap source blocks bundle safety unique whole allCore pair (O19SiteAfter member) =
+  o19ReachUntouchedCoreInFrame nameEq keyEq protocol source (cursorTrace (columnCursor (expandedRun whole)))
+    (cursorDerivation (columnCursor (expandedRun whole))) bundle (cursorBundle (columnCursor (expandedRun whole))) unique
+    (decomposedBlock blocks selected originalMember) (allCore selected originalMember)
+    (o19ExpandedUntouchedAfterFrame (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+      (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) (safetyBlocksOrdered safety) (safetyBlocksAdjacent safety)
+      (expandedRun whole) (decomposedBlock blocks selected originalMember)
+      (decomposedBlocksFollowOrder blocks (actorRight swap) selected (safetyRightInOrder safety) originalMember
+        (replace {p = BeforeIn (actorRight swap) selected} (sym (actorBeforeExact swap))
+          (o19BeforeInPrepend (actorPrefix swap) (BeforeThere {other = actorLeft swap} (BeforeHere member))))))
+  where
+    0 originalMember : Elem selected sourceOrder
+    originalMember = o19CoreSourceSiteMember swap (safetyLeftInOrder safety) (safetyRightInOrder safety) (O19SiteAfter member)
