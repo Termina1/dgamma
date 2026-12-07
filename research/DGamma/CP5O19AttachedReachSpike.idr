@@ -578,3 +578,26 @@ o19OperationalTwoOneSidedAttached nameEq keyEq protocol swap source blocks bundl
                 (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
                 (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))
                 (safetyBlocksOrdered safety) (safetyBlocksAdjacent safety) bundle unique leftCore attached result)))
+
+||| Numerical boundaries of the actual located result, witnessed where
+||| its constructor is visible; no reduction through an opaque export.
+export
+0 o19LocatedReachedGrammarCounts :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) -> (selected : name) ->
+  {first, sourceLast, targetLast, before, rangeEnd : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  (earlier : Transitions first before) -> (middle : Transitions before rangeEnd) -> (later : Transitions rangeEnd targetLast) ->
+  (exact : appendTransitions earlier (appendTransitions middle later) = target) ->
+  (range : O19BeginRange name key world error value nameEq keyEq selected middle (o19ActionWord (blockBody block))) ->
+  (grammar : ActorLifecycleOnly nameEq selected (rangeBody range)) ->
+  (noEarlier : NoLifecycleBy selected earlier) -> (noLater : NoLifecycleBy selected later) ->
+  (transitionCount (traceBeforeBlock (o19LocatedReachedFromGrammar nameEq keyEq protocol selected source target chain
+    sourceBundle block earlier middle later exact range grammar noEarlier noLater)) = transitionCount earlier,
+   actorBlockTransitionCount (o19LocatedReachedFromGrammar nameEq keyEq protocol selected source target chain
+    sourceBundle block earlier middle later exact range grammar noEarlier noLater) = transitionCount middle)
+o19LocatedReachedGrammarCounts nameEq keyEq protocol selected source target chain sourceBundle block earlier middle later exact range grammar noEarlier noLater =
+  (Refl, cong transitionCount (rangeDecomposition range))
