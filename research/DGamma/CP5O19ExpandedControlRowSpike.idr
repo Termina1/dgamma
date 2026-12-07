@@ -175,3 +175,22 @@ export
 o19ControlRowInputOccurrence {rightBefore} {rightAfter} source earlier spine right later exact action labelled =
   MkLocatedActionOccurrence rightBefore rightAfter (appendTransitions earlier spine) right later labelled
     (trans (appendTransitionsAssociative earlier spine (MoreTransitions right later)) exact)
+
+||| The selected control's EARLY occurrence on the very same row cursor.
+||| It is reconstructed from that cursor's native state, exact reached
+||| transition and residual spine, not from an action-only search.
+export
+0 o19ControlRowTargetOccurrence :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> (earlier : Transitions initial before) ->
+  {spine : Transitions before rightBefore} -> {right : Transition rightBefore rightAfter} ->
+  {later : Transitions rightAfter sourceFinal} -> {controlled : name} -> {fiber : Fiber name key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber) ->
+  (action : Action name key value world error) -> transitionAction right = action ->
+  LocatedActionOccurrence action (cursorTrace (mixedRowCursor (wordRow (controlWord row))))
+o19ControlRowTargetOccurrence {before} earlier row action labelled =
+  MkLocatedActionOccurrence before (mixedRowMiddle (wordRow (controlWord row))) earlier
+    (mixedRowRight (wordRow (controlWord row))) (mixedRowRest (wordRow (controlWord row)))
+    (trans (mixedRowAction (wordRow (controlWord row))) labelled) (mixedRowDecomposition (wordRow (controlWord row)))
