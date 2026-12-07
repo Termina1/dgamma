@@ -93,3 +93,12 @@ public export
 r213PairPrefix =
   LicensedHead {next = r213PairCut 1} (OInsert 4 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl)
     (LicensedHead {next = r213PairCut 2} (OInsert 0 Root r174ProvisionParent) OInsertTag Refl (0 ** Refl) LicensedEnd)
+
+public export
+0 r213PairLeftCore : LicensedActions r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (r213PairCut 3) (r213PairCut 7)
+r213PairLeftCore =
+  LicensedHead {next = r213PairCut 4} (OInsert 5 (ChildOf 4) providerComponent) OInsertTag Refl (r213YieldAt 4 (r213PairCut 3) Refl)
+    (LicensedHead {next = r213PairCut 5} (ORetire 5) ORetireTag Refl ()
+      (LicensedHead {next = r213PairCut 6} (LAdvance 4) LFinishTag Refl ()
+        (LicensedHead {next = r213PairCut 7} (ORemove 5) ORemoveTag Refl () LicensedEnd)))
