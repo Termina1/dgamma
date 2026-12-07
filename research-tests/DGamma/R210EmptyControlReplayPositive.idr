@@ -72,3 +72,7 @@ r210Opening1 = Fired r23NameEq r23KeyEq (LBegin 1) LBeginTag Refl
 public export
 0 r210Retire2 : Transition (r210EmptyState 3) (r210EmptyState 4)
 r210Retire2 = Fired r23NameEq r23KeyEq (ORetire 2) ORetireTag Refl
+
+public export
+0 r210Finish1 : Transition (r210EmptyState 4) (r210EmptyState 5)
+r210Finish1 = Fired r23NameEq r23KeyEq (LAdvance 1) LFinishTag Refl
