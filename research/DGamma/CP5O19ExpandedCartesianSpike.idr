@@ -406,3 +406,15 @@ o19BandAfterExpandedRow leftOwner rightOwner source earlier left right restRight
                 (trans (cong (appendTransitions (cutPrefix leftCut)) (cutDecomposition rightCut)) (cutDecomposition leftCut)))
               (trans (appendTransitionsAssociative earlier (MoreTransitions (mixedRowRight (wordRow (expandedRow row))) NoTransitions)
                 (mixedRowRest (wordRow (expandedRow row)))) (mixedRowDecomposition (wordRow (expandedRow row))))
+
+public export
+record O19ExpandedColumns
+  (name, key, world, error : Type) (value : key -> Type)
+  (protocol : RegistrationProtocol key value world error) (nameEq : DecEq name) (keyEq : DecEq key)
+  {first, sourceLast, before : SystemState name key value world error}
+  (source : Transitions first sourceLast) (earlier : Transitions first before)
+  (leftWord, rightWord, suffixWord : List (Action name key value world error)) where
+  constructor MkO19ExpandedColumns
+  expandedColumns : O19ColumnRun name key world error value protocol nameEq keyEq source earlier leftWord rightWord suffixWord
+  0 expandedColumnSites : o19CrossingSites (cursorDerivation (columnCursor expandedColumns)) =
+    o19ColumnSites (transitionCount earlier) (length leftWord) (length rightWord)
