@@ -71,3 +71,30 @@ phaseNativeCutAt (S count) (DGamma.CP5AvailabilityAwarePlacement.AvailabilitySte
         MkPhaseNativeCut cut (MoreTransitions step pre) post
           (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source step pre prefixTrail)
           suffixTrail (cong S counted) (cong (MoreTransitions step) split)
+
+||| Native contiguous core: actual lifecycle and own-child release are both
+||| located internally. The release ends the core by count AND endpoint.
+public export
+record NativePhaseInterval
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (actor : name) (component : Component key value world error)
+  {first, finalState : SystemState name key value world error}
+  (global : Transitions first finalState) (position : Nat) where
+  constructor MkNativePhaseInterval
+  intervalStart : SystemState name key value world error
+  intervalEnd : SystemState name key value world error
+  intervalPrefix : Transitions first intervalStart
+  intervalCore : Transitions intervalStart intervalEnd
+  intervalSuffix : Transitions intervalEnd finalState
+  0 intervalSplit : appendTransitions intervalPrefix (appendTransitions intervalCore intervalSuffix) = global
+  0 intervalOwned : ActorLifecycleOnlyExtended nameEq actor intervalCore
+  lifeAction : Action name key value world error
+  intervalLife : LocatedActionOccurrence lifeAction intervalCore
+  0 intervalIsLife : isLifecycleAction lifeAction = True
+  0 intervalLifeActor : actionOwner lifeAction = actor
+  intervalRelease : DGamma.L2R3Attached.AttachedRelease name key world error value nameEq actor intervalCore component
+  0 intervalLifeStrictlyBefore : LT (locatedActionOrdinal intervalLife)
+    (locatedActionOrdinal (releaseOccurrence intervalRelease))
+  0 intervalReleaseLastCount : transitionCount intervalCore = S (locatedActionOrdinal (releaseOccurrence intervalRelease))
+  0 intervalReleaseLastEnd : actionAfterState (releaseOccurrence intervalRelease) = intervalEnd
+  0 intervalReleaseGlobalOrdinal : transitionCount intervalPrefix + locatedActionOrdinal (releaseOccurrence intervalRelease) = position
