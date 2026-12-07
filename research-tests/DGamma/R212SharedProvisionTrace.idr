@@ -119,3 +119,26 @@ r212SegmentEnd start (S width) = r212SegmentEnd (S start) width
 0 r212SegmentStartsBeforeEnd : (start, width : Nat) -> LTE start (r212SegmentEnd start width)
 r212SegmentStartsBeforeEnd start Z = reflexive
 r212SegmentStartsBeforeEnd start (S width) = lteSuccLeft (r212SegmentStartsBeforeEnd (S start) width)
+
+||| Native alignment is constructed along the very same segment recursion as
+||| the transitions. The segment can be named without evaluating the state
+||| at its endpoint or requiring a second equality between checked fibers.
+public export
+0 r212AlignedSegment : (start, width : Nat) -> (0 fit : LTE (r212SegmentEnd start width) 12) ->
+  (trace : Transitions (r212FixtureState start) (r212FixtureState (r212SegmentEnd start width)) **
+    AlignedTransitions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) trace)
+r212AlignedSegment start Z fit = (NoTransitions ** AlignedEnd)
+r212AlignedSegment start (S width) fit =
+  case r212AlignedSegment (S start) width fit of
+    (rest ** aligned) => build rest aligned (r212CheckedNat start (transitive (r212SegmentStartsBeforeEnd (S start) width) fit))
+  where
+    0 build : (rest : Transitions (r212FixtureState (S start)) (r212FixtureState (r212SegmentEnd (S start) width))) ->
+      AlignedTransitions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) rest ->
+      (0 runs : checkedApplyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search}
+        (r212PlannedAction start) (r212FixtureState start) =
+        Just (r212PlannedTag start, r212FixtureState (S start))) ->
+      (trace : Transitions (r212FixtureState start) (r212FixtureState (r212SegmentEnd start (S width))) **
+        AlignedTransitions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) trace)
+    build rest aligned runs =
+      (MoreTransitions (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (r212PlannedAction start) (r212PlannedTag start) runs) rest **
+        AlignedStep (r212PlannedAction start) (r212PlannedTag start) runs rest aligned)
