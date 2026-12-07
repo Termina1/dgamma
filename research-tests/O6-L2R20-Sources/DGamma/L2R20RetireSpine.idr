@@ -178,3 +178,15 @@ ownedSuffixesExternal nameEq owner
   SkipLeftInternal (Fired ne ke action tag checked) rest
     (\root => absurd (trans (sym (rootInputHasNoPhaseOwner nameEq (Fired ne ke action tag checked) root)) headOwned))
     (ownedSuffixesExternal nameEq owner later right tailOwned rightOwned)
+
+||| Prepend one produced native late edge to its replayed native suffix.
+||| Snoc representation changes, but the result index is exactly `More`.
+export
+0 prependRetireSpine : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {first, middle, last : SystemState name key value world error} -> {n : Nat} -> {rest : Transitions middle last} ->
+  (step : ForeignRetire name key world error value nameEq keyEq root owner first middle) ->
+  (suffix : RetireSpine nameEq keyEq root owner n rest) ->
+  RetireSpine nameEq keyEq root owner (S n) (MoreTransitions (foreignRetireEdge step) rest)
+prependRetireSpine {first} step (RetireEmpty state) = RetireSnoc (RetireEmpty first) step
+prependRetireSpine step (RetireSnoc earlier latest) = RetireSnoc (prependRetireSpine step earlier) latest
