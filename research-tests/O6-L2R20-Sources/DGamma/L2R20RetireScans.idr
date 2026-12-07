@@ -28,6 +28,7 @@ import Data.List.Elem
 import Data.List.Quantifiers
 import Data.Maybe
 import Data.Nat
+import Decidable.Decidable
 import Decidable.Equality
 
 %default total
@@ -138,3 +139,22 @@ retireSpineScans nameEq keyEq component offset bound (RetireSnoc {cut} {last} {p
       transitionCount (appendTransitions old (MoreTransitions edge NoTransitions)) = S (transitionCount old)
     snocCount NoTransitions edge = Refl
     snocCount (MoreTransitions firstEdge rest) edge = cong S (snocCount rest edge)
+
+||| Local inputs for the one-root strategy. All tests are about the SAME
+||| release-complete prefix, with no reference to a later schedule, target
+||| phase, next move, or normalizer. This domain has one relevant release.
+public export
+record ReleaseCompletePrefix (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (owner : name)
+  (component : Component key value world error)
+  {initial, boundary : SystemState name key value world error} {pre : Transitions initial boundary}
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) where
+  constructor MkReleaseCompletePrefix
+  soleReleaseSlot : Nat
+  0 releaseCompletesPrefix : transitionCount pre = S soleReleaseSlot
+  0 releasePrefixCatalog : scanRootCatalog 0 base = []
+  0 releasePrefixOwned : All (\event => fst event = Just owner) (phaseEvents nameEq base)
+  0 soleCompletedRelease : (cut : Nat) -> (0 afterPrefix : LTE (transitionCount pre) cut) ->
+    scanReleaseOrdinals nameEq keyEq component 0 cut base = [soleReleaseSlot]
+  0 physicalReleaseBit : elemDec @{the (DecEq Nat) %search} soleReleaseSlot (releaseOrdinalScan nameEq keyEq component base) = True
+  0 releaseHistoryBit : prefixHistoryCheck nameEq soleReleaseSlot (phaseEvents nameEq base) = True
