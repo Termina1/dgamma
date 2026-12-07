@@ -207,3 +207,19 @@ generatedPrefixDiscipline suffix rest = RegistrationDisciplineStep begin _ ()
     notRecovery (ParentDivertsBefore Refl) impossible
     notRecovery (ParentDivertsAfter exact Refl) impossible
     notRecovery (ParentRaises exact Refl) impossible
+
+||| Native Retires contribute no new registration provenance obligations.
+||| Preserve the proof at each *actual* source while extending its suffix.
+export
+0 retireDisciplineBefore : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} -> {n : Nat} ->
+  {first, boundary, last : SystemState name key value world error} -> {pre : Transitions first boundary} ->
+  (protocol : RegistrationProtocol key value world error) ->
+  (run : RetireSpine nameEq keyEq root owner n pre) -> (tail : Transitions boundary last) ->
+  (0 rest : RegistrationDiscipline protocol nameEq tail) ->
+  RegistrationDiscipline protocol nameEq (appendTransitions pre tail)
+retireDisciplineBefore protocol (RetireEmpty _) tail rest = rest
+retireDisciplineBefore protocol (RetireSnoc {pre = earlierTrace} earlier latest) tail rest =
+  rewrite appendTransitionsAssociative earlierTrace (MoreTransitions (foreignRetireEdge latest) NoTransitions) tail in
+  retireDisciplineBefore protocol earlier (MoreTransitions (foreignRetireEdge latest) tail)
+    (RegistrationDisciplineStep (foreignRetireEdge latest) tail () rest)
