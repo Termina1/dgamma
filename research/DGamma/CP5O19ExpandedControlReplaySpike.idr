@@ -27,3 +27,13 @@ data O19LocalControl :
   LocalRemove : {name, key, world, error : Type} -> {value : key -> Type} ->
     {controlled : name} -> O19LocalControl {name} {key} {world} {error} {value}
       controlled (ORemove controlled)
+
+export
+0 o19ControlOrchestration :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} ->
+  {controlled : name} -> (step : Transition before afterState) ->
+  {action : Action name key value world error} ->
+  O19LocalControl controlled action -> transitionAction step = action -> PaperOrchestrationStep step
+o19ControlOrchestration step LocalRetire exact = PaperRetireStep exact
+o19ControlOrchestration step LocalRemove exact = PaperRemoveStep exact
