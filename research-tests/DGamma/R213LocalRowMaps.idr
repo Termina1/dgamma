@@ -1,5 +1,6 @@
 module DGamma.R213LocalRowMaps
 
+import DGamma.Core
 import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.Unified
@@ -87,3 +88,35 @@ totalRowCompose {after} {before} second first =
               trans outputWorld middleWorld,
               trans outputRow (cong (rowAction second) middleRow),
               \other, distinct => trans (outputForeign other distinct) (middleForeign other distinct))))
+
+||| The two concrete orders are both defined. Compare worlds by equality
+||| and each table by the relevant owned/foreign law; no empty-key argument.
+public export
+0 distinctTotalRowsCommute : {name, key, world : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (left, right : name) -> Not (left = right) ->
+  {leftMap, rightMap : PartialEffectMap name key value world} ->
+  TotalRowMap name key world value left leftMap ->
+  TotalRowMap name key world value right rightMap ->
+  PartialCommute (EffectStateEquivalence keyEq) leftMap rightMap
+distinctTotalRowsCommute nameEq keyEq left right distinct leftOwned rightOwned origin =
+  case rowResult leftOwned origin of
+    (leftState ** (leftRuns, leftWorld, leftRow, leftOther)) =>
+      case rowResult rightOwned origin of
+        (rightState ** (rightRuns, rightWorld, rightRow, rightOther)) =>
+          case rowResult leftOwned rightState of
+            (lr ** (lrRuns, lrWorld, lrRow, lrOther)) =>
+              case rowResult rightOwned leftState of
+                (rl ** (rlRuns, rlWorld, rlRow, rlOther)) =>
+                  rewrite rightRuns in rewrite leftRuns in rewrite lrRuns in rewrite rlRuns in
+                    PartialDefined (MkEffectStateRelated
+                      (trans (trans lrWorld rightWorld) (sym (trans rlWorld leftWorld)))
+                      (\candidate => cong bindings (case decEq @{nameEq} candidate left of
+                        Yes sameLeft => case sameLeft of
+                          Refl => trans lrRow (trans (cong (rowAction leftOwned) (rightOther left distinct))
+                            (sym (trans (rlOther left distinct) leftRow)))
+                        No offLeft => case decEq @{nameEq} candidate right of
+                          Yes sameRight => case sameRight of
+                            Refl => trans (trans (lrOther right offLeft) rightRow)
+                              (sym (trans rlRow (cong (rowAction rightOwned) (leftOther right offLeft))))
+                          No offRight => trans (trans (lrOther candidate offLeft) (rightOther candidate offRight))
+                            (sym (trans (rlOther candidate offRight) (leftOther candidate offLeft))))))
