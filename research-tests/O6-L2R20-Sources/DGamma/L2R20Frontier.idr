@@ -132,3 +132,21 @@ nativePassageNext pre firstEdge (Fired ne ke action tag ok) rest split =
     (trans (cong (\slot => nativeActionAt slot (appendTransitions pre (MoreTransitions firstEdge (MoreTransitions (Fired ne ke action tag ok) rest))))
       (trans (cong S (sym (plusZeroRightNeutral (transitionCount pre)))) (plusSuccRightSucc (transitionCount pre) 0)))
       (nativeActionAtAfterPrefix pre (MoreTransitions firstEdge (MoreTransitions (Fired ne ke action tag ok) rest)) 1))
+
+||| The crossed Remove2 is necessarily displaced to global slot 6, the
+||| second edge of the replacement pair. This refers to every indexed
+||| adjacent passage of the selected root, not just one evaluator run.
+export
+0 advancedRoot4DisplacesRemove : {newLast : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) newLast} ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (0 selectedRoot : passageRoot passage = 4) ->
+  (0 selectedComponent : passageComponent passage = anchorComponent True) ->
+  nativeActionAt 6 new = Just (ORemove 2)
+advancedRoot4DisplacesRemove {new} passage atSelectedBirth selectedRoot selectedComponent =
+  trans (sym (cong (\slot => nativeActionAt slot new) atSelectedBirth))
+    (trans (nativePassageNext (passagePrefix passage) (passageNewRoot passage)
+      (passageNewCross passage) (passageNewTail passage) (passageNewSplit passage))
+      (cong Just (trans (passageNewCrossAction passage)
+        (fst (advancedRoot4Crossing passage atSelectedBirth selectedRoot selectedComponent)))))
