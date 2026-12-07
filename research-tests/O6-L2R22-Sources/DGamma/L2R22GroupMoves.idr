@@ -240,3 +240,38 @@ record GroupDistanceIteration (name, key, world, error : Type) (value : key -> T
     (rootDistance nameEq keyEq (normalizedGroupTrail normal) (transitionCount pre + 0) = 0,
      rootDistance nameEq keyEq (normalizedGroupTrail normal) (S (transitionCount pre + 0)) = 0,
      totalDistance nameEq keyEq (normalizedGroupTrail normal) = 0)
+
+||| Zero-delay case of the original path. Both terminal coordinates are
+||| claimed only after the actual catalog/rank calculation.
+export
+0 atCutGroupDistanceIteration : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (seed, later, owner : name) ->
+  (firstComp, nextComp : Component key value world error) -> {m : Nat} ->
+  {initial, boundary, afterFirst, afterSecond, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {post : Transitions afterSecond last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) afterFirst = Just (OInsertTag, afterSecond)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  GroupDistanceIteration name key world error value nameEq keyEq seed later owner firstComp nextComp 0
+    (straightenOrderedBirths nameEq keyEq seed later owner firstComp nextComp base ready skipNext firstCheck
+      (RetireEmpty afterFirst) nextCheck after)
+atCutGroupDistanceIteration nameEq keyEq seed later owner firstComp nextComp {afterFirst} {pre} {post}
+  base ready skipNext firstCheck nextCheck after =
+  MkGroupDistanceIteration (IterationDone actual) Refl
+    (groupDistancesAtCut nameEq keyEq actual (MkRootCatalogEntry firstPosition seed firstComp)
+      (MkRootCatalogEntry (S firstPosition) later nextComp) (S (soleReleaseSlot ready)) 0
+      (groupForcingFromRelease base ready skipNext firstCheck (RetireEmpty afterFirst) nextCheck after)
+      sourceCut (cong S sourceCut))
+  where
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+        (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag nextCheck) post)))
+    actual = groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck
+      (RetireEmpty afterFirst) nextCheck after
+    0 firstPosition : Nat
+    firstPosition = transitionCount pre + 0
+    0 sourceCut : firstPosition = S (soleReleaseSlot ready)
+    sourceCut = trans (plusZeroRightNeutral (transitionCount pre)) (releaseCompletesPrefix ready)
