@@ -265,3 +265,15 @@ groupReady = MkReleaseCompletePrefix 4 Refl Refl [Refl, Refl, Refl, Refl, Refl] 
     scanned 2 (LTESucc (LTESucc tooShort)) = absurd tooShort
     scanned 1 (LTESucc tooShort) = absurd tooShort
     scanned 0 tooShort = absurd tooShort
+
+||| Root5's nonempty declaration [False] is disjoint from the released
+||| child and Root4's [True]. It inherits the cut solely by order.
+public export
+0 groupNoSecondRelease : (bound : Nat) ->
+  scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 bound groupBase = []
+groupNoSecondRelease (S (S (S (S (S bound))))) = Refl
+groupNoSecondRelease 4 = Refl
+groupNoSecondRelease 3 = Refl
+groupNoSecondRelease 2 = Refl
+groupNoSecondRelease 1 = Refl
+groupNoSecondRelease 0 = Refl
