@@ -110,3 +110,8 @@ r212CheckedNat index fit = replace
   {p = \n => checkedApplyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search}
     (r212PlannedAction n) (r212FixtureState n) = Just (r212PlannedTag n, r212FixtureState (S n))}
   (r212FinRoundTrip index fit) (r212CheckedAt (natToFinLT index {prf = fit}))
+
+public export
+r212SegmentEnd : (start, width : Nat) -> Nat
+r212SegmentEnd start Z = start
+r212SegmentEnd start (S width) = r212SegmentEnd (S start) width
