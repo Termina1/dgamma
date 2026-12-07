@@ -586,6 +586,27 @@ o20WholeInstalledBlockResolverExpanded nameEq keyEq actor deps before start fina
     (o20InstalledOpeningResolver nameEq keyEq actor deps before start finalState opening
       (o20ObserveActualBegin nameEq keyEq actor before start opening) body installed lastFiber lastFound excluded)
 
+||| Additional physical exclusion for early right Begin, NOT needed for
+||| either resolver equality. The three checks forbid only the newly admitted
+||| right-owned root insertion and native controls; the pre-existing
+||| NoGeneratedChild hypothesis still handles yielded child insertion.
+public export
+record O20AttachedRightOwnerExclusion
+  (name, key, world, error : Type) (value : key -> Type) (right : name)
+  {first, finalState : SystemState name key value world error}
+  (body : Transitions first finalState) where
+  constructor MkO20AttachedRightOwnerExclusion
+  0 excludesRightRootInsert :
+    {before, afterState : SystemState name key value world error} ->
+    (step : Transition before afterState) -> OccursIn step body ->
+    (component : Component key value world error) -> Not (transitionAction step = OInsert right Root component)
+  0 excludesRightRetire :
+    {before, afterState : SystemState name key value world error} ->
+    (step : Transition before afterState) -> OccursIn step body -> Not (transitionAction step = ORetire right)
+  0 excludesRightRemove :
+    {before, afterState : SystemState name key value world error} ->
+    (step : Transition before afterState) -> OccursIn step body -> Not (transitionAction step = ORemove right)
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
