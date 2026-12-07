@@ -76,3 +76,30 @@ orderedRankFilters pos anchor first second cut order firstCut secondCut =
     sameNat (S n) = sameNat n
     0 same : (anchor (pos first) == anchor (pos second)) = True
     same = rewrite firstCut in rewrite secondCut in sameNat cut
+
+||| Consume the catalog-filter observations via congruence of the old
+||| maximum, without rewriting inside a delayed, partially reduced guard.
+export
+0 targetFromObservedRanks : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, last : SystemState name key value world error} -> {trace : Transitions initial last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (ordinal, cut : Nat) -> (same : List (RootCatalogEntry name key world error value)) ->
+  (0 anchored : anchorOf nameEq keyEq trail ordinal = Just cut) ->
+  (0 rank : filter (\e => catalogOrdinal e < ordinal && anchorOf nameEq keyEq trail (catalogOrdinal e) == anchorOf nameEq keyEq trail ordinal)
+    (scanRootCatalog 0 trail) = same) ->
+  (0 noBlocker : filter (\e => catalogOrdinal e < ordinal && not (anchorOf nameEq keyEq trail (catalogOrdinal e) == anchorOf nameEq keyEq trail ordinal))
+    (scanRootCatalog 0 trail) = []) ->
+  targetPosition nameEq keyEq trail ordinal = cut + length same
+targetFromObservedRanks nameEq keyEq trail ordinal cut same anchored rank noBlocker =
+  trans (cong (\candidates => max (fromMaybe 0 (anchorOf nameEq keyEq trail ordinal) + length candidates)
+    (fromMaybe 0 (lastReleaseCut (map catalogOrdinal (filter
+      (\e => catalogOrdinal e < ordinal && not (anchorOf nameEq keyEq trail (catalogOrdinal e) == anchorOf nameEq keyEq trail ordinal))
+      (scanRootCatalog 0 trail)))))) rank)
+  (trans (cong (\blocked => max (fromMaybe 0 (anchorOf nameEq keyEq trail ordinal) + length same)
+    (fromMaybe 0 (lastReleaseCut (map catalogOrdinal blocked)))) noBlocker)
+    (trans (cong (\observed => max (fromMaybe 0 observed + length same) Z) anchored) (maxRightZero (cut + length same))))
+  where
+    0 maxRightZero : (n : Nat) -> max n Z = n
+    maxRightZero Z = Refl
+    maxRightZero (S n) = Refl
