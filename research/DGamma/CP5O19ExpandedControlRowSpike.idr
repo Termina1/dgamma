@@ -16,6 +16,7 @@ import DGamma.CP5O19MixedRowDispatcherSpike
 import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5O20BlockResolverFrameSpike
 import Data.List
 import Data.Maybe
 import Data.Nat
@@ -135,3 +136,26 @@ o19BubbleControlWordRow nameEq keyEq protocol source earlier (MoreTransitions le
             (trans (appendTransitionsAssociative earlier (MoreTransitions left NoTransitions)
               (appendTransitions rest (MoreTransitions right later))) decomposition) bundle unique owner controlled control action fiber found
             (\step, occurs => classes step (OccursLater occurs)) distinct)
+
+||| Sanctioned safety can exclude a control owner when we have the exact
+||| ORIGINAL generated birth IN the selected right body. This does not
+||| infer distinctness of arbitrary existing children or attached roots.
+export
+0 o19SanctionedBirthControlDistinct :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState : SystemState name key value world error} ->
+  {source : Transitions initial finalState} ->
+  {blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source} ->
+  {premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source} ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  {before, afterState : SystemState name key value world error} ->
+  (birth : Transition before afterState) ->
+  OccursIn birth (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  (controlled : name) -> (component : Component key value world error) ->
+  transitionAction birth = OInsert controlled (ChildOf (actorRight swap)) component ->
+  Not (controlled = actorLeft swap)
+o19SanctionedBirthControlDistinct swap safety birth there controlled component inserted same =
+  o20NoGeneratedChildAtOccurrence (actorLeft swap) (safetyRightDoesNotGenerateLeft safety) birth there (actorRight swap) component
+    (trans inserted (cong (\child => OInsert child (ChildOf (actorRight swap)) component) same))
