@@ -110,3 +110,48 @@ groupCrossingPosition pre firstEdge past crossedEdge =
       (trans (cong S (plusCommutative (transitionCount past) (transitionCount pre)))
         (trans (plusSuccRightSucc (transitionCount pre) (transitionCount past))
           (sym (releaseAppendCount pre (MoreTransitions firstEdge past))))))))
+
+||| Exact next and previous totals on the two actual native checked schedules.
+||| The input count is obtained from the retirement spine, not a measure law
+||| asserted about the kernel or an arbitrary chronological swap.
+export
+0 nativeGroupPassageMeasures : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, afterFirst, cut, oldBefore, oldMiddle, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst cut} -> {post : Transitions oldMiddle oldEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (earlier : RetireSpine nameEq keyEq later owner n past) ->
+  (crossed : ForeignRetire name key world error value nameEq keyEq later owner cut oldBefore) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) oldBefore = Just (OInsertTag, oldMiddle)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  (kernel : RetirePassageKernel name key world error value nameEq keyEq later owner nextComp m {oldLocalEnd = oldMiddle} crossed after) ->
+  (totalDistance nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireSnoc earlier crossed) nextCheck after) = S n,
+   totalDistance nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck earlier (swappedRootCheck (alternatePair kernel))
+       (prependRetireSpine (swappedRetire (alternatePair kernel)) (replayedRetireRun (alternateSuffix kernel)))) = n)
+nativeGroupPassageMeasures {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} {n} {afterFirst} {oldBefore} {pre} {past}
+  base ready skipNext firstCheck earlier crossed nextCheck after kernel =
+  (snd (snd (groupDistancesAtCut nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireSnoc earlier crossed) nextCheck after)
+    seedEntry (MkRootCatalogEntry (transitionCount oldPast + S seedAt) later nextComp) cutAt (S n)
+    (groupForcingFromRelease base ready skipNext firstCheck (RetireSnoc earlier crossed) nextCheck after)
+    seedEquation (cong2 (+) (fst (retireSpineScans nameEq keyEq nextComp 0 0 (RetireSnoc earlier crossed))) (cong S seedEquation)))),
+   snd (snd (groupDistancesAtCut nameEq keyEq (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck earlier (swappedRootCheck (alternatePair kernel))
+       (prependRetireSpine (swappedRetire (alternatePair kernel)) (replayedRetireRun (alternateSuffix kernel))))
+    seedEntry (MkRootCatalogEntry (transitionCount past + S seedAt) later nextComp) cutAt n
+    (groupForcingFromRelease base ready skipNext firstCheck earlier (swappedRootCheck (alternatePair kernel))
+       (prependRetireSpine (swappedRetire (alternatePair kernel)) (replayedRetireRun (alternateSuffix kernel))))
+    seedEquation (cong2 (+) (fst (retireSpineScans nameEq keyEq nextComp 0 0 earlier)) (cong S seedEquation)))))
+  where
+    0 oldPast : Transitions afterFirst oldBefore
+    oldPast = appendTransitions past (MoreTransitions (foreignRetireEdge crossed) NoTransitions)
+    0 seedAt : Nat
+    seedAt = transitionCount pre + 0
+    0 seedEntry : RootCatalogEntry name key world error value
+    seedEntry = MkRootCatalogEntry seedAt seed firstComp
+    0 cutAt : Nat
+    cutAt = S (soleReleaseSlot ready)
+    0 seedEquation : seedAt = cutAt
+    seedEquation = trans (plusZeroRightNeutral (transitionCount pre)) (releaseCompletesPrefix ready)
