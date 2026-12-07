@@ -1,0 +1,451 @@
+{
+  "sourceHead": "3274d969f31fbf9c56e98652f50eca7bf916c802",
+  "sourceCommits": [
+    {
+      "unit": "P08-2",
+      "message": "R208b P08: derive the guarded retirement frame at one native registry entry",
+      "beforeCommit": "8cc93b5a19565d6c4e13841ce8fa52cfd0c4a05e",
+      "afterCommit": "dec23c3fcddfc69723c9678d3e2bcc95fd180923",
+      "timestampUTC": "2026-12-07T14:36:43.577211+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "0d34ff909276ed7344c672a8d62e687300842b2489ce6594f4eb4fd89b13ade0",
+          "after": "505b9abb52abca7b208d68b156e9eaa7084dd80626527e72c39d300c0a78bb71"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P09-1",
+      "message": "R208b P09: induct over native ordered entries for retirement provider invariance",
+      "beforeCommit": "dec23c3fcddfc69723c9678d3e2bcc95fd180923",
+      "afterCommit": "f0275b27280d4ffbeba153ea29f7b21131f7e6a3",
+      "timestampUTC": "2026-12-07T14:37:14.603607+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "505b9abb52abca7b208d68b156e9eaa7084dd80626527e72c39d300c0a78bb71",
+          "after": "fb42fdfb94a49ad8366b3463d87a43e5170ab73e7dcd5355b4cf3bc7a3d77df4"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P10-1",
+      "message": "R208b P10: lift native retirement provider invariance through resolveView",
+      "beforeCommit": "f0275b27280d4ffbeba153ea29f7b21131f7e6a3",
+      "afterCommit": "6a4949d20481289b4900c82dd67aeff2b60d82f5",
+      "timestampUTC": "2026-12-07T14:37:57.113400+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "fb42fdfb94a49ad8366b3463d87a43e5170ab73e7dcd5355b4cf3bc7a3d77df4",
+          "after": "73f68a8164ab0fe0e80d3519b27d188f4bb83e3a8eefe49e428f219549d634cf"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P11-1",
+      "message": "R208b P11: discharge resolver inertia for actual checked retire edges",
+      "beforeCommit": "6a4949d20481289b4900c82dd67aeff2b60d82f5",
+      "afterCommit": "e4baba4e401ce5fca836a4a0cec7afb2328524b7",
+      "timestampUTC": "2026-12-07T14:38:17.641245+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "73f68a8164ab0fe0e80d3519b27d188f4bb83e3a8eefe49e428f219549d634cf",
+          "after": "6ec509d5d8581077f9e904bad15ee2a8293bdf6163825fdc70642d49d951cae7"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P12-1",
+      "message": "R208b P12: derive resolver inertia from actual inactive removal",
+      "beforeCommit": "e4baba4e401ce5fca836a4a0cec7afb2328524b7",
+      "afterCommit": "50bd51102f206e275d0128ad76bb40c857b55294",
+      "timestampUTC": "2026-12-07T14:38:58.524916+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "6ec509d5d8581077f9e904bad15ee2a8293bdf6163825fdc70642d49d951cae7",
+          "after": "2a5a549e6440d3ed6e16f0d96dcf2f326e2f8eff011c6a5fa7b348fde98fbff3"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P13-2",
+      "message": "R208b P13: cover all seven expanded installed edge classes in the resolver frame",
+      "beforeCommit": "50bd51102f206e275d0128ad76bb40c857b55294",
+      "afterCommit": "cc4e4b8fa67984c1ac893ccb98921eaf010fb7e6",
+      "timestampUTC": "2026-12-07T14:40:04.776026+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "2a5a549e6440d3ed6e16f0d96dcf2f326e2f8eff011c6a5fa7b348fde98fbff3",
+          "after": "a1bbd59cd553291894e523fff25cf25548e586c5e4378ec35a167c073a8b2c74"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P14-1",
+      "message": "R208b P14: compose exact same-trace installed resolver equations",
+      "beforeCommit": "cc4e4b8fa67984c1ac893ccb98921eaf010fb7e6",
+      "afterCommit": "f1ddb2a4d013889cde9f94339cea680bd7d7b81e",
+      "timestampUTC": "2026-12-07T14:40:31.323321+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "a1bbd59cd553291894e523fff25cf25548e586c5e4378ec35a167c073a8b2c74",
+          "after": "07015b61ddbfffd96c0026de79bf312cf8eebb01b4cb5dbaa1daebdb6ebd3247"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P15-1",
+      "message": "R208b P15: prove the expanded installed-body resolver equality with no extra premise",
+      "beforeCommit": "f1ddb2a4d013889cde9f94339cea680bd7d7b81e",
+      "afterCommit": "b1f1c56dac9b9630a9f103da9c68d7de36f7148b",
+      "timestampUTC": "2026-12-07T14:40:53.122065+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "07015b61ddbfffd96c0026de79bf312cf8eebb01b4cb5dbaa1daebdb6ebd3247",
+          "after": "5ad2d0388531c7e121493741a9770caecf15e68b27c1ca4892e357089c28affa"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P16-1",
+      "message": "R208b P16: prove the expanded opening-and-body resolver equality",
+      "beforeCommit": "b1f1c56dac9b9630a9f103da9c68d7de36f7148b",
+      "afterCommit": "8f8f51683cdd816ec38e0e1e3b0ae39c9bdcb5cb",
+      "timestampUTC": "2026-12-07T14:41:16.736281+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "5ad2d0388531c7e121493741a9770caecf15e68b27c1ca4892e357089c28affa",
+          "after": "61546d2a614e1605c7b691c8e2f8859d30eb22b9bc0fef2a99eb02cc83be6a7f"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T14:41:16.736607+00:00"
+      ]
+    },
+    {
+      "unit": "P17-1",
+      "message": "R208b P17: name the extra root and control exclusion for right-Begin transport",
+      "beforeCommit": "8f8f51683cdd816ec38e0e1e3b0ae39c9bdcb5cb",
+      "afterCommit": "ed792bdc6c2d2d0f772df307db192ab388b4afea",
+      "timestampUTC": "2026-12-07T14:41:38.033445+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "61546d2a614e1605c7b691c8e2f8859d30eb22b9bc0fef2a99eb02cc83be6a7f",
+          "after": "fdd3452501d7beaf1f7de4b310b73cb8e494524b1486af245b9a4e9af525ab69"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P18-1",
+      "message": "R208b P18: project child-insert exclusion at each actual occurrence",
+      "beforeCommit": "ed792bdc6c2d2d0f772df307db192ab388b4afea",
+      "afterCommit": "e67839fcd27e5528a369f2c8f2396545987849a9",
+      "timestampUTC": "2026-12-07T14:42:00.945892+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "fdd3452501d7beaf1f7de4b310b73cb8e494524b1486af245b9a4e9af525ab69",
+          "after": "108000e03a2393531b0d20fed33729a15c642c0c46cb85966850a98cc4b06823"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P19-1",
+      "message": "R208b P19: derive foreign actions from the seven exact native classes with named exclusion",
+      "beforeCommit": "e67839fcd27e5528a369f2c8f2396545987849a9",
+      "afterCommit": "a3677ca4e7c502893766b02a5371a052ba2dcab8",
+      "timestampUTC": "2026-12-07T14:42:30.217210+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "108000e03a2393531b0d20fed33729a15c642c0c46cb85966850a98cc4b06823",
+          "after": "74b6b49f5f1a9d89db5a059449b727c5f26f5d6cbb1530cf2de26bcfa698f3a6"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "P20-1",
+      "message": "R208b P20: transport the physical owner lookup with explicit right-owner exclusion",
+      "beforeCommit": "a3677ca4e7c502893766b02a5371a052ba2dcab8",
+      "afterCommit": "016ea3ee210187f665c73d39295b99a60260320e",
+      "timestampUTC": "2026-12-07T14:42:52.658543+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "74b6b49f5f1a9d89db5a059449b727c5f26f5d6cbb1530cf2de26bcfa698f3a6",
+          "after": "91b34a38817630fc01032eb863975d1963e2c045fd54887e849ea81d50f8221e"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T14:42:52.658803+00:00"
+      ]
+    },
+    {
+      "unit": "P21-1",
+      "message": "R208b P21: prove expanded observed early Begin only with the named exclusion",
+      "beforeCommit": "016ea3ee210187f665c73d39295b99a60260320e",
+      "afterCommit": "a358c6bac8c3b2c9273cf345c89a4ef05c24d5d1",
+      "timestampUTC": "2026-12-07T14:43:07.484233+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "91b34a38817630fc01032eb863975d1963e2c045fd54887e849ea81d50f8221e",
+          "after": "5f68dd5633891a881ef9354c7e1c62f00a8bc4e6ac4b2a179d67d5fdfbe439d8"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T14:43:07.484819+00:00"
+      ]
+    },
+    {
+      "unit": "P22-1",
+      "message": "R208b P22: observe the actual later opening in the expanded conditional twin",
+      "beforeCommit": "a358c6bac8c3b2c9273cf345c89a4ef05c24d5d1",
+      "afterCommit": "4f1e92ef82ba99734c84a92026625b8f759dd8e1",
+      "timestampUTC": "2026-12-07T14:43:30.642682+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "5f68dd5633891a881ef9354c7e1c62f00a8bc4e6ac4b2a179d67d5fdfbe439d8",
+          "after": "5c92b510cd3074b0b414e95341d1daf17073f8b5e6287840201b6754ead68874"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T14:43:30.643059+00:00"
+      ]
+    },
+    {
+      "unit": "P23-1",
+      "message": "R208b P23: preserve supported-path disjointness in the expanded conditional twin",
+      "beforeCommit": "4f1e92ef82ba99734c84a92026625b8f759dd8e1",
+      "afterCommit": "43f956c1132327f8a1acb5df9cd63114d8f42c33",
+      "timestampUTC": "2026-12-07T14:43:48.737138+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "5c92b510cd3074b0b414e95341d1daf17073f8b5e6287840201b6754ead68874",
+          "after": "853ff88291fefe7c1ff1adbe3b4ece32fc95e2e1c47a44074bb9148cb5f84ff9"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T14:43:48.737471+00:00"
+      ]
+    },
+    {
+      "unit": "P24-1",
+      "message": "R208b P24: check the right-root exclusion gap on a native production-grammar fixture",
+      "beforeCommit": "43f956c1132327f8a1acb5df9cd63114d8f42c33",
+      "afterCommit": "3c3a63892b049d258fc8f571793058f84ea48220",
+      "timestampUTC": "2026-12-07T14:44:52.686670+00:00",
+      "hashes": {
+        "research-tests/DGamma/R208RootSeparationPositive.idr": {
+          "before": "acd3e836bb2fc823a2cd2efdefd5b6c8762c0321ae1e5a12e4cbec90c6ba02e1",
+          "after": "9770e8206eb5c729af6560986a6e955de306f8a8ccfbd4521d9e6d90bb8e97b8"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T14:44:52.686988+00:00"
+      ]
+    },
+    {
+      "unit": "P25-1",
+      "message": "R208b P25: discharge the extra right exclusion for strict legacy bodies",
+      "beforeCommit": "3c3a63892b049d258fc8f571793058f84ea48220",
+      "afterCommit": "ea14f4536b7b56cda0447e8ac7771985ee0a5142",
+      "timestampUTC": "2026-12-07T14:45:44.683360+00:00",
+      "hashes": {
+        "research/DGamma/CP5O20BlockResolverFrameSpike.idr": {
+          "before": "853ff88291fefe7c1ff1adbe3b4ece32fc95e2e1c47a44074bb9148cb5f84ff9",
+          "after": "340d659d30651cb875fdb2beb9f27e639b5d302fb4d137a90ac504e5aa4f8d70"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "W01-1",
+      "message": "R208b W01: restore the R193 fixture with native legacy grammar",
+      "beforeCommit": "ea14f4536b7b56cda0447e8ac7771985ee0a5142",
+      "afterCommit": "a97f1259fdac689db316f5ea83f39ee69b2285c4",
+      "timestampUTC": "2026-12-07T14:46:23.542896+00:00",
+      "hashes": {
+        "research-tests/DGamma/R193InstalledBlockResolverPositive.idr": {
+          "before": "e2979e5f087f37d4682d8e88ae2547e74db20cd27e7a902c410b376011383374",
+          "after": "b18c1d887dffd21c010301e74ca61c645178a15a9a9bc5d031f083867e9354ae"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "W02-1",
+      "message": "R208b W02: apply the exact expanded resolver theorem to R193 nonempty dependencies",
+      "beforeCommit": "a97f1259fdac689db316f5ea83f39ee69b2285c4",
+      "afterCommit": "429ee3804ba6c00d1c216199624409b4fba63051",
+      "timestampUTC": "2026-12-07T14:46:56.517406+00:00",
+      "hashes": {
+        "research-tests/DGamma/R193InstalledBlockResolverPositive.idr": {
+          "before": "b18c1d887dffd21c010301e74ca61c645178a15a9a9bc5d031f083867e9354ae",
+          "after": "bff355b5cce00aded5652417625960d3ea8156b1df949169bab5ded897874d42"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "W03-1",
+      "message": "R208b W03: exercise the expanded conditional Begin twin with derived legacy exclusion",
+      "beforeCommit": "429ee3804ba6c00d1c216199624409b4fba63051",
+      "afterCommit": "3a8ad11d65048ccdbd27d5da824c20100db2710b",
+      "timestampUTC": "2026-12-07T14:47:40.416106+00:00",
+      "hashes": {
+        "research-tests/DGamma/R193InstalledBlockResolverPositive.idr": {
+          "before": "bff355b5cce00aded5652417625960d3ea8156b1df949169bab5ded897874d42",
+          "after": "04eac072c930a10fdf30abf1d57dba85b88704450f47d8321170075ce77b2f0c"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "W04-1",
+      "message": "R208b W04: check native retirement keeps a live ServiceA provider selected",
+      "beforeCommit": "3a8ad11d65048ccdbd27d5da824c20100db2710b",
+      "afterCommit": "3274d969f31fbf9c56e98652f50eca7bf916c802",
+      "timestampUTC": "2026-12-07T14:49:32.503790+00:00",
+      "hashes": {
+        "research-tests/DGamma/R193InstalledBlockResolverPositive.idr": {
+          "before": "04eac072c930a10fdf30abf1d57dba85b88704450f47d8321170075ce77b2f0c",
+          "after": "71ed34d9c2521366c165277486ff11ee76337415cf18fd7bedbbaa5705367587"
+        }
+      },
+      "guardSHA256": "c4de4b9d4f0d2f585824e823831132fafcc2a702a1e3fa6cadd18b0cdf80e616",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    }
+  ],
+  "p07Disposition": {
+    "utc": "2026-12-07T14:35:09.459193+00:00",
+    "unit": "P07",
+    "invocation": "P07-disposition",
+    "head": "8cc93b5a19565d6c4e13841ce8fa52cfd0c4a05e",
+    "path": "research/DGamma/CP5O20BlockResolverFrameSpike.idr",
+    "decision": "fresh FAIL; exact incoming unit fully reverted to HEAD; no retry or commit",
+    "incomingSHA256": "cb9adce23def8e4ccd99ed5ea38936bee0299b64f85aa25716c8f99e8d0ebeaa",
+    "restoredSHA256": "0d34ff909276ed7344c672a8d62e687300842b2489ce6594f4eb4fd89b13ade0",
+    "rawRecordSHA256": "077533e753c1ca41e7865621436d3de826e5f08f78206f0e9ef7f41b5da52f43",
+    "streamSHA256": "7d9c7909708ad6cc843ad37c44e4888a9212b63c07847d343131358d20c76726",
+    "receiptChain": "only newly authorized P07 disposition check; old attempts unauthenticated",
+    "emptyIndex": true,
+    "frozenUnchanged": true
+  },
+  "historicalEarlyRawEvidence": "unavailable; not reconstructed"
+}

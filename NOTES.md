@@ -5446,3 +5446,32 @@ results. External read-only reviewer was launched; completion/acceptance is NOT
 claimed. No source, tool, archive, hole, native invocation or cap changed in D4.
 The archived exact36 producer statements and R208 residue matrix are the handoff.
 The D4 receipt is supplied after commit; then stand down as directed.
+
+
+## Status — R208b continuation (source `3274d969`)
+
+**Proved:** two resolver equalities for the expanded production grammar with
+no new premises; exact native checked Insert/Retire/Remove do not change the
+resolved provider list, even when retirement flags an active provider. Forms
+are consumed from the actual installed trace; no assumed resource/result or
+legacy-only restriction in the two proofs. `R193` is VFULL-286: fresh own positive PASS in D, exercising
+the expanded nonempty resolver and explicit exclusion for earlier Begin.
+
+**Partial:** three expanded earlier-Begin twins require the named root/control
+owner exclusion; the original five-field expanded resolver spec remains
+unchanged and not fully inhabited. Same-run assembly on supplied packages
+(P01–P06), source-order separation and control/release transport are not an
+unconditional O19 run. X fallback proves native word/order negation only for
+two exact traces, not a sanctioned-source counterexample.
+
+**Stated/open:** the unconditional expanded O19 producer chain (36 exact source
+statements retained) and three unconditional early-Begin fields. Frozen
+CrossTrace is VFULL-277: fresh own BROKEN. V/A15 blocked; B canonical current/parent/provider
+discharge and actual-chain D5, then A ordered canonical zip/runtime skips and
+synchronization are NEXT, only in fresh contexts. C ineligible. No escape hatches,
+production changes or protected edits. Census 4 = 1/2/0/0/1.
+
+Full validation is not a full research PASS. 207 seeded production (package verified; not individually re-elaborated); 193 fresh own positive PASS; 1 fresh own BROKEN; 102 blocked by untrusted/missing import; 39 fresh expected-negative contract PASS; 11 legacy not applicable; standing gate; 1 pre-existing R137 BROKEN (record only; standing gate); 1 retired source; execute neither moved file nor old TTC.
+Raw R208 pre-quota logs could not be recovered; full-D freshness is new evidence,
+not a fabricated early receipt. Exact archive/report/next debts:
+`research-tests/O6-R208b-AUDIT.md`. Supervisor gate and docs-only seal pending.

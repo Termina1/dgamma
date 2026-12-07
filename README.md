@@ -1274,3 +1274,28 @@ Owner accepted/pushed D3 `2195899b` and authorized a docs-only D4 seal.
 [Post-D3 evidence verification](research-tests/O6-R207-POST-D3-VERIFICATION.json).
 External read-only review was launched and is not claimed complete. Open
 proofs, failed/blocked frontier and census remain unchanged; no new native run.
+
+
+## R208b — expanded resolver proofs; O19 still open (2026-12-07)
+
+Source anchor `3274d969`; continuation of R208, not a new budget.
+R207 review completed **ACCEPT-WITH-NOTES**, with no outstanding issue.
+
+| Paper/refinement | Idris correspondence | Status |
+|---|---|---|
+| Thm 73 / O19 root-input ordering | `CP5O19RootInputSeparationSpike`: `O19AtMostOneExternalBlock`, checked root-product separation | Partial; two-nonempty-bundle case not established |
+| Thm 73 / O19 attached replay metadata | `CP5O19AttachedTransportSpike`; `CP5O19ExpandedAssemblySpike:o19ExpandedOperationalFromPackages` | Conditional; one actual expanded run and both packages still required |
+| Thm 73 / O20 installed-body resolver | `CP5O20BlockResolverFrameSpike:o20InstalledActorBodyResolverExpanded` | Proved on expanded grammar; original premises only |
+| Thm 73 / O20 whole opening + body resolver | `CP5O20BlockResolverFrameSpike:o20WholeInstalledBlockResolverExpanded` | Proved on expanded grammar; original premises only |
+| Thm 73 / O20 earlier right Begin | `CP5O20BlockResolverFrameSpike:o20DisjointBlockObservedEarlierBeginExpandedConditional`, `o20DisjointBlockActualEarlierBeginExpandedConditional`, `o20IncomparableInstalledEarlierBeginExpandedConditional` | Partial: `O20AttachedRightOwnerExclusion` is required; original unconditional fields stated |
+| Thm 73 / O19 unconditional operational swap | `CP5ConfluenceCrossTraceSpike:operationalAdjacentBlockSwapSpike` | Open; unconditional producer chain not supplied |
+
+`R193InstalledBlockResolverPositive` exercises the nonempty resolver,
+conditional opening and active-provider retirement on native fixture data.
+`R208RootSeparationPositive:r208ForcedRootNotExcludedByChildCheck` checks a
+grammar fragment, not a full early-opening or sanctioned-block countermodel.
+The two-run L2R17b X fallback negates native external order for those runs only.
+
+Seeded package PASS, no production re-elaboration. [Full dispositions](research-tests/O6-R208b-FULL-DISPOSITION.json)
+(555 paths): 207 seeded production (package verified; not individually re-elaborated); 193 fresh own positive PASS; 1 fresh own BROKEN; 102 blocked by untrusted/missing import; 39 fresh expected-negative contract PASS; 11 legacy not applicable; standing gate; 1 pre-existing R137 BROKEN (record only; standing gate); 1 retired source; execute neither moved file nor old TTC. [Audit](research-tests/O6-R208b-AUDIT.md).
+Candidate checked-partial; no claim that Thm 73 or the full research tree passes.
