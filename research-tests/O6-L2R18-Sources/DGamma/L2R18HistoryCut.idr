@@ -126,3 +126,19 @@ growOwnedNativeRun nameEq actor step pre action actual owned seen (NativeRunOpen
     (earlierLifeAtOwnedHead nameEq actor step pre action actual owned seen (isLifecycleAction action) Refl life)
 growOwnedNativeRun nameEq actor step pre action actual owned seen (NativeRunClosed cut) =
   NativeRunClosed (prefixBeforeHistoryCut step cut)
+
+||| When a reset first closes the run, its tail has False incoming history,
+||| so that tail itself must contain a lifecycle. Earlier resets only extend
+||| the discarded prefix; they cannot alter the chosen start.
+export
+0 closeNativeRunAtReset : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, releaseSource : SystemState name key value world error} ->
+  {nameEq : DecEq name} -> {actor : name} -> {seen : Bool} ->
+  (step : Transition first middle) -> (pre : Transitions middle releaseSource) ->
+  NativePrefixHistory nameEq actor False pre ->
+  NativePrefixHistory nameEq actor seen (MoreTransitions step pre)
+closeNativeRunAtReset {middle} step pre (NativeRunOpen extended life) =
+  NativeRunClosed (MkNativeHistoryCut middle (MoreTransitions step NoTransitions)
+    pre Refl extended (life Refl))
+closeNativeRunAtReset step pre (NativeRunClosed cut) =
+  NativeRunClosed (prefixBeforeHistoryCut step cut)
