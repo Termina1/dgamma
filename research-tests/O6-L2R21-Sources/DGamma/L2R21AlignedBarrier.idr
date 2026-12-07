@@ -124,3 +124,18 @@ selectedAlignedTarget candidate = pack (appendAvailability (snd advancedPreFive)
       DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace ->
       (word : Transitions (anchorState 0) last ** DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) word)
     pack {trace} trail = (trace ** trail)
+
+||| Every member of the scoped class really is a native passage from the
+||| advanced frontier. Reuse only the known OLD decomposition; the entire
+||| replacement pair and suffix in this record belong to this candidate.
+public export
+0 selectedAlignedPassage : {last : SystemState Nat Bool (\key => Unit) Unit String} -> (candidate : AlignedSelectedRoot4 last) ->
+  NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) (fst (selectedAlignedTarget candidate))
+selectedAlignedPassage candidate = MkNativeRootPassage 4 (anchorComponent True) (ORemove 2)
+  (anchorState 5) (anchorState 6) (anchorState 10) (movedSource candidate) (crossedEnd candidate)
+  (fst advancedPreFive) (passageOldCross advancedRoot4DiagnosticPassage) (passageOldRoot advancedRoot4DiagnosticPassage)
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag (movedCheck candidate))
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag (crossedCheck candidate))
+  (passageOldTail advancedRoot4DiagnosticPassage) (alignedSuffix candidate)
+  (passageOldTailTrail advancedRoot4DiagnosticPassage) (alignedSuffixTrail candidate)
+  Refl Refl Refl Refl Refl Refl (sym (alignedTailLabels candidate))
