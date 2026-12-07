@@ -163,3 +163,17 @@ scanLicensedDiscipline {protocol} {nameEq} {keyEq} (LicensedHead action tag chec
       Nothing => Nothing
       Just tail => Just (RegistrationDisciplineStep
         (Fired nameEq keyEq action tag checked) (licensedTrace rest) head tail)
+
+||| Prepend a licensed segment to its literal continuation; licenses depend
+||| only on the source cut. Future provenance is rescanned on the joined word.
+public export
+licensedAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, middle, last : SystemState name key value world error} ->
+  LicensedActions protocol nameEq keyEq first middle ->
+  LicensedActions protocol nameEq keyEq middle last ->
+  LicensedActions protocol nameEq keyEq first last
+licensedAppend LicensedEnd tail = tail
+licensedAppend (LicensedHead action tag checked license rest) tail =
+  LicensedHead action tag checked license (licensedAppend rest tail)
