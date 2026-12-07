@@ -221,3 +221,20 @@ public export
   LicensedActions protocol nameEq keyEq first last
 licensedPut {nameEq} {keyEq} first action tag passed license tail =
   LicensedHead action tag (checkedEdgeByTag @{nameEq} @{keyEq} first action tag passed) license tail
+
+||| Positive scalar scan results extract exact indexed discipline, with no
+||| oracle for a child or proof equality between checked transition fields.
+public export
+0 checkedLicensedDiscipline : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} ->
+  (plan : LicensedActions protocol nameEq keyEq first last) ->
+  isJust (scanLicensedDiscipline plan) = True ->
+  RegistrationDiscipline protocol nameEq (licensedTrace plan)
+checkedLicensedDiscipline plan = extract (scanLicensedDiscipline plan)
+  where
+    0 extract : (result : Maybe (RegistrationDiscipline protocol nameEq (licensedTrace plan))) ->
+      isJust result = True -> RegistrationDiscipline protocol nameEq (licensedTrace plan)
+    extract Nothing passed = case passed of Refl impossible
+    extract (Just discipline) passed = discipline
