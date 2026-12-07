@@ -58,3 +58,10 @@ data ProvisionRowReads : {first, last : SystemState Nat ToyKey ToyValue ToyRunti
     (head : Transition first next) -> (rest : Transitions next last) ->
     (0 observed : ProvisionEdgeRead head) -> ProvisionRowReads rest ->
     ProvisionRowReads (MoreTransitions head rest)
+
+0 observedProvisionEdge : {first, last, before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> (edge : Transition before afterState) ->
+  ProvisionRowReads trace -> OccursIn edge trace -> ProvisionEdgeRead edge
+observedProvisionEdge _ (ProvisionRowsStep head rest observed tail) OccursHere = observed
+observedProvisionEdge edge (ProvisionRowsStep head rest observed tail) (OccursLater later) =
+  observedProvisionEdge edge tail later
