@@ -54,3 +54,12 @@ public export
 measuredGeneratedGroup = constructMeasuredGroup (fst fixtureDictionaries) (snd fixtureDictionaries) 4 5 0
   (anchorComponent True) (anchorComponent False) groupBase groupReady groupNoSecondRelease
   (gRoot4 groupFixtureChecks) (snd groupSourceRun) (gRoot5 groupFixtureChecks) (RetireEmpty (groupState 9))
+
+||| Exercise the unchanged old result AND actual PlacedBundle together.
+public export
+0 generatedPlacedPhaseResult :
+  (phase : PhaseIterationResult Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) groupSourceTrail **
+   PlacedBundle Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (iterationTrail phase) 5)
+generatedPlacedPhaseResult =
+  measuredPlacedPhaseResult groupReleaseEpisode groupBase groupReady groupNoSecondRelease
+    (fst measuredGeneratedGroup) (snd measuredGeneratedGroup) Refl
