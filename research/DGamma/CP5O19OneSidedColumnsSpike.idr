@@ -131,3 +131,52 @@ o19BandAfterOneSidedRow leftOwner rightOwner source earlier left right restRight
                 (trans (cong (appendTransitions (cutPrefix leftCut)) (cutDecomposition rightCut)) (cutDecomposition leftCut)))
               (trans (appendTransitionsAssociative earlier (MoreTransitions (mixedRowRight (wordRow (expandedRow row))) NoTransitions)
                 (mixedRowRest (wordRow (expandedRow row)))) (mixedRowDecomposition (wordRow (expandedRow row))))
+
+export
+0 o19OneSidedColumnInduction :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, originalLast, before : SystemState name key value world error} ->
+  (original : Transitions first originalLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder original) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq original) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap original blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq original) ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq original) ->
+  (earlier : Transitions first before) -> (leftWord, remaining, suffixWord : List (Action name key value world error)) ->
+  O19OneSidedBand name key world error value (actorLeft swap) (actorRight swap) (cursorTrace current) earlier leftWord remaining suffixWord ->
+  O19ExpandedColumns name key world error value protocol nameEq keyEq (cursorTrace current) earlier leftWord remaining suffixWord
+o19OneSidedColumnInduction {before} nameEq keyEq protocol swap original blocks bundle safety unique current earlier leftWord [] suffixWord
+  (MkO19OneSidedBand _ _ left NoTransitions suffix exact leftExact rightExact suffixExact leftClass rightClass) =
+  MkO19ExpandedColumns
+    (MkO19ColumnRun (MkO19ReachedCursor (cursorFinal current) (cursorTrace current) (cursorBundle current) (cursorUnique current) FiniteAdjacentSwapDone)
+      before NoTransitions (appendTransitions left suffix) exact Refl
+      (trans (o19ActionWordAppend left suffix) (cong2 (++) leftExact suffixExact))
+      (sym (multZeroRightZero (length leftWord)))) Refl
+o19OneSidedColumnInduction nameEq keyEq protocol swap original blocks bundle safety unique current earlier leftWord [] suffixWord
+  (MkO19OneSidedBand _ _ left (MoreTransitions right rest) suffix exact leftExact rightExact suffixExact leftClass rightClass) =
+  void (uninhabited (cong length rightExact))
+o19OneSidedColumnInduction nameEq keyEq protocol swap original blocks bundle safety unique current earlier leftWord (head :: remaining) suffixWord
+  (MkO19OneSidedBand _ _ left NoTransitions suffix exact leftExact rightExact suffixExact leftClass rightClass) =
+  void (uninhabited (cong length rightExact))
+o19OneSidedColumnInduction nameEq keyEq protocol swap original blocks bundle safety unique current earlier leftWord (head :: remaining) suffixWord
+  (MkO19OneSidedBand _ _ left (MoreTransitions right rest) suffix exact leftExact rightExact suffixExact leftClass rightClass) =
+  afterRow (o19DispatchOneSidedRow nameEq keyEq protocol swap original blocks bundle safety unique current earlier left right (appendTransitions rest suffix)
+    exact (o19OwnedActivationsFromLabels (actorLeft swap) left leftClass) (transitionAction right) (transitionTag right) Refl Refl
+    (rightClass (MkLocatedActionOccurrence _ _ NoTransitions right rest Refl Refl)))
+  where
+    0 remainingClass : O19LocalLabels (O19OneSidedRightLabel (actorLeft swap) (actorRight swap)) rest
+    remainingClass (MkLocatedActionOccurrence localBefore localAfter localPrefix step localSuffix labelled split) =
+      rightClass (MkLocatedActionOccurrence localBefore localAfter (MoreTransitions right localPrefix) step localSuffix labelled (cong (MoreTransitions right) split))
+    0 afterRow : (row : O19ExpandedRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right (appendTransitions rest suffix)) ->
+      O19ExpandedColumns name key world error value protocol nameEq keyEq (cursorTrace current) earlier leftWord (head :: remaining) suffixWord
+    afterRow row = o19ExpandedColumnsCons (cursorTrace current) earlier left right (appendTransitions rest suffix) leftWord head remaining suffixWord row
+      (trans (sym (o19ActionWordLength left)) (cong length leftExact)) (fst (consInjective rightExact))
+      (o19OneSidedColumnInduction nameEq keyEq protocol swap original blocks bundle safety unique
+        (MkO19ReachedCursor (cursorFinal (mixedRowCursor (wordRow (expandedRow row)))) (cursorTrace (mixedRowCursor (wordRow (expandedRow row))))
+          (cursorBundle (mixedRowCursor (wordRow (expandedRow row)))) (cursorUnique (mixedRowCursor (wordRow (expandedRow row))))
+          (o19AppendFinite (cursorDerivation current) (cursorDerivation (mixedRowCursor (wordRow (expandedRow row))))))
+        (appendTransitions earlier (MoreTransitions (mixedRowRight (wordRow (expandedRow row))) NoTransitions)) leftWord remaining suffixWord
+        (o19BandAfterOneSidedRow (actorLeft swap) (actorRight swap) (cursorTrace current) earlier left right rest suffix exact
+          leftWord remaining suffixWord leftExact (snd (consInjective rightExact)) suffixExact leftClass remainingClass row))
