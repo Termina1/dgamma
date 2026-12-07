@@ -255,3 +255,28 @@ generatedBothDisciplined =
       appendTransitions steps NoTransitions = steps
     trimEmpty NoTransitions = Refl
     trimEmpty (MoreTransitions step rest) = cong (MoreTransitions step) (trimEmpty rest)
+
+||| The strict earlier lifecycle is real, and the actor who executes it
+||| is itself ChildOf6. It is not a claimed L-step by the removed Child1.
+public export
+0 generatedStrictChildLife :
+  (life : LocatedActionOccurrence (LAdvance 0) (releaseCore groupReleaseEpisode) **
+    (LT (locatedActionOrdinal life) (locatedActionOrdinal
+      (DGamma.L2R3Attached.AttachedRelease.releaseOccurrence (episodeLocalRelease groupReleaseEpisode))),
+     (fiber : Fiber Nat Bool (\key => Unit) Unit String **
+       (lookupFiber @{fst fixtureDictionaries} 0 (registry (actionBeforeState life)) = Just fiber, fiberParent fiber = ChildOf 6))))
+generatedStrictChildLife =
+  (MkLocatedActionOccurrence (groupState 2) (groupState 3) (MoreTransitions spawn NoTransitions) finish
+    (MoreTransitions retire (MoreTransitions (releaseEdge groupReleaseEpisode) NoTransitions)) Refl Refl **
+      (LTESucc (LTESucc LTEZero), (actorFiber ** (Refl, Refl))))
+  where
+    actorFiber : Fiber Nat Bool (\key => Unit) Unit String
+    actorFiber = setFiberLifecycle (freshFiber birthProgramComponent (ChildOf 6))
+      (Reloading (componentProgram birthProgramComponent) id EmptyView)
+    0 spawn : Transition (groupState 1) (groupState 2)
+    spawn = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 1 (ChildOf 0) (anchorComponent True))
+      OInsertTag (gSpawn groupFixtureChecks)
+    0 finish : Transition (groupState 2) (groupState 3)
+    finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 0) LFinishTag (gFinish groupFixtureChecks)
+    0 retire : Transition (groupState 3) (groupState 4)
+    retire = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 1) ORetireTag (gRetire1 groupFixtureChecks)
