@@ -542,6 +542,29 @@ o20ExpandedInstalledScanResolver {first} {finalState} nameEq keyEq actor deps _
       (o20ExpandedInstalledEdgeResolver nameEq keyEq actor deps first middle finalState action tag checked
         edge rest installed tailInstalled lastFiber lastFound excluded)
 
+||| Expanded counterpart of o20InstalledActorBodyResolver. This has exactly
+||| the production-grammar contract of the first archived obligation field.
+||| No extra legacy/owner/root premise is used by resolver equality itself.
+export
+0 o20InstalledActorBodyResolverExpanded :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) -> (deps : List key) ->
+  {first, finalState : SystemState name key value world error} ->
+  (body : Transitions first finalState) ->
+  InstalledTrace name key world error value nameEq keyEq actor body ->
+  ActorLifecycleOnly nameEq actor body ->
+  (lastFiber : Fiber name key value world error) ->
+  (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalState) = Just lastFiber) ->
+  ((wanted : key) -> Elem wanted deps -> Not (Elem wanted (dependencies (componentProvisions (fiberComponent lastFiber))))) ->
+  (resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry finalState) =
+   resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps (registry first))
+o20InstalledActorBodyResolverExpanded nameEq keyEq actor deps body installed only lastFiber lastFound excluded =
+  case o19ObserveAttachedBody nameEq actor body only of
+    ObservedCoreBody core scan =>
+      o20ExpandedInstalledScanResolver nameEq keyEq actor deps core installed scan lastFiber lastFound excluded
+    ObservedBundledBody core bundle scan =>
+      o20ExpandedInstalledScanResolver nameEq keyEq actor deps (appendTransitions core bundle) installed scan lastFiber lastFound excluded
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
