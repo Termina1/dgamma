@@ -8,6 +8,8 @@ import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19PhysicalOriginSpike
+import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19SanctionedOpeningGuardSpike
 import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5UniqueRawNameInsertions
 import Data.Maybe
@@ -274,3 +276,50 @@ o19EmptyHistoryTailBirth _ (ForcedBundleRetire root fiber edge rest prior found 
   void (uninhabited prior)
 o19EmptyHistoryTailBirth _ (ForcedBundleRemove root fiber edge rest prior found parent controlled later) bound =
   void (uninhabited prior)
+
+||| An actual attached core/tail cut in the source yields a root birth at
+||| the exact first tail coordinate, counting the native Begin. No action
+||| membership is promoted to positional identity.
+export
+0 o19RootBirthAtAttachedStart :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, last, coreEnd : SystemState name key value world error} ->
+  {source : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner source) ->
+  (core : Transitions (blockStart block) coreEnd) -> (tail : Transitions coreEnd (blockEnd block)) ->
+  appendTransitions core tail = blockBody block ->
+  OrderedForcedRootBundle nameEq owner core [] tail -> LT Z (transitionCount tail) ->
+  (position : Nat ** bound : LT position (actorBlockTransitionCount block) **
+    root : name ** component : Component key value world error **
+    (atAction (o19SelectBlockOrdinal block position bound) = OInsert root Root component,
+        position = S (transitionCount core)))
+o19RootBirthAtAttachedStart {source} block core tail bodyExact grammar nonempty =
+  case o19EmptyHistoryTailBirth tail grammar nonempty of
+    (root ** component ** occurrence ** headIndex) =>
+      case o19EmbedLocatedTagged (actorBlockTrace block)
+        (MoreTransitions (beginTransition (blockOpening block)) core) tail NoTransitions
+        (trans (cong (appendTransitions (MoreTransitions (beginTransition (blockOpening block)) core)) (dropEmpty tail))
+          (cong (MoreTransitions (beginTransition (blockOpening block))) bodyExact)) occurrence of
+          (local ** (embeddedIndex, _)) => witness root component local (o19LocatedOrdinalBound local)
+            (trans embeddedIndex (trans (cong (S (transitionCount core) +) headIndex) (plusZeroRightNeutral (S (transitionCount core)))))
+  where
+    0 dropEmpty : {a, b : SystemState name key value world error} -> (spine : Transitions a b) ->
+      appendTransitions spine NoTransitions = spine
+    dropEmpty NoTransitions = Refl
+    dropEmpty (MoreTransitions step rest) = cong (MoreTransitions step) (dropEmpty rest)
+    0 witness : (root : name) -> (component : Component key value world error) ->
+      (local : LocatedActionOccurrence (OInsert root Root component) (actorBlockTrace block)) ->
+      (bound : LT (locatedActionOrdinal local) (actorBlockTransitionCount block)) ->
+      locatedActionOrdinal local = S (transitionCount core) ->
+      (position : Nat ** bound : LT position (actorBlockTransitionCount block) **
+        root : name ** component : Component key value world error **
+        (atAction (o19SelectBlockOrdinal block position bound) = OInsert root Root component,
+        position = S (transitionCount core)))
+    witness root component local bound exact =
+      case o19EmbedLocatedTagged source (traceBeforeBlock block) (actorBlockTrace block) (traceAfterBlock block)
+        (blockDecomposition block) local of
+          (global ** (ordinal, tag)) =>
+            (locatedActionOrdinal local ** bound ** root ** component **
+              (o19SameOrdinalAction source (atLocation (o19SelectBlockOrdinal block (locatedActionOrdinal local) bound)) global
+                (trans (atOrdinal (o19SelectBlockOrdinal block (locatedActionOrdinal local) bound)) (sym ordinal)), exact))
