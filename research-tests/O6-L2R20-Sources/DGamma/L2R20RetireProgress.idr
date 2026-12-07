@@ -124,3 +124,59 @@ retireKernelExternal {nameEq} {keyEq} {root} {owner} {pre} {crossed} {suffix}
       (edge : ForeignRetire name key world error value nameEq keyEq root owner start end) ->
       phaseActionOwner nameEq start (transitionAction (foreignRetireEdge edge)) = Just owner
     retirementOwned edge = rewrite retireFound edge in cong phaseParentOwner (retireParent edge)
+
+||| Every positive inspected retirement run has a next native adjacent
+||| Root move. Only the reachable release-prefix internal classification and
+||| existing checked old trace capital are inputs. Full phase acceptance is
+||| a further seam, not a legality or endpoint hypothesis here.
+export
+0 positiveRetireSpineMove : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, owner : name) ->
+  (component : Component key value world error) -> {n, tailLength : Nat} ->
+  {initial, boundary, oldSource, oldLocalEnd, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions boundary oldSource} -> {suffixTrace : Transitions oldLocalEnd oldEnd} ->
+  (releasePrefix : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (0 prefixInternal : All (\event => fst event = Just owner) (phaseEvents nameEq releasePrefix)) ->
+  (positive : RetireSpine nameEq keyEq root owner (S n) past) ->
+  (0 oldRoot : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) oldSource = Just (OInsertTag, oldLocalEnd)) ->
+  (suffix : RetireSpine nameEq keyEq root owner tailLength suffixTrace) ->
+  (newEnd : SystemState name key value world error **
+    (newTrace : Transitions initial newEnd **
+      (NativeRootPassage name key world error value
+        (appendTransitions pre (appendTransitions past
+          (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot) suffixTrace))) newTrace,
+       SameExternalOrchestration nameEq
+        (appendTransitions pre (appendTransitions past
+          (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot) suffixTrace))) newTrace,
+       RegistryExtensional name key world error value nameEq oldEnd newEnd)))
+positiveRetireSpineMove nameEq keyEq root owner component {pre} {suffixTrace}
+  releasePrefix prefixInternal (RetireSnoc {pre = earlierTrace} earlier crossed) oldRoot suffix =
+  certify (constructRetirePassageKernel nameEq keyEq root owner component crossed oldRoot suffix)
+  where
+    0 oldRemaining : Transitions oldSource oldEnd
+    oldRemaining = MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot) suffixTrace
+    0 reassociateOld :
+      appendTransitions (appendTransitions pre earlierTrace) (MoreTransitions (foreignRetireEdge crossed) oldRemaining) =
+      appendTransitions pre (appendTransitions (appendTransitions earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions)) oldRemaining)
+    reassociateOld = trans (appendTransitionsAssociative pre earlierTrace (MoreTransitions (foreignRetireEdge crossed) oldRemaining))
+      (cong (appendTransitions pre) (sym (appendTransitionsAssociative earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions) oldRemaining)))
+    0 producedTrace : (kernel : RetirePassageKernel name key world error value nameEq keyEq root owner component tailLength {oldLocalEnd} crossed suffix) ->
+      Transitions initial (replayedRetireEnd (alternateSuffix kernel))
+    producedTrace kernel = appendTransitions (appendTransitions pre earlierTrace)
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag (swappedRootCheck (alternatePair kernel)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel))))
+    0 certify : (kernel : RetirePassageKernel name key world error value nameEq keyEq root owner component tailLength {oldLocalEnd} crossed suffix) ->
+      (newEnd : SystemState name key value world error **
+        (newTrace : Transitions initial newEnd **
+          (NativeRootPassage name key world error value
+            (appendTransitions pre (appendTransitions (appendTransitions earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions)) oldRemaining)) newTrace,
+           SameExternalOrchestration nameEq
+            (appendTransitions pre (appendTransitions (appendTransitions earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions)) oldRemaining)) newTrace,
+           RegistryExtensional name key world error value nameEq oldEnd newEnd)))
+    certify kernel = (replayedRetireEnd (alternateSuffix kernel) ** (producedTrace kernel **
+      (replace {p = \word => NativeRootPassage name key world error value word (producedTrace kernel)} reassociateOld
+        (retireKernelNativePassage (appendTransitions pre earlierTrace) oldRoot kernel),
+       replace {p = \word => SameExternalOrchestration nameEq word (producedTrace kernel)} reassociateOld
+        (retireKernelExternal (appendAvailability releasePrefix (retireSpineTrail earlier))
+          (ownedTrailsAppend nameEq owner releasePrefix (retireSpineTrail earlier) prefixInternal (retireSpineOwned earlier)) oldRoot kernel),
+       replayedRetireEndpoint (alternateSuffix kernel))))
