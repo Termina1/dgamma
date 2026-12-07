@@ -98,3 +98,37 @@ record NativePhaseInterval
   0 intervalReleaseLastCount : transitionCount intervalCore = S (locatedActionOrdinal (releaseOccurrence intervalRelease))
   0 intervalReleaseLastEnd : actionAfterState (releaseOccurrence intervalRelease) = intervalEnd
   0 intervalReleaseGlobalOrdinal : transitionCount intervalPrefix + locatedActionOrdinal (releaseOccurrence intervalRelease) = position
+
+||| Conditional interval consumer: the phase already owns the contiguous
+||| native core and both local occurrences. Derive the actual final-state
+||| equality from the exact release count, rather than assuming it.
+public export
+0 phaseIntervalFromCertifiedPhase : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} ->
+  {trace : Transitions first finalState} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace} ->
+  {entry : RootCatalogEntry name key world error value} ->
+  (phase : ForcedRootPhase name key world error value nameEq keyEq trail entry) ->
+  NativePhaseInterval name key world error value nameEq (phaseActor phase)
+    (catalogComponent (phaseSeed phase)) trace
+    (transitionCount (phasePrefix phase) + locatedActionOrdinal (releaseOccurrence (phaseRelease phase)))
+phaseIntervalFromCertifiedPhase phase = MkNativePhaseInterval
+  (phaseCoreStart phase) (phaseCoreEnd phase) (phasePrefix phase) (phaseCore phase) (phaseSuffix phase)
+  (phaseGlobalSplit phase) (phaseExtended phase) (phaseLifeAction phase) (phaseLife phase)
+  (trans (phaseLifecycleEquation phase) (phaseLifecycleAccepted phase)) (phaseLifeOwner phase)
+  (phaseRelease phase) (phaseLifeBeforeRelease phase) (phaseReleaseEndsCore phase)
+  (lastStepEnd (beforeActionOccurrence (releaseOccurrence (phaseRelease phase)))
+    (locatedTransition (releaseOccurrence (phaseRelease phase)))
+    (afterActionOccurrence (releaseOccurrence (phaseRelease phase)))
+    (trans (cong transitionCount (actionOccurrenceDecomposition (releaseOccurrence (phaseRelease phase))))
+      (phaseReleaseEndsCore phase))) Refl
+  where
+    0 lastStepEnd : {start, before, afterState, end : SystemState name key value world error} ->
+      (pre : Transitions start before) -> (step : Transition before afterState) ->
+      (post : Transitions afterState end) ->
+      (0 counted : transitionCount (appendTransitions pre (MoreTransitions step post)) = S (transitionCount pre)) ->
+      afterState = end
+    lastStepEnd NoTransitions step NoTransitions counted = Refl
+    lastStepEnd NoTransitions step (MoreTransitions next later) counted = absurd (injective counted)
+    lastStepEnd (MoreTransitions head rest) step post counted = lastStepEnd rest step post (injective counted)
