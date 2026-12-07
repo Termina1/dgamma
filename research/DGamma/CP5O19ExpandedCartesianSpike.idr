@@ -82,3 +82,17 @@ data O19ExpandedRightLabel :
   ExpandedControlLabel : {name, key, world, error : Type} -> {value : key -> Type} ->
     {left, right : name} -> (controlled : name) -> {action : Action name key value world error} -> {tag : RuleTag} ->
     O19LocalControl controlled action -> Not (controlled = left) -> O19ExpandedRightLabel left right action tag
+
+export
+0 o19PaperFromLabel :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} -> {owner : name} ->
+  (step : Transition before afterState) -> (action : Action name key value world error) -> (tag : RuleTag) ->
+  transitionAction step = action -> transitionTag step = tag -> O19OwnedPaperLabel owner action tag ->
+  (PaperActivationStep step, transitionActor step = owner)
+o19PaperFromLabel step _ _ exact tagged OwnedBeginLabel =
+  (PaperBeginStep exact tagged, trans (o19TransitionActorOwner step) (cong actionOwner exact))
+o19PaperFromLabel step _ _ exact tagged OwnedIterLabel =
+  (PaperIterStep exact tagged, trans (o19TransitionActorOwner step) (cong actionOwner exact))
+o19PaperFromLabel step _ _ exact tagged OwnedFinishLabel =
+  (PaperFinishStep exact tagged, trans (o19TransitionActorOwner step) (cong actionOwner exact))
