@@ -43,3 +43,11 @@ record ReleaseEpisode (name, key, world, error : Type) (value : key -> Type)
   0 ownRemovedChild : fiberParent activeDeclaration = ChildOf actor
   0 childHadKey : Elem releasedProvision (dependencies (componentProvisions (fiberComponent activeDeclaration)))
   0 rootWantsKey : Elem releasedProvision (dependencies (componentProvisions component))
+
+public export
+releaseEdge : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  Transition (beforeRemove source) boundary
+releaseEdge {nameEq} {keyEq} source = Fired nameEq keyEq (ORemove (childRemoved source)) ORemoveTag (checkedRemove source)
