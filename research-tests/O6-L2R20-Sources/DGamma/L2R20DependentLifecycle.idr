@@ -11,6 +11,7 @@ import DGamma.CP3
 import DGamma.CP4DeletionCommuteCore
 import DGamma.CP4DeletionSelectedForeignOrchestration
 import DGamma.CP4ProgressNoDeadlock
+import DGamma.CP4ProgressPotential
 import DGamma.CP4RuntimeBindings
 import DGamma.CP5L2R1ChildRelocation
 import DGamma.L2R14ActionShapes
@@ -143,3 +144,22 @@ viewLifecyclePayload deps provision parent view False =
   setFiberLifecycle (freshFiber (MkComponent deps provision []) parent) (Reloading [] id view)
 viewLifecyclePayload deps provision parent view True =
   setFiberLifecycle (setFiberLifecycle (freshFiber (MkComponent deps provision []) parent) (Reloading [] id view)) (Active id view)
+
+||| Derive the actual checked Finish target guard on the Begin replacement
+||| of a fresh actor. The view can have any dependency length, and the same
+||| providers persist because neither Begin endpoint can supply values.
+export
+0 beginRetainsTargetView : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) -> (parent : Parent name) ->
+  (deps, provision : CoeffectSpec key) -> (view : View name (dependencies deps)) ->
+  (fibers : Registry name key value world error) ->
+  (0 actual : lookupFiber @{nameEq} {value} {world} {error} actor fibers = Just (freshFiber (MkComponent deps provision []) parent)) ->
+  (0 resolved : resolveView @{nameEq} @{keyEq} {value} {world} {error} (dependencies deps) fibers = Just view) ->
+  targetMatches @{nameEq}
+    (targetFiber @{nameEq} @{keyEq} {value} {world} {error} (viewLifecyclePayload {value} {world} {error} deps provision parent view False)
+      (replaceBinding @{nameEq} actor (viewLifecyclePayload {value} {world} {error} deps provision parent view False) fibers)) view = True
+beginRetainsTargetView {value} {world} {error} nameEq keyEq actor parent deps provision view fibers actual resolved =
+  rewrite trans (resolveViewInactiveReplacement nameEq keyEq (dependencies deps) actor
+    (freshFiber (MkComponent deps provision []) parent) (viewLifecyclePayload {value} {world} {error} deps provision parent view False)
+    fibers actual Refl Refl) resolved in
+  trans (viewEqSameNameList nameEq view view) (sameNameListReflexive nameEq (DGamma.Calculus.viewProviders view))
