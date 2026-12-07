@@ -143,3 +143,69 @@ triProtocol = MkRegistrationProtocol (\_ => Just (triLeaf (Just 0))) rank emitOr
       Elem wanted (dependencies (componentProvisions provider)) -> Elem wanted (dependencies (componentDependencies consumer)) -> LT p c
     noDependency _ (MkComponent (MkCoeffectSpec [] _) _ _) _ _ _ _ _ _ needed = absurd needed
     noDependency _ (MkComponent (MkCoeffectSpec (_ :: _) _) _ _) _ _ _ ranked _ _ _ = absurd (nothingIsNotJust ranked)
+
+||| Operation-built snapshots. Initially actor0 is a child of owner6, while
+||| its own children 2 and 3 declare no keys. Child1 does not yet exist.
+||| No advertised transition is justified merely by this snapshot table.
+public export
+triState : Nat -> SystemState Nat Nat (\key => Unit) Unit String
+triState = choose
+  where
+    base : Fiber Nat Nat (\key => Unit) Unit String
+    base = freshFiber triHost (ChildOf 6)
+    emptyChild : Fiber Nat Nat (\key => Unit) Unit String
+    emptyChild = freshFiber (triLeaf Nothing) (ChildOf 0)
+    released : Fiber Nat Nat (\key => Unit) Unit String
+    released = freshFiber (triLeaf (Just 0)) (ChildOf 0)
+    initial : SystemState Nat Nat (\key => Unit) Unit String
+    initial = MkSystemState () (insertBinding @{fst triDictionaries} 0 base
+      (insertBinding @{fst triDictionaries} 2 emptyChild (insertBinding @{fst triDictionaries} 3 emptyChild
+        (insertBinding @{fst triDictionaries} 6 (freshFiber (triLeaf Nothing) Root) emptyContext Refl) Refl) Refl) Refl)
+    opened : SystemState Nat Nat (\key => Unit) Unit String
+    opened = MkSystemState () (replaceBinding @{fst triDictionaries} 0
+      (setFiberLifecycle base (Reloading (componentProgram triHost) id EmptyView)) (registry initial))
+    spawned : SystemState Nat Nat (\key => Unit) Unit String
+    spawned = MkSystemState () (insertBinding @{fst triDictionaries} 1 released (registry opened) Refl)
+    finished : SystemState Nat Nat (\key => Unit) Unit String
+    finished = MkSystemState () (replaceBinding @{fst triDictionaries} 0
+      (setFiberRuntime base (restrictOwnedPreservingOrder @{snd triDictionaries}
+        (componentProvisions triHost) (ownedValues (fiberTable base))) (Active (pushLocalUndo @{snd triDictionaries}
+        (componentProvisions triHost) id id) EmptyView)) (registry spawned))
+    retiredOne : SystemState Nat Nat (\key => Unit) Unit String
+    retiredOne = MkSystemState () (replaceBinding @{fst triDictionaries} 1 (retireFiber released) (registry finished))
+    removed : SystemState Nat Nat (\key => Unit) Unit String
+    removed = MkSystemState () (deleteBinding @{fst triDictionaries} 1 (registry retiredOne))
+    firstRoot : SystemState Nat Nat (\key => Unit) Unit String
+    firstRoot = MkSystemState () (insertBinding @{fst triDictionaries} 4 (freshFiber (triLeaf (Just 0)) Root) (registry removed) Refl)
+    retiredTwo : SystemState Nat Nat (\key => Unit) Unit String
+    retiredTwo = MkSystemState () (replaceBinding @{fst triDictionaries} 2 (retireFiber emptyChild) (registry firstRoot))
+    secondRoot : SystemState Nat Nat (\key => Unit) Unit String
+    secondRoot = MkSystemState () (insertBinding @{fst triDictionaries} 5 (freshFiber (triLeaf (Just 1)) Root) (registry retiredTwo) Refl)
+    retiredThree : SystemState Nat Nat (\key => Unit) Unit String
+    retiredThree = MkSystemState () (replaceBinding @{fst triDictionaries} 3 (retireFiber emptyChild) (registry secondRoot))
+    thirdRoot : SystemState Nat Nat (\key => Unit) Unit String
+    thirdRoot = MkSystemState () (insertBinding @{fst triDictionaries} 7 (freshFiber (triLeaf (Just 2)) Root) (registry retiredThree) Refl)
+    secondEarly : SystemState Nat Nat (\key => Unit) Unit String
+    secondEarly = MkSystemState () (insertBinding @{fst triDictionaries} 5 (freshFiber (triLeaf (Just 1)) Root) (registry firstRoot) Refl)
+    thirdEarly : SystemState Nat Nat (\key => Unit) Unit String
+    thirdEarly = MkSystemState () (insertBinding @{fst triDictionaries} 7 (freshFiber (triLeaf (Just 2)) Root) (registry secondEarly) Refl)
+    tailTwo : SystemState Nat Nat (\key => Unit) Unit String
+    tailTwo = MkSystemState () (replaceBinding @{fst triDictionaries} 2 (retireFiber emptyChild) (registry thirdEarly))
+    tailThree : SystemState Nat Nat (\key => Unit) Unit String
+    tailThree = MkSystemState () (replaceBinding @{fst triDictionaries} 3 (retireFiber emptyChild) (registry tailTwo))
+    choose : Nat -> SystemState Nat Nat (\key => Unit) Unit String
+    choose 0 = initial
+    choose 1 = opened
+    choose 2 = spawned
+    choose 3 = finished
+    choose 4 = retiredOne
+    choose 5 = removed
+    choose 6 = firstRoot
+    choose 7 = retiredTwo
+    choose 8 = secondRoot
+    choose 9 = retiredThree
+    choose 11 = secondEarly
+    choose 12 = thirdEarly
+    choose 13 = tailTwo
+    choose 14 = tailThree
+    choose _ = thirdRoot
