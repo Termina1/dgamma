@@ -294,3 +294,7 @@ r211Decomposition = MkActorBlockDecomposition pick ordered
       BeforeThere further => case further of
         BeforeHere absent => void (uninhabited absent)
         BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
+
+public export
+r211Swap : AdjacentActorOrderSwap Nat [1,2,3] [2,1,3]
+r211Swap = MkAdjacentActorOrderSwap [] 1 2 [3] Refl Refl (\same => case same of Refl impossible)
