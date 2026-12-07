@@ -73,3 +73,15 @@ r211State point = MkSystemState () (select point)
     select (S (S (S (S (S (S (S Z))))))) = cut7
     select (S (S (S (S (S (S (S (S Z)))))))) = cut8
     select _ = cut9
+
+public export
+0 r211Edge : (position : Fin 9) -> Transition (r211State (finToNat position)) (r211State (S (finToNat position)))
+r211Edge FZ = Fired r23NameEq r23KeyEq (OInsert 1 Root r23Component) OInsertTag Refl
+r211Edge (FS FZ) = Fired r23NameEq r23KeyEq (OInsert 2 Root r23Component) OInsertTag Refl
+r211Edge (FS (FS FZ)) = Fired r23NameEq r23KeyEq (OInsert 3 Root r23Component) OInsertTag Refl
+r211Edge (FS (FS (FS FZ))) = Fired r23NameEq r23KeyEq (LBegin 1) LBeginTag Refl
+r211Edge (FS (FS (FS (FS FZ)))) = Fired r23NameEq r23KeyEq (LAdvance 1) LFinishTag Refl
+r211Edge (FS (FS (FS (FS (FS FZ))))) = Fired r23NameEq r23KeyEq (LBegin 2) LBeginTag Refl
+r211Edge (FS (FS (FS (FS (FS (FS FZ)))))) = Fired r23NameEq r23KeyEq (LAdvance 2) LFinishTag Refl
+r211Edge (FS (FS (FS (FS (FS (FS (FS FZ))))))) = Fired r23NameEq r23KeyEq (LBegin 3) LBeginTag Refl
+r211Edge (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) = Fired r23NameEq r23KeyEq (LAdvance 3) LFinishTag Refl
