@@ -158,3 +158,18 @@ export
 o19SelectBlockOrdinal {global} block position bound =
   o19EmbedLocalOrdinal global (traceBeforeBlock block) (actorBlockTrace block) (traceAfterBlock block)
     (blockDecomposition block) position (o19SelectOrdinal (actorBlockTrace block) position bound)
+
+export
+0 o19SwapPointBound :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, before, middle, afterState, last : SystemState name key value world error} ->
+  (source : Transitions first last) -> (earlier : Transitions first before) ->
+  (left : Transition before middle) -> (right : Transition middle afterState) -> (later : Transitions afterState last) ->
+  appendTransitions earlier (MoreTransitions left (MoreTransitions right later)) = source ->
+  LT (S (transitionCount earlier)) (transitionCount source)
+o19SwapPointBound source earlier left right later exact =
+  replace {p = LTE (S (S (transitionCount earlier)))}
+    (trans (plusSuccRightSucc (transitionCount earlier) (S (transitionCount later)))
+      (trans (sym (o19TransitionCountAppend earlier (MoreTransitions left (MoreTransitions right later)))) (cong transitionCount exact)))
+    (LTESucc (replace {p = LTE (S (transitionCount earlier))}
+      (plusSuccRightSucc (transitionCount earlier) (transitionCount later)) (LTESucc (lteAddRight (transitionCount earlier)))))
