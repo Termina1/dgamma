@@ -18,6 +18,8 @@ import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19CartesianLengthSpike
 import DGamma.CP5O19ActualCartesianSpike
 import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19CartesianCursorSpike
+import DGamma.CP5O19ExpandedControlReplaySpike
 import DGamma.CP5O20BeginObservationSpike
 import DGamma.CP5RankedEarlyApplicabilitySpike
 import Data.List
@@ -317,3 +319,30 @@ o19SanctionedLeftOwnerExclusion nameEq keyEq protocol swap source blocks bundle 
           (\step, there, component => excludesRightRootInsert excluded step (appendLeftOccurrenceEmbedding (actorBlockTrace left) (betweenBlocks order) step (OccursLater there)) component)
           (\step, there => excludesRightRetire excluded step (appendLeftOccurrenceEmbedding (actorBlockTrace left) (betweenBlocks order) step (OccursLater there)))
           (\step, there => excludesRightRemove excluded step (appendLeftOccurrenceEmbedding (actorBlockTrace left) (betweenBlocks order) step (OccursLater there)))
+
+||| Transport the ORIGINAL exclusion via the sealed action origin of the
+||| exact reached occurrence. Membership refers to the original selected
+||| left body. No assertion about persistence of either lookup is used.
+export
+0 o19SanctionedControlNotRightOwnerAtOrigin :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState : SystemState name key value world error} -> (source : Transitions initial finalState) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq source) ->
+  {action : Action name key value world error} -> (occurrence : LocatedActionOccurrence action (cursorTrace current)) ->
+  OccursIn (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current)) occurrence))
+    (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  {controlled : name} -> O19LocalControl controlled action -> Not (controlled = actorRight swap)
+o19SanctionedControlNotRightOwnerAtOrigin nameEq keyEq protocol swap source blocks bundle safety unique current occurrence there LocalRetire same =
+  excludesRightRetire (o19SanctionedLeftOwnerExclusion nameEq keyEq protocol swap source blocks bundle safety unique)
+    (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current)) occurrence)) there
+    (trans (locatedAction (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current)) occurrence)) (cong ORetire same))
+o19SanctionedControlNotRightOwnerAtOrigin nameEq keyEq protocol swap source blocks bundle safety unique current occurrence there LocalRemove same =
+  excludesRightRemove (o19SanctionedLeftOwnerExclusion nameEq keyEq protocol swap source blocks bundle safety unique)
+    (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current)) occurrence)) there
+    (trans (locatedAction (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current)) occurrence)) (cong ORemove same))
