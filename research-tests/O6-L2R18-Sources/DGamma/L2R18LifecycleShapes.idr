@@ -34,3 +34,20 @@ nativeReplacementFromRaw nameEq keyEq actor action tag source target payload act
   MkNativeActionShape (MkSystemState (worldState source) (replaceBinding @{nameEq} actor payload (registry source)))
     (trans actual (cong Just (justInjective (trans (sym (checkedActionProjects nameEq keyEq action source target tag actual)) evaluated))))
     (nativeReplaceSnapshot nameEq actor payload (worldState source) (registry source))
+
+||| Begin's local payload really comes from the source fiber and the resolved
+||| view. The installed lookup, inactivity and resolution are independent
+||| local equations, not equations about the Begin destination.
+export
+0 nativeBeginRawAtFound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  (source : SystemState name key value world error) -> (fiber : Fiber name key value world error) ->
+  (view : View name (dependencies (componentDependencies (fiberComponent fiber)))) ->
+  (0 found : lookupFiber @{nameEq} actor (registry source) = Just fiber) ->
+  (0 inactive : fiberLifecycle fiber = Inactive Nothing) ->
+  (0 resolves : targetFiber @{nameEq} @{keyEq} fiber (registry source) = Just view) ->
+  applyAction @{nameEq} @{keyEq} (LBegin actor) source = Just (LBeginTag,
+    MkSystemState (worldState source) (replaceBinding @{nameEq} actor
+      (setFiberLifecycle fiber (Reloading (componentProgram (fiberComponent fiber)) id view)) (registry source)))
+nativeBeginRawAtFound nameEq keyEq actor source fiber view found inactive resolves =
+  rewrite found in rewrite inactive in rewrite resolves in Refl
