@@ -62,3 +62,21 @@ localIntervalFromReleaseScan {name} {key} {world} {error} {value} {trace} nameEq
         (intervalAtAcceptedOrdinal nameEq trail authentic component ordinal release exact
           (replace {p = \selected => phaseReleaseCheck nameEq selected 0 ordinal False (phaseEvents nameEq trail) = True}
             (phaseReleaseActorIdentity nameEq trail authentic actor component release ordinal False exact observed) accepted))
+
+||| Change only the continuation following an interval. Keep the same native
+||| core, ownership, life and release objects, before/after states, and ordinals.
+export
+0 appendAfterNativeInterval : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, finalState : SystemState name key value world error} ->
+  {trace : Transitions first middle} -> {extended : Transitions first finalState} ->
+  {nameEq : DecEq name} -> {actor : name} -> {component : Component key value world error} -> {ordinal : Nat} ->
+  (suffix : Transitions middle finalState) -> (0 joined : appendTransitions trace suffix = extended) ->
+  NativePhaseInterval name key world error value nameEq actor component trace ordinal ->
+  NativePhaseInterval name key world error value nameEq actor component extended ordinal
+appendAfterNativeInterval suffix joined
+  (MkNativePhaseInterval start end outer core afterCore split owned action life lifecycle owner release earlier count endpoint ordinal) =
+  MkNativePhaseInterval start end outer core (appendTransitions afterCore suffix)
+    (trans (cong (appendTransitions outer) (sym (appendTransitionsAssociative core afterCore suffix)))
+      (trans (sym (appendTransitionsAssociative outer (appendTransitions core afterCore) suffix))
+        (trans (cong (\segment => appendTransitions segment suffix) split) joined)))
+    owned action life lifecycle owner release earlier count endpoint ordinal
