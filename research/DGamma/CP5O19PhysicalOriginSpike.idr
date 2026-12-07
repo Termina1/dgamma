@@ -39,3 +39,12 @@ data O19PhysicalAt :
     {head : Transition first middle} -> {tail : Transitions middle last} ->
     {step : Transition before afterState} -> {ordinal : Nat} ->
     O19PhysicalAt step ordinal tail -> O19PhysicalAt step (S ordinal) (MoreTransitions head tail)
+
+export
+0 o19PhysicalForPrefix :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last, before, afterState : SystemState name key value world error} ->
+  (earlier : Transitions first before) -> (step : Transition before afterState) -> (later : Transitions afterState last) ->
+  O19PhysicalAt step (transitionCount earlier) (appendTransitions earlier (MoreTransitions step later))
+o19PhysicalForPrefix NoTransitions step later = PhysicalHead
+o19PhysicalForPrefix (MoreTransitions head rest) step later = PhysicalTail (o19PhysicalForPrefix rest step later)
