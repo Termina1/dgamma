@@ -56,3 +56,19 @@ checkedRootBeforeRetire {name} {key} {world} {error} {value} nameEq keyEq root c
               (trans (cong (provisionsDisjointFrom {name} {key} {world} {error} {value} @{keyEq} (componentProvisions component))
                 (sym (replaceBindingRuntimeBindings nameEq child (retireFiber old) fibers))) free)) valid of
             MkCheckedSnapshotStep early checked _ => (early ** checked)
+
+||| Admitted source-native retirement: the actual lookup is of an installed
+||| child of the specified foreign actor. Distinct name guards are explicit.
+public export
+record ForeignRetire (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (root, owner : name)
+  (source, target : SystemState name key value world error) where
+  constructor MkForeignRetire
+  retiredChild : name
+  retiredPayload : Fiber name key value world error
+  0 retireFound : lookupFiber @{nameEq} retiredChild (registry source) = Just retiredPayload
+  0 retireParent : fiberParent retiredPayload = ChildOf owner
+  0 retireForeign : Not (owner = root)
+  0 retireDifferent : Not (retiredChild = root)
+  0 retireSourceValid : registryWellFormed @{nameEq} @{keyEq} source = True
+  0 retireChecked : checkedApplyAction @{nameEq} @{keyEq} (ORetire retiredChild) source = Just (ORetireTag, target)
