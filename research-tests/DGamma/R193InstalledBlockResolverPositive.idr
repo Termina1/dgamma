@@ -134,3 +134,17 @@ r193FrameWholeResolverEquality =
     (ActorWithoutForcedRoots r193FrameBody (o19LegacyActorCore (the (DecEq Nat) %search) r193FrameActorOnly))
     r193FrameLastFiber Refl
     (\wanted, needed, provided => absurd provided)
+
+||| Native retirement of the LIVE ServiceA provider is still resolver-inert:
+||| provider0 remains selected after its retired flag changes. This fixture
+||| uses the actual checked ORetire, not an inactive insertion analogy.
+public export
+0 r193FrameRetiredProviderResolver :
+  resolveView {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String}
+    @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} [ServiceA]
+    (registry (fromMaybe r193FrameBefore (applyTagged ORetireTag (ORetire 0) r193FrameBefore))) =
+  Just (ProviderView 0 EmptyView)
+r193FrameRetiredProviderResolver =
+  trans (o20NativeRetirementResolverFrame (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    [ServiceA] 0 r193FrameBefore
+    (fromMaybe r193FrameBefore (applyTagged ORetireTag (ORetire 0) r193FrameBefore)) ORetireTag Refl) Refl
