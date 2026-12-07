@@ -115,3 +115,6 @@ pairPrefixReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairInsert PairR
 0 pairLeftCoreReads : PairReadSpine (licensedTrace r213PairLeftCore)
 pairLeftCoreReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairRetire
   (PairReadHead _ _ (PairFinish Refl) (PairReadHead _ _ PairRemove PairReadEnd)))
+
+0 pairLeftTailReads : PairReadSpine (licensedTrace r213PairLeftTail)
+pairLeftTailReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairRetire (PairReadHead _ _ PairRemove PairReadEnd))
