@@ -250,3 +250,18 @@ groupBase = reify (episodePrefixTrace groupReleaseEpisode)
       DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace
     reify {first} NoTransitions = DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd first
     reify {first} (MoreTransitions step rest) = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first step rest (reify rest)
+
+||| Only the actual ORemove1 at slot 4 releases True in the prefix.
+public export
+0 groupReady : ReleaseCompletePrefix Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (anchorComponent True) groupBase
+groupReady = MkReleaseCompletePrefix 4 Refl Refl [Refl, Refl, Refl, Refl, Refl] scanned Refl Refl
+  where
+    0 scanned : (bound : Nat) -> (0 afterPrefix : LTE 5 bound) ->
+      scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 bound groupBase = [4]
+    scanned (S (S (S (S (S bound))))) afterPrefix = Refl
+    scanned 4 (LTESucc (LTESucc (LTESucc (LTESucc tooShort)))) = absurd tooShort
+    scanned 3 (LTESucc (LTESucc (LTESucc tooShort))) = absurd tooShort
+    scanned 2 (LTESucc (LTESucc tooShort)) = absurd tooShort
+    scanned 1 (LTESucc tooShort) = absurd tooShort
+    scanned 0 tooShort = absurd tooShort
