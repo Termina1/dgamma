@@ -78,3 +78,13 @@ public export
 episodeLocalRelease {boundary} source = DGamma.L2R3Attached.MkAttachedRelease (childRemoved source) (activeDeclaration source)
   (MkLocatedActionOccurrence (beforeRemove source) boundary (beforeRelease source) (releaseEdge source) NoTransitions Refl Refl)
   (removalSourceLookup source) (ownRemovedChild source) (releasedProvision source) (childHadKey source) (rootWantsKey source)
+
+public export
+0 episodeOwnedCore : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  ActorLifecycleOnlyExtended nameEq actor (releaseCore source)
+episodeOwnedCore source = appendOwnedReleaseTrace (MoreTransitions (releaseEdge source) NoTransitions) (nativeCoreOwned source)
+  (ExtendedChildRemoveStep (releaseEdge source) NoTransitions (childRemoved source) (activeDeclaration source)
+    (removalSourceLookup source) (ownRemovedChild source) Refl ExtendedLifecycleEnd)
