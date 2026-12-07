@@ -141,3 +141,21 @@ episodeInstalledCore {nameEq} {keyEq} {actor} {boundary} source =
       (installedAtTraceEnd (nativeCoreInstalled source))
       (InstalledEnd (installedAfterNonLife nameEq keyEq actor (ORemove (childRemoved source)) ORemoveTag
         (beforeRemove source) boundary Refl (checkedRemove source) (installedAtTraceEnd (nativeCoreInstalled source)))))
+
+||| Transfer final activity pointwise, without an equality of native states.
+public export
+0 activeByExtensional : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> (nameEq : DecEq name) -> (actor : name) ->
+  (0 same : RegistryExtensional name key world error value nameEq first last) ->
+  supportedActiveAt @{nameEq} actor first = supportedActiveAt @{nameEq} actor last
+activeByExtensional {name} {key} {world} {error} {value} {first} {last} nameEq actor same =
+  observe (lookupFiber @{nameEq} actor (registry first)) Refl Refl
+  where
+    0 observe : (found : Maybe (Fiber name key value world error)) ->
+      (0 leftSeen : lookupFiber @{nameEq} actor (registry first) = found) ->
+      (0 hold : found = lookupFiber @{nameEq} actor (registry first)) ->
+      supportedActiveAt @{nameEq} actor first = supportedActiveAt @{nameEq} actor last
+    observe Nothing leftSeen hold = rewrite leftSeen in
+      rewrite sym (trans hold (extensionalLookup {name} {key} {world} {error} {value} same actor)) in Refl
+    observe (Just fiber) leftSeen hold = rewrite leftSeen in
+      rewrite sym (trans hold (extensionalLookup {name} {key} {world} {error} {value} same actor)) in Refl
