@@ -47,3 +47,14 @@ public export
    toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleAfterTrail iterationFixtures))) =
   ([1], [0], [1, 1], [0, 1], [0, 0])
 nativeLexFixtureWords = Refl
+
+||| Numeric companions to the existing native positive fixture iterations.
+||| The bundle settles its first coordinate before decreasing the second.
+public export
+0 nativeLexFixtureIterations :
+  (LexVectorIteration [1] [0], LexVectorIteration [1, 1] [0, 0])
+nativeLexFixtureIterations =
+  (LexVectorMove (ExternalEarlierLess (LTESucc LTEZero)) (LexVectorDone [0]),
+   LexVectorMove {middle = [0, 1]} (ExternalEarlierLess (LTESucc LTEZero))
+     (LexVectorMove (ExternalEarlierEqual (ExternalEarlierLess (LTESucc LTEZero)))
+       (LexVectorDone [0, 0])))
