@@ -39,3 +39,22 @@ public export
   DGamma.CP3.AttachedRelease name key world error value nameEq actor core component
 productionRelease (DGamma.L2R3Attached.MkAttachedRelease child fiber removal found parent shared childKey rootKey) =
   DGamma.CP3.MkAttachedRelease child fiber removal found parent shared childKey rootKey
+
+||| Birth-only ordered bundles embed in production with the same history.
+||| There is no unrestricted reverse conversion: production also admits
+||| checked Retire and Remove for already bundled roots.
+public export
+0 productionOrderedBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, start, last : SystemState name key value world error} ->
+  {core : Transitions first cut} -> {bundle : Transitions start last} ->
+  {nameEq : DecEq name} -> {actor : name} -> {history : List name} ->
+  DGamma.L2R3Attached.OrderedForcedRootBundle nameEq actor core history bundle ->
+  DGamma.CP3.OrderedForcedRootBundle nameEq actor core history bundle
+productionOrderedBirths DGamma.L2R3Attached.ForcedBundleEnd = DGamma.CP3.ForcedBundleEnd
+productionOrderedBirths (DGamma.L2R3Attached.ForcedBundleStep root component step rest actual reason tail) =
+  DGamma.CP3.ForcedBundleInsert root component step rest actual (translate reason) (productionOrderedBirths tail)
+  where
+    0 translate : DGamma.L2R3Attached.AttachedReason nameEq actor core history component ->
+      DGamma.CP3.AttachedReason nameEq actor core history component
+    translate (DGamma.L2R3Attached.KeyReleased release) = DGamma.CP3.KeyReleased (productionRelease release)
+    translate (DGamma.L2R3Attached.EarlierForcedRoot member) = DGamma.CP3.EarlierForcedRoot member
