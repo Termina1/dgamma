@@ -41,3 +41,21 @@ export
 r209OwnRetireBeforeBeginFails =
   (MkSystemState (MkToyRuntime True False)
     (replaceBinding @{the (DecEq Nat) %search} 1 (retireFiber (freshFiber emptyConsumerComponent Root)) (registry r193FrameBefore)) ** (Refl, Refl))
+
+||| No aligned swapped pair with these labels can exist, regardless of the
+||| proposed destinations/tags. Native evaluation determines the early state.
+||| No AdjacentActorSwapSafety or whole-block refutation is claimed.
+export
+0 r209NoSwappedOwnRetire :
+  {middle, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (retire : Transition r193FrameBefore middle) -> (activate : Transition middle last) ->
+  AlignedTransitions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (MoreTransitions retire (MoreTransitions activate NoTransitions)) ->
+  transitionAction retire = ORetire 1 -> transitionAction activate = LBegin 1 -> Void
+r209NoSwappedOwnRetire _ _ (AlignedStep action tag checked _ (AlignedStep rightAction rightTag rightChecked _ AlignedEnd)) retired began =
+  case retired of
+    Refl => case began of
+      Refl => case r209OwnRetireBeforeBeginFails of
+        (retiredFirst ** (early, fails)) =>
+          case cong snd (justInjective (trans (sym checked) early)) of
+            Refl => case trans (sym fails) rightChecked of Refl impossible
