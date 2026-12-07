@@ -72,3 +72,29 @@ ownerExcludesRootInput nameEq source (LAdvance actor) owner actual = Refl
 ownerExcludesRootInput nameEq source (LDivert actor) owner actual = Refl
 ownerExcludesRootInput nameEq source (LUnload actor) owner actual = Refl
 ownerExcludesRootInput nameEq source (LLeave actor) owner actual = Refl
+
+||| On a proven internal native edge both old acceptance checks see only the
+||| tail; the actual lifecycle bit is still threaded into that tail.
+export
+0 frontSilentNativeStep : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final, source, middle, last : SystemState name key value world error} ->
+  {global : Transitions initial final} -> {rest : Transitions middle last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value global) ->
+  (ordinal : Nat) -> (seen : Bool) -> (edge : Transition source middle) ->
+  (tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest) ->
+  (0 internal : DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value nameEq
+    (transitionAction edge) source = False) ->
+  scanFrontDisposition nameEq keyEq whole ordinal seen
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source edge rest tail) =
+  scanFrontDisposition nameEq keyEq whole (S ordinal) (seen || isLifecycleAction (transitionAction edge)) tail
+frontSilentNativeStep {source} nameEq keyEq whole ordinal seen (Fired ne ke action tag checked) tail internal =
+  rewrite internal in headSilent seen (rootControlAction action) (scanFrontDisposition nameEq keyEq whole (S ordinal) (seen || isLifecycleAction action) tail)
+  where
+    0 headSilent : (seenLife, isControl : Bool) -> (result : (Bool, Bool)) ->
+      frontControlHead (not (seenLife && False && not (originForced nameEq keyEq whole (rootOriginAt nameEq (actionOwner action) ordinal (scanRootCatalog 0 whole)))))
+        (not (isControl && False && originForced nameEq keyEq whole (rootOriginAt nameEq (actionOwner action) ordinal (scanRootCatalog 0 whole)))) result = result
+    headSilent False False (a, b) = Refl
+    headSilent False True (a, b) = Refl
+    headSilent True False (a, b) = Refl
+    headSilent True True (a, b) = Refl
