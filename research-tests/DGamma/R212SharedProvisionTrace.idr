@@ -60,3 +60,18 @@ r212FixtureState (S index) = follow (r212FixtureState index)
     follow before = case applyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r212PlannedAction index) before of
       Nothing => before
       Just (tag, afterState) => afterState
+
+public export
+r212PlannedTag : Nat -> RuleTag
+r212PlannedTag 0 = OInsertTag
+r212PlannedTag 1 = OInsertTag
+r212PlannedTag 2 = LBeginTag
+r212PlannedTag 3 = LFinishTag
+r212PlannedTag 4 = LBeginTag
+r212PlannedTag 5 = OInsertTag
+r212PlannedTag 6 = ORetireTag
+r212PlannedTag 7 = LFinishTag
+r212PlannedTag 8 = ORemoveTag
+r212PlannedTag 9 = OInsertTag
+r212PlannedTag 10 = ORetireTag
+r212PlannedTag _ = ORemoveTag
