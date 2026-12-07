@@ -42,3 +42,24 @@ export
     MkSystemState (worldState source) (replaceBinding @{fst fixtureDictionaries} 2 (quietPacketPayload False) (registry source)))
 quietPacketBeginRaw source found = nativeBeginRawAtFound (fst fixtureDictionaries) (snd fixtureDictionaries)
   2 source (freshFiber (smallComponent False) Root) EmptyView found Refl Refl
+
+||| The actual Begin installs the very fiber needed by the empty Finish.
+||| No post-Begin lookup or snapshot is passed as a premise.
+export
+0 quietPacketLookupAfterBegin : (source, target : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (0 found : lookupFiber @{fst fixtureDictionaries} 2 (registry source) = Just (freshFiber (smallComponent False) Root)) ->
+  (0 actual : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (LBegin 2) source = Just (LBeginTag, target)) ->
+  lookupFiber @{fst fixtureDictionaries} 2 (registry target) = Just (quietPacketPayload False)
+quietPacketLookupAfterBegin source target found actual =
+  trans (cong (\state => lookupFiber @{fst fixtureDictionaries} 2 (registry state))
+    (cong snd (justInjective (trans (sym (checkedActionProjects (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (LBegin 2) source target LBeginTag actual)) (quietPacketBeginRaw source found)))))
+    (ownReplacement (registry source) found)
+  where
+    0 ownReplacement : (fibers : Registry Nat Bool (\key => Unit) Unit String) ->
+      (0 present : lookupFiber @{fst fixtureDictionaries} 2 fibers = Just (freshFiber (smallComponent False) Root)) ->
+      lookupFiber @{fst fixtureDictionaries} 2 (replaceBinding @{fst fixtureDictionaries} 2 (quietPacketPayload False) fibers) =
+        Just (quietPacketPayload False)
+    ownReplacement (MkCoeffectContext entries unique) present = lookupReplaceEntries @{fst fixtureDictionaries}
+      2 (freshFiber (smallComponent False) Root) (quietPacketPayload False) entries present
