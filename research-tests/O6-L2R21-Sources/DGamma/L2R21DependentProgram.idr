@@ -146,3 +146,12 @@ data ProgramRankClass : List Bool -> List Bool -> Bool -> Nat -> Type where
   RankTrueConsumer : {empty : Bool} -> ProgramRankClass [True] [] empty 1
   RankFalseLeaf : ProgramRankClass [] [False] True 2
   RankNeutralLeaf : ProgramRankClass [] [] True 2
+
+public export
+classifyProgram : (deps, provisions : List Bool) -> (empty : Bool) ->
+  Maybe (rank : Nat ** ProgramRankClass deps provisions empty rank)
+classifyProgram [] [True] empty = Just (0 ** RankTrueProvider)
+classifyProgram [True] [] empty = Just (1 ** RankTrueConsumer)
+classifyProgram [] [False] True = Just (2 ** RankFalseLeaf)
+classifyProgram [] [] True = Just (2 ** RankNeutralLeaf)
+classifyProgram _ _ _ = Nothing
