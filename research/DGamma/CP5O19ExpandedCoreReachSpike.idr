@@ -14,6 +14,8 @@ import DGamma.CP5O19GridCertificationSpike
 import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
 import DGamma.CP5O19ExpandedWholeSpike
+import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19SanctionedOpeningGuardSpike
 import DGamma.CP5O19WholeBlockSpike
 import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19CartesianCursorSpike
@@ -370,3 +372,39 @@ o19ReachedFromTwoCorePair nameEq keyEq protocol swap source blocks bundle safety
     pairOrder early late earlyIn lateIn (BeforeThere following) = case following of
       BeforeHere absent => void (uninhabited absent)
       BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
+
+||| Actual R208b same-run operational assembly on the restricted two-actor
+||| core-only domain. Neither Whole nor Reached is a premise. The named
+||| one-external-block restriction is derived, not silently strengthened to
+||| an all-attached or two-external-block crossing theorem.
+export
+0 o19OperationalTwoExpandedCores :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  targetOrder = [actorRight swap, actorLeft swap] ->
+  ActorLifecycleCore nameEq (actorLeft swap) (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  ActorLifecycleCore nameEq (actorRight swap) (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  O19LocalLabels (O19OwnedPaperLabel (actorLeft swap)) (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  O19LocalLabels (O19ExpandedRightLabel (actorLeft swap) (actorRight swap)) (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  (O19AtMostOneExternalBlock nameEq (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+      (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))),
+   OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety)
+o19OperationalTwoExpandedCores nameEq keyEq protocol swap source blocks bundle safety unique twoActors leftCore rightCore leftLabels rightLabels =
+  (o19SanctionedCoreLeftOneExternal nameEq swap safety leftCore,
+   assemble (o19WholeFromExpandedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique
+     (o19ExpandedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique leftLabels rightLabels)))
+  where
+    0 assemble : (whole : O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique) ->
+      OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety
+    assemble whole = o19ExpandedOperationalFromPackages nameEq keyEq protocol swap source blocks bundle safety unique whole
+      (o19ReachedFromTwoCorePair nameEq keyEq protocol swap source blocks bundle safety unique whole twoActors
+        (o19ReachSelectedCorePair nameEq keyEq protocol source
+          (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+          (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))
+          (safetyBlocksOrdered safety) bundle unique leftCore rightCore (expandedRun whole)))
