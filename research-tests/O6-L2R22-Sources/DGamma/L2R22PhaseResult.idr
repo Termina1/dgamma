@@ -95,3 +95,26 @@ export
 measuredPlacedPhaseResult source base ready skipNext normal measured originalActive =
   (measuredGroupPhaseResult base ready skipNext normal measured **
    groupTerminalPlaced source ready skipNext normal originalActive)
+
+||| Map the old coordinate distances over the actual terminal catalog. Work
+||| with the observed normal rather than reducing a closed normalization.
+export
+0 measuredGroupEndCoordinates : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n : Nat} ->
+  {initial, boundary, afterFirst, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {oldTrace : Transitions initial oldEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  {0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)} ->
+  {start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace} ->
+  (normal : GroupNormalization name key world error value nameEq keyEq seed later owner firstComp nextComp n base firstCheck start) ->
+  (0 measured : GroupDistanceIteration name key world error value nameEq keyEq seed later owner firstComp nextComp n normal) ->
+  map (\entry => rootDistance nameEq keyEq (normalizedGroupTrail normal) (catalogOrdinal entry))
+    (scanRootCatalog 0 (normalizedGroupTrail normal)) = [0, 0]
+measuredGroupEndCoordinates {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} {afterFirst} {pre}
+  base ready skipNext {firstCheck} normal measured =
+  trans (cong (map (\entry => rootDistance nameEq keyEq (normalizedGroupTrail normal) (catalogOrdinal entry)))
+    (groupCatalog (groupForcingFromRelease base ready skipNext firstCheck (RetireEmpty afterFirst) (groupSecondCheck normal) (groupSuffixRun normal))))
+    (cong2 (::) (fst (terminalDistances measured)) (cong (:: []) (fst (snd (terminalDistances measured)))))
