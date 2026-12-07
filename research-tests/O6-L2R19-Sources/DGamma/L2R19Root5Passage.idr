@@ -64,3 +64,14 @@ root5EarlyState False = MkSystemState ()
 root5EarlyState True = MkSystemState ()
   (replaceBinding @{fst fixtureDictionaries} 3 (retireFiber (freshFiber (smallComponent False) (ChildOf 0)))
     (insertBinding @{fst fixtureDictionaries} 5 (freshFiber (anchorComponent False) Root) (registry (anchorState 10)) Refl))
+
+||| A genuinely different legal crossing at the first crossed frontier:
+||| move root5 across Retire3. The two actual new checked edges and the
+||| extensional endpoint are computed on this local native square.
+public export
+0 root5TerminalSquare : ClassifierSquare Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (anchorComponent False)
+  (anchorState 10) (ORetire 3) ORetireTag (anchorState 12)
+root5TerminalSquare = MkClassifierSquare (root5EarlyState False) (root5EarlyState True) Refl Refl
+  (CrossChildRetire (freshFiber (smallComponent False) (ChildOf 0)) Refl Refl (\same => uninhabited same))
+  Refl (MkRegistryExtensional Refl (\wanted => Refl))
