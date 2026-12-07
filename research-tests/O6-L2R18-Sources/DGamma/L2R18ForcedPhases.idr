@@ -75,3 +75,21 @@ assemblePhaseAtAnchor nameEq keyEq trail entry seed anchor seedMember seedAccept
     (replace {p = \endCount => LTE endCount (catalogOrdinal entry)}
       (sym (trans (cong (transitionCount (intervalPrefix interval) +) (intervalReleaseLastCount interval))
         (trans (intervalExclusiveOrdinal interval) positive))) bounded)
+
+||| Transport the authentic scanner acceptance to the release's OWN ordinal
+||| and the produced interval back to the exposed scan index.
+export
+0 intervalAtAcceptedOrdinal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} -> {trace : Transitions first finalState} ->
+  (nameEq : DecEq name) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (actor : name) -> (component : Component key value world error) -> (ordinal : Nat) ->
+  (release : DGamma.L2R3Attached.AttachedRelease name key world error value nameEq actor trace component) ->
+  (0 actual : locatedActionOrdinal (releaseOccurrence release) = ordinal) ->
+  (0 history : phaseReleaseCheck nameEq actor 0 ordinal False (phaseEvents nameEq trail) = True) ->
+  NativePhaseInterval name key world error value nameEq actor component trace ordinal
+intervalAtAcceptedOrdinal {name} {key} {world} {error} {value} {trace} nameEq trail actor component ordinal release actual history =
+  replace {p = \index => NativePhaseInterval name key world error value nameEq actor component trace index}
+    actual (fst (nativeOwnedIntervalFromReleaseHistory nameEq actor component trail release
+      (replace {p = \index => phaseReleaseCheck nameEq actor 0 index False (phaseEvents nameEq trail) = True}
+        (sym actual) history)))
