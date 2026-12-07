@@ -1,0 +1,57 @@
+module DGamma.L2R18NativePassage
+
+import Builtin
+import Prelude.Types
+import Prelude.Interfaces
+import Prelude.Basics
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R6Iteration
+import DGamma.L2R10PhaseScan
+import Data.List
+import Data.List.Quantifiers
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| One actual adjacent crossing: the whole traces split at a SHARED native
+||| prefix and contain both orders of the pair at indexed states. A suffix
+||| word is supplementary; it cannot manufacture either indexed split.
+||| No measure-decrease, all-phase or end-equivalence field is assumed here.
+public export
+record NativeRootPassage
+  (name, key, world, error : Type) (value : key -> Type)
+  {initial, oldFinal, newFinal : SystemState name key value world error}
+  (oldTrace : Transitions initial oldFinal) (newTrace : Transitions initial newFinal) where
+  constructor MkNativeRootPassage
+  passageRoot : name
+  passageComponent : Component key value world error
+  passageCrossed : Action name key value world error
+  passageSource : SystemState name key value world error
+  passageOldMiddle : SystemState name key value world error
+  passageOldLocalEnd : SystemState name key value world error
+  passageNewMiddle : SystemState name key value world error
+  passageNewLocalEnd : SystemState name key value world error
+  passagePrefix : Transitions initial passageSource
+  passageOldCross : Transition passageSource passageOldMiddle
+  passageOldRoot : Transition passageOldMiddle passageOldLocalEnd
+  passageNewRoot : Transition passageSource passageNewMiddle
+  passageNewCross : Transition passageNewMiddle passageNewLocalEnd
+  passageOldTail : Transitions passageOldLocalEnd oldFinal
+  passageNewTail : Transitions passageNewLocalEnd newFinal
+  passageOldTailTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value passageOldTail
+  passageNewTailTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value passageNewTail
+  0 passageOldCrossAction : transitionAction passageOldCross = passageCrossed
+  0 passageNewCrossAction : transitionAction passageNewCross = passageCrossed
+  0 passageOldRootAction : transitionAction passageOldRoot = OInsert passageRoot Root passageComponent
+  0 passageNewRootAction : transitionAction passageNewRoot = OInsert passageRoot Root passageComponent
+  0 passageOldSplit : appendTransitions passagePrefix
+    (MoreTransitions passageOldCross (MoreTransitions passageOldRoot passageOldTail)) = oldTrace
+  0 passageNewSplit : appendTransitions passagePrefix
+    (MoreTransitions passageNewRoot (MoreTransitions passageNewCross passageNewTail)) = newTrace
+  0 passageTailWord : nativeActionWord passageOldTailTrail = nativeActionWord passageNewTailTrail
