@@ -312,3 +312,18 @@ o19ForwardLocalPhysical source chain earlier segment later exact index bound =
                   (atLocation (forwardOccurrence hit)))) pos source} (forwardOrigin hit)
                   (o19LocatedPhysical (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) (atLocation (forwardOccurrence hit)))))
                 (replace {p = \pos => O19PhysicalAt (locatedTransition (atLocation origin)) pos source} (atOrdinal origin) (o19LocatedPhysical (atLocation origin))) member)
+
+export
+0 o19ForwardBlockPhysical :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} -> {actor : name} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor source) ->
+  (index : Nat) -> LT index (transitionCount (actorBlockTrace block)) ->
+  O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain)
+    (actorBlockTrace block) (transitionCount (traceBeforeBlock block) + index)
+o19ForwardBlockPhysical {source} chain block index bound =
+  o19ForwardLocalPhysical source chain (traceBeforeBlock block) (actorBlockTrace block) (traceAfterBlock block)
+    (blockDecomposition block) index bound
