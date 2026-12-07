@@ -45,3 +45,14 @@ export
   O19LocalControl controlled action -> actionOwner action = controlled
 o19ControlOwner LocalRetire = Refl
 o19ControlOwner LocalRemove = Refl
+
+export
+0 o19ControlRejectsInsertion :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {controlled : name} -> {action : Action name key value world error} ->
+  O19LocalControl controlled action -> (child : name) -> (parent : Parent name) ->
+  (component : Component key value world error) -> action = OInsert child parent component -> Void
+o19ControlRejectsInsertion LocalRetire child parent component exact =
+  case exact of Refl impossible
+o19ControlRejectsInsertion LocalRemove child parent component exact =
+  case exact of Refl impossible
