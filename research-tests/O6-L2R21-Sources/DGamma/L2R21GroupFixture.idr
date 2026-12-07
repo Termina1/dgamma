@@ -277,3 +277,29 @@ groupNoSecondRelease 3 = Refl
 groupNoSecondRelease 2 = Refl
 groupNoSecondRelease 1 = Refl
 groupNoSecondRelease 0 = Refl
+
+||| Real source Retire2 and Retire3 after Root4 but before Root5. They are
+||| foreign to Root5 and do not touch either root's declared provision.
+public export
+0 groupSourceRun : (trace : Transitions (groupState 6) (groupState 8) **
+  RetireSpine (fst fixtureDictionaries) (snd fixtureDictionaries) 5 0 2 trace)
+groupSourceRun = (_ ** RetireSnoc (RetireSnoc (RetireEmpty (groupState 6)) retireTwo) retireThree)
+  where
+    base : Fiber Nat Bool (\key => Unit) Unit String
+    base = freshFiber (smallComponent False) (ChildOf 0)
+    0 notOwner : Not (the Nat 0 = 5)
+    notOwner Refl impossible
+    0 notTwo : Not (the Nat 2 = 5)
+    notTwo Refl impossible
+    0 notThree : Not (the Nat 3 = 5)
+    notThree Refl impossible
+    0 retireTwo : ForeignRetire Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 5 0
+      (groupState 6) (groupState 7)
+    retireTwo = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+      {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 5} {owner = 0}
+      {source = groupState 6} {target = groupState 7} 2 base Refl Refl notOwner notTwo Refl (gRetire2 groupFixtureChecks)
+    0 retireThree : ForeignRetire Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 5 0
+      (groupState 7) (groupState 8)
+    retireThree = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+      {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 5} {owner = 0}
+      {source = groupState 7} {target = groupState 8} 3 base Refl Refl notOwner notThree Refl (gRetire3 groupFixtureChecks)
