@@ -780,6 +780,43 @@ o20IncomparableInstalledEarlierBeginExpandedConditional nameEq keyEq left right 
         (replace {p = \component => Elem wanted (dependencies (componentDependencies component))} rightStatic needed)
         (replace {p = \component => Elem wanted (dependencies (componentProvisions component))} leftStatic provided))
 
+||| Legacy bodies contain only lifecycle edges and child insertion. They
+||| discharge the NEW structural exclusion independently of which actor is right.
+export
+0 o20LegacyRightOwnerExclusion :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (actor, right : name) ->
+  {first, finalState : SystemState name key value world error} ->
+  (body : Transitions first finalState) -> LegacyActorOnly actor body ->
+  O20AttachedRightOwnerExclusion name key world error value right body
+o20LegacyRightOwnerExclusion actor right NoTransitions LegacyActorEnd =
+  MkO20AttachedRightOwnerExclusion
+    (\step, occurs, component, same => case occurs of {})
+    (\step, occurs, same => case occurs of {})
+    (\step, occurs, same => case occurs of {})
+o20LegacyRightOwnerExclusion actor right (MoreTransitions step rest) (LegacyActorStep _ _ lifecycle owned only) =
+  MkO20AttachedRightOwnerExclusion
+    (\chosen, occurs, component, same => case occurs of
+      OccursHere => case trans (sym (cong isLifecycleAction same)) lifecycle of Refl impossible
+      OccursLater later => excludesRightRootInsert (o20LegacyRightOwnerExclusion actor right rest only) chosen later component same)
+    (\chosen, occurs, same => case occurs of
+      OccursHere => case trans (sym (cong isLifecycleAction same)) lifecycle of Refl impossible
+      OccursLater later => excludesRightRetire (o20LegacyRightOwnerExclusion actor right rest only) chosen later same)
+    (\chosen, occurs, same => case occurs of
+      OccursHere => case trans (sym (cong isLifecycleAction same)) lifecycle of Refl impossible
+      OccursLater later => excludesRightRemove (o20LegacyRightOwnerExclusion actor right rest only) chosen later same)
+o20LegacyRightOwnerExclusion actor right (MoreTransitions step rest) (LegacyActorYield _ _ yielded only) =
+  MkO20AttachedRightOwnerExclusion
+    (\chosen, occurs, component, same => case occurs of
+      OccursHere => case trans (sym yielded) same of Refl impossible
+      OccursLater later => excludesRightRootInsert (o20LegacyRightOwnerExclusion actor right rest only) chosen later component same)
+    (\chosen, occurs, same => case occurs of
+      OccursHere => case trans (sym yielded) same of Refl impossible
+      OccursLater later => excludesRightRetire (o20LegacyRightOwnerExclusion actor right rest only) chosen later same)
+    (\chosen, occurs, same => case occurs of
+      OccursHere => case trans (sym yielded) same of Refl impossible
+      OccursLater later => excludesRightRemove (o20LegacyRightOwnerExclusion actor right rest only) chosen later same)
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
