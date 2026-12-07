@@ -90,3 +90,37 @@ o19RootBirthWordAppend (MoreTransitions step rest) later =
   prior ++ left = prior ++ right -> left = right
 o19StripBirthPrefix [] equal = equal
 o19StripBirthPrefix (head :: rest) equal = o19StripBirthPrefix rest (cong (drop 1) equal)
+
+||| No local pair-input relation is assumed. The actual adjacent result's
+||| external relation is over the entire trace, including the replayed tail.
+export
+0 o19AdjacentRootBirthsAgree :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, a, b, c, finalState : SystemState name key value world error} ->
+  {original : Transitions initial finalState} ->
+  (prior : Transitions initial a) -> (left : Transition a b) -> (right : Transition b c) ->
+  (later : Transitions c finalState) ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+  (result : AdjacentSwapResult name key world error value protocol nameEq keyEq original prior left right later diamond) ->
+  {leftRoot, rightRoot : name} -> {leftComponent, rightComponent : Component key value world error} ->
+  transitionAction left = OInsert leftRoot Root leftComponent ->
+  transitionAction right = OInsert rightRoot Root rightComponent -> leftRoot = rightRoot
+o19AdjacentRootBirthsAgree prior left right later diamond result leftExact rightExact =
+  fst (consInjective (trans (sym originalHead) (trans withoutPrefix swappedHead)))
+  where
+    0 originalHead : o19RootBirthWord (MoreTransitions left (MoreTransitions right later)) =
+      leftRoot :: o19RootBirthWord (MoreTransitions right later)
+    originalHead = cong (++ o19RootBirthWord (MoreTransitions right later)) (cong o19RootBirthHead leftExact)
+    0 swappedHead : o19RootBirthWord (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) (replayedSuffix result))) =
+      rightRoot :: o19RootBirthWord (MoreTransitions (movedLeft diamond) (replayedSuffix result))
+    swappedHead = cong (++ o19RootBirthWord (MoreTransitions (movedLeft diamond) (replayedSuffix result)))
+      (cong o19RootBirthHead (trans (movedRightAction diamond) rightExact))
+    0 withoutPrefix : o19RootBirthWord (MoreTransitions left (MoreTransitions right later)) =
+      o19RootBirthWord (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) (replayedSuffix result)))
+    withoutPrefix = o19StripBirthPrefix (o19RootBirthWord prior)
+      (trans (sym (o19RootBirthWordAppend prior (MoreTransitions left (MoreTransitions right later))))
+        (trans (cong o19RootBirthWord (originalDecomposition result))
+          (trans (o19ExternalPreservesRootBirths (swappedSameExternalInputs result))
+            (trans (cong o19RootBirthWord (swappedDecomposition result))
+              (o19RootBirthWordAppend prior (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) (replayedSuffix result))))))))
