@@ -80,3 +80,8 @@ r210Finish1 = Fired r23NameEq r23KeyEq (LAdvance 1) LFinishTag Refl
 public export
 0 r210EmptyPrefix : Transitions (r210EmptyState 0) (r210EmptyState 2)
 r210EmptyPrefix = MoreTransitions r210Root1 (MoreTransitions r210Root2 NoTransitions)
+
+public export
+0 r210EmptyTrace : Transitions (r210EmptyState 0) (r210EmptyState 5)
+r210EmptyTrace = appendTransitions r210EmptyPrefix
+  (MoreTransitions r210Opening1 (MoreTransitions r210Retire2 (MoreTransitions r210Finish1 NoTransitions)))
