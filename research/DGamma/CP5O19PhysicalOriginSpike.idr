@@ -447,3 +447,24 @@ o19FiniteOriginCongruent (FiniteAdjacentSwapStep source earlier one two later or
       (trans (cong (\site => fst (adjacentSwapOrdinalExhaustive (transitionCount earlier) site)) ordinal)
         (sym (o19AdjacentSourceOrdinalExact (transitionCount earlier) (locatedActionOrdinal y) _
           (operationalOrdinalRelation (swappedOccurrenceFold result) y))))
+
+export
+0 o19LocalOriginAtReachedOrdinal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, enter, exit, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  {segment : Transitions enter exit} -> {absolute : Nat} ->
+  (local : O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain) segment absolute) ->
+  {action : Action name key value world error} -> (occurrence : LocatedActionOccurrence action target) ->
+  locatedActionOrdinal occurrence = forwardOrdinal (physicalHit local) ->
+  OccursIn (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) occurrence)) segment
+o19LocalOriginAtReachedOrdinal {source} chain local occurrence exact =
+  o19SamePhysicalMember
+    (replace {p = \n => O19PhysicalAt (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) occurrence)) n source}
+      (o19FiniteOriginCongruent chain occurrence (atLocation (forwardOccurrence (physicalHit local)))
+        (trans exact (sym (atOrdinal (forwardOccurrence (physicalHit local))))))
+      (o19LocatedPhysical (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) occurrence)))
+    (o19LocatedPhysical (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) (atLocation (forwardOccurrence (physicalHit local)))))
+    (physicalOriginInSegment local)
