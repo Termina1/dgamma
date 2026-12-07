@@ -157,3 +157,33 @@ o19SameOrdinalAction {name} {key} {world} {error} {value} trace {left} {right} a
 o19CrossingSourceAction {source} {origins} label actual =
   o19SameOrdinalAction source (replayActionOrigin origins (currentNodeOccurrence label)) (atLocation actual)
     (trans (sourceNodeIsExactBlockPosition label) (sym (atOrdinal actual)))
+
+0 o19CrossedRootCoordinatesAgree :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {a, b, first, last, reached : SystemState name key value world error} ->
+  {source : Transitions a b} -> {current : Transitions first last} -> {target : Transitions first reached} ->
+  {origins : ActionRegistrationReplayCorrespondence name key world error value source current} ->
+  {leftActor, rightActor : name} ->
+  {leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source} ->
+  {rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source} ->
+  {chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq current target} ->
+  {positions : List (Nat, Nat)} -> {leftPos, rightPos : Nat} ->
+  DerivationCrossesBlockPositions name key world error value protocol nameEq keyEq source leftBlock rightBlock origins chain positions ->
+  Elem (leftPos, rightPos) positions ->
+  (leftHit : O19OccurrenceAt name key world error value source (transitionCount (traceBeforeBlock leftBlock) + leftPos)) ->
+  (rightHit : O19OccurrenceAt name key world error value source (transitionCount (traceBeforeBlock rightBlock) + rightPos)) ->
+  {leftRoot, rightRoot : name} -> {leftComponent, rightComponent : Component key value world error} ->
+  atAction leftHit = OInsert leftRoot Root leftComponent ->
+  atAction rightHit = OInsert rightRoot Root rightComponent -> leftRoot = rightRoot
+o19CrossedRootCoordinatesAgree BlockCrossingsDone member leftHit rightHit leftExact rightExact = void (uninhabited member)
+o19CrossedRootCoordinatesAgree
+  (BlockCrossingsStep original prior left right later orientation diamond result target rest origins leftLabel rightLabel positions labels)
+  Here leftHit rightHit leftExact rightExact =
+    o19AdjacentRootBirthsAgree prior left right later diamond result
+      (trans (o19CrossingSourceAction leftLabel leftHit) leftExact)
+      (trans (o19CrossingSourceAction rightLabel rightHit) rightExact)
+o19CrossedRootCoordinatesAgree
+  (BlockCrossingsStep original prior left right later orientation diamond result target rest origins leftLabel rightLabel positions labels)
+  (There member) leftHit rightHit leftExact rightExact =
+    o19CrossedRootCoordinatesAgree labels member leftHit rightHit leftExact rightExact
