@@ -176,3 +176,17 @@ pairProvisionFold (PairReadHead edge rest observed tail) =
 public export
 0 r214PairProvisionReads : ProvisionRowReads (licensedTrace r213PairPlan)
 r214PairProvisionReads = pairProvisionFold pairReads
+
+||| If the native failure-aware outcome yields, its successful projection
+||| exposes exactly the same payload. This statement avoids equating two
+||| unrelated stuck case eliminators.
+0 stageEffectProjectsYield : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> {actor : Nat} ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor trace) ->
+  (origin, next : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  (undo : PartialEffectMap Nat ToyKey ToyValue ToyRuntime) ->
+  (continuation : IteratorContinuation ToyKey ToyValue ToyRuntime String) ->
+  iteratorStageOutcome stage origin = Just (IteratorYielded next undo continuation) ->
+  iteratorStageEffect stage origin = Just (next, undo, continuation)
+stageEffectProjectsYield (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach) origin next undo continuation observed =
+  rewrite observed in Refl
