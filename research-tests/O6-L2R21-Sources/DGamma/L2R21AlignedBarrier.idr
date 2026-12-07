@@ -186,3 +186,11 @@ selectedAlignedSuffixScans {name} {key} {world} {error} {value} nameEq keyEq roo
       case fst (consInjective word) of
         Refl => case emptyScan t (snd (consInjective word)) comp (S ofs) limit of
           (catalog, releases) => (catalog, rewrite andFalseFalse (ofs < limit) in releases)
+
+||| Native source-local key extraction for the displaced Remove2. No state
+||| from the fixed diagnostic is equated to an arbitrary reached state.
+export
+0 selectedReleaseObserved : {last : SystemState Nat Bool (\key => Unit) Unit String} -> (candidate : AlignedSelectedRoot4 last) ->
+  ownChildReleaseStep (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False)
+    (movedSource candidate) (ORemove 2) = True
+selectedReleaseObserved candidate = rewrite selectedReleaseSourceLookup candidate in Refl
