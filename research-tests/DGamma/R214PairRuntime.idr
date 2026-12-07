@@ -100,3 +100,10 @@ data PairReadSpine : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime S
   PairReadHead : {first, next, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
     (edge : Transition first next) -> (rest : Transitions next last) ->
     (0 observed : pairActionAt edge) -> PairReadSpine rest -> PairReadSpine (MoreTransitions edge rest)
+
+0 appendPairReads : {first, middle, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {front : Transitions first middle} -> {back : Transitions middle last} ->
+  PairReadSpine front -> PairReadSpine back -> PairReadSpine (appendTransitions front back)
+appendPairReads PairReadEnd right = right
+appendPairReads {back} (PairReadHead edge rest observed tail) right =
+  PairReadHead edge (appendTransitions rest back) observed (appendPairReads tail right)
