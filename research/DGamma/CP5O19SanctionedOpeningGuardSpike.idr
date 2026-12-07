@@ -558,3 +558,31 @@ o19LocatedNativeInRight NoTransitions right (MkLocatedActionOccurrence before af
       OccursIn step (appendTransitions earlier (MoreTransitions step later))
     fromCut NoTransitions step later = OccursHere
     fromCut (MoreTransitions head rest) step later = OccursLater (fromCut rest step later)
+
+||| A root control selected from the actual original right bundle cannot
+||| alias the left actor. The empty bundle history yields the physical root
+||| birth, which is then compared to the left actor's pre-opening birth.
+||| No distinctness follows from a generated-child check here.
+export
+0 o19SanctionedBundledControlDistinct :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState, coreEnd, controlBefore, controlAfter : SystemState name key value world error} ->
+  (source : Transitions initial finalState) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (core : Transitions (blockStart (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) coreEnd) ->
+  (bundle : Transitions coreEnd (blockEnd (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))) ->
+  appendTransitions core bundle = blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) ->
+  OrderedForcedRootBundle nameEq (actorRight swap) core [] bundle ->
+  (step : Transition controlBefore controlAfter) -> OccursIn step bundle ->
+  {controlled : name} -> {action : Action name key value world error} -> O19LocalControl controlled action -> transitionAction step = action ->
+  Not (controlled = actorLeft swap)
+o19SanctionedBundledControlDistinct nameEq keyEq protocol swap source blocks premises safety unique core bundle exact grammar step there control labelled =
+  case o19BundledControlBirth bundle grammar step there control labelled of
+    (component ** birth) => o19SanctionedRightBirthDistinctFromLeft nameEq keyEq protocol swap source blocks premises safety unique
+      (locatedTransition birth) (replace {p = OccursIn (locatedTransition birth)} exact (o19LocatedNativeInRight core bundle birth))
+      controlled Root component (locatedAction birth)
