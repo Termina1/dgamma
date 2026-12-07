@@ -264,3 +264,57 @@ singletonReleaseAnchor nameEq keyEq root component trail ordinal slot actualCata
     0 natEqSelf : (n : Nat) -> (n == n) = True
     natEqSelf Z = Refl
     natEqSelf (S k) = natEqSelf k
+
+||| Complete forced-phase family at ANY attained position of this schedule.
+||| The prefix supplies only local tests. The seed/maximum and release-before-
+||| birth order are derived on the actual trail, then T9's interval decoder
+||| and prefix interval transport construct the physical core. No target test.
+export
+0 retireSchedulePhases : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {component : Component key value world error} -> {n, m : Nat} ->
+  {initial, boundary, beforeRoot, afterRoot, finalState : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions boundary beforeRoot} ->
+  {after : Transitions afterRoot finalState} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner component base) ->
+  (before : RetireSpine nameEq keyEq root owner n past) ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) beforeRoot = Just (OInsertTag, afterRoot)) ->
+  (post : RetireSpine nameEq keyEq root owner m after) ->
+  (item : RootCatalogEntry name key world error value) ->
+  (0 member : Elem item (scanRootCatalog 0 (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before checked post))) ->
+  (0 forced : ForcedOnTrace nameEq keyEq (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before checked post) (catalogOrdinal item)) ->
+  ForcedRootPhase name key world error value nameEq keyEq
+    (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before checked post) item
+retireSchedulePhases {name} {key} {world} {error} {value} {nameEq} {keyEq} {root} {owner} {component}
+  {initial} {finalState} {past} {pre} {after} base ready before checked post item member forced =
+  case retireScheduleScans base ready before checked post of
+    (catalog, releases, ordered) =>
+      replace {p = ForcedRootPhase name key world error value nameEq keyEq actualTrail}
+        (onlyMember item selected (replace {p = Elem item} catalog member))
+        (phaseForSoleRoot catalog releases ordered)
+  where
+    ordinal : Nat
+    ordinal = transitionCount past + (transitionCount pre + 0)
+    selected : RootCatalogEntry name key world error value
+    selected = MkRootCatalogEntry ordinal root component
+    0 continuation : Transitions boundary finalState
+    continuation = appendTransitions past (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) after)
+    0 actualTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions pre continuation)
+    actualTrail = retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before checked post
+    0 onlyMember : {a : Type} -> (wanted, actual : a) -> Elem wanted [actual] -> actual = wanted
+    onlyMember _ _ Here = Refl
+    onlyMember _ _ (There missing) = absurd missing
+    0 phaseForSoleRoot : (0 catalog : scanRootCatalog 0 actualTrail = [selected]) ->
+      (0 releases : scanReleaseOrdinals nameEq keyEq component 0 ordinal actualTrail = [soleReleaseSlot ready]) ->
+      (0 ordered : LTE (S (soleReleaseSlot ready)) ordinal) ->
+      ForcedRootPhase name key world error value nameEq keyEq actualTrail selected
+    phaseForSoleRoot catalog releases ordered =
+      case singletonReleaseAnchor nameEq keyEq root component actualTrail ordinal (soleReleaseSlot ready) catalog releases of
+        (anchor, seed) =>
+          case intervalFromPrefixTests nameEq keyEq base component (soleReleaseSlot ready)
+            (physicalReleaseBit ready) (releaseHistoryBit ready) of
+            (actor ** interval) => phaseFromPreservedPrefixInterval nameEq keyEq actualTrail continuation Refl
+              selected selected (soleReleaseSlot ready) actor
+              (replace {p = Elem selected} (sym catalog) Here) reflexive seed anchor ordered interval
