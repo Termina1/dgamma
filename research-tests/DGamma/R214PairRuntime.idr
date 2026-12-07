@@ -230,3 +230,12 @@ pairStageSemantics = observeProvisionStage r214PairProvisionReads
      MkIteratorContinuation {deps = []} {provision = toyEmptySpec} [])
 pairStageEffectRuns stage semantics origin =
   stageEffectProjectsYield stage origin _ _ _ (stageEvaluates semantics origin)
+
+||| The native yielded inverse is a clear at the arbitrary application probe,
+||| even though its local callback is id: owned restriction precedes callback.
+0 pairInverseRuns : (nameEq : DecEq Nat) -> (keyEq : DecEq ToyKey) -> (actor : Nat) ->
+  (probe : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  yieldedInverseEffectMap nameEq keyEq actor toyEmptySpec id probe =
+    Just (setEffectTable @{nameEq} actor emptyContext probe)
+pairInverseRuns nameEq keyEq actor (MkEffectState ambient tables) =
+  rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables actor)) in Refl
