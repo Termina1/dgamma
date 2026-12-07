@@ -349,3 +349,20 @@ observingCommittedValues early =
          [True] (ProviderView 0 EmptyView) (registry (programState right 3)) = Just (OneDepValue True NoDepValues))
     sourceObservation False = (Refl, Refl)
     sourceObservation True = (Refl, Refl)
+
+||| Both physical replacement shapes, for either concrete packet leg.
+||| No target shape is an input. Finish changes the ambient world and stores
+||| the real typed inverse accumulator; the empty-program lemma is not used.
+public export
+0 observingLifecycleShapes : (early : Bool) ->
+  (NativeActionShape Nat Bool Bool String ProgramValue (fst fixtureDictionaries) (snd fixtureDictionaries)
+     (LBegin 2) (programState early 2) LBeginTag
+     (MkRuntimeSnapshot False (replaceEntries @{fst fixtureDictionaries} 2 (observingPayload False) (bindings (registry (programState early 2))))),
+   NativeActionShape Nat Bool Bool String ProgramValue (fst fixtureDictionaries) (snd fixtureDictionaries)
+     (LAdvance 2) (programState early 4) LFinishTag
+     (MkRuntimeSnapshot True (replaceEntries @{fst fixtureDictionaries} 2 (observingPayload True) (bindings (registry (programState early 4))))))
+observingLifecycleShapes early =
+  (MkNativeActionShape (programState early 3) (programBegin observingChecks early)
+    (nativeReplaceSnapshot (fst fixtureDictionaries) 2 (observingPayload False) False (registry (programState early 2))),
+   MkNativeActionShape (programState early 5) (programFinish observingChecks early)
+    (nativeReplaceSnapshot (fst fixtureDictionaries) 2 (observingPayload True) True (registry (programState early 4))))
