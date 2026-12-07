@@ -70,3 +70,18 @@ public export
   toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries)
     (researchAvailability (snd (snd hoistedAnchor)))) = [1, 1]
 hoistedLexData = Refl
+
+||| Root5's authentic release moves from 5 to 6. The root4 insertion then
+||| separates Remove2 from the only earlier actor0 lifecycle. This is native
+||| scanner failure, not a theorem that every structural phase is impossible.
+public export
+0 hoistedAnchorPhaseObservation :
+  (phaseReleaseCheck (fst fixtureDictionaries) 0 0 5 False
+    (phaseEvents (fst fixtureDictionaries) (researchAvailability (anchorTrail True))),
+   phaseReleaseCheck (fst fixtureDictionaries) 0 0 6 False
+    (phaseEvents (fst fixtureDictionaries) (researchAvailability (snd (snd hoistedAnchor)))),
+   anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (snd (snd hoistedAnchor))) 8,
+   phaseScanOk (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (snd (snd hoistedAnchor)))) = (True, False, Just 7, False)
+hoistedAnchorPhaseObservation = Refl
