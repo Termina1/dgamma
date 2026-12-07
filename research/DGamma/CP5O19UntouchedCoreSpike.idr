@@ -9,6 +9,7 @@ import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19GridCertificationSpike
 import DGamma.CP5O19PhysicalOriginSpike
 import DGamma.CP5O19CartesianSitePlanSpike
 import DGamma.CP5O19OrdinalPlanSpike
@@ -56,3 +57,19 @@ o19ExpandedSwapWord earlier leftWord rightWord suffixWord run =
     (trans (o19ActionWordAppend earlier (appendTransitions (columnRight run) (columnRest run)))
       (cong (o19ActionWord earlier ++) (trans (o19ActionWordAppend (columnRight run) (columnRest run))
         (cong2 (++) (columnRightWord run) (columnRestWord run)))))
+
+||| Only for exclusion predicates on an outside word: reinsert a witness
+||| in the original order of the four adjacent subwords. This lemma is not
+||| used to identify any physical occurrence or selected position.
+export
+0 o19SwapWordMember : {item : Type} -> {action : item} ->
+  (prior, left, right, later : List item) ->
+  Elem action (prior ++ (right ++ (left ++ later))) -> Elem action (prior ++ (left ++ (right ++ later)))
+o19SwapWordMember prior left right later =
+  o19ElemAppendCases prior (right ++ (left ++ later))
+    (fst (o19ElemAppendInjections prior (left ++ (right ++ later))))
+    (\inTail => snd (o19ElemAppendInjections prior (left ++ (right ++ later)))
+      (o19ElemAppendCases right (left ++ later)
+        (\inRight => snd (o19ElemAppendInjections left (right ++ later)) (fst (o19ElemAppendInjections right later) inRight))
+        (o19ElemAppendCases left later (fst (o19ElemAppendInjections left (right ++ later)))
+          (\inLater => snd (o19ElemAppendInjections left (right ++ later)) (snd (o19ElemAppendInjections right later) inLater))) inTail))
