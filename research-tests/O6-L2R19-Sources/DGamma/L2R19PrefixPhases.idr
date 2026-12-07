@@ -189,3 +189,28 @@ phaseFromPrefixHit nameEq keyEq prefixTrail trail suffix split entry slot anchor
       (lte (catalogOrdinal seed) (catalogOrdinal entry) && keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed))
       (elemDec slot (releaseOrdinalScan nameEq keyEq (catalogComponent seed) prefixTrail) &&
         prefixHistoryCheck nameEq slot (phaseEvents nameEq prefixTrail)) accepted
+
+||| Consume the maximum at its observed concrete Nat constructor. An
+||| accepted positive cut produces a seed; no seed choice is supplied.
+export
+0 phaseFromPrefixAcceptedCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, boundary, last : SystemState name key value world error} ->
+  {pre : Transitions first boundary} -> {trace : Transitions first last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (suffix : Transitions boundary last) -> (0 split : appendTransitions pre suffix = trace) ->
+  (entry : RootCatalogEntry name key world error value) -> (cut : Nat) ->
+  (0 actual : anchorOf nameEq keyEq trail (catalogOrdinal entry) = Just cut) ->
+  (0 accepted : prefixEntryCheck nameEq keyEq prefixTrail trail entry (Just cut) = True) ->
+  ForcedRootPhase name key world error value nameEq keyEq trail entry
+phaseFromPrefixAcceptedCut nameEq keyEq prefixTrail trail suffix split entry Z actual accepted = absurd accepted
+phaseFromPrefixAcceptedCut nameEq keyEq prefixTrail trail suffix split entry (S slot) actual accepted =
+  phaseFromPrefixHit nameEq keyEq prefixTrail trail suffix split entry slot actual
+    (lteReflectsLTE (S slot) (catalogOrdinal entry)
+      (boolAndLeft (lte (S slot) (catalogOrdinal entry))
+        (any (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail)) accepted))
+    (anyHitObserved (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail)
+      (any (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail)) Refl
+      (boolAndRight (lte (S slot) (catalogOrdinal entry))
+        (any (\seed => prefixSeedCheck nameEq keyEq prefixTrail trail entry seed slot) (scanRootCatalog 0 trail)) accepted))
