@@ -220,3 +220,23 @@ public export
       (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (groupSecondCheck normal)) (groupSuffix normal))))
 normalizedGroupTrail {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} {afterFirst} {base} {firstCheck} normal =
   groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireEmpty afterFirst) (groupSecondCheck normal) (groupSuffixRun normal)
+
+||| Two presentations of the same scoped normalization: the original native
+||| phase path and L2R6's finite admitted iteration share literal endpoints.
+public export
+record GroupDistanceIteration (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (seed, later, owner : name)
+  (firstComp, nextComp : Component key value world error) (steps : Nat)
+  {initial, boundary, afterFirst, oldEnd : SystemState name key value world error}
+  {pre : Transitions initial boundary} {oldTrace : Transitions initial oldEnd}
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre}
+  {0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)}
+  {start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace}
+  (normal : GroupNormalization name key world error value nameEq keyEq seed later owner firstComp nextComp steps base firstCheck start) where
+  constructor MkGroupDistanceIteration
+  0 measuredIteration : DistanceIteration nameEq keyEq start (normalizedGroupTrail normal)
+  0 measuredLength : admittedIterationLength measuredIteration = steps
+  0 terminalDistances :
+    (rootDistance nameEq keyEq (normalizedGroupTrail normal) (transitionCount pre + 0) = 0,
+     rootDistance nameEq keyEq (normalizedGroupTrail normal) (S (transitionCount pre + 0)) = 0,
+     totalDistance nameEq keyEq (normalizedGroupTrail normal) = 0)
