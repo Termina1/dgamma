@@ -76,3 +76,25 @@ record QuietPacketSideShapes (states : Nat -> SystemState Nat Bool (\key => Unit
     (LAdvance 2) (states 2) LFinishTag
     (MkRuntimeSnapshot (worldState (states 2))
       (replaceEntries @{fst fixtureDictionaries} 2 (quietPacketPayload True) (bindings (registry (states 2)))))
+
+||| From a single BEFORE-packet lookup and the actual child-5/Begin/Finish
+||| edges, produce both shapes. Foreign insertion preserves actor2, and the
+||| later Finish-source lookup comes from Begin rather than a second premise.
+export
+0 quietSideShapesFromPacket : (states : Nat -> SystemState Nat Bool (\key => Unit) Unit String) ->
+  (packet : CoreNativePacket states) ->
+  (0 initialActor : lookupFiber @{fst fixtureDictionaries} 2 (registry (states 0)) =
+    Just (freshFiber (smallComponent False) Root)) -> QuietPacketSideShapes states
+quietSideShapesFromPacket states packet initialActor = MkQuietPacketSideShapes
+  (nativeReplacementFromRaw (fst fixtureDictionaries) (snd fixtureDictionaries) 2 (LBegin 2) LBeginTag
+    (states 1) (states 2) (quietPacketPayload False) (beginEdge packet)
+    (quietPacketBeginRaw (states 1) afterChild))
+  (nativeReplacementFromRaw (fst fixtureDictionaries) (snd fixtureDictionaries) 2 (LAdvance 2) LFinishTag
+    (states 2) (states 3) (quietPacketPayload True) (finishEdge packet)
+    (nativeEmptyFinishRawAtFound (fst fixtureDictionaries) (snd fixtureDictionaries) 2 (states 2)
+      (quietPacketPayload False) id EmptyView
+      (quietPacketLookupAfterBegin (states 1) (states 2) afterChild (beginEdge packet)) Refl Refl))
+  where
+    0 afterChild : lookupFiber @{fst fixtureDictionaries} 2 (registry (states 1)) = Just (freshFiber (smallComponent False) Root)
+    afterChild = trans (childForeignLookupFrame (fst fixtureDictionaries) (snd fixtureDictionaries) 2
+      (OInsert 5 (ChildOf 2) (smallComponent False)) OInsertTag (insertEdge packet) (\same => case same of Refl impossible)) initialActor
