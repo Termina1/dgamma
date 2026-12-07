@@ -75,3 +75,24 @@ r212PlannedTag 8 = ORemoveTag
 r212PlannedTag 9 = OInsertTag
 r212PlannedTag 10 = ORetireTag
 r212PlannedTag _ = ORemoveTag
+
+||| This is the actual checked evaluator at every used slot. Its target is
+||| selected by the native evaluator, not by an equation between guessed
+||| full fibers (in particular at the right yielding Finish).
+public export
+0 r212CheckedAt : (index : Fin 12) ->
+  checkedApplyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search}
+    (r212PlannedAction (finToNat index)) (r212FixtureState (finToNat index)) =
+  Just (r212PlannedTag (finToNat index), r212FixtureState (S (finToNat index)))
+r212CheckedAt FZ = Refl
+r212CheckedAt (FS FZ) = Refl
+r212CheckedAt (FS (FS FZ)) = Refl
+r212CheckedAt (FS (FS (FS FZ))) = Refl
+r212CheckedAt (FS (FS (FS (FS FZ)))) = Refl
+r212CheckedAt (FS (FS (FS (FS (FS FZ))))) = Refl
+r212CheckedAt (FS (FS (FS (FS (FS (FS FZ)))))) = Refl
+r212CheckedAt (FS (FS (FS (FS (FS (FS (FS FZ))))))) = Refl
+r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) = Refl
+r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) = Refl
+r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) = Refl
+r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) = Refl
