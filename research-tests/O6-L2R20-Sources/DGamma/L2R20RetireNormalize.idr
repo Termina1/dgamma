@@ -184,3 +184,18 @@ retirePathTerminalFacts (RetirePathAtCut trail phases) = (MkRegistryExtensional 
 retirePathTerminalFacts (RetirePathAdvance physical external endpoint phases later) =
   case retirePathTerminalFacts later of
     (restEndpoint, finalPhases) => (extensionalTransitive endpoint restEndpoint, finalPhases)
+
+||| Restricted terminal placement, stronger than a zero in a saturating
+||| distance: locate the real root birth at the physical release-ending
+||| cut and retain its checked source declaration availability.
+public export
+record RetireCutPlacement (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (root : name) (component : Component key value world error)
+  {initial, finalState : SystemState name key value world error} {trace : Transitions initial finalState}
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) (physicalCut : Nat) where
+  constructor MkRetireCutPlacement
+  cutBirth : LocatedActionOccurrence (OInsert root Root component) trace
+  0 cutBirthOrdinal : locatedActionOrdinal cutBirth = physicalCut
+  0 cutBirthAnchor : anchorOf nameEq keyEq trail (locatedActionOrdinal cutBirth) = Just physicalCut
+  0 cutBirthFree : DGamma.CP5AvailabilityAwarePlacement.rootDeclaredProvisionsFree name key world error value keyEq
+    component (actionBeforeState cutBirth) = True
