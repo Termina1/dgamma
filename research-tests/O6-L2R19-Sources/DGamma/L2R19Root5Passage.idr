@@ -122,3 +122,33 @@ root5PrimitivePassage = MkNativeRootPassage 5 (anchorComponent False) (ORetire 3
   NoTransitions NoTransitions
   (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (anchorState 12))
   (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (root5EarlyState True)) Refl Refl Refl Refl Refl Refl Refl
+
+||| Whole external orchestration is derived locally: skip the observed
+||| ChildOf0 retire on each side, match Root5, then retain earlier Root4
+||| at its identical physical position. The common earlier core is owned.
+export
+0 root5PassageExternal : SameExternalOrchestration (fst fixtureDictionaries) (anchorTrace True) (fst root5Advanced)
+root5PassageExternal = prefixOwnedPreservesExternal (fst fixtureDictionaries) 0 (anchorSegment 0)
+  [Refl, Refl, Refl, Refl, Refl, Refl]
+  (MoreTransitions (passageNewRoot anchorPrimitivePassage)
+    (MoreTransitions (passageOldCross root5PrimitivePassage) (MoreTransitions (passageOldRoot root5PrimitivePassage) NoTransitions)))
+  (MoreTransitions (passageNewRoot anchorPrimitivePassage)
+    (MoreTransitions (passageNewRoot root5PrimitivePassage) (MoreTransitions (passageNewCross root5PrimitivePassage) NoTransitions)))
+  (MatchExternalInput (OInsert 4 Root (anchorComponent True))
+    (passageNewRoot anchorPrimitivePassage)
+    (MoreTransitions (passageOldCross root5PrimitivePassage) (MoreTransitions (passageOldRoot root5PrimitivePassage) NoTransitions))
+    (RootInsertStep Refl)
+    (passageNewRoot anchorPrimitivePassage)
+    (MoreTransitions (passageNewRoot root5PrimitivePassage) (MoreTransitions (passageNewCross root5PrimitivePassage) NoTransitions))
+    (RootInsertStep Refl) Refl Refl
+    (SkipLeftInternal (passageOldCross root5PrimitivePassage) (MoreTransitions (passageOldRoot root5PrimitivePassage) NoTransitions)
+      (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries)
+        (passageOldCross root5PrimitivePassage) root)) (Refl {x = Just (the Nat 0)})))
+      (MatchExternalInput (OInsert 5 Root (anchorComponent False))
+        (passageOldRoot root5PrimitivePassage) NoTransitions (RootInsertStep Refl)
+        (passageNewRoot root5PrimitivePassage) (MoreTransitions (passageNewCross root5PrimitivePassage) NoTransitions)
+        (RootInsertStep Refl) Refl Refl
+        (SkipRightInternal (passageNewCross root5PrimitivePassage) NoTransitions
+          (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries)
+            (passageNewCross root5PrimitivePassage) root)) (Refl {x = Just (the Nat 0)})))
+          SameExternalOrchestrationEnd))))
