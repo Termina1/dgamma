@@ -95,3 +95,29 @@ nonemptyViewPair = loadViewAcrossCheckedInsert (fst fixtureDictionaries) (snd fi
   where
     0 distinctActor : Not (the Nat 2 = 5)
     distinctActor Refl impossible
+
+||| Both sides are actually reached from the same provider environment.
+||| The new side has the additional checked OInsert5 before Begin/Finish.
+export
+0 reachedNonemptyViewRuns :
+  (Transitions (providerOnly dependentFixtureSources) (shapeTarget (finishedShape (oldViewLeg nonemptyViewPair))),
+   Transitions (providerOnly dependentFixtureSources) (shapeTarget (finishedShape (newViewLeg nonemptyViewPair))))
+reachedNonemptyViewRuns =
+  (MoreTransitions consumer (lifeTail (oldViewLeg nonemptyViewPair)),
+   MoreTransitions consumer (MoreTransitions foreignStep (lifeTail (newViewLeg nonemptyViewPair))))
+  where
+    0 consumer : Transition (providerOnly dependentFixtureSources) (subjectSource dependentFixtureSources)
+    consumer = Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (OInsert 2 Root (MkComponent trueDependency (MkCoeffectSpec [] UniqueNil) [])) OInsertTag
+      (subjectRegistrationChecked dependentFixtureSources)
+    0 foreignStep : Transition (subjectSource dependentFixtureSources) (foreignSource dependentFixtureSources)
+    foreignStep = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag
+      (authenticForeignInsert nonemptyViewPair)
+    0 lifeTail : {source : SystemState Nat Bool (\key => Unit) Unit String} ->
+      (leg : EmptyViewLeg Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 2 Root
+        trueDependency (MkCoeffectSpec [] UniqueNil) (ProviderView 0 EmptyView) source) ->
+      Transitions source (shapeTarget (finishedShape leg))
+    lifeTail leg = MoreTransitions
+      (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 2) LBeginTag (shapeChecked (begunShape leg)))
+      (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 2) LFinishTag
+        (shapeChecked (finishedShape leg))) NoTransitions)
