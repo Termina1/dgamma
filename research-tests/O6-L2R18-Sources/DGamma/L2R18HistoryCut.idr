@@ -186,3 +186,23 @@ export
 closeInitialNativeRun {first} pre (NativeRunOpen extended life) =
   MkNativeHistoryCut first NoTransitions pre Refl extended (life Refl)
 closeInitialNativeRun pre (NativeRunClosed cut) = cut
+
+||| Select an actual start using scanner acceptance at the release count.
+||| The only transport into the recursive alignment uses the authentic
+||| indexed trace split, not equality of events or action words.
+export
+0 selectReleaseHistoryCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, releaseSource, releaseTarget, finalState : SystemState name key value world error} ->
+  {global : Transitions first finalState} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (pre : Transitions first releaseSource) -> (releaseStep : Transition releaseSource releaseTarget) ->
+  (post : Transitions releaseTarget finalState) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value global) ->
+  (0 actual : appendTransitions pre (MoreTransitions releaseStep post) = global) ->
+  (0 accepted : phaseReleaseCheck nameEq actor 0 (transitionCount pre) False (phaseEvents nameEq trail) = True) ->
+  NativeHistoryCut name key world error value nameEq actor pre
+selectReleaseHistoryCut nameEq actor pre releaseStep post trail Refl accepted =
+  case phaseReleaseHistoryDecoded nameEq actor (phaseEvents nameEq trail) 0 (transitionCount pre) False accepted of
+    (distance ** (exact, path)) =>
+      closeInitialNativeRun pre (nativePrefixFromHistory nameEq actor pre releaseStep post trail False
+        (replace {p = \offset => PhaseHistoryPath actor False offset (phaseEvents nameEq trail)} exact path))
