@@ -159,3 +159,22 @@ activeByExtensional {name} {key} {world} {error} {value} {first} {last} nameEq a
       rewrite sym (trans hold (extensionalLookup {name} {key} {world} {error} {value} same actor)) in Refl
     observe (Just fiber) leftSeen hold = rewrite leftSeen in
       rewrite sym (trans hold (extensionalLookup {name} {key} {world} {error} {value} same actor)) in Refl
+
+||| Every native Retire suffix is lifecycle-free, independently of its actor.
+public export
+0 retireTailNoLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} -> {n : Nat} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (actor : name) -> RetireSpine nameEq keyEq root owner n trace -> NoLifecycleBy actor trace
+retireTailNoLife actor (RetireEmpty _) = NoLifecycleByEnd
+retireTailNoLife actor (RetireSnoc earlier latest) =
+  extend (retireTailNoLife actor earlier) (foreignRetireEdge latest)
+    (\life, same => absurd life)
+  where
+    0 extend : {start, cut, end : SystemState name key value world error} -> {pre : Transitions start cut} ->
+      NoLifecycleBy actor pre -> (edge : Transition cut end) ->
+      (0 notOwned : isLifecycleAction (transitionAction edge) = True -> Not (transitionActor edge = actor)) ->
+      NoLifecycleBy actor (appendTransitions pre (MoreTransitions edge NoTransitions))
+    extend NoLifecycleByEnd edge notOwned = NoLifecycleByStep edge NoTransitions notOwned NoLifecycleByEnd
+    extend (NoLifecycleByStep step rest other later) edge notOwned =
+      NoLifecycleByStep step (appendTransitions rest (MoreTransitions edge NoTransitions)) other (extend later edge notOwned)
