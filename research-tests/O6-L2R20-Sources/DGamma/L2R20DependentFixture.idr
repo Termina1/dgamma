@@ -33,3 +33,25 @@ import Decidable.Equality.Core
 public export
 trueDependency : CoeffectSpec Bool
 trueDependency = MkCoeffectSpec [True] (UniqueCons (\none => uninhabited none) UniqueNil)
+
+||| Native fixture input: one active provider, actual subject registration,
+||| and a checked distinct foreign registration with a different provision.
+||| Source lookup and resolved dependent value are individually observable.
+public export
+record DependentFixtureSources where
+  constructor MkDependentFixtureSources
+  providerOnly : SystemState Nat Bool (\key => Unit) Unit String
+  subjectSource : SystemState Nat Bool (\key => Unit) Unit String
+  foreignSource : SystemState Nat Bool (\key => Unit) Unit String
+  0 providerSourceValid : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} providerOnly = True
+  0 subjectRegistrationChecked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 2 Root (MkComponent trueDependency (MkCoeffectSpec [] UniqueNil) [])) providerOnly = Just (OInsertTag, subjectSource)
+  0 foreignRegistrationChecked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (OInsert 5 Root (anchorComponent False)) subjectSource = Just (OInsertTag, foreignSource)
+  0 subjectLookup : lookupFiber @{fst fixtureDictionaries} {key = Bool} {value = \key => Unit} {world = Unit} {error = String}
+    2 (registry subjectSource) = Just (freshFiber (MkComponent trueDependency (MkCoeffectSpec [] UniqueNil) []) Root)
+  0 subjectResolvedView : resolveView @{fst fixtureDictionaries} @{snd fixtureDictionaries} {value = \key => Unit} {world = Unit} {error = String}
+    (dependencies trueDependency) (registry subjectSource) = Just (ProviderView 0 EmptyView)
+  0 subjectResolvedValues : resolveCommittedValues @{fst fixtureDictionaries} @{snd fixtureDictionaries} {value = \key => Unit}
+    {world = Unit} {error = String} (dependencies trueDependency) (ProviderView 0 EmptyView) (registry subjectSource) =
+      Just (OneDepValue () NoDepValues)
