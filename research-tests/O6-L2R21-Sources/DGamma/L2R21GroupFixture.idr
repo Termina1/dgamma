@@ -303,3 +303,16 @@ groupSourceRun = (_ ** RetireSnoc (RetireSnoc (RetireEmpty (groupState 6)) retir
     retireThree = MkForeignRetire {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
       {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {root = 5} {owner = 0}
       {source = groupState 7} {target = groupState 8} 3 base Refl Refl notOwner notThree Refl (gRetire3 groupFixtureChecks)
+
+||| Exercise the actual finite normalizer, not a pair of supplied squares.
+||| The first birth stays at 5; the second moves over the two checked Retires.
+public export
+0 twoRootsNormalized : GroupNormalization Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 4 5 0 (anchorComponent True) (anchorComponent False) 2
+  groupBase (gRoot4 groupFixtureChecks)
+  (groupSchedule {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {seed = 4} {later = 5} {owner = 0}
+    {firstComp = anchorComponent True} {nextComp = anchorComponent False}
+    groupBase (gRoot4 groupFixtureChecks) (snd groupSourceRun) (gRoot5 groupFixtureChecks) (RetireEmpty (groupState 9)))
+twoRootsNormalized = straightenOrderedBirths (fst fixtureDictionaries) (snd fixtureDictionaries) 4 5 0
+  (anchorComponent True) (anchorComponent False) groupBase groupReady groupNoSecondRelease
+  (gRoot4 groupFixtureChecks) (snd groupSourceRun) (gRoot5 groupFixtureChecks) (RetireEmpty (groupState 9))
