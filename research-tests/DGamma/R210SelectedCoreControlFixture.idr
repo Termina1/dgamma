@@ -104,3 +104,18 @@ r210RightCore =
     (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS (FS FZ)))))))
       (MoreTransitions (r210CoreEdge (FS (FS (FS (FS (FS (FS (FS FZ))))))))
         (MoreTransitions (Fired r45NameEq r45KeyEq (LAdvance 5) LFinishTag (DPair.snd r210CoreFinish)) NoTransitions))))
+
+public export
+0 r210FixtureLeft : LocatedOpenEpisodeBlock Nat R45Key Unit String R45Value r45NameEq r45KeyEq 4 r210CoreTrace
+r210FixtureLeft = MkLocatedOpenEpisodeBlock (r210CoreState 2) (r210CoreState 3) (r210CoreState 4)
+  (MoreTransitions (r210CoreEdge FZ) (MoreTransitions (r210CoreEdge (FS FZ)) NoTransitions))
+  (MkBeginStep Refl) (MoreTransitions (r210CoreEdge (FS (FS (FS FZ)))) NoTransitions)
+  (InstalledStep (LAdvance 4) LFinishTag Refl _ Refl (InstalledEnd Refl))
+  (ActorWithoutForcedRoots _ (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd))
+  (MoreTransitions (r210CoreEdge (FS (FS (FS (FS FZ))))) r210RightCore)
+  (NoLifecycleByStep _ _ (\active => case active of Refl impossible) (NoLifecycleByStep _ _ (\active => case active of Refl impossible) NoLifecycleByEnd))
+  (NoLifecycleByStep _ _ (\active, same => case same of Refl impossible)
+    (NoLifecycleByStep _ _ (\active => case active of Refl impossible)
+      (NoLifecycleByStep _ _ (\active => case active of Refl impossible)
+        (NoLifecycleByStep _ _ (\active => case active of Refl impossible)
+          (NoLifecycleByStep _ _ (\active, same => case same of Refl impossible) NoLifecycleByEnd))))) Refl Refl
