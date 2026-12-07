@@ -70,3 +70,9 @@ public export
 r212TailShape = ForcedBundleInsert 2 providerComponent (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)) Refl (KeyReleased r212OriginalRelease)
   (ForcedBundleRetire 2 (freshFiber providerComponent Root) (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions) Here Refl Refl Refl
     (ForcedBundleRemove 2 (retireFiber (freshFiber providerComponent Root)) (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions Here Refl Refl Refl ForcedBundleEnd))
+
+||| Local production attachment, not yet a full sanctioned input to T10.
+||| Both parts use the same checked native cuts and the same declaration K.
+public export
+0 r212OriginalAttachment : ActorLifecycleOnly (the (DecEq Nat) %search) 0 (appendTransitions r212RightCore r212ForcedTail)
+r212OriginalAttachment = ActorWithForcedRoots r212RightCore r212RightCoreShape r212ForcedTail r212TailShape
