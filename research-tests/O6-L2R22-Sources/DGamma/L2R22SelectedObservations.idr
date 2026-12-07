@@ -161,3 +161,16 @@ export
 catalogFromExactChain offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
 catalogFromExactChain offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest tail) =
   cong (rootCatalogStep offset action) (catalogFromExactChain (S offset) tail)
+
+||| Bounded release observations inspect the actual source and action of an
+||| indexed step. They do not execute the transition again.
+public export
+0 nativeReleaseWindow : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  DecEq name -> DecEq key -> Component key value world error -> (offset, budget : Nat) -> Transitions first last -> List Nat
+nativeReleaseWindow nameEq keyEq comp offset Z trace = []
+nativeReleaseWindow nameEq keyEq comp offset (S budget) NoTransitions = []
+nativeReleaseWindow {first} nameEq keyEq comp offset (S budget) (MoreTransitions step rest) =
+  if ownChildReleaseStep nameEq keyEq comp first (transitionAction step)
+    then offset :: nativeReleaseWindow nameEq keyEq comp (S offset) budget rest
+    else nativeReleaseWindow nameEq keyEq comp (S offset) budget rest
