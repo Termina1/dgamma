@@ -80,3 +80,14 @@ appendAfterNativeInterval suffix joined
       (trans (sym (appendTransitionsAssociative outer (appendTransitions core afterCore) suffix))
         (trans (cong (\segment => appendTransitions segment suffix) split) joined)))
     owned action life lifecycle owner release earlier count endpoint ordinal
+
+||| Both releases are produced wholly in the common six-edge prefix. The
+||| selection does not inspect the order of Retire3 and Insert4 at all.
+export
+0 anchorSharedReleaseInterval : (firstRoot : Bool) ->
+  NativePhaseInterval Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+    0 (anchorComponent firstRoot) (passagePrefix anchorPrimitivePassage) (if firstRoot then 3 else 5)
+anchorSharedReleaseInterval True = localIntervalFromReleaseScan (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (anchorSegment 0) 0 (anchorComponent True) 3 Here Refl Refl
+anchorSharedReleaseInterval False = localIntervalFromReleaseScan (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (anchorSegment 0) 0 (anchorComponent False) 5 Here Refl Refl
