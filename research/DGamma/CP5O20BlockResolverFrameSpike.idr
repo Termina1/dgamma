@@ -607,6 +607,23 @@ record O20AttachedRightOwnerExclusion
     {before, afterState : SystemState name key value world error} ->
     (step : Transition before afterState) -> OccursIn step body -> Not (transitionAction step = ORemove right)
 
+||| Eliminate the original generated-child restriction at an exact native
+||| occurrence. The separate root/control exclusion is not smuggled into it.
+export
+0 o20NoGeneratedChildAtOccurrence :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (right : name) ->
+  {first, finalState, before, afterState : SystemState name key value world error} ->
+  {body : Transitions first finalState} ->
+  NoGeneratedChild right body ->
+  (step : Transition before afterState) -> OccursIn step body ->
+  (parent : name) -> (component : Component key value world error) ->
+  Not (transitionAction step = OInsert right (ChildOf parent) component)
+o20NoGeneratedChildAtOccurrence right (NoGeneratedChildStep _ _ rejected _) _ OccursHere parent component same =
+  rejected parent component same
+o20NoGeneratedChildAtOccurrence right (NoGeneratedChildStep _ _ _ later) step (OccursLater occurs) parent component same =
+  o20NoGeneratedChildAtOccurrence right later step occurs parent component same
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
