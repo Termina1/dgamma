@@ -266,3 +266,27 @@ o19UntouchedBeforeSites source original leftBlock rightBlock separated sites sch
         (transitive (plusLteMonotoneLeft (transitionCount (traceBeforeBlock original)) (S index) (actorBlockTransitionCount original) bounded)
           (replace {p = \edge => LTE edge (transitionCount (traceBeforeBlock leftBlock))}
             (o19PrefixThroughCount original) (o19OrderedBoundaryLTE source original leftBlock separated)))))
+
+||| The complete collateral range follows the selected right end: the
+||| original zero gap identifies the end of the actual two-block band.
+0 o19UntouchedAfterSites :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {selected, left, right : name} -> {first, last : SystemState name key value world error} ->
+  (source : Transitions first last) ->
+  (original : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  transitionCount (betweenBlocks ordered) = 0 ->
+  BlockBefore name key world error value nameEq keyEq source right selected rightBlock original ->
+  (sites : List Nat) -> sites = o19ColumnSites (transitionCount (traceBeforeBlock leftBlock)) (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock) ->
+  (index : Nat) -> LT index (actorBlockTransitionCount original) ->
+  o19SitesPull sites (transitionCount (traceBeforeBlock original) + index) = transitionCount (traceBeforeBlock original) + index
+o19UntouchedAfterSites source original leftBlock rightBlock ordered adjacent separated sites schedule index bounded =
+  trans (cong (\plan => o19SitesPull plan (transitionCount (traceBeforeBlock original) + index)) schedule)
+    (o19ColumnPullAfterBand (transitionCount (traceBeforeBlock leftBlock)) (actorBlockTransitionCount leftBlock) (actorBlockTransitionCount rightBlock)
+      (transitionCount (traceBeforeBlock original) + index)
+      (transitive (replace {p = \edge => LTE edge (transitionCount (traceBeforeBlock original))}
+        (trans (o19PrefixThroughCount rightBlock) (cong (+ actorBlockTransitionCount rightBlock)
+          (o19AdjacentBlockStartCount leftBlock rightBlock ordered adjacent)))
+        (o19OrderedBoundaryLTE source rightBlock original separated)) (lteAddRight (transitionCount (traceBeforeBlock original)))))
