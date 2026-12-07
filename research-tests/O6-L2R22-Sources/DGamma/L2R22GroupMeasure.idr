@@ -111,3 +111,16 @@ export
   {actual, observed, selected : List a} -> (0 catalog : actual = observed) ->
   (0 kept : filter test observed = selected) -> filter test actual = selected
 filterOverCatalog test catalog kept = trans (cong (filter test) catalog) kept
+
+||| Consume the actual anchor observation before evaluating old distance.
+export
+0 distanceFromAssignedTarget : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, last : SystemState name key value world error} -> {trace : Transitions initial last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (position, cut, target : Nat) ->
+  (0 anchored : anchorOf nameEq keyEq trail position = Just cut) ->
+  (0 ordinalTarget : targetPosition nameEq keyEq trail position = target) ->
+  rootDistance nameEq keyEq trail position = minus position target
+distanceFromAssignedTarget nameEq keyEq trail position cut target anchored ordinalTarget =
+  rewrite anchored in cong (minus position) ordinalTarget
