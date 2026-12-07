@@ -232,3 +232,49 @@ export
   Not (leftOwner = rightOwner) -> actualLeft = leftOwner -> ChildOf rightOwner = ChildOf licensor ->
   Not (actualLeft = licensor)
 o19ChildLicensorSeparation distinct leftOwned Refl equal = distinct (trans (sym leftOwned) equal)
+
+export
+0 o19DispatchExpandedRow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, originalLast, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (original : Transitions first originalLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder original) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq original) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap original blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq original) ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq original) ->
+  (earlier : Transitions first before) -> (left : Transitions before rightBefore) ->
+  (right : Transition rightBefore rightAfter) -> (later : Transitions rightAfter (cursorFinal current)) ->
+  (exact : appendTransitions earlier (appendTransitions left (MoreTransitions right later)) = cursorTrace current) ->
+  (owned : O19OwnedPaperActivations (actorLeft swap) left) ->
+  (action : Action name key value world error) -> (tag : RuleTag) -> transitionAction right = action -> transitionTag right = tag ->
+  O19ExpandedRightLabel (actorLeft swap) (actorRight swap) action tag ->
+  O19ExpandedRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right later
+o19DispatchExpandedRow nameEq keyEq protocol swap original blocks bundle safety unique current earlier left right later exact owned action tag labelled tagged
+  (ExpandedPaperLabel paper) =
+    case o19PaperFromLabel right action tag labelled tagged paper of
+      (activation, rightOwned) =>
+        o19CertifiedOrdinaryRow nameEq keyEq protocol swap original blocks bundle safety unique
+          (cursorTrace current) (cursorDerivation current) earlier left right later exact (cursorBundle current) (cursorUnique current)
+          (Left activation) (\step, member => case owned step member of
+            (leftActivation, leftOwned) => SourceAA leftActivation activation leftOwned rightOwned)
+o19DispatchExpandedRow nameEq keyEq protocol swap original blocks bundle safety unique current earlier left right later exact owned _ _ labelled tagged
+  (ExpandedChildLabel child component distinct) =
+    o19CertifiedOrdinaryRow nameEq keyEq protocol swap original blocks bundle safety unique
+      (cursorTrace current) (cursorDerivation current) earlier left right later exact (cursorBundle current) (cursorUnique current)
+      (Right (PaperInsertStep labelled)) (\step, member => case owned step member of
+        (activation, leftOwned) => SourceAO child component labelled activation
+          (\same => distinct (trans same leftOwned))
+          (\licensor, parent => o19ChildLicensorSeparation (actorDistinct swap) leftOwned parent))
+o19DispatchExpandedRow nameEq keyEq protocol swap original blocks bundle safety unique current earlier left right later exact owned action tag labelled tagged
+  (ExpandedControlLabel controlled control distinct) =
+    case o19ControlRowSourceFiber nameEq keyEq protocol (cursorTrace current) earlier left right later exact (cursorBundle current) controlled control labelled of
+      (fiber ** found) => finish fiber (o19BubbleControlWordRow nameEq keyEq protocol (cursorTrace current) earlier left right later exact
+        (cursorBundle current) (cursorUnique current) (actorLeft swap) controlled control labelled fiber found owned distinct)
+  where
+    0 finish : (fiber : Fiber name key value world error) ->
+      O19ControlWordRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right later controlled fiber ->
+      O19ExpandedRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right later
+    finish fiber row = MkO19ExpandedRow (controlWord row) (controlRowSites row)
