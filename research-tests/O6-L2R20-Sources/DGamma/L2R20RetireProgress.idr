@@ -39,3 +39,26 @@ record RetirePassageKernel (name, key, world, error : Type) (value : key -> Type
   alternatePair : RootRetireSwap name key world error value nameEq keyEq root owner component {oldEnd = oldLocalEnd} crossed
   alternateSuffix : ReplayedRetireSpine name key world error value nameEq keyEq root owner suffixLength
     {current = swappedLocalEnd alternatePair} suffix
+
+||| The positive local move producer. It neither tests a supplied alternate
+||| run nor takes a replay oracle; it computes both from the old native pair
+||| and the linked source spine of subsequent child Retires.
+export
+0 constructRetirePassageKernel : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, owner : name) ->
+  (component : Component key value world error) -> {n : Nat} ->
+  {source, middle, oldLocalEnd, oldEnd : SystemState name key value world error} ->
+  {oldSuffix : Transitions oldLocalEnd oldEnd} ->
+  (crossed : ForeignRetire name key world error value nameEq keyEq root owner source middle) ->
+  (0 oldRoot : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) middle = Just (OInsertTag, oldLocalEnd)) ->
+  (suffix : RetireSpine nameEq keyEq root owner n oldSuffix) ->
+  RetirePassageKernel name key world error value nameEq keyEq root owner component n {oldLocalEnd} crossed suffix
+constructRetirePassageKernel nameEq keyEq root owner component crossed oldRoot suffix =
+  extend (swapForeignRetire nameEq keyEq root owner component crossed oldRoot)
+  where
+    0 extend : (pair : RootRetireSwap name key world error value nameEq keyEq root owner component {oldEnd = oldLocalEnd} crossed) ->
+      RetirePassageKernel name key world error value nameEq keyEq root owner component n {oldLocalEnd} crossed suffix
+    extend pair = MkRetirePassageKernel pair (replayRetireSpine nameEq keyEq (swappedLocalEnd pair) suffix
+      (swappedLocalEndpoint pair)
+      (checkedActionTargetValid nameEq keyEq (ORetire (retiredChild (swappedRetire pair))) (earlyRootState pair)
+        (swappedLocalEnd pair) ORetireTag (retireChecked (swappedRetire pair))))
