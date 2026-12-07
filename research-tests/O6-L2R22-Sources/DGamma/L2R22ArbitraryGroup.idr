@@ -273,3 +273,22 @@ orderedWholeScans {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed} {
       (MoreTransitions (Fired {before = boundary} {afterState = afterFirst} nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) post)
     continuation = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary
       (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) post (observedGroupTrail run)
+
+||| Filtering later entries with empty releases does not change the actual
+||| concatMap accumulator (which already contains the seed release).
+export
+0 noReleasesInFilteredTail : {item : Type} ->
+  (guard : item -> Bool) -> (releases : item -> List Nat) -> (items : List item) -> (start : List Nat) ->
+  (0 each : (candidate : item) -> (0 found : Elem candidate items) -> releases candidate = []) ->
+  foldl (\acc, entry => acc ++ releases entry) start (filter guard items) = start
+noReleasesInFilteredTail guard releases [] start each = Refl
+noReleasesInFilteredTail guard releases (head :: tail) start each = next (guard head) Refl
+  where
+    0 fromTail : foldl (\acc, entry => acc ++ releases entry) start (filter guard tail) = start
+    fromTail = noReleasesInFilteredTail guard releases tail start (\candidate, found => each candidate (There found))
+    0 next : (observed : Bool) -> (0 exact : guard head = observed) ->
+      foldl (\acc, entry => acc ++ releases entry) start (filter guard (head :: tail)) = start
+    next False exact = trans (cong (foldl (\acc, entry => acc ++ releases entry) start) (filterObservedHead guard head tail False exact)) fromTail
+    next True exact = trans (cong (foldl (\acc, entry => acc ++ releases entry) start) (filterObservedHead guard head tail True exact))
+      (trans (cong (\first => foldl (\acc, entry => acc ++ releases entry) first (filter guard tail))
+        (trans (cong (start ++) (each head Here)) (appendNilRightNeutral start))) fromTail)
