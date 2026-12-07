@@ -84,6 +84,7 @@ import DGamma.L2R21GroupTerminal
 
 import DGamma.L2R21GroupFixture
 import DGamma.L2R7PlacedCoverage
+import DGamma.L2R5CurrentCut
 
 %default total
 %unbound_implicits off
@@ -127,3 +128,17 @@ groupReachedSecondInProduction = productionBundleMember
     {initial = groupState 0} {boundary = groupState 5} {afterFirst = groupState 6} {oldEnd = groupState 9}
     groupReleaseEpisode {base = groupBase} {firstCheck = gRoot4 groupFixtureChecks} groupReady groupNoSecondRelease
     twoRootsNormalized Refl 5 (anchorComponent False) groupReachedSecond)
+
+||| Both nonempty sets are actually free at their respective native birth
+||| sources. The second site's check sees existing Root4 with its True key.
+public export
+0 groupReachedAvailable :
+  (DGamma.CP5AvailabilityAwarePlacement.rootDeclaredProvisionsFree Nat Bool Unit String (\key => Unit)
+      (snd fixtureDictionaries) (anchorComponent True) (groupState 5) = True,
+   DGamma.CP5AvailabilityAwarePlacement.rootDeclaredProvisionsFree Nat Bool Unit String (\key => Unit)
+      (snd fixtureDictionaries) (anchorComponent False) (groupState 6) = True)
+groupReachedAvailable =
+  (checkedRootCurrentAvailable (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (anchorComponent True)
+    (groupState 5) (groupState 6) OInsertTag (gRoot4 groupFixtureChecks),
+   checkedRootCurrentAvailable (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (anchorComponent False)
+    (groupState 6) (groupAfterSecond twoRootsNormalized) OInsertTag (groupSecondCheck twoRootsNormalized))
