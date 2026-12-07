@@ -67,3 +67,11 @@ anchorPassageExternal = nativePassageExternal (fst fixtureDictionaries) 0 anchor
     NoTransitions (RootInsertStep Refl)
     (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag (aLateRoot5 anchorNative))
     NoTransitions (RootInsertStep Refl) Refl Refl SameExternalOrchestrationEnd)
+
+||| The root5 continuation really extends the local square to both native
+||| final states, using the checked suffix frame, not assuming its endpoint.
+export
+0 anchorPassageEndpoint : RegistryExtensional Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (anchorState 9) (anchorState 12)
+anchorPassageEndpoint = nativeSuffixEndpoints (fst fixtureDictionaries) (snd fixtureDictionaries)
+  anchorSuffixFrames (squareEndpoint anchorSquare)
