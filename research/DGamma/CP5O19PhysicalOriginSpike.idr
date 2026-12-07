@@ -173,3 +173,12 @@ o19SwapPointBound source earlier left right later exact =
       (trans (sym (o19TransitionCountAppend earlier (MoreTransitions left (MoreTransitions right later)))) (cong transitionCount exact)))
     (LTESucc (replace {p = LTE (S (transitionCount earlier))}
       (plusSuccRightSucc (transitionCount earlier) (transitionCount later)) (LTESucc (lteAddRight (transitionCount earlier)))))
+
+export
+0 o19TransposeBound : {point, index, image, size : Nat} ->
+  AdjacentSwapOrdinalRelation point index image ->
+  LT (S point) size -> LT index size -> LT image size
+o19TransposeBound (AdjacentPrefixOrdinal _) pair bound = bound
+o19TransposeBound AdjacentMovedRightOrdinal pair bound = pair
+o19TransposeBound AdjacentMovedLeftOrdinal (LTESucc pair) bound = LTESucc (lteSuccLeft pair)
+o19TransposeBound (AdjacentSuffixOrdinal _) pair bound = bound
