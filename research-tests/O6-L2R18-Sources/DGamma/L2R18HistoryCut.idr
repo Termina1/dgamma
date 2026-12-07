@@ -88,3 +88,22 @@ export
   NativeHistoryCut name key world error value nameEq actor (MoreTransitions step pre)
 prefixBeforeHistoryCut step (MkNativeHistoryCut start outer inner split owned life) =
   MkNativeHistoryCut start (MoreTransitions step outer) inner (cong (MoreTransitions step) split) owned life
+
+||| Back-propagate the False incoming-history requirement through one owned
+||| event. The flag is observed at the native action; no Boolean converse.
+export
+0 earlierLifeAtOwnedHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, releaseSource : SystemState name key value world error} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (step : Transition first middle) -> (pre : Transitions middle releaseSource) ->
+  (action : Action name key value world error) ->
+  (0 actual : transitionAction step = action) ->
+  (0 owned : phaseActionOwner nameEq first action = Just actor) ->
+  (seen, flag : Bool) -> (0 observed : isLifecycleAction action = flag) ->
+  (0 tailLife : (0 noIncoming : (seen || flag) = False) -> EarlierNativeLife actor pre) ->
+  (0 noIncoming : seen = False) -> EarlierNativeLife actor (MoreTransitions step pre)
+earlierLifeAtOwnedHead nameEq actor step pre action actual owned False False observed tailLife Refl =
+  EarlierLifeThere step (tailLife Refl)
+earlierLifeAtOwnedHead {first} nameEq actor step pre action actual owned False True observed tailLife Refl =
+  EarlierLifeHere step pre (trans (cong isLifecycleAction actual) observed)
+    (trans (cong actionOwner actual) (phaseLifeOwnerDecoded nameEq actor first action owned observed))
