@@ -63,3 +63,21 @@ public export
 generatedPlacedPhaseResult =
   measuredPlacedPhaseResult groupReleaseEpisode groupBase groupReady groupNoSecondRelease
     (fst measuredGeneratedGroup) (snd measuredGeneratedGroup) Refl
+
+||| Observe whole source and terminal coordinates on both actual catalogs.
+||| Keep the reached normalization under its dependent binder rather than
+||| reducing a closed two-passage replay during elaboration.
+public export
+0 generatedDistanceRegression :
+  (normal : GroupNormalization Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    4 5 0 (anchorComponent True) (anchorComponent False) 2 groupBase (gRoot4 groupFixtureChecks) groupSourceTrail **
+   (checked : GroupDistanceIteration Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      4 5 0 (anchorComponent True) (anchorComponent False) 2 normal **
+    (toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries) groupSourceTrail) = [0, 2],
+     map (\entry => rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (normalizedGroupTrail normal) (catalogOrdinal entry))
+       (scanRootCatalog 0 (normalizedGroupTrail normal)) = [0, 0],
+     admittedIterationLength (measuredIteration checked) = 2)))
+generatedDistanceRegression = case measuredGeneratedGroup of
+  (normal ** checked) => (normal ** checked **
+    (snd (snd (snd groupSourceMeasure)), measuredGroupEndCoordinates groupBase groupReady groupNoSecondRelease normal checked,
+     measuredLength checked))
