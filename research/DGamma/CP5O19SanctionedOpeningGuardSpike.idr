@@ -22,6 +22,7 @@ import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19CartesianCursorSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5O19ExpandedControlRowSpike
 import DGamma.CP5O19ExpandedControlActivationSpike
 import DGamma.CP5O20BeginObservationSpike
 import DGamma.CP5RankedEarlyApplicabilitySpike
@@ -457,3 +458,40 @@ o19SanctionedRightBirthDistinctFromLeft nameEq keyEq protocol swap source blocks
               (following : Transitions (blockPreStart right) finalState) -> OccursIn birth following -> OccursIn birth (appendTransitions first following)
             appendIntoSuffix NoTransitions following inFollowing = inFollowing
             appendIntoSuffix (MoreTransitions step rest) following inFollowing = OccursLater (appendIntoSuffix rest following inFollowing)
+
+||| Root-inclusive selected A/O row: when the controlled name has its
+||| actual source birth in the selected right body, no caller distinctness
+||| or lookup premise is needed even for a root control. Same-run origin
+||| membership and owned activation shape are still explicit restrictions.
+export
+0 o19SanctionedNativeBornControlRow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState, before, rightBefore, rightAfter, birthBefore, birthAfter : SystemState name key value world error} ->
+  (source : Transitions initial finalState) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq source) ->
+  (earlier : Transitions initial before) -> (spine : Transitions before rightBefore) ->
+  (right : Transition rightBefore rightAfter) -> (later : Transitions rightAfter (cursorFinal current)) ->
+  (exact : appendTransitions earlier (appendTransitions spine (MoreTransitions right later)) = cursorTrace current) ->
+  (controlled : name) -> (action : Action name key value world error) ->
+  O19LocalControl controlled action -> (labelled : transitionAction right = action) ->
+  (birth : Transition birthBefore birthAfter) ->
+  OccursIn birth (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  (parent : Parent name) -> (component : Component key value world error) -> transitionAction birth = OInsert controlled parent component ->
+  OccursIn (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current))
+    (o19ControlRowInputOccurrence (cursorTrace current) earlier spine right later exact action labelled)))
+    (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  O19OwnedPaperActivations (actorLeft swap) spine ->
+  (fiber : Fiber name key value world error **
+    O19ControlWordRow name key world error value protocol nameEq keyEq (cursorTrace current) earlier spine right later controlled fiber)
+o19SanctionedNativeBornControlRow nameEq keyEq protocol swap source blocks bundle safety unique current earlier spine right later exact
+  controlled action control labelled birth there parent component birthLabel originHere activated =
+    case o19ControlRowSourceFiber nameEq keyEq protocol (cursorTrace current) earlier spine right later exact (cursorBundle current) controlled control labelled of
+      (fiber ** found) => (fiber ** o19BubbleControlWordRow nameEq keyEq protocol (cursorTrace current) earlier spine right later exact
+        (cursorBundle current) (cursorUnique current) (actorLeft swap) controlled control labelled fiber found activated
+        (o19SanctionedRightBirthDistinctFromLeft nameEq keyEq protocol swap source blocks bundle safety unique birth there controlled parent component birthLabel))
