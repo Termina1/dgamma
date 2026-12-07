@@ -75,3 +75,23 @@ dependentFixtureSources = MkDependentFixtureSources original withSubject withOth
     withOther : SystemState Nat Bool (\key => Unit) Unit String
     withOther = MkSystemState () (insertBinding @{fst fixtureDictionaries} 5
       (freshFiber (anchorComponent False) Root) (registry withSubject) Refl)
+
+||| Produce all four checked lifecycle shapes from the actual source and
+||| inserted root. No Begin/Finish successor, lookup or guard is prefilled.
+export
+0 nonemptyViewPair : DependentLifecycleInsertPair Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 5 2 Root Root (anchorComponent False)
+  trueDependency (MkCoeffectSpec [] UniqueNil) (ProviderView 0 EmptyView)
+  (subjectSource dependentFixtureSources) (foreignSource dependentFixtureSources)
+nonemptyViewPair = loadViewAcrossCheckedInsert (fst fixtureDictionaries) (snd fixtureDictionaries)
+  5 2 Root Root (anchorComponent False) trueDependency (MkCoeffectSpec [] UniqueNil) (ProviderView 0 EmptyView)
+  (subjectSource dependentFixtureSources) (foreignSource dependentFixtureSources)
+  (checkedActionTargetValid (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (OInsert 2 Root (MkComponent trueDependency (MkCoeffectSpec [] UniqueNil) []))
+    (providerOnly dependentFixtureSources) (subjectSource dependentFixtureSources) OInsertTag
+    (subjectRegistrationChecked dependentFixtureSources))
+  distinctActor (subjectLookup dependentFixtureSources) (subjectResolvedView dependentFixtureSources)
+  (foreignRegistrationChecked dependentFixtureSources)
+  where
+    0 distinctActor : Not (the Nat 2 = 5)
+    distinctActor Refl impossible
