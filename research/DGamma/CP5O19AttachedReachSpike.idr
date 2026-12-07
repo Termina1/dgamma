@@ -17,6 +17,7 @@ import DGamma.CP5O19CartesianColumnsSpike
 import DGamma.CP5O19CartesianLengthSpike
 import DGamma.CP5O19CartesianNumericSpike
 import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19ActualCartesianSpike
 import DGamma.CP5O19ExpandedWholeSpike
 import DGamma.CP5O19ExpandedCoreReachSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
@@ -284,3 +285,100 @@ o19RightBodySitePull sites start width bodySize sourceStart sourcePrefix targetP
     (trans (o19ColumnRightPhysicalPull start width (S bodySize) (S index) (LTESucc bounded))
       (trans (sym (plusSuccRightSucc (start + width) index))
         (cong (+ index) (trans (cong S (sym sourceAt)) (sym sourceCut)))))
+
+||| Split the actual reached right body by its original core and tail words,
+||| then replay their production grammar against native aligned cuts. Only
+||| the core's shorter range is needed for physically relocating releases.
+export
+0 o19ReplaySelectedAttachedBody :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  {left, right : name} ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left source) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right source) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq source left right leftBlock rightBlock) ->
+  transitionCount (betweenBlocks ordered) = 0 ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (attached : O19SelectedAttachedBody name key world error value nameEq right left (blockBody rightBlock)) ->
+  (columns : O19ExpandedColumns name key world error value protocol nameEq keyEq source (traceBeforeBlock leftBlock)
+    (o19ActionWord (actorBlockTrace leftBlock)) (o19ActionWord (actorBlockTrace rightBlock)) (o19ActionWord (traceAfterBlock rightBlock))) ->
+  (range : O19BeginRange name key world error value nameEq keyEq right (columnRight (expandedColumns columns)) (o19ActionWord (blockBody rightBlock))) ->
+  ActorLifecycleOnly nameEq right (rangeBody range)
+o19ReplaySelectedAttachedBody nameEq keyEq protocol source leftBlock rightBlock ordered adjacent bundle unique attached columns range =
+  consume (o19CutByWord (o19ActionWord (attachedCore attached)) (o19ActionWord (attachedTail attached)) (rangeBody range)
+    (trans (rangeBodyWord range) (trans (cong o19ActionWord (sym (attachedCutExact attached)))
+      (o19ActionWordAppend (attachedCore attached) (attachedTail attached)))))
+  where
+    0 consume : (cut : O19WordCut name key world error value (o19ActionWord (attachedCore attached))
+      (o19ActionWord (attachedTail attached)) (rangeBody range)) -> ActorLifecycleOnly nameEq right (rangeBody range)
+    consume cut = replace {p = ActorLifecycleOnly nameEq right} (cutDecomposition cut)
+      (ActorWithForcedRoots (cutPrefix cut)
+        (o19ReplayCoreGrammar nameEq keyEq protocol source (cursorTrace (columnCursor (expandedColumns columns)))
+          (cursorDerivation (columnCursor (expandedColumns columns))) bundle (cursorBundle (columnCursor (expandedColumns columns))) unique right
+          (prefixToBlockOpening rightBlock) (attachedCore attached) (appendTransitions (attachedTail attached) (traceAfterBlock rightBlock))
+          (appendTransitions (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions))
+          (cutPrefix cut) (appendTransitions (cutSuffix cut) (columnRest (expandedColumns columns)))
+          originalCoreCut reachedCoreCut (cutLeftWord cut) (attachedSourceCore attached))
+        (cutSuffix cut)
+        (o19ReplayForcedBundle nameEq keyEq protocol source (cursorTrace (columnCursor (expandedColumns columns)))
+          (cursorDerivation (columnCursor (expandedColumns columns))) bundle (cursorBundle (columnCursor (expandedColumns columns))) unique
+          relocate
+          (appendTransitions (prefixToBlockOpening rightBlock) (attachedCore attached)) (attachedTail attached) (traceAfterBlock rightBlock)
+          (appendTransitions (appendTransitions (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions))
+            (cutPrefix cut)) (cutSuffix cut) (columnRest (expandedColumns columns))
+          (trans (appendTransitionsAssociative (prefixToBlockOpening rightBlock) (attachedCore attached)
+            (appendTransitions (attachedTail attached) (traceAfterBlock rightBlock))) originalCoreCut)
+          (trans (appendTransitionsAssociative
+            (appendTransitions (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions))
+            (cutPrefix cut) (appendTransitions (cutSuffix cut) (columnRest (expandedColumns columns)))) reachedCoreCut)
+          (cutRightWord cut) (attachedSourceTail attached)))
+      where
+        0 originalCoreCut : appendTransitions (prefixToBlockOpening rightBlock) (appendTransitions (attachedCore attached)
+          (appendTransitions (attachedTail attached) (traceAfterBlock rightBlock))) = source
+        originalCoreCut = trans (cong (appendTransitions (prefixToBlockOpening rightBlock))
+          (trans (sym (appendTransitionsAssociative (attachedCore attached) (attachedTail attached) (traceAfterBlock rightBlock)))
+            (cong (\serial => appendTransitions serial (traceAfterBlock rightBlock)) (attachedCutExact attached))))
+          (trans (appendTransitionsAssociative (traceBeforeBlock rightBlock) (MoreTransitions (beginTransition (blockOpening rightBlock)) NoTransitions)
+            (appendTransitions (blockBody rightBlock) (traceAfterBlock rightBlock))) (blockDecomposition rightBlock))
+        0 reachedCoreCut : appendTransitions (appendTransitions (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions))
+          (appendTransitions (cutPrefix cut) (appendTransitions (cutSuffix cut) (columnRest (expandedColumns columns)))) =
+          cursorTrace (columnCursor (expandedColumns columns))
+        reachedCoreCut = trans (cong (appendTransitions (appendTransitions (traceBeforeBlock leftBlock)
+          (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)))
+          (trans (sym (appendTransitionsAssociative (cutPrefix cut) (cutSuffix cut) (columnRest (expandedColumns columns))))
+            (cong (\serial => appendTransitions serial (columnRest (expandedColumns columns))) (cutDecomposition cut))))
+          (trans (appendTransitionsAssociative (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)
+            (appendTransitions (rangeBody range) (columnRest (expandedColumns columns))))
+            (trans (cong (\serial => appendTransitions (traceBeforeBlock leftBlock) (appendTransitions serial (columnRest (expandedColumns columns))))
+              (rangeDecomposition range)) (columnDecomposition (expandedColumns columns))))
+        0 counts : transitionCount (cutPrefix cut) = transitionCount (attachedCore attached)
+        counts = trans (cutLeftCount cut) (o19ActionWordLength (attachedCore attached))
+        0 positions : (index : Nat) -> LT index (transitionCount (cutPrefix cut)) ->
+          o19SitesPull (o19CrossingSites (cursorDerivation (columnCursor (expandedColumns columns))))
+            (transitionCount (appendTransitions (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)) + index) =
+          transitionCount (prefixToBlockOpening rightBlock) + index
+        positions index bound =
+          o19RightBodySitePull (o19CrossingSites (cursorDerivation (columnCursor (expandedColumns columns))))
+            (transitionCount (traceBeforeBlock leftBlock)) (actorBlockTransitionCount leftBlock) (transitionCount (blockBody rightBlock))
+            (transitionCount (traceBeforeBlock rightBlock)) (transitionCount (prefixToBlockOpening rightBlock))
+            (transitionCount (appendTransitions (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)))
+            (trans (expandedColumnSites columns) (cong2 (o19ColumnSites (transitionCount (traceBeforeBlock leftBlock)))
+              (o19ActionWordLength (actorBlockTrace leftBlock)) (o19ActionWordLength (actorBlockTrace rightBlock))))
+            (o19AdjacentBlockStartCount leftBlock rightBlock ordered adjacent)
+            (transitionPrefixLength (traceBeforeBlock rightBlock) (beginTransition (blockOpening rightBlock)))
+            (transitionPrefixLength (traceBeforeBlock leftBlock) (beginTransition (rangeOpening range))) index
+            (replace {p = LT index} (trans (sym (o19TransitionCountAppend (attachedCore attached) (attachedTail attached)))
+              (cong transitionCount (attachedCutExact attached)))
+              (transitive (replace {p = LT index} counts bound) (lteAddRight (transitionCount (attachedCore attached)))))
+        0 relocate : {component : Component key value world error} ->
+          AttachedRelease name key world error value nameEq right (attachedCore attached) component ->
+          AttachedRelease name key world error value nameEq right (cutPrefix cut) component
+        relocate release = case o19ReplayAttachedRelease nameEq keyEq protocol source (cursorTrace (columnCursor (expandedColumns columns)))
+          (cursorDerivation (columnCursor (expandedColumns columns))) bundle (cursorBundle (columnCursor (expandedColumns columns))) unique
+          (prefixToBlockOpening rightBlock) (attachedCore attached) (appendTransitions (attachedTail attached) (traceAfterBlock rightBlock))
+          (appendTransitions (traceBeforeBlock leftBlock) (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions))
+          (cutPrefix cut) (appendTransitions (cutSuffix cut) (columnRest (expandedColumns columns)))
+          originalCoreCut reachedCoreCut counts positions release of
+            (reached ** ordinal) => reached
