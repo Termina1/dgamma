@@ -298,3 +298,12 @@ r211Decomposition = MkActorBlockDecomposition pick ordered
 public export
 r211Swap : AdjacentActorOrderSwap Nat [1,2,3] [2,1,3]
 r211Swap = MkAdjacentActorOrderSwap [] 1 2 [3] Refl Refl (\same => case same of Refl impossible)
+
+public export
+0 r211Safety : AdjacentActorSwapSafety Nat R23Key Unit Unit R23Value r23Protocol r23NameEq r23KeyEq
+  r211Swap r211Trace r211Decomposition r211Bundle
+r211Safety = MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here)
+  (decomposedBlocksFollowOrder r211Decomposition 1 2 Here (There Here) (BeforeHere Here))
+  (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible) NoGeneratedChildEnd)
+  (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible) NoGeneratedChildEnd)
+  (MkCheckedEarlyApplication _ Refl) Refl
