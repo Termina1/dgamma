@@ -69,3 +69,26 @@ rootInputHasNoPhaseOwner nameEq step (RootRetireStep fiber found parent actual) 
   rewrite actual in rewrite found in cong phaseParentOwner parent
 rootInputHasNoPhaseOwner nameEq step (RootRemoveStep fiber found parent actual) =
   rewrite actual in rewrite found in cong phaseParentOwner parent
+
+||| Prefix the same source-classified, external-input-free core on both
+||| sides. Its owner events, not a global orchestration equality, justify
+||| each of the skipped native edges.
+export
+0 prefixOwnedPreservesExternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, source, oldFinal, newFinal : SystemState name key value world error} ->
+  {pre : Transitions initial source} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (0 owned : All (\event => fst event = Just actor) (phaseEvents nameEq trail)) ->
+  (oldAfter : Transitions source oldFinal) -> (newAfter : Transitions source newFinal) ->
+  SameExternalOrchestration nameEq oldAfter newAfter ->
+  SameExternalOrchestration nameEq (appendTransitions pre oldAfter) (appendTransitions pre newAfter)
+prefixOwnedPreservesExternal nameEq actor (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) owned oldAfter newAfter same = same
+prefixOwnedPreservesExternal nameEq actor
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later)
+  (owner :: tailOwned) oldAfter newAfter same =
+  SkipLeftInternal (Fired ne ke action tag checked) (appendTransitions rest oldAfter)
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner nameEq (Fired ne ke action tag checked) root)) owner))
+    (SkipRightInternal (Fired ne ke action tag checked) (appendTransitions rest newAfter)
+      (\root => absurd (trans (sym (rootInputHasNoPhaseOwner nameEq (Fired ne ke action tag checked) root)) owner))
+      (prefixOwnedPreservesExternal nameEq actor later tailOwned oldAfter newAfter same))
