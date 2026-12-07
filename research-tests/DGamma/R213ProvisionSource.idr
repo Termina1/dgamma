@@ -34,3 +34,20 @@ r213Word both =
   [(LBegin 0, LBeginTag), (OInsert 1 (ChildOf 0) providerComponent, OInsertTag),
    (ORetire 1, ORetireTag), (LAdvance 0, LFinishTag), (ORemove 1, ORemoveTag),
    (OInsert 2 Root providerComponent, OInsertTag), (ORetire 2, ORetireTag), (ORemove 2, ORemoveTag)]
+
+||| The state is computed from the actual evaluator, not a guessed record.
+||| Failed/fallen-off words merely stop computation; every used head of a
+||| licensed plan separately proves positive checked application.
+public export
+r213Cut : Bool -> Nat -> SystemState Nat ToyKey ToyValue ToyRuntime String
+r213Cut both position = run position (r213Word both) (MkSystemState (MkToyRuntime False False) emptyContext)
+  where
+    run : Nat -> List (Action Nat ToyKey ToyValue ToyRuntime String, RuleTag) ->
+      SystemState Nat ToyKey ToyValue ToyRuntime String ->
+      SystemState Nat ToyKey ToyValue ToyRuntime String
+    run Z word state = state
+    run (S left) [] state = state
+    run (S left) ((action, tag) :: rest) state =
+      case applyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} action state of
+        Nothing => state
+        Just (_, next) => run left rest next
