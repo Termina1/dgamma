@@ -404,6 +404,26 @@ o20RetireEntriesProvider nameEq keyEq wanted actor old (Bind current fiber :: re
     (decEq @{nameEq} actor current) Refl found
     (o20RetireEntriesProvider nameEq keyEq wanted actor old rest)
 
+||| Lift the entry-wise retirement frame through the concrete resolver's
+||| provider observations and dependency-list recursion.
+export
+0 o20ResolveRetiredRegistry :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (deps : List key) ->
+  (actor : name) -> (old : Fiber name key value world error) ->
+  (source : Registry name key value world error) ->
+  (lookupFiber @{nameEq} actor source = Just old) ->
+  (resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps
+      (replaceBinding @{nameEq} actor (retireFiber old) source) =
+   resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq} deps source)
+o20ResolveRetiredRegistry nameEq keyEq [] actor old source found = Refl
+o20ResolveRetiredRegistry {name} {key} {world} {error} {value} nameEq keyEq (wanted :: rest) actor old
+  source@(MkCoeffectContext entries unique) found =
+    o19ResolveHeadObserved nameEq keyEq wanted rest (replaceBinding @{nameEq} actor (retireFiber old) source) source
+      (providerOf {name} {key} {value} {world} {error} @{nameEq} @{keyEq} wanted source)
+      (o20RetireEntriesProvider nameEq keyEq wanted actor old entries found) Refl
+      (o20ResolveRetiredRegistry nameEq keyEq rest actor old source found)
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
