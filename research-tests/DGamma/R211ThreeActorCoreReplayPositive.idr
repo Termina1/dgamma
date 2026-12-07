@@ -1,0 +1,75 @@
+module DGamma.R211ThreeActorCoreReplayPositive
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.CP3Support
+import DGamma.CP4Support
+import DGamma.CP4SupportSolution
+import DGamma.CP4SupportQuiescence
+import DGamma.CP4RecoveryEffectRespect
+import DGamma.CP4DeletionSelectedForeignLifecycleAnchorEndpoint
+import DGamma.Metatheory
+import DGamma.Unified
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5O19CartesianCursorSpike
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.R23CorrectedInternalFixturePositive
+import DGamma.R39RelationalMapAlgebraPositive
+import Data.List
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+
+import DGamma.CP5O19UntouchedCoreSpike
+import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19OneSidedColumnsSpike
+import DGamma.CP5O19ReachedDecompositionSpike
+import DGamma.CP5O19PhysicalOriginSpike
+import DGamma.CP5O19ReplayObservationSpike
+import Data.Fin
+
+%default total
+%unbound_implicits off
+
+||| Three separately registered empty-key roots, then their three actual
+||| checked activation episodes. Actor 3 is outside the selected pair.
+public export
+r211State : Nat -> SystemState Nat R23Key R23Value Unit Unit
+r211State point = MkSystemState () (select point)
+  where
+    cut0 : Registry Nat R23Key R23Value Unit Unit
+    cut0 = emptyContext
+    cut1 : Registry Nat R23Key R23Value Unit Unit
+    cut1 = insertBinding @{r23NameEq} 1 (freshFiber r23Component Root) cut0 Refl
+    cut2 : Registry Nat R23Key R23Value Unit Unit
+    cut2 = insertBinding @{r23NameEq} 2 (freshFiber r23Component Root) cut1 Refl
+    cut3 : Registry Nat R23Key R23Value Unit Unit
+    cut3 = insertBinding @{r23NameEq} 3 (freshFiber r23Component Root) cut2 Refl
+    cut4 : Registry Nat R23Key R23Value Unit Unit
+    cut4 = replaceBinding @{r23NameEq} 1 (setFiberLifecycle (freshFiber r23Component Root) (Reloading [] id EmptyView)) cut3
+    cut5 : Registry Nat R23Key R23Value Unit Unit
+    cut5 = replaceBinding @{r23NameEq} 1 (setFiberLifecycle (freshFiber r23Component Root) (Active id EmptyView)) cut4
+    cut6 : Registry Nat R23Key R23Value Unit Unit
+    cut6 = replaceBinding @{r23NameEq} 2 (setFiberLifecycle (freshFiber r23Component Root) (Reloading [] id EmptyView)) cut5
+    cut7 : Registry Nat R23Key R23Value Unit Unit
+    cut7 = replaceBinding @{r23NameEq} 2 (setFiberLifecycle (freshFiber r23Component Root) (Active id EmptyView)) cut6
+    cut8 : Registry Nat R23Key R23Value Unit Unit
+    cut8 = replaceBinding @{r23NameEq} 3 (setFiberLifecycle (freshFiber r23Component Root) (Reloading [] id EmptyView)) cut7
+    cut9 : Registry Nat R23Key R23Value Unit Unit
+    cut9 = replaceBinding @{r23NameEq} 3 (setFiberLifecycle (freshFiber r23Component Root) (Active id EmptyView)) cut8
+    select : Nat -> Registry Nat R23Key R23Value Unit Unit
+    select Z = cut0
+    select (S Z) = cut1
+    select (S (S Z)) = cut2
+    select (S (S (S Z))) = cut3
+    select (S (S (S (S Z)))) = cut4
+    select (S (S (S (S (S Z))))) = cut5
+    select (S (S (S (S (S (S Z)))))) = cut6
+    select (S (S (S (S (S (S (S Z))))))) = cut7
+    select (S (S (S (S (S (S (S (S Z)))))))) = cut8
+    select _ = cut9
