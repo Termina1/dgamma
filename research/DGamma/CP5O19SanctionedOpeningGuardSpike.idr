@@ -8,6 +8,8 @@ import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5CurrentGenerationBirthSpike
+import DGamma.CP5RawClosingRankSpike
+import DGamma.CP4DeletionSelectedOwn
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19CartesianLengthSpike
 import DGamma.CP5O19SurfaceSpike
@@ -113,3 +115,32 @@ o19SanctionedRightNoLaterBirth nameEq keyEq protocol swap source blocks bundle s
         o19PresentExcludesLaterBirth nameEq keyEq protocol source
           (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) later exact bundle unique (actorRight swap)
           (MkFiber owner origin False table (Inactive Nothing)) found parent component birth
+
+||| Backwards clean-fiber frame for a REAL local update. Without a birth of
+||| the selected name, replacement cannot unretire it and deletion cannot
+||| create a later clean lookup. Foreign updates preserve the entire fiber.
+export
+0 o19CleanBeforeLocalUpdate :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (selected, actor : name) ->
+  (source, target : Registry name key value world error) ->
+  RegistryLocalUpdate name key world error value nameEq actor source target ->
+  ((selected = actor) -> lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor source = Nothing -> Void) ->
+  (observed : Fiber name key value world error) -> lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected target = Just observed -> retired observed = False ->
+  (previous : Fiber name key value world error ** (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected source = Just previous, retired previous = False))
+o19CleanBeforeLocalUpdate nameEq selected actor source target update noBirth observed found clean =
+  case decEq @{nameEq} selected actor of
+    No foreign => (observed ** (trans (sym (registryLocalUpdateForeign nameEq selected actor foreign source update)) found, clean))
+    Yes same => sameOwner same target update (trans (cong (\query => lookupFiber {name} {key} {value} {world} {error} @{nameEq} query target) (sym same)) found)
+  where
+    0 sameOwner : selected = actor -> (actualTarget : Registry name key value world error) -> RegistryLocalUpdate name key world error value nameEq actor source actualTarget ->
+      lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor actualTarget = Just observed ->
+      (previous : Fiber name key value world error ** (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected source = Just previous, retired previous = False))
+    sameOwner same _ (LocalInsert fiber absent) _ = void (noBirth same absent)
+    sameOwner same _ (LocalDelete {oldFiber}) atTarget =
+      void (nothingIsNotJust (trans (sym (DGamma.CP4DeletionSelectedOwn.lookupDeleteSelf @{nameEq} actor source)) atTarget))
+    sameOwner same _ (LocalReplace fiber {oldFiber} {oldFound} {retirementUpdate = RetirementStable stable}) atTarget =
+      (oldFiber ** (trans (cong (\query => lookupFiber {name} {key} {value} {world} {error} @{nameEq} query source) same) oldFound,
+        trans (sym stable) (trans (cong retired (justInjective (trans (sym (lookupReplacedFiber @{nameEq} actor oldFiber fiber source oldFound)) atTarget))) clean)))
+    sameOwner same _ (LocalReplace fiber {oldFiber} {oldFound} {retirementUpdate = RetirementApplied applied}) atTarget =
+      void (uninhabited (trans (sym applied) (trans (cong retired (justInjective (trans (sym (lookupReplacedFiber @{nameEq} actor oldFiber fiber source oldFound)) atTarget))) clean)))
