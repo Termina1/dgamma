@@ -37,3 +37,25 @@ o19ControlResolverFrame nameEq keyEq deps {controlled} _ LocalRetire before afte
   o20NativeRetirementResolverFrame nameEq keyEq deps controlled before afterState tag checked
 o19ControlResolverFrame nameEq keyEq deps {controlled} _ LocalRemove before afterState tag checked =
   o20NativeRemovalResolverFrame nameEq keyEq deps controlled before afterState tag checked
+
+||| Derive a checked earlier Begin from the actual later opening. A control
+||| leaves a foreign opening fiber exact and leaves the resolver unchanged;
+||| no dependency-disjointness or precomputed early application is required.
+export
+0 o19BeginBeforeLocalControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  (first, middle, last : SystemState name key value world error) ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (checked : checkedApplyAction @{nameEq} @{keyEq} action first = Just (tag, middle)) ->
+  {controlled : name} -> O19LocalControl controlled action -> Not (actor = actionOwner action) ->
+  BeginStep nameEq keyEq actor middle last -> registryWellFormed @{nameEq} @{keyEq} first = True ->
+  CheckedEarlyApplication name key world error value nameEq keyEq first (LBegin actor) LBeginTag
+o19BeginBeforeLocalControl nameEq keyEq actor first middle last action tag checked control distinct opening wellFormed =
+  case o20ObserveActualBegin nameEq keyEq actor middle last opening of
+    MkO20BeginObservation component parent table view found resolution afterShape =>
+      o19BeginAtResolvedState nameEq keyEq actor first component parent table view
+        (trans (sym (systemLocalUpdateForeign nameEq actor (actionOwner action) distinct first middle
+          (applyActionLocalUpdate nameEq keyEq action first middle tag (checkedActionProjects nameEq keyEq action first middle tag checked)))) found)
+        (trans (sym (o19ControlResolverFrame nameEq keyEq (dependencies (componentDependencies component)) action control first middle tag checked)) resolution)
+        wellFormed
