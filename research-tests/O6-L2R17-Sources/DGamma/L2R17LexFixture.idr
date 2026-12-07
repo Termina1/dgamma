@@ -62,3 +62,11 @@ public export
    Data.List.take 2 (Data.List.drop 5 (phaseEvents (fst fixtureDictionaries)
      (researchAvailability (snd (snd hoistedAnchor))))) = [(Nothing, False), (Just 0, False)])
 hoistedAnchorNativeShape = (Refl, Refl)
+
+||| Observe the hoisted vector through its list view: its computed count
+||| need not also normalize at every dependent equality elaboration site.
+public export
+0 hoistedLexData :
+  toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (researchAvailability (snd (snd hoistedAnchor)))) = [1, 1]
+hoistedLexData = Refl
