@@ -25,3 +25,13 @@ nativeActionAt : {name, key, world, error : Type} -> {value : key -> Type} ->
 nativeActionAt _ NoTransitions = Nothing
 nativeActionAt Z (MoreTransitions (Fired _ _ action _ _) _) = Just action
 nativeActionAt (S position) (MoreTransitions _ rest) = nativeActionAt position rest
+
+||| The dependent prefix is traversed physically; the same suffix and
+||| position then determine the observation in the concatenated spine.
+export
+0 nativeActionAtAfterPrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, last : SystemState name key value world error} ->
+  (pre : Transitions first middle) -> (tail : Transitions middle last) -> (position : Nat) ->
+  nativeActionAt (transitionCount pre + position) (appendTransitions pre tail) = nativeActionAt position tail
+nativeActionAtAfterPrefix NoTransitions tail position = Refl
+nativeActionAtAfterPrefix (MoreTransitions _ rest) tail position = nativeActionAtAfterPrefix rest tail position
