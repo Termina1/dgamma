@@ -1,6 +1,9 @@
 module DGamma.CP5O20BlockResolverFrameSpike
 
 import DGamma.Calculus
+import DGamma.Core
+import DGamma.CP5ProviderHeadObservedSpike
+import Data.List
 import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
@@ -351,6 +354,37 @@ o20IncomparableInstalledEarlierBegin nameEq keyEq left right distinct reference 
         leftFound rightFound leftSupported rightSupported noPath wanted
         (replace {p = \component => Elem wanted (dependencies (componentDependencies component))} rightStatic needed)
         (replace {p = \component => Elem wanted (dependencies (componentProvisions component))} leftStatic provided))
+
+||| Lift a recursive retirement frame through the native ordered-entry head.
+||| Observe the actual name decision. At the selected entry compare both
+||| provider computations at the SAME checked candidate guard.
+export
+0 o20RetireEntriesStep :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (wanted : key) ->
+  (actor, current : name) -> (old, fiber : Fiber name key value world error) ->
+  (rest : List (Binding name (FiberAt name key value world error))) ->
+  (decision : Dec (actor = current)) -> (decEq @{nameEq} actor current = decision) ->
+  (lookupEntries @{nameEq} actor (Bind current fiber :: rest) = Just old) ->
+  ((lookupEntries @{nameEq} actor rest = Just old) ->
+    providerIn {name} {key} {value} {world} {error} @{nameEq} @{keyEq} wanted
+      (replaceEntries @{nameEq} actor (retireFiber old) rest) =
+    providerIn {name} {key} {value} {world} {error} @{nameEq} @{keyEq} wanted rest) ->
+  (providerIn {name} {key} {value} {world} {error} @{nameEq} @{keyEq} wanted
+      (replaceEntries @{nameEq} actor (retireFiber old) (Bind current fiber :: rest)) =
+   providerIn {name} {key} {value} {world} {error} @{nameEq} @{keyEq} wanted (Bind current fiber :: rest))
+o20RetireEntriesStep nameEq keyEq wanted actor _ old (MkFiber component parent flag table lifecycle) rest
+  (Yes Refl) decision found tailFrame =
+    rewrite decision in
+    rewrite sym (justInjective (trans (sym (rewrite decision in Refl)) found)) in
+      case providerHeadObserved nameEq keyEq wanted actor component parent flag table lifecycle rest of
+        MkProviderHeadObserved True guard beforeHead retiredHead => trans retiredHead (sym beforeHead)
+        MkProviderHeadObserved False guard beforeHead retiredHead => trans retiredHead (sym beforeHead)
+o20RetireEntriesStep nameEq keyEq wanted actor current old fiber rest (No distinct) decision found tailFrame =
+  rewrite decision in o19ProviderHeadObserved nameEq keyEq wanted current fiber
+    (replaceEntries @{nameEq} actor (retireFiber old) rest) rest
+    (isActive (fiberLifecycle fiber) && memberKey @{keyEq} wanted (ownedValues (fiberTable fiber))) Refl
+    (tailFrame (trans (sym (rewrite decision in Refl)) found))
 
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
