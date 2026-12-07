@@ -54,3 +54,11 @@ wordFromNativeSplit trail pre (Fired ne ke a tagA checkedA) (Fired nextNe nextKe
       replayActionWord (appendTransitions before after) = replayActionWord before ++ replayActionWord after
     wordAppend NoTransitions after = Refl
     wordAppend (MoreTransitions (Fired dname dkey action tag check) rest) after = cong (action ::) (wordAppend rest after)
+
+||| Prefix words count all physical edges, including internal controls.
+export
+0 indexedWordCount : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> length (replayActionWord trace) = transitionCount trace
+indexedWordCount NoTransitions = Refl
+indexedWordCount (MoreTransitions (Fired ne ke action tag checked) rest) = cong S (indexedWordCount rest)
