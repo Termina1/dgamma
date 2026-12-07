@@ -92,3 +92,34 @@ prefixOwnedPreservesExternal nameEq actor
     (SkipRightInternal (Fired ne ke action tag checked) (appendTransitions rest newAfter)
       (\root => absurd (trans (sym (rootInputHasNoPhaseOwner nameEq (Fired ne ke action tag checked) root)) owner))
       (prefixOwnedPreservesExternal nameEq actor later tailOwned oldAfter newAfter same))
+
+||| Derive whole external order for this local passage. The supplied tail
+||| relation is strictly after the pair, and neither crossed edge is assumed
+||| internal: each has its own source-aware actor observation.
+export
+0 nativePassageExternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldFinal, newFinal : SystemState name key value world error} ->
+  {oldTrace : Transitions initial oldFinal} -> {newTrace : Transitions initial newFinal} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (passage : NativeRootPassage name key world error value oldTrace newTrace) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (passagePrefix passage)) ->
+  (0 owned : All (\event => fst event = Just actor) (phaseEvents nameEq trail)) ->
+  (0 oldOwner : phaseActionOwner nameEq (passageSource passage) (transitionAction (passageOldCross passage)) = Just actor) ->
+  (0 newOwner : phaseActionOwner nameEq (passageNewMiddle passage) (transitionAction (passageNewCross passage)) = Just actor) ->
+  (0 sameTail : SameExternalOrchestration nameEq (passageOldTail passage) (passageNewTail passage)) ->
+  SameExternalOrchestration nameEq oldTrace newTrace
+nativePassageExternal nameEq actor passage trail owned oldOwner newOwner sameTail =
+  rewrite sym (passageOldSplit passage) in
+  rewrite sym (passageNewSplit passage) in
+  prefixOwnedPreservesExternal nameEq actor trail owned
+    (MoreTransitions (passageOldCross passage) (MoreTransitions (passageOldRoot passage) (passageOldTail passage)))
+    (MoreTransitions (passageNewRoot passage) (MoreTransitions (passageNewCross passage) (passageNewTail passage)))
+    (SkipLeftInternal (passageOldCross passage) (MoreTransitions (passageOldRoot passage) (passageOldTail passage))
+      (\root => absurd (trans (sym (rootInputHasNoPhaseOwner nameEq (passageOldCross passage) root)) oldOwner))
+      (MatchExternalInput (OInsert (passageRoot passage) Root (passageComponent passage))
+        (passageOldRoot passage) (passageOldTail passage) (RootInsertStep (passageOldRootAction passage))
+        (passageNewRoot passage) (MoreTransitions (passageNewCross passage) (passageNewTail passage))
+        (RootInsertStep (passageNewRootAction passage))
+        (passageOldRootAction passage) (passageNewRootAction passage)
+        (SkipRightInternal (passageNewCross passage) (passageNewTail passage)
+          (\root => absurd (trans (sym (rootInputHasNoPhaseOwner nameEq (passageNewCross passage) root)) newOwner)) sameTail)))
