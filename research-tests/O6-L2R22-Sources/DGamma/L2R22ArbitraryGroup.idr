@@ -418,3 +418,17 @@ arbitraryGroupPhases {name} {key} {world} {error} {value} {nameEq} {keyEq} {seed
           (ForcedOnTrace nameEq keyEq whole (catalogOrdinal item), ForcedRootPhase name key world error value nameEq keyEq whole item)
         laterPhase ordered = (OrderForces keySeed (elemMap catalogOrdinal (replace {p = Elem item} (sym catalog) (There found))) ordered,
           makePhase actor interval item (lteSuccLeft ordered))
+
+||| The leftover native retire-only run may follow a compacted bundle. It
+||| contributes neither root births nor a new key release at any offset.
+export
+0 observeRetirementAfterGroup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} -> {n : Nat} ->
+  {initial, boundary, first, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {trace : Transitions first last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  (run : RetireSpine nameEq keyEq root owner n trace) -> ObservedGroupTail name key world error value nameEq keyEq base trace
+observeRetirementAfterGroup {nameEq} {keyEq} run = MkObservedGroupTail (retireSpineTrail run)
+  (\observing, offset, bound => snd (snd (retireSpineScans nameEq keyEq observing offset bound run)))
+  (\offset, entry, member => absurd (replace {p = Elem entry}
+    (fst (snd (retireSpineScans nameEq keyEq (catalogComponent entry) offset 0 run))) member))
