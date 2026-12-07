@@ -108,3 +108,23 @@ triCatalogs = (trans (catalogFromExactChain 0
   trans (catalogFromExactChain 0
   (orderedWholeTrail {nameEq = fst triDictionaries} {keyEq = snd triDictionaries} {seed = 4}
     {firstComp = triLeaf (Just 0)} triBase (gRoot4 triChecks) (snd triCompactTail))) Refl)
+
+||| Nonvacuous third-root phases on both actual schedules, from the one
+||| authentic original release (the third component has no own release).
+public export
+0 triThirdPhases :
+  (ForcedRootPhase Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+    (orderedWholeTrail {nameEq = fst triDictionaries} {keyEq = snd triDictionaries} {seed = 4}
+      {firstComp = triLeaf (Just 0)} triBase (gRoot4 triChecks) (observeGroupTail (snd triDelayedTail)))
+      (MkRootCatalogEntry 9 7 (triLeaf (Just 2))),
+   ForcedRootPhase Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+    (orderedWholeTrail {nameEq = fst triDictionaries} {keyEq = snd triDictionaries} {seed = 4}
+      {firstComp = triLeaf (Just 0)} triBase (gRoot4 triChecks) (snd triCompactTail))
+      (MkRootCatalogEntry 7 7 (triLeaf (Just 2))))
+triThirdPhases =
+  (snd (arbitraryGroupPhases triBase triReady (gRoot4 triChecks) (observeGroupTail (snd triDelayedTail))
+    (MkRootCatalogEntry 9 7 (triLeaf (Just 2)))
+    (replace {p = Elem (MkRootCatalogEntry 9 7 (triLeaf (Just 2)))} (sym (fst triCatalogs)) (There (There Here)))),
+   snd (arbitraryGroupPhases triBase triReady (gRoot4 triChecks) (snd triCompactTail)
+    (MkRootCatalogEntry 7 7 (triLeaf (Just 2)))
+    (replace {p = Elem (MkRootCatalogEntry 7 7 (triLeaf (Just 2)))} (sym (snd triCatalogs)) (There (There Here)))))
