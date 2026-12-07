@@ -29,3 +29,13 @@ productionCore (ExtendedChildRetireStep step rest child fiber found parent actua
   CoreChildRetireStep step rest child fiber found parent actual (productionCore later)
 productionCore (ExtendedChildRemoveStep step rest child fiber found parent actual later) =
   CoreChildRemoveStep step rest child fiber found parent actual (productionCore later)
+
+||| Preserve the located release edge and the exact installed child payload.
+public export
+0 productionRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {core : Transitions first last} ->
+  {nameEq : DecEq name} -> {actor : name} -> {component : Component key value world error} ->
+  DGamma.L2R3Attached.AttachedRelease name key world error value nameEq actor core component ->
+  DGamma.CP3.AttachedRelease name key world error value nameEq actor core component
+productionRelease (DGamma.L2R3Attached.MkAttachedRelease child fiber removal found parent shared childKey rootKey) =
+  DGamma.CP3.MkAttachedRelease child fiber removal found parent shared childKey rootKey
