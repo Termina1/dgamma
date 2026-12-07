@@ -107,3 +107,46 @@ o19FullOccurrenceCut global earlier segment later exact
       (trans (cong (appendTransitions earlier)
         (trans (sym (appendTransitionsAssociative inside (MoreTransitions step rest) later))
           (cong (\serial => appendTransitions serial later) cut))) exact)
+
+||| Recover the reached checked control's own fiber and preserve immutable
+||| metadata, not the entire function-valued fiber, across the two cuts.
+export
+0 o19ReplayControlMetadata :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast, targetLast, a, b, c, d : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (targetBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (sourcePrefix : Transitions first a) -> (sourcePart : Transitions a b) -> (sourceSuffix : Transitions b sourceLast) ->
+  (targetPrefix : Transitions first c) -> (targetPart : Transitions c d) -> (targetSuffix : Transitions d targetLast) ->
+  appendTransitions sourcePrefix (appendTransitions sourcePart sourceSuffix) = source ->
+  appendTransitions targetPrefix (appendTransitions targetPart targetSuffix) = target ->
+  (controlled : name) -> {action : Action name key value world error} -> O19LocalControl controlled action ->
+  (old : LocatedActionOccurrence action sourcePart) -> (reached : LocatedActionOccurrence action targetPart) ->
+  (oldFiber : Fiber name key value world error) ->
+  lookupFiber @{nameEq} controlled (registry (actionBeforeState old)) = Just oldFiber ->
+  (reachedFiber : Fiber name key value world error **
+    (lookupFiber @{nameEq} controlled (registry (actionBeforeState reached)) = Just reachedFiber,
+      (fiberParent oldFiber, fiberComponent oldFiber) = (fiberParent reachedFiber, fiberComponent reachedFiber)))
+o19ReplayControlMetadata nameEq keyEq protocol source target chain sourceBundle targetBundle unique
+  sourcePrefix sourcePart sourceSuffix targetPrefix targetPart targetSuffix sourceExact targetExact controlled control old reached oldFiber oldFound =
+  case o19AlignedControlSourceFiber nameEq keyEq controlled (locatedTransition reached)
+    (fst (alignedAppendSplit (MoreTransitions (locatedTransition reached) NoTransitions)
+      (appendTransitions (afterActionOccurrence reached) targetSuffix)
+      (snd (alignedAppendSplit (appendTransitions targetPrefix (beforeActionOccurrence reached))
+        (MoreTransitions (locatedTransition reached) (appendTransitions (afterActionOccurrence reached) targetSuffix))
+        (replace {p = AlignedTransitions name key world error value nameEq keyEq}
+          (sym (o19FullOccurrenceCut target targetPrefix targetPart targetSuffix targetExact reached)) (replayAligned targetBundle))))))
+    control (locatedAction reached) of
+      (fiber ** found) => (fiber ** (found,
+        o19ReplayCutMetadata nameEq keyEq protocol source target chain
+          (appendTransitions sourcePrefix (beforeActionOccurrence old))
+          (MoreTransitions (locatedTransition old) (appendTransitions (afterActionOccurrence old) sourceSuffix))
+          (o19FullOccurrenceCut source sourcePrefix sourcePart sourceSuffix sourceExact old)
+          (appendTransitions targetPrefix (beforeActionOccurrence reached))
+          (MoreTransitions (locatedTransition reached) (appendTransitions (afterActionOccurrence reached) targetSuffix))
+          (o19FullOccurrenceCut target targetPrefix targetPart targetSuffix targetExact reached)
+          sourceBundle targetBundle unique controlled oldFiber fiber oldFound found))
