@@ -20,6 +20,7 @@ import DGamma.L2R6Phase
 import DGamma.L2R8NativeWords
 import DGamma.L2R10PhaseScan
 import DGamma.L2R18NativePassage
+import DGamma.L2R17PhaseInterval
 import DGamma.L2R19PrefixPhases
 import DGamma.L2R20RetireSquare
 import DGamma.L2R20RetireScans
@@ -213,3 +214,35 @@ twoBirthPlacedCatalog nameEq keyEq trail left right cut catalog leftAnchor right
     0 retain : {a : Type} -> (test : a -> Bool) -> (l, r : a) ->
       (0 lhs : test l = True) -> (0 rhs : test r = True) -> filter test [l,r] = [l,r]
     retain test l r lhs rhs = rewrite lhs in rewrite rhs in Refl
+
+||| A complete phase family for both native births, obtained by attaching
+||| the checked continuation to one actual source-local release interval.
+||| The second phase uses the first birth as seed, not a fictional release.
+export
+0 phasesFromTwoBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, boundary, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {trace : Transitions initial last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (suffix : Transitions boundary last) -> (0 split : appendTransitions pre suffix = trace) ->
+  (seed, later : RootCatalogEntry name key world error value) -> (slot : Nat) ->
+  (0 actualCatalog : scanRootCatalog 0 trail = [seed, later]) ->
+  (0 order : LT (catalogOrdinal seed) (catalogOrdinal later)) ->
+  (0 seedForced : keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed) = True) ->
+  (0 firstAnchor : anchorOf nameEq keyEq trail (catalogOrdinal seed) = Just (S slot)) ->
+  (0 nextAnchor : anchorOf nameEq keyEq trail (catalogOrdinal later) = Just (S slot)) ->
+  (0 releaseBeforeSeed : LTE (S slot) (catalogOrdinal seed)) ->
+  NativePhaseInterval name key world error value nameEq actor (catalogComponent seed) pre slot ->
+  RetireSchedulePhaseFamily nameEq keyEq trail
+phasesFromTwoBirths {name} {key} {world} {error} {value}
+  nameEq keyEq actor trail suffix split seed later slot actualCatalog order seedForced firstAnchor nextAnchor beforeSeed interval item seen _ =
+  oneOfTwo item (replace {p = Elem item} actualCatalog seen)
+  where
+    0 oneOfTwo : (candidate : RootCatalogEntry name key world error value) ->
+      (0 found : Elem candidate [seed, later]) -> ForcedRootPhase name key world error value nameEq keyEq trail candidate
+    oneOfTwo _ Here = phaseFromPreservedPrefixInterval nameEq keyEq trail suffix split seed seed slot actor
+      (replace {p = Elem seed} (sym actualCatalog) Here) reflexive seedForced firstAnchor beforeSeed interval
+    oneOfTwo _ (There Here) = phaseFromPreservedPrefixInterval nameEq keyEq trail suffix split later seed slot actor
+      (replace {p = Elem seed} (sym actualCatalog) Here) (lteSuccLeft order) seedForced nextAnchor
+      (transitive beforeSeed (lteSuccLeft order)) interval
+    oneOfTwo _ (There (There impossibleMember)) = absurd impossibleMember
