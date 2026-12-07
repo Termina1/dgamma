@@ -168,3 +168,25 @@ groupNatComparisons Z (S right) ordered =
     selfEq (S k) = selfEq k
 groupNatComparisons (S left) (S right) (LTESucc earlier) = groupNatComparisons left right earlier
 groupNatComparisons x Z ordered = absurd ordered
+
+||| With one release for the first birth and no own release for the second,
+||| the second inherits precisely the first cut, not a second key seed.
+export
+0 twoBirthAnchorEquations : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, last : SystemState name key value world error} -> {trace : Transitions initial last} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (seed, later : name) -> (firstComp, nextComp : Component key value world error) -> (x, y, slot : Nat) ->
+  (0 order : LT x y) ->
+  (0 catalog : scanRootCatalog 0 trail = [MkRootCatalogEntry x seed firstComp, MkRootCatalogEntry y later nextComp]) ->
+  (0 fromFirst : scanReleaseOrdinals nameEq keyEq firstComp 0 x trail = [slot]) ->
+  (0 fromNext : scanReleaseOrdinals nameEq keyEq nextComp 0 y trail = []) ->
+  (anchorOf nameEq keyEq trail x = Just (S slot), anchorOf nameEq keyEq trail y = Just (S slot),
+    keyForcedOrdinal nameEq keyEq trail x = True, keyForcedOrdinal nameEq keyEq trail y = False)
+twoBirthAnchorEquations nameEq keyEq trail seed later firstComp nextComp x y slot order catalog fromFirst fromNext =
+  case groupNatComparisons x y order of
+    (xx, yy, xy, yx, lx, ly, lxx, lyy, exx, eyx, exy, eyy) =>
+      (rewrite catalog in rewrite xx in rewrite yx in rewrite fromFirst in Refl,
+       rewrite catalog in rewrite xy in rewrite yy in rewrite fromFirst in rewrite fromNext in Refl,
+       rewrite catalog in rewrite exx in rewrite fromFirst in Refl,
+       rewrite catalog in rewrite exy in rewrite eyy in rewrite fromNext in Refl)
