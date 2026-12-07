@@ -391,3 +391,20 @@ o19ReachedSelectedMeasured nameEq keyEq protocol source leftBlock rightBlock ord
                        MkO19MeasuredBlock movedLeft (trans leftStart (trans (o19TransitionCountAppend (traceBeforeBlock leftBlock) (columnRight run))
                          (cong (transitionCount (traceBeforeBlock leftBlock) +) rightSize)))
                          (trans leftWidth (trans (cutLeftCount cut) (o19ActionWordLength (actorBlockTrace leftBlock)))))
+
+||| Translate a target *position* into its original membership. The two
+||| selected positions use the sanctioned members, not a search by name.
+export
+0 o19CoreSourceSiteMember : {name : Type} -> {sourceOrder, targetOrder : List name} ->
+  (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  Elem (actorLeft swap) sourceOrder -> Elem (actorRight swap) sourceOrder ->
+  {selected : name} -> O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) selected ->
+  Elem selected sourceOrder
+o19CoreSourceSiteMember swap leftIn rightIn (O19SiteBefore member) =
+  replace {p = Elem _} (sym (actorBeforeExact swap))
+    (fst (o19ElemAppendInjections (actorPrefix swap) (actorLeft swap :: actorRight swap :: actorSuffix swap)) member)
+o19CoreSourceSiteMember swap leftIn rightIn O19SiteRight = rightIn
+o19CoreSourceSiteMember swap leftIn rightIn O19SiteLeft = leftIn
+o19CoreSourceSiteMember swap leftIn rightIn (O19SiteAfter member) =
+  replace {p = Elem _} (sym (actorBeforeExact swap))
+    (snd (o19ElemAppendInjections (actorPrefix swap) (actorLeft swap :: actorRight swap :: actorSuffix swap)) (There (There member)))
