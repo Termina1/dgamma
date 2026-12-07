@@ -327,3 +327,24 @@ export
 o19ForwardBlockPhysical {source} chain block index bound =
   o19ForwardLocalPhysical source chain (traceBeforeBlock block) (actorBlockTrace block) (traceAfterBlock block)
     (blockDecomposition block) index bound
+
+||| K19 operates on the original residual body (opening excluded). Starting
+||| at its real prefix still gives block start + S body coordinate.
+export
+0 o19ForwardBodyPhysical :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} -> {actor : name} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor source) ->
+  (index : Nat) -> LT index (transitionCount (blockBody block)) ->
+  O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain)
+    (blockBody block) (transitionCount (traceBeforeBlock block) + S index)
+o19ForwardBodyPhysical {source} chain block index bound =
+  replace {p = O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain) (blockBody block)}
+    (trans (cong (+ index) (transitionPrefixLength (traceBeforeBlock block) (beginTransition (blockOpening block))))
+      (plusSuccRightSucc (transitionCount (traceBeforeBlock block)) index))
+    (o19ForwardLocalPhysical source chain (prefixToBlockOpening block) (blockBody block) (traceAfterBlock block)
+      (trans (appendTransitionsAssociative (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)
+        (appendTransitions (blockBody block) (traceAfterBlock block))) (blockDecomposition block)) index bound)
