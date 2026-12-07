@@ -85,3 +85,13 @@ public export
    phaseScanOk (fst fixtureDictionaries) (snd fixtureDictionaries)
     (researchAvailability (snd (snd hoistedAnchor)))) = (True, False, Just 7, False)
 hoistedAnchorPhaseObservation = Refl
+
+||| Old and first-crossed vectors can rise at a later coordinate. Comparing
+||| their list views still computes every coordinate from the actual trail.
+public export
+0 anchorLexBeforeAndCrossed :
+  (toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (researchAvailability (anchorTrail False))),
+   toList (externalRootMeasure (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (researchAvailability (anchorTrail True)))) = ([3, 0], [2, 1])
+anchorLexBeforeAndCrossed = Refl
