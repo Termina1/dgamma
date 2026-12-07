@@ -147,3 +147,7 @@ public export
 0 r212Segment : (start, width : Nat) -> (0 fit : LTE (r212SegmentEnd start width) 12) ->
   Transitions (r212FixtureState start) (r212FixtureState (r212SegmentEnd start width))
 r212Segment start width fit = DPair.fst (r212AlignedSegment start width fit)
+
+public export
+0 r212FixtureTrace : Transitions (r212FixtureState 0) (r212FixtureState 12)
+r212FixtureTrace = r212Segment 0 12 reflexive
