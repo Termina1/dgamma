@@ -19,6 +19,7 @@ import DGamma.CP5O19OrdinalPlanSpike
 import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
 import DGamma.CP5O19ExpandedControlRowSpike
+import DGamma.CP5O19AttachedTransportSpike
 import DGamma.CP5O19WholeBlockSpike
 import Data.List
 import Data.Maybe
@@ -90,3 +91,26 @@ export
 o19ControlColumnNonEmpty row =
   o19ObserveNonEmptyChain (cursorDerivation (mixedRowCursor (wordRow (controlWord row))))
     (\zero => uninhabited (trans (sym (mixedRowNodeCount (wordRow (controlWord row)))) zero))
+
+||| Relocate the actual owned release when the selected right core here is
+||| one native child-Remove. The reached singleton is cut from the same row
+||| cursor; the identical release fiber carries its parent and provision.
+export
+0 o19ControlColumnRelease :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> {earlier : Transitions initial before} ->
+  {spine : Transitions before rightBefore} -> {right : Transition rightBefore rightAfter} ->
+  {later : Transitions rightAfter sourceFinal} -> {actor : name} -> {component : Component key value world error} ->
+  (release : AttachedRelease name key world error value nameEq actor (MoreTransitions right NoTransitions) component) ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later (releasedChild release) (releasedFiber release)) ->
+  transitionAction right = ORemove (releasedChild release) ->
+  AttachedRelease name key world error value nameEq actor
+    (MoreTransitions (mixedRowRight (wordRow (controlWord row))) NoTransitions) component
+o19ControlColumnRelease {before} release row removed =
+  o19AttachedReleaseAtReplay release
+    (MkLocatedActionOccurrence before (mixedRowMiddle (wordRow (controlWord row))) NoTransitions
+      (mixedRowRight (wordRow (controlWord row))) NoTransitions
+      (trans (mixedRowAction (wordRow (controlWord row))) removed) Refl)
+    (controlAtCut row)
