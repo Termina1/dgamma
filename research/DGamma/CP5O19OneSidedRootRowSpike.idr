@@ -6,6 +6,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19CartesianCursorSpike
@@ -18,6 +19,7 @@ import DGamma.CP5O19ActivationInsertionRowSpike
 import DGamma.CP5O19MixedRowDispatcherSpike
 import DGamma.CP5O19ExpandedControlRowSpike
 import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19ReplayObservationSpike
 import DGamma.CP5O19SanctionedOpeningGuardSpike
 import Data.List
 import Data.Nat
@@ -90,3 +92,37 @@ o19RootRowCons nameEq keyEq protocol root component source earlier left rest rig
       (trans (o19WordRowStepObservedSites nameEq keyEq protocol source earlier left rest right later (expandedRow previous) orientation produced)
         (cong (++ [transitionCount earlier]) (trans (expandedRowSites previous)
           (cong (\count => o19RowSites count (transitionCount rest)) (transitionPrefixLength earlier left)))))
+
+||| Bubble that checked root across the entire owned activation spine.
+||| Every earlier root application is reconstructed by the actual A/O
+||| laws; there is no future guard, early output, row or diamond premise.
+export
+0 o19BubbleRootAcrossOwned :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (owner, root : name) -> (component : Component key value world error) ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (earlier : Transitions initial before) ->
+  (left : Transitions before rightBefore) -> (right : Transition rightBefore rightAfter) ->
+  (later : Transitions rightAfter sourceFinal) ->
+  (exact : appendTransitions earlier (appendTransitions left (MoreTransitions right later)) = source) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  transitionAction right = OInsert root Root component -> O19OwnedPaperActivations owner left -> Not (root = owner) ->
+  O19ExpandedRow name key world error value protocol nameEq keyEq source earlier left right later
+o19BubbleRootAcrossOwned {sourceFinal} {rightAfter} nameEq keyEq protocol owner root component source earlier
+  NoTransitions right later exact premises unique inserted owned foreignRoot =
+  MkO19ExpandedRow (MkO19WordRow
+    (MkO19MixedRow (MkO19ReachedCursor sourceFinal source premises unique FiniteAdjacentSwapDone)
+      rightAfter right later exact Refl Refl Refl (Right (PaperInsertStep inserted)) Refl) Refl) Refl
+o19BubbleRootAcrossOwned nameEq keyEq protocol owner root component source earlier
+  (MoreTransitions left rest) right later exact premises unique inserted owned foreignRoot =
+  case owned left OccursHere of
+    (activation, leftOwned) =>
+      o19RootRowCons nameEq keyEq protocol root component source earlier left rest right later inserted activation
+        (\same => foreignRoot (trans same leftOwned))
+        (o19BubbleRootAcrossOwned nameEq keyEq protocol owner root component source
+          (appendTransitions earlier (MoreTransitions left NoTransitions)) rest right later
+          (trans (appendTransitionsAssociative earlier (MoreTransitions left NoTransitions)
+            (appendTransitions rest (MoreTransitions right later))) exact) premises unique inserted
+          (\step, member => owned step (OccursLater member)) foreignRoot)
