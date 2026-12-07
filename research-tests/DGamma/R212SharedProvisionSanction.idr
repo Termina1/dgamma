@@ -58,3 +58,7 @@ r212OriginalRelease = MkAttachedRelease 1 (retireFiber (freshFiber providerCompo
     (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) NoTransitions)))
     (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions Refl Refl)
   Refl Refl ServiceA Here Here
+
+public export
+0 r212ForcedTail : Transitions (r212FixtureState 9) (r212FixtureState 12)
+r212ForcedTail = (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) NoTransitions)))
