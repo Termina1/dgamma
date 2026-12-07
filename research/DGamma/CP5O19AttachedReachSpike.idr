@@ -150,3 +150,42 @@ o19ReplayControlMetadata nameEq keyEq protocol source target chain sourceBundle 
           (MoreTransitions (locatedTransition reached) (appendTransitions (afterActionOccurrence reached) targetSuffix))
           (o19FullOccurrenceCut target targetPrefix targetPart targetSuffix targetExact reached)
           sourceBundle targetBundle unique controlled oldFiber fiber oldFound found))
+
+||| Rebuild a shared-key release using the moved native ORemove and the
+||| reached lookup recovered from that same checked edge. The original key
+||| belongs to both declarations; immutable component equality transfers
+||| child membership without any equality of the whole fiber.
+export
+0 o19ReplayAttachedRelease :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast, targetLast, a, b, c, d : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (targetBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (sourcePrefix : Transitions first a) -> (sourceCore : Transitions a b) -> (sourceSuffix : Transitions b sourceLast) ->
+  (targetPrefix : Transitions first c) -> (targetCore : Transitions c d) -> (targetSuffix : Transitions d targetLast) ->
+  appendTransitions sourcePrefix (appendTransitions sourceCore sourceSuffix) = source ->
+  appendTransitions targetPrefix (appendTransitions targetCore targetSuffix) = target ->
+  transitionCount targetCore = transitionCount sourceCore ->
+  ((index : Nat) -> LT index (transitionCount targetCore) ->
+    o19SitesPull (o19CrossingSites chain) (transitionCount targetPrefix + index) = transitionCount sourcePrefix + index) ->
+  {owner : name} -> {component : Component key value world error} ->
+  (original : AttachedRelease name key world error value nameEq owner sourceCore component) ->
+  (reached : AttachedRelease name key world error value nameEq owner targetCore component **
+    locatedActionOrdinal (releaseOccurrence reached) = locatedActionOrdinal (releaseOccurrence original))
+o19ReplayAttachedRelease nameEq keyEq protocol source target chain sourceBundle targetBundle unique
+  sourcePrefix sourceCore sourceSuffix targetPrefix targetCore targetSuffix sourceExact targetExact counts positions original =
+  case o19ReplayRelativeOccurrence chain sourcePrefix sourceCore sourceSuffix targetPrefix targetCore targetSuffix
+      sourceExact targetExact counts positions (releaseOccurrence original) of
+    (reached ** ordinal) =>
+      case o19ReplayControlMetadata nameEq keyEq protocol source target chain sourceBundle targetBundle unique
+        sourcePrefix sourceCore sourceSuffix targetPrefix targetCore targetSuffix sourceExact targetExact
+        (releasedChild original) LocalRemove (releaseOccurrence original) reached (releasedFiber original) (releaseFound original) of
+          (fiber ** (found, immutable)) =>
+            (MkAttachedRelease (releasedChild original) fiber reached found
+              (trans (sym (cong fst immutable)) (releaseParent original)) (sharedProvision original)
+              (replace {p = \component => Elem (sharedProvision original) (dependencies (componentProvisions component))}
+                (cong snd immutable) (childDeclares original)) (rootDeclares original) ** ordinal)
