@@ -210,3 +210,17 @@ observeDelayedBirth {name} {key} {world} {error} {value} {nameEq} {keyEq} {root}
         select _ Here = (boundHere, noOwnRelease)
         select item (There found) = case laterMembers (S (n + offset)) item found of
           (laterBound, absent) => (transitive (lteSuccRight boundHere) laterBound, absent)
+
+||| Arbitrary-length executable spine fold at quantity zero. Tail scans
+||| are provided by this fold, not by an external list or membership oracle.
+export
+0 observeGroupTail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {initial, boundary, first, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {trace : Transitions first last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  OrderedGroupTail nameEq keyEq owner base trace -> ObservedGroupTail name key world error value nameEq keyEq base trace
+observeGroupTail (OrderedTailDone state) = MkObservedGroupTail (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state)
+  (\_, _, _ => Refl) (\_, _, member => absurd member)
+observeGroupTail (OrderedTailBirth root comp delay checked noOwnRelease more) =
+  observeDelayedBirth comp delay checked noOwnRelease (observeGroupTail more)
