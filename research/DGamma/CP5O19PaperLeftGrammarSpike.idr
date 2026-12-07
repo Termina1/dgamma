@@ -112,3 +112,26 @@ o19PaperLabelsReconstructCore block labels = observe (blockBody block) Refl (blo
         dropEmpty (MoreTransitions head rest) = cong (MoreTransitions head) (dropEmpty rest)
     observe _ exact (ActorWithForcedRoots core grammar (MoreTransitions step rest) ordered) =
       void (uninhabited (o19PaperLabelsExcludeForcedTail block core (MoreTransitions step rest) exact ordered labels))
+
+||| Same checked one-sided operational row, with the original selected left
+||| core derived from the genuine source labels instead of supplied anew.
+export
+0 o19OperationalOneSidedAttachedPaperLeft :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  O19LocalLabels (O19OwnedPaperLabel (actorLeft swap)) (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  O19SelectedAttachedBody name key world error value nameEq (actorRight swap) (actorLeft swap)
+    (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  (O19AtMostOneExternalBlock nameEq (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+      (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))),
+   OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks bundle safety)
+o19OperationalOneSidedAttachedPaperLeft nameEq keyEq protocol swap source blocks bundle safety unique leftLabels attached =
+  o19OperationalOneSidedAttachedNativeGrammar nameEq keyEq protocol swap source blocks bundle safety unique
+    (o19PaperLabelsReconstructCore (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) leftLabels)
+    leftLabels attached
