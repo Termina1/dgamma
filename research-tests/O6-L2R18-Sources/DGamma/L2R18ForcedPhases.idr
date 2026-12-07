@@ -118,3 +118,25 @@ phaseFromAcceptedSeedHit nameEq keyEq trail entry anchor member accepted observe
           (snd (fst (phaseSeedRelease nameEq keyEq trail entry seed anchor seedAccepted)))
           (snd (phaseSeedRelease nameEq keyEq trail entry seed anchor seedAccepted))
           (phaseSeedNativeHistory nameEq keyEq trail entry seed anchor seedAccepted))
+
+||| General producer on scanner-accepted native trails, using the independent
+||| forcing derivation. Both the forced phase and its actual birth are outputs.
+||| No converse (structural phase implies successful scan) is claimed.
+export
+0 produceForcedRootPhaseAndBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} -> {trace : Transitions first finalState} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (0 accepted : phaseScanOk nameEq keyEq trail = True) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (scanRootCatalog 0 trail)) ->
+  (0 forced : ForcedOnTrace nameEq keyEq trail (catalogOrdinal entry)) ->
+  (ForcedRootPhase name key world error value nameEq keyEq trail entry,
+   CatalogBirthAt name key world error value entry 0 trace)
+produceForcedRootPhaseAndBirth nameEq keyEq trail accepted entry member forced =
+  case produceForcedPhaseEntry nameEq keyEq trail entry member accepted
+    (classifyForcedComplete nameEq keyEq trail entry
+      (any (\seed => catalogOrdinal seed <= catalogOrdinal entry &&
+        keyForcedOrdinal nameEq keyEq trail (catalogOrdinal seed)) (scanRootCatalog 0 trail)) Refl forced) of
+    (anchor ** (observed, hit, birth)) =>
+      (phaseFromAcceptedSeedHit nameEq keyEq trail entry anchor member accepted observed hit, birth)
