@@ -112,3 +112,14 @@ licensedTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
 licensedTrace LicensedEnd = NoTransitions
 licensedTrace {nameEq} {keyEq} (LicensedHead action tag checked license rest) =
   MoreTransitions (Fired nameEq keyEq action tag checked) (licensedTrace rest)
+
+public export
+0 licensedAlignment : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} ->
+  (plan : LicensedActions protocol nameEq keyEq first last) ->
+  AlignedTransitions name key world error value nameEq keyEq (licensedTrace plan)
+licensedAlignment LicensedEnd = AlignedEnd
+licensedAlignment (LicensedHead action tag checked license rest) =
+  AlignedStep action tag checked (licensedTrace rest) (licensedAlignment rest)
