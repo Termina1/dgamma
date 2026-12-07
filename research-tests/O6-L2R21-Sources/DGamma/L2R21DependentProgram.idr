@@ -130,3 +130,9 @@ observingComponent = MkComponent trueDependency (MkCoeffectSpec [] UniqueNil)
     witness (OneDepValue observed NoDepValues) before _ _ Refl canonical =
       trans (cong (flipObserved observed) (commutes observed before))
         (trans (twice observed (normalizeLocal (MkCoeffectSpec [] UniqueNil) before)) canonical)
+
+public export
+programLeaf : Maybe Bool -> Component Bool ProgramValue Bool String
+programLeaf Nothing = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpec [] UniqueNil) []
+programLeaf (Just key) = MkComponent (MkCoeffectSpec [] UniqueNil)
+  (MkCoeffectSpec [key] (UniqueCons (\none => uninhabited none) UniqueNil)) []
