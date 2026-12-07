@@ -233,3 +233,15 @@ o19ExpandedUntouchedAfterFrame leftBlock rightBlock pair adjacent run untouched 
         (trans (cong (\tail => prefixWord ++ (rightWord ++ tail)) (appendAssociative leftWord gap (bodyUntouched ++ suffixUntouched)))
           (trans (cong (prefixWord ++) (appendAssociative rightWord (leftWord ++ gap) (bodyUntouched ++ suffixUntouched)))
             (appendAssociative prefixWord (rightWord ++ (leftWord ++ gap)) (bodyUntouched ++ suffixUntouched)))))
+
+||| A located block and its absolute interval, on the very same trace.
+public export
+record O19MeasuredBlock
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (selected : name)
+  {first, last : SystemState name key value world error} (trace : Transitions first last)
+  (start, width : Nat) where
+  constructor MkO19MeasuredBlock
+  measuredBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected trace
+  0 measuredStart : transitionCount (traceBeforeBlock measuredBlock) = start
+  0 measuredWidth : actorBlockTransitionCount measuredBlock = width
