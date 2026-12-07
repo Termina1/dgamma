@@ -107,3 +107,6 @@ data PairReadSpine : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime S
 appendPairReads PairReadEnd right = right
 appendPairReads {back} (PairReadHead edge rest observed tail) right =
   PairReadHead edge (appendTransitions rest back) observed (appendPairReads tail right)
+
+0 pairPrefixReads : PairReadSpine (licensedTrace r213PairPrefix)
+pairPrefixReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairInsert PairReadEnd)
