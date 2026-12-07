@@ -1,0 +1,69 @@
+module DGamma.L2R22ArbitraryGroup
+
+import Builtin
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R3Attached
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5CurrentCut
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Phase
+import DGamma.L2R8NativeWords
+import DGamma.L2R10PhaseScan
+import DGamma.L2R17PhaseInterval
+import DGamma.L2R19PrefixPhases
+import DGamma.L2R20RetireNormalize
+import DGamma.L2R20RetireScans
+import DGamma.L2R20RetireSpine
+import DGamma.L2R20RetireSquare
+import DGamma.L2R21Group
+import DGamma.L2R22GroupMeasure
+import Data.Bool
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| Any finite number of later roots. Each owns its actual checked birth,
+||| an independently sized native Retire delay, and absence of an own release
+||| in the shared historical prefix. No target catalog, placement, or phase
+||| is supplied. The zero-length suffix is genuinely NoTransitions.
+public export
+data OrderedGroupTail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner : name) ->
+  {initial, boundary : SystemState name key value world error} -> {pre : Transitions initial boundary} ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre ->
+  {first, last : SystemState name key value world error} -> Transitions first last -> Type where
+  OrderedTailDone : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+    {initial, boundary : SystemState name key value world error} -> {pre : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+    (state : SystemState name key value world error) -> OrderedGroupTail nameEq keyEq owner base (NoTransitions {state})
+  OrderedTailBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} -> {n : Nat} ->
+    {initial, boundary : SystemState name key value world error} -> {pre : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+    {first, cut, born, last : SystemState name key value world error} ->
+    {prefixRun : Transitions first cut} -> {rest : Transitions born last} ->
+    (root : name) -> (component : Component key value world error) ->
+    (delay : RetireSpine nameEq keyEq root owner n prefixRun) ->
+    (0 checked : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) cut = Just (OInsertTag, born)) ->
+    (0 noOwnRelease : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq component 0 bound base = []) ->
+    (more : OrderedGroupTail nameEq keyEq owner base rest) ->
+    OrderedGroupTail nameEq keyEq owner base
+      (appendTransitions prefixRun (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag checked) rest))
