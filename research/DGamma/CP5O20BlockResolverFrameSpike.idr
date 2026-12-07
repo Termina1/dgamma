@@ -662,6 +662,29 @@ o20ExpandedActorBodyForeignOwners nameEq left right distinct body only noChild e
       excludesRightRemove excluded step occurs
         (trans removedAction (cong ORemove (sym (trans same (cong actionOwner removedAction)))))
 
+||| Physical lookup frame for an expanded body, conditional on the explicit
+||| structural root/control restriction. No earlier application is assumed.
+export
+0 o20PhysicalLeftBlockOwnerFrameExpanded :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (left, right : name) -> Not (right = left) ->
+  (leftBefore, leftStart, leftEnd, rightBefore : SystemState name key value world error) ->
+  BeginStep nameEq keyEq left leftBefore leftStart ->
+  (body : Transitions leftStart leftEnd) ->
+  AlignedTransitions name key world error value nameEq keyEq body ->
+  ActorLifecycleOnly nameEq left body -> NoGeneratedChild right body ->
+  O20AttachedRightOwnerExclusion name key world error value right body ->
+  (gap : Transitions leftEnd rightBefore) -> ZeroGapPending gap ->
+  (lookupFiber {name} {key} {value} {world} {error} @{nameEq} right (registry leftBefore) =
+   lookupFiber {name} {key} {value} {world} {error} @{nameEq} right (registry rightBefore))
+o20PhysicalLeftBlockOwnerFrameExpanded nameEq keyEq left right distinct leftBefore leftStart leftEnd rightBefore opening body aligned only noChild excluded gap empty =
+  trans (sym (systemLocalUpdateForeign nameEq right left distinct leftBefore leftStart
+    (applyActionLocalUpdate nameEq keyEq (LBegin left) leftBefore leftStart LBeginTag
+      (checkedActionProjects nameEq keyEq (LBegin left) leftBefore leftStart LBeginTag (beginEquation opening)))))
+    (trans (o20ForeignTraceOwnerFrame nameEq keyEq right body aligned
+      (o20ExpandedActorBodyForeignOwners nameEq left right distinct body only noChild excluded))
+      (o20EmptyGapKeepsLookup nameEq right gap empty))
+
 ||| OPEN R207: all FIVE expanded-production claims, TYPE ONLY. No value of
 ||| this record, postulate, or hole is supplied. The checked functions above
 ||| are legacy-restricted, as is their current RightOpeningTransport consumer.
