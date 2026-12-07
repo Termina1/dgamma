@@ -101,3 +101,12 @@ r212CheckedAt (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) = Refl
   finToNat (natToFinLT point {prf = fit}) = point
 r212FinRoundTrip Z (LTESucc fit) = Refl
 r212FinRoundTrip (S point) (LTESucc fit) = cong S (r212FinRoundTrip point fit)
+
+0 r212CheckedNat : (index : Nat) -> (0 fit : LT index 12) ->
+  checkedApplyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search}
+    (r212PlannedAction index) (r212FixtureState index) =
+  Just (r212PlannedTag index, r212FixtureState (S index))
+r212CheckedNat index fit = replace
+  {p = \n => checkedApplyAction @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search}
+    (r212PlannedAction n) (r212FixtureState n) = Just (r212PlannedTag n, r212FixtureState (S n))}
+  (r212FinRoundTrip index fit) (r212CheckedAt (natToFinLT index {prf = fit}))
