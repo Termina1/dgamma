@@ -54,3 +54,26 @@ record NativeHistoryCut
   0 historySplit : appendTransitions historyOutside historyInside = beforeRelease
   0 historyOwned : ActorLifecycleOnlyExtended nameEq actor historyInside
   0 historyEarlierLife : EarlierNativeLife actor historyInside
+
+||| While folding back from the release, a run is open until the first
+||| encountered reset. In an open run False incoming history forces life
+||| inside the current prefix; True may still have come from outside it.
+public export
+data NativePrefixHistory :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (actor : name) -> (seen : Bool) ->
+  {first, releaseSource : SystemState name key value world error} ->
+  Transitions first releaseSource -> Type where
+  NativeRunOpen : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {actor : name} -> {seen : Bool} ->
+    {first, releaseSource : SystemState name key value world error} ->
+    {pre : Transitions first releaseSource} ->
+    (0 owned : ActorLifecycleOnlyExtended nameEq actor pre) ->
+    (0 lifeIfNeeded : (0 noIncomingLife : seen = False) -> EarlierNativeLife actor pre) ->
+    NativePrefixHistory nameEq actor seen pre
+  NativeRunClosed : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {actor : name} -> {seen : Bool} ->
+    {first, releaseSource : SystemState name key value world error} ->
+    {pre : Transitions first releaseSource} ->
+    NativeHistoryCut name key world error value nameEq actor pre ->
+    NativePrefixHistory nameEq actor seen pre
