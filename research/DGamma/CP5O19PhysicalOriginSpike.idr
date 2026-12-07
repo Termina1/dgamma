@@ -111,3 +111,24 @@ o19LocatedMember occurrence = fromPhysical (o19LocatedPhysical occurrence)
       O19PhysicalAt step position whole -> OccursIn step whole
     fromPhysical PhysicalHead = OccursHere
     fromPhysical (PhysicalTail there) = OccursLater (fromPhysical there)
+
+||| Lift a selected local position through EXACT surrounding prefix/suffix.
+||| The + coordinate is produced by trace append count, not supplied.
+export
+0 o19EmbedLocalOrdinal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, enter, exit, last : SystemState name key value world error} ->
+  (global : Transitions first last) -> (earlier : Transitions first enter) ->
+  (body : Transitions enter exit) -> (later : Transitions exit last) ->
+  appendTransitions earlier (appendTransitions body later) = global ->
+  (position : Nat) -> O19OccurrenceAt name key world error value body position ->
+  O19OccurrenceAt name key world error value global (transitionCount earlier + position)
+o19EmbedLocalOrdinal global earlier body later exact position
+  (MkO19OccurrenceAt action (MkLocatedActionOccurrence before afterState inside step tail labelled bodyExact) index) =
+  MkO19OccurrenceAt action
+    (MkLocatedActionOccurrence before afterState (appendTransitions earlier inside) step (appendTransitions tail later) labelled
+      (trans (appendTransitionsAssociative earlier inside (MoreTransitions step (appendTransitions tail later)))
+        (trans (cong (appendTransitions earlier)
+          (trans (sym (appendTransitionsAssociative inside (MoreTransitions step tail) later))
+            (cong (\segment => appendTransitions segment later) bodyExact))) exact)))
+    (trans (o19TransitionCountAppend earlier inside) (cong (transitionCount earlier +) index))
