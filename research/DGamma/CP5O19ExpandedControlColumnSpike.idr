@@ -17,6 +17,8 @@ import DGamma.CP5O19CartesianWordRowSpike
 import DGamma.CP5O19MixedRowDispatcherSpike
 import DGamma.CP5O19OrdinalPlanSpike
 import DGamma.CP5O19ReplayObservationSpike
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
 import DGamma.CP5O19ExpandedControlRowSpike
 import DGamma.CP5O19AttachedTransportSpike
@@ -166,3 +168,21 @@ o19ControlColumnChildCore {controlled} {fiber} row LocalRetire action parent =
 o19ControlColumnChildCore {controlled} {fiber} row LocalRemove action parent =
   CoreChildRemoveStep (mixedRowRight (wordRow (controlWord row))) NoTransitions controlled fiber
     (controlAtCut row) parent (trans (mixedRowAction (wordRow (controlWord row))) action) CoreLifecycleEnd
+
+||| The earlier installed bit belongs to the same aligned foreign spine.
+||| No target-state installation fact is supplied to the reconstruction.
+export
+0 o19InstalledBeforeOwnedActivationSpine :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected, owner : name) -> Not (selected = owner) ->
+  {first, last : SystemState name key value world error} ->
+  (spine : Transitions first last) -> AlignedTransitions name key world error value nameEq keyEq spine ->
+  O19OwnedPaperActivations owner spine -> installedAt @{nameEq} selected last = True -> installedAt @{nameEq} selected first = True
+o19InstalledBeforeOwnedActivationSpine nameEq keyEq selected owner foreign _ AlignedEnd classes installed = installed
+o19InstalledBeforeOwnedActivationSpine {first} nameEq keyEq selected owner foreign _
+  (AlignedStep {middle} action tag checked rest tail) classes installed =
+    case classes (Fired nameEq keyEq action tag checked) OccursHere of
+      (_, owned) => trans (foreignInstalledStable nameEq keyEq selected action
+        (\same => foreign (trans same (trans (sym (o19TransitionActorOwner (Fired nameEq keyEq action tag checked))) owned)))
+        first middle tag (checkedActionProjects nameEq keyEq action first middle tag checked))
+        (o19InstalledBeforeOwnedActivationSpine nameEq keyEq selected owner foreign rest tail (\step, occurs => classes step (OccursLater occurs)) installed)
