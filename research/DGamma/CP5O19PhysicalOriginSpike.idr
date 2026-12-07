@@ -277,3 +277,38 @@ record O19ForwardLocalHit
   physicalHit : O19ForwardPhysicalHit name key world error value map absolute
   0 physicalOriginInSegment : OccursIn (locatedTransition
     (replayActionOrigin map (atLocation (forwardOccurrence physicalHit)))) segment
+
+export
+0 o19ForwardLocalPhysical :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, enter, exit, sourceLast, targetLast : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (earlier : Transitions first enter) -> (segment : Transitions enter exit) -> (later : Transitions exit sourceLast) ->
+  (exact : appendTransitions earlier (appendTransitions segment later) = source) ->
+  (index : Nat) -> LT index (transitionCount segment) ->
+  O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain)
+    segment (transitionCount earlier + index)
+o19ForwardLocalPhysical source chain earlier segment later exact index bound =
+  selected (o19SelectOrdinal segment index bound)
+  where
+    0 selected : (local : O19OccurrenceAt name key world error value segment index) ->
+      O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain) segment (transitionCount earlier + index)
+    selected local = produce (o19EmbedLocalOrdinal source earlier segment later exact index local)
+      (o19EmbeddedLocalMember source earlier segment later exact index local)
+      where
+        0 produce : (origin : O19OccurrenceAt name key world error value source (transitionCount earlier + index)) ->
+          OccursIn (locatedTransition (atLocation origin)) segment ->
+          O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain) segment (transitionCount earlier + index)
+        produce origin member = finish (o19ForwardFinitePhysical chain (transitionCount earlier + index)
+          (replace {p = \pos => LT pos (transitionCount source)} (atOrdinal origin) (o19LocatedOrdinalBound (atLocation origin))))
+          where
+            0 finish : (hit : O19ForwardPhysicalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain) (transitionCount earlier + index)) ->
+              O19ForwardLocalHit name key world error value (finiteDerivationOccurrenceCorrespondence chain) segment (transitionCount earlier + index)
+            finish hit = MkO19ForwardLocalHit hit
+              (o19SamePhysicalMember
+                (replace {p = \pos => O19PhysicalAt (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain)
+                  (atLocation (forwardOccurrence hit)))) pos source} (forwardOrigin hit)
+                  (o19LocatedPhysical (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) (atLocation (forwardOccurrence hit)))))
+                (replace {p = \pos => O19PhysicalAt (locatedTransition (atLocation origin)) pos source} (atOrdinal origin) (o19LocatedPhysical (atLocation origin))) member)
