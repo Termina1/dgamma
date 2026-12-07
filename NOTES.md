@@ -5521,3 +5521,20 @@ VFULL-277 and its 102 import-blocked descendants are inherited, not retried.
 V/A15, B/D5, and A ordered zip/synchronization remain blocked. No new
 holes, proof escapes or production/frozen changes. See the
 [R210 audit](research-tests/O6-R210-AUDIT.md) and its 36-entry disposition.
+
+## Status — R211 one-sided attachments and untouched core actors
+
+Checked restricted, not Theorem 73: the actual one-sided A/root row and
+selected Whole support an original ordered attached right body. Same-chain
+replay reconstructs KeyReleased at the exact W25 coordinate and rebuilds
+EarlierForcedRoot/control history. The R208b assembler is used on the
+restricted two-selected attached result. Independently, the core-only
+arbitrary-order assembler now reconstructs before/after untouched actors and
+mixed orders, consumed by a genuine three-actor native fixture.
+
+The full import-closed disposition, source proofs, remaining 36 obligations
+and protected census are in [R211 audit](research-tests/O6-R211-AUDIT.md).
+The production seed remains frozen; unchanged CrossTrace is not a universal
+inhabitant. No new hole or escape hatch. Next: sanctioned shared-key attachment
+fixture, attached untouched ranges, broader selected grammar, and revalidation
+of blocked A15/D5/synchronization once their actual dependencies are valid.
