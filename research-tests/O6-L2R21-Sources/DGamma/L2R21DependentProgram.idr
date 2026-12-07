@@ -466,3 +466,30 @@ observingSameExternal = MatchExternalInput (OInsert 2 Root observingComponent) s
       (0 observed : phaseActionOwner (fst fixtureDictionaries) first (transitionAction step) = Just 2) ->
       RootOrchestrationStep (fst fixtureDictionaries) step -> Void
     internal step observed role = absurd (trans (sym observed) (rootInputHasNoPhaseOwner (fst fixtureDictionaries) step role))
+
+||| Native packet discipline links the live provider-bound request to the
+||| actual child insertion. The exact Finish tag cannot be parent recovery.
+export
+0 observingPacketDiscipline : (early : Bool) ->
+  {last : SystemState Nat Bool ProgramValue Bool String} -> (suffix : Transitions (programState early 5) last) ->
+  (0 restDiscipline : RegistrationDiscipline observingProtocol (fst fixtureDictionaries) suffix) ->
+  (0 noRecovery : NoParentRecovery 2 suffix) ->
+  RegistrationDiscipline observingProtocol (fst fixtureDictionaries) (appendTransitions (observingPacket early) suffix)
+observingPacketDiscipline early suffix restDiscipline noRecovery = RegistrationDisciplineStep begin
+  (MoreTransitions child (MoreTransitions finish suffix)) ()
+  (RegistrationDisciplineStep child (MoreTransitions finish suffix)
+    (observingYield early, ParentDoesNotRecover (NoParentRecoveryStep finish suffix notRecovery noRecovery))
+    (RegistrationDisciplineStep finish suffix () restDiscipline))
+  where
+    0 begin : Transition (programState early 2) (programState early 3)
+    begin = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 2) LBeginTag (programBegin observingChecks early)
+    0 child : Transition (programState early 3) (programState early 4)
+    child = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 3 (ChildOf 2) (programLeaf (Just False)))
+      OInsertTag (programChild observingChecks early)
+    0 finish : Transition (programState early 4) (programState early 5)
+    finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 2) LFinishTag (programFinish observingChecks early)
+    0 notRecovery : ParentRecoveryStep 2 finish -> Void
+    notRecovery (ParentLeaves Refl) impossible
+    notRecovery (ParentDivertsBefore Refl) impossible
+    notRecovery (ParentDivertsAfter exact Refl) impossible
+    notRecovery (ParentRaises exact Refl) impossible
