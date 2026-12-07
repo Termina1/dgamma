@@ -58,3 +58,13 @@ productionOrderedBirths (DGamma.L2R3Attached.ForcedBundleStep root component ste
       DGamma.CP3.AttachedReason nameEq actor core history component
     translate (DGamma.L2R3Attached.KeyReleased release) = DGamma.CP3.KeyReleased (productionRelease release)
     translate (DGamma.L2R3Attached.EarlierForcedRoot member) = DGamma.CP3.EarlierForcedRoot member
+
+||| Change only the grammar proof, not the trace, opening or physical split.
+public export
+0 productionAttachedBody : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {body : Transitions first last} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  ActorLifecycleOnlyAttached nameEq actor body -> ActorLifecycleOnly nameEq actor body
+productionAttachedBody (AttachedWithoutRoots core owned) = ActorWithoutForcedRoots core (productionCore owned)
+productionAttachedBody (AttachedWithRoots core owned bundle ordered) =
+  ActorWithForcedRoots core (productionCore owned) bundle (productionOrderedBirths ordered)
