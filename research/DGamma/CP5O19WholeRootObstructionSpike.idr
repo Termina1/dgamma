@@ -30,3 +30,12 @@ o19RootBirthHead (LAdvance owner) = []
 o19RootBirthHead (LDivert owner) = []
 o19RootBirthHead (LLeave owner) = []
 o19RootBirthHead (LUnload owner) = []
+
+public export
+0 o19RootBirthWord :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  Transitions first last -> List name
+o19RootBirthWord NoTransitions = []
+o19RootBirthWord (MoreTransitions step rest) =
+  o19RootBirthHead (transitionAction step) ++ o19RootBirthWord rest
