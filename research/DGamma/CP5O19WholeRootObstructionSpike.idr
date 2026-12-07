@@ -7,6 +7,9 @@ import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19PhysicalOriginSpike
+import DGamma.CP5RawClosingRankSpike
+import Data.Maybe
 import Data.List
 import Data.List.Elem
 import Data.Nat
@@ -124,3 +127,18 @@ o19AdjacentRootBirthsAgree prior left right later diamond result leftExact right
           (trans (o19ExternalPreservesRootBirths (swappedSameExternalInputs result))
             (trans (cong o19RootBirthWord (swappedDecomposition result))
               (o19RootBirthWordAppend prior (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) (replayedSuffix result))))))))
+
+||| Equality is obtained by the single-valued native trace lookup at one
+||| ordinal. The reverse implication (action equality gives a position) is
+||| neither needed nor valid in the presence of repeated action values.
+export
+0 o19SameOrdinalAction :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> {left, right : Action name key value world error} ->
+  (a : LocatedActionOccurrence left trace) -> (b : LocatedActionOccurrence right trace) ->
+  locatedActionOrdinal a = locatedActionOrdinal b -> left = right
+o19SameOrdinalAction {name} {key} {world} {error} {value} trace {left} {right} a b index =
+  justInjective (trans (sym (rawClosingActionAtLocated name key world error value trace left a))
+    (trans (cong (\position => rawClosingActionAt name key world error value position trace) index)
+      (rawClosingActionAtLocated name key world error value trace right b)))
