@@ -68,3 +68,7 @@ r210Root2 = Fired r23NameEq r23KeyEq (OInsert 2 Root r23Component) OInsertTag Re
 public export
 0 r210Opening1 : Transition (r210EmptyState 2) (r210EmptyState 3)
 r210Opening1 = Fired r23NameEq r23KeyEq (LBegin 1) LBeginTag Refl
+
+public export
+0 r210Retire2 : Transition (r210EmptyState 3) (r210EmptyState 4)
+r210Retire2 = Fired r23NameEq r23KeyEq (ORetire 2) ORetireTag Refl
