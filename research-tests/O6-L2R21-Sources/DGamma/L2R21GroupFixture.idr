@@ -203,3 +203,12 @@ record GroupFixtureChecks where
 public export
 0 groupFixtureChecks : GroupFixtureChecks
 groupFixtureChecks = MkGroupFixtureChecks Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl
+
+||| The source carries a live, genuinely nonempty program and its exact
+||| captured accumulator/view. The child component is the catalog result.
+public export
+0 groupRealYield : ParentRegistrationYield birthProtocol (fst fixtureDictionaries) 0 (anchorComponent True) (groupState 1)
+groupRealYield = MkParentRegistrationYield
+  (setFiberLifecycle (freshFiber birthProgramComponent (ChildOf 6))
+    (Reloading (componentProgram birthProgramComponent) id EmptyView)) Refl
+  (head (componentProgram birthProgramComponent)) [] id EmptyView Refl Here 0 1 Refl Refl 7 Refl Refl
