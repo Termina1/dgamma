@@ -337,3 +337,17 @@ r211Operational = snd (o19OperationalAllExpandedCores r23NameEq r23KeyEq r23Prot
       OccursIn step (actorBlockTrace r211Block2) -> O19ExpandedRightLabel 1 2 (transitionAction step) (transitionTag step)
     right _ OccursHere = ExpandedPaperLabel OwnedBeginLabel
     right _ (OccursLater OccursHere) = ExpandedPaperLabel OwnedFinishLabel
+
+||| Consume the actual target selector and BOTH mixed order cases with the
+||| trailing third actor. No numerical normalization of the whole TTC.
+export
+0 r211MixedOrderWithThird :
+  (BlockBefore Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq (blockSwapTrace r211Operational) 2 3
+     (decomposedBlock (blockSwapBlocks r211Operational) 2 Here)
+     (decomposedBlock (blockSwapBlocks r211Operational) 3 (There (There Here))),
+   BlockBefore Nat R23Key Unit Unit R23Value r23NameEq r23KeyEq (blockSwapTrace r211Operational) 1 3
+     (decomposedBlock (blockSwapBlocks r211Operational) 1 (There Here))
+     (decomposedBlock (blockSwapBlocks r211Operational) 3 (There (There Here))))
+r211MixedOrderWithThird =
+  (decomposedBlocksFollowOrder (blockSwapBlocks r211Operational) 2 3 Here (There (There Here)) (BeforeHere (There Here)),
+   decomposedBlocksFollowOrder (blockSwapBlocks r211Operational) 1 3 (There Here) (There (There Here)) (BeforeThere (BeforeHere Here)))
