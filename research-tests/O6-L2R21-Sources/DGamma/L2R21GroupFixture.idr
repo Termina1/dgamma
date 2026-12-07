@@ -316,3 +316,13 @@ public export
 twoRootsNormalized = straightenOrderedBirths (fst fixtureDictionaries) (snd fixtureDictionaries) 4 5 0
   (anchorComponent True) (anchorComponent False) groupBase groupReady groupNoSecondRelease
   (gRoot4 groupFixtureChecks) (snd groupSourceRun) (gRoot5 groupFixtureChecks) (RetireEmpty (groupState 9))
+
+||| The actual reached release-ending episode gets both root births at the
+||| same anchor, at physical slots 5 and 6. The replayed Retires are outside.
+public export
+0 reachedOrderedGroup : PlacedBundle Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (groupSchedule {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {seed = 4} {later = 5} {owner = 0}
+    {firstComp = anchorComponent True} {nextComp = anchorComponent False}
+    groupBase (gRoot4 groupFixtureChecks) (RetireEmpty (groupState 6)) (groupSecondCheck twoRootsNormalized)
+    (groupSuffixRun twoRootsNormalized)) 5
+reachedOrderedGroup = groupTerminalPlaced groupReleaseEpisode groupReady groupNoSecondRelease twoRootsNormalized Refl
