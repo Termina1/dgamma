@@ -45,3 +45,12 @@ externalRootMeasure {name} {key} {world} {error} {value} nameEq keyEq trail =
     coordinates [] = []
     coordinates (root :: rest) =
       rootDistance nameEq keyEq trail (catalogOrdinal root) :: coordinates rest
+
+||| Finite iteration of the numeric measure only. This does not certify
+||| adjacency, full external-order evidence, phase transport, or endpoints.
+public export
+data LexVectorIteration : {count : Nat} -> Vect count Nat -> Vect count Nat -> Type where
+  LexVectorDone : {count : Nat} -> (word : Vect count Nat) -> LexVectorIteration word word
+  LexVectorMove : {count : Nat} -> {older, middle, finalWord : Vect count Nat} ->
+    ExternalLexDecrease middle older -> LexVectorIteration middle finalWord ->
+    LexVectorIteration older finalWord
