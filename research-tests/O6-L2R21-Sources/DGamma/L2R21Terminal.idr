@@ -87,3 +87,47 @@ singletonPlacedCatalog nameEq keyEq trail root component cut wholeCatalog anchor
     0 retain : {a : Type} -> (test : a -> Bool) -> (item : a) -> (0 yes : test item = True) ->
       filter test [item] = [item]
     retain test item yes = rewrite yes in Refl
+
+||| Upgrade the result of the actual structural normalizer, on a prefix
+||| with a real release episode. The final activity premise is about the
+||| ORIGINAL endpoint; actual terminal activity follows from its path.
+public export
+0 retireTerminalPlaced : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, actor : name} ->
+  {component : Component key value world error} -> {n : Nat} ->
+  {initial, boundary, oldEnd : SystemState name key value world error} -> {oldTrace : Transitions initial oldEnd} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace source)} ->
+  {start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace} ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq actor component base) ->
+  (normal : RetireNormalization name key world error value nameEq keyEq root actor component n base start) ->
+  (0 originalActive : supportedActiveAt @{nameEq} actor oldEnd = True) ->
+  PlacedBundle name key world error value nameEq keyEq
+    (retireRootSchedule {nameEq} {keyEq} {root} {owner = actor} {component} base (RetireEmpty boundary)
+      (terminalRootCheck normal) (terminalRetireRun normal)) (transitionCount (episodePrefixTrace source))
+retireTerminalPlaced {name} {key} {world} {error} {value} {nameEq} {keyEq} {root} {actor} {component}
+  {initial} {boundary} source {base} ready normal originalActive =
+  case retireScheduleScans base ready (RetireEmpty boundary) (terminalRootCheck normal) (terminalRetireRun normal) of
+    (catalog, releases, ordered) => MkPlacedBundle (OInsert root Root component) cut member bundleTrail Refl
+      (singletonPlacedCatalog nameEq keyEq trail root component cut
+        (trans catalog (cong (\position => [MkRootCatalogEntry position root component]) (plusZeroRightNeutral cut)))
+        (trans (cong (anchorOf nameEq keyEq trail) (sym (plusZeroRightNeutral cut)))
+          (trans (fst (singletonReleaseAnchor nameEq keyEq root component trail (cut + 0) (soleReleaseSlot ready) catalog releases))
+            (cong Just (sym (releaseCompletesPrefix ready))))))
+  where
+    0 cut : Nat
+    cut = transitionCount (episodePrefixTrace source)
+    0 edge : Transition boundary (terminalRootAfter normal)
+    edge = Fired nameEq keyEq (OInsert root Root component) OInsertTag (terminalRootCheck normal)
+    0 trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions (episodePrefixTrace source) (MoreTransitions edge (terminalRetireTrace normal)))
+    trail = retireRootSchedule {nameEq} {keyEq} {root} {owner = actor} {component} base (RetireEmpty boundary)
+      (terminalRootCheck normal) (terminalRetireRun normal)
+    0 member : DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq
+      (appendTransitions (episodePrefixTrace source) (MoreTransitions edge (terminalRetireTrace normal))) (OInsert root Root component) cut
+    member = singletonEpisodeMember source (terminalRootCheck normal) (terminalRetireTrace normal)
+      (retireTailNoLife actor (terminalRetireRun normal))
+      (trans (sym (activeByExtensional nameEq actor (fst (retirePathTerminalFacts (terminalNativePath normal))))) originalActive)
+    0 bundleTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (memberBundle member)
+    bundleTrail = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary edge NoTransitions
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (terminalRootAfter normal))
