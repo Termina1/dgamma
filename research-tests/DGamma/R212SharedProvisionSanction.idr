@@ -39,3 +39,12 @@ import Decidable.Decidable
 public export
 0 r212RightCore : Transitions (r212FixtureState 5) (r212FixtureState 9)
 r212RightCore = (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions))))
+
+||| The right block's owned core contains Finish before the removal cut;
+||| the actual root stays installed through the child removal.
+public export
+0 r212RightCoreShape : ActorLifecycleCore (the (DecEq Nat) %search) 0 r212RightCore
+r212RightCoreShape = CoreYieldedRegistrationStep (r212EdgeAt (FS (FS (FS (FS (FS FZ)))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions))) Refl
+  (CoreChildRetireStep (r212EdgeAt (FS (FS (FS (FS (FS (FS FZ))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions)) 1 (freshFiber providerComponent (ChildOf 0)) Refl Refl Refl
+    (CoreLifecycleStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (MoreTransitions (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions) Refl Refl
+      (CoreChildRemoveStep (r212EdgeAt (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) NoTransitions 1 (retireFiber (freshFiber providerComponent (ChildOf 0))) Refl Refl Refl CoreLifecycleEnd)))
