@@ -73,3 +73,9 @@ public export
 r213YieldAt parent source found = MkParentRegistrationYield
   (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView))
   found r174ProvisionParentStep [] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
+
+public export
+0 r213OneLeft : LicensedActions r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (r213Cut False 2) (r213Cut False 4)
+r213OneLeft = LicensedHead {next = r213Cut False 3} (LBegin 4) LBeginTag Refl ()
+  (LicensedHead (LAdvance 4) LFinishTag Refl () LicensedEnd)
