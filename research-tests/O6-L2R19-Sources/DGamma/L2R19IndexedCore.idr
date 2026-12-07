@@ -53,3 +53,11 @@ nativeActionAtLocated action (MkLocatedActionOccurrence source target pre (Fired
       (sym (plusZeroRightNeutral (transitionCount pre))))
       (trans (nativeActionAtAfterPrefix pre (MoreTransitions (Fired ne ke actual tag fired) (appendTransitions post tail)) 0)
         (cong Just observed)))
+
+||| Root birth only. Child ownership still comes from the actual extended
+||| grammar, in particular the source lookup for Retire and Remove.
+public export
+isNativeRootBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  Action name key value world error -> Bool
+isNativeRootBirth (OInsert _ Root _) = True
+isNativeRootBirth _ = False
