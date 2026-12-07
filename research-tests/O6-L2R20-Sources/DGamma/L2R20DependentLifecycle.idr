@@ -226,3 +226,22 @@ loadEmptyProgramAtView {name} {key} {world} {error} {value} nameEq keyEq actor p
       (checkedActionTargetValid nameEq keyEq (LBegin actor) source begun LBeginTag beginChecked)
       (nativeEmptyFinishRawAtFound nameEq keyEq actor begun begunPayload id view begunFound Refl
         (beginRetainsTargetView nameEq keyEq actor parent deps provision view (registry source) actual resolves))
+
+||| Two native lifecycle legs, before and after the same authentic foreign
+||| insertion. Shared dependent payloads, the resolved values and the
+||| foreign registration lookup are explicit, not inferred from labels.
+public export
+record DependentLifecycleInsertPair (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (inserted, actor : name)
+  (insertParent, actorParent : Parent name) (foreignComponent : Component key value world error)
+  (deps, provision : CoeffectSpec key) (view : View name (dependencies deps))
+  (oldSource, newSource : SystemState name key value world error) where
+  constructor MkDependentLifecycleInsertPair
+  0 authenticForeignInsert : checkedApplyAction @{nameEq} @{keyEq} (OInsert inserted insertParent foreignComponent) oldSource = Just (OInsertTag, newSource)
+  oldViewLeg : EmptyViewLeg name key world error value nameEq keyEq actor actorParent deps provision view oldSource
+  newViewLeg : EmptyViewLeg name key world error value nameEq keyEq actor actorParent deps provision view newSource
+  0 committedValuesAgree : resolveCommittedValues @{nameEq} @{keyEq} {value} {world} {error} (dependencies deps) view (registry newSource) =
+    resolveCommittedValues @{nameEq} @{keyEq} {value} {world} {error} (dependencies deps) view (registry oldSource)
+  0 foreignLookupAfterLoad : lookupFiber {name} {key} {value} {world} {error} @{nameEq} inserted (registry (shapeTarget (finishedShape newViewLeg))) =
+    lookupFiber {name} {key} {value} {world} {error} @{nameEq} inserted (registry newSource)
+  0 finishedWorldsAgree : worldState (shapeTarget (finishedShape oldViewLeg)) = worldState (shapeTarget (finishedShape newViewLeg))
