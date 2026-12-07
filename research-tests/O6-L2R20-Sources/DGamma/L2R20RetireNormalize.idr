@@ -135,3 +135,36 @@ retireReassociateStep {nameEq} {keyEq} {root} {owner} {component} {pre} {past} {
     0 newTail : Transitions cut (replayedRetireEnd (alternateSuffix kernel))
     newTail = MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag (swappedRootCheck (alternatePair kernel)))
       (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))
+
+||| Structural normalizer on the explicit one-root retirement domain.
+||| Every positive constructor moves the actual last preceding Retire past
+||| the root, checks/replays the continuation, and recurses on its STRICT
+||| source-spine subterm. The Z case keeps the reached root at the real cut.
+export
+0 straightenReleaseRetireRun : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, owner : name) ->
+  (component : Component key value world error) -> {n, m : Nat} ->
+  {initial, boundary, oldBefore, oldMiddle, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions boundary oldBefore} -> {oldSuffix : Transitions oldMiddle oldEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner component base) ->
+  (before : RetireSpine nameEq keyEq root owner n past) ->
+  (0 oldRoot : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) oldBefore = Just (OInsertTag, oldMiddle)) ->
+  (suffix : RetireSpine nameEq keyEq root owner m oldSuffix) ->
+  RetireNormalization name key world error value nameEq keyEq root owner component n base
+    (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base before oldRoot suffix)
+straightenReleaseRetireRun nameEq keyEq root owner component {m} {oldMiddle} {oldEnd} {oldSuffix}
+  base ready (RetireEmpty state) oldRoot suffix =
+  MkRetireNormalization oldMiddle oldEnd oldRoot m oldSuffix suffix
+    (RetirePathAtCut (retireRootSchedule {nameEq} {keyEq} {root} {owner} {component} base (RetireEmpty state) oldRoot suffix)
+      (retireSchedulePhases base ready (RetireEmpty state) oldRoot suffix))
+straightenReleaseRetireRun nameEq keyEq root owner component base ready (RetireSnoc earlier crossed) oldRoot suffix =
+  case constructRetirePassageKernel nameEq keyEq root owner component crossed oldRoot suffix of
+    MkRetirePassageKernel pair replayed =>
+      case straightenReleaseRetireRun nameEq keyEq root owner component base ready earlier (swappedRootCheck pair)
+        (prependRetireSpine (swappedRetire pair) (replayedRetireRun replayed)) of
+        MkRetireNormalization rootAfter end newRoot count restTrace rest later =>
+          case retireReassociateStep base (releasePrefixOwned ready) earlier crossed oldRoot suffix (MkRetirePassageKernel pair replayed) of
+            (physical, external) => MkRetireNormalization rootAfter end newRoot count restTrace rest
+              (RetirePathAdvance physical external (replayedRetireEndpoint replayed)
+                (retireSchedulePhases base ready (RetireSnoc earlier crossed) oldRoot suffix) later)
