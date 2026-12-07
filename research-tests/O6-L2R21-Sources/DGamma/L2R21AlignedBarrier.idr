@@ -267,3 +267,11 @@ public export
 selectedAlignedRoot5Impossible candidate phase =
   phasePenultimateRootContradiction phase 5 4 (anchorComponent True)
     (fst (selectedAlignedMaximum candidate)) (snd (advancedRoot4Crossing (selectedAlignedPassage candidate) Refl Refl Refl))
+
+||| The known R20 diagnostic inhabits the scope, but it is NOT used for
+||| the conditional computations about any candidate's replacement states.
+public export
+0 alignedDiagnosticExample : AlignedSelectedRoot4 (root5EarlyState True)
+alignedDiagnosticExample = MkAlignedSelectedRoot4 (fst advancedRoot4LocalReplay) (anchorState 10)
+  (fst (snd advancedRoot4LocalReplay)) (snd (snd advancedRoot4LocalReplay))
+  (passageNewTail advancedRoot4DiagnosticPassage) (passageNewTailTrail advancedRoot4DiagnosticPassage) Refl
