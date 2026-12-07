@@ -157,3 +157,13 @@ nativeLabelsToLocal label labels = o19OneSidedNativeLabels label (\edge, occurs 
       (edge : Transition before afterState) -> OccursIn edge line -> label (transitionAction edge) (transitionTag edge)
     walk (NativeLabelsStep head rest observed tail) _ OccursHere = observed
     walk (NativeLabelsStep head rest observed tail) edge (OccursLater later) = walk tail edge later
+
+||| True local right-core labels of this source. In each Retire/Remove the
+||| controlled name is really the right actor's child, not the selected left.
+public export
+0 r213RightCoreNativeLabels : O19LocalLabels (O19ExpandedRightLabel 4 0) (blockBody r213LeftOnlyRightBlock)
+r213RightCoreNativeLabels = nativeLabelsToLocal (O19ExpandedRightLabel 4 0)
+  (NativeLabelsStep _ _ (ExpandedChildLabel 1 providerComponent (\same => case same of Refl impossible))
+  (NativeLabelsStep _ _ (ExpandedControlLabel 1 LocalRetire (\same => case same of Refl impossible))
+  (NativeLabelsStep _ _ (ExpandedPaperLabel OwnedFinishLabel)
+  (NativeLabelsStep _ _ (ExpandedControlLabel 1 LocalRemove (\same => case same of Refl impossible)) NativeLabelsEnd))))
