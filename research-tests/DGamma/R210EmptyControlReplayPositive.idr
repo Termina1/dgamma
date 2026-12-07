@@ -56,3 +56,7 @@ r210EmptyState (S (S (S (S (S _))))) = MkSystemState ()
       (setFiberLifecycle (freshFiber r23Component Root) (Reloading [] id EmptyView))
       (insertBinding @{r23NameEq} 2 (freshFiber r23Component Root)
       (insertBinding @{r23NameEq} 1 (freshFiber r23Component Root) emptyContext Refl) Refl))))
+
+public export
+0 r210Root1 : Transition (r210EmptyState 0) (r210EmptyState 1)
+r210Root1 = Fired r23NameEq r23KeyEq (OInsert 1 Root r23Component) OInsertTag Refl
