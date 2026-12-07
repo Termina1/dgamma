@@ -1,0 +1,66 @@
+module DGamma.L2R19Root5Passage
+
+import Builtin
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.L2R10OrdinalData
+import DGamma.L2R10PhaseScan
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R13NativeSuffixFrames
+import DGamma.L2R13TerminalMove
+import DGamma.L2R16AnchorNative
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R16AnchorSquare
+import DGamma.L2R16AnchorStates
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R16AnchorTrail
+import DGamma.L2R16ProductionBridge
+import DGamma.L2R17ExternalWord
+import DGamma.L2R17LexMeasure
+import DGamma.L2R17LexNative
+import DGamma.L2R18NativePassage
+import DGamma.L2R19Hoisted
+import DGamma.L2R19PrefixPhases
+import DGamma.L2R2SmallStates
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R7CatalogBirth
+import DGamma.L2R8NativeWords
+import DGamma.L2R9OrdinalScan
+import DGamma.Metatheory
+import Data.Bool
+import Data.DPair
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Data.Vect
+import Decidable.Decidable
+import Decidable.Equality
+import Decidable.Equality.Core
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Num
+import Prelude.Types
+
+%default total
+%unbound_implicits off
+
+||| Native snapshots with both releases already completed and Root4
+||| installed. True additionally retires child3, not either root.
+public export
+root5EarlyState : Bool -> SystemState Nat Bool (\key => Unit) Unit String
+root5EarlyState False = MkSystemState ()
+  (insertBinding @{fst fixtureDictionaries} 5 (freshFiber (anchorComponent False) Root) (registry (anchorState 10)) Refl)
+root5EarlyState True = MkSystemState ()
+  (replaceBinding @{fst fixtureDictionaries} 3 (retireFiber (freshFiber (smallComponent False) (ChildOf 0)))
+    (insertBinding @{fst fixtureDictionaries} 5 (freshFiber (anchorComponent False) Root) (registry (anchorState 10)) Refl))
