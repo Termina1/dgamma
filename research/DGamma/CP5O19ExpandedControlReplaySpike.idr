@@ -292,3 +292,37 @@ o19AlignedControlSourceFiber {first = MkSystemState ambient source} {last} nameE
       Refl => case removeSuccessView nameEq keyEq controlled ambient source tag last
         (checkedActionProjects nameEq keyEq (ORemove controlled) (MkSystemState ambient source) last tag checked) of
           MkRemoveSuccessView fiber found removable noChild => (fiber ** found)
+
+||| A/O Remove on the current bundle needs neither an owner-exclusion nor
+||| a caller-supplied lookup. Both are consequences of the actual pair.
+export
+0 o19ActivationRemoveReplay :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, first, middle, last, finalState : SystemState name key value world error} ->
+  (source : Transitions initial finalState) -> (earlier : Transitions initial first) ->
+  (left : Transition first middle) -> (right : Transition middle last) -> (later : Transitions last finalState) ->
+  (appendTransitions earlier (MoreTransitions left (MoreTransitions right later)) = source) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq source ->
+  PaperActivationStep left -> (controlled : name) -> transitionAction right = ORemove controlled ->
+  (fiber : Fiber name key value world error **
+    (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+      (AdjacentSwapResult name key world error value protocol nameEq keyEq source earlier left right later diamond,
+       lookupFiber @{nameEq} controlled (registry middle) = Just fiber,
+       lookupFiber @{nameEq} controlled (registry first) = Just fiber)))
+o19ActivationRemoveReplay nameEq keyEq protocol source earlier left right later decomposition bundle activation controlled action =
+  finish (fst (o19SourcePairFacts nameEq keyEq protocol source earlier left right later decomposition bundle))
+  where
+    0 finish : AlignedTransitions name key world error value nameEq keyEq (MoreTransitions left (MoreTransitions right NoTransitions)) ->
+      (fiber : Fiber name key value world error **
+        (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+          (AdjacentSwapResult name key world error value protocol nameEq keyEq source earlier left right later diamond,
+           lookupFiber @{nameEq} controlled (registry middle) = Just fiber,
+           lookupFiber @{nameEq} controlled (registry first) = Just fiber)))
+    finish aligned =
+      case o19AlignedControlSourceFiber nameEq keyEq controlled right
+        (snd (alignedAppendSplit (MoreTransitions left NoTransitions) (MoreTransitions right NoTransitions) aligned)) LocalRemove action of
+        (fiber ** found) =>
+          case o19ActivationControlReplay nameEq keyEq protocol source earlier left right later decomposition bundle activation LocalRemove action
+            (o19ActivationRemoveDistinct nameEq keyEq controlled left right aligned activation action) fiber found of
+              (diamond ** (result, beforeFound)) => (fiber ** (diamond ** (result, found, beforeFound)))
