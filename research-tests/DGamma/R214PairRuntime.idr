@@ -247,3 +247,12 @@ pairInverseRuns nameEq keyEq actor (MkEffectState ambient tables) =
 pairForwardReset stage semantics = RuntimeClear (stageNameEq semantics) (\origin =>
   trans (forwardGeneratorProjectsStage stage origin)
     (cong (map (\(next, undo, continuation) => next)) (pairStageEffectRuns stage semantics origin)))
+
+0 pairYieldedReset : {actor : Nat} ->
+  (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor (licensedTrace r213PairPlan)) ->
+  (semantics : ProvisionStageSemantics stage) -> (yieldOrigin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+  RowReset actor (traceGeneratorMap (IteratorYieldedGenerator stage yieldOrigin))
+pairYieldedReset {actor} stage semantics yieldOrigin = RuntimeClear (stageNameEq semantics) (\probe =>
+  trans (yieldedGeneratorProjectsStage stage yieldOrigin probe _ _ _
+      (pairStageEffectRuns stage semantics yieldOrigin))
+    (pairInverseRuns (stageNameEq semantics) (stageKeyEq semantics) actor probe))
