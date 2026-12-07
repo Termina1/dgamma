@@ -49,3 +49,27 @@ o19ControlSingleColumn earlier spine right later row =
     (cong (\action => [action]) (mixedRowAction (wordRow (controlWord row)))) (wordRowRest (controlWord row))
     (trans (mixedRowNodeCount (wordRow (controlWord row)))
       (trans (sym (o19ActionWordLength spine)) (sym (multOneRightNeutral (length (o19ActionWord spine))))))
+
+||| Certify every node's TRUE original occurrence coordinates. The fixed
+||| right coordinate is after the ORIGINAL left spine, not the reached cut;
+||| the left coordinates descend in the original order.
+export
+0 o19ControlRowOriginPositions :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> {earlier : Transitions initial before} ->
+  {spine : Transitions before rightBefore} -> {right : Transition rightBefore rightAfter} ->
+  {later : Transitions rightAfter sourceFinal} -> {controlled : name} -> {fiber : Fiber name key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber) ->
+  globalCrossingPositions (o19BuildGlobalOriginPlan (identityActionRegistrationReplayCorrespondence source) (o19IdentityOrdinalMap source)
+    (cursorDerivation (mixedRowCursor (wordRow (controlWord row))))) =
+  o19FixedRowPairs (transitionCount earlier) (transitionCount earlier + transitionCount spine) (transitionCount spine)
+o19ControlRowOriginPositions {source} {earlier} {spine} row =
+  trans (o19GlobalPlanSites (identityActionRegistrationReplayCorrespondence source) (o19IdentityOrdinalMap source)
+    (cursorDerivation (mixedRowCursor (wordRow (controlWord row)))))
+    (trans (cong (o19OriginsAtSites (ordinalOrigin (o19IdentityOrdinalMap source))) (controlRowSites row))
+      (o19RowOriginFixed (ordinalOrigin (o19IdentityOrdinalMap source)) (transitionCount earlier) (transitionCount spine)
+        (transitionCount earlier) (transitionCount earlier + transitionCount spine)
+        (\index, bound => o19IdentityOrdinalMapPoint source (transitionCount earlier + index))
+        (o19IdentityOrdinalMapPoint source (transitionCount earlier + transitionCount spine))))
