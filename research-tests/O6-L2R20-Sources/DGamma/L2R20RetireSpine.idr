@@ -69,3 +69,50 @@ record ReplayedRetireSpine (name, key, world, error : Type) (value : key -> Type
   0 replayedRetireWord : nativeActionWord (retireSpineTrail original) = nativeActionWord (retireSpineTrail replayedRetireRun)
   0 replayedRetireEndpoint : RegistryExtensional name key world error value nameEq oldEnd replayedRetireEnd
   0 replayedRetireValid : registryWellFormed @{nameEq} @{keyEq} replayedRetireEnd = True
+
+||| Structural suffix replay using only the actual retire spine and
+||| extensionality at its entry. Each native target, child lookup and tag
+||| are rebuilt. Ordered action labels and the final world/lookups follow.
+export
+0 replayRetireSpine : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {root, owner : name} -> {n : Nat} ->
+  {oldFirst, oldEnd : SystemState name key value world error} -> {oldTrace : Transitions oldFirst oldEnd} ->
+  (current : SystemState name key value world error) ->
+  (original : RetireSpine nameEq keyEq root owner n oldTrace) ->
+  (0 same : RegistryExtensional name key world error value nameEq oldFirst current) ->
+  (0 valid : registryWellFormed @{nameEq} @{keyEq} current = True) ->
+  ReplayedRetireSpine name key world error value nameEq keyEq root owner n {current} original
+replayRetireSpine nameEq keyEq current (RetireEmpty old) same valid =
+  MkReplayedRetireSpine current NoTransitions (RetireEmpty current) Refl same valid
+replayRetireSpine nameEq keyEq current (RetireSnoc {n = m} {cut} {last} earlier latest) same valid =
+  case replayRetireSpine nameEq keyEq current earlier same valid of
+    MkReplayedRetireSpine newCut copyTrace copied word sameCut goodCut =>
+      case checkedRetireAcrossExtensional nameEq keyEq (retiredChild latest) cut last newCut ORetireTag
+        (retireChecked latest) sameCut goodCut of
+        MkCheckedExtensionalStep newEnd checked newEndpoint =>
+          finish newCut newEnd copyTrace copied word
+            (MkForeignRetire (retiredChild latest) (retiredPayload latest)
+              (trans (sym (extensionalLookup sameCut (retiredChild latest))) (retireFound latest))
+              (retireParent latest) (retireForeign latest) (retireDifferent latest) goodCut checked)
+            Refl newEndpoint
+  where
+    0 finish :
+      (newCut, newEnd : SystemState name key value world error) ->
+      (copyTrace : Transitions current newCut) -> (copy : RetireSpine nameEq keyEq root owner m copyTrace) ->
+      (0 word : nativeActionWord (retireSpineTrail earlier) = nativeActionWord (retireSpineTrail copy)) ->
+      (late : ForeignRetire name key world error value nameEq keyEq root owner newCut newEnd) ->
+      (0 label : retiredChild latest = retiredChild late) ->
+      (0 endpoint : RegistryExtensional name key world error value nameEq last newEnd) ->
+      ReplayedRetireSpine name key world error value nameEq keyEq root owner (S m) {current} (RetireSnoc earlier latest)
+    finish newCut newEnd copyTrace copy word late label endpoint = MkReplayedRetireSpine newEnd
+      (appendTransitions copyTrace (MoreTransitions (foreignRetireEdge late) NoTransitions))
+      (RetireSnoc copy late)
+      (trans (nativeWordAppend (retireSpineTrail earlier)
+        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (foreignRetireEdge latest) NoTransitions
+          (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd last)))
+        (trans (cong (\actions => actions ++ [ORetire (retiredChild latest)]) word)
+          (trans (cong (\child => nativeActionWord (retireSpineTrail copy) ++ [ORetire child]) label)
+            (sym (nativeWordAppend (retireSpineTrail copy)
+              (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep newCut (foreignRetireEdge late) NoTransitions
+                (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd newEnd)))))))
+      endpoint (checkedActionTargetValid nameEq keyEq (ORetire (retiredChild late)) newCut newEnd ORetireTag (retireChecked late))
