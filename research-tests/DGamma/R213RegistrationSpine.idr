@@ -207,3 +207,17 @@ checkedEdgeByTag first action tag passed =
     select Nothing known accepted = case accepted of Refl impossible
     select (Just (actual, next)) known accepted = case accepted of
       Refl => rewrite known in Refl
+
+public export
+0 licensedPut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  (first : SystemState name key value world error) ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  map fst (checkedApplyAction @{nameEq} @{keyEq} action first) = Just tag ->
+  RegistrationStepProvenance protocol nameEq action first ->
+  {last : SystemState name key value world error} ->
+  LicensedActions protocol nameEq keyEq (licensedNext @{nameEq} @{keyEq} first action) last ->
+  LicensedActions protocol nameEq keyEq first last
+licensedPut {nameEq} {keyEq} first action tag passed license tail =
+  LicensedHead action tag (checkedEdgeByTag @{nameEq} @{keyEq} first action tag passed) license tail
