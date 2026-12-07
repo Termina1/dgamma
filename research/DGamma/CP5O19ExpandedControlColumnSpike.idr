@@ -21,6 +21,7 @@ import DGamma.CP5O19ExpandedControlReplaySpike
 import DGamma.CP5O19ExpandedControlRowSpike
 import DGamma.CP5O19AttachedTransportSpike
 import DGamma.CP5O19WholeBlockSpike
+import DGamma.CP5O19ReachedBlocksSpike
 import Data.List
 import Data.Maybe
 import Data.Nat
@@ -114,3 +115,32 @@ o19ControlColumnRelease {before} release row removed =
       (mixedRowRight (wordRow (controlWord row))) NoTransitions
       (trans (mixedRowAction (wordRow (controlWord row))) removed) Refl)
     (controlAtCut row)
+
+||| Reconstruct installedness over the real reached singleton. It comes from
+||| the reached bundle's own alignment and the physical row decomposition,
+||| not from an independent target state or a proposed control certificate.
+export
+0 o19ControlColumnInstalled :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceFinal, before, rightBefore, rightAfter : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> (earlier : Transitions initial before) ->
+  {spine : Transitions before rightBefore} -> {right : Transition rightBefore rightAfter} ->
+  {later : Transitions rightAfter sourceFinal} -> {controlled : name} -> {fiber : Fiber name key value world error} ->
+  (row : O19ControlWordRow name key world error value protocol nameEq keyEq source earlier spine right later controlled fiber) ->
+  {action : Action name key value world error} -> O19LocalControl controlled action -> transitionAction right = action ->
+  (actor : name) -> installedAt @{nameEq} actor before = True ->
+  InstalledTrace name key world error value nameEq keyEq actor (MoreTransitions (mixedRowRight (wordRow (controlWord row))) NoTransitions)
+o19ControlColumnInstalled {name} {key} {world} {error} {value} nameEq keyEq protocol earlier row control labelled actor atStart =
+  o19InstalledNoUnloadTrace nameEq keyEq actor (MoreTransitions (mixedRowRight (wordRow (controlWord row))) NoTransitions)
+    (fst (alignedAppendSplit (MoreTransitions (mixedRowRight (wordRow (controlWord row))) NoTransitions) (mixedRowRest (wordRow (controlWord row)))
+      (snd (alignedAppendSplit earlier (MoreTransitions (mixedRowRight (wordRow (controlWord row))) (mixedRowRest (wordRow (controlWord row))))
+        (replace {p = AlignedTransitions name key world error value nameEq keyEq}
+          (sym (mixedRowDecomposition (wordRow (controlWord row)))) (replayAligned (cursorBundle (mixedRowCursor (wordRow (controlWord row))))))))))
+    (NoParentUnloadStep (mixedRowRight (wordRow (controlWord row))) NoTransitions
+      (\closing => notUnload control (trans (sym (trans (mixedRowAction (wordRow (controlWord row))) labelled)) closing))
+      NoParentUnloadEnd) atStart
+  where
+    0 notUnload : {action : Action name key value world error} -> O19LocalControl controlled action -> action = LUnload actor -> Void
+    notUnload LocalRetire nope = case nope of Refl impossible
+    notUnload LocalRemove nope = case nope of Refl impossible
