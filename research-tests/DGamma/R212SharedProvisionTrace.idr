@@ -196,3 +196,9 @@ public export
 r212SourceYield = MkParentRegistrationYield
   (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView))
   Refl r174ProvisionParentStep [] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
+
+public export
+0 r212EdgeAt : (index : Fin 12) ->
+  Transition (r212FixtureState (finToNat index)) (r212FixtureState (S (finToNat index)))
+r212EdgeAt index = Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (r212PlannedAction (finToNat index)) (r212PlannedTag (finToNat index)) (r212CheckedAt index)
