@@ -144,3 +144,16 @@ data NativeLabelSpine :
     (head : Transition first middle) -> (rest : Transitions middle last) ->
     (0 observed : label (transitionAction head) (transitionTag head)) -> NativeLabelSpine label rest ->
     NativeLabelSpine label (MoreTransitions head rest)
+
+public export
+0 nativeLabelsToLocal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (label : Action name key value world error -> RuleTag -> Type) ->
+  NativeLabelSpine label trace -> O19LocalLabels label trace
+nativeLabelsToLocal label labels = o19OneSidedNativeLabels label (\edge, occurs => walk labels edge occurs)
+  where
+    0 walk : {before, afterState, start, end : SystemState name key value world error} ->
+      {line : Transitions start end} -> NativeLabelSpine label line ->
+      (edge : Transition before afterState) -> OccursIn edge line -> label (transitionAction edge) (transitionTag edge)
+    walk (NativeLabelsStep head rest observed tail) _ OccursHere = observed
+    walk (NativeLabelsStep head rest observed tail) edge (OccursLater later) = walk tail edge later
