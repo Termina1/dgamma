@@ -178,3 +178,19 @@ retireTailNoLife actor (RetireSnoc earlier latest) =
     extend NoLifecycleByEnd edge notOwned = NoLifecycleByStep edge NoTransitions notOwned NoLifecycleByEnd
     extend (NoLifecycleByStep step rest other later) edge notOwned =
       NoLifecycleByStep step (appendTransitions rest (MoreTransitions edge NoTransitions)) other (extend later edge notOwned)
+
+||| The suffix stays literally the same while splitting off the attached body.
+public export
+0 episodeAttachSplit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {initial, boundary, end, last : SystemState name key value world error} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor component initial boundary) ->
+  (bundle : Transitions boundary end) -> (suffix : Transitions end last) ->
+  appendTransitions (priorToBegin source) (MoreTransitions (beginTransition (checkedBegin source))
+    (appendTransitions (appendTransitions (releaseCore source) bundle) suffix)) =
+  appendTransitions (episodePrefixTrace source) (appendTransitions bundle suffix)
+episodeAttachSplit source bundle suffix =
+  trans (cong (\rest => appendTransitions (priorToBegin source) (MoreTransitions (beginTransition (checkedBegin source)) rest))
+    (appendTransitionsAssociative (releaseCore source) bundle suffix))
+    (sym (appendTransitionsAssociative (priorToBegin source)
+      (MoreTransitions (beginTransition (checkedBegin source)) (releaseCore source)) (appendTransitions bundle suffix)))
