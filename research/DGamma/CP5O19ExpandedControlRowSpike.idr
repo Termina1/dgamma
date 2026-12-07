@@ -11,6 +11,8 @@ import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19AdjacentReplayProducerSpike
 import DGamma.CP5O19CartesianCursorSpike
 import DGamma.CP5O19CartesianSitePlanSpike
+import DGamma.CP5O19CartesianNumericSpike
+import DGamma.CP5O19OrdinalPlanSpike
 import DGamma.CP5O19CartesianWordRowSpike
 import DGamma.CP5O19MixedRowDispatcherSpike
 import DGamma.CP5O19ReplayObservationSpike
@@ -253,3 +255,25 @@ o19SanctionedBornControlRow nameEq keyEq protocol swap safety current earlier sp
       (fiber ** found) => (fiber ** o19BubbleControlWordRow nameEq keyEq protocol (cursorTrace current) earlier spine right later exact
         (cursorBundle current) (cursorUnique current) (actorLeft swap) controlled control labelled fiber found classes
         (o19SanctionedBirthControlDistinct swap safety birth bornHere controlled component inserted))
+
+||| Pull an authentic target occurrence through the actual finite chain.
+||| The arithmetic is tied to the sealed origin map at EVERY node.
+export
+0 o19FiniteSiteOrigin :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, sourceFinal, targetFinal : SystemState name key value world error} ->
+  {source : Transitions initial sourceFinal} -> {target : Transitions initial targetFinal} ->
+  (derivation : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  {action : Action name key value world error} -> (occurrence : LocatedActionOccurrence action target) ->
+  locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence derivation) occurrence) =
+    o19SitesPull (o19CrossingSites derivation) (locatedActionOrdinal occurrence)
+o19FiniteSiteOrigin FiniteAdjacentSwapDone occurrence = Refl
+o19FiniteSiteOrigin (FiniteAdjacentSwapStep source earlier left right later orientation diamond result target tail) occurrence =
+  trans (o19AdjacentSourceOrdinalExact (transitionCount earlier)
+    (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) occurrence))
+    (locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence result)
+      (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) occurrence)))
+    (operationalOrdinalRelation (swappedOccurrenceFold result) (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) occurrence)))
+    (cong (\position => fst (adjacentSwapOrdinalExhaustive (transitionCount earlier) position))
+      (o19FiniteSiteOrigin tail occurrence))
