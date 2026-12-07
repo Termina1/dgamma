@@ -61,3 +61,14 @@ public export
    rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 0 r213LeftTailControlPassage = Just (LBegin 0),
    rawClosingActionAt Nat ToyKey ToyRuntime String ToyValue 1 r213LeftTailControlPassage = Just (ORemove 6))
 r213LeftTailPassageWords = (Refl, Refl, Refl, Refl)
+
+||| This alternate native one-sided source ends with the original right
+||| selected core, not a second nonempty forced tail.
+public export
+0 r213LeftOnlyBoundary :
+  (RegistrationDiscipline r174ProvisionProtocol (the (DecEq Nat) %search) (licensedTrace r213LeftOnlyPlan),
+   ActorLifecycleCore (the (DecEq Nat) %search) 0 (licensedTrace r213PairRightCore),
+   supportedActiveAt @{the (DecEq Nat) %search} 4 (r213PairCut 15) = True,
+   supportedActiveAt @{the (DecEq Nat) %search} 0 (r213PairCut 15) = True,
+   quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 15) = True)
+r213LeftOnlyBoundary = (checkedLicensedDiscipline r213LeftOnlyPlan Refl, fst r213PairRightGrammar, Refl, Refl, Refl)
