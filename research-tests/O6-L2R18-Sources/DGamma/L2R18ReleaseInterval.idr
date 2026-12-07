@@ -55,3 +55,25 @@ appendOwnedReleaseTrace right (ExtendedChildRetireStep step rest child fiber fou
 appendOwnedReleaseTrace right (ExtendedChildRemoveStep step rest child fiber found parent actual later) rightOwned =
   ExtendedChildRemoveStep step (appendTransitions rest right) child fiber found parent actual
     (appendOwnedReleaseTrace right later rightOwned)
+
+||| Locate the selected life in the core that now ends in the actual release.
+||| Its ordinal is strictly below the release's local prefix count.
+export
+0 locateEarlierNativeLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, source, target : SystemState name key value world error} -> {actor : name} ->
+  {pre : Transitions first source} ->
+  (releaseStep : Transition source target) -> (0 life : EarlierNativeLife actor pre) ->
+  (action : Action name key value world error **
+    (occurrence : LocatedActionOccurrence action (appendTransitions pre (MoreTransitions releaseStep NoTransitions)) **
+      (isLifecycleAction action = True, actionOwner action = actor,
+       LT (locatedActionOrdinal occurrence) (transitionCount pre))))
+locateEarlierNativeLife {first} releaseStep (EarlierLifeHere {middle} step rest lifecycle owner) =
+  (transitionAction step **
+    (MkLocatedActionOccurrence first middle NoTransitions step
+      (appendTransitions rest (MoreTransitions releaseStep NoTransitions)) Refl Refl **
+        (lifecycle, owner, LTESucc LTEZero)))
+locateEarlierNativeLife releaseStep (EarlierLifeThere step later) =
+  case locateEarlierNativeLife releaseStep later of
+    (action ** (MkLocatedActionOccurrence before afterState preLife lifeStep suffix actual split ** (lifecycle, owner, earlier))) =>
+      (action ** (MkLocatedActionOccurrence before afterState (MoreTransitions step preLife) lifeStep suffix actual
+        (cong (MoreTransitions step) split) ** (lifecycle, owner, LTESucc earlier)))
