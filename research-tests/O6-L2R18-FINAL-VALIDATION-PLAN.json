@@ -1,0 +1,269 @@
+{
+  "freshSourceHead": "815d0431e2d795549983c261d0f6875783e38ede",
+  "base": "29bec56baca58a3aca3bf2347de88982abd50560",
+  "observedUpstream": "fae4ecb93050dedb40da26db8660011551d952d4",
+  "createdUTC": "2026-12-07T16:20:08.361108+00:00",
+  "policy": "Second shift past full L2R16 validation: changed/new + all reverse transitive dependents + guarded seeded package",
+  "moduleInventoryScanned": 778,
+  "targets": [
+    {
+      "unit": "V1800",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr",
+      "module": "DGamma.L2R18HistoryCut",
+      "sha256": "5e2bb6a39c7d815de32f1fe3c9cfcfe709a35b279a38f988b78b673fc8c039db",
+      "cause": "changed/new",
+      "dependencies": []
+    },
+    {
+      "unit": "V1801",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18LifecycleShapes.idr",
+      "module": "DGamma.L2R18LifecycleShapes",
+      "sha256": "599fee276f64f864769d99991bd7df29b50f97c6ed2b09b5a63decc6418496e4",
+      "cause": "changed/new",
+      "dependencies": []
+    },
+    {
+      "unit": "V1802",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr",
+      "module": "DGamma.L2R18NativePassage",
+      "sha256": "ba97ad5ef556a317cf7a786a5edf40c74a24554877b60e2dfd98f3960c80acf5",
+      "cause": "changed/new",
+      "dependencies": []
+    },
+    {
+      "unit": "V1803",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr",
+      "module": "DGamma.L2R18AnchorPassage",
+      "sha256": "49809cab7ad78c877029666a01670fb7e28b218e109c4a988303c3096be160cd",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18NativePassage"
+      ]
+    },
+    {
+      "unit": "V1804",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr",
+      "module": "DGamma.L2R18PacketLifecycle",
+      "sha256": "56e46f96a835e341ca99dcbc16654ad5ef2862b6a72c402ffd493feaaa600f4d",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18LifecycleShapes"
+      ]
+    },
+    {
+      "unit": "V1805",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18PhaseLexMove.idr",
+      "module": "DGamma.L2R18PhaseLexMove",
+      "sha256": "08af0b7e7af7e26ffce6e3eb6c2c6c85a3abdef5fb868aa2e774555d9429f0db",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18NativePassage"
+      ]
+    },
+    {
+      "unit": "V1806",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr",
+      "module": "DGamma.L2R18ReleaseInterval",
+      "sha256": "a7e9fea9bfa9ca4778bef40f486003c21929bbc3fa128116462ba9f09916a5d7",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18HistoryCut"
+      ]
+    },
+    {
+      "unit": "V1807",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr",
+      "module": "DGamma.L2R18ForcedPhases",
+      "sha256": "943130623c626d5fff652b0c861c2036c666cd7c3d6fc7ae83f8146744aac482",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18ReleaseInterval"
+      ]
+    },
+    {
+      "unit": "V1808",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18QuietPacketFixture.idr",
+      "module": "DGamma.L2R18QuietPacketFixture",
+      "sha256": "31ca6ef61773f5ae5a0d5b0216e66a3d60a3f72f680ebacfd420828db2441651",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18PacketLifecycle"
+      ]
+    },
+    {
+      "unit": "V1809",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr",
+      "module": "DGamma.L2R18LocalIntervals",
+      "sha256": "74ee8c25897c4da309b0a0733e51dcdfd8e28f8cd9b79eacc51dae3493143b3e",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18AnchorPassage",
+        "DGamma.L2R18ForcedPhases",
+        "DGamma.L2R18NativePassage"
+      ]
+    },
+    {
+      "unit": "V1810",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18ProducedFixtures.idr",
+      "module": "DGamma.L2R18ProducedFixtures",
+      "sha256": "48e46b3d271a4a036fc0964e10984a3aef29c4d5d75612f3e06604e3178a3f1c",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18ForcedPhases"
+      ]
+    },
+    {
+      "unit": "V1811",
+      "path": "research-tests/O6-L2R18-Sources/DGamma/L2R18LexFixtures.idr",
+      "module": "DGamma.L2R18LexFixtures",
+      "sha256": "24d9fa9170ddc73c94f6e85a1d049e464f232c80b2b8453320ef1c5640dfbe52",
+      "cause": "changed/new",
+      "dependencies": [
+        "DGamma.L2R18AnchorPassage",
+        "DGamma.L2R18ForcedPhases",
+        "DGamma.L2R18LocalIntervals",
+        "DGamma.L2R18NativePassage",
+        "DGamma.L2R18PhaseLexMove"
+      ]
+    }
+  ],
+  "directChanged": 12,
+  "additionalDependents": 0,
+  "unchangedOutOfClosure": 766,
+  "priorL2R16": {
+    "seal": "a9e789a973d5bb8f0d26e0a9a0ef8be2c26cc1f0",
+    "passed": 194,
+    "total": 200,
+    "blockers": [
+      {
+        "path": "research-tests/DGamma/L2R1R191Relocation.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R11-Sources/DGamma/L2R11R191Inventory.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Segments.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12InventoryDomain.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12ClosedFold.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      },
+      {
+        "path": "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Whole.idr",
+        "externalBlockers": [
+          "DGamma.CP5O19OriginalBlockClassSpike",
+          "DGamma.R172O17OpenParentRootReuseCandidate"
+        ],
+        "status": "BLOCKED-ON-R206",
+        "oldEvidence": "O6-L2R16-RECHECK-STATE.json"
+      }
+    ],
+    "recheckedByThisShift": false
+  },
+  "priorL2R17": {
+    "freshAccepted": 13,
+    "head": "8de8fe1f6fed6ec0e0dd86d31047b77a80fe2fcd",
+    "recheckedThisShift": false
+  },
+  "intentionalExclusion": "No cold or full retained-tree rebuild; never target or mutate CP4SupportSolution. A seeded no-Building package run is not fresh package-member elaboration.",
+  "sealedProduction": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "cp3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "cp3StatementChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "protectedModuleHashes": {
+      "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+      "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+      "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+      "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+      "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+    },
+    "regions": {
+      "adjacentSwapSuffixSpike": {
+        "bytes": 1470,
+        "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+      },
+      "O19Body": {
+        "bytes": 1286,
+        "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+      },
+      "ReplayedCanonicalEndpointBridge": {
+        "bytes": 3243,
+        "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+      },
+      "LocalDiamond": {
+        "bytes": 1561565,
+        "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+      },
+      "DeletionChain": {
+        "bytes": 1991779,
+        "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+      }
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ],
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    }
+  },
+  "closedSource": true
+}
