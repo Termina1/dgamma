@@ -80,3 +80,57 @@ pairedEpisodeMember {name} {key} {world} {error} {value} {nameEq} {keyEq} {actor
     installed = InstalledStep (OInsert seed Root firstComp) OInsertTag firstCheck (MoreTransitions secondEdge NoTransitions)
       installedAtRelease (InstalledStep (OInsert later Root nextComp) OInsertTag secondCheck NoTransitions installedAfterFirst
         (InstalledEnd (installedAfterNonLife nameEq keyEq actor (OInsert later Root nextComp) OInsertTag afterFirst afterSecond Refl secondCheck installedAfterFirst)))
+
+||| The normalized ordered group has a genuine PlacedBundle. Both entries
+||| are computed from the checked terminal trail; the second is covered by
+||| its rank, not by using the first occurrence as a surrogate.
+public export
+0 groupTerminalPlaced : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor, seed, later : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n : Nat} ->
+  {initial, boundary, afterFirst, oldEnd : SystemState name key value world error} -> {oldTrace : Transitions initial oldEnd} ->
+  (source : ReleaseEpisode name key world error value nameEq keyEq actor firstComp initial boundary) ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace source)} ->
+  {start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace} ->
+  {0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)} ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq actor firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (normal : GroupNormalization name key world error value nameEq keyEq seed later actor firstComp nextComp n base firstCheck start) ->
+  (0 originalActive : supportedActiveAt @{nameEq} actor oldEnd = True) ->
+  PlacedBundle name key world error value nameEq keyEq
+    (groupSchedule {nameEq} {keyEq} {seed} {later} {owner = actor} {firstComp} {nextComp} base firstCheck
+      (RetireEmpty afterFirst) (groupSecondCheck normal) (groupSuffixRun normal)) (transitionCount (episodePrefixTrace source))
+groupTerminalPlaced {name} {key} {world} {error} {value} {nameEq} {keyEq} {actor} {seed} {later} {firstComp} {nextComp}
+  {boundary} {afterFirst} source {base} {firstCheck} ready skipNext normal originalActive =
+  MkPlacedBundle (OInsert seed Root firstComp) cut member bundleTrail Refl
+    (twoBirthPlacedCatalog nameEq keyEq actual (MkRootCatalogEntry cut seed firstComp) (MkRootCatalogEntry (S cut) later nextComp) cut
+      (trans (groupCatalog observed) (cong (\c => [MkRootCatalogEntry c seed firstComp, MkRootCatalogEntry (S c) later nextComp])
+        (plusZeroRightNeutral cut)))
+      (trans (cong (anchorOf nameEq keyEq actual) (sym (plusZeroRightNeutral cut)))
+        (trans (groupFirstAnchor observed) (cong Just (sym (releaseCompletesPrefix ready)))))
+      (trans (cong (\c => anchorOf nameEq keyEq actual (S c)) (sym (plusZeroRightNeutral cut)))
+        (trans (groupLaterAnchor observed) (cong Just (sym (releaseCompletesPrefix ready))))))
+  where
+    0 cut : Nat
+    cut = transitionCount (episodePrefixTrace source)
+    0 firstEdge : Transition boundary afterFirst
+    firstEdge = Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck
+    0 nextEdge : Transition afterFirst (groupAfterSecond normal)
+    nextEdge = Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (groupSecondCheck normal)
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions (episodePrefixTrace source) (MoreTransitions firstEdge (MoreTransitions nextEdge (groupSuffix normal))))
+    actual = groupSchedule {nameEq} {keyEq} {seed} {later} {owner = actor} {firstComp} {nextComp} base firstCheck
+      (RetireEmpty afterFirst) (groupSecondCheck normal) (groupSuffixRun normal)
+    0 observed : GroupForcing name key world error value nameEq keyEq actual
+      (MkRootCatalogEntry (cut + 0) seed firstComp) (MkRootCatalogEntry (S (cut + 0)) later nextComp) (S (soleReleaseSlot ready))
+    observed = groupForcingFromRelease base ready skipNext firstCheck (RetireEmpty afterFirst) (groupSecondCheck normal) (groupSuffixRun normal)
+    0 member : DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value nameEq keyEq
+      (appendTransitions (episodePrefixTrace source) (MoreTransitions firstEdge (MoreTransitions nextEdge (groupSuffix normal))))
+      (OInsert seed Root firstComp) cut
+    member = pairedEpisodeMember source firstCheck (groupSecondCheck normal) (groupSuffix normal)
+      (retireTailNoLife actor (groupSuffixRun normal))
+      (trans (sym (activeByExtensional nameEq actor (fst (retirePathTerminalFacts (groupPath normal))))) originalActive)
+    0 bundleTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (memberBundle member)
+    bundleTrail = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary firstEdge (MoreTransitions nextEdge NoTransitions)
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep afterFirst nextEdge NoTransitions
+        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (groupAfterSecond normal)))
