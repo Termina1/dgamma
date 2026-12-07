@@ -3,6 +3,8 @@ module DGamma.CP5O19OneSidedColumnsSpike
 import DGamma.Core
 import DGamma.CP5O19ExpandedCartesianSpike
 import DGamma.CP5O19OneSidedRootRowSpike
+import DGamma.CP5O19ExpandedWholeSpike
+import DGamma.CP5O19WholeBlockSpike
 import DGamma.CP5O19OriginalBlockClassSpike
 import Data.List.Elem
 import DGamma.Calculus
@@ -396,3 +398,21 @@ o19OneSidedSelectedColumns nameEq keyEq protocol swap source blocks bundle safet
     (o19ActualBlockSpines (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
       (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) (safetyBlocksOrdered safety))
     (safetyBlocksAdjacent safety) leftClass (o19SelectedAttachedLabels nameEq keyEq protocol swap source blocks bundle safety unique attached)
+
+export
+0 o19WholeFromOneSidedAttached :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  O19LocalLabels (O19OwnedPaperLabel (actorLeft swap)) (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  O19SelectedAttachedBody name key world error value nameEq (actorRight swap) (actorLeft swap)
+    (blockBody (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) ->
+  O19WholeBlockUnconditionalObligation name key world error value nameEq keyEq protocol swap source blocks bundle safety unique
+o19WholeFromOneSidedAttached nameEq keyEq protocol swap source blocks bundle safety unique leftClass attached =
+  o19WholeFromExpandedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique
+    (o19OneSidedSelectedColumns nameEq keyEq protocol swap source blocks bundle safety unique leftClass attached)
