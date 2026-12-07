@@ -245,3 +245,41 @@ record O19MeasuredBlock
   measuredBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected trace
   0 measuredStart : transitionCount (traceBeforeBlock measuredBlock) = start
   0 measuredWidth : actorBlockTransitionCount measuredBlock = width
+
+||| From checked cuts, obtain the full core-only location, installedness,
+||| outside-lifecycle, final activity, and exact counts simultaneously.
+export
+0 o19MeasureReachedCore :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) -> (selected : name) ->
+  {first, sourceLast, targetLast, before, rangeEnd : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (target : Transitions first targetLast) ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (targetBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq target) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq selected source) ->
+  ActorLifecycleCore nameEq selected (blockBody block) ->
+  (earlier : Transitions first before) -> (middle : Transitions before rangeEnd) -> (later : Transitions rangeEnd targetLast) ->
+  (exact : appendTransitions earlier (appendTransitions middle later) = target) ->
+  (range : O19BeginRange name key world error value nameEq keyEq selected middle (o19ActionWord (blockBody block))) ->
+  NoLifecycleBy selected earlier -> NoLifecycleBy selected later ->
+  O19MeasuredBlock name key world error value nameEq keyEq selected target (transitionCount earlier) (transitionCount middle)
+o19MeasureReachedCore nameEq keyEq protocol selected source target chain sourceBundle targetBundle unique block core earlier middle later exact range noEarlier noLater =
+  measure (ActorWithoutForcedRoots (rangeBody range) (o19ReplayCoreGrammar nameEq keyEq protocol source target chain sourceBundle targetBundle unique selected
+    (prefixToBlockOpening block) (blockBody block) (traceAfterBlock block)
+    (appendTransitions earlier (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)) (rangeBody range) later
+    (trans (appendTransitionsAssociative (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)
+      (appendTransitions (blockBody block) (traceAfterBlock block))) (blockDecomposition block))
+    (trans (appendTransitionsAssociative earlier (MoreTransitions (beginTransition (rangeOpening range)) NoTransitions)
+      (appendTransitions (rangeBody range) later))
+      (trans (cong (\segment => appendTransitions earlier (appendTransitions segment later)) (rangeDecomposition range)) exact))
+    (rangeBodyWord range) core))
+  where
+    0 measure : (grammar : ActorLifecycleOnly nameEq selected (rangeBody range)) ->
+      O19MeasuredBlock name key world error value nameEq keyEq selected target (transitionCount earlier) (transitionCount middle)
+    measure grammar = case o19LocatedReachedGrammarCounts nameEq keyEq protocol selected source target chain
+      sourceBundle block earlier middle later exact range grammar noEarlier noLater of
+        (start, width) => MkO19MeasuredBlock
+          (o19LocatedReachedFromGrammar nameEq keyEq protocol selected source target chain sourceBundle block earlier middle later exact range grammar noEarlier noLater)
+          start width
