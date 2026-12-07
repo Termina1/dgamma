@@ -47,3 +47,11 @@ scanNoParentRecovery parent (MoreTransitions step rest) =
       Nothing => Nothing
       Just tail => Just (NoParentRecoveryStep step rest
         (\observed => excluded (recoveryOwnerSound step parent observed)) tail)
+
+0 observedRetirement : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name => (action : Action name key value world error) -> (child : name) ->
+  Maybe (action = ORetire child)
+observedRetirement (ORetire found) child = case decEq found child of
+  Yes exact => Just (cong ORetire exact)
+  No different => Nothing
+observedRetirement _ _ = Nothing
