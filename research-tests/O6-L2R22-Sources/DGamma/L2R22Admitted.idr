@@ -10,6 +10,8 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5RootCatalog
 import DGamma.L2R5CurrentCut
 import DGamma.L2R5Extensional
 import DGamma.L2R6Anchors
@@ -20,6 +22,7 @@ import DGamma.L2R18NativePassage
 import Data.List
 import Data.Nat
 import Decidable.Equality
+import Decidable.Decidable
 
 %default total
 %unbound_implicits off
@@ -62,3 +65,48 @@ export
   (trace : Transitions first last) -> length (replayActionWord trace) = transitionCount trace
 indexedWordCount NoTransitions = Refl
 indexedWordCount (MoreTransitions (Fired ne ke action tag checked) rest) = cong S (indexedWordCount rest)
+
+||| Upgrade a literal indexed local passage once its source crossing,
+||| availability and exact scalar law have been derived. In particular this
+||| is not a theorem asserting the scalar law for an arbitrary passage.
+export
+0 admittedFromLiteralPassage : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldEnd, newEnd : SystemState name key value world error} ->
+  {oldTrace : Transitions initial oldEnd} -> {newTrace : Transitions initial newEnd} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace) ->
+  (newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value newTrace) ->
+  (passage : NativeRootPassage name key world error value oldTrace newTrace) ->
+  (cross : AdmittedCrossing nameEq (passageRoot passage) (passageSource passage) (passageCrossed passage)) ->
+  (0 forced : ForcedOnTrace nameEq keyEq oldTrail (S (transitionCount (passagePrefix passage)))) ->
+  (0 beforeFree : DGamma.CP5AvailabilityAwarePlacement.rootDeclaredProvisionsFree name key world error value keyEq
+     (passageComponent passage) (passageOldMiddle passage) = True) ->
+  (0 afterFree : DGamma.CP5AvailabilityAwarePlacement.rootDeclaredProvisionsFree name key world error value keyEq
+     (passageComponent passage) (passageSource passage) = True) ->
+  (remaining : Nat) -> (0 beforeLaw : totalDistance nameEq keyEq oldTrail = S remaining) ->
+  (0 afterLaw : totalDistance nameEq keyEq newTrail = remaining) ->
+  (0 endpoint : RegistryExtensional name key world error value nameEq oldEnd newEnd) ->
+  AdmittedDistanceMove name key world error value nameEq keyEq oldTrail newTrail
+admittedFromLiteralPassage {name} {key} {world} {error} {value} nameEq keyEq oldTrail newTrail
+  (MkNativeRootPassage root component action source oldMiddle oldLocal newMiddle newLocal
+    pre oldCross oldRoot newRoot newCross oldTail newTail oldRest newRest oldCrossLabel newCrossLabel oldRootLabel newRootLabel
+    oldSplit newSplit replayedWord)
+  cross forced beforeFree afterFree remaining beforeLaw afterLaw endpoint =
+  MkAdmittedDistanceMove root component (replayActionWord pre) action (replayActionWord oldTail)
+    (MkLocatedActionOccurrence source oldMiddle pre oldCross (MoreTransitions oldRoot oldTail) oldCrossLabel oldSplit)
+    (MkLocatedActionOccurrence source newMiddle pre newRoot (MoreTransitions newCross newTail) newRootLabel newSplit)
+    (sym prefixCount) (sym prefixCount) cross
+    (replace {p = ForcedOnTrace nameEq keyEq oldTrail} (cong S (sym prefixCount)) forced)
+    (trans (wordFromNativeSplit oldTrail pre oldCross oldRoot oldTail oldSplit) (cong (replayActionWord pre ++) oldWord))
+    (trans (wordFromNativeSplit newTrail pre newRoot newCross newTail newSplit) (cong (replayActionWord pre ++) newWord))
+    beforeFree afterFree (S remaining) remaining beforeLaw afterLaw Refl endpoint
+  where
+    0 prefixCount : length (replayActionWord pre) = transitionCount pre
+    prefixCount = indexedWordCount pre
+    0 oldWord : transitionAction oldCross :: transitionAction oldRoot :: replayActionWord oldTail =
+      action :: OInsert root Root component :: replayActionWord oldTail
+    oldWord = cong2 (::) oldCrossLabel (cong2 (::) oldRootLabel Refl)
+    0 newWord : transitionAction newRoot :: transitionAction newCross :: replayActionWord newTail =
+      OInsert root Root component :: action :: replayActionWord oldTail
+    newWord = cong2 (::) newRootLabel (cong2 (::) newCrossLabel
+      (trans (sym (trailObservesIndexedWord newRest)) (trans (sym replayedWord) (trailObservesIndexedWord oldRest))))
