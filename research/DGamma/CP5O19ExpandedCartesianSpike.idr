@@ -55,3 +55,14 @@ o19LocatedNativeTag (MoreTransitions head tail) step (OccursLater there) =
     (MkLocatedActionOccurrence foundBefore foundAfter earlier found later exact split ** same) =>
       (MkLocatedActionOccurrence foundBefore foundAfter (MoreTransitions head earlier)
         found later exact (cong (MoreTransitions head) split) ** same)
+
+public export
+data O19OwnedPaperLabel :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  name -> Action name key value world error -> RuleTag -> Type where
+  OwnedBeginLabel : {name, key, world, error : Type} -> {value : key -> Type} -> {owner : name} ->
+    O19OwnedPaperLabel {name} {key} {world} {error} {value} owner (LBegin owner) LBeginTag
+  OwnedIterLabel : {name, key, world, error : Type} -> {value : key -> Type} -> {owner : name} ->
+    O19OwnedPaperLabel {name} {key} {world} {error} {value} owner (LAdvance owner) LIterTag
+  OwnedFinishLabel : {name, key, world, error : Type} -> {value : key -> Type} -> {owner : name} ->
+    O19OwnedPaperLabel {name} {key} {world} {error} {value} owner (LAdvance owner) LFinishTag
