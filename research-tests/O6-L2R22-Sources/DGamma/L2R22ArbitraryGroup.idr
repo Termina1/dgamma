@@ -82,3 +82,37 @@ orderedTailTrail {nameEq} {keyEq} (OrderedTailBirth {cut} {rest} root comp delay
   appendAvailability (retireSpineTrail delay)
     (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut (Fired nameEq keyEq (OInsert root Root comp) OInsertTag checked)
       rest (orderedTailTrail more))
+
+||| Scanning one native gap consumes exactly that many physical ordinals.
+||| No release appears in the gap or its following root birth.
+export
+0 delayedBirthScans : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner, root : name} -> {n : Nat} ->
+  {initial, boundary, first, cut, born, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {delayTrace : Transitions first cut} -> {rest : Transitions born last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  (component, observing : Component key value world error) -> (offset, bound : Nat) ->
+  (delay : RetireSpine nameEq keyEq root owner n delayTrace) ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) cut = Just (OInsertTag, born)) ->
+  (more : OrderedGroupTail nameEq keyEq owner base rest) ->
+  (scanRootCatalog offset (appendAvailability (retireSpineTrail delay) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut
+      (Fired {before = cut} {afterState = born} nameEq keyEq (OInsert root Root component) OInsertTag checked) rest (orderedTailTrail more))) =
+    MkRootCatalogEntry (n + offset) root component :: scanRootCatalog (S (n + offset)) (orderedTailTrail more),
+   scanReleaseOrdinals nameEq keyEq observing offset bound (appendAvailability (retireSpineTrail delay) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut
+      (Fired {before = cut} {afterState = born} nameEq keyEq (OInsert root Root component) OInsertTag checked) rest (orderedTailTrail more))) =
+    scanReleaseOrdinals nameEq keyEq observing (S (n + offset)) bound (orderedTailTrail more))
+delayedBirthScans {name} {key} {world} {error} {value} {nameEq} {keyEq} {root} {n} {cut} {born} {delayTrace} {rest}
+  component observing offset bound delay checked more =
+  case retireNativeScanAppend nameEq keyEq observing offset bound (retireSpineTrail delay) next of
+    (catalog, releases) =>
+      (trans catalog (rewrite fst (snd gapFacts) in rewrite fst gapFacts in Refl),
+       trans releases (rewrite snd (snd gapFacts) in rewrite andFalseFalse ((transitionCount delayTrace + offset) < bound) in
+         cong (\ordinal => scanReleaseOrdinals nameEq keyEq observing (S (ordinal + offset)) bound (orderedTailTrail more)) (fst gapFacts)))
+  where
+    0 next : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (MoreTransitions (Fired {before = cut} {afterState = born} nameEq keyEq (OInsert root Root component) OInsertTag checked) rest)
+    next = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep cut
+      (Fired {before = cut} {afterState = born} nameEq keyEq (OInsert root Root component) OInsertTag checked) rest (orderedTailTrail more)
+    0 gapFacts : (transitionCount delayTrace = n, scanRootCatalog offset (retireSpineTrail delay) = [],
+      scanReleaseOrdinals nameEq keyEq observing offset bound (retireSpineTrail delay) = [])
+    gapFacts = retireSpineScans nameEq keyEq observing offset bound delay
