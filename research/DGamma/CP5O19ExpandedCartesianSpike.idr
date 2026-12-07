@@ -225,3 +225,10 @@ o19CertifiedOrdinaryRow nameEq keyEq protocol swap original blocks premises safe
       decomposition currentPremises currentUnique kind classes)
     (o19BubbleWordRowSites nameEq keyEq protocol swap original blocks premises safety unique source prior earlier spine right later
       decomposition currentPremises currentUnique kind classes)
+
+export
+0 o19ChildLicensorSeparation :
+  {name : Type} -> {leftOwner, rightOwner, actualLeft, licensor : name} ->
+  Not (leftOwner = rightOwner) -> actualLeft = leftOwner -> ChildOf rightOwner = ChildOf licensor ->
+  Not (actualLeft = licensor)
+o19ChildLicensorSeparation distinct leftOwned Refl equal = distinct (trans (sym leftOwned) equal)
