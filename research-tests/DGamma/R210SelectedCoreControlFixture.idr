@@ -218,3 +218,97 @@ r210CoreStructural =
     totalOnR45 NoTransitions = TraceComponentsTotalEnd
     totalOnR45 (MoreTransitions step rest) = TraceComponentsTotalStep step rest
       (\fiber, found, active, key, member => case key of _ impossible) (totalOnR45 rest)
+
+0 r210CoreIndependent :
+  {before, afterState : SystemState Nat R45Key R45Value Unit String} ->
+  {trace : Transitions before afterState} -> TraceIndependent Nat R45Key Unit String R45Value r45KeyEq trace
+r210CoreIndependent = MkTraceIndependent
+  (\left, right, distinct, leftT, rightT => r210CoreMapsCommute
+    (runTraceEffectTransformation leftT) (runTraceEffectTransformation rightT)
+    (r210CoreTransformationRespects leftT) (r210CoreTransformationRespects rightT))
+  (\left, right, distinct, stage, foreign, origin => stable stage
+    (runTraceEffectTransformation foreign) origin (runTraceEffectTransformation foreign origin) Refl)
+  where
+    0 r210CoreRelated : (left, right : EffectState Nat R45Key R45Value Unit) ->
+      EffectStateRelated r45KeyEq left right
+    r210CoreRelated (MkEffectState () leftTables) (MkEffectState () rightTables) =
+      MkEffectStateRelated Refl (\selected => trans (empty (leftTables selected)) (sym (empty (rightTables selected))))
+      where
+        0 empty : (table : CoeffectContext R45Key R45Value) -> bindings table = []
+        empty (MkCoeffectContext [] _) = Refl
+        empty (MkCoeffectContext (Bind key _ :: _) _) = case key of _ impossible
+
+    0 r210CoreTransformationRespects :
+      {before, afterState : SystemState Nat R45Key R45Value Unit String} ->
+      {trace : Transitions before afterState} -> {actor : Nat} ->
+      (transformation : TraceEffectTransformation Nat R45Key Unit String R45Value actor trace) ->
+      PartialMapsRelated (EffectStateEquivalence r45KeyEq)
+        (runTraceEffectTransformation transformation) (runTraceEffectTransformation transformation)
+    r210CoreTransformationRespects TraceIdentity related = PartialDefined related
+    r210CoreTransformationRespects (TraceGenerator generator) related =
+      replayTraceGeneratorMapRespects r45KeyEq generator related
+    r210CoreTransformationRespects (TraceCompose after before) {x} {y} related =
+      r39PartialMapsRelatedCompose {keyEq = r45KeyEq}
+        (r210CoreTransformationRespects after) (r210CoreTransformationRespects before) related
+
+    0 r210CoreMapsCommute :
+      (left, right : PartialMap (EffectState Nat R45Key R45Value Unit)) ->
+      PartialMapsRelated (EffectStateEquivalence r45KeyEq) left left ->
+      PartialMapsRelated (EffectStateEquivalence r45KeyEq) right right ->
+      PartialCommute (EffectStateEquivalence r45KeyEq) left right
+    r210CoreMapsCommute left right leftRespects rightRespects origin =
+      commuteAt left right leftRespects rightRespects origin (left origin) (right origin) Refl Refl
+
+      where
+        0 undefinedRight :
+          {result : Maybe (EffectState Nat R45Key R45Value Unit)} ->
+          PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) Nothing result ->
+          result = Nothing
+        undefinedRight PartialUndefined = Refl
+
+        0 bothDefined :
+          {first, second : EffectState Nat R45Key R45Value Unit} ->
+          {leftResult, rightResult : Maybe (EffectState Nat R45Key R45Value Unit)} ->
+          PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) (Just first) leftResult ->
+          PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) (Just second) rightResult ->
+          PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) leftResult rightResult
+        bothDefined (PartialDefined firstRelated) (PartialDefined secondRelated) =
+          PartialDefined (r210CoreRelated _ _)
+
+        0 commuteAt :
+          (left, right : PartialMap (EffectState Nat R45Key R45Value Unit)) ->
+          PartialMapsRelated (EffectStateEquivalence r45KeyEq) left left ->
+          PartialMapsRelated (EffectStateEquivalence r45KeyEq) right right ->
+          (origin : EffectState Nat R45Key R45Value Unit) ->
+          (leftResult, rightResult : Maybe (EffectState Nat R45Key R45Value Unit)) ->
+          left origin = leftResult -> right origin = rightResult ->
+          PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq)
+            (partialCompose left right origin) (partialCompose right left origin)
+        commuteAt left right leftRespects rightRespects origin Nothing Nothing leftRuns rightRuns =
+          rewrite rightRuns in rewrite leftRuns in PartialUndefined
+        commuteAt left right leftRespects rightRespects origin Nothing (Just afterRight) leftRuns rightRuns =
+          rewrite rightRuns in rewrite leftRuns in
+          rewrite undefinedRight (replace
+            {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (left afterRight)}
+            leftRuns (leftRespects (r210CoreRelated origin afterRight))) in PartialUndefined
+        commuteAt left right leftRespects rightRespects origin (Just afterLeft) Nothing leftRuns rightRuns =
+          rewrite rightRuns in rewrite leftRuns in
+          rewrite undefinedRight (replace
+            {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (right afterLeft)}
+            rightRuns (rightRespects (r210CoreRelated origin afterLeft))) in PartialUndefined
+        commuteAt left right leftRespects rightRespects origin (Just afterLeft) (Just afterRight) leftRuns rightRuns =
+          rewrite rightRuns in rewrite leftRuns in bothDefined
+            (replace {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (left afterRight)}
+              leftRuns (leftRespects (r210CoreRelated origin afterRight)))
+            (replace {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (right afterLeft)}
+              rightRuns (rightRespects (r210CoreRelated origin afterLeft)))
+
+    0 stable : {actor : Nat} ->
+      (stage : IteratorStage Nat R45Key Unit String R45Value actor trace) ->
+      (foreign : PartialMap (EffectState Nat R45Key R45Value Unit)) ->
+      (origin : EffectState Nat R45Key R45Value Unit) ->
+      (observed : Maybe (EffectState Nat R45Key R45Value Unit)) ->
+      foreign origin = observed -> IteratorOutcomeStableUnder r45KeyEq stage foreign origin
+    stable stage foreign origin Nothing exact = rewrite exact in ()
+    stable stage foreign origin (Just moved) exact = rewrite exact in
+      iteratorStageOutcomeRelated r45KeyEq stage moved origin (r210CoreRelated moved origin)
