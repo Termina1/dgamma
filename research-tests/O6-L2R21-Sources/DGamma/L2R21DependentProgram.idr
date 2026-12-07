@@ -291,3 +291,22 @@ record ProgramPacketChecks where
     (OInsert 3 (ChildOf 2) (programLeaf (Just False))) (programState early 3) = Just (OInsertTag, programState early 4)
   0 programFinish : (early : Bool) -> checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
     (LAdvance 2) (programState early 4) = Just (LFinishTag, programState early 5)
+
+||| The complete native packet checks, including successful allocation and
+||| nonempty L-Finish on both paths from the same provider environment.
+public export
+0 observingChecks : ProgramPacketChecks
+observingChecks = MkProgramPacketChecks Refl Refl Refl Refl begin spawn finish
+  where
+    0 begin : (early : Bool) -> checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+      (LBegin 2) (programState early 2) = Just (LBeginTag, programState early 3)
+    begin False = Refl
+    begin True = Refl
+    0 spawn : (early : Bool) -> checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+      (OInsert 3 (ChildOf 2) (programLeaf (Just False))) (programState early 3) = Just (OInsertTag, programState early 4)
+    spawn False = Refl
+    spawn True = Refl
+    0 finish : (early : Bool) -> checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+      (LAdvance 2) (programState early 4) = Just (LFinishTag, programState early 5)
+    finish False = Refl
+    finish True = Refl
