@@ -106,3 +106,42 @@ r213PairSourceSafetyShape = (MkCheckedEarlyApplication _ Refl,
     (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
     (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
     NoGeneratedChildEnd))))))))
+
+||| Actual unique birth coordinates, not transition-value membership.
+public export
+0 r213PairUnique : UniqueRawNameInsertions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)
+r213PairUnique = MkUniqueRawNameInsertions (\selected, leftParent, rightParent, leftComponent, rightComponent, left, right =>
+  trans (stamp selected (locatedActionOrdinal left)
+    (rawInsertionNameAtLocated Nat ToyKey ToyRuntime String ToyValue (licensedTrace r213PairPlan) selected leftParent leftComponent left))
+    (sym (stamp selected (locatedActionOrdinal right)
+      (rawInsertionNameAtLocated Nat ToyKey ToyRuntime String ToyValue (licensedTrace r213PairPlan) selected rightParent rightComponent right))))
+  where
+    birth : Nat -> Nat
+    birth 4 = 0
+    birth 0 = 1
+    birth 5 = 3
+    birth 6 = 7
+    birth 1 = 11
+    birth 2 = 15
+    birth _ = 0
+    0 stamp : (selected, position : Nat) ->
+      rawInsertionNameAt Nat ToyKey ToyRuntime String ToyValue position (licensedTrace r213PairPlan) = Just selected -> position = birth selected
+    stamp selected Z observed = case observed of Refl => Refl
+    stamp selected (S Z) observed = case observed of Refl => Refl
+    stamp selected (S (S Z)) observed = case observed of Refl impossible
+    stamp selected (S (S (S Z))) observed = case observed of Refl => Refl
+    stamp selected (S (S (S (S Z)))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S Z))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S Z)))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S Z))))))) observed = case observed of Refl => Refl
+    stamp selected (S (S (S (S (S (S (S (S Z)))))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S Z))))))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S (S Z)))))))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) observed = case observed of Refl => Refl
+    stamp selected (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))) observed = case observed of Refl => Refl
+    stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))))))) observed = case observed of Refl impossible
+    stamp selected (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S later)))))))))))))))))) observed = case observed of Refl impossible
