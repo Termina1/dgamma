@@ -234,3 +234,7 @@ record TriChecks where
     (OInsert 7 Root (triLeaf (Just 2))) (triState 11) = Just (OInsertTag, triState 12)
   0 gTail2 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (ORetire 2) (triState 12) = Just (ORetireTag, triState 13)
   0 gTail3 : checkedApplyAction @{fst triDictionaries} @{snd triDictionaries} (ORetire 3) (triState 13) = Just (ORetireTag, triState 14)
+
+public export
+0 triChecks : TriChecks
+triChecks = MkTriChecks Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl Refl
