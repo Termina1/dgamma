@@ -131,3 +131,15 @@ resolveViewInactiveReplacement {name} {key} {world} {error} {value}
       resolveView @{nameEq} @{keyEq} {value} {world} {error} selected fibers
     scan [] = Refl
     scan (wanted :: tail) = atProvider wanted tail (providerOf @{nameEq} @{keyEq} {value} {world} {error} wanted fibers) Refl (scan tail)
+
+||| Shared lifecycle payloads for a component with arbitrary declared
+||| dependencies/provisions, but an empty program and fresh inactive input.
+||| The view is truly dependent on the full declared dependency list.
+public export
+viewLifecyclePayload : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (deps, provision : CoeffectSpec key) -> (parent : Parent name) ->
+  View name (dependencies deps) -> Bool -> Fiber name key value world error
+viewLifecyclePayload deps provision parent view False =
+  setFiberLifecycle (freshFiber (MkComponent deps provision []) parent) (Reloading [] id view)
+viewLifecyclePayload deps provision parent view True =
+  setFiberLifecycle (setFiberLifecycle (freshFiber (MkComponent deps provision []) parent) (Reloading [] id view)) (Active id view)
