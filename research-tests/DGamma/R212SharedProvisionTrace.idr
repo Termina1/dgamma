@@ -115,3 +115,7 @@ public export
 r212SegmentEnd : (start, width : Nat) -> Nat
 r212SegmentEnd start Z = start
 r212SegmentEnd start (S width) = r212SegmentEnd (S start) width
+
+0 r212SegmentStartsBeforeEnd : (start, width : Nat) -> LTE start (r212SegmentEnd start width)
+r212SegmentStartsBeforeEnd start Z = reflexive
+r212SegmentStartsBeforeEnd start (S width) = lteSuccLeft (r212SegmentStartsBeforeEnd (S start) width)
