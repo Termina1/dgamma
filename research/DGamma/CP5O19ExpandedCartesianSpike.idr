@@ -496,3 +496,29 @@ o19ExpandedColumnInduction nameEq keyEq protocol swap original blocks bundle saf
         (appendTransitions earlier (MoreTransitions (mixedRowRight (wordRow (expandedRow row))) NoTransitions)) leftWord remaining suffixWord
         (o19BandAfterExpandedRow (actorLeft swap) (actorRight swap) (cursorTrace current) earlier left right rest suffix exact
           leftWord remaining suffixWord leftExact (snd (consInjective rightExact)) suffixExact leftClass remainingClass row))
+
+export
+0 o19ExpandedAdjacency :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, sourceLast, before, leftEnd, rightBefore, rightEnd : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (earlier : Transitions first before) -> (left : Transitions before leftEnd) ->
+  (gap : Transitions leftEnd rightBefore) -> (right : Transitions rightBefore rightEnd) -> (later : Transitions rightEnd sourceLast) ->
+  (appendTransitions earlier (appendTransitions left (appendTransitions gap (appendTransitions right later))) = source) ->
+  transitionCount gap = 0 ->
+  O19LocalLabels (O19OwnedPaperLabel (actorLeft swap)) left ->
+  O19LocalLabels (O19ExpandedRightLabel (actorLeft swap) (actorRight swap)) right ->
+  O19ExpandedColumns name key world error value protocol nameEq keyEq source earlier (o19ActionWord left) (o19ActionWord right) (o19ActionWord later)
+o19ExpandedAdjacency {leftEnd} {rightEnd} nameEq keyEq protocol swap source blocks bundle safety unique earlier left NoTransitions right later exact adjacent leftClass rightClass =
+  o19ExpandedColumnInduction nameEq keyEq protocol swap source blocks bundle safety unique
+    (o19InitialCursor nameEq keyEq protocol source bundle unique) earlier
+    (o19ActionWord left) (o19ActionWord right) (o19ActionWord later)
+    (MkO19ExpandedBand leftEnd rightEnd left right later exact Refl Refl Refl leftClass rightClass)
+o19ExpandedAdjacency nameEq keyEq protocol swap source blocks bundle safety unique earlier left (MoreTransitions step rest) right later exact adjacent leftClass rightClass =
+  void (uninhabited adjacent)
