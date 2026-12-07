@@ -177,3 +177,14 @@ licensedAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
 licensedAppend LicensedEnd tail = tail
 licensedAppend (LicensedHead action tag checked license rest) tail =
   LicensedHead action tag checked license (licensedAppend rest tail)
+
+||| Erase just the native evaluator guard while retaining the computed
+||| endpoint; this is not a second run with a guessed full-state equality.
+public export
+licensedNext : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name => DecEq key =>
+  (first : SystemState name key value world error) ->
+  Action name key value world error -> SystemState name key value world error
+licensedNext first action = case checkedApplyAction action first of
+  Nothing => first
+  Just (tag, next) => next
