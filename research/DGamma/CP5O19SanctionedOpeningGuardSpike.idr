@@ -16,6 +16,7 @@ import DGamma.CP4RecoveryModelTrace
 import DGamma.CP5O20BlockResolverFrameSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5O19CartesianLengthSpike
+import DGamma.CP5O19ActualCartesianSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O20BeginObservationSpike
 import DGamma.CP5RankedEarlyApplicabilitySpike
@@ -274,3 +275,45 @@ o19OpeningWindowOwnerExclusion {name} {key} {world} {error} {value} {first} {las
           (\step, there, component => noBirth step there Root component)
           (\step, there => fst (controlExcluded endFiber lateFound clean step there))
           (\step, there => snd (controlExcluded endFiber lateFound clean step there))
+
+||| Derive R208b's named exclusion on the ACTUAL original left body of an
+||| ALREADY sanctioned swap. This must not be used to construct the selector's
+||| own `safetyRightOpeningEarly` or claimed on an arbitrary reached cursor.
+export
+0 o19SanctionedLeftOwnerExclusion :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState : SystemState name key value world error} -> (source : Transitions initial finalState) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  O20AttachedRightOwnerExclusion name key world error value (actorRight swap)
+    (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+o19SanctionedLeftOwnerExclusion nameEq keyEq protocol swap source blocks bundle safety unique =
+  select (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+    (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) (safetyBlocksOrdered safety)
+    (MkBeginStep (earlyApplicationChecked (safetyRightOpeningEarly safety)))
+  where
+    0 select :
+      (left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source) ->
+      (right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source) ->
+      (order : BlockBefore name key world error value nameEq keyEq source (actorLeft swap) (actorRight swap) left right) ->
+      {earlyOut : SystemState name key value world error} -> BeginStep nameEq keyEq (actorRight swap) (blockPreStart left) earlyOut ->
+      O20AttachedRightOwnerExclusion name key world error value (actorRight swap) (blockBody left)
+    select left right order early =
+      restrict (o19OpeningWindowOwnerExclusion nameEq keyEq protocol source (traceBeforeBlock left)
+        (appendTransitions (actorBlockTrace left) (betweenBlocks order))
+        (appendTransitions (actorBlockTrace right) (traceAfterBlock right))
+        (trans (cong (appendTransitions (traceBeforeBlock left)) (appendTransitionsAssociative (actorBlockTrace left) (betweenBlocks order)
+          (appendTransitions (actorBlockTrace right) (traceAfterBlock right)))) (o19ActualBlockSpines left right order))
+        bundle unique (actorRight swap) early (blockOpening right))
+      where
+        0 restrict : O20AttachedRightOwnerExclusion name key world error value (actorRight swap)
+          (appendTransitions (actorBlockTrace left) (betweenBlocks order)) ->
+          O20AttachedRightOwnerExclusion name key world error value (actorRight swap) (blockBody left)
+        restrict excluded = MkO20AttachedRightOwnerExclusion
+          (\step, there, component => excludesRightRootInsert excluded step (appendLeftOccurrenceEmbedding (actorBlockTrace left) (betweenBlocks order) step (OccursLater there)) component)
+          (\step, there => excludesRightRetire excluded step (appendLeftOccurrenceEmbedding (actorBlockTrace left) (betweenBlocks order) step (OccursLater there)))
+          (\step, there => excludesRightRemove excluded step (appendLeftOccurrenceEmbedding (actorBlockTrace left) (betweenBlocks order) step (OccursLater there)))
