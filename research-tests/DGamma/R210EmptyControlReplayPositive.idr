@@ -1,0 +1,58 @@
+module DGamma.R210EmptyControlReplayPositive
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.CP3Support
+import DGamma.CP4Support
+import DGamma.CP4SupportQuiescence
+import DGamma.CP4RecoveryEffectRespect
+import DGamma.CP4DeletionSelectedForeignLifecycleAnchorEndpoint
+import DGamma.Metatheory
+import DGamma.Unified
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5O19CartesianCursorSpike
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.R23CorrectedInternalFixturePositive
+import DGamma.R39RelationalMapAlgebraPositive
+import Data.List
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| Distinct from the R45 child fixture: two roots of the R23 genuinely
+||| empty-program, empty-key component. Actor 2 never installs.
+public export
+r210EmptyState : Nat -> SystemState Nat R23Key R23Value Unit Unit
+r210EmptyState Z = MkSystemState () emptyContext
+r210EmptyState (S Z) = MkSystemState ()
+  (insertBinding @{r23NameEq} 1 (freshFiber r23Component Root) emptyContext Refl)
+r210EmptyState (S (S Z)) = MkSystemState ()
+  (insertBinding @{r23NameEq} 2 (freshFiber r23Component Root)
+    (insertBinding @{r23NameEq} 1 (freshFiber r23Component Root) emptyContext Refl) Refl)
+r210EmptyState (S (S (S Z))) = MkSystemState ()
+  (replaceBinding @{r23NameEq} 1
+    (setFiberLifecycle (freshFiber r23Component Root) (Reloading [] id EmptyView))
+    (insertBinding @{r23NameEq} 2 (freshFiber r23Component Root)
+      (insertBinding @{r23NameEq} 1 (freshFiber r23Component Root) emptyContext Refl) Refl))
+r210EmptyState (S (S (S (S Z)))) = MkSystemState ()
+  (replaceBinding @{r23NameEq} 2 (retireFiber (freshFiber r23Component Root))
+    (replaceBinding @{r23NameEq} 1
+      (setFiberLifecycle (freshFiber r23Component Root) (Reloading [] id EmptyView))
+      (insertBinding @{r23NameEq} 2 (freshFiber r23Component Root)
+      (insertBinding @{r23NameEq} 1 (freshFiber r23Component Root) emptyContext Refl) Refl)))
+r210EmptyState (S (S (S (S (S _))))) = MkSystemState ()
+  (replaceBinding @{r23NameEq} 1
+    (setFiberLifecycle (freshFiber r23Component Root) (Active id EmptyView))
+    (replaceBinding @{r23NameEq} 2 (retireFiber (freshFiber r23Component Root))
+      (replaceBinding @{r23NameEq} 1
+      (setFiberLifecycle (freshFiber r23Component Root) (Reloading [] id EmptyView))
+      (insertBinding @{r23NameEq} 2 (freshFiber r23Component Root)
+      (insertBinding @{r23NameEq} 1 (freshFiber r23Component Root) emptyContext Refl) Refl))))
