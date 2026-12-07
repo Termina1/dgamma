@@ -375,3 +375,19 @@ observingPacket early = MoreTransitions
     OInsertTag (programChild observingChecks early))
     (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 2) LFinishTag (programFinish observingChecks early))
       NoTransitions))
+
+||| The subject's actual birth is common. Root5 changes side relative to
+||| the lifecycle+child packet, without changing its external-root order.
+public export
+0 observingRuns :
+  (Transitions (programState False 0) (programState False 6),
+   Transitions (programState False 0) (programState True 5))
+observingRuns = (MoreTransitions initial (appendTransitions (observingPacket False) (MoreTransitions late NoTransitions)),
+  MoreTransitions initial (MoreTransitions early (observingPacket True)))
+  where
+    0 initial : Transition (programState False 0) (programState False 1)
+    initial = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 2 Root observingComponent) OInsertTag (subjectInserted observingChecks)
+    0 early : Transition (programState False 1) (programState True 2)
+    early = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (programLeaf Nothing)) OInsertTag (foreignEarly observingChecks)
+    0 late : Transition (programState False 5) (programState False 6)
+    late = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (programLeaf Nothing)) OInsertTag (foreignLate observingChecks)
