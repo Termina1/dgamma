@@ -1,0 +1,58 @@
+module DGamma.CP5O19UntouchedCoreSpike
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceRankObservationSpike
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19PhysicalOriginSpike
+import DGamma.CP5O19CartesianSitePlanSpike
+import DGamma.CP5O19OrdinalPlanSpike
+import DGamma.CP5O19CartesianCursorSpike
+import DGamma.CP5O19CartesianColumnsSpike
+import DGamma.CP5O19CartesianLengthSpike
+import DGamma.CP5O19CartesianNumericSpike
+import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19ActualCartesianSpike
+import DGamma.CP5O19ExpandedWholeSpike
+import DGamma.CP5O19ExpandedCoreReachSpike
+import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5O19ExpandedControlRowSpike
+import DGamma.CP5O19OneSidedColumnsSpike
+import DGamma.CP5O19ReplayObservationSpike
+import DGamma.CP5O19ReachedBlocksSpike
+import DGamma.CP5O19WholeBlockSpike
+import DGamma.CP5O19ExpandedAssemblySpike
+import DGamma.CP5O19SameChainAssemblySpike
+import DGamma.CP5O19AttachedReachSpike
+import DGamma.CP5O19ReachedDecompositionSpike
+import DGamma.CP5O19PaperBranchCompletenessSpike
+import DGamma.CP5O19SanctionedOpeningGuardSpike
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| The literal target word of the actual expanded run; no legacy
+||| assumptions on the source pair or any untouched block.
+export
+0 o19ExpandedSwapWord :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, before : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> (earlier : Transitions first before) ->
+  (leftWord, rightWord, suffixWord : List (Action name key value world error)) ->
+  (run : O19ColumnRun name key world error value protocol nameEq keyEq source earlier leftWord rightWord suffixWord) ->
+  o19ActionWord (cursorTrace (columnCursor run)) = o19ActionWord earlier ++ (rightWord ++ (leftWord ++ suffixWord))
+o19ExpandedSwapWord earlier leftWord rightWord suffixWord run =
+  trans (sym (cong o19ActionWord (columnDecomposition run)))
+    (trans (o19ActionWordAppend earlier (appendTransitions (columnRight run) (columnRest run)))
+      (cong (o19ActionWord earlier ++) (trans (o19ActionWordAppend (columnRight run) (columnRest run))
+        (cong2 (++) (columnRightWord run) (columnRestWord run)))))
