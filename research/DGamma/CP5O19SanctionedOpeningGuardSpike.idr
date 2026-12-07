@@ -20,6 +20,7 @@ import DGamma.CP5O19ActualCartesianSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19CartesianCursorSpike
 import DGamma.CP5O19ExpandedControlReplaySpike
+import DGamma.CP5O19ExpandedControlActivationSpike
 import DGamma.CP5O20BeginObservationSpike
 import DGamma.CP5RankedEarlyApplicabilitySpike
 import Data.List
@@ -346,3 +347,39 @@ o19SanctionedControlNotRightOwnerAtOrigin nameEq keyEq protocol swap source bloc
   excludesRightRemove (o19SanctionedLeftOwnerExclusion nameEq keyEq protocol swap source blocks bundle safety unique)
     (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current)) occurrence)) there
     (trans (locatedAction (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current)) occurrence)) (cong ORemove same))
+
+||| Replay the selected control/activation orientation on the SAME reached
+||| cursor, without a separate owner-exclusion or early-guard premise. The
+||| reached left edge's literal origin must belong to the selected left body;
+||| the reached right paper activation must have the selected right owner.
+export
+0 o19SanctionedControlActivationAtOrigin :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, finalState, first, middle, last : SystemState name key value world error} -> (source : Transitions initial finalState) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks bundle) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (current : O19ReachedCursor name key world error value protocol nameEq keyEq source) ->
+  (earlier : Transitions initial first) -> (left : Transition first middle) -> (right : Transition middle last) ->
+  (later : Transitions last (cursorFinal current)) ->
+  (exact : appendTransitions earlier (MoreTransitions left (MoreTransitions right later)) = cursorTrace current) ->
+  OccursIn (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence (cursorDerivation current))
+    (locatedFirstAfterPrefix (cursorTrace current) earlier left (MoreTransitions right later) exact)))
+    (blockBody (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))) ->
+  {controlled : name} -> (action : Action name key value world error) -> O19LocalControl controlled action ->
+  (labelled : transitionAction left = action) -> PaperActivationStep right -> transitionActor right = actorRight swap ->
+  (fiber : Fiber name key value world error **
+    (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right **
+      (AdjacentSwapResult name key world error value protocol nameEq keyEq (cursorTrace current) earlier left right later diamond,
+       lookupFiber @{nameEq} controlled (registry first) = Just fiber,
+       lookupFiber @{nameEq} controlled (registry (swappedMiddle diamond)) = Just fiber)))
+o19SanctionedControlActivationAtOrigin nameEq keyEq protocol swap source blocks bundle safety unique current earlier left right later exact there
+  action control labelled activation owned =
+    o19ControlActivationReplay nameEq keyEq protocol (cursorTrace current) earlier left right later exact (cursorBundle current)
+      control labelled activation
+      (\same => o19SanctionedControlNotRightOwnerAtOrigin nameEq keyEq protocol swap source blocks bundle safety unique current
+        (locatedFirstAfterPrefix (cursorTrace current) earlier left (MoreTransitions right later) exact) there
+        (replace {p = O19LocalControl controlled} (sym labelled) control) (trans same owned))
