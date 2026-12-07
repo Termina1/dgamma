@@ -204,3 +204,19 @@ export
   DistanceIteration nameEq keyEq oldTrail newTrail -> Nat
 admittedIterationLength (IterationDone trail) = 0
 admittedIterationLength (IterationMove move rest) = S (admittedIterationLength rest)
+
+||| Exact terminal availability trail of the already existing normalization.
+public export
+0 normalizedGroupTrail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed, later, owner : name} ->
+  {firstComp, nextComp : Component key value world error} -> {n : Nat} ->
+  {initial, boundary, afterFirst, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {oldTrace : Transitions initial oldEnd} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  {0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)} ->
+  {start : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldTrace} ->
+  (normal : GroupNormalization name key world error value nameEq keyEq seed later owner firstComp nextComp n base firstCheck start) ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck)
+      (MoreTransitions (Fired nameEq keyEq (OInsert later Root nextComp) OInsertTag (groupSecondCheck normal)) (groupSuffix normal))))
+normalizedGroupTrail {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} {afterFirst} {base} {firstCheck} normal =
+  groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireEmpty afterFirst) (groupSecondCheck normal) (groupSuffixRun normal)
