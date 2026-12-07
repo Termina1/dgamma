@@ -68,3 +68,24 @@ o19ColumnPullStrictPrefix start width (S height) ordinal bound =
     rowBefore Z w index bound = void (uninhabited bound)
     rowBefore (S point) w Z bound = Refl
     rowBefore (S point) w (S index) (LTESucc bound) = cong S (rowBefore point w index bound)
+
+||| Native columns fix the suffix outside BOTH selected complete ranges.
+export
+0 o19ColumnPullAfterBand : (start, width, height, ordinal : Nat) -> LTE ((start + width) + height) ordinal ->
+  o19SitesPull (o19ColumnSites start width height) ordinal = ordinal
+o19ColumnPullAfterBand start width Z ordinal bound = Refl
+o19ColumnPullAfterBand start width (S height) ordinal bound =
+  trans (o19SitesPullAppend (o19RowSites start width) (o19ColumnSites (S start) width height) ordinal)
+    (trans (cong (o19SitesPull (o19RowSites start width)) (o19ColumnPullAfterBand (S start) width height ordinal
+      (replace {p = \base => LTE base ordinal} (sym (plusSuccRightSucc (start + width) height)) bound)))
+      (trans (o19RowSitesPull start width ordinal) (rowBeyond start width ordinal
+        (transitive (lteAddRight {m = height} (start + S width)) (replace {p = \base => LTE base ordinal}
+          (trans (sym (plusSuccRightSucc (start + width) height)) (cong (+ height) (plusSuccRightSucc start width))) bound)))))
+  where
+    0 gapOver : (lower, upper : Nat) -> LTE lower upper -> (offset : Nat ** lower + offset = upper)
+    gapOver Z upper LTEZero = (upper ** Refl)
+    gapOver (S lower) (S upper) (LTESucc enough) = case gapOver lower upper enough of
+      (offset ** split) => (offset ** cong S split)
+    0 rowBeyond : (point, w, index : Nat) -> LTE (point + S w) index -> o19RowPull point w index = index
+    rowBeyond point w index bound = case gapOver (point + S w) index bound of
+      (offset ** split) => trans (cong (o19RowPull point w) (sym split)) (trans (o19RowPullBeyond point w offset) split)
