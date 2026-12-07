@@ -119,3 +119,17 @@ export
   (phaseScanOk (fst fixtureDictionaries) (snd fixtureDictionaries) (researchAvailability (anchorTrail True)) = True,
    phaseScanOk (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) = True)
 root5LegacyScanAdmission = (Refl, Refl)
+
+||| A real next native move at the later positive coordinate: [2,1] ->
+||| [2,0]. The full external relation is root5PassageExternal; the two
+||| entire phase families here are produced by the new prefix test.
+export
+0 root5PhaseLexMove : NativePhaseLexMove Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) (researchAvailability (anchorTrail True)) (snd root5Advanced)
+  [4, 5] [2, 1] [2, 0]
+root5PhaseLexMove = MkNativePhaseLexMove 5 (Left root5PrimitivePassage) Refl
+  (fst (snd (snd root5ObservedProgress))) (snd (snd (snd root5ObservedProgress)))
+  (fst root5ObservedProgress) (fst (snd root5ObservedProgress))
+  (RootLexPast (RootLexAt (LTESucc LTEZero))) (squareEndpoint root5TerminalSquare)
+  (fst root5LegacyScanAdmission) (snd root5LegacyScanAdmission)
+  (fst root5AllPhasesFromPrefix) (snd root5AllPhasesFromPrefix)
