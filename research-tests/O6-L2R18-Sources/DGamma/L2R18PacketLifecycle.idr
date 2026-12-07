@@ -98,3 +98,21 @@ quietSideShapesFromPacket states packet initialActor = MkQuietPacketSideShapes
     0 afterChild : lookupFiber @{fst fixtureDictionaries} 2 (registry (states 1)) = Just (freshFiber (smallComponent False) Root)
     afterChild = trans (childForeignLookupFrame (fst fixtureDictionaries) (snd fixtureDictionaries) 2
       (OInsert 5 (ChildOf 2) (smallComponent False)) OInsertTag (insertEdge packet) (\same => case same of Refl impossible)) initialActor
+
+||| All four old/new shapes share the computed quiet payloads. The only
+||| additional local hypothesis is the old entry lookup of clean actor2;
+||| the actual foreign early root and child inserts transport that lookup.
+export
+0 quietLifecycleShapesFromPassage :
+  (oldStates, newStates : Nat -> SystemState Nat Bool (\key => Unit) Unit String) ->
+  {initial, oldFinal, newFinal : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (passage : PacketPassage oldStates newStates initial oldFinal newFinal) ->
+  (0 initialActor : lookupFiber @{fst fixtureDictionaries} 2 (registry (oldStates 0)) =
+    Just (freshFiber (smallComponent False) Root)) ->
+  (QuietPacketSideShapes oldStates, QuietPacketSideShapes newStates)
+quietLifecycleShapesFromPassage oldStates newStates passage initialActor =
+  (quietSideShapesFromPacket oldStates (passageOldPacket passage) initialActor,
+   quietSideShapesFromPacket newStates (passageNewPacket passage)
+     (trans (childForeignLookupFrame (fst fixtureDictionaries) (snd fixtureDictionaries) 2
+       (OInsert (passageRoot passage) Root (passageComponent passage)) OInsertTag (passageEarlyRoot passage)
+       (\same => passageForeign passage (sym same))) initialActor))
