@@ -126,3 +126,10 @@ pairRightCoreReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairRetire
 
 0 pairRightTailReads : PairReadSpine (licensedTrace r213PairRightTail)
 pairRightTailReads = PairReadHead _ _ PairInsert (PairReadHead _ _ PairRetire (PairReadHead _ _ PairRemove PairReadEnd))
+
+||| Literal append of the exact native segments, with the two Begin cells;
+||| no alternate trace, equality of registries or positional proxy.
+0 pairReads : PairReadSpine (licensedTrace r213PairPlan)
+pairReads = appendPairReads pairPrefixReads
+  (PairReadHead _ _ PairBegin (appendPairReads pairLeftCoreReads (appendPairReads pairLeftTailReads
+    (PairReadHead _ _ PairBegin (appendPairReads pairRightCoreReads pairRightTailReads)))))
