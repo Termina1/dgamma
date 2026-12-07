@@ -100,3 +100,23 @@ public export
       (isLifecycleAction action = True, actionOwner action = actor,
        LT (locatedActionOrdinal occurrence) (locatedActionOrdinal (DGamma.L2R3Attached.AttachedRelease.releaseOccurrence (episodeLocalRelease source))))))
 episodeLifeBeforeRelease source = locateEarlierNativeLife (releaseEdge source) (earlierOwnLife source)
+
+||| Orchestration cannot open or close the installed lifecycle boundary.
+public export
+0 installedAfterNonLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (before, afterState : SystemState name key value world error) ->
+  (0 notLife : isLifecycleAction action = False) ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} action before = Just (tag, afterState)) ->
+  (0 installed : installedAt @{nameEq} actor before = True) -> installedAt @{nameEq} actor afterState = True
+installedAfterNonLife nameEq keyEq actor action tag before afterState notLife checked installed =
+  preserve (installationEvolutionStep nameEq keyEq actor action tag before afterState checked) notLife
+  where
+    0 preserve : {actual : Action name key value world error} -> {kind : RuleTag} ->
+      InstallationEvolution name key world error value nameEq keyEq actor before afterState actual kind ->
+      (0 notLifecycle : isLifecycleAction actual = False) -> installedAt @{nameEq} actor afterState = True
+    preserve (RemainedUninstalled absent _) _ = absurd (trans (sym absent) installed)
+    preserve (RemainedInstalled _ later) _ = later
+    preserve OpenedInstallation Refl impossible
+    preserve ClosedInstallation Refl impossible
