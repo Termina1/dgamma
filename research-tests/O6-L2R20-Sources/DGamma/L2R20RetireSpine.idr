@@ -151,3 +151,30 @@ retireSpineOwned {nameEq} {owner} (RetireSnoc {cut} {last} earlier latest) =
   where
     0 owned : phaseActionOwner nameEq cut (ORetire (retiredChild latest)) = Just owner
     owned = rewrite retireFound latest in cong phaseParentOwner (retireParent latest)
+
+||| Relate any two fully internal native suffixes, retaining their real
+||| sources on either side. The two words need not be identified pointwise.
+export
+0 ownedSuffixesExternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {leftFirst, leftEnd, rightFirst, rightEnd : SystemState name key value world error} ->
+  {left : Transitions leftFirst leftEnd} -> {right : Transitions rightFirst rightEnd} ->
+  (nameEq : DecEq name) -> (owner : name) ->
+  (leftTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value left) ->
+  (rightTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value right) ->
+  (0 leftOwned : All (\event => fst event = Just owner) (phaseEvents nameEq leftTrail)) ->
+  (0 rightOwned : All (\event => fst event = Just owner) (phaseEvents nameEq rightTrail)) ->
+  SameExternalOrchestration nameEq left right
+ownedSuffixesExternal nameEq owner (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd leftState)
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd rightState) leftOwned rightOwned = SameExternalOrchestrationEnd
+ownedSuffixesExternal nameEq owner left@(DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd leftState)
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later)
+  leftOwned (headOwned :: tailOwned) =
+  SkipRightInternal (Fired ne ke action tag checked) rest
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner nameEq (Fired ne ke action tag checked) root)) headOwned))
+    (ownedSuffixesExternal nameEq owner left later leftOwned tailOwned)
+ownedSuffixesExternal nameEq owner
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest later)
+  right (headOwned :: tailOwned) rightOwned =
+  SkipLeftInternal (Fired ne ke action tag checked) rest
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner nameEq (Fired ne ke action tag checked) root)) headOwned))
+    (ownedSuffixesExternal nameEq owner later right tailOwned rightOwned)
