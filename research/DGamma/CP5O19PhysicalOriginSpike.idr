@@ -58,3 +58,14 @@ export
   O19PhysicalAt (locatedTransition location) (locatedActionOrdinal location) trace
 o19LocatedPhysical (MkLocatedActionOccurrence _ _ earlier step later labelled exact) =
   replace {p = O19PhysicalAt step (transitionCount earlier)} exact (o19PhysicalForPrefix earlier step later)
+
+export
+0 o19SamePhysicalMember :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last, a, b, c, d, x, y : SystemState name key value world error} ->
+  {global : Transitions first last} -> {part : Transitions x y} -> {ordinal : Nat} ->
+  {left : Transition a b} -> {right : Transition c d} ->
+  O19PhysicalAt left ordinal global -> O19PhysicalAt right ordinal global ->
+  OccursIn right part -> OccursIn left part
+o19SamePhysicalMember PhysicalHead PhysicalHead member = member
+o19SamePhysicalMember (PhysicalTail left) (PhysicalTail right) member = o19SamePhysicalMember left right member
