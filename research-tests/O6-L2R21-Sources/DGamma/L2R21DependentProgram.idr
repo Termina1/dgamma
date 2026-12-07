@@ -421,3 +421,15 @@ observingEndpoint = MkRegistryExtensional Refl found
     found 4 = Refl
     found 5 = Refl
     found (S (S (S (S (S (S other)))))) = Refl
+
+||| Examine the actual installed undo, rather than an independently chosen
+||| inverse. On the achieved True world it recovers False in both runs.
+public export
+0 observingRecoveredWorld : (early : Bool) ->
+  (case lookupFiber {key = Bool} {value = ProgramValue} {world = Bool} {error = String} @{fst fixtureDictionaries} 2 (registry (programState early 5)) of
+    Nothing => Nothing
+    Just fiber => case fiberLifecycle fiber of
+      Active accumulator _ => Just (localWorld (accumulator (MkLocalState (worldState (programState early 5)) (fiberTable fiber))))
+      _ => Nothing) = Just False
+observingRecoveredWorld False = Refl
+observingRecoveredWorld True = Refl
