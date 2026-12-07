@@ -224,3 +224,20 @@ observeGroupTail (OrderedTailDone state) = MkObservedGroupTail (DGamma.CP5Availa
   (\_, _, _ => Refl) (\_, _, member => absurd member)
 observeGroupTail (OrderedTailBirth root comp delay checked noOwnRelease more) =
   observeDelayedBirth comp delay checked noOwnRelease (observeGroupTail more)
+
+||| The physical prefix and seed stay literal. The structural tail, not a
+||| list of target roots, determines the remaining checked schedule.
+public export
+0 orderedWholeTrail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {seed : name} ->
+  {firstComp : Component key value world error} ->
+  {initial, boundary, afterFirst, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {post : Transitions afterFirst last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  ObservedGroupTail name key world error value nameEq keyEq base post ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+    (appendTransitions pre (MoreTransitions (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) post))
+orderedWholeTrail {nameEq} {keyEq} {seed} {firstComp} {boundary} {post} base firstCheck run =
+  appendAvailability base (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary
+    (Fired nameEq keyEq (OInsert seed Root firstComp) OInsertTag firstCheck) post (observedGroupTrail run))
