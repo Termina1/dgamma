@@ -55,3 +55,21 @@ observedRetirement (ORetire found) child = case decEq found child of
   Yes exact => Just (cong ORetire exact)
   No different => Nothing
 observedRetirement _ _ = Nothing
+
+||| Scan to a concrete child retirement, rejecting any preceding recovery of
+||| its parent. The successful index is exactly the traversed MoreTransitions.
+public export
+0 scanChildRetires : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name => (parent, child : name) ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> Maybe (ChildRetiresBeforeRecovery parent child trace)
+scanChildRetires parent child NoTransitions = Nothing
+scanChildRetires parent child (MoreTransitions step rest) =
+  case observedRetirement (transitionAction step) child of
+    Just action => Just (ChildRetiresNow step rest action)
+    Nothing => case decEq (recoveryOwner (transitionAction step) (transitionTag step)) (Just parent) of
+      Yes recovery => Nothing
+      No excluded => case scanChildRetires parent child rest of
+        Nothing => Nothing
+        Just later => Just (ChildRetiresLater step rest
+          (\observed => excluded (recoveryOwnerSound step parent observed)) later)
