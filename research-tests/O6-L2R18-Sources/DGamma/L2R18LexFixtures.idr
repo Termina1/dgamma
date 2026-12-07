@@ -67,3 +67,26 @@ anchorPhaseLexMove =
     (\entry, member, forced => indexAll member (anchorAllLocalPhases False))
     (\entry, member, forced => indexAll member (anchorAllLocalPhases True)),
    anchorPassageExternal)
+
+||| Two consecutive native moves share the actual middle trail. Root3 drops
+||| first; Root4's step preserves the already-zero Root3 coordinate. Each
+||| source and target's full forced phase family is produced, not presumed.
+export
+0 bundleNativePhaseLexTwoSteps :
+  (NativePhaseLexMove Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (bundleBeforeTrail iterationFixtures) (bundleMiddleTrail iterationFixtures) [3, 4] [1, 1] [0, 1],
+   NativePhaseLexMove Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (bundleMiddleTrail iterationFixtures) (bundleAfterTrail iterationFixtures) [3, 4] [0, 1] [0, 0],
+   (totalDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleBeforeTrail iterationFixtures),
+    totalDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleMiddleTrail iterationFixtures),
+    totalDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleAfterTrail iterationFixtures)) = (2, 1, 0))
+bundleNativePhaseLexTwoSteps =
+  (MkNativePhaseLexMove 3 (Right (firstBundleAdmitted iterationFixtures)) Refl Refl Refl Refl Refl
+    (RootLexAt (LTESucc LTEZero)) (moveEndpoints (firstBundleAdmitted iterationFixtures)) Refl Refl
+    (produceForcedRootPhases (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleBeforeTrail iterationFixtures) Refl)
+    (produceForcedRootPhases (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleMiddleTrail iterationFixtures) Refl),
+   MkNativePhaseLexMove 4 (Right (secondBundleAdmitted iterationFixtures)) Refl Refl Refl Refl Refl
+    (RootLexPast (RootLexAt (LTESucc LTEZero))) (moveEndpoints (secondBundleAdmitted iterationFixtures)) Refl Refl
+    (produceForcedRootPhases (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleMiddleTrail iterationFixtures) Refl)
+    (produceForcedRootPhases (fst fixtureDictionaries) (snd fixtureDictionaries) (bundleAfterTrail iterationFixtures) Refl),
+   Refl)
