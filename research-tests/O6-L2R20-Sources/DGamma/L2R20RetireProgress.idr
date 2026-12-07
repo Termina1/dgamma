@@ -62,3 +62,32 @@ constructRetirePassageKernel nameEq keyEq root owner component crossed oldRoot s
       (swappedLocalEndpoint pair)
       (checkedActionTargetValid nameEq keyEq (ORetire (retiredChild (swappedRetire pair))) (earlyRootState pair)
         (swappedLocalEnd pair) ORetireTag (retireChecked (swappedRetire pair))))
+
+||| Both exact indexed splits, with no supplied new split or tail frame.
+||| The only word equation used is the one produced by suffix replay.
+public export
+0 retireKernelNativePassage : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {root, owner : name} ->
+  {component : Component key value world error} -> {n : Nat} ->
+  {initial, source, middle, oldLocalEnd, oldEnd : SystemState name key value world error} ->
+  {oldSuffix : Transitions oldLocalEnd oldEnd} ->
+  {crossed : ForeignRetire name key world error value nameEq keyEq root owner source middle} ->
+  {suffix : RetireSpine nameEq keyEq root owner n oldSuffix} ->
+  (pre : Transitions initial source) ->
+  (0 oldRoot : checkedApplyAction @{nameEq} @{keyEq} (OInsert root Root component) middle = Just (OInsertTag, oldLocalEnd)) ->
+  (kernel : RetirePassageKernel name key world error value nameEq keyEq root owner component n {oldLocalEnd} crossed suffix) ->
+  NativeRootPassage name key world error value
+    (appendTransitions pre (MoreTransitions (foreignRetireEdge crossed)
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot) oldSuffix)))
+    (appendTransitions pre
+      (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag (swappedRootCheck (alternatePair kernel)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (alternatePair kernel))) (replayedRetireTrace (alternateSuffix kernel)))))
+retireKernelNativePassage {nameEq} {keyEq} {root} {component} {source} {middle} {oldLocalEnd} {oldSuffix} {crossed} {suffix}
+  pre oldRoot (MkRetirePassageKernel pair replayed) =
+  MkNativeRootPassage root component (ORetire (retiredChild crossed)) source middle oldLocalEnd
+    (earlyRootState pair) (swappedLocalEnd pair) pre (foreignRetireEdge crossed)
+    (Fired nameEq keyEq (OInsert root Root component) OInsertTag oldRoot)
+    (Fired nameEq keyEq (OInsert root Root component) OInsertTag (swappedRootCheck pair))
+    (foreignRetireEdge (swappedRetire pair)) oldSuffix (replayedRetireTrace replayed)
+    (retireSpineTrail suffix) (retireSpineTrail (replayedRetireRun replayed)) Refl
+    (cong ORetire (swappedChildExact pair)) Refl Refl Refl Refl (replayedRetireWord replayed)
