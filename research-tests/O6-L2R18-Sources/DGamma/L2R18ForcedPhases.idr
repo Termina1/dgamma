@@ -93,3 +93,28 @@ intervalAtAcceptedOrdinal {name} {key} {world} {error} {value} {trace} nameEq tr
     actual (fst (nativeOwnedIntervalFromReleaseHistory nameEq actor component trail release
       (replace {p = \index => phaseReleaseCheck nameEq actor 0 index False (phaseEvents nameEq trail) = True}
         (sym actual) history)))
+
+||| From a seed hit at the observed maximum and native scan acceptance,
+||| produce the phase. The hit's own release supplies—not assumes—the core.
+export
+0 phaseFromAcceptedSeedHit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, finalState : SystemState name key value world error} -> {trace : Transitions first finalState} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (entry : RootCatalogEntry name key world error value) -> (anchor : Nat) ->
+  (0 member : Elem entry (scanRootCatalog 0 trail)) ->
+  (0 accepted : phaseScanOk nameEq keyEq trail = True) ->
+  (0 observed : anchorOf nameEq keyEq trail (catalogOrdinal entry) = Just anchor) ->
+  AnyHit (phaseAnchorSeedCheck nameEq keyEq trail entry anchor) (scanRootCatalog 0 trail) ->
+  ForcedRootPhase name key world error value nameEq keyEq trail entry
+phaseFromAcceptedSeedHit nameEq keyEq trail entry anchor member accepted observed
+  (MkAnyHit seed seedMember seedAccepted) =
+  case phaseAnchorCountBound nameEq keyEq trail entry anchor observed member accepted of
+    (bounded, maximumMember, positive) =>
+      assemblePhaseAtAnchor nameEq keyEq trail entry seed anchor seedMember seedAccepted observed bounded positive
+        (fst (fst (phaseSeedRelease nameEq keyEq trail entry seed anchor seedAccepted)))
+        (intervalAtAcceptedOrdinal nameEq trail
+          (fst (fst (phaseSeedRelease nameEq keyEq trail entry seed anchor seedAccepted))) (catalogComponent seed) (pred anchor)
+          (snd (fst (phaseSeedRelease nameEq keyEq trail entry seed anchor seedAccepted)))
+          (snd (phaseSeedRelease nameEq keyEq trail entry seed anchor seedAccepted))
+          (phaseSeedNativeHistory nameEq keyEq trail entry seed anchor seedAccepted))
