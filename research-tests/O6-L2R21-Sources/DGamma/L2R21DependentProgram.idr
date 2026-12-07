@@ -366,3 +366,12 @@ observingLifecycleShapes early =
     (nativeReplaceSnapshot (fst fixtureDictionaries) 2 (observingPayload False) False (registry (programState early 2))),
    MkNativeActionShape (programState early 5) (programFinish observingChecks early)
     (nativeReplaceSnapshot (fst fixtureDictionaries) 2 (observingPayload True) True (registry (programState early 4))))
+
+public export
+0 observingPacket : (early : Bool) -> Transitions (programState early 2) (programState early 5)
+observingPacket early = MoreTransitions
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 2) LBeginTag (programBegin observingChecks early))
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 3 (ChildOf 2) (programLeaf (Just False)))
+    OInsertTag (programChild observingChecks early))
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 2) LFinishTag (programFinish observingChecks early))
+      NoTransitions))
