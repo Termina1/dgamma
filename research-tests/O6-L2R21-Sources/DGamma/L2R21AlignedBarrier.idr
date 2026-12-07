@@ -275,3 +275,12 @@ public export
 alignedDiagnosticExample = MkAlignedSelectedRoot4 (fst advancedRoot4LocalReplay) (anchorState 10)
   (fst (snd advancedRoot4LocalReplay)) (snd (snd advancedRoot4LocalReplay))
   (passageNewTail advancedRoot4DiagnosticPassage) (passageNewTailTrail advancedRoot4DiagnosticPassage) Refl
+
+||| The excluded interval is demanded at a genuinely key-forced entry,
+||| not at a fictitious root name or an unseeded scalar position.
+public export
+0 selectedAlignedRoot5Seed : {last : SystemState Nat Bool (\key => Unit) Unit String} -> (candidate : AlignedSelectedRoot4 last) ->
+  ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (snd (selectedAlignedTarget candidate)) 7
+selectedAlignedRoot5Seed candidate = KeyForces {ordinal = 7}
+  (replace {p = Elem 7} (sym (cong (map catalogOrdinal) (fst (selectedAlignedScans candidate)))) (There Here))
+  (snd (selectedAlignedMaximum candidate))
