@@ -63,3 +63,16 @@ quietPacketLookupAfterBegin source target found actual =
         Just (quietPacketPayload False)
     ownReplacement (MkCoeffectContext entries unique) present = lookupReplaceEntries @{fst fixtureDictionaries}
       2 (freshFiber (smallComponent False) Root) (quietPacketPayload False) entries present
+
+||| The two exact replacement shapes on one side of the quiet packet.
+public export
+record QuietPacketSideShapes (states : Nat -> SystemState Nat Bool (\key => Unit) Unit String) where
+  constructor MkQuietPacketSideShapes
+  0 quietBeginShape : NativeActionShape Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (LBegin 2) (states 1) LBeginTag
+    (MkRuntimeSnapshot (worldState (states 1))
+      (replaceEntries @{fst fixtureDictionaries} 2 (quietPacketPayload False) (bindings (registry (states 1)))))
+  0 quietFinishShape : NativeActionShape Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (LAdvance 2) (states 2) LFinishTag
+    (MkRuntimeSnapshot (worldState (states 2))
+      (replaceEntries @{fst fixtureDictionaries} 2 (quietPacketPayload True) (bindings (registry (states 2)))))
