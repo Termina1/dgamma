@@ -422,3 +422,38 @@ record GroupNormalization (name, key, world, error : Type) (value : key -> Type)
   0 groupPath : RetirePhasePath nameEq keyEq steps start
     (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck
       (RetireEmpty afterFirst) groupSecondCheck groupSuffixRun)
+
+||| Iterate by the strict prefix of the original retirement spine. The two
+||| roots' order is fixed, and each intermediate vertex derives both phases
+||| from the common literal release prefix.
+public export
+0 straightenOrderedBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (seed, later, owner : name) ->
+  (firstComp, nextComp : Component key value world error) -> {n, m : Nat} ->
+  {initial, boundary, afterFirst, beforeSecond, afterSecond, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {past : Transitions afterFirst beforeSecond} -> {post : Transitions afterSecond last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value nameEq keyEq owner firstComp base) ->
+  (0 skipNext : (bound : Nat) -> scanReleaseOrdinals nameEq keyEq nextComp 0 bound base = []) ->
+  (0 firstCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert seed Root firstComp) boundary = Just (OInsertTag, afterFirst)) ->
+  (before : RetireSpine nameEq keyEq later owner n past) ->
+  (0 nextCheck : checkedApplyAction @{nameEq} @{keyEq} (OInsert later Root nextComp) beforeSecond = Just (OInsertTag, afterSecond)) ->
+  (after : RetireSpine nameEq keyEq later owner m post) ->
+  GroupNormalization name key world error value nameEq keyEq seed later owner firstComp nextComp n base firstCheck
+    (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck before nextCheck after)
+straightenOrderedBirths nameEq keyEq seed later owner firstComp nextComp {m} {afterSecond} {last} {post}
+  base ready skipNext firstCheck (RetireEmpty state) nextCheck after =
+  MkGroupNormalization afterSecond last nextCheck m post after
+    (RetirePathAtCut (groupSchedule {nameEq} {keyEq} {seed} {later} {owner} {firstComp} {nextComp} base firstCheck (RetireEmpty state) nextCheck after)
+      (groupSchedulePhases base ready skipNext firstCheck (RetireEmpty state) nextCheck after))
+straightenOrderedBirths nameEq keyEq seed later owner firstComp nextComp
+  base ready skipNext firstCheck (RetireSnoc earlier crossed) nextCheck after =
+  case constructRetirePassageKernel nameEq keyEq later owner nextComp crossed nextCheck after of
+    MkRetirePassageKernel pair replayed =>
+      case straightenOrderedBirths nameEq keyEq seed later owner firstComp nextComp base ready skipNext firstCheck earlier
+        (swappedRootCheck pair) (prependRetireSpine (swappedRetire pair) (replayedRetireRun replayed)) of
+        MkGroupNormalization rightAfter end newRoot count restTrace rest path =>
+          case groupPassageStep base (releasePrefixOwned ready) firstCheck earlier crossed nextCheck after (MkRetirePassageKernel pair replayed) of
+            (physical, external) => MkGroupNormalization rightAfter end newRoot count restTrace rest
+              (RetirePathAdvance physical external (replayedRetireEndpoint replayed)
+                (groupSchedulePhases base ready skipNext firstCheck (RetireSnoc earlier crossed) nextCheck after) path)
