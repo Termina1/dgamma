@@ -1,0 +1,89 @@
+module DGamma.L2R20ReleaseBarrier
+
+import Builtin
+import Prelude.Types
+import Prelude.Basics
+import Prelude.Interfaces
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R2SmallStates
+import DGamma.L2R8NativeWords
+import DGamma.L2R13TerminalMove
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R16AnchorNative
+import DGamma.L2R16AnchorStates
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R16AnchorTrail
+import DGamma.L2R18NativePassage
+import DGamma.L2R19IndexedCore
+import DGamma.L2R19Root5Passage
+import Data.DPair
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+import DGamma.L2R10OrdinalData
+import DGamma.L2R10PhaseScan
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R13NativeSuffixFrames
+import DGamma.L2R16AnchorSquare
+import DGamma.L2R16ProductionBridge
+import DGamma.L2R17ExternalWord
+import DGamma.L2R17LexMeasure
+import DGamma.L2R17LexFixture
+import DGamma.L2R17LexNative
+import DGamma.L2R17PhaseInterval
+import DGamma.L2R18AnchorPassage
+import DGamma.L2R18PhaseLexMove
+import DGamma.L2R19Hoisted
+import DGamma.L2R19PrefixPhases
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R6Phase
+import DGamma.L2R7CatalogBirth
+import DGamma.L2R9OrdinalScan
+import Data.Bool
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Vect
+import Decidable.Decidable
+import Decidable.Equality.Core
+import Prelude.EqOrd
+import Prelude.Num
+
+import DGamma.L2R19PhaseStructure
+import DGamma.L2R20Frontier
+
+%default total
+%unbound_implicits off
+
+||| The five actual edges before Remove2, using the original checked
+||| equations at their concrete source/target indices (no replay matching).
+public export
+0 advancedPreFive :
+  (pre : Transitions (anchorState 0) (anchorState 5) **
+    DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) pre)
+advancedPreFive = pack (appendAvailability
+  (nativePairTrail (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorState 0) (anchorState 1) (anchorState 2)
+    (LBegin 0) (LAdvance 0) LBeginTag LFinishTag (aBegin anchorNative) (aFinish anchorNative))
+  (appendAvailability
+    (nativePairTrail (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorState 2) (anchorState 3) (anchorState 4)
+      (ORetire 1) (ORemove 1) ORetireTag ORemoveTag (aRetire1 anchorNative) (aRemove1 anchorNative))
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (anchorState 4)
+      (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 2) ORetireTag (aRetire2 anchorNative)) NoTransitions
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (anchorState 5)))))
+  where
+    0 pack : {0 trace : Transitions (anchorState 0) (anchorState 5)} ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace ->
+      (pre : Transitions (anchorState 0) (anchorState 5) **
+        DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) pre)
+    pack {trace} trail = (trace ** trail)
