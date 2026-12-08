@@ -209,3 +209,27 @@ forceCrossBirth {name} {key} {world} {error} {value} {ne} {ke} {root} {comp} {in
     afterRetire = trans (releaseAppendCount (priorCross frame) (MoreTransitions (foreignRetireEdge (originalRetire frame)) NoTransitions))
       (trans (sym (plusSuccRightSucc (transitionCount (priorCross frame)) 0))
         (cong S (plusZeroRightNeutral (transitionCount (priorCross frame)))))
+
+||| Two actual same-slot cut frames, the moving packet's native passage,
+||| and producer-owned scalar equations recover the ORIGINAL move type.
+export
+0 admitCursorFrames : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} -> {comp : Component key value world error} ->
+  {initial, oldEnd, newEnd : SystemState name key value world error} ->
+  {old : Transitions initial oldEnd} -> {new : Transitions initial newEnd} -> {slot : Nat} ->
+  (oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old) ->
+  (newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new) ->
+  (motion : NativeRootPassage name key world error value old new) ->
+  (oldFrame : CursorCross name key world error value ne ke root owner comp old slot) ->
+  (newFrame : CursorBirth name key world error value ne ke root comp new slot) ->
+  (0 each : (entry : RootCatalogEntry name key world error value) -> (0 appears : Elem entry (scanRootCatalog 0 oldTrail)) ->
+    ForcedOnTrace ne ke oldTrail (catalogOrdinal entry)) ->
+  (remaining : Nat) -> (0 beforeLaw : totalDistance ne ke oldTrail = S remaining) ->
+  (0 afterLaw : totalDistance ne ke newTrail = remaining) ->
+  (0 endpoint : RegistryExtensional name key world error value ne oldEnd newEnd) ->
+  AdmittedDistanceMove name key world error value ne ke oldTrail newTrail
+admitCursorFrames {ne} {ke} {root} {owner} {comp} oldTrail newTrail motion oldFrame newFrame each remaining beforeLaw afterLaw endpoint =
+  admitObservedRetireMotion ne ke root owner comp oldTrail newTrail motion (priorCross oldFrame) (priorBirth newFrame)
+    (originalRetire oldFrame) (originalBirth oldFrame) (nativeBirth newFrame) (afterPair oldFrame) (afterBirth newFrame)
+    (crossSplit oldFrame) (birthSplit newFrame) (trans (birthSlot newFrame) (sym (crossSlot oldFrame)))
+    (forceCrossBirth oldTrail oldFrame each) remaining beforeLaw afterLaw endpoint
