@@ -1,0 +1,91 @@
+{
+  "utc": "2026-12-08T04:48:45.365041+00:00",
+  "sourceHead": "e67695eb5228fa3f49927533d4d28f2e8ef8ac57",
+  "upstreamAtProposal": "1d608400fcb8eb56d24623ef44df8438f4232b97",
+  "proposedDisposition": "CHECKED-PARTIAL",
+  "changedActiveSources": [
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24AdmittedCuts.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24CompactFront.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24CompactPlacement.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24CursorCuts.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24GroupSameFrame.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24IndependentCandidate.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24Lifetime.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24MeasuredIteration.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24PhasePlacement.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24PhysicalRelease.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24SingletonFinish.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24SingletonFixture.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24SourcePremises.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24TripleFixture.idr",
+    "research-tests/O6-L2R24-Sources/DGamma/L2R24VectorExercise.idr"
+  ],
+  "proofAccepted": 72,
+  "proofRejected": 34,
+  "cacheRefreshes": 1,
+  "nativeChecks": 123,
+  "archiveSHA256": "f7ac58d50aa43f01e82d2b57fa49b149d04e386d26ddc72852d20ba7e98b04af",
+  "archiveMembers": 1729,
+  "closure": 15,
+  "inventory": 850,
+  "edges": 9703,
+  "inheritedPinnedTTCs": 644,
+  "inheritedFullPins": 627,
+  "inheritedOverlayPins": 17,
+  "inheritedBroken": 3,
+  "inheritedBlocked": 139,
+  "retiredDescendants": 34,
+  "productionSeeded": 207,
+  "productionBuilding": 0,
+  "specialReview": {
+    "scope": "Q/H exact old lane TYPE",
+    "verdict": "ACCEPT",
+    "id": "66cb5df5",
+    "qFrozenAt": "ccada4fe3541b2e0f8ad3666e2f02714afa58081"
+  },
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "protected": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "namedHoles": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "CP4SupportSolution": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  }
+}
