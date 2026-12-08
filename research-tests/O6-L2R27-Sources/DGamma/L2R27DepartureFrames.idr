@@ -44,3 +44,8 @@ priorAReleaseCore =
 public export
 0 priorABirthBundle : Transitions (registeredState 8) (departureCut 0)
 priorABirthBundle = MoreTransitions departureEdge0 NoTransitions
+
+||| Later, entirely separate native departure core after both Retires.
+public export
+0 childBDepartureCore : Transitions (departureCut 2) (departureCut 5)
+childBDepartureCore = MoreTransitions departureEdge3 (MoreTransitions departureEdge4 (MoreTransitions departureEdge5 NoTransitions))
