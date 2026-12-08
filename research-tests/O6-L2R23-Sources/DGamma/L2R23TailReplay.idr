@@ -93,3 +93,58 @@ public export
   OrderedGroupTail ne ke owner base trace -> List (name, Component key value world error, Nat)
 groupLayout (OrderedTailDone state) = []
 groupLayout (OrderedTailBirth {n} root component delay checked noRelease more) = (root, component, n) :: groupLayout more
+
+||| Replay the remaining authentic group. Every checked state comes from the
+||| original edge and the carried lookup relation, never from a target oracle.
+export
+0 replayNativeGroup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {owner : name} ->
+  {initial, boundary, oldFirst, oldEnd : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {original : Transitions oldFirst oldEnd} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  (current : SystemState name key value world error) ->
+  (sourceRun : OrderedGroupTail ne ke owner base original) ->
+  (0 same : RegistryExtensional name key world error value ne oldFirst current) ->
+  (0 valid : registryWellFormed @{ne} @{ke} current = True) ->
+  NativeGroupReplay name key world error value ne ke owner {current} base original
+replayNativeGroup ne ke current (OrderedTailDone old) same valid =
+  MkNativeGroupReplay current NoTransitions (OrderedTailDone current) Refl SameExternalOrchestrationEnd same valid
+replayNativeGroup {name} {key} {world} {error} {value} {owner} {base} ne ke current
+  (OrderedTailBirth {n} {cut} {born} {prefixRun} {rest} root comp delay sourceCheck noOwnRelease more) same valid =
+  case replayRetireSpine ne ke current delay same valid of
+    MkReplayedRetireSpine newCut copyTrace copied word sameCut goodCut =>
+      case replayRootBirth ne ke root comp cut born newCut sourceCheck sameCut goodCut of
+        MkCheckedExtensionalStep newBorn checked sameBorn =>
+          case replayNativeGroup ne ke newBorn more sameBorn
+            (checkedActionTargetValid ne ke (OInsert root Root comp) newCut newBorn OInsertTag checked) of
+            MkNativeGroupReplay newEnd nextTrace nextRun nextWord nextExternal finalSame finalValid =>
+              MkNativeGroupReplay newEnd (appendTransitions copyTrace
+                (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag checked) nextTrace))
+                (OrderedTailBirth {base} root comp copied checked noOwnRelease nextRun)
+                (pairedWord newCut newBorn copyTrace copied word checked nextTrace nextWord)
+                (sameExternalAppendSpike ne
+                  (ownedSuffixesExternal ne owner (retireSpineTrail delay) (retireSpineTrail copied)
+                    (retireSpineOwned delay) (retireSpineOwned copied))
+                  (MatchExternalInput (OInsert root Root comp)
+                    (Fired ne ke (OInsert root Root comp) OInsertTag sourceCheck) rest (RootInsertStep Refl)
+                    (Fired ne ke (OInsert root Root comp) OInsertTag checked) nextTrace (RootInsertStep Refl)
+                    Refl Refl nextExternal))
+                finalSame finalValid
+  where
+    0 pairedWord : (newCut, newBorn : SystemState name key value world error) ->
+      {newEnd : SystemState name key value world error} ->
+      (newDelayTrace : Transitions current newCut) -> (copied : RetireSpine ne ke root owner n newDelayTrace) ->
+      (0 word : nativeActionWord (retireSpineTrail delay) = nativeActionWord (retireSpineTrail copied)) ->
+      (0 checked : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) newCut = Just (OInsertTag, newBorn)) ->
+      (newRest : Transitions newBorn newEnd) ->
+      (0 nextWord : chainWord rest = chainWord newRest) ->
+      chainWord (appendTransitions prefixRun (MoreTransitions
+        (Fired {before = cut} {afterState = born} ne ke (OInsert root Root comp) OInsertTag sourceCheck) rest)) =
+      chainWord (appendTransitions newDelayTrace (MoreTransitions
+        (Fired {before = newCut} {afterState = newBorn} ne ke (OInsert root Root comp) OInsertTag checked) newRest))
+    pairedWord newCut newBorn newDelayTrace copied word checked newRest nextWord =
+      trans (chainWordAppend prefixRun (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag sourceCheck) rest))
+        (trans (cong (\actions => actions ++ (OInsert root Root comp :: chainWord rest))
+          (trans (sym (trailChainWord (retireSpineTrail delay))) (trans word (trailChainWord (retireSpineTrail copied)))))
+          (trans (cong (\actions => chainWord newDelayTrace ++ (OInsert root Root comp :: actions)) nextWord)
+            (sym (chainWordAppend newDelayTrace (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag checked) newRest)))))
