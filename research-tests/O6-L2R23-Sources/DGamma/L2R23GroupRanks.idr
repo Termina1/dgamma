@@ -112,3 +112,14 @@ nativeSlotOrder {name} {key} {world} {error} {value} start
     classify (LDivert actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
     classify (LUnload actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
     classify (LLeave actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
+
+||| Ordered root rank is a physical minimum slot relative to the immutable
+||| floor, independently of any saturating Nat subtraction.
+export
+0 rankLowerBound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {floor : Nat} -> {entries : List (RootCatalogEntry name key world error value)} ->
+  {entry : RootCatalogEntry name key world error value} ->
+  SlotOrder floor entries -> (0 appears : Elem entry entries) -> LTE floor (catalogOrdinal entry)
+rankLowerBound SlotEnd appears = absurd appears
+rankLowerBound (SlotBirth afterFloor more) Here = afterFloor
+rankLowerBound (SlotBirth afterFloor more) (There later) = transitive afterFloor (lteSuccLeft (rankLowerBound more later))
