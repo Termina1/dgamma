@@ -104,3 +104,22 @@ extendedOwnLifecycle past before ext birth life isLife owned =
     Left native => rootGenerationBeforeOwnLifecycle before
       (prefixLocatedAction birth (oldBirthInActivations past ext birth)) (prefixLocatedAction life native) isLife owned
     Right newer => transitive (prefixLocationBound birth (oldBirthInActivations past ext birth)) newer
+
+||| All five frozen placement fields, now relative to the genuine extended
+||| original. The child premise is again ruled out by actual final lookups.
+export
+0 extendedProductionPlacement : {0 toEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions (registeredState 0) toEnd) ->
+  (0 before : DGamma.CP3.CanonicalInputPlacement Nat Bool Unit String (\k => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredState 12) [0,4,5] registeredRun past) ->
+  (extra : LeafActivations toEnd) ->
+  DGamma.CP3.CanonicalInputPlacement Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (activationCut 4) [0,4,5] (appendTransitions registeredRun (activationTrace nativeOriginalActivation))
+    (appendTransitions past (activationTrace extra))
+extendedProductionPlacement past before extra = DGamma.CP3.MkCanonicalInputPlacement
+  (appendActivationsSameInputs (placementExternalInputsSame before) nativeOriginalActivation extra)
+  (\birth => fst (extendedBirthFacts past before extra birth))
+  (\birth => snd (extendedBirthFacts past before extra birth))
+  (\birth, life, lifecycle, owner => extendedOwnLifecycle past before extra birth life lifecycle owner)
+  (\n, parent, inOrder, fiber, found, declared => case trans
+    (sym (fst (activatedOriginalLookupFacts n fiber found))) declared of Refl impossible)
