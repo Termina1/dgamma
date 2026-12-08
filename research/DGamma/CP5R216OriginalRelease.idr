@@ -126,3 +126,15 @@ removalAtKnownChildBirth {name} {key} {world} {error} {value} nameEq keyEq trace
             (kind, actorExact, ownerExact, trans (cong fiberComponent fiberExact) (cong snd metadata), ordinal,
              generatedPacketMatchesCurrentBirth name key world error value nameEq keyEq trace unique packet child actorExact (registrationGeneration birth)
                (MkCurrentGenerationBirth (ChildOf owner) component (generatedRegistrationActionOccurrence birth) Refl)))
+
+export
+0 packetRemoveOccurrence :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq trace) -> generatedRemoval packet = True ->
+  (hit : LocatedActionOccurrence (ORemove (generatedActor packet)) trace **
+    (locatedActionOrdinal hit = locatedActionOrdinal (generatedOccurrence packet),
+     transitionTag (locatedTransition hit) = transitionTag (locatedTransition (generatedOccurrence packet))))
+packetRemoveOccurrence (MkLocatedGeneratedOrchestration child True hit fiber parent found parentExact ordinal live scan stamp current) Refl =
+  (hit ** (Refl, Refl))
+packetRemoveOccurrence (MkLocatedGeneratedOrchestration child False hit fiber parent found parentExact ordinal live scan stamp current) Refl impossible
