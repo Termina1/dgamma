@@ -153,3 +153,21 @@ public export
 0 earlierInCatalog : {item : Type} -> {entry : item} -> {entries : List item} -> Elem entry entries -> List item
 earlierInCatalog Here = []
 earlierInCatalog (There {y} later) = y :: earlierInCatalog later
+
+||| Cutting the generated catalog at a physical ordinal yields exactly the
+||| earlier members from that member's own ordered position.
+export
+0 filterEarlierRanks : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {floor : Nat} -> {entries : List (RootCatalogEntry name key world error value)} ->
+  (selected : RootCatalogEntry name key world error value) ->
+  SlotOrder floor entries -> (0 member : Elem selected entries) ->
+  filter (\entry => catalogOrdinal entry < catalogOrdinal selected) entries = earlierInCatalog member
+filterEarlierRanks selected SlotEnd member = absurd member
+filterEarlierRanks selected (SlotBirth {later} atFloor rest) Here =
+  trans (filterObservedHead (\item => catalogOrdinal item < catalogOrdinal selected) selected later False
+    (snd (rankComparison (catalogOrdinal selected) (catalogOrdinal selected)) reflexive))
+    (noEarlierBelowFloor (catalogOrdinal selected) (lteSuccRight reflexive) rest)
+filterEarlierRanks selected (SlotBirth {entry} {later} atFloor rest) (There member) =
+  trans (filterObservedHead (\item => catalogOrdinal item < catalogOrdinal selected) entry later True
+    (fst (rankComparison (catalogOrdinal entry) (catalogOrdinal selected)) (rankLowerBound rest member)))
+    (cong (entry ::) (filterEarlierRanks selected rest member))
