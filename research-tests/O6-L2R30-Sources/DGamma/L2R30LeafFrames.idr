@@ -79,3 +79,15 @@ data LeafRoster : {name, key, world, error : Type} -> {value : key -> Type} ->
     {ne : DecEq name} -> {owner, child : name} -> {source : Registry name key value world error} -> {rest : List name} ->
     ReadyLeaf name key world error value ne owner child source -> (0 fresh : Not (Elem child rest)) ->
     LeafRoster {name} {key} {world} {error} {value} ne owner source rest -> LeafRoster {name} {key} {world} {error} {value} ne owner source (child :: rest)
+
+||| The complete remaining same-owner roster survives deletion of a name
+||| outside it. Both no-child checks and the exact definitions survive.
+export
+0 rosterAfterDelete : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (owner, removed : name) -> (source : Registry name key value world error) ->
+  {names : List name} -> (0 apart : Not (Elem removed names)) -> LeafRoster {name} {key} {world} {error} {value} ne owner source names ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner (deleteBinding @{ne} removed source) names
+rosterAfterDelete ne owner removed source apart LeafRosterEnd = LeafRosterEnd
+rosterAfterDelete ne owner removed source apart (LeafRosterMore {child} {rest = tailNames} leaf fresh rest) =
+  LeafRosterMore (readyLeafAfterDelete ne owner child removed source (\eq => apart (replace {p = \n => Elem n (child :: tailNames) } eq Here)) leaf)
+    fresh (rosterAfterDelete ne owner removed source (\later => apart (There later)) rest)
