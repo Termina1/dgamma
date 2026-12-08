@@ -79,3 +79,8 @@ departureEdge0 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OIns
 public export
 0 departureEdge1 : Transition (departureCut 0) (departureCut 1)
 departureEdge1 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 2) ORetireTag Refl
+
+||| Independently checked departure branch edge 2.
+public export
+0 departureEdge2 : Transition (departureCut 1) (departureCut 2)
+departureEdge2 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 0) ORetireTag Refl
