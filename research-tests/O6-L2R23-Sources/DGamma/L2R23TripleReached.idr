@@ -14,6 +14,7 @@ import DGamma.L2R5Extensional
 import DGamma.L2R5RootCatalog
 import DGamma.L2R6Phase
 import DGamma.L2R6ForcedScan
+import DGamma.L2R8NativeWords
 import DGamma.L2R20RetireNormalize
 import DGamma.L2R20RetireScans
 import DGamma.L2R20RetireSquare
@@ -94,3 +95,18 @@ record TriplePhasedMotion where
     (run : TwoBirthRun Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
       5 7 0 (triLeaf (Just 1)) (triLeaf (Just 2)) p q r (triState 6)) ->
     RetireSchedulePhaseFamily (fst triDictionaries) (snd triDictionaries) (tripleCursorTrail run)
+
+||| Inhabit the joint terminal using native replay, not the retroactively
+||| compared compact fixture. The phases use the real shared release.
+export
+0 reachedTriplePhasedMotion : TriplePhasedMotion
+reachedTriplePhasedMotion = MkTriplePhasedMotion generatedTripleMotion phases
+  where
+    0 phases : {p, q, r : Nat} ->
+      (run : TwoBirthRun Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+        5 7 0 (triLeaf (Just 1)) (triLeaf (Just 2)) p q r (triState 6)) ->
+      RetireSchedulePhaseFamily (fst triDictionaries) (snd triDictionaries) (tripleCursorTrail run)
+    phases run entry member forced = twoDelayCursorPhases {ne = fst triDictionaries} {ke = snd triDictionaries}
+      {seed = 4} {second = 5} {third = 7} {owner = 0} {seedComp = triLeaf (Just 0)}
+      {secondComp = triLeaf (Just 1)} {thirdComp = triLeaf (Just 2)} triBase triReady (gRoot4 triChecks)
+      (\bound => fst (tripleIndependentReleases bound)) (\bound => snd (tripleIndependentReleases bound)) run entry member forced
