@@ -218,3 +218,18 @@ recoverCheckedNext : {a : Type} -> {0 expected : a} -> (seen : Maybe a) ->
   (0 checked : seen = Just expected) -> Singleton expected
 recoverCheckedNext Nothing checked = void (case checked of Refl impossible)
 recoverCheckedNext (Just actual) checked = reindex (justInjective checked) (Val actual)
+
+||| Runtime projection of any checked tape, with actual before-state lookup
+||| at every edge. The native checker is re-evaluated to recover erased cuts.
+export
+nativeStableRootTape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (source : SystemState name key value world error) ->
+  {last : SystemState name key value world error} -> (body : Transitions source last) ->
+  (word : List (Action name key value world error) ** StableRootTape nameEq body word)
+nativeStableRootTape nameEq source NoTransitions = ([] ** TapeEnd)
+nativeStableRootTape nameEq source (MoreTransitions (Fired ownedName ownedKey action tag fires) rest) =
+  case recoverCheckedNext (checkedApplyAction @{ownedName} @{ownedKey} action source) fires of
+    Val (_, nextState) => case nativeStableRootTape nameEq nextState rest of
+      (word ** tail) => case classifyStableStep nameEq source (Fired ownedName ownedKey action tag fires) of
+        NativeInternal exclude => (word ** TapeInternal (Fired ownedName ownedKey action tag fires) rest exclude tail)
+        NativeRoot root => (action :: word ** TapeExternal (Fired ownedName ownedKey action tag fires) rest root tail)
