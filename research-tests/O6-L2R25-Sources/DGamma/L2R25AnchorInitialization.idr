@@ -77,3 +77,11 @@ rawAnchorInitializerAligned = AlignedStep (OInsert 0 Root (smallComponent False)
   (AlignedStep (OInsert 3 (ChildOf 0) (smallComponent False)) OInsertTag rawInitChild3 _
     (AlignedStep (OInsert 2 (ChildOf 0) (anchorComponent False)) OInsertTag rawInitChild2 _
       (AlignedStep (OInsert 1 (ChildOf 0) (anchorComponent True)) OInsertTag rawInitChild1 _ AlignedEnd)))
+
+||| This is from-empty reachability of the seeded *state*, not a claim
+||| about complete provenance, phases, or the old frontier theorem on
+||| the augmented trace.
+export
+0 rawSeedReachedFromEmpty : ReachedFromEmpty Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorState 0)
+rawSeedReachedFromEmpty = MkReachedFromEmpty (initializerState 0) rawAnchorInitializer rawAnchorInitializerAligned Refl Refl
