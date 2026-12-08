@@ -10,6 +10,11 @@ import DGamma.CP5O19StableAlignmentSpike
 import DGamma.CP5O19RootInputSeparationSpike
 import DGamma.CP5O19StableRootsSpike
 import DGamma.CP5O19AttachedPairsSpike
+import DGamma.CP5O19PaperLeftGrammarSpike
+import DGamma.CP5O19OneSidedColumnsSpike
+import DGamma.CP5O19ExpandedCartesianSpike
+import DGamma.CP5O19CartesianCursorSpike
+import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import Data.List
 import Data.List.Elem
@@ -97,3 +102,32 @@ singleStableExchange AlignmentDone single = void (case single of Refl impossible
 singleStableExchange (AlignmentNext step AlignmentDone) single = step
 singleStableExchange (AlignmentNext step (AlignmentNext next rest)) single =
   void (case single of Refl impossible)
+
+||| Restricted right-attached branch: the original R212 producer supplies the
+||| operational run, INCLUDING reconstruction of arbitrary untouched source
+||| grammar. The selection supplies the independently derived structural
+||| license. The R212 source-only labels/domain are explicit, not imported
+||| from a target trace or inferred from root freeness.
+export
+0 stableRightAttachedOperational : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, goal : List name} -> {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder trace) ->
+  (0 uniqueActors : UniqueActors sourceOrder) ->
+  (selection : StableActorSwap name (nativeBlockMarked sourceOrder (decomposedBlock blocks)) sourceOrder goal) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq trace) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq (selectedOrderSwap selection) trace blocks bundle) ->
+  (0 uniqueBirths : UniqueRawNameInsertions name key world error value nameEq keyEq trace) ->
+  O19LocalLabels (O19OwnedPaperLabel (actorLeft (selectedOrderSwap selection)))
+    (actorBlockTrace (decomposedBlock blocks (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety))) ->
+  O19SelectedAttachedBody name key world error value nameEq (actorRight (selectedOrderSwap selection)) (actorLeft (selectedOrderSwap selection))
+    (blockBody (decomposedBlock blocks (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety))) ->
+  (O19AtMostOneExternalBlock nameEq
+    (actorBlockTrace (decomposedBlock blocks (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety)))
+    (actorBlockTrace (decomposedBlock blocks (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety))),
+    OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq (selectedOrderSwap selection) trace blocks bundle safety)
+stableRightAttachedOperational nameEq keyEq protocol trace blocks uniqueActors selection bundle safety uniqueBirths labels attached =
+  (nativeSelectedBlocksPermit nameEq keyEq protocol trace blocks uniqueActors selection bundle safety,
+   snd (o19OperationalOneSidedAttachedPaperLeft nameEq keyEq protocol (selectedOrderSwap selection)
+     trace blocks bundle safety uniqueBirths labels attached))
