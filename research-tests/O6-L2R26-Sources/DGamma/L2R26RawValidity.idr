@@ -8,6 +8,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.L2R10OrdinalData
+import DGamma.L2R19Root5Passage
 import DGamma.L2R25AnchorInitialization
 import DGamma.L2R26RawSource
 import Decidable.Equality
@@ -32,3 +33,10 @@ export
   {first, last : SystemState name key value world error} -> (run : Transitions first last) -> MonitorTargets run
 monitorEveryNativeTarget NoTransitions = MonitorEmpty
 monitorEveryNativeTarget (MoreTransitions edge later) = MonitorNext edge (checkedTransitionTargetValid edge) (monitorEveryNativeTarget later)
+
+||| The old source premise at literal empty and all thirteen of its native
+||| targets, not a purported validity judgment on a rebuilt raw word.
+export
+0 wholeRawNativeValidity : (registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} (initializerState 0) = True,
+  MonitorTargets checkedWholeRawTrace)
+wholeRawNativeValidity = (rawOriginValid, monitorEveryNativeTarget checkedWholeRawTrace)
