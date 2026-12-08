@@ -50,3 +50,16 @@ coverageFromNativeWord {name} {key} {world} {error} {value} order (MoreTransitio
     sameActor (Fired _ _ (LDivert _) _ _) = Refl
     sameActor (Fired _ _ (LLeave _) _ _) = Refl
     sameActor (Fired _ _ (LUnload _) _ _) = Refl
+
+||| Before the extension, all actual lifecycle actions belong to Root0.
+export
+0 reachedBeforeLeafCoverage : {0 final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  LifecycleActorsCovered [0] (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route))
+reachedBeforeLeafCoverage route = coverageFromNativeWord [0] (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route))
+  (replace {p = All (\a => Either (isLifecycleAction a = False) (isLifecycleAction a = True, Elem (actionOwner a) [0]))}
+    (sym (licensedALastReadsWord route))
+    (Left Refl :: Right (Refl, Here) :: Left Refl :: Right (Refl, Here) :: Left Refl :: Right (Refl, Here) ::
+      Left Refl :: Left Refl :: Left Refl :: Left Refl :: Left Refl :: Left Refl :: []))
