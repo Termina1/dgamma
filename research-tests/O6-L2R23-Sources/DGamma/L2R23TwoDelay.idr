@@ -75,3 +75,22 @@ twoRunTrace {ne} {ke} {second} {third} {secondComp} {thirdComp} run =
     (Fired ne ke (OInsert second Root secondComp) OInsertTag (secondCheck run))
     (appendTransitions (beforeThirdTrace run) (MoreTransitions
       (Fired ne ke (OInsert third Root thirdComp) OInsertTag (thirdCheck run)) (afterThirdTrace run))))
+
+||| Reify the checked finite cursor alongside its full release and catalog
+||| facts. The already-retargeted terminal Retires cannot add roots.
+export
+0 twoRunObservation : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {second, third, owner : name} ->
+  {secondComp, thirdComp : Component key value world error} -> {p, q, r : Nat} ->
+  {initial, boundary, first : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (0 skipSecond : (b : Nat) -> scanReleaseOrdinals ne ke secondComp 0 b base = []) ->
+  (0 skipThird : (b : Nat) -> scanReleaseOrdinals ne ke thirdComp 0 b base = []) ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q r first) ->
+  ObservedGroupTail name key world error value ne ke base (twoRunTrace run)
+twoRunObservation {ne} {ke} {second} {third} {owner} {secondComp} {thirdComp} base skipSecond skipThird run =
+  observeDelayedBirth {nameEq = ne} {keyEq = ke} {root = second} {owner} {base} secondComp
+    (beforeSecondRun run) (secondCheck run) skipSecond
+    (observeDelayedBirth {nameEq = ne} {keyEq = ke} {root = third} {owner} {base} thirdComp
+      (beforeThirdRun run) (thirdCheck run) skipThird (observeRetirementAfterGroup (afterThirdRun run)))
