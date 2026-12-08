@@ -106,3 +106,16 @@ siblingState = states
     states 12 = removedBoth
     states 13 = rootA
     states _ = rootB
+
+public export
+siblingAction : Fin 10 -> Action Nat Bool (\key => Unit) Unit String
+siblingAction 0 = OInsert 0 Root (siblingProgram [0,1,2])
+siblingAction 1 = LBegin 0
+siblingAction 2 = OInsert 1 (ChildOf 0) (anchorComponent True)
+siblingAction 3 = LAdvance 0
+siblingAction 4 = OInsert 2 (ChildOf 0) (anchorComponent False)
+siblingAction 5 = LAdvance 0
+siblingAction 6 = OInsert 3 (ChildOf 0) (siblingProgram [])
+siblingAction 7 = LAdvance 0
+siblingAction 8 = ORetire 1
+siblingAction 9 = ORetire 2
