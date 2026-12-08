@@ -8,6 +8,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.L2R16AnchorStates
+import DGamma.L2R27Program
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -59,3 +60,10 @@ finiteSiblingProtocol entries = MkRegistrationProtocol (catalog entries) rank in
       Elem wanted (dependencies (componentProvisions provider)) -> Elem wanted (dependencies (componentDependencies consumer)) -> LT p c
     noDependency _ (MkComponent (MkCoeffectSpec [] _) _ _) _ _ _ _ _ _ needed = absurd needed
     noDependency _ (MkComponent (MkCoeffectSpec (_ :: _) _) _ _) _ _ _ ranked _ _ _ = absurd (nothingIsNotJust ranked)
+
+||| Host work really follows the arbitrary finite tag program; the native
+||| checks, not this constructor, establish that a given set can coexist.
+public export
+siblingProgram : List Nat -> Component Bool (\key => Unit) Unit String
+siblingProgram tags = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpec [] UniqueNil)
+  (map registeredStep tags)
