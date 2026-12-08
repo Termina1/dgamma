@@ -312,3 +312,38 @@ coverageInOwnedControlBody {ne} {ke} {actor} {root} {boundary} episode births or
       (sym (plusSuccRightSucc (transitionCount (episodePrefixTrace episode)) (locatedActionOrdinal member)))
       (plusLteMonotoneLeft (transitionCount (episodePrefixTrace episode)) (S (locatedActionOrdinal member))
         (transitionCount (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck))) (locatedBirthBound member)))
+
+||| Both CP3 located occurrences, cut plus actual birth-bundle width, and
+||| exactly one later. The reason is same-bundle, not a cross-bundle cast.
+export
+0 coverOwnBundleControls : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, root : name} -> {seedComp, comp : Component key value world error} ->
+  {initial, boundary, end, mid, last : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (births : Transitions boundary end) ->
+  (ordered : DGamma.L2R3Attached.OrderedForcedRootBundle ne actor (releaseCore episode) [] births) ->
+  (0 ownedBirth : BundleOwnedBirth name key world error value ne actor root comp ordered) ->
+  (0 installed : InstalledTrace name key world error value ne ke actor births) ->
+  (0 retireCheck : checkedApplyAction @{ne} @{ke} (ORetire root) end = Just (ORetireTag, mid)) ->
+  (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) ->
+  (0 active : supportedActiveAt @{ne} actor last = True) ->
+  (DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke
+    (appendTransitions (episodePrefixTrace episode) (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck)))
+    (ORetire root) (transitionCount (episodePrefixTrace episode) + transitionCount births),
+   DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke
+    (appendTransitions (episodePrefixTrace episode) (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck)))
+    (ORemove root) (transitionCount (episodePrefixTrace episode) + S (transitionCount births)))
+coverOwnBundleControls {name} {key} {world} {error} {value} {ne} {ke} {root} {comp} {initial} {last} episode births ordered ownedBirth installed retireCheck removeCheck active =
+  (replace {p = \offset => DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke whole (ORetire root) (cut + offset)}
+      (retireControlAt positions) (coverageInOwnedControlBody episode births ordered ownedBirth installed retireCheck removeCheck active
+        (nativeRetireControl positions)),
+   replace {p = \offset => DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke whole (ORemove root) (cut + offset)}
+      (removeControlAt positions) (coverageInOwnedControlBody episode births ordered ownedBirth installed retireCheck removeCheck active
+        (nativeRemoveControl positions)))
+  where
+    0 cut : Nat
+    cut = transitionCount (episodePrefixTrace episode)
+    0 whole : Transitions initial last
+    whole = appendTransitions (episodePrefixTrace episode) (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck))
+    0 positions : BundleControlLocations name key world error value root births (bundleRootControlTrace ne ke root retireCheck removeCheck) comp
+    positions = locateControlsAfterBirths births (selectedBirth ownedBirth) retireCheck removeCheck
