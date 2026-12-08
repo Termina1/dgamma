@@ -35,3 +35,9 @@ data StableAlphabet : {name, key, world, error : Type} -> {value : key -> Type} 
     {owner, root : name} -> {eligible : name -> Type} -> {component : Component key value world error} ->
     (0 foreign : Not (owner = root)) -> (0 separate : (child : name) -> eligible child -> Not (child = root)) ->
     StableAlphabet owner eligible (OInsert root Root component)
+
+0 splitAlphabet : {item : Type} -> {p : item -> Type} -> (left, right : List item) ->
+  All p (left ++ right) -> (All p left, All p right)
+splitAlphabet [] right allItems = ([], allItems)
+splitAlphabet (_ :: rest) right (first :: later) = case splitAlphabet rest right later of
+  (before, afterRun) => (first :: before, afterRun)
