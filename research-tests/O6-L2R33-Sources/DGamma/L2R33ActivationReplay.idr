@@ -38,3 +38,12 @@ record LeafActivations (0 source : SystemState Nat Bool (\key => Unit) Unit Stri
     (LBegin 5) afterFinish4 = Just (LBeginTag, afterBegin5)
   0 finish5Checked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
     (LAdvance 5) afterBegin5 = Just (LFinishTag, afterFinish5)
+
+public export
+activationTrace : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (extension : LeafActivations source) -> Transitions source (afterFinish5 extension)
+activationTrace ext =
+  MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 4) LBeginTag (begin4Checked ext))
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 4) LFinishTag (finish4Checked ext))
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) LBeginTag (begin5Checked ext))
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 5) LFinishTag (finish5Checked ext)) NoTransitions)))
