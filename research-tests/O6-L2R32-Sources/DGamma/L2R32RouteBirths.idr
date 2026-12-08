@@ -108,3 +108,25 @@ earliestAfterSharedRemove ne ke past child seed component edge removes fiber fou
       Elem (root, comp) [(seed, component)] -> ProductionBirthBarrier ne ke comp (appendTransitions past (MoreTransitions edge NoTransitions))
     starts _ _ Here = beforeRemoveBlocksBirth ne ke child component past edge removes fiber found shared incoming held
     starts _ _ (There late) = absurd late
+
+||| A root at slot zero is aligned with the actual native first edge;
+||| no earlier cut exists, regardless of the remaining checked suffix.
+export
+0 rootAtNativeOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {first, next, final : SystemState name key value world error} ->
+  (actor : name) -> (component : Component key value world error) -> (tag : RuleTag) ->
+  (0 checked : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (OInsert actor Root component) first = Just (tag, next)) ->
+  (tail : Transitions next final) -> {root : name} -> {comp : Component key value world error} ->
+  (birth : LocatedActionOccurrence {initial = first} {finalState = final} (OInsert root Root comp)
+    (MoreTransitions (Fired {before = first} {afterState = next} ne ke (OInsert actor Root component) tag checked) tail)) ->
+  (0 origin : locatedActionOrdinal birth = 0) ->
+  (DGamma.CP3.EarliestAvailableRootBirth name key world error value ne ke
+    (MoreTransitions (Fired {before = first} {afterState = next} ne ke (OInsert actor Root component) tag checked) tail) root comp birth,
+   lookupFiber {name} {key} {world} {error} {value} @{ne} root (registry (actionBeforeState birth)) = Nothing)
+rootAtNativeOrigin ne ke actor component tag checked tail {root} {comp}
+  (MkLocatedActionOccurrence before after NoTransitions edge later label split) origin =
+  case split of
+    Refl => case alignedRootBirthFact ne ke NoTransitions actor component tag checked AtProductionOrigin root comp label of
+      (free, absent, barrier) => (earliestByImmediateBarrier ne ke (MkLocatedActionOccurrence before after NoTransitions (Fired ne ke (OInsert actor Root component) tag checked) tail label Refl) free barrier, absent)
+rootAtNativeOrigin ne ke actor component tag checked tail
+  (MkLocatedActionOccurrence before after (MoreTransitions step rest) edge later label split) origin = absurd origin
