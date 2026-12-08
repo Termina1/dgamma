@@ -71,3 +71,27 @@ appendRecoveryFreeDiscipline {name} {key} {world} {error} {value} {protocol} {ne
     extendOne (Fired _ _ (LDivert _) _ _) rest facts = facts
     extendOne (Fired _ _ (LLeave _) _ _) rest facts = facts
     extendOne (Fired _ _ (LUnload _) _ _) rest facts = facts
+
+||| Only successful L-Begin/L-Finish edges. Neither LAdvance is LDivert or
+||| LRaise, even if a queried parent equals that leaf's actual actor.
+export
+0 activationNoRecovery : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (extension : LeafActivations source) -> (parent : Nat) -> NoParentRecovery parent (activationTrace extension)
+activationNoRecovery ext parent =
+  NoParentRecoveryStep _ _ beginSafe (NoParentRecoveryStep _ _ finishSafe
+    (NoParentRecoveryStep _ _ beginSafe (NoParentRecoveryStep _ _ finishSafe NoParentRecoveryEnd)))
+  where
+    0 beginSafe : {0 before, after : SystemState Nat Bool (\key => Unit) Unit String} -> {n : Nat} ->
+      {0 checked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (LBegin n) before = Just (LBeginTag, after)} ->
+      ParentRecoveryStep parent (Fired {before = before} {afterState = after} (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin n) LBeginTag checked) -> Void
+    beginSafe (ParentLeaves eq) = case eq of Refl impossible
+    beginSafe (ParentDivertsBefore eq) = case eq of Refl impossible
+    beginSafe (ParentDivertsAfter eq _) = case eq of Refl impossible
+    beginSafe (ParentRaises eq _) = case eq of Refl impossible
+    0 finishSafe : {0 before, after : SystemState Nat Bool (\key => Unit) Unit String} -> {n : Nat} ->
+      {0 checked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (LAdvance n) before = Just (LFinishTag, after)} ->
+      ParentRecoveryStep parent (Fired {before = before} {afterState = after} (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance n) LFinishTag checked) -> Void
+    finishSafe (ParentLeaves eq) = case eq of Refl impossible
+    finishSafe (ParentDivertsBefore eq) = case eq of Refl impossible
+    finishSafe (ParentDivertsAfter _ eq) = case eq of Refl impossible
+    finishSafe (ParentRaises _ eq) = case eq of Refl impossible
