@@ -220,3 +220,24 @@ crossOwnedBirth {name} {key} {world} {error} {value} ne ke {owner} {eligible} {n
     carry pair = finish pair (replayStableSchedule ne ke (swappedLocalEnd pair) later (swappedLocalEndpoint pair)
       (checkedActionTargetValid ne ke (ORetire (retiredChild (swappedRetire pair))) (earlyRootState pair)
         (swappedLocalEnd pair) ORetireTag (retireChecked (swappedRetire pair))))
+
+||| Structural recursion follows exactly the prefix before the first birth.
+||| StableWait first exposes a birth on its actual suffix, then pulls it
+||| left one more slot, leaving that Retire in the returned residual.
+export
+0 exposeOwnedBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, oldEnd : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {old : Transitions first oldEnd} ->
+  (source : StableSchedule ne ke owner eligible base (S n) old) ->
+  ExposedOwnedBirth name key world error value ne ke owner eligible base n source
+exposeOwnedBirth ne ke (StableBirth {mid} {last} {rest} root comp checked noRelease foreign separate later) =
+  MkExposedOwnedBirth root comp mid last checked noRelease foreign separate rest later
+    (OwnedIdle (StableBirth root comp checked noRelease foreign separate later))
+exposeOwnedBirth ne ke (StableWait edge more) = case exposeOwnedBirth ne ke more of
+  MkExposedOwnedBirth root comp born end checked noRelease foreign separate rest remaining inner =>
+    case crossOwnedBirth ne ke edge root comp checked noRelease foreign separate remaining of
+      MkExposedOwnedBirth movedRoot movedComp early final copyCheck copyRelease copyForeign copySeparate tail suffix outer =>
+        MkExposedOwnedBirth movedRoot movedComp early final copyCheck copyRelease copyForeign copySeparate tail suffix
+          (appendOwnedMotion (underOwnedHead (WaitHead edge) inner) outer)
