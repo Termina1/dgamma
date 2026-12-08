@@ -49,3 +49,26 @@ export
 twoDelayCursorPhases {ne} {ke} {seed} {seedComp} base ready seedCheck skipSecond skipThird run entry member _ =
   snd (arbitraryGroupPhases {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp}
     base ready seedCheck (twoRunObservation base skipSecond skipThird run) entry member)
+
+||| Reassociate the immutable seed onto the same already produced native
+||| step at any cursor. No availability/certificate projections are equated.
+export
+0 frameAtCommonSeed : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {second, third, owner : name} ->
+  {secondComp, thirdComp : Component key value world error} -> {p, q, r, p', q', r' : Nat} ->
+  {initial, boundary, first : SystemState name key value world error} ->
+  (history : Transitions initial boundary) -> (seed : Transition boundary first) ->
+  (left : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q r first) ->
+  (step : TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p' q' r'
+    (appendTransitions history (MoreTransitions seed NoTransitions))
+    (appendTransitions (appendTransitions history (MoreTransitions seed NoTransitions)) (twoRunTrace left))) ->
+  (NativeRootPassage name key world error value
+    (appendTransitions history (MoreTransitions seed (twoRunTrace left)))
+    (appendTransitions history (MoreTransitions seed (twoRunTrace (nextRun step)))),
+   SameExternalOrchestration ne
+    (appendTransitions history (MoreTransitions seed (twoRunTrace left)))
+    (appendTransitions history (MoreTransitions seed (twoRunTrace (nextRun step)))))
+frameAtCommonSeed history seed left step = alignNativeMotion
+  (appendTransitionsAssociative history (MoreTransitions seed NoTransitions) (twoRunTrace left))
+  (appendTransitionsAssociative history (MoreTransitions seed NoTransitions) (twoRunTrace (nextRun step)))
+  (nextPassage step, nextExternal step)
