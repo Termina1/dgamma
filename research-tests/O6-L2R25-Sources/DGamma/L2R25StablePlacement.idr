@@ -66,3 +66,26 @@ noCatalogInStableDelays {name} {key} {world} {error} {value} {ne} {ke} {owner} {
       StableSchedule ne ke owner eligible base 0 tail -> (slot : Nat) -> labelCatalog slot (chainWord tail) = []
     none (StableEnd state) slot = Refl
     none (StableWait edge later) slot = none later (S slot)
+
+||| Birth-only slice of this exact compact native output. The coverage field
+||| compares catalogs of its literal full tail and literal sliced births.
+||| No independently computed reference bundle enters the telescope.
+public export
+record CompactBirthSlice (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (owner : name) (eligible : name -> Type)
+  {initial, boundary, coreStart, coreEnd, first, last : SystemState name key value world error}
+  {history : Transitions initial boundary}
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history)
+  (core : Transitions coreStart coreEnd) (already : List name) (n : Nat)
+  {trace : Transitions first last} (source : StableSchedule ne ke owner eligible base n trace) where
+  constructor MkCompactBirthSlice
+  sliceCut : SystemState name key value world error
+  sliceBirths : Transitions first sliceCut
+  sliceAfter : Transitions sliceCut last
+  0 sliceSplit : appendTransitions sliceBirths sliceAfter = trace
+  0 sliceOrdered : DGamma.L2R3Attached.OrderedForcedRootBundle ne owner core already sliceBirths
+  0 sliceInstalled : InstalledTrace name key world error value ne ke owner sliceBirths
+  0 sliceSilent : NoLifecycleBy owner sliceAfter
+  sliceTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value sliceBirths
+  0 sliceWidth : transitionCount sliceBirths = n
+  0 sliceCatalog : (offset : Nat) -> scanRootCatalog offset (observedGroupTrail (observeStableSchedule source)) = scanRootCatalog offset sliceTrail
