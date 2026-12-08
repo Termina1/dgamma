@@ -92,3 +92,11 @@ replayLeafActivation source same valid =
                     (checkedActionTargetValid (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) finished4 opened5 LBeginTag b5) of
                     MkCheckedSnapshotStep finished5 f5 s4 =>
                       MkLeafActivationReplay (MkLeafActivations opened4 finished4 opened5 finished5 b4 f4 b5 f5) s1 s2 s3 s4
+
+||| Projection-transparent form of the same four original checked edges.
+||| No erased equation is matched to compute states; all cuts are explicit.
+public export
+0 nativeOriginalActivation : LeafActivations (registeredState 12)
+nativeOriginalActivation = MkLeafActivations (activationCut 1) (activationCut 2) (activationCut 3) (activationCut 4)
+  (fst originalCheckedActivation) (fst (snd originalCheckedActivation))
+  (fst (snd (snd originalCheckedActivation))) (snd (snd (snd originalCheckedActivation)))
