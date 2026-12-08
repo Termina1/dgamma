@@ -63,3 +63,33 @@ releaseScanPastBound ne ke comp offset bound (DGamma.CP5AvailabilityAwarePlaceme
     noEarlier Z (S upper) order = Refl
     noEarlier (S lower) Z order = absurd order
     noEarlier (S lower) (S upper) (LTESucc order) = noEarlier lower upper order
+
+||| Bridge production of the old release list to the native bound-indexed
+||| window on the same checked chain. No two availability witnesses are
+||| compared and no evaluator is run at replacement states.
+export
+0 releaseScanFromWindow : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) -> (offset, budget : Nat) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  scanReleaseOrdinals ne ke comp offset (offset + budget) trail = nativeReleaseWindow ne ke comp offset budget trace
+releaseScanFromWindow ne ke comp offset Z trail = releaseScanPastBound ne ke comp offset (offset + 0) trail
+  (replace {p = \bound => LTE bound offset} (sym (plusZeroRightNeutral offset)) reflexive)
+releaseScanFromWindow ne ke comp offset (S budget) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
+releaseScanFromWindow {name} {key} {world} {error} {value}
+  ne ke comp offset (S budget) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired d1 d2 action tag ok) rest tail) =
+  consume (ownChildReleaseStep ne ke comp source action) Refl
+  where
+    0 strictlyBelow : (start, remaining : Nat) -> (start < start + S remaining) = True
+    strictlyBelow Z remaining = Refl
+    strictlyBelow (S start) remaining = strictlyBelow start remaining
+    0 shifted : scanReleaseOrdinals ne ke comp (S offset) (offset + S budget) tail =
+      nativeReleaseWindow ne ke comp (S offset) budget rest
+    shifted = trans (cong (\c => scanReleaseOrdinals ne ke comp (S offset) c tail) (sym (plusSuccRightSucc offset budget)))
+      (releaseScanFromWindow ne ke comp (S offset) budget tail)
+    0 consume : (seen : Bool) -> (0 actual : ownChildReleaseStep ne ke comp source action = seen) ->
+      scanReleaseOrdinals ne ke comp offset (offset + S budget)
+        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired d1 d2 action tag ok) rest tail) =
+        nativeReleaseWindow {first = source} ne ke comp offset (S budget) (MoreTransitions (Fired {before = source} d1 d2 action tag ok) rest)
+    consume False actual = rewrite strictlyBelow offset budget in rewrite actual in shifted
+    consume True actual = rewrite strictlyBelow offset budget in rewrite actual in cong (offset ::) shifted
