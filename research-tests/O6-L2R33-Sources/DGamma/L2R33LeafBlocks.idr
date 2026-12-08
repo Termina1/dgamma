@@ -145,3 +145,23 @@ export
     (appendOpenBlock parent (activationTrace ext) (noParentLifeInActivation ext) (final0Active obs)) (leaf4Block past ext early4 obs)
 parentBeforeLeaf4 past parent ext early4 obs = MkBlockBefore (traceAfterBlock parent)
   (oldBlockThrough parent (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 4) LBeginTag (begin4Checked ext)) NoTransitions))
+
+||| Root5 physically opens after the same parent block and the full Root4
+||| episode. The intervening trace is the actual old tail plus that episode.
+export
+0 parentBeforeLeaf5 : {0 first, source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first source) ->
+  (parent : LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 past) ->
+  (ext : LeafActivations source) -> (0 early5 : NoLifecycleBy 5 past) -> (0 obs : LeafBlockObservations ext) ->
+  BlockBefore Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendTransitions past (activationTrace ext)) 0 5
+    (appendOpenBlock parent (activationTrace ext) (noParentLifeInActivation ext) (final0Active obs)) (leaf5Block past ext early5 obs)
+parentBeforeLeaf5 past parent ext early5 obs = MkBlockBefore (appendTransitions (traceAfterBlock parent) (firstLeafTrace ext))
+  (trans (appendTransitionsAssociative past (firstLeafTrace ext) opening5)
+    (trans (oldBlockThrough parent (appendTransitions (firstLeafTrace ext) opening5))
+      (cong (appendTransitions (appendTransitions (traceBeforeBlock parent)
+        (MoreTransitions (beginTransition (blockOpening parent)) (blockBody parent))))
+        (sym (appendTransitionsAssociative (traceAfterBlock parent) (firstLeafTrace ext) opening5)))))
+  where
+    0 opening5 : Transitions (afterFinish4 ext) (afterBegin5 ext)
+    opening5 = MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) LBeginTag (begin5Checked ext)) NoTransitions
