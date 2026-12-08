@@ -63,3 +63,16 @@ smallControlBirths = MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtu
   (OInsert 3 Root (smallComponent True)) OInsertTag (smallInsert3 smallNativeExecution))
   (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
     (OInsert 4 Root (smallComponent False)) OInsertTag (insertS barrierNativeExecution)) NoTransitions)
+
+||| Fold the authentic earlier grant and later barrier in the birth-only
+||| lane grammar, then expose the same witnesses to the CP3 control producer.
+public export
+0 smallControlBirthOrder : DGamma.L2R3Attached.OrderedForcedRootBundle (fst fixtureDictionaries) 0 (releaseCore smallControlRelease) [] smallControlBirths
+smallControlBirthOrder = DGamma.L2R3Attached.ForcedBundleStep 3 (smallComponent True)
+  (Fired {before = controlState 4} {afterState = controlState 5} (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (OInsert 3 Root (smallComponent True)) OInsertTag (smallInsert3 smallNativeExecution)) _ Refl
+  (DGamma.L2R3Attached.KeyReleased (episodeLocalRelease smallControlRelease))
+  (DGamma.L2R3Attached.ForcedBundleStep 4 (smallComponent False)
+    (Fired {before = controlState 5} {afterState = controlState 6} (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (OInsert 4 Root (smallComponent False)) OInsertTag (insertS barrierNativeExecution)) NoTransitions Refl
+    (DGamma.L2R3Attached.EarlierForcedRoot Here) DGamma.L2R3Attached.ForcedBundleEnd)
