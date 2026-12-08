@@ -57,3 +57,15 @@ export
   LTE offset (catalogOrdinal entry)
 rootCatalogAtOrAfterOffset offset trail entry present = case scanCatalogBirth offset trail entry present of
   MkCatalogBirthAt occurrence exact => replace {p = LTE offset} (sym exact) (lteAddRight offset)
+
+||| The research scanner's tape is indexed by the entire actual chain.
+||| Every constructor is determined by the indexed native head and tail.
+||| This is structural reification, not extensional state/proof equality.
+export
+0 nativeResearchTapeExact : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, final : SystemState name key value world error} -> {run : Transitions first final} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  trail = nativeTrailOfChain run
+nativeResearchTapeExact (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
+nativeResearchTapeExact (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep state edge tail later) =
+  cong (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep state edge tail) (nativeResearchTapeExact later)
