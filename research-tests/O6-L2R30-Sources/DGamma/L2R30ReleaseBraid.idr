@@ -166,3 +166,64 @@ frameSiblingCrossing {name} {key} {world} {error} {value} ne ke owner ambient so
       runtimeSnapshot {name} {key} {world} {error} {value}
         (MkSystemState ambient (deleteBinding @{ne} a (deleteBinding @{ne} b source)))
     localSnapshot = exchangedDeletionCut ne ambient source a b apart
+
+||| Bubble A over exactly one native sibling at a time. At each recursive
+||| call the shared first B is the actual produced edge and both neighbors
+||| use its literal target. The remaining input is the freshly replayed
+||| path, not the pre-swap tail or a desired output trace supplied by caller.
+export
+0 deferRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (ambient : world) -> (source : Registry name key value world error) ->
+  (a : name) -> (siblings : List name) -> {roots : List (name, Component key value world error)} ->
+  {final : SystemState name key value world error} ->
+  (original : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (a :: siblings) roots final) ->
+  ReadyLeaf name key world error value ne owner a source -> LeafRoster {name} {key} {world} {error} {value} ne owner source siblings ->
+  (0 uniqueA : Not (Elem a siblings)) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  (destination : SystemState name key value world error **
+    reordered : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (siblings ++ [a]) roots destination **
+    ReleaseBraid {name} {key} {world} {error} {value} ne (length siblings) {start = MkSystemState ambient source}
+      (releaseRouteTrace original) (releaseRouteTrace reordered))
+deferRelease ne ke owner ambient source a [] orig aReady roster uniqueA valid = (_ ** orig ** BraidStop (releaseRouteTrace orig))
+deferRelease {name} {key} {world} {error} {value} ne ke owner ambient source a (b :: siblings) orig aReady roster uniqueA valid =
+  case roster of
+    LeafRosterMore bReady uniqueB tailReady =>
+      case orig of
+        ReleaseStep _ oldA rest =>
+          case rest of
+            ReleaseStep _ oldB tail =>
+              next aReady bReady tailReady uniqueB oldA oldB tail
+  where
+    0 apart : Not (b = a)
+    apart eq = uniqueA (replace {p = \n => Elem n (b :: siblings)} eq Here)
+    0 next : (aLeaf : ReadyLeaf name key world error value ne owner a source) ->
+      (bLeaf : ReadyLeaf name key world error value ne owner b source) ->
+      (remaining : LeafRoster {name} {key} {world} {error} {value} ne owner source siblings) ->
+      (0 uniqueB : Not (Elem b siblings)) ->
+      (0 first : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke}
+        (ORemove a) (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} a source))) ->
+      (0 second : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke}
+        (ORemove b) (MkSystemState ambient (deleteBinding @{ne} a source)) =
+        Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} b (deleteBinding @{ne} a source)))) ->
+      (suffix : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient
+        (deleteBinding @{ne} b (deleteBinding @{ne} a source)) siblings roots final) ->
+      (destination : SystemState name key value world error **
+        reordered : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (b :: (siblings ++ [a])) roots destination **
+        ReleaseBraid {name} {key} {world} {error} {value} ne (S (length siblings)) {start = MkSystemState ambient source}
+          (releaseRouteTrace {ne} {ke} {ambient} {source} (ReleaseStep {source} a first
+            (ReleaseStep {source = deleteBinding @{ne} a source} b second suffix))) (releaseRouteTrace reordered))
+    next aLeaf bLeaf remaining uniqueB first second suffix =
+      case frameSiblingCrossing ne ke owner ambient source a b apart aLeaf bLeaf remaining
+        (\seen => uniqueA (There seen)) uniqueB first second suffix checks of
+        (middle ** shifted ** crossing) =>
+          case deferRelease ne ke owner ambient (deleteBinding @{ne} b source) a siblings shifted
+            (readyLeafAfterDelete ne owner a b source (\eq => apart (sym eq)) aLeaf)
+            (rosterAfterDelete ne owner b source uniqueB remaining) (\seen => uniqueA (There seen))
+            (checkedActionTargetValid ne ke (ORemove b) (MkSystemState ambient source)
+              (MkSystemState ambient (deleteBinding @{ne} b source)) ORemoveTag (checkedEarlyB checks)) of
+            (destination ** reordered ** path) =>
+              (destination ** ReleaseStep b (checkedEarlyB checks) reordered **
+                BraidHop crossing (BraidUnder (Fired ne ke (ORemove b) ORemoveTag (checkedEarlyB checks)) path))
+      where
+        checks : SiblingChecks name key world error value ne ke ambient source a b
+        checks = siblingChecks ne ke ambient source owner a b apart aLeaf bLeaf valid second
