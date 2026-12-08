@@ -40,3 +40,14 @@ r215LeftBearingPermit = selectedTapePermit (fst (nativeBlockRootTape r213LeftOnl
 export
 0 r215R212LeftBody : Transitions (r212FixtureState 3) (r212FixtureState 4)
 r215R212LeftBody = MoreTransitions (r212EdgeAt (FS (FS (FS FZ)))) NoTransitions
+
+||| Opposite orientation on the concrete R212 checked source. This does not
+||| manufacture R212's missing whole-trace sanction or a target replay.
+export
+0 r215RightBearingPermit : O19AtMostOneExternalBlock (the (DecEq Nat) %search)
+  r215R212LeftBody (appendTransitions r212RightCore r212ForcedTail)
+r215RightBearingPermit = selectedTapePermit []
+  (fst (nativeStableRootTape (the (DecEq Nat) %search) (r212FixtureState 5) (appendTransitions r212RightCore r212ForcedTail)))
+  (freeTape (o19ExpandedCoreNoRoot {actor = 4} (CoreLifecycleStep (r212EdgeAt (FS (FS (FS FZ)))) NoTransitions Refl Refl CoreLifecycleEnd)))
+  (snd (nativeStableRootTape (the (DecEq Nat) %search) (r212FixtureState 5) (appendTransitions r212RightCore r212ForcedTail)))
+  (Left Refl)
