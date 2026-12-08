@@ -401,3 +401,34 @@ export
   {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
   RetireSpine ne ke root owner (S n) trace -> name
 lastDelayChild (RetireSnoc previous step) = retiredChild step
+
+||| Normalize two independent original one-Retire delays after the fixed
+||| seed: second first; then third across both real surviving retirements.
+||| The only additional conditions are disjoint source names for re-indexing.
+export
+0 followTwoDelays : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (second, third, owner : name) ->
+  (secondComp, thirdComp : Component key value world error) ->
+  {initial, first : SystemState name key value world error} ->
+  (pre : Transitions initial first) ->
+  (source : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp 1 1 0 first) ->
+  (0 separate : Not (lastDelayChild (beforeSecondRun source) = third)) -> (0 foreignThird : Not (owner = third)) ->
+  TwoDelayPath name key world error value ne ke second third owner secondComp thirdComp pre source
+followTwoDelays {name} {key} {world} {error} {value} ne ke second third owner secondComp thirdComp {first} pre
+  (MkTwoBirthRun s1 s2 s3 s4 end _ (RetireSnoc {pre = earlierTrace} earlier crossed) checked middleValue gap check3 afterValue tail) separate foreignThird =
+  once (shiftSecondAcrossRetire ne ke second third owner secondComp thirdComp pre earlier crossed checked gap check3 tail separate foreignThird)
+  where
+    0 source : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp 1 1 0 first
+    source = MkTwoBirthRun s1 s2 s3 s4 end
+      (appendTransitions earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions)) (RetireSnoc earlier crossed) checked middleValue gap check3 afterValue tail
+    0 once : (step : TwoRunStep name key world error value ne ke second third owner secondComp thirdComp 0 2 0 pre
+      (appendTransitions pre (twoRunTrace source))) -> TwoDelayPath name key world error value ne ke second third owner secondComp thirdComp pre source
+    once step = twice step (shiftThirdAcrossRetire ne ke second third owner secondComp thirdComp pre (nextRun step))
+      where
+        0 twice : (firstMove : TwoRunStep name key world error value ne ke second third owner secondComp thirdComp 0 2 0 pre
+          (appendTransitions pre (twoRunTrace source))) ->
+          (middleMove : TwoRunStep name key world error value ne ke second third owner secondComp thirdComp 0 1 1 pre
+            (appendTransitions pre (twoRunTrace (nextRun firstMove)))) ->
+          TwoDelayPath name key world error value ne ke second third owner secondComp thirdComp pre source
+        twice firstMove middleMove = MkTwoDelayPath firstMove middleMove
+          (shiftThirdAcrossRetire ne ke second third owner secondComp thirdComp pre (nextRun middleMove))
