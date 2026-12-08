@@ -49,3 +49,11 @@ priorABirthBundle = MoreTransitions departureEdge0 NoTransitions
 public export
 0 childBDepartureCore : Transitions (departureCut 2) (departureCut 5)
 childBDepartureCore = MoreTransitions departureEdge3 (MoreTransitions departureEdge4 (MoreTransitions departureEdge5 NoTransitions))
+
+||| Exact native decomposition. The child retirement and parent-root
+||| retirement are between the first attached body and the later core.
+public export
+0 childBDepartureRun : Transitions (registeredState 0) (departureCut 5)
+childBDepartureRun = MoreTransitions (registeredEdge 0)
+  (appendTransitions (appendTransitions priorAReleaseCore priorABirthBundle)
+    (MoreTransitions departureEdge1 (MoreTransitions departureEdge2 childBDepartureCore)))
