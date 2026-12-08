@@ -50,3 +50,26 @@ literalPassageWords oldTrail newTrail motion =
       (cong2 (::) (passageNewRootAction motion) (cong2 (::) (passageNewCrossAction motion)
         (trans (sym (trailObservesIndexedWord (passageNewTailTrail motion)))
           (trans (sym (passageTailWord motion)) (trailObservesIndexedWord (passageOldTailTrail motion))))))))
+
+||| A differing Retire / root-insert at the same physical ordinal must be
+||| the first changed slot of a word swap with a root as its old second
+||| edge. An unchanged prefix or suffix cannot produce this pair.
+export
+0 selectRetireSwapAt : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (pre, post : List (Action name key value world error)) ->
+  (cross : Action name key value world error) -> (moving, root, child : name) ->
+  (movingComp, component : Component key value world error) -> (slot : Nat) ->
+  (0 before : head' (drop slot (pre ++ cross :: OInsert moving Root movingComp :: post)) = Just (ORetire child)) ->
+  (0 afterHere : head' (drop slot (pre ++ OInsert moving Root movingComp :: cross :: post)) = Just (OInsert root Root component)) ->
+  (length pre = slot, cross = ORetire child, OInsert moving Root movingComp = OInsert root Root component)
+selectRetireSwapAt [] post cross moving root child movingComp component Z before afterHere =
+  (Refl, justInjective before, justInjective afterHere)
+selectRetireSwapAt [] post cross moving root child movingComp component (S Z) before afterHere =
+  case justInjective before of Refl impossible
+selectRetireSwapAt [] post cross moving root child movingComp component (S (S later)) before afterHere =
+  case justInjective (trans (sym before) afterHere) of Refl impossible
+selectRetireSwapAt (_ :: rest) post cross moving root child movingComp component Z before afterHere =
+  case justInjective (trans (sym before) afterHere) of Refl impossible
+selectRetireSwapAt (_ :: rest) post cross moving root child movingComp component (S slot) before afterHere =
+  case selectRetireSwapAt rest post cross moving root child movingComp component slot before afterHere of
+    (cut, crossed, born) => (cong S cut, crossed, born)
