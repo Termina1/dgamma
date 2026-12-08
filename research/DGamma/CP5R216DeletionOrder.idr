@@ -52,3 +52,22 @@ retainedSubsequenceStrict (DeleteGenerationAction step tail omitted rest) i j oi
         (after ** (secondExact, lateOut)) => replace {p = \n => LT n oj} (sym earlyOut)
           (replace {p = LT (S before)} (sym lateOut)
             (LTESucc (retainedSubsequenceStrict rest i j before after firstExact secondExact earlier)))
+
+0 retainedSubsequenceBounds :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} ->
+  {p, q, r, s : SystemState name key value world error} -> {source : Transitions p q} -> {target : Transitions r s} ->
+  {deletable : Nat -> GenerationEnvironment name -> Action name key value world error -> Type} ->
+  {clock : Nat} -> {live : GenerationEnvironment name} ->
+  (subseq : GenerationActionSubsequence nameEq deletable clock live source target) ->
+  (at, origin : Nat) -> generationSubsequenceSourceOrdinal subseq at = Just origin ->
+  (LT at (transitionCount target), LT origin (transitionCount source))
+retainedSubsequenceBounds GenerationActionSubsequenceEnd at origin exact = void (case exact of Refl impossible)
+retainedSubsequenceBounds (KeepGenerationAction s ss t ts outside labelled rest) Z _ Refl = (LTESucc LTEZero, LTESucc LTEZero)
+retainedSubsequenceBounds (KeepGenerationAction s ss t ts outside labelled rest) (S j) origin exact =
+  case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest j) origin exact of
+    (prior ** (observed, out)) => case retainedSubsequenceBounds rest j prior observed of
+      (targetLT, sourceLT) => (LTESucc targetLT, replace {p = \n => LT n (S (transitionCount ss))} (sym out) (LTESucc sourceLT))
+retainedSubsequenceBounds (DeleteGenerationAction step tail omitted rest) j origin exact =
+  case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest j) origin exact of
+    (prior ** (observed, out)) => case retainedSubsequenceBounds rest j prior observed of
+      (targetLT, sourceLT) => (targetLT, replace {p = \n => LT n (S (transitionCount tail))} (sym out) (LTESucc sourceLT))
