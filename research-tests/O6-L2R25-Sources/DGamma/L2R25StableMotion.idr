@@ -77,3 +77,18 @@ data StableMotion : {name, key, world, error : Type} -> {value : key -> Type} ->
     (0 endpoint : RegistryExtensional name key world error value ne before via) ->
     (0 exactOne : stableDelaySum from = S (stableDelaySum through)) ->
     StableMotion through to -> StableMotion from to
+
+||| Literal path composition, with the intermediate schedule shared as an
+||| index. No equality of separately evaluated traces is required.
+export
+0 appendStableMotion : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, before, middle, ending : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {n : Nat} ->
+  {old : Transitions first before} -> {via : Transitions first middle} -> {new : Transitions first ending} ->
+  {from : StableSchedule ne ke owner eligible base n old} ->
+  {through : StableSchedule ne ke owner eligible base n via} -> {to : StableSchedule ne ke owner eligible base n new} ->
+  StableMotion from through -> StableMotion through to -> StableMotion from to
+appendStableMotion (StableIdle run) next = next
+appendStableMotion (StableHop via local external endpoint one more) next =
+  StableHop via local external endpoint one (appendStableMotion more next)
