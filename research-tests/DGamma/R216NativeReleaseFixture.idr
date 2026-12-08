@@ -37,3 +37,11 @@ r216MarkedLeft = markedBlockRelease (licensedTrace r213PairPlan) (licensedAlignm
   [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 4 Here
   (trans (nativeBlockMarkCorrect [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 4 Here)
     (cong hasExternalWord (fst r215DualNativeWords)))
+
+export
+0 r216MarkedRight : BlockReleaseAnchor Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  0 (decomposedBlock r213PairDecomposition 0 (There Here))
+r216MarkedRight = markedBlockRelease (licensedTrace r213PairPlan) (licensedAlignment r213PairPlan) Refl
+  [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 0 (There Here)
+  (trans (nativeBlockMarkCorrect [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 0 (There Here))
+    (cong hasExternalWord (snd r215DualNativeWords)))
