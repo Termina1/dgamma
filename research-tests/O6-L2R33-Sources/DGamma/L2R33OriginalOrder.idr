@@ -47,3 +47,14 @@ originalEndpointNoDependencies n fiber found = select
     select [] [] present = absurd present
     select (_ :: rest) (here :: later) Here = here
     select (_ :: rest) (_ :: later) (There present) = select rest later present
+
+||| Refute either form of Equation-62 edge at this original endpoint.
+export
+0 registeredNoSupportEdge : {from, to : Nat} ->
+  SupportEdge (fst fixtureDictionaries) (registeredState 12) from to -> Void
+registeredNoSupportEdge {to} (SupportPrecedence edge) =
+  absurd (replace {p = Elem (edgeKey edge)}
+    (originalEndpointNoDependencies to (consumerFiber edge) (consumerFound edge)) (consumerDeclares edge))
+registeredNoSupportEdge {to} (SupportParent edge) = case
+  trans (sym (originalEndpointLookupsAreRoots to (childFiber edge) (childFound edge))) (childParent edge) of
+    Refl impossible
