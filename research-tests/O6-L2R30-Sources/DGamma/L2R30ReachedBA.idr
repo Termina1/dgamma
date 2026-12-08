@@ -58,3 +58,54 @@ public export
 baRun early late birth4 birth5 = appendTransitions (baStem early late)
   (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag birth4)
     (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag birth5) NoTransitions))
+
+||| Assemble a physically contiguous same-owner episode on the produced
+||| pair. The release lookup is after *that* B check and immediately before
+||| *that* A check. All earlier evidence comes from the registered prefix.
+public export
+0 baEpisode :
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  ReleaseEpisode Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (anchorComponent True)
+    (registeredState 0) (baCut 2)
+baEpisode early late = MkReleaseEpisode (registeredState 1) (registeredState 2) (baCut 1)
+  (MoreTransitions (registeredEdge 0) NoTransitions) (MkBeginStep Refl) p2 1
+  (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) True late
+  (NoLifecycleByStep (registeredEdge 0) NoTransitions (\life => void (absurd life)) NoLifecycleByEnd)
+  owned (EarlierLifeThere (registeredEdge 2) (EarlierLifeHere (registeredEdge 3) p4 Refl Refl))
+  installed Refl Refl Here Here
+  where
+    0 removeB : Transition (baCut 0) (baCut 1)
+    removeB = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag early
+    0 p8 : Transitions (baCut 0) (baCut 1)
+    p8 = MoreTransitions removeB NoTransitions
+    0 p7 : Transitions (registeredState 7) (baCut 1)
+    p7 = MoreTransitions (controlScheduleEdge False 0) p8
+    0 p6 : Transitions (registeredState 6) (baCut 1)
+    p6 = MoreTransitions (registeredEdge 6) p7
+    0 p5 : Transitions (registeredState 5) (baCut 1)
+    p5 = MoreTransitions (registeredEdge 5) p6
+    0 p4 : Transitions (registeredState 4) (baCut 1)
+    p4 = MoreTransitions (registeredEdge 4) p5
+    0 p3 : Transitions (registeredState 3) (baCut 1)
+    p3 = MoreTransitions (registeredEdge 3) p4
+    0 p2 : Transitions (registeredState 2) (baCut 1)
+    p2 = MoreTransitions (registeredEdge 2) p3
+    0 owned : ActorLifecycleOnlyExtended (fst fixtureDictionaries) 0 p2
+    owned = ExtendedYieldedRegistrationStep (registeredEdge 2) p3 Refl
+      (ExtendedLifecycleStep (registeredEdge 3) p4 Refl Refl
+        (ExtendedYieldedRegistrationStep (registeredEdge 4) p5 Refl
+          (ExtendedLifecycleStep (registeredEdge 5) p6 Refl Refl
+            (ExtendedChildRetireStep (registeredEdge 6) p7 1 (freshFiber (anchorComponent True) (ChildOf 0)) Refl Refl Refl
+              (ExtendedChildRetireStep (controlScheduleEdge False 0) p8 2 (freshFiber (anchorComponent False) (ChildOf 0)) Refl Refl Refl
+                (ExtendedChildRemoveStep removeB NoTransitions 2
+                  (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))) Refl Refl Refl ExtendedLifecycleEnd))))))
+    0 installed : InstalledTrace Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 p2
+    installed = InstalledStep (registeredAction 2) OInsertTag Refl p3 Refl
+      (InstalledStep (registeredAction 3) LIterTag Refl p4 Refl
+        (InstalledStep (registeredAction 4) OInsertTag Refl p5 Refl
+          (InstalledStep (registeredAction 5) LFinishTag Refl p6 Refl
+            (InstalledStep (registeredAction 6) ORetireTag Refl p7 Refl
+              (InstalledStep (ORetire 2) ORetireTag Refl p8 Refl
+                (InstalledStep (ORemove 2) ORemoveTag early NoTransitions Refl
+                  (InstalledEnd Refl)))))))
