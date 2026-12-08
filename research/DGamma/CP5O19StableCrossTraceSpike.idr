@@ -79,3 +79,27 @@ stableCanonicalWordSame {nameEq} first same lhs rhs =
   sameNativeRootWord (stableCanonicalExternalRelation same lhs rhs)
     (snd (nativeStableRootTape nameEq first (canonicalTrace lhs)))
     (snd (nativeStableRootTape nameEq first (canonicalTrace rhs)))
+
+||| Promote a real body head to a real global occurrence by using the owned
+||| opening, frame and decomposition. Global ordinals are computed below from
+||| this exact prefix, never guessed from root-name membership.
+export
+0 locateStableBlockRoot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
+  {action : Action name key value world error} ->
+  (head : StableFirstRoot name key world error value nameEq (blockBody block) action) ->
+  (occurrence : LocatedActionOccurrence action trace ** RootOrchestrationStep nameEq (locatedTransition occurrence))
+locateStableBlockRoot block (MkStableFirstRoot (MkLocatedActionOccurrence source target earlier step later exact split) root excluded) =
+  (MkLocatedActionOccurrence source target
+    (appendTransitions (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) earlier))
+    step (appendTransitions later (traceAfterBlock block)) exact
+    (trans (appendTransitionsAssociative (traceBeforeBlock block)
+      (MoreTransitions (beginTransition (blockOpening block)) earlier)
+      (MoreTransitions step (appendTransitions later (traceAfterBlock block))))
+      (trans (cong (\segment => appendTransitions (traceBeforeBlock block)
+         (MoreTransitions (beginTransition (blockOpening block)) segment))
+         (trans (sym (appendTransitionsAssociative earlier (MoreTransitions step later) (traceAfterBlock block)))
+           (cong (\body => appendTransitions body (traceAfterBlock block)) split)))
+        (blockDecomposition block))) ** root)
