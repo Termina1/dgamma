@@ -12,6 +12,7 @@ import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
 import DGamma.L2R6Iteration
 import DGamma.L2R6ForcedScan
 import DGamma.L2R10PhaseScan
@@ -21,8 +22,10 @@ import DGamma.L2R20RetireSpine
 import DGamma.L2R22ArbitraryGroup
 import DGamma.L2R23ChainWord
 import DGamma.L2R23TailReplay
+import Data.Bool
 import Data.List
 import Data.Maybe
+import Data.Nat
 import Decidable.Equality
 
 %default total
@@ -141,3 +144,21 @@ passWithLaterBirths {name} {key} {world} {error} {value} ne ke root owner comp b
     continue pair = finish pair (replayNativeGroup ne ke (swappedLocalEnd pair) later (swappedLocalEndpoint pair)
       (checkedActionTargetValid ne ke (ORetire (retiredChild (swappedRetire pair))) (earlyRootState pair)
         (swappedLocalEnd pair) ORetireTag (retireChecked (swappedRetire pair))))
+
+||| A replayed Retire before a later native birth changes the physical
+||| offset, not release history or membership in the shared history.
+export
+0 observeRetireBeforeGroup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} ->
+  {initial, boundary, source, mid, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {later : Transitions mid last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  (step : ForeignRetire name key world error value ne ke root owner source mid) ->
+  ObservedGroupTail name key world error value ne ke base later ->
+  ObservedGroupTail name key world error value ne ke base (MoreTransitions (foreignRetireEdge step) later)
+observeRetireBeforeGroup {source} {later} step (MkObservedGroupTail tail silent index) =
+  MkObservedGroupTail
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (foreignRetireEdge step) later tail)
+    (\observing, offset, bound => rewrite andFalseFalse (offset < bound) in silent observing (S offset) bound)
+    (\offset, entry, member => case index (S offset) entry member of
+      (laterBound, absent) => (lteSuccLeft laterBound, absent))
