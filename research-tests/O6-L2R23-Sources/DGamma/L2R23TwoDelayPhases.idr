@@ -72,3 +72,21 @@ frameAtCommonSeed history seed left step = alignNativeMotion
   (appendTransitionsAssociative history (MoreTransitions seed NoTransitions) (twoRunTrace left))
   (appendTransitionsAssociative history (MoreTransitions seed NoTransitions) (twoRunTrace (nextRun step)))
   (nextPassage step, nextExternal step)
+
+||| Compose witnesses on the actual native path, rather than reducing a
+||| literal full-trace decision procedure or assuming external equality.
+export
+0 twoDelayTerminalAgreement : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {second, third, owner : name} ->
+  {secondComp, thirdComp : Component key value world error} ->
+  {initial, first : SystemState name key value world error} ->
+  {pre : Transitions initial first} ->
+  {source : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp 1 1 0 first} ->
+  (moves : TwoDelayPath name key world error value ne ke second third owner secondComp thirdComp pre source) ->
+  (SameExternalOrchestration ne (appendTransitions pre (twoRunTrace source))
+     (appendTransitions pre (twoRunTrace (nextRun (moveThirdAgain moves)))),
+   RegistryExtensional name key world error value ne (runEnd source) (runEnd (nextRun (moveThirdAgain moves))))
+twoDelayTerminalAgreement {ne} (MkTwoDelayPath one two three) =
+  (sameExternalOrchestrationTransitiveSpike ne (nextExternal one)
+    (sameExternalOrchestrationTransitiveSpike ne (nextExternal two) (nextExternal three)),
+   extensionalTransitive (nextEndpoint one) (extensionalTransitive (nextEndpoint two) (nextEndpoint three)))
