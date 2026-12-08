@@ -281,3 +281,21 @@ measureEveryStableHop {ne} {ke} {seed} {seedComp} base ready seedCheck {from} (S
   (trans (stableScalarExact {ne} {ke} {seed} {seedComp} base ready seedCheck from)
      (trans one (cong S (sym (stableScalarExact {ne} {ke} {seed} {seedComp} base ready seedCheck through)))),
    measureEveryStableHop {ne} {ke} {seed} {seedComp} base ready seedCheck more)
+
+||| Original endpoint scalar zero and exact number of native hops; neither
+||| is used as a substitute for the independently constructed placement.
+export
+0 measuredCompactCost : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} -> {initial, boundary, first, oldEnd : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {old : Transitions first oldEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  {source : StableSchedule ne ke owner eligible base n old} ->
+  (result : StableCompaction name key world error value ne ke owner eligible base n source) ->
+  (stableMotionLength (compactMotion result) = totalDistance ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck source),
+   totalDistance ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck (compactSchedule result)) = 0)
+measuredCompactCost {ne} {ke} {seed} {seedComp} base ready seedCheck {source} result =
+  (trans (compactNativeCost result) (sym (stableScalarExact {ne} {ke} {seed} {seedComp} base ready seedCheck source)),
+   trans (stableScalarExact {ne} {ke} {seed} {seedComp} base ready seedCheck (compactSchedule result)) (compactPotentialZero (compactShape result)))
