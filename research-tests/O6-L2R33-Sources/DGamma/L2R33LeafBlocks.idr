@@ -21,3 +21,10 @@ firstLeafTrace : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
 firstLeafTrace ext =
   MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 4) LBeginTag (begin4Checked ext))
     (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 4) LFinishTag (finish4Checked ext)) NoTransitions)
+
+public export
+secondLeafTrace : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (ext : LeafActivations source) -> Transitions (afterFinish4 ext) (afterFinish5 ext)
+secondLeafTrace ext =
+  MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) LBeginTag (begin5Checked ext))
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 5) LFinishTag (finish5Checked ext)) NoTransitions)
