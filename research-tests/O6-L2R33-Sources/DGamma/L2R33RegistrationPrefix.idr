@@ -92,3 +92,11 @@ nativeFront (MoreTransitions {middle} step rest) = Just (middle ** (step, rest))
   (0 actual : MoreTransitions left lrest = MoreTransitions right rrest) ->
   project (leftMid ** (left, lrest)) = project (rightMid ** (right, rrest))
 projectEqualFront project actual = cong project (justInjective (cong nativeFront actual))
+
+||| Reuse the occurrence's relevant states and edge; the target's remainder
+||| is relevant, while the equality of the two exact native heads is erased.
+0 headIndex : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, final : SystemState name key value world error} ->
+  (mid : SystemState name key value world error ** (Transition first mid, Transitions mid final)) ->
+  (mid : SystemState name key value world error ** Transition first mid)
+headIndex (mid ** (step, _)) = (mid ** step)
