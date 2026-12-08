@@ -60,3 +60,22 @@ prependEligibleSpine {ne} {ke} {owner} {eligible} {base} {root} {n} {rest}
     (before, AllowedWait member :: []) => replace {p = StableSchedule ne ke owner eligible base n}
       (sym (appendTransitionsAssociative pre (MoreTransitions (foreignRetireEdge latest) NoTransitions) rest))
       (prependEligibleSpine earlier before (StableWait (stabilizeForeign latest member) tail))
+
+||| Embed the old arbitrary ordered group when the source's whole label
+||| alphabet obeys one immutable eligibility class. Returned trace index is
+||| EXACTLY the native input, even for independently sized delay spines.
+export
+0 stableFromOrderedGroup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {trace : Transitions first last} -> OrderedGroupTail ne ke owner base trace ->
+  (0 allowed : All (StableAlphabet owner eligible) (chainWord trace)) ->
+  (n : Nat ** StableSchedule ne ke owner eligible base n trace)
+stableFromOrderedGroup (OrderedTailDone state) allowed = (0 ** StableEnd state)
+stableFromOrderedGroup {ne} {ke} {owner} {eligible} (OrderedTailBirth {cut} {born} {prefixRun} {rest} root comp delay checked noRelease more) allowed =
+  case splitAlphabet (chainWord prefixRun) (OInsert root Root comp :: chainWord rest)
+    (replace {p = All (StableAlphabet owner eligible)}
+      (chainWordAppend prefixRun (MoreTransitions (Fired {before = cut} {afterState = born} ne ke (OInsert root Root comp) OInsertTag checked) rest)) allowed) of
+    (before, AllowedBirth foreign separate :: afterBirth) => case stableFromOrderedGroup more afterBirth of
+      (n ** tail) => (S n ** prependEligibleSpine delay before (StableBirth {first = cut} {mid = born} root comp checked noRelease foreign separate tail))
