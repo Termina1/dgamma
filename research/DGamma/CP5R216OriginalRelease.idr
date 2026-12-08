@@ -16,6 +16,7 @@ import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5UniqueRawNameDeletion
 import DGamma.CP5R216NativeRelease
 import Data.List
 import Data.List.Elem
@@ -183,3 +184,20 @@ transportReleaseToOriginal {name} {key} {world} {error} {value} nameEq keyEq sou
         (replayActionOrigin map hit) (replayGeneratedRegistrationOrigin map birth) of
         (original ** (kind, child, owner, component, originalAt, originalStamp)) =>
           MkOriginalReleaseTransport hit ordinal tag birth stamped original kind child owner component originalAt originalStamp
+
+||| Derive target alignment and uniqueness from the actual deletion and sort
+||| stored in the capital. The old CrossTrace module is not a dependency.
+export
+0 releaseCapitalTargetFacts :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast : SystemState name key value world error} -> {source : Transitions first sourceLast} ->
+  (capital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq source) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (AlignedTransitions name key world error value nameEq keyEq (canonicalTrace (canonicalSchedule capital)),
+   UniqueRawNameInsertions name key world error value nameEq keyEq (canonicalTrace (canonicalSchedule capital)))
+releaseCapitalTargetFacts {name} {key} {world} {error} {value} nameEq keyEq protocol
+  (MkIndependentCanonicalSchedule premises reduction ordering sorted supportTransport accounting _ Refl classified) unique =
+  (replayAligned (sortedPremises sorted),
+   uniqueInsertionsAfterFiniteDerivation name key world error value protocol nameEq keyEq (sortingAdjacentDerivation sorted)
+     (uniqueInsertionsAfterReduction name key world error value nameEq keyEq protocol reduction unique))
