@@ -411,3 +411,30 @@ originalA9OrderedRemoveHits a9 early late earlyIsRemove lateIsRemove ordered =
             replace {p = \n => LT n (locatedActionOrdinal lateHit)} (sym earlyAt)
               (replace {p = LT (locatedActionOrdinal (generatedOccurrence (generatedForward a9 early)))} (sym lateAt)
                 (generatedOrderPreserved a9 early late ordered))))
+
+||| Only for a retained, independently matched birth of a supported parent
+||| does the historical activation map agree here with the current name map.
+||| No support or presence is presumed of the removed child itself.
+export
+0 matchedSupportedReleaseOwner :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, leftLast, rightLast : SystemState name key value world error} ->
+  (left : Transitions first leftLast) -> (right : Transitions first rightLast) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  AlignedTransitions name key world error value nameEq keyEq left ->
+  AlignedTransitions name key world error value nameEq keyEq right -> bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left ->
+  (a : LocatedGeneratedOrchestration name key world error value nameEq left) ->
+  (b : LocatedGeneratedOrchestration name key world error value nameEq right) ->
+  OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs a b ->
+  isSupported {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (generatedParent a) leftLast = True ->
+  renameForward (currentNameBijection (endpointRenaming inputs)) (generatedParent a) = generatedParent b
+matchedSupportedReleaseOwner {name} {key} {world} {error} {value} nameEq keyEq {leftLast} left right inputs leftAligned rightAligned empty unique a b retained supported =
+  case acceptedSupportedParentForward name key world error value nameEq keyEq left right inputs leftAligned rightAligned empty unique
+    (retainedLeftBirthEvent retained) (retainedRightBirthEvent retained) (retainedLeftBirthMember retained) (retainedRightBirthMember retained)
+    (retainedReleaseMatch retained)
+    (replace {p = \actor => isSupported {name} {key} {value} {world} {error} @{nameEq} @{keyEq} actor leftLast = True}
+      (originalLeftReleaseParent retained) supported) of
+    (_, _, parentRenamed) => trans (cong (renameForward (currentNameBijection (endpointRenaming inputs))) (originalLeftReleaseParent retained))
+      (trans parentRenamed (sym (originalRightReleaseParent retained)))
