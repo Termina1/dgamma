@@ -40,3 +40,13 @@ r215FreeExchange = singleStableExchange
   (bubbleStable (nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition)) 2 [1,2,3]
     (There Here) r215ThreeUnique {laterBearing = []} (Left r215FreeSecond))
   (bubbleSecondFreeIsOne (nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition)) 1 2 [3] r215ThreeUnique r215FreeSecond)
+
+||| Share precisely the already sanctioned R211 order token, without
+||| comparing erased safety fields or guessing the selected orientation.
+export
+0 r215FreeExchangePermit :
+  Either (nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition) (actorLeft r211Swap) = False)
+         (nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition) (actorRight r211Swap) = False)
+r215FreeExchangePermit = case r215FreeExchange of
+  ExchangeFree [] _ _ _ allowed => allowed
+  ExchangeFree (_ :: _) _ _ _ _ impossible
