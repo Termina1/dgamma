@@ -218,3 +218,10 @@ alignmentLength : {a : Type} -> {marked : a -> Bool} -> {source, goal : List a} 
   StablePath marked source goal -> Nat
 alignmentLength AlignmentDone = Z
 alignmentLength (AlignmentNext step tail) = S (alignmentLength tail)
+
+export
+0 uniqueAdjacentActors : {a : Type} -> (prior : List a) -> (left, right : a) -> (later : List a) ->
+  UniqueActors (prior ++ (left :: right :: later)) -> Not (left = right)
+uniqueAdjacentActors [] left right later (DistinctActor absent unique) same = absent (replace {p = \n => Elem n (right :: later)} (sym same) Here)
+uniqueAdjacentActors (head :: rest) left right later (DistinctActor absent unique) same =
+  uniqueAdjacentActors rest left right later unique same
