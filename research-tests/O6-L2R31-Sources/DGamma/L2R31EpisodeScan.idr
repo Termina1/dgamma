@@ -107,3 +107,16 @@ routedEpisodeFiber {name} {key} {world} {error} {value} ne ke owner seed comp {i
   where
     0 stem : EpisodeNativeStem name key world error value ne ke comp (episodePrefixTrace episode)
     stem = scanReleasedEpisode ne ke owner comp episode
+
+||| Reveal exactly how the native scan is stitched, without changing its
+||| terminal transition index or invoking a separate normalization.
+export
+0 routedEpisodeTrailEquation : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots boundary final) ->
+  routedEpisodeTrail ne ke owner comp episode route =
+    appendAvailability (stemTrail (scanReleasedEpisode ne ke owner comp episode)) (nativeTrailOfChain (rootRouteTrace route))
+routedEpisodeTrailEquation ne ke owner comp episode route = Refl
