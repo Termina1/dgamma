@@ -14,6 +14,10 @@ import DGamma.R174O17ProvisionProtocol
 import DGamma.R174O17ProvisionCollisionCandidate
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
+import DGamma.R213TwoProvisionBlocks
+import DGamma.R215StableOwnerGap
+import DGamma.CP5O19StableRootsSpike
+import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.R213TwoProvisionSanction
 import DGamma.R214PairRuntime
 import Data.List
@@ -147,3 +151,18 @@ r215SameInputsOnLicensedPair = MkSameOrchestrationModuloGenerated identityRegist
     (\actor, fiber, found, root => Refl) (\actor, fiber, found, root => Refl)
     (\actor, generation, found => Right (generation ** (Refl, found)))
     (\actor, generation, found => Right (generation ** (Refl, found))))
+
+||| Both views have the SAME native original, so genuine uniqueness,
+||| independence, and A9 control correspondence coexist with the ownership
+||| gap. This does not provide two complete canonical capitals: neither
+||| their placement certificates nor a reversed target order is inferred.
+export
+0 r215LimitedOwnerGapUnderRealInputs :
+  (GeneratedOrchestrationMatched Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+    (licensedTrace r213PairPlan) (licensedTrace r213PairPlan) (generatedGenerationBijection r215SameInputsOnLicensedPair),
+   UniqueRawNameInsertions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan),
+   TraceIndependent Nat ToyKey ToyRuntime String ToyValue (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan),
+   Not (fst (nativeBlockRootTape r213PairRightBlock) = fst (nativeBlockRootTape r215TrimmedRight)))
+r215LimitedOwnerGapUnderRealInputs =
+  (generatedOrchestrationReflexive Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (licensedTrace r213PairPlan),
+    r213PairUnique, r214PairIndependent, r215ExactOwnerCoverageGap)
