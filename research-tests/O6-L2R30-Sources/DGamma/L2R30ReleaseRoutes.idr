@@ -40,3 +40,27 @@ rootRouteTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
 rootRouteTrace RootsDone = NoTransitions
 rootRouteTrace {ne} {ke} (RootStep root comp checked rest) =
   MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag checked) (rootRouteTrace rest)
+
+||| Read only the source and end observations; every successor is obtained
+||| by replay of that original RootStep at the newly reached state.
+export
+0 replayRootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {roots : List (name, Component key value world error)} ->
+  {source, final : SystemState name key value world error} -> (current : SystemState name key value world error) ->
+  (original : RootRoute {name} {key} {world} {error} {value} ne ke roots source final) ->
+  (0 same : runtimeSnapshot source = runtimeSnapshot current) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} current = True) ->
+  (end : SystemState name key value world error **
+    route : RootRoute {name} {key} {world} {error} {value} ne ke roots current end **
+    (SameExternalOrchestration ne (rootRouteTrace original) (rootRouteTrace route),
+     runtimeSnapshot final = runtimeSnapshot end))
+replayRootRoute ne ke current RootsDone same valid = (current ** RootsDone ** (SameExternalOrchestrationEnd, same))
+replayRootRoute ne ke {source} current (RootStep {middle} root comp checked rest) same valid =
+  case checkedAcrossSnapshot ne ke (OInsert root Root comp) OInsertTag source middle current checked same valid of
+    MkCheckedSnapshotStep next now exact =>
+      case replayRootRoute ne ke next rest (sym exact)
+        (checkedActionTargetValid ne ke (OInsert root Root comp) current next OInsertTag now) of
+        (end ** route ** (ext, snaps)) =>
+          (end ** RootStep root comp now route ** (MatchExternalInput (OInsert root Root comp)
+            (Fired ne ke (OInsert root Root comp) OInsertTag checked) (rootRouteTrace rest) (RootInsertStep Refl)
+            (Fired ne ke (OInsert root Root comp) OInsertTag now) (rootRouteTrace route) (RootInsertStep Refl) Refl Refl ext, snaps))
