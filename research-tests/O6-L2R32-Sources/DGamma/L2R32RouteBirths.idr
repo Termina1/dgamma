@@ -81,3 +81,30 @@ earliestRootOnRoute ne ke past route firstBarrier {root} {comp} birth inTail =
   case suffixFactForLocated (RootBirthAtCut ne ke) past (rootRouteTrace route)
     (rootRouteBirthFacts ne ke past route firstBarrier) birth inTail root comp (locatedAction birth) of
     (free, absent, barrier) => (earliestByImmediateBarrier ne ke birth free barrier, absent)
+
+||| A nonempty terminal RootRoute after the native designated removal.
+||| The first cut is blocked by the retired/inactive provider's held
+||| declaration; each following cut is blocked by crossing a root input.
+export
+0 earliestAfterSharedRemove : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, before, pivot, final : SystemState name key value world error} ->
+  (past : Transitions initial before) -> (child, seed : name) -> (component : Component key value world error) ->
+  (edge : Transition before pivot) -> (0 removes : transitionAction edge = ORemove child) ->
+  (fiber : Fiber name key value world error) -> (0 found : lookupFiber @{ne} child (registry before) = Just fiber) ->
+  (shared : key) -> (0 incoming : Elem shared (dependencies (componentProvisions component))) ->
+  (0 held : Elem shared (dependencies (componentProvisions (fiberComponent fiber)))) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, component) :: roots) pivot final) ->
+  {root : name} -> {comp : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert root Root comp)
+    (appendTransitions (appendTransitions past (MoreTransitions edge NoTransitions)) (rootRouteTrace route))) ->
+  (0 inside : LTE (transitionCount (appendTransitions past (MoreTransitions edge NoTransitions))) (locatedActionOrdinal birth)) ->
+  (DGamma.CP3.EarliestAvailableRootBirth name key world error value ne ke _ root comp birth,
+   lookupFiber {name} {key} {world} {error} {value} @{ne} root (registry (actionBeforeState birth)) = Nothing)
+earliestAfterSharedRemove ne ke past child seed component edge removes fiber found shared incoming held route birth inside =
+  earliestRootOnRoute ne ke (appendTransitions past (MoreTransitions edge NoTransitions)) route starts birth inside
+  where
+    0 starts : (root : name) -> (comp : Component key value world error) ->
+      Elem (root, comp) [(seed, component)] -> ProductionBirthBarrier ne ke comp (appendTransitions past (MoreTransitions edge NoTransitions))
+    starts _ _ Here = beforeRemoveBlocksBirth ne ke child component past edge removes fiber found shared incoming held
+    starts _ _ (There late) = absurd late
