@@ -51,3 +51,23 @@ secondHopEndpoint = MkRegistryExtensional Refl agree
     agree 4 = Refl
     agree 5 = Refl
     agree (S (S (S (S (S (S later)))))) = Refl
+
+||| Actual second old admitted hop, over Retire2 rather than its Remove.
+||| We reuse the very middle trail of the real first admitted crossing.
+export
+0 secondHopAdmitted : AdmittedDistanceMove Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (nativeTrailOfChain realCrossBRun) (nativeTrailOfChain secondHopRun)
+secondHopAdmitted = MkAdmittedDistanceMove 4 (anchorComponent True)
+  [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3,
+   registeredAction 4, registeredAction 5, registeredAction 6, registeredAction 7]
+  (ORetire 2) [registeredAction 9, registeredAction 11]
+  (MkLocatedActionOccurrence (registeredState 8) (registeredState 9) beforeSecondHop (registeredEdge 8)
+    (MoreTransitions (fst realCrossBEdges) (MoreTransitions (fst (snd realCrossBEdges))
+      (MoreTransitions (snd (snd realCrossBEdges)) NoTransitions))) Refl Refl)
+  (MkLocatedActionOccurrence (registeredState 8) (departureCut 0) beforeSecondHop departureEdge0
+    (MoreTransitions departureEdge1 (MoreTransitions (fst secondHopEndEdges) (MoreTransitions (snd secondHopEndEdges) NoTransitions))) Refl Refl)
+  Refl Refl (CrossChildRetire (freshFiber (anchorComponent False) (ChildOf 0)) Refl Refl notRoot)
+  (KeyForces {ordinal = 9} (There Here) Refl) Refl Refl Refl Refl 1 0 Refl Refl Refl secondHopEndpoint
+  where
+    0 notRoot : Not (the Nat 0 = 4)
+    notRoot Refl impossible
