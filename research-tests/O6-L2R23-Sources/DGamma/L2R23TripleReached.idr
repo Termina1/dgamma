@@ -51,3 +51,16 @@ generatedTripleMotion = followTwoDelays (fst triDictionaries) (snd triDictionari
         no Refl impossible
     0 foreignThird : Not (the Nat 0 = 7)
     foreignThird Refl impossible
+
+||| The two later components have no own historical release. The released
+||| child actually declared only key 0. Bounds are the physical scan bounds.
+export
+0 tripleIndependentReleases : (bound : Nat) ->
+  (scanReleaseOrdinals (fst triDictionaries) (snd triDictionaries) (triLeaf (Just 1)) 0 bound triBase = [],
+   scanReleaseOrdinals (fst triDictionaries) (snd triDictionaries) (triLeaf (Just 2)) 0 bound triBase = [])
+tripleIndependentReleases 0 = (Refl, Refl)
+tripleIndependentReleases 1 = (Refl, Refl)
+tripleIndependentReleases 2 = (Refl, Refl)
+tripleIndependentReleases 3 = (Refl, Refl)
+tripleIndependentReleases 4 = (Refl, Refl)
+tripleIndependentReleases (S (S (S (S (S later))))) = (Refl, Refl)
