@@ -37,3 +37,15 @@ crossingNotRoot {action = LUnload _} (CrossLifecycle _ _ _ _) = Refl
 crossingNotRoot (CrossChildInsert _) = Refl
 crossingNotRoot (CrossChildRetire _ _ _ _) = Refl
 crossingNotRoot (CrossChildRemove _ _ _ _) = Refl
+
+||| Enumerate every adjacent label swap in which a root heads left, and
+||| the crossed label is not a root birth. Actual admissibility is stronger.
+public export
+rootSwapChoices : {name, key, world, error : Type} -> {value : key -> Type} ->
+  List (Action name key value world error) -> List (List (Action name key value world error))
+rootSwapChoices [] = []
+rootSwapChoices [_] = []
+rootSwapChoices (crossed :: born :: suffix) =
+  case (isNativeRootBirth crossed, isNativeRootBirth born) of
+    (False, True) => (born :: crossed :: suffix) :: map (crossed ::) (rootSwapChoices (born :: suffix))
+    _ => map (crossed ::) (rootSwapChoices (born :: suffix))
