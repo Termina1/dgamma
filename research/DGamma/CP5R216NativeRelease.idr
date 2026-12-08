@@ -50,3 +50,25 @@ releasePacketFromSource {name} {key} {world} {error} {value} nameEq keyEq trace 
         empty child fiber found of
         (stamp ** current) => (MkLocatedGeneratedOrchestration child True hit fiber owner found parent ordinal live scan stamp current **
           (Refl, Refl, Refl, Refl, Refl))
+
+||| Frame the exact local occurrence, preserving its source state and adding
+||| precisely the physical prefix length to its ordinal.
+export
+0 frameReleaseHit :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, lo, hi, last : SystemState name key value world error} ->
+  {action : Action name key value world error} ->
+  (prior : Transitions first lo) -> (core : Transitions lo hi) -> (later : Transitions hi last) ->
+  {whole : Transitions first last} -> appendTransitions prior (appendTransitions core later) = whole ->
+  (local : LocatedActionOccurrence action core) ->
+  (global : LocatedActionOccurrence action whole **
+    (actionBeforeState global = actionBeforeState local,
+     locatedActionOrdinal global = transitionCount prior + locatedActionOrdinal local))
+frameReleaseHit prior core later outer
+  (MkLocatedActionOccurrence source target inside step tail exact inner) =
+  (MkLocatedActionOccurrence source target (appendTransitions prior inside) step (appendTransitions tail later) exact
+    (trans (appendTransitionsAssociative prior inside (MoreTransitions step (appendTransitions tail later)))
+      (trans (cong (appendTransitions prior)
+        (trans (sym (appendTransitionsAssociative inside (MoreTransitions step tail) later))
+          (cong (\segment => appendTransitions segment later) inner))) outer)) **
+    (Refl, o19TransitionCountAppend prior inside))
