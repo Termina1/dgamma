@@ -1,0 +1,49 @@
+module DGamma.L2R32PrefixCausality
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import Prelude.Interfaces
+import Prelude.EqOrd
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Anchors
+import DGamma.L2R7CatalogBirth
+import DGamma.L2R7Classifier
+import DGamma.L2R13ForcedAnchor
+import DGamma.L2R22GroupMeasure
+import DGamma.L2R27ReleaseMaximum
+import DGamma.L2R8NativeWords
+import DGamma.L2R20RetireScans
+import DGamma.L2R22SelectedObservations
+import DGamma.L2R23SelectedPhase
+import DGamma.L2R26WordBirth
+import DGamma.L2R31CausalAnchor
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Fixed physical prefix, arbitrary native suffix (including removals
+||| and roots). A query through the cut reads only the common native states.
+export
+0 releaseScanOnNativePrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, final : SystemState name key value world error} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) -> (bound : Nat) ->
+  (past : Transitions first cut) -> (suffix : Transitions cut final) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value past) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions past suffix)) ->
+  (0 beforeCut : LTE bound (transitionCount past)) ->
+  scanReleaseOrdinals ne ke comp 0 bound full = scanReleaseOrdinals ne ke comp 0 bound base
+releaseScanOnNativePrefix ne ke comp bound past suffix base full beforeCut =
+  trans (releaseScanFromWindow ne ke comp 0 bound full)
+    (trans (releaseWindowOnPre ne ke comp 0 bound past suffix beforeCut)
+      (sym (releaseScanFromWindow ne ke comp 0 bound base)))
