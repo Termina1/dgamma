@@ -118,3 +118,21 @@ observedCheckedRemoveBinding {before = MkSystemState ambient source} {afterState
       (checkedActionProjects writer ke (ORemove subject) (MkSystemState ambient source) afterState tag checked) of
       MkRemoveSuccessView fiber found guard noChild =>
         (fiber ** trans (lookupFiberDecEqCoherent reader writer subject source) found)
+
+||| Only the authentic Remove's OWN prefix is examined. `pre` can hold
+||| any earlier native actions; `middle` follows the observed birth, and
+||| nothing is assumed about the native suffix AFTER the checked Remove.
+export
+0 immutableAtLocatedRemove : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {run : Transitions initial final} ->
+  (reader : DecEq name) -> (subject : name) -> (parent : Parent name) -> (comp : Component key value world error) ->
+  (release : LocatedActionOccurrence (ORemove subject) run) ->
+  (pre, middle : List (Action name key value world error)) ->
+  (0 beforeLabels : chainWord (beforeActionOccurrence release) = pre ++ OInsert subject parent comp :: middle) ->
+  (0 safe : All (NoSameNameBirth subject) middle) ->
+  declarationAt reader subject (actionBeforeState release) = Just (parent, comp)
+immutableAtLocatedRemove reader subject parent comp release pre middle beforeLabels safe =
+  case observedCheckedRemoveBinding reader subject (locatedTransition release) (locatedAction release) of
+    (fiber ** found) => trans (cong declarationView found) (cong Just
+      (immutableAfterLabelBirth reader subject parent comp pre middle (readExactChain (beforeActionOccurrence release))
+        beforeLabels safe fiber found))
