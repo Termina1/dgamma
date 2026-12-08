@@ -55,3 +55,11 @@ smallControlRelease = MkReleaseEpisode (controlState 0) (controlState 1) (contro
     finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 0) LFinishTag (smallFinish0 smallNativeExecution)
     0 retire : Transition (controlState 2) (controlState 3)
     retire = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 1) ORetireTag (smallRetire1 smallNativeExecution)
+
+||| Two checked ordered native births, entirely before Root3's controls.
+public export
+0 smallControlBirths : Transitions (controlState 4) (controlState 6)
+smallControlBirths = MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (OInsert 3 Root (smallComponent True)) OInsertTag (smallInsert3 smallNativeExecution))
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (OInsert 4 Root (smallComponent False)) OInsertTag (insertS barrierNativeExecution)) NoTransitions)
