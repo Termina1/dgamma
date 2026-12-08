@@ -14,11 +14,15 @@ import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.L2R5Extensional
 import DGamma.L2R5RootCatalog
 import DGamma.L2R6Iteration
+import DGamma.L2R6Phase
 import DGamma.L2R6ForcedScan
 import DGamma.L2R10PhaseScan
 import DGamma.L2R18NativePassage
+import DGamma.L2R20RetireNormalize
+import DGamma.L2R20RetireScans
 import DGamma.L2R20RetireSquare
 import DGamma.L2R20RetireSpine
+import DGamma.L2R21Group
 import DGamma.L2R22ArbitraryGroup
 import DGamma.L2R23ChainWord
 import DGamma.L2R23TailReplay
@@ -186,3 +190,27 @@ export
 reachedGroupMoveTail {ne} {ke} {root} {owner} {comp} {base} past skip (MkGroupPassageResult pair replayed native external) =
   observeDelayedBirth {nameEq = ne} {keyEq = ke} {root} {owner} {base} comp past (swappedRootCheck pair) skip
     (observeRetireBeforeGroup (swappedRetire pair) (observeGroupTail (copiedGroupRun replayed)))
+
+||| Every root in the reached native schedule gets its structurally derived
+||| phase, including later roots beyond the displaced child. The actual
+||| seed and literal release history are unchanged.
+export
+0 reachedGroupMovePhases : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, seed, owner : name} -> {n : Nat} ->
+  {comp, seedComp : Component key value world error} ->
+  {initial, boundary, afterSeed, cut, oldCut, oldBorn, oldEnd : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {previous : Transitions afterSeed cut} ->
+  {pre : Transitions initial cut} -> {post : Transitions oldBorn oldEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, afterSeed)) ->
+  {crossed : ForeignRetire name key world error value ne ke root owner cut oldCut} ->
+  {0 oldCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) oldCut = Just (OInsertTag, oldBorn)} ->
+  (past : RetireSpine ne ke root owner n previous) ->
+  (0 skip : (bound : Nat) -> scanReleaseOrdinals ne ke comp 0 bound base = []) ->
+  (hop : GroupPassageResult name key world error value ne ke root owner comp base pre crossed oldCheck post) ->
+  RetireSchedulePhaseFamily ne ke
+    (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck (reachedGroupMoveTail past skip hop))
+reachedGroupMovePhases {ne} {ke} {seed} {seedComp} base ready seedCheck past skip hop entry member forced =
+  snd (arbitraryGroupPhases {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp}
+    base ready seedCheck (reachedGroupMoveTail past skip hop) entry member)
