@@ -154,3 +154,69 @@ record ExposedOwnedBirth (name, key, world, error : Type) (value : key -> Type)
   exposedSchedule : StableSchedule ne ke owner eligible base n exposedSuffix
   firstExposure : OwnedMotion source
     (StableBirth {first} {mid = firstBorn} firstRoot firstComponent firstCheck firstNoRelease firstForeign firstSeparate exposedSchedule)
+
+||| The chosen adjacent move uses the actual native square. Transfer the
+||| Retire to immediately after this root and replay EVERY later edge.
+||| No surviving root ever loses its source-only exclusion of that child.
+export
+0 crossOwnedBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, waitEnd, born, oldEnd : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {rest : Transitions born oldEnd} ->
+  (edge : StableDelay name key world error value ne ke owner eligible first waitEnd) ->
+  (root : name) -> (comp : Component key value world error) ->
+  (0 checked : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) waitEnd = Just (OInsertTag, born)) ->
+  (0 noRelease : (b : Nat) -> scanReleaseOrdinals ne ke comp 0 b base = []) ->
+  (0 foreign : Not (owner = root)) -> (0 separate : (child : name) -> eligible child -> Not (child = root)) ->
+  (later : StableSchedule ne ke owner eligible base n rest) ->
+  ExposedOwnedBirth name key world error value ne ke owner eligible base n
+    (StableWait edge (StableBirth {first = waitEnd} {mid = born} root comp checked noRelease foreign separate later))
+crossOwnedBirth {name} {key} {world} {error} {value} ne ke {owner} {eligible} {n} {base} {first} {waitEnd} {born} {rest}
+  edge root comp checked noRelease foreign separate later = carry
+    (swapForeignRetire ne ke root owner comp (selectStableDelay foreign separate edge) checked)
+  where
+    0 sourceRun : StableSchedule ne ke owner eligible base (S n)
+      (MoreTransitions (delayEdge edge) (MoreTransitions (Fired {before = waitEnd} {afterState = born} ne ke (OInsert root Root comp) OInsertTag checked) rest))
+    sourceRun = StableWait edge (StableBirth {first = waitEnd} {mid = born} root comp checked noRelease foreign separate later)
+    0 finish : (pair : RootRetireSwap name key world error value ne ke root owner comp {oldEnd = born} (selectStableDelay foreign separate edge)) ->
+      StableReplay name key world error value ne ke owner eligible {current = swappedLocalEnd pair} base n later ->
+      ExposedOwnedBirth name key world error value ne ke owner eligible base n sourceRun
+    finish pair copy = case nativeRetireSquareFrame ne ke root owner comp NoTransitions
+      (selectStableDelay foreign separate edge) checked pair
+      (observedGroupTrail (observeStableSchedule later)) (observedGroupTrail (observeStableSchedule (copiedStable copy)))
+      (trans (trailChainWord (observedGroupTrail (observeStableSchedule later)))
+        (trans (copiedWord copy) (sym (trailChainWord (observedGroupTrail (observeStableSchedule (copiedStable copy)))))))
+      (copiedExternal copy) of
+      (native, external) => MkExposedOwnedBirth root comp (earlyRootState pair) (copiedEnd copy)
+        (swappedRootCheck pair) noRelease foreign separate
+        (MoreTransitions (delayEdge late) (copiedTrace copy)) remaining
+        (OwnedHop reached cuts native external (copiedEndpoint copy) one (OwnedIdle reached))
+      where
+        0 late : StableDelay name key world error value ne ke owner eligible (earlyRootState pair) (swappedLocalEnd pair)
+        late = stabilizeForeign (swappedRetire pair) (replace {p = eligible} (sym (swappedChildExact pair)) (childEligible edge))
+        0 remaining : StableSchedule ne ke owner eligible base n (MoreTransitions (delayEdge late) (copiedTrace copy))
+        remaining = StableWait late (copiedStable copy)
+        0 reached : StableSchedule ne ke owner eligible base (S n)
+          (MoreTransitions (Fired {before = first} {afterState = earlyRootState pair} ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck pair))
+            (MoreTransitions (delayEdge late) (copiedTrace copy)))
+        reached = StableBirth {first} {mid = earlyRootState pair} root comp (swappedRootCheck pair) noRelease foreign separate remaining
+        0 cuts : OwnedRetirePair name key world error value ne ke owner
+          (MoreTransitions (delayEdge edge) (MoreTransitions (Fired {before = waitEnd} {afterState = born} ne ke (OInsert root Root comp) OInsertTag checked) rest))
+          (MoreTransitions (Fired {before = first} {afterState = earlyRootState pair} ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck pair))
+            (MoreTransitions (delayEdge late) (copiedTrace copy)))
+        cuts = MkOwnedRetirePair root comp 0
+          (MkCursorCross first waitEnd born NoTransitions (selectStableDelay foreign separate edge) rest checked Refl Refl)
+          (MkCursorBirth first (earlyRootState pair) NoTransitions (MoreTransitions (delayEdge late) (copiedTrace copy))
+            (swappedRootCheck pair) Refl Refl)
+        0 one : stableDelaySum sourceRun = S (stableDelaySum reached)
+        one = trans (waitSum edge (StableBirth {first = waitEnd} {mid = born} root comp checked noRelease foreign separate later))
+          (trans (cong (S n +) (birthSum {first = waitEnd} {mid = born} root comp checked noRelease foreign separate later))
+            (cong S (trans (cong (n +) (copiedStableSum copy))
+              (trans (sym (waitSum late (copiedStable copy)))
+                (sym (birthSum {first} {mid = earlyRootState pair} root comp (swappedRootCheck pair) noRelease foreign separate remaining))))))
+    0 carry : (pair : RootRetireSwap name key world error value ne ke root owner comp {oldEnd = born} (selectStableDelay foreign separate edge)) ->
+      ExposedOwnedBirth name key world error value ne ke owner eligible base n sourceRun
+    carry pair = finish pair (replayStableSchedule ne ke (swappedLocalEnd pair) later (swappedLocalEndpoint pair)
+      (checkedActionTargetValid ne ke (ORetire (retiredChild (swappedRetire pair))) (earlyRootState pair)
+        (swappedLocalEnd pair) ORetireTag (retireChecked (swappedRetire pair))))
