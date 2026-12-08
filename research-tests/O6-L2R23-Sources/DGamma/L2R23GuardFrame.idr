@@ -58,3 +58,35 @@ guardFromEntries ke ask [] each = Refl
 guardFromEntries {name} {key} {world} {error} {value} ke ask (Bind n f :: rest) each =
   rewrite each n f Here in
     guardFromEntries {name} {key} {world} {error} {value} ke ask rest (\later, payload, member => each later payload (There member))
+
+||| The actual OInsert declaration guard factors through name lookup.
+||| No equality of binding order, dictionaries, or uniqueness proofs is used.
+export
+0 provisionGuardExtensional : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (ask : CoeffectSpec key) ->
+  (source, target : SystemState name key value world error) ->
+  (0 same : RegistryExtensional name key world error value ne source target) ->
+  provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} ask (bindings (registry source)) =
+  provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} ask (bindings (registry target))
+provisionGuardExtensional {name} {key} {world} {error} {value} ne ke ask
+  (MkSystemState _ (MkCoeffectContext source uniqueSource)) (MkSystemState _ (MkCoeffectContext target uniqueTarget)) same =
+  compareGuards
+    (provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} ask source)
+    (provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} ask target)
+    (transfer source target uniqueTarget (extensionalLookup same))
+    (transfer target source uniqueSource (\wanted => sym (extensionalLookup same wanted)))
+  where
+    0 transfer : (left, right : List (Binding name (FiberAt name key value world error))) ->
+      (0 unique : UniqueKeys (bindingKeys right)) ->
+      (0 related : (n : name) -> lookupEntries {key = name} {value = FiberAt name key value world error} @{ne} n left =
+        lookupEntries {key = name} {value = FiberAt name key value world error} @{ne} n right) ->
+      (0 valid : provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} ask left = True) ->
+      provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} ask right = True
+    transfer left right unique related valid = guardFromEntries {name} {key} {world} {error} {value} ke ask right
+      (\n, payload, member => clearAtLookup {name} {key} {world} {error} {value} ne ke ask left n payload
+        (trans (related n) (lookupEntryFromElem {key = name} {value = FiberAt name key value world error} ne right unique member)) valid)
+    0 compareGuards : (l, r : Bool) -> (0 lr : (0 holds : l = True) -> r = True) -> (0 rl : (0 holds : r = True) -> l = True) -> l = r
+    compareGuards False False lr rl = Refl
+    compareGuards True True lr rl = Refl
+    compareGuards True False lr rl = absurd (lr Refl)
+    compareGuards False True lr rl = absurd (rl Refl)
