@@ -96,3 +96,11 @@ export
   ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail entry
 registeredPhases = prefixTestsProduceForcedFamily (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail registeredTrail
   NoTransitions Refl registeredPhaseAdmission
+
+||| Root4 is key-forced at physical 10, with distance 2 on the whole catalog.
+export
+0 registeredSelected :
+  (Elem (MkRootCatalogEntry 10 4 (anchorComponent True)) (scanRootCatalog 0 registeredTrail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail 10,
+   rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail 10 = 2)
+registeredSelected = (There Here, KeyForces {ordinal = 10} (There Here) Refl, Refl)
