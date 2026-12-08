@@ -176,3 +176,18 @@ export
   scanRootCatalog 0 trail = [MkRootCatalogEntry 0 0 (smallComponent False), MkRootCatalogEntry 9 4 (anchorComponent True),
     MkRootCatalogEntry 11 5 (anchorComponent False)]
 candidateRawCatalog trail labels = trans (catalogFromNativeLabels 0 trail) (trans (cong (labelCatalog 0) labels) Refl)
+
+||| Produce a hit at the same attained physical release, against the
+||| child's own component. The child's actual source declaration owns it.
+export
+0 rawBirthReleaseHit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (child, parent : name) -> (comp : Component key value world error) ->
+  {initial, final : SystemState name key value world error} -> {run : Transitions initial final} -> {born, released : Nat} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (packet : RawBirthRelease name key world error value ne child parent comp run born released) ->
+  (0 shares : childDeclaredOverlap ke comp (ChildOf parent) comp = True) -> Elem released (scanReleaseOrdinals ne ke comp 0 (released + 1) trail)
+rawBirthReleaseHit ne ke child parent comp trail packet shares =
+  replace {p = \n => Elem n (scanReleaseOrdinals ne ke comp 0 (n + 1) trail)} (rawReleaseOrdinal packet)
+    (locatedReleaseScanMember ne ke comp trail (ORemove child) (rawReleaseOccurrence packet) 0
+      (releaseFromDeclarationView ne ke comp comp child parent (actionBeforeState (rawReleaseOccurrence packet))
+        (rawDeclarationAtRelease packet) shares))
