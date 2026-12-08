@@ -57,3 +57,8 @@ public export
 beforeSecondHop = MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1)
   (MoreTransitions (registeredEdge 2) (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4)
     (MoreTransitions (registeredEdge 5) (MoreTransitions (registeredEdge 6) (MoreTransitions (registeredEdge 7) NoTransitions)))))))
+
+public export
+0 secondHopRun : Transitions (registeredState 0) (secondHopState True)
+secondHopRun = appendTransitions beforeSecondHop (MoreTransitions departureEdge0 (MoreTransitions departureEdge1
+  (MoreTransitions (fst secondHopEndEdges) (MoreTransitions (snd secondHopEndEdges) NoTransitions))))
