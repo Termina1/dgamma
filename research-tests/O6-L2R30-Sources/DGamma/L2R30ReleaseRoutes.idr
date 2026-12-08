@@ -64,3 +64,24 @@ replayRootRoute ne ke {source} current (RootStep {middle} root comp checked rest
           (end ** RootStep root comp now route ** (MatchExternalInput (OInsert root Root comp)
             (Fired ne ke (OInsert root Root comp) OInsertTag checked) (rootRouteTrace rest) (RootInsertStep Refl)
             (Fired ne ke (OInsert root Root comp) OInsertTag now) (rootRouteTrace route) (RootInsertStep Refl) Refl Refl ext, snaps))
+
+||| Native original removals, followed by checked root births. The Remove
+||| successor is canonical without claiming proof irrelevance: this is the
+||| exact state prescribed by the checked ORemove rule.
+public export
+data ReleaseRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name -> DecEq key -> world -> Registry name key value world error ->
+  List name -> List (name, Component key value world error) -> SystemState name key value world error -> Type where
+  ReleasesDone : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {ambient : world} -> {source : Registry name key value world error} ->
+    {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+    RootRoute {name} {key} {world} {error} {value} ne ke roots (MkSystemState ambient source) final ->
+    ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source [] roots final
+  ReleaseStep : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {ambient : world} -> {source : Registry name key value world error} ->
+    {children : List name} -> {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+    (child : name) ->
+    (0 checked : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (ORemove child)
+      (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} child source))) ->
+    ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient (deleteBinding @{ne} child source) children roots final ->
+    ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (child :: children) roots final
