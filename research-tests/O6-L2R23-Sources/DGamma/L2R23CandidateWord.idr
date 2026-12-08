@@ -108,3 +108,16 @@ export
   lookupFiber {name} {key} {world} {error} {value} @{reader} selected (registry afterState) = Just f
 followForeignLabel reader selected f edge label actual foreign observed =
   trans (foreignLookupSeenAcrossNative reader selected edge (\same => foreign (trans same (cong actionOwner actual)))) observed
+
+||| Consume the actual release Boolean before inspecting the rest of the
+||| checked window. The other native edge and its guards stay opaque.
+export
+0 releaseWindowConsObserved : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, mid, last : SystemState name key value world error} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) -> (at, budget : Nat) ->
+  (edge : Transition first mid) -> {tail : Transitions mid last} -> {placed : List Nat} ->
+  (seen : Bool) -> (0 guard : ownChildReleaseStep ne ke comp first (transitionAction edge) = seen) ->
+  (0 rest : nativeReleaseWindow ne ke comp (S at) budget tail = placed) ->
+  nativeReleaseWindow ne ke comp at (S budget) (MoreTransitions edge tail) = (if seen then at :: placed else placed)
+releaseWindowConsObserved ne ke comp at budget edge False guard rest = rewrite guard in rest
+releaseWindowConsObserved ne ke comp at budget edge True guard rest = rewrite guard in cong (at ::) rest
