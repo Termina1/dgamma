@@ -1,0 +1,23 @@
+module DGamma.L2R33LeafBlocks
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.L2R10OrdinalData
+import DGamma.L2R33ActivationReplay
+import Data.List
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+public export
+firstLeafTrace : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (ext : LeafActivations source) -> Transitions source (afterFinish4 ext)
+firstLeafTrace ext =
+  MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 4) LBeginTag (begin4Checked ext))
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 4) LFinishTag (finish4Checked ext)) NoTransitions)
