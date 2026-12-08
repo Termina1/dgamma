@@ -86,3 +86,24 @@ leaf5Block past ext earlier obs = MkLocatedOpenEpisodeBlock (afterFinish4 ext) (
   where
     0 finish : Transition (afterBegin5 ext) (afterFinish5 ext)
     finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 5) LFinishTag (finish5Checked ext)
+
+||| Append only to the post-block segment. The old opening, installed body
+||| and actual attached grammar proof remain unchanged.
+export
+0 appendOpenBlock : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {0 first, cut, end : SystemState name key value world error} ->
+  {0 past : Transitions first cut} -> (opened : LocatedOpenEpisodeBlock name key world error value ne ke actor past) ->
+  (extra : Transitions cut end) -> (0 noMore : NoLifecycleBy actor extra) ->
+  (0 finalActive : supportedActiveAt @{ne} actor end = True) ->
+  LocatedOpenEpisodeBlock name key world error value ne ke actor (appendTransitions past extra)
+appendOpenBlock opened extra noMore finalActive = MkLocatedOpenEpisodeBlock
+  (blockPreStart opened) (blockStart opened) (blockEnd opened) (traceBeforeBlock opened) (blockOpening opened)
+  (blockBody opened) (blockBodyInstalled opened) (blockActorOnly opened)
+  (appendTransitions (traceAfterBlock opened) extra) (noEarlierLifecycle opened)
+  (appendNoActorLife (noLaterLifecycle opened) noMore) finalActive
+  (trans (cong (\segment => appendTransitions (traceBeforeBlock opened) (MoreTransitions (beginTransition (blockOpening opened)) segment))
+      (sym (appendTransitionsAssociative (blockBody opened) (traceAfterBlock opened) extra)))
+    (trans (sym (appendTransitionsAssociative (traceBeforeBlock opened)
+      (MoreTransitions (beginTransition (blockOpening opened)) (appendTransitions (blockBody opened) (traceAfterBlock opened))) extra))
+      (cong (\run => appendTransitions run extra) (blockDecomposition opened))))
