@@ -41,3 +41,15 @@ installedBySnapshot {name} {key} {world} {error} {value} ne actor left right sam
       installedAt @{ne} actor left = installedAt @{ne} actor right
     observe Nothing foundL foundR = rewrite foundL in rewrite foundR in Refl
     observe (Just fiber) foundL foundR = rewrite foundL in rewrite foundR in Refl
+
+public export
+record LeafBlockObservations {0 source : SystemState Nat Bool (\key => Unit) Unit String}
+  (0 ext : LeafActivations source) where
+  constructor MkLeafBlockObservations
+  0 opened4Installed : installedAt @{fst fixtureDictionaries} 4 (afterBegin4 ext) = True
+  0 finished4Installed : installedAt @{fst fixtureDictionaries} 4 (afterFinish4 ext) = True
+  0 opened5Installed : installedAt @{fst fixtureDictionaries} 5 (afterBegin5 ext) = True
+  0 finished5Installed : installedAt @{fst fixtureDictionaries} 5 (afterFinish5 ext) = True
+  0 final0Active : supportedActiveAt @{fst fixtureDictionaries} 0 (afterFinish5 ext) = True
+  0 final4Active : supportedActiveAt @{fst fixtureDictionaries} 4 (afterFinish5 ext) = True
+  0 final5Active : supportedActiveAt @{fst fixtureDictionaries} 5 (afterFinish5 ext) = True
