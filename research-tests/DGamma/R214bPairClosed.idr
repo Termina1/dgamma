@@ -27,3 +27,11 @@ public export
   ReplayInvariantBundle Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
     (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)
 r214bPairBundle = r213PairBundleGivenIndependent r214PairIndependent
+
+||| Original safety, with no pending independence or other premise.
+public export
+0 r214bPairSafety :
+  AdjacentActorSwapSafety Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
+    (licensedTrace r213PairPlan) r213PairDecomposition r214bPairBundle
+r214bPairSafety = r213PairSafetyGivenIndependent r214PairIndependent
