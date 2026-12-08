@@ -1,0 +1,590 @@
+{
+  "sourceHead": "adb1cc680bf6258c4932ba589d85a810d3d0f3b3",
+  "baseline": "f6e59b5cca26f544994895ff3a3b5202fb496a7e",
+  "bindings": [
+    {
+      "unit": "U1-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+      "commit": "77a94b799160acc56ab112cf2f11817446163fe9",
+      "sourceSHA256": "e58387888f70cbb71abb9fc75bc4f71283792b4ddc3b4f960ae75df9bafa0c21",
+      "receiptSHA256": "c306ce6321bb2cf12eef82804f47c3d3abf94dca4eaa387bd8efe874ea3a3022",
+      "diffSHA256": "19293d5dc8a34ee403c996a388eaf17c8e277cc7ca26f1ed0029654496d34b42",
+      "utc": "2026-12-08T11:04:43.603321+00:00"
+    },
+    {
+      "unit": "U2-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+      "commit": "65ddb0b236e93f5b620d5dbaf825de6c81e56f7f",
+      "sourceSHA256": "83c0e5f00be324b3dc4a8e398350f83f1b3b499b72206c843dd94dcd1e8f8456",
+      "receiptSHA256": "9814783c4b34bbde6cb168de654e48463a9284973a08a590fa91731335d473fd",
+      "diffSHA256": "b8043bd9a211169cbadab8106c715e0cdf73bc22e75950fc96213574015a778f",
+      "utc": "2026-12-08T11:04:51.527831+00:00"
+    },
+    {
+      "unit": "U5-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+      "commit": "fc616f5cecf61ccd60756e51c2f93c87c76ba6a1",
+      "sourceSHA256": "b5cfce37af6a8c189ffacdf8a87c6061c8e01a1ca4a5b44444620499ceee15f6",
+      "receiptSHA256": "f3b88a554175abf7c4f18286c42c962bcc0e950eb5684fee5ce5b3fab3e21630",
+      "diffSHA256": "1a0d758c20c89736543fb4a9f31b9f93ead947d3f3e7a2be70838ae5bb2ef5f1",
+      "utc": "2026-12-08T11:06:29.567385+00:00"
+    },
+    {
+      "unit": "U6-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28ExactWords.idr",
+      "commit": "a6afa7841bc02297a20987390071b5c383de4966",
+      "sourceSHA256": "70bf75e581927b0af5f89d7521021203345c70ee743acd73aea08ab4aec7f64c",
+      "receiptSHA256": "9ce06e37afaad345ea5b1475be09357bf5128937d0d26c8199bc47830af9f0b1",
+      "diffSHA256": "d2ee7c43c706a5b60b06425d72dc838c1814a5c32b2a4de1d4097d1eef04cd09",
+      "utc": "2026-12-08T11:07:26.746328+00:00"
+    },
+    {
+      "unit": "U7-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28ExactWords.idr",
+      "commit": "283af16926bdcd03bd32dc3fd84744e12815f384",
+      "sourceSHA256": "7c929ab7b7f438a840a0d1caf45186046a334932750a1939c51cef2678539644",
+      "receiptSHA256": "d09671bde29ac94adc2a4d7fd9381401c53e370cf1612b9e0f59aeef435df919",
+      "diffSHA256": "957d29beea6fce7f2143618f801642774955a323d4e41af36c959efd4a87db67",
+      "utc": "2026-12-08T11:07:29.257031+00:00"
+    },
+    {
+      "unit": "Z1-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "commit": "5d1d9395c6f7f2253ad88cf9a8f3dbf34c83f0fa",
+      "sourceSHA256": "d3def4110d80957ea4af8d1ae5b3d371ab3fddae30bae0c6046b494d0cb52a42",
+      "receiptSHA256": "45f0c87622e4b05569d459a1f8cc5e61db7b41d4a47296dab0cfecffd073df43",
+      "diffSHA256": "3d3c35de2469c7b7e5fc5b36ec97e0113d66f30420f3398363ab80d7537559f6",
+      "utc": "2026-12-08T11:12:07.485245+00:00"
+    },
+    {
+      "unit": "Z2-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "commit": "59d49a887114c41491623b56360b011940793ce3",
+      "sourceSHA256": "2e64cae4039d47b5a2f34597b312952a0ec1e9a1fba0a9b4352fc0d2ca718c34",
+      "receiptSHA256": "4b036b287f75d325c794181a7d12845f5121b5d6f3682f3a32d1b48021fd3f5e",
+      "diffSHA256": "2cccd0f1d555a1a509d3cb3539b897bfefcf52fba4c1c7255cab373c3a2eea66",
+      "utc": "2026-12-08T11:12:35.513896+00:00"
+    },
+    {
+      "unit": "S1-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalSchedules.idr",
+      "commit": "186f9470cfb6d496c42e304362259fa38480cdba",
+      "sourceSHA256": "b21457624aef7b6ee763bf2f9ecd7dcc5a28f21db12ebe10d207ff418c53ccfa",
+      "receiptSHA256": "36e162a7f36cfbf77cba47df5f64230c1f979ed4e0271ca774d5c3d98396d0be",
+      "diffSHA256": "9beeb921da73d59bf0c9c7da320a0e35a1a5c25db520349f1699591f104ed83d",
+      "utc": "2026-12-08T11:13:45.167983+00:00"
+    },
+    {
+      "unit": "S2-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalSchedules.idr",
+      "commit": "001d5c89df976a95382d1f82ba0ca156d46808b2",
+      "sourceSHA256": "659c7615d4b831dd7fb5bc5459db06e25b7d5e8842b233a577fe51ef803ac039",
+      "receiptSHA256": "0ae256cf066bba0a7c265bf19100386b7eee780275cab537f1424d0b0b840d31",
+      "diffSHA256": "16f751c23634ef5378b72893b2a9698fdb253b914cc2bea27572dcaaf3744686",
+      "utc": "2026-12-08T11:14:38.217485+00:00"
+    },
+    {
+      "unit": "S3-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalSchedules.idr",
+      "commit": "b656de86bec76b67517fe9fbb3e3866095edca8b",
+      "sourceSHA256": "cd82ec8705560629bfcca4afea416bb4049747e95532faba116ce0acd9b7f4f1",
+      "receiptSHA256": "de286664b8beabd5d19d8cb178f4149b9eaec6599ee5734d58cec0d48b9815f6",
+      "diffSHA256": "54565afdc223094e84d39c94e471c262890608d7363b1d3ed24c5cd070ddcf22",
+      "utc": "2026-12-08T11:15:31.216897+00:00"
+    },
+    {
+      "unit": "S4-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalSchedules.idr",
+      "commit": "d0fe2ca253ab95fc722182a1c905eb1710785e9e",
+      "sourceSHA256": "3e4aa147e1db47b038ac5dfc941ec23a7e7d5f6760ba172bd18520112b24b23d",
+      "receiptSHA256": "6fb83b9d90175d9ba12e83ad1a4b6b62bf2fea00f0b840614421b5a8578358ea",
+      "diffSHA256": "de9c8054134a95e224a447e27093d6102f3459f0dcd70807ef92c493f75ff46c",
+      "utc": "2026-12-08T11:16:24.908974+00:00"
+    },
+    {
+      "unit": "S5-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalSchedules.idr",
+      "commit": "9f5c9ff9b190d46d784b962c9261b0d1a33443a6",
+      "sourceSHA256": "9f31287fff88da739f78e93f1d4a1c8f1e02fd373893a28918d5c2fb366d3aca",
+      "receiptSHA256": "e40138c855597205d4a486ddba3ceb27d47d69d61a085bbbace46cceaf56ef5c",
+      "diffSHA256": "1795a2b5f90a7ba2b2e7ebb98de99259c3734a09ac686710092da1f73743c833",
+      "utc": "2026-12-08T11:17:17.943378+00:00"
+    },
+    {
+      "unit": "S6-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalLicense.idr",
+      "commit": "284654c443ab83d02e9d559ac7928c3559dc4f49",
+      "sourceSHA256": "5419a58d1cd52eda56f61165e983c5266a0abd2abdde3287df690ee74e3fd775",
+      "receiptSHA256": "b33586de741c328357e788a2873cd5fd4e31f9dfad93169a1d3f26b9d1c9a24a",
+      "diffSHA256": "12912937b453e6ad7d74bb24c49a04b352799b8dd63327be3ade7c9a8b80eb5c",
+      "utc": "2026-12-08T11:18:14.304063+00:00"
+    },
+    {
+      "unit": "S7-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalLicense.idr",
+      "commit": "c5c0ccf3c619a5d516b0c257cc14c126b4179771",
+      "sourceSHA256": "80f7aa2ec7de661acef58fc137d4d6a48784086b3ea249f0f875b849f4063f1c",
+      "receiptSHA256": "5765aa6d795ef2014cc4080538d66d0ff6ee2edf825779b79de27c2617b2e93f",
+      "diffSHA256": "7c8b2ab65646c78dff5110c87cd1c115dd00cdebfd1cedefa8b86167f4210e50",
+      "utc": "2026-12-08T11:18:18.233886+00:00"
+    },
+    {
+      "unit": "S8-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalObservations.idr",
+      "commit": "dfe9ad4fe258f89b77ac352567282690dbad72ca",
+      "sourceSHA256": "e2090640fde4737bf81feecd55b8cd271cd88dd349eb597583a21bb44fe2399c",
+      "receiptSHA256": "4585b3823f7021e5e374695bb5d7063d50f1adb69605a07bc66afa631898a3f4",
+      "diffSHA256": "3079d49e943a3428144a2e666f70a0f74adf49edfac04933327dac49c15381f5",
+      "utc": "2026-12-08T11:18:21.451511+00:00"
+    },
+    {
+      "unit": "S9-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalObservations.idr",
+      "commit": "65e8b8719cedb084bc542463dc77e0ce2fdfc061",
+      "sourceSHA256": "9876b888f966690c1efa905b9634d8a3d813ad84cc6ac923b716baaf4324c0e8",
+      "receiptSHA256": "c5b9e34cd7b865343352ab8aa8351ca277d11a3e967179888556b26dbd840e35",
+      "diffSHA256": "5b83b110dbb566247da365d7b9ebeaf37ec3a91268f89ac9ad403f512d7f9dd6",
+      "utc": "2026-12-08T11:18:24.674268+00:00"
+    },
+    {
+      "unit": "S10-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalObservations.idr",
+      "commit": "e506522472d7fccd6d3140377672ad6d1626418f",
+      "sourceSHA256": "fb943dbc474cac563a124d3edc9be575b3bdff96aed06c8b00e4d8946794f0cb",
+      "receiptSHA256": "bfe2448d814671114dfb71163ff8ff5880e78bf1bcbc8491a390de283ff72adf",
+      "diffSHA256": "992c5971d27b09b7e355c96227cf289b2053062ada4fb0b0121ac2e13a1f8949",
+      "utc": "2026-12-08T11:19:35.206136+00:00"
+    },
+    {
+      "unit": "S11-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalObservations.idr",
+      "commit": "3369cb615abff3a5f8d8809804acfb7479298c15",
+      "sourceSHA256": "9f2fb6ff54989da7992a02e5835dd53b463589987f98e0d183ee28c89114c95e",
+      "receiptSHA256": "ddfcfb654c1d8ec1e7f7b6f0c3807eaaffea3a4a6339540acbf41ea7988a8db5",
+      "diffSHA256": "9550b2e6b664ecac2a990fb8e505e771f26550e649d523c5604d3e7635dc677b",
+      "utc": "2026-12-08T11:19:38.441528+00:00"
+    },
+    {
+      "unit": "S12-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalObservations.idr",
+      "commit": "8b7f49aa21bc4bdff847a76e94108cdae4a295d0",
+      "sourceSHA256": "8376a5624272860724379593fa2dddb85f3c4be22ecb1e2098becd02c4adbbd2",
+      "receiptSHA256": "0f593bcc8bedd12a4b284da7a07000a68b4354746db02dc3f00c2894d0948b78",
+      "diffSHA256": "cc87103866c2c2cff0ff8557aafcc4604fed48999bc8677f92652cc035ce8edd",
+      "utc": "2026-12-08T11:19:41.687920+00:00"
+    },
+    {
+      "unit": "A1-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28ReleaseEpisode.idr",
+      "commit": "d7131723c65accd6f621c9925d3022be17008508",
+      "sourceSHA256": "ee17fd9eb36515bf970e25947f9e620abe89b4ecf2a14e187d9521be78689e5b",
+      "receiptSHA256": "5f69d525069d48f1b08a30ffffb04a31f7a6318f44bd65f168ff538e6cae622d",
+      "diffSHA256": "c3a1e334075fb909096748c74dd9f1484a69eaf1bb1f7407b45ed1f6ea92d9b1",
+      "utc": "2026-12-08T11:19:49.891016+00:00"
+    },
+    {
+      "unit": "A2-3",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+      "commit": "84ca9027fa6d399e37323899b176881cba37f6f6",
+      "sourceSHA256": "5a8b480e5465f69f235f76a00189bd87e6c627472c558066cd9cad618f8ddceb",
+      "receiptSHA256": "3b6f4c685c2411f1e16451adc9f9924f278c1c2b6dcf8e3f167150c4d0a65c2c",
+      "diffSHA256": "b58158cfa370827625a873f5b4434e449ecd0debd5bd11bfbb328a4baa1b352c",
+      "utc": "2026-12-08T11:21:49.092572+00:00"
+    },
+    {
+      "unit": "A5-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+      "commit": "1202a4b00af5b27aa534cc7fef5980c07ee1b534",
+      "sourceSHA256": "f849a370ac1b0ea4ba77c4ec81d7a456d17d0f7e779ab5232b11616ae32538d5",
+      "receiptSHA256": "01e9c17b029ad337764fba50fc7dcefb29c97df4ed4395d8c7f3c07ecf007cd2",
+      "diffSHA256": "1ad4f587b0ea37024907a8bb992847e41bfc024ebeed2a7d5fd6ddbb1a22c776",
+      "utc": "2026-12-08T11:23:09.833459+00:00"
+    },
+    {
+      "unit": "A3-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+      "commit": "45588f53ba298798687eb43a019d2e44bde6403d",
+      "sourceSHA256": "5ff19432bd8cae018f496f78dff9f7792f4e4f537b62739ae283d7a413a4f029",
+      "receiptSHA256": "3389764f76a183719e60ec3aa3ff4e3f1a594d1be75ace62b59bb98bb976acd5",
+      "diffSHA256": "ef0c1f7f98dd1e26df4d8db8cb1f259a58df2fbb585df22fd0a34f73f5160fc5",
+      "utc": "2026-12-08T11:24:17.079691+00:00"
+    },
+    {
+      "unit": "A4-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+      "commit": "c270fe6bef3f2fee233824653a61e279517f68c4",
+      "sourceSHA256": "6a02d9b85204634d1ce0843ae0e9b4cd63b09534b791adc0bf5f2913aa3a7b6f",
+      "receiptSHA256": "a1613c3ec40b573f514fa457f72d2ce99aeda83c359470e362ecc4998c6ee68a",
+      "diffSHA256": "0b5fb24590179e6f026e2cbd42582af65850eecca12d6847190566d6f9c636ed",
+      "utc": "2026-12-08T11:24:54.441522+00:00"
+    },
+    {
+      "unit": "S13-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalPhases.idr",
+      "commit": "7eff56bc157860673f535f8daef9ef0b9787b4bd",
+      "sourceSHA256": "151750e66d1dbef9f0ac258e8f551f16661bd74748da9f6a7ac8298bad7de61e",
+      "receiptSHA256": "d092f63060726bdccf6f6ba662a8610c155fe1af458b8785c23e9d47d61bf262",
+      "diffSHA256": "c58cc9a117917b4331b677064e9a276ca33eb385a590b43681019727e216cb4e",
+      "utc": "2026-12-08T11:24:58.091057+00:00"
+    },
+    {
+      "unit": "S14-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalPhases.idr",
+      "commit": "1247636c5319d2a678f7061b86531426850cb972",
+      "sourceSHA256": "3589d0bdba1c5de87be3948a5bb4b65c074a1cc0423e5a7ef385dfcf499711b0",
+      "receiptSHA256": "b80ed3b66751b52c96dc00eb1da14ba69f1da467c1f744279b586ac437220074",
+      "diffSHA256": "e08b52e1c6271a5949e1d5b1be676d95c1d61555ce94c2364542106f26317b35",
+      "utc": "2026-12-08T11:25:00.611037+00:00"
+    },
+    {
+      "unit": "S15-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalPhases.idr",
+      "commit": "88ade9fa340150fb26168c1d77668f4eacea860c",
+      "sourceSHA256": "b36cca982a4a3374b188034d17002edc0f01f775dc20705e51c268d1976427a4",
+      "receiptSHA256": "462dd3e691b188fe75304c12cf0bb8b5d146d3b40925da143bd404bea1ddfd8d",
+      "diffSHA256": "3df421df5877f9cbbd0edfd8a08c673fe03719d4ee8fb30ecb1de7fa9a175991",
+      "utc": "2026-12-08T11:26:01.902547+00:00"
+    },
+    {
+      "unit": "Z4-3",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IntervalObstruction.idr",
+      "commit": "c19d07f04251c8728d894ae82ce2ad410fb100ac",
+      "sourceSHA256": "f549a61283e45589fc919c30b576ccf2458948e533a2ba6a0c5f1dc5e59dba67",
+      "receiptSHA256": "a74c777d51ed1b8dd896484bda64330abdf79131907add3e8b5a98a811067e4c",
+      "diffSHA256": "0692d5e33a4837705c36af99c59d78e70ce73ba5ba9806dd266fdec37f367b5e",
+      "utc": "2026-12-08T11:27:05.410269+00:00"
+    },
+    {
+      "unit": "Z5-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IntervalObstruction.idr",
+      "commit": "0eddd62ff2a88b4fc76072728663c093948b8e7c",
+      "sourceSHA256": "89e3caa3d0058898474a6e49c9d953fbe0763d6257413ecc15679abc5ea9a488",
+      "receiptSHA256": "656dbeb64b3c28788cae6c12dc223c6003a6e220b9d2e147ddcd457ba9c633dc",
+      "diffSHA256": "bdaa7e77d55d0069c29822d5f2953702c02ed0783cb73de94576b779752865c0",
+      "utc": "2026-12-08T11:27:08.669220+00:00"
+    },
+    {
+      "unit": "Z6-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IntervalObstruction.idr",
+      "commit": "03e2458102adb8627a2f8047e773b6e4c00588b6",
+      "sourceSHA256": "2276510f1f328b9570ec9beab5a8846f49c54aadd0252f392071e79c5167cfa9",
+      "receiptSHA256": "f51cf78b10d1750a2ffd74916c236ae568d64b9c65ec63b6d89742dee9271c8a",
+      "diffSHA256": "2c44b2485e7ce7dc2144baac07d6715866807291c8e233b4d381faab32f09f6d",
+      "utc": "2026-12-08T11:27:11.917289+00:00"
+    },
+    {
+      "unit": "Z7-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28RawSecondHop.idr",
+      "commit": "c2c340e46c0f55cea1378a4c7c205de9ba95514a",
+      "sourceSHA256": "c4bc63a3d6548916bfe52d4b2b54821634cf10d7df4c931bf5e38a7c46e6a0ac",
+      "receiptSHA256": "ddce82dbfc31662109f42b6164c183854453bc5547f5b7d1c23e7d619cfd7888",
+      "diffSHA256": "070ee1924267990b9710c1e243ffea46f9d42cf4177b20fad436ea8cadcaf91c",
+      "utc": "2026-12-08T11:27:46.038434+00:00"
+    },
+    {
+      "unit": "Z8-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28RawSecondHop.idr",
+      "commit": "c2fd6dee3b61632cfbb317ec9b59dc0c2458c54d",
+      "sourceSHA256": "8f594f75214b90bdeb0cb681429ccb963e0d997bfae8b5a714e248bdafa4ae60",
+      "receiptSHA256": "ce7334be68a9555f50076e4b757dd81ae3415499d60cd20b2e5f19df8a27a3ef",
+      "diffSHA256": "b425c9dea2ede1c6ea85a664d7cd3e9021f946e3830b0470b981ab25b568b14b",
+      "utc": "2026-12-08T11:28:09.172874+00:00"
+    },
+    {
+      "unit": "Z9-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28RawSecondHop.idr",
+      "commit": "d7836cbaec7d496ddffb20ecb9e5ba5740f1d370",
+      "sourceSHA256": "8273b664d24d0a1311b651822e6128ff55c1665c8f2d8d8ed8477c18d1ccdf40",
+      "receiptSHA256": "a6ff43e023da268e169efc87e0b4621904cd12a4368fffe9222b272590fae8d6",
+      "diffSHA256": "90a53b86649c71bdaaa437da4c1ddfa1b79e84212fc527d22f21035a10f4337e",
+      "utc": "2026-12-08T11:28:32.322883+00:00"
+    },
+    {
+      "unit": "Z10-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28RawSecondHop.idr",
+      "commit": "d013e2c0d0e98d47758877c8abd3319c2f32b88a",
+      "sourceSHA256": "b1471c242756f1a791d2b71bf0757f90f3c4152283fc10c991ba44a1dacfdc97",
+      "receiptSHA256": "d64528bf9652b5258b79a0ddf85e3a6c9b80bd421ee5bb7264fa80493165ac82",
+      "diffSHA256": "67614667af7cf2e260d96ff07ef9483febdb8d4cb3881039357336da9291d41c",
+      "utc": "2026-12-08T11:28:55.464651+00:00"
+    },
+    {
+      "unit": "Z11-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28SecondIteration.idr",
+      "commit": "102a6e2a6af93739c58b047703f160e5b2e923bb",
+      "sourceSHA256": "b3bd7936e8c16e0d0b204c2816a0dac86cc6cb0ebcf42befcb4009584c947ed3",
+      "receiptSHA256": "6d9f4cbb283e04103a5aeabbf446789d3d04d7e1bcae1fac9d377e6615929f91",
+      "diffSHA256": "a0b5a3f197cab5647c0fd88086da9dd4b221b1d308365537e93d6ee0bff96807",
+      "utc": "2026-12-08T11:28:57.991457+00:00"
+    },
+    {
+      "unit": "Z12-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28SecondIteration.idr",
+      "commit": "d1ba3e004c5cccb463a6994e4e405bfb96e80f6e",
+      "sourceSHA256": "8eea7cb611b685f5cd803b225e2a125779bd340239ebc30f7c867ccfc06017b7",
+      "receiptSHA256": "6940080a2bde62119345afa4391104207e36d24670f27d3db9f4d982011e03e8",
+      "diffSHA256": "8c127d97fd8649115888c5dcc2bd3d3943aa2a2307a3b44a40be7953326baf3f",
+      "utc": "2026-12-08T11:29:01.230743+00:00"
+    },
+    {
+      "unit": "Z13-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28SecondIteration.idr",
+      "commit": "c264119d3696c4aa496988b3fa57a528364f21e4",
+      "sourceSHA256": "59fd8b4ce72cc8057fcf7efe1a6549315c9baf91872c3056281a4013b0e3e101",
+      "receiptSHA256": "dcef5e63aa84fedc0fa9b3348b872912b54d5d65752c9189e06f0ecaba9f9937",
+      "diffSHA256": "08946ea3ed8cd9f1589a3cb6003c71b969b5aa5c3df24b70b7f1a70c1a6586ab",
+      "utc": "2026-12-08T11:29:04.461190+00:00"
+    },
+    {
+      "unit": "Z14-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IterationLength.idr",
+      "commit": "1bacaf6d89933581aa2fbfb5bf378d4a9d48e450",
+      "sourceSHA256": "731348918e10a25fcd280edbf6c801602a30ced609d0d88eb912177cfe3000b6",
+      "receiptSHA256": "f0a1f03187dd7ef31798e5577fa0b1d989cd53c7ae2626905fd99e40d504a58d",
+      "diffSHA256": "4ef4b6e5ac0a21236ba3821a40870ab72730d2a06ea0ea5c2f326f56da656025",
+      "utc": "2026-12-08T11:29:07.674622+00:00"
+    },
+    {
+      "unit": "Z15-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IterationLength.idr",
+      "commit": "5cee7aee0b1a35fac10a6239e94e76fd5e6086fe",
+      "sourceSHA256": "48389139239c3baacbfb8039c267e8e43ba476d882a966b4d04342ea3149cc1b",
+      "receiptSHA256": "0c7f1e98c8c1c8bf3d5cd4298fdd3a597a6ca403b36913618dd0838c60010b69",
+      "diffSHA256": "eff79283c999f27fc2c923e9bf92514a8722c308886bd648e74aa8701ef3d4a4",
+      "utc": "2026-12-08T11:29:10.224042+00:00"
+    },
+    {
+      "unit": "Z16-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IterationLength.idr",
+      "commit": "faba8a247606dd57a833f33afb8b6db490cc3da6",
+      "sourceSHA256": "530cc2c3d9736b6d1d523732beb21699be86f512d4cc87ff6b844ac52f454fb3",
+      "receiptSHA256": "d67be63e4dd547d6edf2f60eea02b3fbfac5ece5ef318be5138489082a03283e",
+      "diffSHA256": "831f4a1e3bb00dae7f6b725e95cbcf2a30bd12c25c0b227020e690d8353f90bf",
+      "utc": "2026-12-08T11:30:08.926470+00:00"
+    },
+    {
+      "unit": "Z17-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28SecondIteration.idr",
+      "commit": "adb1cc680bf6258c4932ba589d85a810d3d0f3b3",
+      "sourceSHA256": "34a85560746bb5ed183bfa390bbcb8438efdea5f4388617c2eca44f41eb14018",
+      "receiptSHA256": "d734c54aef6f71b85babff8a664447b6911beed734cb4537f1d17bc1cd7ebdb4",
+      "diffSHA256": "f8c00a169801459dc8043013185d730b55297dd640f2302d886755f0e831f8dc",
+      "utc": "2026-12-08T11:30:12.218158+00:00"
+    }
+  ],
+  "reverts": [
+    {
+      "unit": "U1-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+      "reason": "coverage: missing LDivert",
+      "failedSourceSHA256": "4e2b59c8cc73fe987baf7ad5ac67c041e9a327c93281ae3d70d41450c3903658",
+      "restoredSHA256": null,
+      "receiptSHA256": "b40281eeb5d17bfb4624235a219ee73f701322c38a6a01707d2de437374778ba",
+      "utc": "2026-12-08T11:04:41.770837+00:00"
+    },
+    {
+      "unit": "U3-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+      "reason": "Elem image function exported as elemMap",
+      "failedSourceSHA256": "c9826fe8080028a12a59938b214e585820ab3c094b180b2d82df6bf3546e1b05",
+      "restoredSHA256": "83c0e5f00be324b3dc4a8e398350f83f1b3b499b72206c843dd94dcd1e8f8456",
+      "receiptSHA256": "117aa3d02f05acd9d3b46e695f9a19a05d6cb6906c5c05341e819867af1c8e29",
+      "utc": "2026-12-08T11:05:31.430058+00:00"
+    },
+    {
+      "unit": "U3-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+      "reason": "case on root-crossed True already reduces before looking at birth Boolean",
+      "failedSourceSHA256": "c7942a04e00f270e051062afcbaa44e103f9c8b4c92ccd91cee25f444cc13ca6",
+      "restoredSHA256": "83c0e5f00be324b3dc4a8e398350f83f1b3b499b72206c843dd94dcd1e8f8456",
+      "receiptSHA256": "bdae8b92c08b1cf0f7cf045871728c472ec5d8091eb20d33a348540edf42d1fd",
+      "utc": "2026-12-08T11:05:56.588268+00:00"
+    },
+    {
+      "unit": "U3-3",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+      "reason": "generic full-word Elem producer exhausted: termination of dependent case on prefix",
+      "failedSourceSHA256": "a69d16a65cb69831eecf83410728aef52acb58524f13f16565985a5ec2d4c129",
+      "restoredSHA256": "83c0e5f00be324b3dc4a8e398350f83f1b3b499b72206c843dd94dcd1e8f8456",
+      "receiptSHA256": "26ee629b9cb3834565015c56354063a9139c7283a1d2988b22772ab01aeb3763",
+      "utc": "2026-12-08T11:06:27.711802+00:00"
+    },
+    {
+      "unit": "U8-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28ExactWords.idr",
+      "reason": "missing direct import for fixtureDictionaries",
+      "failedSourceSHA256": "d03ca539d05b24d48e9643ca02c26fbd924ccedea3f69594b8bc790db3ab76b0",
+      "restoredSHA256": "7c929ab7b7f438a840a0d1caf45186046a334932750a1939c51cef2678539644",
+      "receiptSHA256": "3303b62d04797a5167b2f07a769ae54b26c4b25f39cf08d5695bd3fb8129c179",
+      "utc": "2026-12-08T11:08:21.502480+00:00"
+    },
+    {
+      "unit": "U8-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28ExactWords.idr",
+      "reason": "extract Boolean conflict with justInjective; no global Uninhabited on Just False = Just True",
+      "failedSourceSHA256": "b67a8643f2940156356c2c4c2ff4f8cc523b6b8c4bb632f3a8066c0e77b7898b",
+      "restoredSHA256": "7c929ab7b7f438a840a0d1caf45186046a334932750a1939c51cef2678539644",
+      "receiptSHA256": "e0166c9b053a9df16a10a5c36904642536a62503a2b833fa289f73fa31a0f1b4",
+      "utc": "2026-12-08T11:09:00.552858+00:00"
+    },
+    {
+      "unit": "U8-3",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28ExactWords.idr",
+      "reason": "3/3 exhausted: open out-of-range drop did not reduce to Nothing for arbitrary tail Nat; stop U at second 3/3 in same classification seam",
+      "failedSourceSHA256": "c04ad8f56c22d8c1fcc1b790abb93f5f276f026f8d540d3d3825b78352abddab",
+      "restoredSHA256": "7c929ab7b7f438a840a0d1caf45186046a334932750a1939c51cef2678539644",
+      "receiptSHA256": "03b694450d3632ccdb2093441b5bcf38e3c393e374212d1c95c79dd8633bef0e",
+      "utc": "2026-12-08T11:11:00.240588+00:00"
+    },
+    {
+      "unit": "Z1-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "reason": "target-only guard saw own exact source dependency L2R28ExactWords rebuilt after U8 revert; isolate V1 before retry",
+      "failedSourceSHA256": "664617cf9ee7d896bdbf24c9110aa59eca0d363dde714c6e734b96e2c9407fcb",
+      "restoredSHA256": null,
+      "receiptSHA256": "f4cde8bd922e84b48ad76a4b6ca101316b32d4a0d2808dd1bc1b1316e6f97a9b",
+      "utc": "2026-12-08T11:11:55.909673+00:00"
+    },
+    {
+      "unit": "Z2-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "reason": "type indices of native guard require explicit key/value arguments; checked projection must sit under action equation",
+      "failedSourceSHA256": "6d0ff87e94a852468c614b76ee3913c7f8365e4337a76f0e37a1a982efa83522",
+      "restoredSHA256": "d3def4110d80957ea4af8d1ae5b3d371ab3fddae30bae0c6046b494d0cb52a42",
+      "receiptSHA256": "d695a2421752d769756d9db6d5bedf323614b158115fcdc1f2a603a0486f7d44",
+      "utc": "2026-12-08T11:12:32.925620+00:00"
+    },
+    {
+      "unit": "Z3-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "reason": "local sameFalse (observed writer Eq) must precede deny in same where scope",
+      "failedSourceSHA256": "e4fbec34d6c9e261b96823f2f9002c73fbdd1adffeed6f20486bc723ae8c9365",
+      "restoredSHA256": "2e64cae4039d47b5a2f34597b312952a0ec1e9a1fba0a9b4352fc0d2ca718c34",
+      "receiptSHA256": "438a1066a3d8c02e2a8bd2279b63142a2bdd0fd2b436b6adfbc43c3ea8c87af7",
+      "utc": "2026-12-08T11:12:51.960129+00:00"
+    },
+    {
+      "unit": "Z3-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "reason": "writer Bool Dec requires Yes Refl, not opaque Yes eq",
+      "failedSourceSHA256": "929ec15a0d78b73086d9b37e3308f2eabf412b682a4d5f5567679ff5da41bb80",
+      "restoredSHA256": "2e64cae4039d47b5a2f34597b312952a0ec1e9a1fba0a9b4352fc0d2ca718c34",
+      "receiptSHA256": "ae06f91e27ad5a012ec86800d51f7b9350033dfe4dd3f0d33dbddbccea5d48ce",
+      "utc": "2026-12-08T11:13:15.999123+00:00"
+    },
+    {
+      "unit": "Z3-3",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "reason": "scope stops after 3/3: explicit lookupFiberEntries projection needed at abstract registry; no retry/relabel",
+      "failedSourceSHA256": "8504bceac13da579fe4740dbe3b1d39c5f6d78df2f362bb9e0558ebb995de338",
+      "restoredSHA256": "2e64cae4039d47b5a2f34597b312952a0ec1e9a1fba0a9b4352fc0d2ca718c34",
+      "receiptSHA256": "48820fd9d0384b7da9c09b5b1ed7991c31df5381d6e8358e625f7ba57215e961",
+      "utc": "2026-12-08T11:13:42.610130+00:00"
+    },
+    {
+      "unit": "S10-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalObservations.idr",
+      "reason": "missing explicit sort/value args to lookupFiber in dependent local equality",
+      "failedSourceSHA256": "b900c14098cbb5c1107f2a8889d9f4008c83b509c2a976f4f90914df3e0471fc",
+      "restoredSHA256": "9876b888f966690c1efa905b9634d8a3d813ad84cc6ac923b716baaf4324c0e8",
+      "receiptSHA256": "5e94a77446931a9b54a2c5a12dcd689c2c9af139b8b48a35a7845aff8a6df4e0",
+      "utc": "2026-12-08T11:19:31.929517+00:00"
+    },
+    {
+      "unit": "A2-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+      "reason": "consume S12 proof of actual catalog/anchors rather than reduce through transitive scanner imports",
+      "failedSourceSHA256": "fd8b17172c03ce5f5f3ca4d415f8739d44167fd1f22cd6fa916cdda496ae1ee6",
+      "restoredSHA256": null,
+      "receiptSHA256": "1a0a69f39218b9674cc41a60d746ceda5a63e3018525fa266ec74112b7fb37ac",
+      "utc": "2026-12-08T11:21:02.633478+00:00"
+    },
+    {
+      "unit": "A2-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+      "reason": "rewrite of anchor under sameGroup/filter not exposed; consume explicit filter-head Bool observations",
+      "failedSourceSHA256": "d0d2b840b5a6a486b83f3711a20a258563fb3ab7650fdb0e182bc128076859fd",
+      "restoredSHA256": null,
+      "receiptSHA256": "8d17b98f64fcc7852b22de539613f370cba0519b71ceaf91d805992af7ff5ece",
+      "utc": "2026-12-08T11:21:46.516215+00:00"
+    },
+    {
+      "unit": "A3-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+      "reason": "split representative construction from placement consumer to reveal dependent edge conversion",
+      "failedSourceSHA256": "f5599d354d79fe446e84eaf4abb9bd3ae2d736fae9f9b0471085c12afcb1e874",
+      "restoredSHA256": "5a8b480e5465f69f235f76a00189bd87e6c627472c558066cd9cad618f8ddceb",
+      "receiptSHA256": "37846145080cf1a2710acc088bc6a8fea312916478655b8e61a08f9c8687c067",
+      "utc": "2026-12-08T11:22:53.034660+00:00"
+    },
+    {
+      "unit": "S15-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalPhases.idr",
+      "reason": "missing direct defining import DGamma.L2R3ForcedClosure for KeyForces at explicit second root",
+      "failedSourceSHA256": "7f4ae1cd0fb0d2dc2380ff5a4f39d46144fd0f5d50518dd5e7c3414c733de15d",
+      "restoredSHA256": "3589d0bdba1c5de87be3948a5bb4b65c074a1cc0423e5a7ef385dfcf499711b0",
+      "receiptSHA256": "dcd16bf0402250ab1258fd10b5e6bc49369d22698b675d460e2aa437a9d967af",
+      "utc": "2026-12-08T11:25:57.574776+00:00"
+    },
+    {
+      "unit": "Z4-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IntervalObstruction.idr",
+      "reason": "Idris parser reserved token prefix; rename local measure to preSize",
+      "failedSourceSHA256": "e9806ae4099f5dd6a64a0f936bda2d2ce9f2bcda680b6b14370285d02bac8e5c",
+      "restoredSHA256": null,
+      "receiptSHA256": "5a26ebbc64c69f055160a14f10b103e4d98eef7ab787b182db3fd89063aa64c1",
+      "utc": "2026-12-08T11:26:34.381783+00:00"
+    },
+    {
+      "unit": "Z4-2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IntervalObstruction.idr",
+      "reason": "dependent LTE split needs explicit one and impossible greater-than-one branches",
+      "failedSourceSHA256": "d71a59fee64846b44b9ba3d99a898b5a995fd5627a48cc4ebb9529a5b8d1d56e",
+      "restoredSHA256": null,
+      "receiptSHA256": "ff1930e54ea482c8b394d2057f127fb7361671b6d259ff657bb4dadccc7163fb",
+      "utc": "2026-12-08T11:27:02.130727+00:00"
+    },
+    {
+      "unit": "Z7-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28RawSecondHop.idr",
+      "reason": "cannot normalize recursive call to secondHopState during definition; factor operation-built common registry",
+      "failedSourceSHA256": "0fc6f9f4d54d1576820d296968a787dc8c2e54cacc148ecfcc12d08b1a948f68",
+      "restoredSHA256": null,
+      "receiptSHA256": "2e65701d4d5a1a5144dee1cf873b774454274ae1437bbf4da04c3d1da3b5e632",
+      "utc": "2026-12-08T11:27:43.433571+00:00"
+    },
+    {
+      "unit": "Z16-1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28IterationLength.idr",
+      "reason": "H24 move value exported opaquely; compute scalar directly at the R27 actual trail",
+      "failedSourceSHA256": "22c81ddb94dd21e5a6a129ad09e947d994cde7fa0b512e0803532f4a65aca40d",
+      "restoredSHA256": "48389139239c3baacbfb8039c267e8e43ba476d882a966b4d04342ea3149cc1b",
+      "receiptSHA256": "8de8a7380902dc1ce69ef5858b47309b1dd115c7113060ced24cc6f3c312c01e",
+      "utc": "2026-12-08T11:30:04.567554+00:00"
+    }
+  ],
+  "refresh": [
+    {
+      "unit": "V1",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28ExactWords.idr",
+      "receipt": "5e2a7aa99871c88f640c3bf0f7145f5ee6cddd319764ec09c1ffc2c9a03553ad",
+      "stamp": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R28ExactWords.ttc",
+        "bytes": 53473,
+        "mtimeNs": 1796728316628092654,
+        "sha256": "cdfab397fd85de795d9b972aa280be4c44a9310742f47e642b6cbdbd5e185479"
+      }
+    },
+    {
+      "unit": "V2",
+      "path": "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "receipt": "c90d809cab9ad6607acf0d22b847ebd8f2e5af9d14a43233db0dc3023fd81ef7",
+      "stamp": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R28BlockedInsert.ttc",
+        "bytes": 63050,
+        "mtimeNs": 1796729462622416317,
+        "sha256": "c074d6185d22ee0f709085bc45ce9c362e9ece870b9723794f4669fda5bcda62"
+      }
+    }
+  ]
+}
