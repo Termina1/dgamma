@@ -133,3 +133,85 @@ sliceCompactBirths {name} {key} {world} {error} {value} {ne} {ke} {owner} {prior
         (\offset => trans (catalogOnStableChain offset (observedGroupTrail (observeStableSchedule source)))
           (cong (MkRootCatalogEntry offset root comp ::)
             (trans (sym (catalogOnStableChain (S offset) (observedGroupTrail (observeStableSchedule tail)))) (covers (S offset)))))
+
+||| Place the actual compact result at its release. The released seed is
+||| justified by the original real local episode, then the constructed
+||| slice supplies the entire physical catalog of ordered later births.
+export
+0 placedStableOnCompact : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, seed : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} ->
+  {initial, boundary, first, last : SystemState name key value world error} -> {rest : Transitions first last} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace episode)) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke actor seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (run : StableSchedule ne ke actor eligible base n rest) -> CompactStable run ->
+  (0 active : supportedActiveAt @{ne} actor last = True) ->
+  PlacedBundle name key world error value ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run)
+    (transitionCount (episodePrefixTrace episode))
+placedStableOnCompact {name} {key} {world} {error} {value} {ne} {ke} {actor} {seed} {eligible} {n} {seedComp}
+  {initial} {boundary} {first} {last} {rest} episode base ready seedCheck run shape active =
+  finish (sliceCompactBirths {prior = seed} {older = []} (releaseCore episode) afterSeed shape)
+  where
+    0 c : Nat
+    c = transitionCount (episodePrefixTrace episode)
+    0 seedEdge : Transition boundary first
+    seedEdge = Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck
+    0 atRelease : installedAt @{ne} actor boundary = True
+    atRelease = installedAtTraceEnd (episodeInstalledCore episode)
+    0 afterSeed : installedAt @{ne} actor first = True
+    afterSeed = installedAfterNonLife ne ke actor (OInsert seed Root seedComp) OInsertTag boundary first Refl seedCheck atRelease
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions (episodePrefixTrace episode) (MoreTransitions seedEdge rest))
+    actual = wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run
+    0 each : (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (scanRootCatalog 0 actual)) ->
+      anchorOf ne ke actual (catalogOrdinal item) = Just c
+    each item appears = trans (nativeGroupCommonAnchor {ne} {ke} {seed} {owner = actor} {seedComp} base ready seedCheck
+      (observeStableSchedule run) item appears) (cong Just (sym (releaseCompletesPrefix ready)))
+    0 finish : CompactBirthSlice name key world error value ne ke actor eligible base (releaseCore episode) [seed] n run ->
+      PlacedBundle name key world error value ne ke actual c
+    finish slice = MkPlacedBundle (OInsert seed Root seedComp) c member memberTrail starts
+      (trans (cong (\offset => scanRootCatalog offset memberTrail) starts)
+        (sym (trans (placedCatalogAllAt ne ke c actual each) exact)))
+      where
+        0 bundle : Transitions boundary (sliceCut slice)
+        bundle = MoreTransitions seedEdge (sliceBirths slice)
+        0 order : DGamma.L2R3Attached.OrderedForcedRootBundle ne actor (releaseCore episode) [] bundle
+        order = DGamma.L2R3Attached.ForcedBundleStep seed seedComp seedEdge (sliceBirths slice) Refl
+          (DGamma.L2R3Attached.KeyReleased (episodeLocalRelease episode)) (sliceOrdered slice)
+        0 installed : InstalledTrace name key world error value ne ke actor bundle
+        installed = InstalledStep (OInsert seed Root seedComp) OInsertTag seedCheck (sliceBirths slice) atRelease (sliceInstalled slice)
+        0 split : appendTransitions (episodePrefixTrace episode) (appendTransitions bundle (sliceAfter slice)) =
+          appendTransitions (episodePrefixTrace episode) (MoreTransitions seedEdge rest)
+        split = cong (\tail => appendTransitions (episodePrefixTrace episode) (MoreTransitions seedEdge tail)) (sliceSplit slice)
+        0 located : DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value ne ke
+          (appendTransitions (episodePrefixTrace episode) (appendTransitions bundle (sliceAfter slice))) (OInsert seed Root seedComp) c
+        located = DGamma.L2R3AttachedGap.MkAttachedBundleOccurrence actor
+          (attachBirthBody episode bundle (sliceAfter slice) order installed (sliceSilent slice) active)
+          boundary (releaseCore episode) (episodeOwnedCore episode) bundle order Refl
+          (MkLocatedActionOccurrence boundary first NoTransitions seedEdge (sliceBirths slice) Refl Refl)
+          c (episodePhysicalCut episode) (sym (plusZeroRightNeutral c)) reflexive (gapHeadPositive c (transitionCount (sliceBirths slice)))
+        0 member : DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value ne ke
+          (appendTransitions (episodePrefixTrace episode) (MoreTransitions seedEdge rest)) (OInsert seed Root seedComp) c
+        member = replace {p = \trace => DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value ne ke trace (OInsert seed Root seedComp) c} split located
+        0 retarget : {matched : Transitions initial last} -> (0 same : appendTransitions (episodePrefixTrace episode) (appendTransitions bundle (sliceAfter slice)) = matched) ->
+          (DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+            (memberBundle (replace {p = \trace => DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value ne ke trace (OInsert seed Root seedComp) c} same located)),
+           bundleOffset (replace {p = \trace => DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value ne ke trace (OInsert seed Root seedComp) c} same located) = c)
+        retarget Refl = (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary seedEdge (sliceBirths slice) (sliceTrail slice), Refl)
+        0 memberTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (memberBundle member)
+        memberTrail = fst (retarget split)
+        0 starts : bundleOffset member = c
+        starts = snd (retarget split)
+        0 exact : scanRootCatalog 0 actual = scanRootCatalog c memberTrail
+        exact = catalogueTransport split
+          (trans (fst (orderedWholeScans base ready seedCheck (observeStableSchedule run) seedComp c))
+            (trans (cong (\cut => MkRootCatalogEntry cut seed seedComp :: scanRootCatalog (S cut) (observedGroupTrail (observeStableSchedule run)))
+              (plusZeroRightNeutral c)) (cong (MkRootCatalogEntry c seed seedComp ::) (sliceCatalog slice (S c)))))
+          where
+            0 catalogueTransport : {matched : Transitions initial last} ->
+              (0 same : appendTransitions (episodePrefixTrace episode) (appendTransitions bundle (sliceAfter slice)) = matched) ->
+              scanRootCatalog 0 actual = (MkRootCatalogEntry c seed seedComp :: scanRootCatalog (S c) (sliceTrail slice)) ->
+              scanRootCatalog 0 actual = scanRootCatalog c (fst (retarget same))
+            catalogueTransport Refl catalog = catalog
