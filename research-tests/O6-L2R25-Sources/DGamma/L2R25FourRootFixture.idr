@@ -17,6 +17,7 @@ import DGamma.L2R20RetireScans
 import DGamma.L2R21Episode
 import DGamma.L2R22TripleEpisode
 import DGamma.L2R22TripleFixture
+import DGamma.L2R23ChainWord
 import DGamma.L2R25FourthBirth
 import DGamma.L2R25StableSchedule
 import DGamma.L2R25StableMotion
@@ -67,3 +68,11 @@ fourRootSource = (_ ** StableWait two
     skip k 3 = Refl
     skip k 4 = Refl
     skip k (S (S (S (S (S b))))) = Refl
+
+||| Both observations read the checked original source, not a closed
+||| calculation of the much larger recursively produced target.
+export
+0 fourRootSourceObservations : (stableDelaySum (snd fourRootSource) = 5,
+  chainWord (fst fourRootSource) = [ORetire 2, OInsert 5 Root (triLeaf (Just 1)), ORetire 3,
+    OInsert 7 Root (triLeaf (Just 2)), OInsert 8 Root (triLeaf (Just 3))])
+fourRootSourceObservations = (Refl, Refl)
