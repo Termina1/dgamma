@@ -71,3 +71,24 @@ rawThreeRosterStem = MkOpenBeforeSiblingReleases (priorState licensedRosterStem)
 export
 0 rawBeforeRosterQuiet : All (\a => nonRemoveLabel a = True) (chainWord (appendTransitions prefixThroughSiblingRetirements tripleBootstrap))
 rawBeforeRosterQuiet = Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: []
+
+||| At the actual three-remove terminal cut the same whole family and
+||| whole scalar are obtained; the extra child remains raw-only.
+export
+0 rawThreeWholePhaseAndZero : {final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (run : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (tripleCut 2))
+    [2,3,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    [(4, anchorComponent True), (5, anchorComponent False)]
+    (appendTransitions (appendTransitions prefixThroughSiblingRetirements tripleBootstrap) (releaseRouteTrace run)) 13
+rawThreeWholePhaseAndZero run = quietReachedSummary (fst fixtureDictionaries) (snd fixtureDictionaries) 0 4 (anchorComponent True)
+  (appendTransitions prefixThroughSiblingRetirements tripleBootstrap) run
+  (frameOnReachedRelease (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True) ()
+    (registry (tripleCut 2)) [2,3] rawThreeRosterStem tripleAReady tripleOtherLeaves apart True Here Here run)
+  rawBeforeRosterQuiet
+  where
+    0 apart : Not (Elem (the Nat 1) [2,3])
+    apart Here impossible
+    apart (There Here) impossible
+    apart (There (There later)) = absurd later
