@@ -105,3 +105,17 @@ export
   (0 foreign : Not (owner = afterRoot)) -> (0 other : Not (retiredChild step = afterRoot)) ->
   foreignRetireEdge (retireForLaterRoot step foreign other) = foreignRetireEdge step
 retireReindexEdge (MkForeignRetire child payload found parent oldForeign oldOther valid checked) foreign other = Refl
+
+||| The next cursor and this motion share one actual terminal; there is no
+||| pure-function comparison and no external schedule or end-state premise.
+public export
+record TwoRunStep (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (second, third, owner : name)
+  (secondComp, thirdComp : Component key value world error) (p, q, r : Nat)
+  {initial, first, oldEnd : SystemState name key value world error}
+  (pre : Transitions initial first) (original : Transitions initial oldEnd) where
+  constructor MkTwoRunStep
+  nextRun : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q r first
+  0 nextPassage : NativeRootPassage name key world error value original (appendTransitions pre (twoRunTrace nextRun))
+  0 nextExternal : SameExternalOrchestration ne original (appendTransitions pre (twoRunTrace nextRun))
+  0 nextEndpoint : RegistryExtensional name key world error value ne oldEnd (runEnd nextRun)
