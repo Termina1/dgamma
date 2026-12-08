@@ -115,3 +115,21 @@ noParentLifeInActivation ext = NoLifecycleByStep _ _ (\_, eq => case eq of Refl 
   (NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible)
   (NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible)
   (NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible) NoLifecycleByEnd)))
+
+||| Factor an arbitrary suffix through an already located block's exact
+||| old post-block segment. This is native append algebra, not word order.
+0 oldBlockThrough : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {0 first, cut, end : SystemState name key value world error} ->
+  {0 past : Transitions first cut} -> (block : LocatedOpenEpisodeBlock name key world error value ne ke actor past) ->
+  (tail : Transitions cut end) -> appendTransitions past tail = appendTransitions
+    (appendTransitions (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) (blockBody block)))
+    (appendTransitions (traceAfterBlock block) tail)
+oldBlockThrough block tail =
+  trans (cong (\run => appendTransitions run tail) (sym (blockDecomposition block)))
+    (trans (appendTransitionsAssociative (traceBeforeBlock block)
+        (MoreTransitions (beginTransition (blockOpening block)) (appendTransitions (blockBody block) (traceAfterBlock block))) tail)
+      (trans (cong (\body => appendTransitions (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) body))
+          (appendTransitionsAssociative (blockBody block) (traceAfterBlock block) tail))
+        (sym (appendTransitionsAssociative (traceBeforeBlock block)
+          (MoreTransitions (beginTransition (blockOpening block)) (blockBody block)) (appendTransitions (traceAfterBlock block) tail)))))
