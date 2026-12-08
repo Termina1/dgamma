@@ -1,0 +1,38 @@
+module DGamma.CP5O19StableCrossTraceSpike
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5O19StableRootsSpike
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Use the witness's match/skip structure, not merely root birth membership.
+||| The conclusion retains exact action identity and includes root controls.
+export
+0 sameNativeRootWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {leftFirst, leftLast, rightFirst, rightLast : SystemState name key value world error} ->
+  {left : Transitions leftFirst leftLast} -> {right : Transitions rightFirst rightLast} ->
+  {xs, ys : List (Action name key value world error)} ->
+  SameExternalOrchestration nameEq left right ->
+  StableRootTape nameEq left xs -> StableRootTape nameEq right ys -> xs = ys
+sameNativeRootWord SameExternalOrchestrationEnd TapeEnd TapeEnd = Refl
+sameNativeRootWord (SkipLeftInternal _ _ excluded rest) (TapeInternal _ _ _ tail) right =
+  sameNativeRootWord rest tail right
+sameNativeRootWord (SkipLeftInternal _ _ excluded rest) (TapeExternal _ _ root tail) right = void (excluded root)
+sameNativeRootWord (SkipRightInternal _ _ excluded rest) left (TapeInternal _ _ _ tail) =
+  sameNativeRootWord rest left tail
+sameNativeRootWord (SkipRightInternal _ _ excluded rest) left (TapeExternal _ _ root tail) = void (excluded root)
+sameNativeRootWord (MatchExternalInput _ _ _ root _ _ _ _ _ rest) (TapeInternal _ _ excluded _) right = void (excluded root)
+sameNativeRootWord (MatchExternalInput _ _ _ _ _ _ root _ _ rest) left (TapeInternal _ _ excluded _) = void (excluded root)
+sameNativeRootWord (MatchExternalInput _ _ _ _ _ _ _ leftExact rightExact rest)
+  (TapeExternal _ _ _ leftTail) (TapeExternal _ _ _ rightTail) =
+  cong2 (::) (trans leftExact (sym rightExact)) (sameNativeRootWord rest leftTail rightTail)
