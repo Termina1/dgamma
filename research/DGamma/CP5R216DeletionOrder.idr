@@ -158,3 +158,22 @@ chainStepEmbedding nameEq keyEq protocol source premises episode step point =
     (locatedActionOrdinal (replayActionOrigin correspondence point))} (sym (deletionOccurrenceCorrespondenceExact step))
     (everySurvivingOccurrenceEmbedded (deletionStepOperationalOccurrenceFoldSpike nameEq keyEq protocol source premises episode
       (deletionResult step) (deletionProducerCapital step)) point)
+
+||| Backwards maps of actual retained positions through the whole deletion
+||| chain are strict, of any action kind, independently of the adjacent sort.
+export
+0 deletionChainOriginsStrict :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, lo, hi : SystemState name key value world error} -> {source : Transitions first lo} -> {target : Transitions first hi} ->
+  (chain : ClosingFreeDeletionDerivation name key world error value protocol nameEq keyEq source target) ->
+  {a, b : Action name key value world error} -> (early : LocatedActionOccurrence a target) -> (late : LocatedActionOccurrence b target) ->
+  LT (locatedActionOrdinal early) (locatedActionOrdinal late) ->
+  LT (locatedActionOrdinal (replayActionOrigin (closingFreeDeletionOccurrenceFold chain) early))
+     (locatedActionOrdinal (replayActionOrigin (closingFreeDeletionOccurrenceFold chain) late))
+deletionChainOriginsStrict nameEq keyEq protocol (ClosingFreeDeletionDone trace) early late earlier = earlier
+deletionChainOriginsStrict nameEq keyEq protocol (ClosingFreeDeletionStep source premises episode step target rest) early late earlier =
+  deletionEmbeddingStrict (deletionResult step) _ _ _ _
+    (chainStepEmbedding nameEq keyEq protocol source premises episode step (replayActionOrigin (closingFreeDeletionOccurrenceFold rest) early))
+    (chainStepEmbedding nameEq keyEq protocol source premises episode step (replayActionOrigin (closingFreeDeletionOccurrenceFold rest) late))
+    (deletionChainOriginsStrict nameEq keyEq protocol rest early late earlier)
