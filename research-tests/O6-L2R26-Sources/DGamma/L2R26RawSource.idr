@@ -84,3 +84,9 @@ checkedWholeRawTrace = appendTransitions ownRawInitializer (fst root5Advanced)
 public export
 0 checkedWholeRawTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) checkedWholeRawTrace
 checkedWholeRawTrail = nativeTrailOfChain checkedWholeRawTrace
+
+||| Observed two acceptance bits along the from-empty path, computed over
+||| our native reifier of the exact R25 prefix and original R24 frontier.
+export
+0 rawSourceBits : scanFrontDisposition (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail 0 False checkedWholeRawTrail = (True, True)
+rawSourceBits = Refl
