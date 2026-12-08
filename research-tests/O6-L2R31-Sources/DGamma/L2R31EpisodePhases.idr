@@ -57,3 +57,12 @@ seedForcedByScannedHit {name} {key} {world} {error} {value} ne ke trail entry me
     0 positive : (xs : List Nat) -> (0 present : Elem slot xs) -> not (null xs) = True
     positive [] present = absurd present
     positive (_ :: _) present = Refl
+
+||| Include the actual Begin in the prefix before the extended owned core.
+export
+0 openedEpisodePrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {comp : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor comp initial boundary) ->
+  Transitions initial (afterBegin episode)
+openedEpisodePrefix episode = appendTransitions (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode)) NoTransitions)
