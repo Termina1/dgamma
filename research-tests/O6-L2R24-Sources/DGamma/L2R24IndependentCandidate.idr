@@ -81,3 +81,21 @@ export
   (loc : LocatedActionOccurrence (ORemove 2) run ** locatedActionOrdinal loc = 6)
 independentRemove2At {run} trail labels = locatePhysicalLabel 6 run (ORemove 2)
   (trans (nativeActionAtWord trail 6) (trans (cong (\word => head' (drop 6 word)) labels) Refl))
+
+||| The six physical actions before Remove2 contain only its own Retire
+||| and five foreign actions; no removal/rebirth or preset final fiber.
+export
+0 independentPrefixKeepsChild2 : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (anchorState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
+    OInsert 4 Root (anchorComponent True), ORemove 2, OInsert 5 Root (anchorComponent False), ORetire 3]) ->
+  (loc : LocatedActionOccurrence (ORemove 2) run) -> (0 atSix : locatedActionOrdinal loc = 6) ->
+  All (\action => Either (Not (2 = actionOwner action)) (action = ORetire 2)) (chainWord (beforeActionOccurrence loc))
+independentPrefixKeepsChild2 {run} trail labels loc atSix =
+  replace {p = All (\action => Either (Not (2 = actionOwner action)) (action = ORetire 2))}
+    (sym (trans (physicalPrefixLabels loc)
+      (trans (cong (\slot => take slot (chainWord run)) atSix)
+        (trans (cong (take 6) (trans (sym (trailChainWord trail)) labels)) Refl))))
+    [Left (\eq => uninhabited eq), Left (\eq => uninhabited eq), Left (\eq => uninhabited eq),
+     Left (\eq => uninhabited eq), Right Refl, Left (\eq => uninhabited eq)]
