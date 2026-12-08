@@ -40,3 +40,9 @@ earlierChildBranchEnd = MkSystemState () (replaceBinding @{fst fixtureDictionari
 public export
 0 earlierChildBegins : Transition (registeredState 6) earlierChildBranchEnd
 earlierChildBegins = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 1) LBeginTag Refl
+
+public export
+0 earlierChildBranch : Transitions (registeredState 0) earlierChildBranchEnd
+earlierChildBranch = MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1) (MoreTransitions (registeredEdge 2)
+  (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4) (MoreTransitions (registeredEdge 5)
+    (MoreTransitions earlierChildBegins NoTransitions))))))
