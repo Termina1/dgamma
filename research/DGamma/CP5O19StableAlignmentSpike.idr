@@ -126,3 +126,25 @@ otherActorSurvives (_ :: tail) (There pos) distinct (There later) =
 dropKeepsUnique (_ :: _) Here (DistinctActor absent unique) = unique
 dropKeepsUnique (_ :: tail) (There pos) (DistinctActor absent unique) =
   DistinctActor (\member => absent (dropExposesMember tail pos member)) (dropKeepsUnique tail pos unique)
+
+||| Select an actual `Elem` and bubble it left across its residual prefix.
+||| If the selected item is bearing, its name must lead the ordered bearing
+||| projection. An earlier bearing item would therefore be a duplicate.
+export
+bubbleStable : {a : Type} -> (marked : a -> Bool) -> (x : a) ->
+  (items : List a) -> (pos : Elem x items) -> (0 unique : UniqueActors items) ->
+  {0 laterBearing : List a} ->
+  Either (marked x = False) (bearingOrder marked items = x :: laterBearing) ->
+  StablePath marked items (x :: dropElem items pos)
+bubbleStable marked x (_ :: _) Here unique canLead = AlignmentDone
+bubbleStable marked x (y :: ys) (There pos) (DistinctActor absent unique) (Left free) =
+  continueAlignment (underFixedHead y (bubbleStable marked x ys pos unique {laterBearing} (Left free)))
+    (AlignmentNext (ExchangeFree [] y x (dropElem ys pos) (Right free)) AlignmentDone)
+bubbleStable marked x (y :: ys) (There pos) (DistinctActor absent unique) (Right firstBearing) =
+  case markCases (marked y) of
+    Left free => continueAlignment
+      (underFixedHead y (bubbleStable marked x ys pos unique
+        (Right (trans (sym (bearingConsFree marked y ys free)) firstBearing))))
+      (AlignmentNext (ExchangeFree [] y x (dropElem ys pos) (Left free)) AlignmentDone)
+    Right bearing => void (absent (replace {p = \n => Elem n ys}
+      (sym (fst (consInjective (trans (sym (bearingConsMarked marked y ys bearing)) firstBearing)))) pos))
