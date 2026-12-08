@@ -17,6 +17,8 @@ import Data.List
 import Data.List.Quantifiers
 import Decidable.Equality
 
+import DGamma.CP5ConfluenceLocalDiamondSpike
+
 %default total
 %unbound_implicits off
 
@@ -124,3 +126,14 @@ activationsHaveSameInputs original canonical =
   (SkipRightInternal _ _ (lifecycleCannotBeRoot _ Refl)
   (SkipRightInternal _ _ (lifecycleCannotBeRoot _ Refl)
   (SkipRightInternal _ _ (lifecycleCannotBeRoot _ Refl) SameExternalOrchestrationEnd)))))))
+
+||| Actual whole-input agreement, not equality guessed from external labels.
+export
+0 appendActivationsSameInputs : {0 first, left, right : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions first left} -> {0 canonical : Transitions first right} ->
+  (0 before : SameExternalOrchestration (fst fixtureDictionaries) original canonical) ->
+  (origExtra : LeafActivations left) -> (canonExtra : LeafActivations right) ->
+  SameExternalOrchestration (fst fixtureDictionaries) (appendTransitions original (activationTrace origExtra))
+    (appendTransitions canonical (activationTrace canonExtra))
+appendActivationsSameInputs before origExtra canonExtra = sameExternalAppendSpike (fst fixtureDictionaries)
+  before (activationsHaveSameInputs origExtra canonExtra)
