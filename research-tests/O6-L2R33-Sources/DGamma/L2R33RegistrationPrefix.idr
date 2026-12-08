@@ -54,3 +54,15 @@ prependRegistration : {name, key, world, error : Type} -> {value : key -> Type} 
 prependRegistration edge (MkLocatedGeneratedRegistration before after earlier birth later label split) =
   MkLocatedGeneratedRegistration before after (MoreTransitions edge earlier) birth later label
     (cong (MoreTransitions edge) split)
+
+||| An executable copy, with an erased certificate of the conserved ordinal.
+||| The target keeps the entire source label, including its component index.
+public export
+record PrefixRegistrationCopy {name, key, world, error : Type} {value : key -> Type}
+  {0 first, fromEnd, toEnd : SystemState name key value world error}
+  {0 child, parent : name} {0 component : Component key value world error}
+  {0 source : Transitions first fromEnd} (0 target : Transitions first toEnd)
+  (0 occurrence : LocatedGeneratedRegistration child parent component source) where
+  constructor MkPrefixRegistrationCopy
+  copiedRegistration : LocatedGeneratedRegistration child parent component target
+  0 copiedOrdinal : registrationOrdinal copiedRegistration = registrationOrdinal occurrence
