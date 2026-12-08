@@ -100,3 +100,9 @@ projectEqualFront project actual = cong project (justInjective (cong nativeFront
   (mid : SystemState name key value world error ** (Transition first mid, Transitions mid final)) ->
   (mid : SystemState name key value world error ** Transition first mid)
 headIndex (mid ** (step, _)) = (mid ** step)
+
+0 tailIndex : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, final : SystemState name key value world error} ->
+  (mid : SystemState name key value world error ** (Transition first mid, Transitions mid final)) ->
+  (mid : SystemState name key value world error ** Transitions mid final)
+tailIndex (mid ** (_, rest)) = (mid ** rest)
