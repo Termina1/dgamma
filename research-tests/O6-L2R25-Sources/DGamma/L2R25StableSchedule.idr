@@ -137,3 +137,17 @@ export
   stableDelaySum (StableWait edge tail) = n + stableDelaySum tail
 waitSum {n = Z} edge tail = Refl
 waitSum {n = S earlier} edge tail = Refl
+
+export
+0 birthSum : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, mid, last : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {rest : Transitions mid last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  (root : name) -> (comp : Component key value world error) ->
+  (0 checked : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) first = Just (OInsertTag, mid)) ->
+  (0 noRelease : (b : Nat) -> scanReleaseOrdinals ne ke comp 0 b base = []) ->
+  (0 foreign : Not (owner = root)) -> (0 separate : (child : name) -> eligible child -> Not (child = root)) ->
+  (tail : StableSchedule ne ke owner eligible base n rest) ->
+  stableDelaySum (StableBirth {first} {mid} root comp checked noRelease foreign separate tail) = stableDelaySum tail
+birthSum root comp checked noRelease foreign separate tail = Refl
