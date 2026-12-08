@@ -171,3 +171,70 @@ export
 0 removeCutKeepDelay : (delay, target : Nat) -> minus (delay + target) target = delay
 removeCutKeepDelay delay Z = trans (minusZeroRight (delay + Z)) (plusZeroRightNeutral delay)
 removeCutKeepDelay delay (S target) = rewrite sym (plusSuccRightSucc delay target) in removeCutKeepDelay delay target
+
+||| Measure the original scalar and the COMPLETE ordered distance vector
+||| of a two-delay cursor. The last coordinate is p+q (written q+p), since
+||| only the selected root's absolute slot changes under a single swap.
+export
+0 twoDelayDistances : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, second, third, owner : name} ->
+  {seedComp, secondComp, thirdComp : Component key value world error} -> {p, q, r : Nat} ->
+  {initial, boundary, first : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (0 skipSecond : (b : Nat) -> scanReleaseOrdinals ne ke secondComp 0 b base = []) ->
+  (0 skipThird : (b : Nat) -> scanReleaseOrdinals ne ke thirdComp 0 b base = []) ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q r first) ->
+  (map (\entry => rootDistance ne ke (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp}
+    base seedCheck (twoRunObservation base skipSecond skipThird run)) (catalogOrdinal entry))
+    (scanRootCatalog 0 (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp}
+      base seedCheck (twoRunObservation base skipSecond skipThird run))) = [0, p, q+p],
+   totalDistance ne ke (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp}
+      base seedCheck (twoRunObservation base skipSecond skipThird run)) = p + (q + p))
+twoDelayDistances {name} {key} {world} {error} {value} {ne} {ke} {seed} {second} {third} {owner}
+  {seedComp} {secondComp} {thirdComp} {p} {q} {r} {boundary} {first} {history} base ready seedCheck skipSecond skipThird run =
+  (vector, cong sum vector)
+  where
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions history (MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) (twoRunTrace run)))
+    actual = orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck
+      (twoRunObservation base skipSecond skipThird run)
+    0 cut : Nat
+    cut = S (soleReleaseSlot ready)
+    0 firstEntry : RootCatalogEntry name key world error value
+    firstEntry = MkRootCatalogEntry cut seed seedComp
+    0 secondEntry : RootCatalogEntry name key world error value
+    secondEntry = MkRootCatalogEntry (p + S cut) second secondComp
+    0 lastEntry : RootCatalogEntry name key world error value
+    lastEntry = MkRootCatalogEntry (q + S (p + S cut)) third thirdComp
+    0 actualCatalog : scanRootCatalog 0 actual = [firstEntry, secondEntry, lastEntry]
+    actualCatalog = twoDelayCatalog {ne} {ke} {seed} {second} {third} {owner} {seedComp} {secondComp} {thirdComp}
+      base ready seedCheck skipSecond skipThird run
+    0 eachAnchor : (entry : RootCatalogEntry name key world error value) -> (0 appears : Elem entry (scanRootCatalog 0 actual)) ->
+      anchorOf ne ke actual (catalogOrdinal entry) = Just cut
+    eachAnchor entry appears = nativeGroupCommonAnchor {ne} {ke} {seed} {owner} {seedComp} base ready seedCheck
+      (twoRunObservation base skipSecond skipThird run) entry appears
+    0 forEntry : (entry : RootCatalogEntry name key world error value) ->
+      (0 member : Elem entry [firstEntry, secondEntry, lastEntry]) ->
+      rootDistance ne ke actual (catalogOrdinal entry) = minus (catalogOrdinal entry) (cut + length (earlierInCatalog member))
+    forEntry entry member = distanceFromAssignedTarget ne ke actual (catalogOrdinal entry) cut (cut + length (earlierInCatalog member))
+      (eachAnchor entry (replace {p = Elem entry} (sym actualCatalog) member))
+      (targetAtObservedRank ne ke cut actual eachAnchor [firstEntry, secondEntry, lastEntry] actualCatalog entry member)
+    0 firstDistance : rootDistance ne ke actual cut = 0
+    firstDistance = trans (forEntry firstEntry Here) (trans (cong (minus cut) (plusZeroRightNeutral cut)) (sym (minusZeroN cut)))
+    0 nextTarget : cut + 1 = S cut
+    nextTarget = trans (sym (plusSuccRightSucc cut Z)) (cong S (plusZeroRightNeutral cut))
+    0 nextDistance : rootDistance ne ke actual (p + S cut) = p
+    nextDistance = trans (forEntry secondEntry (There Here))
+      (trans (cong (minus (p + S cut)) nextTarget) (removeCutKeepDelay p (S cut)))
+    0 thirdTarget : cut + 2 = S (S cut)
+    thirdTarget = trans (sym (plusSuccRightSucc cut 1)) (cong S nextTarget)
+    0 thirdPosition : q + S (p + S cut) = (q + p) + S (S cut)
+    thirdPosition = trans (cong (q +) (plusSuccRightSucc p (S cut))) (plusAssociative q p (S (S cut)))
+    0 thirdDistance : rootDistance ne ke actual (q + S (p + S cut)) = q + p
+    thirdDistance = trans (forEntry lastEntry (There (There Here)))
+      (trans (cong2 minus thirdPosition thirdTarget) (removeCutKeepDelay (q+p) (S (S cut))))
+    0 vector : map (\e => rootDistance ne ke actual (catalogOrdinal e)) (scanRootCatalog 0 actual) = [0, p, q+p]
+    vector = trans (cong (map (\e => rootDistance ne ke actual (catalogOrdinal e))) actualCatalog)
+      (cong2 (::) firstDistance (cong2 (::) nextDistance (cong (:: []) thirdDistance)))
