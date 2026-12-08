@@ -106,3 +106,9 @@ data UniqueActors : {a : Type} -> List a -> Type where
   EmptyActors : {a : Type} -> UniqueActors {a} []
   DistinctActor : {a : Type} -> {x : a} -> {xs : List a} ->
     (0 absent : Not (Elem x xs)) -> (0 remaining : UniqueActors xs) -> UniqueActors (x :: xs)
+
+0 dropExposesMember : {a : Type} -> {x, y : a} -> (source : List a) ->
+  (pos : Elem x source) -> Elem y (dropElem source pos) -> Elem y source
+dropExposesMember (_ :: _) Here member = There member
+dropExposesMember (_ :: _) (There _) Here = Here
+dropExposesMember (_ :: tail) (There pos) (There member) = There (dropExposesMember tail pos member)
