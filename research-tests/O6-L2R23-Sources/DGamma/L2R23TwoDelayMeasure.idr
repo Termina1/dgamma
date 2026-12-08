@@ -164,3 +164,10 @@ targetAtObservedRank ne ke cut trail anchors entries catalog entry member =
   where
     0 anchorHere : (r : RootCatalogEntry name key world error value) -> (0 appears : Elem r entries) -> anchorOf ne ke trail (catalogOrdinal r) = Just cut
     anchorHere r appears = anchors r (replace {p = Elem r} (sym catalog) appears)
+
+||| A root's displacement is its cumulative native delay, not the width
+||| of just the immediate gap. This equality is not based on a guessed sum.
+export
+0 removeCutKeepDelay : (delay, target : Nat) -> minus (delay + target) target = delay
+removeCutKeepDelay delay Z = trans (minusZeroRight (delay + Z)) (plusZeroRightNeutral delay)
+removeCutKeepDelay delay (S target) = rewrite sym (plusSuccRightSucc delay target) in removeCutKeepDelay delay target
