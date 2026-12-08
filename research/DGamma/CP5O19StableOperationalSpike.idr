@@ -62,3 +62,11 @@ nativeSelectedBodiesPermit nameEq keyEq protocol {sourceOrder} trace blocks uniq
     left = decomposedBlock blocks (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety)
     0 right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight (selectedOrderSwap selection)) trace
     right = decomposedBlock blocks (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety)
+
+0 noRootWithOpening : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
+  NoRootOrchestration nameEq (blockBody block) -> NoRootOrchestration nameEq (actorBlockTrace block)
+noRootWithOpening block bodyFree = NoRootOrchestrationStep (beginTransition (blockOpening block))
+  (blockBody block) (\root => absurd (o19AttachedRootNonLifecycle root)) bodyFree
