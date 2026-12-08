@@ -119,3 +119,16 @@ siblingAction 6 = OInsert 3 (ChildOf 0) (siblingProgram [])
 siblingAction 7 = LAdvance 0
 siblingAction 8 = ORetire 1
 siblingAction 9 = ORetire 2
+
+public export
+siblingRule : Fin 10 -> RuleTag
+siblingRule 0 = OInsertTag
+siblingRule 1 = LBeginTag
+siblingRule 2 = OInsertTag
+siblingRule 3 = LIterTag
+siblingRule 4 = OInsertTag
+siblingRule 5 = LIterTag
+siblingRule 6 = OInsertTag
+siblingRule 7 = LFinishTag
+siblingRule 8 = ORetireTag
+siblingRule 9 = ORetireTag
