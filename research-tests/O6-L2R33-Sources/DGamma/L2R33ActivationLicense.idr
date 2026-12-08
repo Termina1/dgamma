@@ -103,3 +103,8 @@ export
 activationDiscipline protocol ext = RegistrationDisciplineStep _ _ ()
   (RegistrationDisciplineStep _ _ () (RegistrationDisciplineStep _ _ ()
     (RegistrationDisciplineStep _ _ () RegistrationDisciplineEnd)))
+
+export
+0 noActivationChildBirth : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (ext : LeafActivations source) -> All (\a => nonChildInsert a = True) (chainWord (activationTrace ext))
+noActivationChildBirth ext = Refl :: Refl :: Refl :: Refl :: []
