@@ -26,6 +26,9 @@ import DGamma.L2R6Phase
 import DGamma.L2R20RetireNormalize
 import DGamma.L2R20RetireSpine
 import DGamma.L2R20RetireSquare
+import DGamma.L2R21Episode
+import DGamma.L2R20RetireScans
+import DGamma.L2R23TwoDelayPhases
 import Data.List.Elem
 import Decidable.Decidable
 import Data.List
@@ -84,3 +87,28 @@ recordFourMeasuredVectors source reach = MkFourMeasuredVectors
   (fst (eachCursorObservation reach (nextRun (moveSecond (nativeMeasuredPath reach)))))
   (fst (eachCursorObservation reach (nextRun (moveThirdOnce (nativeMeasuredPath reach)))))
   (fst (eachCursorObservation reach (nextRun (moveThirdAgain (nativeMeasuredPath reach)))))
+
+||| The four vectors and the original iteration use this same concrete
+||| measuredAuthenticTriple carrier. No reference compact cursor is used.
+export
+0 exercisedAuthenticVectors : FourMeasuredVectors
+  (measuredRootVector (fst triDictionaries) (snd triDictionaries)
+    (measuredCursorTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)}
+      triBase (gRoot4 triChecks) (\s => fst (tripleIndependentReleases s)) (\s => snd (tripleIndependentReleases s))
+      tripleNativeCursor))
+  (measuredRootVector (fst triDictionaries) (snd triDictionaries)
+    (measuredCursorTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)}
+      triBase (gRoot4 triChecks) (\s => fst (tripleIndependentReleases s)) (\s => snd (tripleIndependentReleases s))
+      (nextRun (moveSecond (nativeMeasuredPath measuredAuthenticTriple)))))
+  (measuredRootVector (fst triDictionaries) (snd triDictionaries)
+    (measuredCursorTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)}
+      triBase (gRoot4 triChecks) (\s => fst (tripleIndependentReleases s)) (\s => snd (tripleIndependentReleases s))
+      (nextRun (moveThirdOnce (nativeMeasuredPath measuredAuthenticTriple)))))
+  (measuredRootVector (fst triDictionaries) (snd triDictionaries)
+    (measuredCursorTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)}
+      triBase (gRoot4 triChecks) (\s => fst (tripleIndependentReleases s)) (\s => snd (tripleIndependentReleases s))
+      (nextRun (moveThirdAgain (nativeMeasuredPath measuredAuthenticTriple)))))
+exercisedAuthenticVectors = recordFourMeasuredVectors {ne = fst triDictionaries} {ke = snd triDictionaries}
+  {seed = 4} {second = 5} {third = 7} {owner = 0} {a = triLeaf (Just 0)} {b = triLeaf (Just 1)} {d = triLeaf (Just 2)}
+  {base = triBase} {seedCheck = gRoot4 triChecks} {skipSecond = \s => fst (tripleIndependentReleases s)}
+  {skipThird = \s => snd (tripleIndependentReleases s)} tripleNativeCursor measuredAuthenticTriple
