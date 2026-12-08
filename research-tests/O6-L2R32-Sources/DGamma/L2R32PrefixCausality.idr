@@ -175,3 +175,52 @@ anyThroughFilter test keep (first :: rest) whenever = check (test first) (keep f
     check True True tested retained = rewrite retained in rewrite tested in
       trans (anyFoldTrue test rest) (sym (anyFoldTrue test (filter keep rest)))
     check True False tested retained = void (absurd (trans (sym retained) (whenever first tested)))
+
+||| Preserve the authentic key seed test (both positive and negative) for
+||| every query before the common cut. Later contributions are ineligible.
+export
+0 nativePrefixKeyForce : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, final : SystemState name key value world error} -> {past : Transitions first cut} -> {suffix : Transitions cut final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value past) ->
+  (tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value suffix) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions past suffix)) ->
+  (query : Nat) -> (0 early : LT query (transitionCount past)) -> keyForcedOrdinal ne ke full query = keyForcedOrdinal ne ke base query
+nativePrefixKeyForce {name} {key} {world} {error} {value} {past} {suffix} ne ke comp base tail full query early =
+  trans (anyThroughFilter inFull eligible (scanRootCatalog 0 full) (eligibleOnHit full))
+    (trans (cong (any inFull) (prefixEligibleCatalog ne ke comp base tail full query early))
+      (trans (foldAny (filter eligible (scanRootCatalog 0 base)) element)
+        (sym (anyThroughFilter inBase eligible (scanRootCatalog 0 base) (eligibleOnHit base)))))
+  where
+    eligible : RootCatalogEntry name key world error value -> Bool
+    eligible e = catalogOrdinal e <= query
+    reads : {a, b : SystemState name key value world error} -> {word : Transitions a b} ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value word -> RootCatalogEntry name key world error value -> Bool
+    reads tape e = catalogOrdinal e == query && not (null (scanReleaseOrdinals ne ke (catalogComponent e) 0 (catalogOrdinal e) tape))
+    inFull : RootCatalogEntry name key world error value -> Bool
+    inFull = reads full
+    inBase : RootCatalogEntry name key world error value -> Bool
+    inBase = reads base
+    0 eligibleOnHit : {a, b : SystemState name key value world error} -> {word : Transitions a b} ->
+      (tape : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value word) ->
+      (entry : RootCatalogEntry name key world error value) -> reads tape entry = True -> eligible entry = True
+    eligibleOnHit tape entry hit = lteToLeTrue (replace {p = \n => LTE n query} (sym (phaseNatEqual (catalogOrdinal entry) query
+      (fst (acceptedConjunction (catalogOrdinal entry == query)
+        (not (null (scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) tape))) hit)))) reflexive)
+    0 element : (entry : RootCatalogEntry name key world error value) ->
+      (0 found : Elem entry (filter eligible (scanRootCatalog 0 base))) -> inFull entry = inBase entry
+    element entry found = cong (\hits => catalogOrdinal entry == query && not (null hits))
+      (releaseScanOnNativePrefix ne ke (catalogComponent entry) (catalogOrdinal entry) past suffix base full
+        (transitive (lteReflectsLTE (catalogOrdinal entry) query (trans (sym (leToLte (catalogOrdinal entry) query))
+          (witnessedFilterTest eligible (scanRootCatalog 0 base) entry found))) (lteSuccLeft early)))
+    0 foldAny : (items : List (RootCatalogEntry name key world error value)) ->
+      (0 same : (entry : RootCatalogEntry name key world error value) -> (0 found : Elem entry items) -> inFull entry = inBase entry) ->
+      any inFull items = any inBase items
+    foldAny items same = scan False items same
+      where
+        0 scan : (start : Bool) -> (xs : List (RootCatalogEntry name key world error value)) ->
+          (0 agree : (entry : RootCatalogEntry name key world error value) -> (0 found : Elem entry xs) -> inFull entry = inBase entry) ->
+          foldl (\acc, entry => acc || inFull entry) start xs = foldl (\acc, entry => acc || inBase entry) start xs
+        scan start [] agree = Refl
+        scan start (entry :: xs) agree = rewrite agree entry Here in
+          scan (start || inBase entry) xs (\each, found => agree each (There found))
