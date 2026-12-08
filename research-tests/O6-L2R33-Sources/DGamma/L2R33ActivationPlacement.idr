@@ -84,3 +84,23 @@ extendedBirthFacts past before ext birth = keep (oldBirthInActivations past ext 
       case rootGenerationEarliestAvailable before (prefixLocatedAction birth native) of
         MkEarliestAvailableRootBirth tape available earlier =>
           (MkEarliestAvailableRootBirth tape available earlier, rootGenerationFresh before (prefixLocatedAction birth native))
+
+||| Old life inherits the exact old generation ordinal comparison; every
+||| new life is after the physical pivot, hence after every old root birth.
+export
+0 extendedOwnLifecycle : {0 first, fromEnd, toEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions first fromEnd} ->
+  (past : Transitions first toEnd) -> {0 order : List Nat} ->
+  (0 before : DGamma.CP3.CanonicalInputPlacement Nat Bool Unit String (\k => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) fromEnd order original past) ->
+  (ext : LeafActivations toEnd) -> {0 root : Nat} -> {0 comp : Component Bool (\k => Unit) Unit String} ->
+  (birth : LocatedActionOccurrence (OInsert root Root comp) (appendTransitions past (activationTrace ext))) ->
+  {0 action : Action Nat Bool (\key => Unit) Unit String} ->
+  (life : LocatedActionOccurrence action (appendTransitions past (activationTrace ext))) ->
+  (0 isLife : isLifecycleAction action = True) -> (0 owned : actionOwner action = root) ->
+  LT (locatedActionOrdinal birth) (locatedActionOrdinal life)
+extendedOwnLifecycle past before ext birth life isLife owned =
+  case classifyNativeAppend past (activationTrace ext) life of
+    Left native => rootGenerationBeforeOwnLifecycle before
+      (prefixLocatedAction birth (oldBirthInActivations past ext birth)) (prefixLocatedAction life native) isLife owned
+    Right newer => transitive (prefixLocationBound birth (oldBirthInActivations past ext birth)) newer
