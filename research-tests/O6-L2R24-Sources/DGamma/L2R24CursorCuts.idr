@@ -150,3 +150,17 @@ thirdCursorCross {name} {key} {world} {error} {value} {ne} {ke} {second} {third}
     0 count : transitionCount pre = p + S q
     count = trans (releaseAppendCount pre2 (MoreTransitions e2 earlierTrace))
       (cong2 (\a,b => a + S b) (fst (chainRetireGap secondComp 0 gap)) (fst (chainRetireGap thirdComp 0 earlier)))
+
+||| Prefix a real common native history to a checked birth frame, keeping
+||| the exact physical ordinal in the combined trace.
+export
+0 prefixCursorBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root : name} -> {comp : Component key value world error} ->
+  {initial, mid, last : SystemState name key value world error} -> {localRun : Transitions mid last} -> {slot : Nat} ->
+  (prior : Transitions initial mid) -> CursorBirth name key world error value ne ke root comp localRun slot ->
+  CursorBirth name key world error value ne ke root comp (appendTransitions prior localRun) (transitionCount prior + slot)
+prefixCursorBirth {ne} {ke} {root} {comp} prior (MkCursorBirth source target pre post accepted split atSlot) =
+  MkCursorBirth source target (appendTransitions prior pre) post accepted
+    (trans (appendTransitionsAssociative prior pre (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag accepted) post))
+      (cong (appendTransitions prior) split))
+    (trans (releaseAppendCount prior pre) (cong (transitionCount prior +) atSlot))
