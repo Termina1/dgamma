@@ -139,3 +139,34 @@ occurrenceAtResidual {name} {key} {world} {error} {value} {end} {child} {parent}
   where
     0 result : (mid : SystemState name key value world error ** Transitions mid end) -> Type
     result (_ ** trace) = (occ : LocatedGeneratedRegistration child parent component trace ** registrationOrdinal occ = registrationOrdinal old)
+
+||| Copy a generation by native physical position, not by inspecting its
+||| name, component or dictionary. The target tail may contain root births.
+export
+copySharedRegistration : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, cut, fromEnd, toEnd : SystemState name key value world error} ->
+  (shared : Transitions first cut) -> (sourceTail : Transitions cut fromEnd) ->
+  (targetTail : Transitions cut toEnd) ->
+  (0 clean : All (\action => nonChildInsert action = True) (chainWord sourceTail)) ->
+  {0 child, parent : name} -> {0 component : Component key value world error} ->
+  (occ : LocatedGeneratedRegistration child parent component (appendTransitions shared sourceTail)) ->
+  PrefixRegistrationCopy (appendTransitions shared targetTail) occ
+copySharedRegistration NoTransitions sourceTail targetTail clean occ = void (noChildOccurrence clean occ)
+copySharedRegistration (MoreTransitions head rest) sourceTail targetTail clean
+  (MkLocatedGeneratedRegistration before after NoTransitions birth later label split) =
+    case headAtTarget before after birth (appendTransitions rest targetTail) (projectEqualFront headIndex split) label of
+      (copy ** same) => MkPrefixRegistrationCopy copy same
+copySharedRegistration {name} {key} {world} {error} {value} (MoreTransitions head rest) sourceTail targetTail clean
+  (MkLocatedGeneratedRegistration before after (MoreTransitions leading earlier) birth later label split) =
+    case occurrenceAtResidual (MkLocatedGeneratedRegistration before after earlier birth later label Refl)
+      (projectEqualFront tailIndex split) of
+      (here ** inputOrdinal) => case copySharedRegistration rest sourceTail targetTail clean here of
+        MkPrefixRegistrationCopy copy same => MkPrefixRegistrationCopy (prependRegistration head copy)
+          (trans (prependCount head copy) (cong S (trans same inputOrdinal)))
+  where
+    0 prependCount : {0 a, b, c : SystemState name key value world error} ->
+      {0 child, parent : name} -> {0 component : Component key value world error} ->
+      {0 run : Transitions b c} -> (edge : Transition a b) ->
+      (occ : LocatedGeneratedRegistration child parent component run) ->
+      registrationOrdinal (prependRegistration edge occ) = S (registrationOrdinal occ)
+    prependCount edge (MkLocatedGeneratedRegistration _ _ _ _ _ _ _) = Refl
