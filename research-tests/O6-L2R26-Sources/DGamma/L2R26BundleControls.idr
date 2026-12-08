@@ -186,3 +186,18 @@ orderedBundleWithOwnControls {ne} {ke} {root} {comp} {end} {mid} {last} ordered 
     retiredEdge = Fired ne ke (ORetire root) ORetireTag retireCheck
     0 removedEdge : Transition mid last
     removedEdge = Fired ne ke (ORemove root) ORemoveTag removeCheck
+
+||| Exact own-bundle order: the genuine selected birth precedes Retire at
+||| the first appended ordinal, then Remove. Both suffix occurrences are
+||| physical, not a filter over a guessed root word.
+public export
+record BundleControlLocations (name, key, world, error : Type) (value : key -> Type) (root : name)
+  {start, end, last : SystemState name key value world error} (births : Transitions start end) (controls : Transitions end last)
+  (comp : Component key value world error) where
+  constructor MkBundleControlLocations
+  ownedBirthBeforeControls : LocatedActionOccurrence (OInsert root Root comp) births
+  nativeRetireControl : LocatedActionOccurrence (ORetire root) (appendTransitions births controls)
+  nativeRemoveControl : LocatedActionOccurrence (ORemove root) (appendTransitions births controls)
+  0 retireControlAt : locatedActionOrdinal nativeRetireControl = transitionCount births
+  0 removeControlAt : locatedActionOrdinal nativeRemoveControl = S (transitionCount births)
+  0 birthStrictlyBeforeRetire : LT (locatedActionOrdinal ownedBirthBeforeControls) (locatedActionOrdinal nativeRetireControl)
