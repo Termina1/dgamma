@@ -119,3 +119,12 @@ makeActivatedNativeSchedule {final} route before next =
       [0,4,5] activatedOriginalLinearizes (blockFromOrder blocks)
       (blockOrderFromSupport blocks (orderUnique activatedOriginalLinearizes))
       (extendReachedCoverage previouslyCovered extra) inputsAndPlacement endpoint history
+
+||| A closed finite instance of the **production** CanonicalSchedule, from
+||| one call to the existing native scheduler plus a successful continuation
+||| replay. No general canonical existence or convergence is asserted.
+export
+0 registeredALastQuietCanonical : ActivatedNativeSchedule
+registeredALastQuietCanonical = case deferredLicensed of
+  (final ** route ** braid) => makeActivatedNativeSchedule route
+    (makeReachedScheduleCapital route braid) (reachedReplay final route braid)
