@@ -46,3 +46,19 @@ export
    hasChild {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String}
      @{fst fixtureDictionaries} 3 (registry (controlState 6)) = False)
 smallFreshSourceFacts = (Refl, Refl, Refl)
+
+||| Literal restriction to the earlier R26 source: construct the target
+||| registries directly from *that source* and verify both outcomes of
+||| checked evaluation. No previously supplied Retire/Remove check is used.
+public export
+0 smallSourceControlPair : FreshRootControlPair Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+  (snd fixtureDictionaries) 3 (smallComponent True) (controlState 6)
+smallSourceControlPair = MkFreshRootControlPair mid last Refl Refl Refl Refl
+  where
+    midReg : Registry Nat Bool (\key => Unit) Unit String
+    midReg = replaceBinding @{fst fixtureDictionaries} 3 (retireFiber (freshFiber (smallComponent True) Root))
+      (registry (controlState 6))
+    mid : SystemState Nat Bool (\key => Unit) Unit String
+    mid = MkSystemState (worldState (controlState 6)) midReg
+    last : SystemState Nat Bool (\key => Unit) Unit String
+    last = MkSystemState (worldState mid) (deleteBinding @{fst fixtureDictionaries} 3 midReg)
