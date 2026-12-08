@@ -1,0 +1,166 @@
+{
+  "shift": "L2R25",
+  "utc": "2026-12-08T08:12:07.769592+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "9b8395bfc41a2ad00d586af4b16687251d5557ca",
+  "upstreamAtSeal": "1b2a2dc8d5b5e86d3f06d3e59fa8982a26fdd37e",
+  "authorityVerbatim": "L2R25 FINAL ACCEPT CHECKED-PARTIAL source 9b8395bf. Regular external f08faf60 OK scoped source, no P1/P2; parent independently verified FULL 866/866 + dependency chronology, all 36 exact negative contracts, D338 fresh authenticated warnings, 86 source bindings and all 5788 archive hashes, 10 proposal bytes/pins, protected/census. Authorize ONE guarded docs/evidence-only seal of exactly ten proposed O6-L2R25-* bytes and sizes bound by ebbe4e4d… plus ONE new research-tests/O6-L2R25-FINAL-GATE.json authority receipt. Include review qualifications: arbitrary finite STABLE alphabet class, all actual vertices and genuine placement under source-end activity; four-root five-step fixture does NOT instantiate the reverted G22 concrete activity/placement adapter; exact old scalar, not old generic AdmittedDistanceMove/DistanceIteration/PhaseIterationResult. F raw state reachability, whole-trail catalog and discipline are distinct; literal empty-program initialization cannot be licensed and supplies no paper counterexample. No source/tool/compiler/shared-root/main changes, no push/fetch/merge. Upstream remains 1b2a2dc8 until parent pushes seal. Return SHA and stand down.",
+  "externalReview": {
+    "id": "f08faf60",
+    "verdict": "ACCEPT-WITH-NOTES",
+    "verbatim": "OK scoped source, no P1/P2",
+    "P1": false,
+    "P2": false,
+    "reviewedSource": "9b8395bfc41a2ad00d586af4b16687251d5557ca"
+  },
+  "reviewQualifications": [
+    "Arbitrary finite stable source alphabet class only. All actual vertices share a physical release frame and the generated compact bundle is genuinely placed under original source-end activity.",
+    "The five-hop four-root fixture does not instantiate the reverted G22 concrete activity/placement adapter.",
+    "Exact original scalar and descent on the linked native path; no original generic AdmittedDistanceMove, DistanceIteration, or PhaseIterationResult.",
+    "Raw reachability of the state, the actual augmented raw trail/catalog, and registration discipline are distinct. The particular literal child initializer cannot be licensed; no paper/frozen counterexample and no extension of old Q."
+  ],
+  "proposalSHA256": "ebbe4e4dad477b01c81a36057a27740f9b238f078781ef34885dfd834a6ad583",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R25-FINAL-SUMMARY.json": "8670261a61d8433435ce5611badbda8af9ad10f481106569682f13cb90835975",
+    "research-tests/O6-L2R25-FULL-DISPOSITION.json": "909bbf7f3892a495563fe7da21b479061a6269fdde982b055d719525650e8b61",
+    "research-tests/O6-L2R25-FULL-PLAN.json": "06bcae76863d6c30bd4bf4fab34c826154b4008d1b2bb3dbaf7729b136b6b9d0",
+    "research-tests/O6-L2R25-GRIND-SHIFT-AUDIT.md": "a4328d853263628eb51ab4d1c2b8cf9316a15e831d6d11184060aec00e1034cf",
+    "research-tests/O6-L2R25-PER-MODULE-COSTS.tsv": "a066e4a271ff2bb6acbfc9d5340702874d30fc9549e46a8b9f28f379466b2804",
+    "research-tests/O6-L2R25-RAW-EVIDENCE-MANIFEST.json": "768b304a7f52fff99af6be105717d02fbe91c2900cbd4336d052a8df382cf206",
+    "research-tests/O6-L2R25-RAW-EVIDENCE.tar.gz": "583c1b4c8dc92ffc485ffaa7fc4d1639747ef11eac6493a184c3a3e6b282fa1a",
+    "research-tests/O6-L2R25-SOURCE-RECEIPTS.json": "3a04db5818440f67060bc0e07d0068494c5349c7505ee32914e102e52eff5fc6",
+    "research-tests/O6-L2R25-TIER2-STATUS.md": "186efedfb14afaf4681d4ae49d61628ef0a8bb7fd3172089b983db89569d419e",
+    "research-tests/O6-L2R25-VERIFICATION.json": "d780aab60630bb4a5e4ddb5c929be650002f6748496118c1ba189d280edf5c23"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R25-FINAL-SUMMARY.json": 4018,
+    "research-tests/O6-L2R25-FULL-DISPOSITION.json": 4517806,
+    "research-tests/O6-L2R25-FULL-PLAN.json": 7977049,
+    "research-tests/O6-L2R25-GRIND-SHIFT-AUDIT.md": 10156,
+    "research-tests/O6-L2R25-PER-MODULE-COSTS.tsv": 248883,
+    "research-tests/O6-L2R25-RAW-EVIDENCE-MANIFEST.json": 887901,
+    "research-tests/O6-L2R25-RAW-EVIDENCE.tar.gz": 37197192,
+    "research-tests/O6-L2R25-SOURCE-RECEIPTS.json": 55923,
+    "research-tests/O6-L2R25-TIER2-STATUS.md": 5000,
+    "research-tests/O6-L2R25-VERIFICATION.json": 18724
+  },
+  "selfPath": "research-tests/O6-L2R25-FINAL-GATE.json",
+  "summary": {
+    "utc": "2026-12-08T08:10:33.811270+00:00",
+    "sourceHead": "9b8395bfc41a2ad00d586af4b16687251d5557ca",
+    "upstreamAtProposal": "1b2a2dc8d5b5e86d3f06d3e59fa8982a26fdd37e",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25AnchorInitialization.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25FourRootFixture.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25FourRootPath.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25FourthBirth.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25OrderedAdapter.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25OrderedRelease.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25ReleasedCoverage.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25ReleasedGroup.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25StableCompact.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25StableControlOrder.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25StableMeasure.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25StableMotion.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25StablePhase.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25StablePlacement.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25StableReplay.idr",
+      "research-tests/O6-L2R25-Sources/DGamma/L2R25StableSchedule.idr"
+    ],
+    "proofAccepted": 86,
+    "proofRejected": 24,
+    "cacheRefreshes": 2,
+    "nativeChecks": 620,
+    "archiveSHA256": "583c1b4c8dc92ffc485ffaa7fc4d1639747ef11eac6493a184c3a3e6b282fa1a",
+    "archiveMembers": 5788,
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    },
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "inventory": 866,
+    "edges": 9966,
+    "changedClosure": 16,
+    "validationCounts": {
+      "seeded production (package verified; not individually re-elaborated)": 207,
+      "fresh own positive PASS": 468,
+      "fresh own BROKEN": 3,
+      "fresh expected-negative contract PASS": 36,
+      "retired source; execute neither moved file nor old TTC": 1,
+      "blocked by untrusted/missing import": 139,
+      "legacy not applicable; standing gate": 11,
+      "pre-existing R137 BROKEN (record only; standing gate)": 1
+    },
+    "unvisitedOrCutoff": 0,
+    "newFreshBroken": [],
+    "newlyBlocked": [],
+    "policyRejects": [],
+    "historicalBrokenReproduced": [
+      "research-tests/DGamma/R18ExternalOrderProducerPositive.idr",
+      "research/DGamma/CP5O19OriginalBlockClassSpike.idr",
+      "research/DGamma/CP5O20RightOpeningTransportSpike.idr"
+    ],
+    "retiredRoot": "research-tests/DGamma/R172O17OpenParentRootReuseCandidate.idr",
+    "retiredDescendantCount": 34,
+    "exactWarningCheckedInvocations": [
+      "D338",
+      "D340",
+      "D374",
+      "D387",
+      "D480",
+      "D481",
+      "D622",
+      "D633",
+      "D635",
+      "D636",
+      "D653"
+    ],
+    "planSHA256": "06bcae76863d6c30bd4bf4fab34c826154b4008d1b2bb3dbaf7729b136b6b9d0",
+    "dispositionSHA256": "909bbf7f3892a495563fe7da21b479061a6269fdde982b055d719525650e8b61",
+    "stopReason": null
+  },
+  "scope": "one exact docs/evidence-only seal, no push"
+}
