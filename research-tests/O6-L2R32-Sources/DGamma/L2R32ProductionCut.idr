@@ -74,3 +74,17 @@ data ProductionBirthBarrier : {name, key, world, error : Type} -> {value : key -
       (DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp before = False)
       (DGamma.CP3.rootInputAtSource name key world error value ne (transitionAction edge) before = True)) ->
     ProductionBirthBarrier ne ke comp (appendTransitions pre (MoreTransitions edge NoTransitions))
+
+||| The last edge rejects a cut even when its destination is free.
+export
+0 immediateBarrierRejects : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  {before, current : SystemState name key value world error} -> (edge : Transition before current) ->
+  (0 reason : Either
+    (DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp before = False)
+    (DGamma.CP3.rootInputAtSource name key world error value ne (transitionAction edge) before = True)) ->
+  DGamma.CP3.rootCutCompatible name key world error value ne ke comp 0 (productionTape (MoreTransitions edge NoTransitions)) = False
+immediateBarrierRejects ne ke comp (Fired sourceNe sourceKe action tag checked) (Left blocked) = rewrite blocked in Refl
+immediateBarrierRejects {name} {key} {world} {error} {value} ne ke comp {before}
+  (Fired sourceNe sourceKe action tag checked) (Right input) =
+  rewrite input in andFalseFalse (DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp before)
