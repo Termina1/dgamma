@@ -107,3 +107,11 @@ appendOpenBlock opened extra noMore finalActive = MkLocatedOpenEpisodeBlock
     (trans (sym (appendTransitionsAssociative (traceBeforeBlock opened)
       (MoreTransitions (beginTransition (blockOpening opened)) (appendTransitions (blockBody opened) (traceAfterBlock opened))) extra))
       (cong (\run => appendTransitions run extra) (blockDecomposition opened))))
+
+export
+0 noParentLifeInActivation : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (ext : LeafActivations source) -> NoLifecycleBy 0 (activationTrace ext)
+noParentLifeInActivation ext = NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible)
+  (NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible)
+  (NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible)
+  (NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible) NoLifecycleByEnd)))
