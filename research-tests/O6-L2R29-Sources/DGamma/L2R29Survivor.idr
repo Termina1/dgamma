@@ -67,3 +67,23 @@ secondMoveCannotCrossOccupiedB {endpoint} step middleWord atTen =
       (trans (physicalBirthPrefix endpoint (movedBirthOccurrence step) 10 (trans (movedBirthOrdinalExact step) atTen))
         (trans (cong (take 10) candidateWord) Refl))
       [Left (\eq => absurd eq), Left (\eq => absurd eq), Left (\eq => absurd eq), Right Refl, Left apart]
+
+||| For two actual old moves the only surviving WORD is the Retire2 branch.
+||| No equality of the independent native registries or states is asserted.
+export
+0 registeredTwoMoveSurvivor : {middle, final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {middleRun : Transitions (registeredState 0) middle} -> {endRun : Transitions (registeredState 0) final} ->
+  {mid : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) middleRun} ->
+  {endpoint : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) endRun} ->
+  (first : AdmittedDistanceMove Nat Bool Unit String (\key => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail mid) ->
+  (second : AdmittedDistanceMove Nat Bool Unit String (\key => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) mid endpoint) ->
+  nativeActionWord endpoint = bothRawSwapsWord
+registeredTwoMoveSurvivor {mid} first second = case registeredTwoMoveCuts first second of
+  (atNine, Left atEight) => trans (moveUpdatesPhysicalWord second 8 atEight)
+    (trans (cong (swapAdjacentAt 8) (middleWord atNine)) Refl)
+  (atNine, Right atTen) => void (secondMoveCannotCrossOccupiedB second (middleWord atNine) atTen)
+  where
+    0 middleWord : (0 atNine : length (prefixWord first) = 9) -> nativeActionWord mid = swapAdjacentAt 9 registeredLabels
+    middleWord atNine = trans (moveUpdatesPhysicalWord first 9 atNine) (cong (swapAdjacentAt 9) registeredLabelsExact)
