@@ -193,3 +193,22 @@ nativeLifecycleInternal : {name, key, world, error : Type} -> {value : key -> Ty
   (0 life : isLifecycleAction (transitionAction step) = True) -> StableRootDecision nameEq step
 nativeLifecycleInternal life = NativeInternal (\root =>
   absurd (trans (sym life) (o19AttachedRootNonLifecycle root)))
+
+export
+classifyStableStep : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (before : SystemState name key value world error) ->
+  {afterState : SystemState name key value world error} ->
+  (step : Transition before afterState) -> StableRootDecision nameEq step
+classifyStableStep nameEq before step@(Fired _ _ (OInsert actor Root component) _ _) = NativeRoot (RootInsertStep Refl)
+classifyStableStep nameEq before step@(Fired _ _ (OInsert actor (ChildOf parent) component) _ _) =
+  NativeInternal (\root => case root of
+    RootInsertStep wrong => case wrong of Refl impossible
+    RootRetireStep _ _ _ wrong => case wrong of Refl impossible
+    RootRemoveStep _ _ _ wrong => case wrong of Refl impossible)
+classifyStableStep nameEq before step@(Fired _ _ (ORetire actor) _ _) = classifyStableRetire nameEq before step actor Refl
+classifyStableStep nameEq before step@(Fired _ _ (ORemove actor) _ _) = classifyStableRemove nameEq before step actor Refl
+classifyStableStep nameEq before step@(Fired _ _ (LBegin _) _ _) = nativeLifecycleInternal {step} {nameEq} Refl
+classifyStableStep nameEq before step@(Fired _ _ (LAdvance _) _ _) = nativeLifecycleInternal {step} {nameEq} Refl
+classifyStableStep nameEq before step@(Fired _ _ (LDivert _) _ _) = nativeLifecycleInternal {step} {nameEq} Refl
+classifyStableStep nameEq before step@(Fired _ _ (LLeave _) _ _) = nativeLifecycleInternal {step} {nameEq} Refl
+classifyStableStep nameEq before step@(Fired _ _ (LUnload _) _ _) = nativeLifecycleInternal {step} {nameEq} Refl
