@@ -123,3 +123,59 @@ readStableCoordinates {name} {key} {world} {error} {value} full measure cut d ra
     nextSlot = trans (plusSuccRightSucc d (cut + rank)) (cong (d +) (plusSuccRightSucc cut rank))
     0 nextCursor : CatalogRankCursor full (S rank) (labelCatalog (d + (cut + S rank)) (chainWord rest))
     nextCursor = replace {p = \slot => CatalogRankCursor full (S rank) (labelCatalog slot (chainWord rest))} nextSlot (CatalogStep this cursor)
+
+||| Complete original old distance vector on the genuine reached or source
+||| trail. The same-anchor target formula is discharged for EACH member of
+||| its actual catalog; there is no independent candidate catalog or rank.
+export
+0 fullStableDistances : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} -> {initial, boundary, first, last : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {rest : Transitions first last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (run : StableSchedule ne ke owner eligible base n rest) ->
+  map (\e => rootDistance ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run) (catalogOrdinal e))
+    (scanRootCatalog 0 (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run)) = 0 :: nativeDelayVector 0 (chainWord rest)
+fullStableDistances {name} {key} {world} {error} {value} {ne} {ke} {seed} {owner} {eligible} {n} {seedComp} {history} {rest}
+  base ready seedCheck run = trans (cong (map (dist . catalogOrdinal)) reads) (cong2 (::) seedZero nextDistances)
+  where
+    0 cut : Nat
+    cut = S (soleReleaseSlot ready)
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions history (MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) rest))
+    actual = wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run
+    0 dist : Nat -> Nat
+    dist = rootDistance ne ke actual
+    0 full : List (RootCatalogEntry name key world error value)
+    full = scanRootCatalog 0 actual
+    0 seedEntry : RootCatalogEntry name key world error value
+    seedEntry = MkRootCatalogEntry cut seed seedComp
+    0 slotExact : transitionCount history + 0 = cut
+    slotExact = trans (plusZeroRightNeutral (transitionCount history)) (releaseCompletesPrefix ready)
+    0 slotOne : S cut = cut + 1
+    slotOne = trans (cong S (sym (plusZeroRightNeutral cut))) (plusSuccRightSucc cut 0)
+    0 tailTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest
+    tailTrail = observedGroupTrail (observeStableSchedule run)
+    0 restCatalog : List (RootCatalogEntry name key world error value)
+    restCatalog = labelCatalog (cut + 1) (chainWord rest)
+    0 reads : full = seedEntry :: restCatalog
+    reads = trans (fst (orderedWholeScans base ready seedCheck (observeStableSchedule run) seedComp cut))
+      (trans (cong (\slot => MkRootCatalogEntry slot seed seedComp :: scanRootCatalog (S slot) tailTrail) slotExact)
+        (cong (seedEntry ::) (trans (catalogFromNativeLabels (S cut) tailTrail)
+          (trans (cong (labelCatalog (S cut)) (trailChainWord tailTrail)) (cong (\slot => labelCatalog slot (chainWord rest)) slotOne)))))
+    0 atRank : (entry : RootCatalogEntry name key world error value) -> (0 found : Elem entry full) ->
+      dist (catalogOrdinal entry) = minus (catalogOrdinal entry) (cut + length (earlierInCatalog found))
+    atRank entry found = rewrite nativeGroupCommonAnchor {ne} {ke} {seed} {owner} {seedComp} base ready seedCheck
+      (observeStableSchedule run) entry found in
+      cong (minus (catalogOrdinal entry)) (fst (nativeSameAnchorTargetBound {ne} {ke} {seed} {owner} {seedComp}
+        base ready seedCheck (observeStableSchedule run) entry found))
+    0 cursor : CatalogRankCursor full 0 (seedEntry :: restCatalog)
+    cursor = replace {p = CatalogRankCursor full 0} reads (CatalogBegin full)
+    0 seedZero : dist cut = 0
+    seedZero = case selectedCatalogRank cursor Here of
+      (found ** rankExact) => trans (atRank seedEntry found)
+        (trans (cong (minus cut . (cut +)) rankExact) (trans (cong (minus cut) (plusZeroRightNeutral cut)) (sym (minusZeroN cut))))
+    0 nextDistances : map (dist . catalogOrdinal) restCatalog = nativeDelayVector 0 (chainWord rest)
+    nextDistances = readStableCoordinates full dist cut 0 1 atRank run (CatalogStep seedEntry cursor)
