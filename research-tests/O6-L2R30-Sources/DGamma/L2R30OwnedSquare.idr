@@ -54,3 +54,13 @@ siblingChecks {name} {key} {world} {error} {value} ne ke ambient source owner a 
     0 early : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke}
       (ORemove b) (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} b source))
     early = removeBackAcrossDelete ne ke b a ambient source apart (leafChildless bReady) valid oldB
+
+||| Read the true source parent of a checked leaf; any declaration is
+||| carried in the same source binding, not reconstructed from a label.
+export
+0 readyOwner : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ambient : world) -> (source : Registry name key value world error) ->
+  (owner, child : name) -> ReadyLeaf name key world error value ne owner child source ->
+  phaseActionOwner {name} {key} {world} {error} {value} ne (MkSystemState ambient source) (ORemove child) = Just owner
+readyOwner ne ambient source owner child (MkReadyLeaf fiber found parent retired inactive empty) =
+  rewrite found in rewrite parent in Refl
