@@ -49,3 +49,19 @@ licensedWholePhaseAndZero run = quietReachedSummary (fst fixtureDictionaries) (s
     0 apart : Not (Elem (the Nat 1) [2])
     apart Here impossible
     apart (There later) = absurd later
+
+||| One returning application on the actually produced two-removal tape:
+||| real registration, CP3 placement, structural phases and whole zero.
+export
+0 registeredALastAllCertificates : (order : List Nat) ->
+  (final : SystemState Nat Bool (\key => Unit) Unit String **
+   run : Transitions (registeredState 0) final **
+   (RegistrationDiscipline registeredProtocol (fst fixtureDictionaries) run,
+    DGamma.CP3.CanonicalInputPlacement Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (registeredState 12) order registeredRun run,
+    QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      [(4, anchorComponent True), (5, anchorComponent False)] run 10))
+registeredALastAllCertificates order = case deferredLicensed of
+  (destination ** route ** braid) =>
+    (destination ** appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route) **
+      (terminalDiscipline (certifyReachedLicensedRoute route braid), licensedALastPlacement order route braid, licensedWholePhaseAndZero route))
