@@ -100,3 +100,21 @@ export
 appendOwnedMotion (OwnedIdle run) next = next
 appendOwnedMotion (OwnedHop via cuts local external endpoint one more) next =
   OwnedHop via cuts local external endpoint one (appendOwnedMotion more next)
+
+||| Prefix every hop with the same checked native edge, and derive rather
+||| than request the exact descent law for this new whole cursor.
+export
+0 underOwnedHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n, m : Nat} ->
+  {initial, boundary, first, mid, leftEnd, rightEnd : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {edge : Transition first mid} -> {left : Transitions mid leftEnd} -> {right : Transitions mid rightEnd} ->
+  (frame : StableHead ne ke owner eligible base n m edge) ->
+  {before : StableSchedule ne ke owner eligible base n left} -> {afterRun : StableSchedule ne ke owner eligible base n right} ->
+  OwnedMotion before afterRun -> OwnedMotion (applyStableHead frame before) (applyStableHead frame afterRun)
+underOwnedHead frame (OwnedIdle run) = OwnedIdle (applyStableHead frame run)
+underOwnedHead {ne} {edge} frame {before} (OwnedHop via cuts local external endpoint one more) =
+  OwnedHop (applyStableHead frame via) (prefixOwnedRetirePair (MoreTransitions edge NoTransitions) cuts)
+    (frameNativePassage (MoreTransitions edge NoTransitions) local)
+    (sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne (MoreTransitions edge NoTransitions)) external)
+    endpoint (headPreservesOne frame before via one) (underOwnedHead frame more)
