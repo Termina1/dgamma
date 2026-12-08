@@ -141,3 +141,8 @@ stableCellAtParent : {name, key, world, error : Type} -> {value : key -> Type} -
 stableCellAtParent fiber Root same = SeenRootCell fiber Refl same
 stableCellAtParent fiber (ChildOf actor) same = SeenNoRootCell (\other, found, root =>
   case trans (sym same) (trans (cong fiberParent (justInjective found)) root) of Refl impossible)
+
+observeStableCell : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (slot : Maybe (Fiber name key value world error)) -> StableRootCell slot
+observeStableCell Nothing = SeenNoRootCell (\fiber, found, parent => case found of Refl impossible)
+observeStableCell (Just fiber) = stableCellAtParent fiber (fiberParent fiber) Refl
