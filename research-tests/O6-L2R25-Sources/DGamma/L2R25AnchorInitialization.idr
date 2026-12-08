@@ -108,3 +108,10 @@ export
   Not (RegistrationDiscipline protocol (fst fixtureDictionaries) rawAnchorInitializer)
 rawInitializerNotDisciplined protocol
   (RegistrationDisciplineStep _ _ _ (RegistrationDisciplineStep _ _ (license, _) _)) = firstLiteralChildUnlicensed protocol license
+
+||| A literal augmented native trace from empty. This only appends checked
+||| actions. It deliberately does not inherit the OLD source premises,
+||| catalog/earlier-placement facts or checked negation at shifted ordinals.
+export
+0 rawAugmentedFrontier : Transitions (initializerState 0) (root5EarlyState True)
+rawAugmentedFrontier = appendTransitions rawAnchorInitializer (fst root5Advanced)
