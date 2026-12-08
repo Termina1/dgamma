@@ -103,3 +103,13 @@ bearingMembershipTrue {x} marked (y :: ys) present = case markCases (marked y) o
   Right root => case replace {p = Elem x} (bearingConsMarked marked y ys root) present of
     Here => root
     There later => bearingMembershipTrue marked ys later
+
+0 bearingMemberProjects : {a : Type} -> {x : a} -> (marked : a -> Bool) -> (xs : List a) ->
+  marked x = True -> Elem x xs -> Elem x (bearingOrder marked xs)
+bearingMemberProjects {x} marked (_ :: ys) root Here =
+  replace {p = Elem x} (sym (bearingConsMarked marked x ys root)) Here
+bearingMemberProjects {x} marked (y :: ys) root (There later) = case markCases (marked y) of
+  Left free => replace {p = Elem x} (sym (bearingConsFree marked y ys free))
+    (bearingMemberProjects marked ys root later)
+  Right bearing => replace {p = Elem x} (sym (bearingConsMarked marked y ys bearing))
+    (There (bearingMemberProjects marked ys root later))
