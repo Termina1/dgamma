@@ -85,3 +85,17 @@ wholeReleasePhaseFromPrefix {name} {key} {world} {error} {value} ne ke owner see
     divide (_ :: xs) ys (There later) = case divide xs ys later of
       Left left => Left (There left)
       Right right => Right right
+
+||| Remove-free source prefix is an inhabited source class. This proof
+||| does not constrain any native sibling Remove after the roster cut.
+export
+0 noForcedOnQuietNativePrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, final : SystemState name key value world error} ->
+  (common : Transitions initial final) ->
+  (0 beforeRoster : All (\a => nonRemoveLabel a = True) (chainWord common)) ->
+  (ordinal : Nat) -> (0 early : LTE ordinal (transitionCount common)) ->
+  Not (ForcedOnTrace ne ke (nativeTrailOfChain common) ordinal)
+noForcedOnQuietNativePrefix ne ke common beforeRoster ordinal early forced =
+  noForcedThroughQuietCut ne ke common NoTransitions (nativeTrailOfChain (appendTransitions common NoTransitions)) beforeRoster ordinal early
+    (replace {p = \run => ForcedOnTrace ne ke (nativeTrailOfChain run) ordinal}
+      (sym (appendNoTransitionsRight common)) forced)
