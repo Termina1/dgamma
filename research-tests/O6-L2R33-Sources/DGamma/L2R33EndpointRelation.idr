@@ -34,3 +34,23 @@ extensionalEffects {name} {key} {world} {error} {value} ne ke left right same =
       bindings (effectTables (projectEffectState @{ne} right) selected)
     observe selected Nothing foundLeft foundRight = rewrite foundLeft in rewrite foundRight in Refl
     observe selected (Just fiber) foundLeft foundRight = rewrite foundLeft in rewrite foundRight in Refl
+
+||| No omissions of either live names or historical generations. The latter
+||| list is tied to a separate actual occurrence correspondence by the caller.
+export
+extensionalCanonicalEndpoint : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  (0 left, right : SystemState name key value world error) ->
+  (0 same : RegistryExtensional name key world error value ne left right) ->
+  CanonicalEndpointRelation name key world error value ne ke left right
+extensionalCanonicalEndpoint {name} {key} {world} {error} {value} ne ke left right same =
+  MkCanonicalEndpointRelation [] [] (extensionalEffects ne ke left right same)
+    (\selected, outside => replace
+      {p = FiberControlMaybeRelated (lookupFiber {name} {key} {value} {world} {error} @{ne} selected (registry left))}
+      (extensionalLookup same selected) (fiberControlMaybeReflexive _))
+    emptyNames emptyGenerations
+  where
+    0 emptyNames : RawNamesWithdrawn ne [] left right
+    emptyNames name absent = absurd absent
+    0 emptyGenerations : (n : name) -> Elem n [] -> (birth : Nat ** Elem (MkRegistrationGeneration n birth) [])
+    emptyGenerations n absent = absurd absent
