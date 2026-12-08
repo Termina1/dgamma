@@ -84,3 +84,13 @@ priorAttachedBody = ActorWithForcedRoots priorAReleaseCore coreOwned priorABirth
               (CoreChildRetireStep (registeredEdge 6) _ 1 (freshFiber (anchorComponent True) (ChildOf 0)) Refl Refl Refl
                 (CoreChildRemoveStep (registeredEdge 7) NoTransitions 1 (retireFiber (freshFiber (anchorComponent True) (ChildOf 0)))
                   Refl Refl Refl CoreLifecycleEnd))))))
+
+||| A later CP3 actor core, not a root control in the ordered bundle.
+||| Its B removal uses the actual source lookup of a child of actor0.
+export
+0 laterChildBDepartureOwned : ActorLifecycleCore (fst fixtureDictionaries) 0 childBDepartureCore
+laterChildBDepartureOwned = CoreLifecycleStep departureEdge3
+  (MoreTransitions departureEdge4 (MoreTransitions departureEdge5 NoTransitions)) Refl Refl
+  (CoreChildRemoveStep departureEdge4 (MoreTransitions departureEdge5 NoTransitions) 2
+    (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))) Refl Refl Refl
+    (CoreLifecycleStep departureEdge5 NoTransitions Refl Refl CoreLifecycleEnd))
