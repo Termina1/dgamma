@@ -247,3 +247,18 @@ rawRoot5AttainedAnchor trail labels =
       Left first => boundEarlier n first
       Right rightMember => underTen (releaseMemberStrictlyBefore (fst fixtureDictionaries) (snd fixtureDictionaries)
         (anchorComponent False) 0 11 trail n rightMember)
+
+||| The independently checked candidate cannot provide Root5's structural
+||| phase: exact native release at 10 and actual Root4 at 9 split its core.
+export
+0 rawCandidateRoot5Obstruction : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (initializerState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = rawAlternativeWord) ->
+  (Elem (MkRootCatalogEntry 11 5 (anchorComponent False)) (scanRootCatalog 0 trail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) trail 11,
+   Not (ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+     trail (MkRootCatalogEntry 11 5 (anchorComponent False))))
+rawCandidateRoot5Obstruction trail labels = case rawRoot5AttainedAnchor trail labels of
+  (anchor, member, forced) => (member, forced, \phase => phasePenultimateRootContradiction phase
+    9 4 (anchorComponent True) anchor (trans (nativeActionAtWord trail 9) (trans (cong (\word => head' (drop 9 word)) labels) Refl)))
