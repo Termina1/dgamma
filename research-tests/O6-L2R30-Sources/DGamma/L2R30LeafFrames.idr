@@ -32,3 +32,14 @@ record ReadyLeaf (name, key, world, error : Type) (value : key -> Type)
   0 leafRetired : retired leafFiber = True
   0 leafInactive : isInactive (fiberLifecycle leafFiber) = True
   0 leafChildless : hasChild {name} {key} {world} {error} {value} @{ne} child source = False
+
+||| Foreign removal preserves the entire sibling binding, and cannot
+||| introduce child pointers. No converse of hasChildDeleteFalse is used.
+export
+0 readyLeafAfterDelete : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (owner, child, removed : name) -> (source : Registry name key value world error) ->
+  (0 apart : Not (child = removed)) -> ReadyLeaf name key world error value ne owner child source ->
+  ReadyLeaf name key world error value ne owner child (deleteBinding @{ne} removed source)
+readyLeafAfterDelete ne owner child removed source apart (MkReadyLeaf fiber found parent retired inactive empty) =
+  MkReadyLeaf fiber (trans (lookupDeleteOther @{ne} child removed apart source) found) parent retired inactive
+    (hasChildDeleteFalse ne child removed source empty)
