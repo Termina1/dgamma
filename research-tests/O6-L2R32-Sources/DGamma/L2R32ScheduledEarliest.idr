@@ -78,3 +78,24 @@ earliestOnLastRoutedLeaf {name} {key} {world} {error} {value} ne ke owner child 
        lookupFiber {name} {key} {world} {error} {value} @{ne} root (registry (actionBeforeState birth)) = Nothing)
     cover birth inside = earliestAfterSharedRemove ne ke beforeLast child seed component lastEdge Refl fiber found shared incoming held births birth
       (replace {p = \n => LTE n (locatedActionOrdinal birth)} (sym exactCount) inside)
+
+||| Consume the finite scheduler's actual reached route directly. There is
+||| no separately evaluated target trace or unrestricted earlier-root claim.
+export
+0 earliestOnReachedReleaseRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, child, seed : name) -> (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {initial, final : SystemState name key value world error} -> (common : Transitions initial (MkSystemState ambient source)) ->
+  (siblings : List name) -> {roots : List (name, Component key value world error)} ->
+  (heldA : ReadyLeaf name key world error value ne owner child source) ->
+  (roster : LeafRoster {name} {key} {world} {error} {value} ne owner source siblings) ->
+  (0 uniqueA : Not (Elem child siblings)) ->
+  (0 installed : installedAt {name} {key} {world} {error} {value} @{ne} owner (MkSystemState ambient source) = True) ->
+  (shared : key) -> (0 incoming : Elem shared (dependencies (componentProvisions component))) ->
+  (0 held : Elem shared (dependencies (componentProvisions (fiberComponent (leafFiber heldA))))) ->
+  (run : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (siblings ++ [child]) ((seed, component) :: roots) final) ->
+  EarliestOnNativeTail name key world error value ne ke (appendTransitions common (releaseRouteTrace run))
+    (S (transitionCount common + length siblings))
+earliestOnReachedReleaseRoute ne ke owner child seed component ambient source common siblings heldA roster uniqueA installed shared incoming held run =
+  earliestOnLastRoutedLeaf ne ke owner child seed component ambient source common siblings (leafFiber heldA) shared incoming held run
+    (splitLastRoutedLeaf ne ke owner child ambient source siblings heldA roster uniqueA installed run)
