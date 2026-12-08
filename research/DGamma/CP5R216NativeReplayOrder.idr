@@ -127,3 +127,34 @@ removalOrderAcrossReplay (FiniteAdjacentSwapStep source prior left right later o
       (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) early)
       (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) late)
       (removalOrderAcrossReplay tail supportedTail early late ordered)
+
+||| Inspect each reached source pair (not the initial action list). The result
+||| records genuine admissibility where it succeeds; Nothing is not an
+||| impossibility proof for the weaker selected-anchor-only strategy.
+export
+0 inspectRemovalOrderReplay :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) -> Maybe (RemovalOrderReplay chain)
+inspectRemovalOrderReplay FiniteAdjacentSwapDone = Just RemovalReplayEnd
+inspectRemovalOrderReplay {name} {key} {world} {error} {value}
+  (FiniteAdjacentSwapStep source prior left right later orientation diamond result target tail) =
+    case inspectRemovalOrderReplay tail of
+      Nothing => Nothing
+      Just suffix => case check (transitionAction left) of
+        Just allowed => Just (RemovalReplayStep (Left allowed) suffix)
+        Nothing => case check (transitionAction right) of
+          Just allowed => Just (RemovalReplayStep (Right allowed) suffix)
+          Nothing => Nothing
+  where
+    0 check : (action : Action name key value world error) -> Maybe ((child : name) -> Not (action = ORemove child))
+    check (OInsert _ _ _) = Just (\child, exact => case exact of Refl impossible)
+    check (ORetire _) = Just (\child, exact => case exact of Refl impossible)
+    check (ORemove _) = Nothing
+    check (LBegin _) = Just (\child, exact => case exact of Refl impossible)
+    check (LAdvance _) = Just (\child, exact => case exact of Refl impossible)
+    check (LDivert _) = Just (\child, exact => case exact of Refl impossible)
+    check (LLeave _) = Just (\child, exact => case exact of Refl impossible)
+    check (LUnload _) = Just (\child, exact => case exact of Refl impossible)
