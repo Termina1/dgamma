@@ -29,3 +29,24 @@ distinctMembersOrder different (There xAfter) Here = Right (BeforeHere xAfter)
 distinctMembersOrder different (There xAfter) (There yAfter) = case distinctMembersOrder different xAfter yAfter of
   Left before => Left (BeforeThere before)
   Right reverse => Right (BeforeThere reverse)
+
+||| Recover owner member order from two real, ordered physical ranges. This
+||| does not require the RIGHT block(s) to have a first root or equal tail.
+export
+0 orderedReleasesDetermineOwnerOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} -> {a, b : name} ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) -> {roster : List name} ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq roster trace) ->
+  (aIn : Elem a roster) -> (bIn : Elem b roster) -> Not (a = b) ->
+  (i, j : Nat) ->
+  (LTE (transitionCount (traceBeforeBlock (decomposedBlock blocks a aIn))) i,
+   LT i (transitionCount (prefixThroughBlock (decomposedBlock blocks a aIn)))) ->
+  (LTE (transitionCount (traceBeforeBlock (decomposedBlock blocks b bIn))) j,
+   LT j (transitionCount (prefixThroughBlock (decomposedBlock blocks b bIn)))) ->
+  LT i j -> BeforeIn a b roster
+orderedReleasesDetermineOwnerOrder {a} {b} trace blocks aIn bIn different i j (alo, ahi) (blo, bhi) ordered =
+  case distinctMembersOrder different aIn bIn of
+    Left before => before
+    Right reversed => void (LTImpliesNotGTE ordered (lteSuccLeft (releaseRangesFollowBlocks trace
+      (decomposedBlock blocks b bIn) (decomposedBlock blocks a aIn)
+      (decomposedBlocksFollowOrder blocks b a bIn aIn reversed) j i bhi alo)))
