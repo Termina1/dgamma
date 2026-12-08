@@ -89,3 +89,12 @@ record CompactBirthSlice (name, key, world, error : Type) (value : key -> Type)
   sliceTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value sliceBirths
   0 sliceWidth : transitionCount sliceBirths = n
   0 sliceCatalog : (offset : Nat) -> scanRootCatalog offset (observedGroupTrail (observeStableSchedule source)) = scanRootCatalog offset sliceTrail
+
+||| Two native reifiers of a chain read the same catalog; the proof is
+||| through actual action labels, never equality of availability proofs.
+export
+0 catalogOnStableChain : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (start : Nat) -> (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  scanRootCatalog start trail = labelCatalog start (chainWord trace)
+catalogOnStableChain start trail = trans (catalogFromNativeLabels start trail) (cong (labelCatalog start) (trailChainWord trail))
