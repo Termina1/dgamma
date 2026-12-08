@@ -54,3 +54,9 @@ tripleNativeCursor = MkTwoBirthRun (triState 7) (triState 8) (triState 9) (triSt
     firstRetire = MkForeignRetire 2 (freshFiber (triLeaf Nothing) (ChildOf 0)) Refl Refl ownerFive childTwo Refl (gRetire2 triChecks)
     0 secondRetire : ForeignRetire Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries) 7 0 (triState 8) (triState 9)
     secondRetire = MkForeignRetire 3 (freshFiber (triLeaf Nothing) (ChildOf 0)) Refl Refl ownerSeven childThree Refl (gRetire3 triChecks)
+
+||| Literal common release prefix and immutable seed birth in this fixture.
+public export
+0 tripleSeedPrefix : Transitions (triState 0) (triState 6)
+tripleSeedPrefix = appendTransitions (episodePrefixTrace triReleaseEpisode)
+  (MoreTransitions (Fired (fst triDictionaries) (snd triDictionaries) (OInsert 4 Root (triLeaf (Just 0))) OInsertTag (gRoot4 triChecks)) NoTransitions)
