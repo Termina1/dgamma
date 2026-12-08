@@ -1,0 +1,72 @@
+module DGamma.L2R24IndependentCandidate
+
+import Builtin
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.L2R2SmallStates
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6FrontNormal
+import DGamma.L2R6Iteration
+import DGamma.L2R6IterationObligations
+import DGamma.L2R6Phase
+import DGamma.L2R8NativeWords
+import DGamma.L2R10OrdinalData
+import DGamma.L2R10UniqueMoveDomain
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R13TerminalMove
+import DGamma.L2R16AnchorNative
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R16AnchorStates
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R18AnchorPassage
+import DGamma.L2R18NativePassage
+import DGamma.L2R19IndexedCore
+import DGamma.L2R19PhaseStructure
+import DGamma.L2R19Root5Passage
+import DGamma.L2R20Frontier
+import DGamma.L2R23CandidateWord
+import DGamma.L2R23ChainWord
+import DGamma.L2R23SelectedPhase
+import DGamma.L2R23SelectedMaximum
+import DGamma.L2R24Lifetime
+import DGamma.L2R24PhysicalRelease
+import DGamma.L2R24SourcePremises
+import Data.Bool
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Decidable.Decidable
+import Decidable.Equality
+import Decidable.Equality.Core
+
+%default total
+%unbound_implicits off
+
+||| The complete target label word follows from the actual old move and its
+||| selected cut, never from a supposedly shared native prefix.
+export
+0 oldFrontierTargetWord : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (anchorState 0) last} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run} ->
+  (step : AdmittedDistanceMove Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) trail) ->
+  (0 atSelected : S (length (prefixWord step)) = 6) ->
+  nativeActionWord trail = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
+    OInsert 4 Root (anchorComponent True), ORemove 2, OInsert 5 Root (anchorComponent False), ORetire 3]
+oldFrontierTargetWord step atSelected = oldMoveWordReframed step
+  [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2]
+  [OInsert 5 Root (anchorComponent False), ORetire 3] (ORemove 2) (OInsert 4 Root (anchorComponent True))
+  (cong pred atSelected) Refl
