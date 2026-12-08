@@ -95,3 +95,15 @@ export
   {trace : Transitions first last} -> StableRootTape nameEq trace [] -> NoRootOrchestration nameEq trace
 noRootsFromTape TapeEnd = NoRootOrchestrationEnd
 noRootsFromTape (TapeInternal step rest excluded tail) = NoRootOrchestrationStep step rest excluded (noRootsFromTape tail)
+
+||| The first external head has physically owned prefix, step and suffix.
+||| Its ordinal is the length of that prefix, not an arbitrary number.
+public export
+record StableFirstRoot
+  (name, key, world, error : Type) (value : key -> Type) (nameEq : DecEq name)
+  {first, last : SystemState name key value world error}
+  (body : Transitions first last) (action : Action name key value world error) where
+  constructor MkStableFirstRoot
+  rootLocation : LocatedActionOccurrence action body
+  0 rootLocatedExternal : RootOrchestrationStep nameEq (locatedTransition rootLocation)
+  0 rootPrecedingInternal : NoRootOrchestration nameEq (beforeActionOccurrence rootLocation)
