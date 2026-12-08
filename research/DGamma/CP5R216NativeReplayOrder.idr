@@ -39,3 +39,43 @@ samePhysicalOrdinalAction {name} {key} {world} {error} {value} trace {a} {b} fir
   justInjective (trans (sym (rawClosingActionAtLocated name key world error value trace a firstHit))
     (trans (cong (\n => rawClosingActionAt name key world error value n trace) same)
       (rawClosingActionAtLocated name key world error value trace b secondHit)))
+
+||| A source-local choice suffices: the selected native crossing cannot have
+||| two removal labels. We use its actual ordinal permutation, not a purported
+||| monotonicity of the backwards replay map on all occurrences.
+export
+0 nativeSwapPreservesRemoveOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, lo, mid, hi, last : SystemState name key value world error} ->
+  (source : Transitions first last) ->
+  (prefixTrace : Transitions first lo) -> (left : Transition lo mid) -> (right : Transition mid hi) ->
+  (suffix : Transitions hi last) -> (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+  (step : AdjacentSwapResult name key world error value protocol nameEq keyEq source prefixTrace left right suffix diamond) ->
+  Either ((child : name) -> Not (transitionAction left = ORemove child)) ((child : name) -> Not (transitionAction right = ORemove child)) ->
+  {a, b : name} -> (early : LocatedActionOccurrence (ORemove a) (swappedTrace step)) ->
+  (late : LocatedActionOccurrence (ORemove b) (swappedTrace step)) ->
+  LT (locatedActionOrdinal early) (locatedActionOrdinal late) ->
+  LT (locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence step) early))
+     (locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence step) late))
+nativeSwapPreservesRemoveOrder {name} {key} {world} {error} {value} source prefixTrace left right suffix diamond step allowed {a} {b} early late ordered =
+  adjacentOutsidePairStrict (transitionCount prefixTrace) _ _ _ _
+    (operationalOrdinalRelation (swappedOccurrenceFold step) early)
+    (operationalOrdinalRelation (swappedOccurrenceFold step) late) ordered exclude
+  where
+    0 exclude : (locatedActionOrdinal early = transitionCount prefixTrace, locatedActionOrdinal late = S (transitionCount prefixTrace)) -> Void
+    exclude (earlyAt, lateAt) = case allowed of
+      Left leftSafe => leftSafe b (samePhysicalOrdinalAction source
+        (locatedFirstAfterPrefix source prefixTrace left (MoreTransitions right suffix) (originalDecomposition step))
+        (replayActionOrigin (swappedOccurrenceCorrespondence step) late)
+        (sym (adjacentSecondComesFromFirst (transitionCount prefixTrace)
+          (replace {p = \n => AdjacentSwapOrdinalRelation (transitionCount prefixTrace) n
+            (locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence step) late))}
+            lateAt (operationalOrdinalRelation (swappedOccurrenceFold step) late)))))
+      Right rightSafe => rightSafe a (samePhysicalOrdinalAction source
+        (locatedSecondAfterPrefix source prefixTrace left right suffix (originalDecomposition step))
+        (replayActionOrigin (swappedOccurrenceCorrespondence step) early)
+        (trans (transitionPrefixLength prefixTrace left) (sym (adjacentFirstComesFromSecond (transitionCount prefixTrace)
+          (replace {p = \n => AdjacentSwapOrdinalRelation (transitionCount prefixTrace) n
+            (locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence step) early))}
+            earlyAt (operationalOrdinalRelation (swappedOccurrenceFold step) early))))))
