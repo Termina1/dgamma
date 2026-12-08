@@ -115,3 +115,19 @@ rootTapeOrdinal TapeEnd pos = absurd pos
 rootTapeOrdinal (TapeInternal step rest excluded tail) pos = S (rootTapeOrdinal tail pos)
 rootTapeOrdinal (TapeExternal step rest root tail) Here = Z
 rootTapeOrdinal (TapeExternal step rest root tail) (There pos) = S (rootTapeOrdinal tail pos)
+
+export
+0 rootTapeOrdinalsIncrease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> {word : List (Action name key value world error)} ->
+  {left, right : Action name key value world error} -> (tape : StableRootTape nameEq trace word) ->
+  (lower : Elem left word) -> (upper : Elem right word) ->
+  LT (elemToNat lower) (elemToNat upper) -> LT (rootTapeOrdinal tape lower) (rootTapeOrdinal tape upper)
+rootTapeOrdinalsIncrease TapeEnd position _ _ = absurd position
+rootTapeOrdinalsIncrease (TapeInternal step rest excluded tail) lower upper earlier =
+  LTESucc (rootTapeOrdinalsIncrease tail lower upper earlier)
+rootTapeOrdinalsIncrease (TapeExternal step rest root tail) Here Here earlier = earlier
+rootTapeOrdinalsIncrease (TapeExternal step rest root tail) Here (There upper) earlier = LTESucc LTEZero
+rootTapeOrdinalsIncrease (TapeExternal step rest root tail) (There lower) Here earlier = void (case earlier of LTESucc contra impossible)
+rootTapeOrdinalsIncrease (TapeExternal step rest root tail) (There lower) (There upper) (LTESucc earlier) =
+  LTESucc (rootTapeOrdinalsIncrease tail lower upper earlier)
