@@ -164,3 +164,10 @@ chooseStableHead : {a : Type} -> (marked : a -> Bool) -> (x : a) -> (source, goa
 chooseStableHead marked x source goalTail same = case markCases (marked x) of
   Left free => Left free
   Right bearing => Right (trans same (bearingConsMarked marked x goalTail bearing))
+
+0 dropExcludesSelected : {a : Type} -> {x : a} -> (source : List a) ->
+  (pos : Elem x source) -> UniqueActors source -> Not (Elem x (dropElem source pos))
+dropExcludesSelected (_ :: _) Here (DistinctActor absent unique) member = absent member
+dropExcludesSelected (_ :: _) (There pos) (DistinctActor absent unique) Here = absent pos
+dropExcludesSelected (_ :: tail) (There pos) (DistinctActor absent unique) (There later) =
+  dropExcludesSelected tail pos unique later
