@@ -92,3 +92,37 @@ reachedFrameTailZero ne ke owner seed comp {roots} frame full entry inTail =
         (nativeResearchTapeExact (routedEpisodeTrail ne ke owner comp (reachedEpisode frame) (reachedRoots frame)))
         (releasedEpisodeRootDistanceZero ne ke owner seed comp (reachedEpisode frame) (reachedRoots frame) entry
           (replace {p = \n => Elem entry (rootSpecCatalog n ((seed, comp) :: roots))} (sym (reachedCut frame)) inTail))))
+
+||| Whole OLD scalar zero, not merely suffix vector zero. The earlier
+||| prefix contributes explicit zeros because all its anchors are absent.
+||| Do not read this as zero-gap, canonical schedule, or old iteration.
+export
+0 quietRosterTotalDistanceZero : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {ambient : world} -> {source : Registry name key value world error} ->
+  {initial, final : SystemState name key value world error} -> {children : List name} -> {roots : List (name, Component key value world error)} ->
+  (common : Transitions initial (MkSystemState ambient source)) ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children ((seed, comp) :: roots) final) ->
+  (frame : RoutedReleasePhaseFrame name key world error value ne ke owner seed comp roots (appendTransitions common (releaseRouteTrace route))
+    (transitionCount common + length children)) ->
+  (0 beforeRoster : All (\a => nonRemoveLabel a = True) (chainWord common)) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions common (releaseRouteTrace route))) ->
+  totalDistance ne ke full = 0
+quietRosterTotalDistanceZero {name} {key} {world} {error} {value} ne ke owner seed comp {children} {roots} common route frame beforeRoster full =
+  allZeroTotal (\e => rootDistance ne ke full (catalogOrdinal e))
+    (replace {p = All (\e => rootDistance ne ke full (catalogOrdinal e) = 0)} (sym (nativeCatalogForReleaseSchedule ne ke comp common route full))
+      (join (scanRootCatalog 0 (nativeTrailOfChain common)) (rootSpecCatalog (transitionCount common + length children) ((seed, comp) :: roots))
+        (quietEarlierRootDistanceZero ne ke comp common (releaseRouteTrace route) full beforeRoster)
+        (reachedFrameTailZero ne ke owner seed comp frame full)))
+  where
+    0 build : (xs : List (RootCatalogEntry name key world error value)) ->
+      (0 each : (e : RootCatalogEntry name key world error value) -> (0 there : Elem e xs) -> rootDistance ne ke full (catalogOrdinal e) = 0) ->
+      All (\e => rootDistance ne ke full (catalogOrdinal e) = 0) xs
+    build [] each = []
+    build (x :: xs) each = each x Here :: build xs (\item, there => each item (There there))
+    0 join : (xs, ys : List (RootCatalogEntry name key world error value)) ->
+      (0 before : (e : RootCatalogEntry name key world error value) -> (0 there : Elem e xs) -> rootDistance ne ke full (catalogOrdinal e) = 0) ->
+      (0 after : (e : RootCatalogEntry name key world error value) -> (0 there : Elem e ys) -> rootDistance ne ke full (catalogOrdinal e) = 0) ->
+      All (\e => rootDistance ne ke full (catalogOrdinal e) = 0) (xs ++ ys)
+    join [] ys before after = build ys after
+    join (x :: xs) ys before after = before x Here :: join xs ys (\item, there => before item (There there)) after
