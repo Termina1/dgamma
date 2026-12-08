@@ -15,6 +15,7 @@ import DGamma.L2R6ForcedScan
 import DGamma.L2R6Anchors
 import DGamma.L2R7Classifier
 import DGamma.L2R8NativeWords
+import DGamma.L2R18ReleaseInterval
 import DGamma.L2R20RetireScans
 import DGamma.L2R21Episode
 import DGamma.L2R26WordBirth
@@ -116,3 +117,45 @@ record RootTailAttachment (name, key, world, error : Type) (value : key -> Type)
     (0 afterSeed : (releaseCut <= catalogOrdinal entry) = True) ->
     anchorOf ne ke reachedTrail (catalogOrdinal entry) = Just releaseCut
   0 productionTailBlock : LocatedOpenEpisodeBlock name key world error value ne ke owner run
+
+||| Produce the native last-hit and the inherited maximum from the
+||| episode's real shared-key declaration; attach the actual finite root
+||| continuation in frozen CP3 at that same cut. No target bundle/phase or
+||| assumed absence of other earlier hits is supplied.
+export
+0 attachOwnedReleaseRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (0 active : supportedActiveAt @{ne} owner final = True) ->
+  RootTailAttachment name key world error value ne ke owner (appendTransitions (episodePrefixTrace episode) (rootRouteTrace route))
+attachOwnedReleaseRoute {name} {key} {world} {error} {value} ne ke owner seed comp {initial} {boundary} {final} episode route active =
+  replace {p = RootTailAttachment name key world error value ne ke owner} (cong (\first => appendTransitions first (rootRouteTrace route)) exactStem)
+    (MkRootTailAttachment (appendAvailability base (nativeTrailOfChain (rootRouteTrace route))) (S slot)
+      (\entry, member, later => inheritedLastCutForRootRoute ne ke seed comp base route slot (catalogOrdinal entry) physical
+        (replace {p = \bound => (bound <= catalogOrdinal entry) = True} (sym physical) later) hit)
+      (replace {p = LocatedOpenEpisodeBlock name key world error value ne ke owner}
+        (sym (cong (\first => appendTransitions first (rootRouteTrace route)) exactStem))
+        (releasedRootRouteBlock ne ke owner seed comp episode route active)))
+  where
+    0 fullStem : Transitions initial boundary
+    fullStem = appendTransitions (beforeEpisodeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions)
+    0 base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value fullStem
+    base = endingEdgeTrail (beforeEpisodeRelease episode) (releaseEdge episode)
+    0 exactStem : fullStem = episodePrefixTrace episode
+    exactStem = appendTransitionsAssociative (priorToBegin episode)
+      (MoreTransitions (beginTransition (checkedBegin episode)) (beforeRelease episode))
+      (MoreTransitions (releaseEdge episode) NoTransitions)
+    0 slot : Nat
+    slot = transitionCount (beforeEpisodeRelease episode)
+    0 physical : transitionCount fullStem = S slot
+    physical = trans (releaseAppendCount (beforeEpisodeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions))
+      (trans (sym (plusSuccRightSucc slot 0)) (cong S (plusZeroRightNeutral slot)))
+    0 hit : Elem slot (scanReleaseOrdinals ne ke comp 0 (transitionCount fullStem) base)
+    hit = replace {p = \bound => Elem slot (scanReleaseOrdinals ne ke comp 0 bound base)} (sym physical)
+      (physicalLastReleaseHit ne ke comp (beforeEpisodeRelease episode) (releaseEdge episode)
+        (observedDeclaredChildRelease ne ke owner (childRemoved episode) comp (beforeRemove episode)
+          (activeDeclaration episode) (releasedProvision episode) (removalSourceLookup episode) (ownRemovedChild episode)
+          (childHadKey episode) (rootWantsKey episode)))
