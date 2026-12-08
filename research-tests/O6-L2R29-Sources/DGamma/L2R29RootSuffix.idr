@@ -31,3 +31,15 @@ data RootBirthSuffix : {name, key, world, error : Type} -> {value : key -> Type}
     (0 checked : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (OInsert root Root component) initial = Just (tag, middle)) ->
     (rest : Transitions middle final) -> RootBirthSuffix ne ke rest ->
     RootBirthSuffix ne ke (MoreTransitions (Fired {before = initial} {afterState = middle} ne ke (OInsert root Root component) tag checked) rest)
+
+||| Opposite suffix replay retains native edges AND the frozen external
+||| match on that exact replay, not merely a computed root list.
+public export
+record ReplayedRootSuffix (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (current : SystemState name key value world error)
+  {initial, final : SystemState name key value world error} (original : Transitions initial final) where
+  constructor MkReplayedRootSuffix
+  suffixEnd : SystemState name key value world error
+  suffixReplay : Transitions current suffixEnd
+  0 suffixSameExternal : SameExternalOrchestration ne original suffixReplay
+  0 suffixSameSnapshot : runtimeSnapshot final = runtimeSnapshot suffixEnd
