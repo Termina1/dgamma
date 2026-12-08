@@ -392,3 +392,12 @@ record TwoDelayPath (name, key, world, error : Type) (value : key -> Type)
     (appendTransitions pre (twoRunTrace (nextRun moveSecond)))
   moveThirdAgain : TwoRunStep name key world error value ne ke second third owner secondComp thirdComp 0 0 2 pre
     (appendTransitions pre (twoRunTrace (nextRun moveThirdOnce)))
+
+||| The selected original crossed control really is the last edge of the
+||| positive native delay; no position is selected from a target trace.
+export
+0 lastDelayChild : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} -> {n : Nat} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  RetireSpine ne ke root owner (S n) trace -> name
+lastDelayChild (RetireSnoc previous step) = retiredChild step
