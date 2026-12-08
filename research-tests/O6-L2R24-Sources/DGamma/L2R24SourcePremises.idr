@@ -60,3 +60,8 @@ frontierInitialValid = Refl
 export
 0 frontierFront : FrontNormal Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced)
 frontierFront = MkFrontNormal True Refl Refl
+
+||| Child Retires/Removes do not count as retirement of the forced roots.
+export
+0 frontierNeverRetired : ForcedRootNeverRetired Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced)
+frontierNeverRetired = MkForcedRootNeverRetired True Refl Refl
