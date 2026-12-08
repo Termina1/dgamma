@@ -186,3 +186,47 @@ selectedDisplacedReleaseHit {last} {new} trail passage atSelectedBirth selectedR
     0 fromRight : (history : List Nat) -> Elem 6 (history ++ [6])
     fromRight [] = Here
     fromRight (_ :: more) = There (fromRight more)
+
+||| One attained last release suffices for the actual anchor and KeyForces
+||| evidence after Root4's crossing, without comparing full historical scans.
+export
+0 root5AnchorFromMaximalHit : {initial, final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions initial final} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 catalog : scanRootCatalog 0 trail = [MkRootCatalogEntry 5 4 (anchorComponent True), MkRootCatalogEntry 7 5 (anchorComponent False)]) ->
+  (0 hit : Elem 6 (scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail)) ->
+  (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7 = Just 7,
+   Elem (MkRootCatalogEntry 7 5 (anchorComponent False)) (scanRootCatalog 0 trail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7)
+root5AnchorFromMaximalHit trail catalog hit =
+  (trans (cong (\entries => lastReleaseCut (concatMap (\entry => scanReleaseOrdinals (fst fixtureDictionaries)
+      (snd fixtureDictionaries) (catalogComponent entry) 0 (catalogOrdinal entry) trail)
+      (filter (\entry => catalogOrdinal entry <= 7) entries))) catalog)
+    (attainedReleaseMaximum 6 (earlier ++ laterOnly) bounded (addRight earlier hit)),
+   replace {p = Elem (MkRootCatalogEntry 7 5 (anchorComponent False))} (sym catalog) (There Here),
+   KeyForces {ordinal = 7} (replace {p = Elem 7} (sym (cong (map catalogOrdinal) catalog)) (There Here))
+    (rewrite catalog in rewrite nonempty laterOnly hit in Refl))
+  where
+    0 earlier : List Nat
+    earlier = scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 5 trail
+    0 laterOnly : List Nat
+    laterOnly = scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail
+    0 nonempty : (items : List Nat) -> (0 item : Elem 6 items) -> not (null items) = True
+    nonempty [] item = absurd item
+    nonempty (_ :: _) item = Refl
+    0 addRight : (prefixItems : List Nat) -> (0 which : Elem 6 laterOnly) -> Elem 6 (prefixItems ++ laterOnly)
+    addRight [] which = which
+    addRight (_ :: rest) which = There (addRight rest which)
+    0 splitMembership : (n : Nat) -> (l, r : List Nat) -> (0 whereIn : Elem n (l ++ r)) -> Either (Elem n l) (Elem n r)
+    splitMembership n [] r whereIn = Right whereIn
+    splitMembership _ (_ :: _) r Here = Left Here
+    splitMembership n (h :: t) r (There later) = case splitMembership n t r later of
+      Left first => Left (There first)
+      Right last => Right last
+    0 underSix : {n : Nat} -> (0 beforeSeven : LT n 7) -> LTE n 6
+    underSix (LTESucc enough) = enough
+    0 bounded : (n : Nat) -> (0 whereIn : Elem n (earlier ++ laterOnly)) -> LTE n 6
+    bounded n whereIn = case splitMembership n earlier laterOnly whereIn of
+      Left first => lteSuccRight (lteSuccLeft (releaseMemberStrictlyBefore (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (anchorComponent True) 0 5 trail n first))
+      Right last => underSix (releaseMemberStrictlyBefore (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail n last)
