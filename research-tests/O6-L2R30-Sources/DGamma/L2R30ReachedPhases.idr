@@ -23,6 +23,8 @@ import DGamma.L2R29LinkedSiblingRun
 import Prelude.EqOrd
 import Prelude.Interfaces
 import DGamma.L2R3AttachedGap
+import DGamma.L2R3Attached
+import DGamma.L2R21Grammar
 import DGamma.L2R21Episode
 import DGamma.L2R7PlacedCoverage
 import DGamma.L2R21GroupTerminal
@@ -162,3 +164,40 @@ export
    targetPosition (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 10 = 10,
    targetPosition (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 11 = 11)
 baPhysicalTargets early late birth4 birth5 = (Refl, Refl, Refl, Refl, Refl)
+
+||| A physical representative of the exact native root tail. Its first
+||| reason uses the actual last A release; the next reason uses Root4
+||| already consumed locally. Actual owner activity is a separate proof.
+public export
+0 baRepresentative : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  (0 active : supportedActiveAt @{fst fixtureDictionaries} 0 final = True) ->
+  DGamma.L2R3AttachedGap.AttachedBundleOccurrence Nat Bool Unit String (\k => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) (baRun early late birth4 birth5) (OInsert 4 Root (anchorComponent True)) 10
+baRepresentative {middle} {final} early late birth4 birth5 active =
+  DGamma.L2R3AttachedGap.MkAttachedBundleOccurrence 0
+    (attachBirthBody (baEpisode early late) (baBirthTail birth4 birth5) NoTransitions ordered installed NoLifecycleByEnd active)
+    (baCut 2) (releaseCore (baEpisode early late)) (episodeOwnedCore (baEpisode early late))
+    (baBirthTail birth4 birth5) ordered Refl
+    (MkLocatedActionOccurrence (baCut 2) middle NoTransitions f4 (MoreTransitions f5 NoTransitions) Refl Refl)
+    10 Refl Refl reflexive (LTESucc (lteSuccRight reflexive))
+  where
+    0 f4 : Transition (baCut 2) middle
+    f4 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag birth4
+    0 f5 : Transition middle final
+    f5 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag birth5
+    0 ordered : DGamma.L2R3Attached.OrderedForcedRootBundle (fst fixtureDictionaries) 0 (releaseCore (baEpisode early late)) [] (baBirthTail birth4 birth5)
+    ordered = DGamma.L2R3Attached.ForcedBundleStep 4 (anchorComponent True) f4 (MoreTransitions f5 NoTransitions) Refl
+      (DGamma.L2R3Attached.KeyReleased (episodeLocalRelease (baEpisode early late)))
+      (DGamma.L2R3Attached.ForcedBundleStep 5 (anchorComponent False) f5 NoTransitions Refl
+        (DGamma.L2R3Attached.EarlierForcedRoot {earlier = 4} Here) DGamma.L2R3Attached.ForcedBundleEnd)
+    0 installed : InstalledTrace Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (baBirthTail birth4 birth5)
+    installed = InstalledStep (OInsert 4 Root (anchorComponent True)) OInsertTag birth4 (MoreTransitions f5 NoTransitions) Refl
+      (InstalledStep (OInsert 5 Root (anchorComponent False)) OInsertTag birth5 NoTransitions active4
+        (InstalledEnd (installedAfterNonLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (OInsert 5 Root (anchorComponent False)) OInsertTag middle final Refl birth5 active4)))
+      where
+        0 active4 : installedAt @{fst fixtureDictionaries} 0 middle = True
+        active4 = installedAfterNonLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (OInsert 4 Root (anchorComponent True)) OInsertTag (baCut 2) middle Refl birth4 Refl
