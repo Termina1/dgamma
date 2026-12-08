@@ -119,3 +119,30 @@ record TwoRunStep (name, key, world, error : Type) (value : key -> Type)
   0 nextPassage : NativeRootPassage name key world error value original (appendTransitions pre (twoRunTrace nextRun))
   0 nextExternal : SameExternalOrchestration ne original (appendTransitions pre (twoRunTrace nextRun))
   0 nextEndpoint : RegistryExtensional name key world error value ne oldEnd (runEnd nextRun)
+
+||| Specialized view of replay across an as-yet-unmoved last root. This
+||| retains the actual copied preceding/succeeding Retire runs, including
+||| the checked root and extensional result used by the NEXT movement.
+public export
+record LastBirthReplay (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (root, owner : name)
+  (comp : Component key value world error) (q, r : Nat)
+  {oldFirst, oldCut, oldBorn, oldEnd, current : SystemState name key value world error}
+  (before : Transitions oldFirst oldCut) (0 oldCheck : checkedApplyAction @{ne} @{ke}
+    (OInsert root Root comp) oldCut = Just (OInsertTag, oldBorn)) (afterRun : Transitions oldBorn oldEnd) where
+  constructor MkLastBirthReplay
+  copiedLastCut, copiedLastBorn, copiedLastEnd : SystemState name key value world error
+  copiedLastBefore : Transitions current copiedLastCut
+  copiedLastDelay : RetireSpine ne ke root owner q copiedLastBefore
+  0 copiedLastCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) copiedLastCut = Just (OInsertTag, copiedLastBorn)
+  copiedLastAfter : Transitions copiedLastBorn copiedLastEnd
+  copiedLastTrailing : RetireSpine ne ke root owner r copiedLastAfter
+  0 copiedLastWord : chainWord (appendTransitions before
+    (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) afterRun)) =
+    chainWord (appendTransitions copiedLastBefore
+      (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag copiedLastCheck) copiedLastAfter))
+  0 copiedLastExternal : SameExternalOrchestration ne (appendTransitions before
+    (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) afterRun))
+    (appendTransitions copiedLastBefore (MoreTransitions
+      (Fired ne ke (OInsert root Root comp) OInsertTag copiedLastCheck) copiedLastAfter))
+  0 copiedLastEndpoint : RegistryExtensional name key world error value ne oldEnd copiedLastEnd
