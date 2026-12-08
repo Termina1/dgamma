@@ -9,6 +9,8 @@ import DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19StableAlignmentSpike
 import DGamma.CP5O19RootInputSeparationSpike
 import DGamma.CP5O19StableRootsSpike
+import DGamma.CP5O19StableCrossTraceSpike
+import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5O19AttachedPairsSpike
 import DGamma.CP5O19PaperLeftGrammarSpike
 import DGamma.CP5O19OneSidedColumnsSpike
@@ -131,3 +133,17 @@ stableRightAttachedOperational nameEq keyEq protocol trace blocks uniqueActors s
   (nativeSelectedBlocksPermit nameEq keyEq protocol trace blocks uniqueActors selection bundle safety,
    snd (o19OperationalOneSidedAttachedPaperLeft nameEq keyEq protocol (selectedOrderSwap selection)
      trace blocks bundle safety uniqueBirths labels attached))
+
+export
+0 ownedFreeBodyMarksFree : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> (order : List name) -> (0 unique : UniqueActors order) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq order trace) ->
+  (actor : name) -> (member : Elem actor order) ->
+  NoRootOrchestration nameEq (blockBody (decomposedBlock blocks actor member)) ->
+  nativeBlockMarked order (decomposedBlock blocks) actor = False
+ownedFreeBodyMarksFree {nameEq} order unique blocks actor member free =
+  trans (nativeBlockMarkCorrect order unique (decomposedBlock blocks) actor member)
+    (cong hasExternalWord (sameNativeRootWord
+      (sameExternalOrchestrationReflexiveSpike nameEq (blockBody (decomposedBlock blocks actor member)))
+      (snd (nativeBlockRootTape (decomposedBlock blocks actor member))) (freeTape free)))
