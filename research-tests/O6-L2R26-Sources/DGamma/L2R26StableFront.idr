@@ -54,3 +54,33 @@ nonemptyAnchoredOrigin ne ke cut whole (head :: rest) each item appears =
     (foldMaximumMember (map catalogOrdinal (head :: rest)) (map catalogOrdinal rest) (catalogOrdinal head) Here
       (\_, later => There later)) of
     (entry ** (member, at)) => rewrite sym at in rewrite each entry member in Refl
+
+||| If the catalog is uniformly anchored, a real birth makes its latest
+||| matching origin forced. Even if earlier names match, the computed
+||| maximum is the ordinal of a real catalog member. No distinctness oracle.
+export
+0 anchorForObservedBirthOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {wholeTrace : Transitions initial final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (cut : Nat) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value wholeTrace) ->
+  (0 each : (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (scanRootCatalog 0 whole)) ->
+    anchorOf ne ke whole (catalogOrdinal item) = Just cut) ->
+  (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (scanRootCatalog 0 whole)) ->
+  originForced ne ke whole (rootOriginAt ne (catalogRoot item) (catalogOrdinal item) (scanRootCatalog 0 whole)) = True
+anchorForObservedBirthOrigin {name} {key} {world} {error} {value} ne ke cut whole each item appears =
+  nonemptyAnchoredOrigin ne ke cut whole (filter keep allItems)
+    (\entry, member => each entry (phaseFilterMember keep entry allItems member))
+    item (filterMemberObserved keep item appears True itemKept Refl)
+  where
+    0 allItems : List (RootCatalogEntry name key world error value)
+    allItems = scanRootCatalog 0 whole
+    0 keep : RootCatalogEntry name key world error value -> Bool
+    keep candidate = catalogOrdinal candidate <= catalogOrdinal item && isYes (decEq @{ne} (catalogRoot item) (catalogRoot candidate))
+    0 natSelf : (n : Nat) -> (n <= n) = True
+    natSelf Z = Refl
+    natSelf (S n) = natSelf n
+    0 eqSelf : (x : name) -> (seen : Dec (x = x)) -> isYes seen = True
+    eqSelf x (Yes ok) = Refl
+    eqSelf x (No contra) = absurd (contra Refl)
+    0 itemKept : keep item = True
+    itemKept = rewrite natSelf (catalogOrdinal item) in eqSelf (catalogRoot item) (decEq @{ne} (catalogRoot item) (catalogRoot item))
