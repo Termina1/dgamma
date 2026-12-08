@@ -12,6 +12,7 @@ import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5O19StableRootsSpike
+import DGamma.CP5O19StableAlignmentSpike
 import DGamma.CP5O19StableCrossTraceSpike
 import DGamma.CP5O19StableMappedOrderSpike
 import DGamma.CP5O19RootInputSeparationSpike
@@ -187,3 +188,23 @@ locateMarkedGrammar nameEq keyEq trace aligned empty block _ exact (ActorWithFor
     (appendRootTape NoTransitions (freeTape (o19ExpandedCoreNoRoot owned)) TapeEnd) marked)
 locateMarkedGrammar nameEq keyEq trace aligned empty block _ exact (ActorWithForcedRoots core owned (MoreTransitions entry remaining) bundle) marked =
   locateForcedRelease nameEq keyEq trace aligned empty block core owned entry remaining exact bundle
+
+||| Select either genuinely marked actor by its real membership, not by an
+||| extra anchor slot in the block or a proposed target decomposition.
+export
+0 markedBlockRelease :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  AlignedTransitions name key world error value nameEq keyEq trace -> bindings (registry first) = [] ->
+  (roster : List name) -> UniqueActors roster ->
+  (blocks : (actor : name) -> Elem actor roster -> LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
+  (actor : name) -> (member : Elem actor roster) -> nativeBlockMarked roster blocks actor = True ->
+  BlockReleaseAnchor name key world error value nameEq keyEq actor (blocks actor member)
+markedBlockRelease {nameEq} {keyEq} trace aligned empty roster unique blocks actor member marked =
+  locateMarkedGrammar nameEq keyEq trace aligned empty (blocks actor member) (blockBody (blocks actor member)) Refl
+    (blockActorOnly (blocks actor member))
+    (trans (cong hasExternalWord (sameNativeRootWord (sameExternalOrchestrationReflexiveSpike nameEq (blockBody (blocks actor member)))
+      (snd (nativeStableRootTape nameEq (blockStart (blocks actor member)) (blockBody (blocks actor member))))
+      (snd (nativeBlockRootTape (blocks actor member)))))
+      (trans (sym (nativeBlockMarkCorrect roster unique blocks actor member)) marked))
