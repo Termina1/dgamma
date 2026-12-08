@@ -80,3 +80,37 @@ regroupedRepresentative = pairedEpisodeMember {name = Nat} {key = Bool} {world =
   {initial = registeredState 0} {boundary = controlScheduleState True 3}
   {afterFirst = controlScheduleState True 4} {afterSecond = controlScheduleState True 5}
   {last = controlScheduleState True 5} regroupedReleaseEpisode Refl Refl NoTransitions NoLifecycleByEnd Refl
+
+||| The complete two-root native tail of the actual B-then-A schedule,
+||| attached immediately following the observed final A release. Root4 is
+||| the key witness; Root5 may use the earlier-forced-root reason.
+public export
+0 regroupedPlaced : PlacedBundle Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+  (snd fixtureDictionaries) (controlScheduleTrail True) 10
+regroupedPlaced = MkPlacedBundle (OInsert 4 Root (anchorComponent True)) 10 member
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (controlScheduleState True 3) (controlScheduleEdge True 3) _
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (controlScheduleState True 4) (controlScheduleEdge True 4) _
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd (controlScheduleState True 5))))
+  Refl (sym regroupedPlacedCatalog)
+  where
+    0 births : Transitions (controlScheduleState True 3) (controlScheduleState True 5)
+    births = MoreTransitions (controlScheduleEdge True 3) (MoreTransitions (controlScheduleEdge True 4) NoTransitions)
+    0 ordered : DGamma.L2R3Attached.OrderedForcedRootBundle (fst fixtureDictionaries) 0 (releaseCore regroupedReleaseEpisode) [] births
+    ordered = DGamma.L2R3Attached.ForcedBundleStep 4 (anchorComponent True) (controlScheduleEdge True 3)
+      (MoreTransitions (controlScheduleEdge True 4) NoTransitions) Refl
+      (DGamma.L2R3Attached.KeyReleased (episodeLocalRelease regroupedReleaseEpisode))
+      (DGamma.L2R3Attached.ForcedBundleStep 5 (anchorComponent False) (controlScheduleEdge True 4) NoTransitions Refl
+        (DGamma.L2R3Attached.EarlierForcedRoot {earlier = 4} Here) DGamma.L2R3Attached.ForcedBundleEnd)
+    0 installed : InstalledTrace Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 births
+    installed = InstalledStep (registeredAction 10) OInsertTag Refl (MoreTransitions (controlScheduleEdge True 4) NoTransitions) Refl
+      (InstalledStep (registeredAction 11) OInsertTag Refl NoTransitions Refl (InstalledEnd Refl))
+    0 block : LocatedOpenEpisodeBlockAttached Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      0 (controlScheduleRun True)
+    block = attachBirthBody regroupedReleaseEpisode births NoTransitions ordered installed NoLifecycleByEnd Refl
+    0 member : DGamma.L2R3AttachedGap.AttachedBundleOccurrence Nat Bool Unit String (\key => Unit)
+      (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleRun True) (OInsert 4 Root (anchorComponent True)) 10
+    member = DGamma.L2R3AttachedGap.MkAttachedBundleOccurrence 0 block (controlScheduleState True 3)
+      (releaseCore regroupedReleaseEpisode) (episodeOwnedCore regroupedReleaseEpisode) births ordered Refl
+      (MkLocatedActionOccurrence (controlScheduleState True 3) (controlScheduleState True 4) NoTransitions
+        (controlScheduleEdge True 3) (MoreTransitions (controlScheduleEdge True 4) NoTransitions) Refl Refl)
+      10 Refl Refl reflexive (LTESucc (lteSuccRight reflexive))
