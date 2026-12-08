@@ -166,3 +166,13 @@ candidateChild2BirthRelease trail labels = observeRawBirthRelease (fst fixtureDi
     apartOne Refl impossible
     0 apartFour : Not (the Nat 2 = 4)
     apartFour Refl impossible
+
+||| Read the actual root catalog in every independent realization.
+export
+0 candidateRawCatalog : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (initializerState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = rawAlternativeWord) ->
+  scanRootCatalog 0 trail = [MkRootCatalogEntry 0 0 (smallComponent False), MkRootCatalogEntry 9 4 (anchorComponent True),
+    MkRootCatalogEntry 11 5 (anchorComponent False)]
+candidateRawCatalog trail labels = trans (catalogFromNativeLabels 0 trail) (trans (cong (labelCatalog 0) labels) Refl)
