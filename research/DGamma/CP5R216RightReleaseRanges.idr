@@ -50,3 +50,29 @@ orderedReleasesDetermineOwnerOrder {a} {b} trace blocks aIn bIn different i j (a
     Right reversed => void (LTImpliesNotGTE ordered (lteSuccLeft (releaseRangesFollowBlocks trace
       (decomposedBlock blocks b bIn) (decomposedBlock blocks a aIn)
       (decomposedBlocksFollowOrder blocks b a bIn aIn reversed) j i bhi alo)))
+
+||| Inversion at the exact dependent transition of a real core. Membership
+||| is used only for the checked source lookup; ordinal order is handled by
+||| the separate framing and disjoint-range proofs.
+export
+0 coreOwnedRemoveSource :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {owner : name} ->
+  {lo, hi, before, after : SystemState name key value world error} -> {core : Transitions lo hi} ->
+  ActorLifecycleCore nameEq owner core -> (step : Transition before after) -> OccursIn step core ->
+  (child : name) -> transitionAction step = ORemove child ->
+  (fiber : Fiber name key value world error **
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq} child (registry before) = Just fiber,
+     fiberParent fiber = ChildOf owner))
+coreOwnedRemoveSource CoreLifecycleEnd step inCore child action impossible
+coreOwnedRemoveSource (CoreLifecycleStep _ _ life own _ ) step OccursHere child action =
+  void (case trans (sym (cong isLifecycleAction action)) life of Refl impossible)
+coreOwnedRemoveSource (CoreYieldedRegistrationStep _ _ inserted _) step OccursHere child action =
+  void (case trans (sym inserted) action of Refl impossible)
+coreOwnedRemoveSource (CoreChildRetireStep _ _ _ _ found parent retained _) step OccursHere child action =
+  void (case trans (sym retained) action of Refl impossible)
+coreOwnedRemoveSource (CoreChildRemoveStep _ _ _ fiber found parent removed _) step OccursHere child action =
+  case trans (sym removed) action of Refl => (fiber ** (found, parent))
+coreOwnedRemoveSource (CoreLifecycleStep _ _ _ _ tail) step (OccursLater later) child action = coreOwnedRemoveSource tail step later child action
+coreOwnedRemoveSource (CoreYieldedRegistrationStep _ _ _ tail) step (OccursLater later) child action = coreOwnedRemoveSource tail step later child action
+coreOwnedRemoveSource (CoreChildRetireStep _ _ _ _ _ _ _ tail) step (OccursLater later) child action = coreOwnedRemoveSource tail step later child action
+coreOwnedRemoveSource (CoreChildRemoveStep _ _ _ _ _ _ _ tail) step (OccursLater later) child action = coreOwnedRemoveSource tail step later child action
