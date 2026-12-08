@@ -81,3 +81,13 @@ export
 registeredScalarIterationToZero =
   (IterationMove realCrossBOldAdmitted (IterationMove secondHopAdmitted (IterationDone (nativeTrailOfChain secondHopRun))),
    afterDistanceEquation secondHopAdmitted)
+
+||| On the one actual zero-scalar output of the two witnessed hops,
+||| structural phases still fail at the forced, genuinely located Root5.
+export
+0 reachedZeroLacksRoot5Phase :
+  (Elem (MkRootCatalogEntry 11 5 (anchorComponent False)) (scanRootCatalog 0 (nativeTrailOfChain secondHopRun)),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (nativeTrailOfChain secondHopRun) 11,
+   Not (ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+     (nativeTrailOfChain secondHopRun) (MkRootCatalogEntry 11 5 (anchorComponent False))))
+reachedZeroLacksRoot5Phase = bothRawSwapsLackPhase (nativeTrailOfChain secondHopRun) Refl
