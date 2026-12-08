@@ -384,3 +384,30 @@ matchOriginalReleaseOrClosing {name} {key} {world} {error} {value}
                 (generatedRegistrationTree inputs)) Refl retained (sym child))
           MkClassifiedGeneratedBirth event child scanned (Right discarded) => Left
             (MkClassifiedGeneratedBirth event child scanned (Right discarded) ** discarded)
+
+||| Project the two actual right removals and strict physical order using
+||| A9 on the ORIGINAL words only. Parent identity is proved separately.
+export
+0 originalA9OrderedRemoveHits :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} ->
+  {first, leftLast, rightLast : SystemState name key value world error} ->
+  {left : Transitions first leftLast} -> {right : Transitions first rightLast} ->
+  {renaming : RegistrationGenerationBijection name} ->
+  (a9 : GeneratedOrchestrationMatched name key world error value nameEq left right renaming) ->
+  (early, late : LocatedGeneratedOrchestration name key world error value nameEq left) ->
+  generatedRemoval early = True -> generatedRemoval late = True ->
+  LT (locatedActionOrdinal (generatedOccurrence early)) (locatedActionOrdinal (generatedOccurrence late)) ->
+  (earlyHit : LocatedActionOccurrence (ORemove (generatedActor (generatedForward a9 early))) right **
+    lateHit : LocatedActionOccurrence (ORemove (generatedActor (generatedForward a9 late))) right **
+    (locatedActionOrdinal earlyHit = locatedActionOrdinal (generatedOccurrence (generatedForward a9 early)),
+     locatedActionOrdinal lateHit = locatedActionOrdinal (generatedOccurrence (generatedForward a9 late)),
+     LT (locatedActionOrdinal earlyHit) (locatedActionOrdinal lateHit)))
+originalA9OrderedRemoveHits a9 early late earlyIsRemove lateIsRemove ordered =
+  case packetRemoveOccurrence (generatedForward a9 early) (trans (generatedForwardKind a9 early) earlyIsRemove) of
+    (earlyHit ** (earlyAt, earlyTag)) =>
+      case packetRemoveOccurrence (generatedForward a9 late) (trans (generatedForwardKind a9 late) lateIsRemove) of
+        (lateHit ** (lateAt, lateTag)) =>
+          (earlyHit ** lateHit ** (earlyAt, lateAt,
+            replace {p = \n => LT n (locatedActionOrdinal lateHit)} (sym earlyAt)
+              (replace {p = LT (locatedActionOrdinal (generatedOccurrence (generatedForward a9 early)))} (sym lateAt)
+                (generatedOrderPreserved a9 early late ordered))))
