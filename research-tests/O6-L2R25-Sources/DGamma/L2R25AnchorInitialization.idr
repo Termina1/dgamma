@@ -202,3 +202,12 @@ rawAugmentedCatalog = trans (catalogFromNativeLabels 0 rawAugmentedTrail)
     0 oldWord : chainWord (fst root5Advanced) = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2, ORemove 2,
       OInsert 4 Root (anchorComponent True), OInsert 5 Root (anchorComponent False), ORetire 3]
     oldWord = Refl
+
+||| These are actual scanner observations, not a transport of the old
+||| phase/front hypothesis. In particular root0 has no forcing anchor.
+export
+0 rawAugmentedAnchors :
+  (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) rawAugmentedTrail 0 = Nothing,
+   anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) rawAugmentedTrail 10 = Just 8,
+   anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) rawAugmentedTrail 11 = Just 10)
+rawAugmentedAnchors = (Refl, Refl, Refl)
