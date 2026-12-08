@@ -70,3 +70,14 @@ bearingMemberSource {x} marked (y :: ys) member =
     Right bearing => case replace {p = Elem x} (bearingConsMarked marked y ys bearing) member of
       Here => Here
       There later => There (bearingMemberSource marked ys later)
+
+export
+0 bearingCongTail : {a : Type} -> (marked : a -> Bool) -> (x : a) ->
+  {xs, ys : List a} -> (0 eq : bearingOrder marked xs = bearingOrder marked ys) ->
+  bearingOrder marked (x :: xs) = bearingOrder marked (x :: ys)
+bearingCongTail marked x {xs} {ys} eq =
+  case markCases (marked x) of
+    Left free => trans (bearingConsFree marked x xs free)
+      (trans eq (sym (bearingConsFree marked x ys free)))
+    Right bearing => trans (bearingConsMarked marked x xs bearing)
+      (trans (cong (x ::) eq) (sym (bearingConsMarked marked x ys bearing)))
