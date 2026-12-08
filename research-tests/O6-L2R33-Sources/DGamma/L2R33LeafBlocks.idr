@@ -68,3 +68,21 @@ leaf4Block {source} past ext earlier obs = MkLocatedOpenEpisodeBlock source (aft
   where
     0 finish : Transition (afterBegin4 ext) (afterFinish4 ext)
     finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 4) LFinishTag (finish4Checked ext)
+
+||| Production Root5 block. The prefix includes the entire actual Root4
+||| episode; there are no later edges at all after the genuine Root5 finish.
+export
+0 leaf5Block : {0 first, source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first source) -> (ext : LeafActivations source) ->
+  (0 earlier : NoLifecycleBy 5 past) -> (0 obs : LeafBlockObservations ext) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 5
+    (appendTransitions past (activationTrace ext))
+leaf5Block past ext earlier obs = MkLocatedOpenEpisodeBlock (afterFinish4 ext) (afterBegin5 ext) (afterFinish5 ext)
+  (appendTransitions past (firstLeafTrace ext)) (MkBeginStep (begin5Checked ext)) (MoreTransitions finish NoTransitions)
+  (InstalledStep (LAdvance 5) LFinishTag (finish5Checked ext) NoTransitions (opened5Installed obs) (InstalledEnd (finished5Installed obs)))
+  (ActorWithoutForcedRoots (MoreTransitions finish NoTransitions) (CoreLifecycleStep finish NoTransitions Refl Refl CoreLifecycleEnd))
+  NoTransitions (appendNoActorLife earlier (noSecondLeafLifeDuringFirst ext)) NoLifecycleByEnd (final5Active obs)
+  (appendTransitionsAssociative past (firstLeafTrace ext) (secondLeafTrace ext))
+  where
+    0 finish : Transition (afterBegin5 ext) (afterFinish5 ext)
+    finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 5) LFinishTag (finish5Checked ext)
