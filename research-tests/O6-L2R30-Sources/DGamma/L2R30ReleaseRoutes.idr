@@ -95,3 +95,14 @@ releaseRouteTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
 releaseRouteTrace (ReleasesDone roots) = rootRouteTrace roots
 releaseRouteTrace {ne} {ke} (ReleaseStep child checked tail) =
   MoreTransitions (Fired ne ke (ORemove child) ORemoveTag checked) (releaseRouteTrace tail)
+
+||| Exact arithmetic of the observable route. The route is indexed by the
+||| original ordered root list, not by an unordered set of effects.
+export
+0 rootRouteLength : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {roots : List (name, Component key value world error)} ->
+  {source, final : SystemState name key value world error} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots source final) ->
+  transitionCount (rootRouteTrace route) = length roots
+rootRouteLength RootsDone = Refl
+rootRouteLength (RootStep _ _ _ rest) = cong S (rootRouteLength rest)
