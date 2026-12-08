@@ -51,3 +51,37 @@ reachedFrameTailPhase {name} {key} {world} {error} {value} ne ke owner seed comp
         (nativeResearchTapeExact (routedEpisodeTrail ne ke owner comp (reachedEpisode frame) (reachedRoots frame)))
         (releasedRoutePhase ne ke owner seed comp (reachedEpisode frame) (reachedRoots frame) entry
           (replace {p = \n => Elem entry (rootSpecCatalog n ((seed, comp) :: roots))} (sym (reachedCut frame)) inTail))))
+
+||| Whole structural phase family: the SOURCE needs independent phases
+||| only for roots already in the authentic common prefix. Arbitrarily
+||| many sibling releases may occur afterwards, but no birth lies in them.
+export
+0 wholeReleasePhaseFromPrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {ambient : world} -> {source : Registry name key value world error} ->
+  {initial, final : SystemState name key value world error} -> {children : List name} -> {roots : List (name, Component key value world error)} ->
+  (common : Transitions initial (MkSystemState ambient source)) ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children ((seed, comp) :: roots) final) ->
+  (frame : RoutedReleasePhaseFrame name key world error value ne ke owner seed comp roots (appendTransitions common (releaseRouteTrace route))
+    (transitionCount common + length children)) ->
+  (0 before : (entry : RootCatalogEntry name key world error value) ->
+    (0 member : Elem entry (scanRootCatalog 0 (nativeTrailOfChain common))) ->
+    (0 forced : ForcedOnTrace ne ke (nativeTrailOfChain common) (catalogOrdinal entry)) ->
+    ForcedRootPhase name key world error value ne ke (nativeTrailOfChain common) entry) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions common (releaseRouteTrace route))) ->
+  (entry : RootCatalogEntry name key world error value) -> (0 member : Elem entry (scanRootCatalog 0 full)) ->
+  (0 forced : ForcedOnTrace ne ke full (catalogOrdinal entry)) -> ForcedRootPhase name key world error value ne ke full entry
+wholeReleasePhaseFromPrefix {name} {key} {world} {error} {value} ne ke owner seed comp {children} {roots} common route frame before full entry member forced =
+  case divide (scanRootCatalog 0 (nativeTrailOfChain common)) (rootSpecCatalog (transitionCount common + length children) ((seed, comp) :: roots))
+    (replace {p = Elem entry} (nativeCatalogForReleaseSchedule ne ke comp common route full) member) of
+    Left early => appendAuthenticPrefixPhase ne ke (nativeTrailOfChain common) (nativeTrailOfChain (releaseRouteTrace route)) full entry early
+      (before entry early (fst (nativePrefixForceAgreement ne ke comp (nativeTrailOfChain common) (nativeTrailOfChain (releaseRouteTrace route)) full
+        (catalogOrdinal entry) (catalogBirthBeforeEnd (nativeTrailOfChain common) entry early)) forced))
+    Right late => reachedFrameTailPhase ne ke owner seed comp frame full entry late
+  where
+    0 divide : (xs, ys : List (RootCatalogEntry name key world error value)) -> (0 joined : Elem entry (xs ++ ys)) -> Either (Elem entry xs) (Elem entry ys)
+    divide [] ys joined = Right joined
+    divide (_ :: xs) ys Here = Left Here
+    divide (_ :: xs) ys (There later) = case divide xs ys later of
+      Left left => Left (There left)
+      Right right => Right right
