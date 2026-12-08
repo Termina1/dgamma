@@ -31,3 +31,12 @@ data RootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
     (0 checked : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (OInsert root Root comp) source = Just (OInsertTag, middle)) ->
     RootRoute {name} {key} {world} {error} {value} ne ke roots middle final ->
     RootRoute {name} {key} {world} {error} {value} ne ke ((root, comp) :: roots) source final
+
+public export
+rootRouteTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {roots : List (name, Component key value world error)} ->
+  {source, final : SystemState name key value world error} ->
+  RootRoute {name} {key} {world} {error} {value} ne ke roots source final -> Transitions source final
+rootRouteTrace RootsDone = NoTransitions
+rootRouteTrace {ne} {ke} (RootStep root comp checked rest) =
+  MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag checked) (rootRouteTrace rest)
