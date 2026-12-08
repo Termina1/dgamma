@@ -135,3 +135,21 @@ placeOwnedCompaction {name} {key} {world} {error} {value} {ne} {ke} {actor} {see
           (stableMotionLength (compactMotion result)) path external placement
           (releasedProductionCoverage {ne} {ke} {actor} {seed} {seedComp} episode base ready seedCheck
             (MkReleasedGroupCompaction result path external endpoint placement (productionBundleMember (placedMember placement))))
+
+||| Restricted, oracle-free legacy normalization for arbitrary finite
+||| stable same-release groups, followed by placement at that actual cut.
+export
+0 normalizeReleasedStable : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor, seed : name) -> {eligible : name -> Type} ->
+  (seedComp : Component key value world error) ->
+  {initial, boundary, first, oldEnd : SystemState name key value world error} -> {old : Transitions first oldEnd} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace episode)) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke actor seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (n : Nat) -> (source : StableSchedule ne ke actor eligible base n old) ->
+  (0 originalActive : supportedActiveAt @{ne} actor oldEnd = True) ->
+  PlacedStableIteration name key world error value ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck source)
+    (transitionCount (episodePrefixTrace episode))
+normalizeReleasedStable ne ke actor seed seedComp episode base ready seedCheck n source originalActive =
+  placeOwnedCompaction {ne} {ke} {actor} {seed} {seedComp} episode base ready seedCheck (compactOwned ne ke n source) originalActive
