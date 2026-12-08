@@ -1,0 +1,71 @@
+module DGamma.L2R28Placement
+
+import Builtin
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R3Attached
+import DGamma.L2R3AttachedGap
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R7PlacedCoverage
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R21Episode
+import DGamma.L2R21Grammar
+import DGamma.L2R21GroupTerminal
+import DGamma.L2R26WordBirth
+import DGamma.L2R27Native
+import DGamma.L2R27Program
+import DGamma.L2R28InternalSchedules
+import DGamma.L2R28InternalObservations
+import DGamma.L2R28ReleaseEpisode
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| This is the two-entry fiber of anchor 10 in the full three-entry
+||| catalog. It is not a claim that the earlier Root0 was absent.
+export
+0 regroupedPlacedCatalog : placedRootsAt (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True) 10 =
+  [MkRootCatalogEntry 10 4 (anchorComponent True), MkRootCatalogEntry 11 5 (anchorComponent False)]
+regroupedPlacedCatalog = trans (cong (filter sameGroup) (fst regroupedProfile))
+  (observed (fst (consInjective anchors)) (fst (consInjective (snd (consInjective anchors))))
+    (fst (consInjective (snd (consInjective (snd (consInjective anchors)))))))
+  where
+    sameGroup : RootCatalogEntry Nat Bool Unit String (\key => Unit) -> Bool
+    sameGroup entry = anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True) (catalogOrdinal entry) == Just 10
+    0 anchors : map (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True)) [0, 10, 11] =
+      [Nothing, Just 10, Just 10]
+    anchors = fst (snd regroupedProfile)
+    0 filterHead : {a : Type} -> (test : a -> Bool) -> (entry : a) -> (rest : List a) ->
+      (seen : Bool) -> (0 eq : test entry = seen) ->
+      filter test (entry :: rest) = (if seen then entry :: filter test rest else filter test rest)
+    filterHead test entry rest False eq = rewrite eq in Refl
+    filterHead test entry rest True eq = rewrite eq in Refl
+    0 observed :
+      (0 at0 : anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True) 0 = Nothing) ->
+      (0 at4 : anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True) 10 = Just 10) ->
+      (0 at5 : anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True) 11 = Just 10) ->
+      filter sameGroup [MkRootCatalogEntry 0 0 registeredParent, MkRootCatalogEntry 10 4 (anchorComponent True),
+        MkRootCatalogEntry 11 5 (anchorComponent False)] =
+        [MkRootCatalogEntry 10 4 (anchorComponent True), MkRootCatalogEntry 11 5 (anchorComponent False)]
+    observed at0 at4 at5 = trans (filterHead sameGroup (MkRootCatalogEntry 0 0 registeredParent)
+      [MkRootCatalogEntry 10 4 (anchorComponent True), MkRootCatalogEntry 11 5 (anchorComponent False)] False
+      (cong (\n => n == Just 10) at0))
+      (trans (filterHead sameGroup (MkRootCatalogEntry 10 4 (anchorComponent True))
+        [MkRootCatalogEntry 11 5 (anchorComponent False)] True (cong (\n => n == Just 10) at4))
+        (cong (MkRootCatalogEntry 10 4 (anchorComponent True) ::)
+          (filterHead sameGroup (MkRootCatalogEntry 11 5 (anchorComponent False)) [] True (cong (\n => n == Just 10) at5))))
