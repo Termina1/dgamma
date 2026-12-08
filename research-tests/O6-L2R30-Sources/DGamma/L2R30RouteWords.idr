@@ -32,3 +32,15 @@ export
 rootRouteWord RootsDone = Refl
 rootRouteWord {ne} {ke} (RootStep {roots = remaining} root comp _ rest) =
   cong (OInsert root Root comp ::) (rootRouteWord {ne} {ke} {roots = remaining} rest)
+
+||| Remove order and root suffix on the same native edges that the finite
+||| braid certifies. Components as well as actor names are retained.
+export
+0 releaseRouteWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {ambient : world} -> {source : Registry name key value world error} ->
+  {children : List name} -> {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+  (run : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots final) ->
+  nativeActionWord (nativeTrailOfChain (releaseRouteTrace run)) =
+    map ORemove children ++ map (\item => OInsert (fst item) Root (snd item)) roots
+releaseRouteWord (ReleasesDone roots) = rootRouteWord roots
+releaseRouteWord (ReleaseStep child _ later) = cong (ORemove child ::) (releaseRouteWord later)
