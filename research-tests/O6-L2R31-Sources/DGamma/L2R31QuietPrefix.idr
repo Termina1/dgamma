@@ -106,3 +106,19 @@ noForcedThroughQuietCut {name} {key} {world} {error} {value} ne ke pre tail trai
                 empty = trans (releaseScanFromWindow ne ke (catalogComponent entry) 0 (catalogOrdinal entry) trail)
                   (trans (releaseWindowOnPre ne ke (catalogComponent entry) 0 (catalogOrdinal entry) pre tail under)
                     (noRemoveWindow ne ke (catalogComponent entry) 0 (catalogOrdinal entry) pre silent))
+
+||| The complete episode has one more physical step than its pre-release
+||| word. This count includes all earlier births and lifecycle actions.
+export
+0 physicalLastEpisodeSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {comp : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  transitionCount (episodePrefixTrace episode) = S (transitionCount (beforeEpisodeRelease episode))
+physicalLastEpisodeSlot episode =
+  trans (cong transitionCount (sym (appendTransitionsAssociative (priorToBegin episode)
+    (MoreTransitions (beginTransition (checkedBegin episode)) (beforeRelease episode))
+    (MoreTransitions (releaseEdge episode) NoTransitions))))
+    (trans (releaseAppendCount (beforeEpisodeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions))
+      (trans (sym (plusSuccRightSucc (transitionCount (beforeEpisodeRelease episode)) 0))
+        (cong S (plusZeroRightNeutral (transitionCount (beforeEpisodeRelease episode))))))
