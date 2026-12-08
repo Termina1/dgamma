@@ -76,3 +76,71 @@ record CompactBirthBody (name, key, world, error : Type) (value : key -> Type)
   0 compactBundleStarts : bundleOffset compactMember = cut
   0 compactBundleCatalog : scanRootCatalog (bundleOffset compactMember) compactBirthTrail =
     [MkRootCatalogEntry cut seed seedComp, MkRootCatalogEntry (S cut) second secondComp, MkRootCatalogEntry (S (S cut)) third thirdComp]
+
+||| The original release episode, followed by three real checked births
+||| and the actual trailing native controls, directly constructs both the
+||| attached grammar and its complete bundle catalog. The first is
+||| KeyReleased; each later member uses the prior one in THIS bundle.
+export
+0 compactFromActualBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, seed, second, third : name} ->
+  {seedComp, secondComp, thirdComp : Component key value world error} -> {r : Nat} ->
+  {initial, boundary, first, after2, after3, last : SystemState name key value world error} ->
+  {tail : Transitions after3 last} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (0 secondCheck : checkedApplyAction @{ne} @{ke} (OInsert second Root secondComp) first = Just (OInsertTag, after2)) ->
+  (0 thirdCheck : checkedApplyAction @{ne} @{ke} (OInsert third Root thirdComp) after2 = Just (OInsertTag, after3)) ->
+  (retirements : RetireSpine ne ke third actor r tail) ->
+  (0 active : supportedActiveAt @{ne} actor last = True) ->
+  CompactBirthBody name key world error value ne ke actor seed second third seedComp secondComp thirdComp
+    (appendTransitions (episodePrefixTrace episode) (MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck)
+      (MoreTransitions (Fired ne ke (OInsert second Root secondComp) OInsertTag secondCheck)
+        (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag thirdCheck) tail))))
+    (transitionCount (episodePrefixTrace episode))
+compactFromActualBirths {name} {key} {world} {error} {value} {ne} {ke} {actor} {seed} {second} {third}
+  {seedComp} {secondComp} {thirdComp} {initial} {boundary} {first} {after2} {after3} {last} {tail}
+  episode seedCheck secondCheck thirdCheck retirements active =
+  MkCompactBirthBody member birthsTrail Refl Refl
+  where
+    0 c : Nat
+    c = transitionCount (episodePrefixTrace episode)
+    0 birth1 : Transition boundary first
+    birth1 = Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck
+    0 birth2 : Transition first after2
+    birth2 = Fired ne ke (OInsert second Root secondComp) OInsertTag secondCheck
+    0 birth3 : Transition after2 after3
+    birth3 = Fired ne ke (OInsert third Root thirdComp) OInsertTag thirdCheck
+    0 births : Transitions boundary after3
+    births = MoreTransitions birth1 (MoreTransitions birth2 (MoreTransitions birth3 NoTransitions))
+    0 ordered : DGamma.L2R3Attached.OrderedForcedRootBundle ne actor (releaseCore episode) [] births
+    ordered = DGamma.L2R3Attached.ForcedBundleStep seed seedComp birth1 _ Refl
+      (DGamma.L2R3Attached.KeyReleased (episodeLocalRelease episode))
+      (DGamma.L2R3Attached.ForcedBundleStep second secondComp birth2 _ Refl
+        (DGamma.L2R3Attached.EarlierForcedRoot {earlier = seed} Here)
+        (DGamma.L2R3Attached.ForcedBundleStep third thirdComp birth3 NoTransitions Refl
+          (DGamma.L2R3Attached.EarlierForcedRoot {earlier = second} Here) DGamma.L2R3Attached.ForcedBundleEnd))
+    0 atRelease : installedAt @{ne} actor boundary = True
+    atRelease = installedAtTraceEnd (episodeInstalledCore episode)
+    0 pastSeed : installedAt @{ne} actor first = True
+    pastSeed = installedAfterNonLife ne ke actor (OInsert seed Root seedComp) OInsertTag boundary first Refl seedCheck atRelease
+    0 pastSecond : installedAt @{ne} actor after2 = True
+    pastSecond = installedAfterNonLife ne ke actor (OInsert second Root secondComp) OInsertTag first after2 Refl secondCheck pastSeed
+    0 pastThird : installedAt @{ne} actor after3 = True
+    pastThird = installedAfterNonLife ne ke actor (OInsert third Root thirdComp) OInsertTag after2 after3 Refl thirdCheck pastSecond
+    0 installedBirths : InstalledTrace name key world error value ne ke actor births
+    installedBirths = InstalledStep (OInsert seed Root seedComp) OInsertTag seedCheck
+      (MoreTransitions birth2 (MoreTransitions birth3 NoTransitions)) atRelease
+      (InstalledStep (OInsert second Root secondComp) OInsertTag secondCheck (MoreTransitions birth3 NoTransitions) pastSeed
+        (InstalledStep (OInsert third Root thirdComp) OInsertTag thirdCheck NoTransitions pastSecond (InstalledEnd pastThird)))
+    0 member : DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value ne ke
+      (appendTransitions (episodePrefixTrace episode) (appendTransitions births tail)) (OInsert seed Root seedComp) c
+    member = DGamma.L2R3AttachedGap.MkAttachedBundleOccurrence actor
+      (attachBirthBody episode births tail ordered installedBirths (retireTailNoLife actor retirements) active)
+      boundary (releaseCore episode) (episodeOwnedCore episode) births ordered Refl
+      (MkLocatedActionOccurrence boundary first NoTransitions birth1 (MoreTransitions birth2 (MoreTransitions birth3 NoTransitions)) Refl Refl)
+      c (episodePhysicalCut episode) (sym (plusZeroRightNeutral c)) reflexive (gapHeadPositive c 2)
+    0 birthsTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (memberBundle member)
+    birthsTrail = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary birth1 (MoreTransitions birth2 (MoreTransitions birth3 NoTransitions))
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first birth2 (MoreTransitions birth3 NoTransitions)
+        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep after2 birth3 NoTransitions (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd after3)))
