@@ -115,3 +115,9 @@ registeredEarlierPlaced _ Here earlier forced = Refl
 registeredEarlierPlaced _ (There Here) earlier forced = absurd (succNotLTEpred earlier)
 registeredEarlierPlaced _ (There (There Here)) earlier forced = absurd (succNotLTEpred (lteSuccLeft earlier))
 registeredEarlierPlaced _ (There (There (There later))) earlier forced = absurd later
+
+||| Root0 is not in the least forced closure.
+export
+0 registeredRoot0Unforced : Not (ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail 0)
+registeredRoot0Unforced forced = absurd (classifyForcedComplete (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail
+  (MkRootCatalogEntry 0 0 registeredParent) False Refl forced)
