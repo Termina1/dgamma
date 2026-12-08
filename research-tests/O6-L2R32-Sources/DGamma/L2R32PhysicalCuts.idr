@@ -62,3 +62,18 @@ consumeNativeCut fact past (NativeCutStep here remaining)
         (MkLocatedActionOccurrence before after small edge later label Refl))
 consumeNativeCut fact past NativeCutEnd (MkLocatedActionOccurrence before after NoTransitions edge later label split) = case split of Refl impossible
 consumeNativeCut fact past NativeCutEnd (MkLocatedActionOccurrence before after (MoreTransitions earlier small) edge later label split) = case split of Refl impossible
+
+||| The actual between-events prefix on the tail, indexed by the very
+||| same located edge AND both outer/inner decompositions. Exact ordinals
+||| follow by counting the split; no equality on labels passes for this.
+public export
+record NativeSuffixLocation
+  (name, key, world, error : Type) (value : key -> Type)
+  {initial, pivot, final : SystemState name key value world error}
+  (past : Transitions initial pivot) (tail : Transitions pivot final)
+  {action : Action name key value world error}
+  (occ : LocatedActionOccurrence action (appendTransitions past tail)) where
+  constructor MkNativeSuffixLocation
+  between : Transitions pivot (actionBeforeState occ)
+  0 prefixSplit : appendTransitions past between = beforeActionOccurrence occ
+  0 suffixSplit : appendTransitions between (MoreTransitions (locatedTransition occ) (afterActionOccurrence occ)) = tail
