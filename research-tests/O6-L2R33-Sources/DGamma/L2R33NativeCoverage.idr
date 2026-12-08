@@ -63,3 +63,21 @@ reachedBeforeLeafCoverage route = coverageFromNativeWord [0] (appendTransitions 
     (sym (licensedALastReadsWord route))
     (Left Refl :: Right (Refl, Here) :: Left Refl :: Right (Refl, Here) :: Left Refl :: Right (Refl, Here) ::
       Left Refl :: Left Refl :: Left Refl :: Left Refl :: Left Refl :: Left Refl :: []))
+
+||| Retain the old indexed coverage and add the two checked actor episodes.
+export
+0 extendReachedCoverage : {0 first, cut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 past : Transitions first cut} -> (0 covered : LifecycleActorsCovered [0] past) ->
+  (ext : LeafActivations cut) ->
+  LifecycleActorsCovered [0,4,5] (appendTransitions past (activationTrace ext))
+extendReachedCoverage LifecycleActorsCoveredEnd ext = CoveredLifecycleStep _ _ Refl (There Here)
+  (CoveredLifecycleStep _ _ Refl (There Here) (CoveredLifecycleStep _ _ Refl (There (There Here))
+    (CoveredLifecycleStep _ _ Refl (There (There Here)) LifecycleActorsCoveredEnd)))
+extendReachedCoverage (CoveredLifecycleStep edge rest life atZero covered) ext =
+  CoveredLifecycleStep edge (appendTransitions rest (activationTrace ext)) life (sameZero atZero) (extendReachedCoverage covered ext)
+  where
+    0 sameZero : {n : Nat} -> Elem n [0] -> Elem n [0,4,5]
+    sameZero Here = Here
+    sameZero (There later) = absurd later
+extendReachedCoverage (CoveredOrchestrationStep edge rest other covered) ext =
+  CoveredOrchestrationStep edge (appendTransitions rest (activationTrace ext)) other (extendReachedCoverage covered ext)
