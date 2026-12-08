@@ -81,3 +81,15 @@ record NativeGroupReplay (name, key, world, error : Type) (value : key -> Type)
   0 copiedGroupExternal : SameExternalOrchestration ne original copiedGroupTrace
   0 copiedGroupEndpoint : RegistryExtensional name key world error value ne oldEnd copiedGroupEnd
   0 copiedGroupValid : registryWellFormed @{ne} @{ke} copiedGroupEnd = True
+
+||| Root names, literal source components, and native delay counts of the
+||| actual structural group. Registry data and checked witnesses are separate.
+public export
+0 groupLayout : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} ->
+  {initial, boundary, first, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {trace : Transitions first last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre} ->
+  OrderedGroupTail ne ke owner base trace -> List (name, Component key value world error, Nat)
+groupLayout (OrderedTailDone state) = []
+groupLayout (OrderedTailBirth {n} root component delay checked noRelease more) = (root, component, n) :: groupLayout more
