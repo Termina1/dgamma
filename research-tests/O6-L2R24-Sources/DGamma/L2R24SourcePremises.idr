@@ -29,6 +29,16 @@ import DGamma.L2R19PrefixFixtures
 import DGamma.L2R19Root5Passage
 import DGamma.L2R22SelectedObservations
 import DGamma.L2R23SelectedPhase
+import DGamma.L2R8NativeWords
+import DGamma.L2R13TerminalMove
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R18AnchorPassage
+import DGamma.L2R18NativePassage
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R16AnchorSquare
+import DGamma.L2R16ProductionBridge
+import Prelude.Num
+import Decidable.Equality.Core
 import Data.Bool
 import Data.DPair
 import Data.List
@@ -45,3 +55,8 @@ import Decidable.Equality
 export
 0 frontierInitialValid : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} (anchorState 0) = True
 frontierInitialValid = Refl
+
+||| The old front-normal test on the actual source, not a target premise.
+export
+0 frontierFront : FrontNormal Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced)
+frontierFront = MkFrontNormal True Refl Refl
