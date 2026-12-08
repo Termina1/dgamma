@@ -160,3 +160,20 @@ headPreservesOne {n} (WaitHead edge) before afterRun one = trans (waitSum edge b
 headPreservesOne {first} {mid} (BirthHead root comp checked noRelease foreign separate) before afterRun one =
   trans (birthSum {first} {mid} root comp checked noRelease foreign separate before)
     (trans one (cong S (sym (birthSum {first} {mid} root comp checked noRelease foreign separate afterRun))))
+
+||| Prefix every hop with the same checked native edge, and derive rather
+||| than request the exact descent law for this new whole cursor.
+export
+0 underStableHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n, m : Nat} ->
+  {initial, boundary, first, mid, leftEnd, rightEnd : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {edge : Transition first mid} -> {left : Transitions mid leftEnd} -> {right : Transitions mid rightEnd} ->
+  (frame : StableHead ne ke owner eligible base n m edge) ->
+  {before : StableSchedule ne ke owner eligible base n left} -> {afterRun : StableSchedule ne ke owner eligible base n right} ->
+  StableMotion before afterRun -> StableMotion (applyStableHead frame before) (applyStableHead frame afterRun)
+underStableHead frame (StableIdle run) = StableIdle (applyStableHead frame run)
+underStableHead {ne} {edge} frame {before} (StableHop via local external endpoint one more) =
+  StableHop (applyStableHead frame via) (frameNativePassage (MoreTransitions edge NoTransitions) local)
+    (sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne (MoreTransitions edge NoTransitions)) external)
+    endpoint (headPreservesOne frame before via one) (underStableHead frame more)
