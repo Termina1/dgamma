@@ -52,3 +52,27 @@ export
   (start : Nat) -> (roots : List (name, Component key value world error)) -> SlotOrder start (rootSpecCatalog start roots)
 rootSpecSlotOrder start [] = SlotEnd
 rootSpecSlotOrder start ((root, comp) :: tail) = SlotBirth reflexive (rootSpecSlotOrder (S start) tail)
+
+||| All earlier different-anchor births are exactly the authentic prefix;
+||| same-anchor earlier births come only from the actual suffix.
+export
+0 terminalRankFilters : {item : Type} -> (pos : item -> Nat) -> (anchor : Nat -> Maybe Nat) ->
+  (prior, suffix : List item) -> (cut, chosen : Nat) -> (0 chosenCut : anchor chosen = Just cut) ->
+  (0 before : (x : item) -> (0 member : Elem x prior) -> (pos x < chosen) = True) ->
+  (0 different : (x : item) -> (0 member : Elem x prior) -> (anchor (pos x) == Just cut) = False) ->
+  (0 each : (x : item) -> (0 member : Elem x suffix) -> anchor (pos x) = Just cut) ->
+  (filter (\e => pos e < chosen && anchor (pos e) == anchor chosen) (prior ++ suffix) = filter (\e => pos e < chosen) suffix,
+   filter (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) (prior ++ suffix) = prior)
+terminalRankFilters {item} pos anchor prior suffix cut chosen chosenCut before different each =
+  case sharedCutFilters pos anchor suffix cut chosen chosenCut each of
+    (sameTail, differentTail) =>
+      (trans (filterAppend (\e => pos e < chosen && anchor (pos e) == anchor chosen) prior suffix) (trans (cong2 (++) none sameTail) Refl),
+       trans (filterAppend (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) prior suffix) (trans (cong2 (++) allPrior differentTail) (appendNilRightNeutral prior)))
+  where
+    0 none : filter (\e => pos e < chosen && anchor (pos e) == anchor chosen) prior = []
+    none = trans (cong (filter (\e => pos e < chosen && anchor (pos e) == anchor chosen)) (sym (appendNilRightNeutral prior)))
+      (filterOrderedSplit (\e => pos e < chosen && anchor (pos e) == anchor chosen) prior [] (\e, member => rewrite before e member in rewrite chosenCut in different e member)
+        (\e, absent => absurd absent))
+    0 allPrior : filter (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) prior = prior
+    allPrior = filterOrderedSplit (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) [] prior (\e, absent => absurd absent)
+      (\e, member => rewrite before e member in rewrite chosenCut in rewrite different e member in Refl)
