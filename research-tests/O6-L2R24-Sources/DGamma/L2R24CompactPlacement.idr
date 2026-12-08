@@ -144,3 +144,23 @@ compactFromActualBirths {name} {key} {world} {error} {value} {ne} {ke} {actor} {
     birthsTrail = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary birth1 (MoreTransitions birth2 (MoreTransitions birth3 NoTransitions))
       (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first birth2 (MoreTransitions birth3 NoTransitions)
         (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep after2 birth3 NoTransitions (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd after3)))
+
+||| Zero native gap indices eliminate as RetireEmpty at the actual cuts.
+||| This is normalization of the reached cursor's grammar, not comparison
+||| to the closed R22 compact reference or inference from a zero metric.
+export
+0 compactBodyOnCursor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, seed, second, third : name} ->
+  {seedComp, secondComp, thirdComp : Component key value world error} -> {r : Nat} ->
+  {initial, boundary, first : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (run : TwoBirthRun name key world error value ne ke second third actor secondComp thirdComp 0 0 r first) ->
+  (0 active : supportedActiveAt @{ne} actor (runEnd run) = True) ->
+  CompactBirthBody name key world error value ne ke actor seed second third seedComp secondComp thirdComp
+    (appendTransitions (episodePrefixTrace episode) (MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck)
+      (twoRunTrace run))) (transitionCount (episodePrefixTrace episode))
+compactBodyOnCursor {ne} {ke} {actor} {seed} {second} {third} {seedComp} {secondComp} {thirdComp}
+  episode seedCheck (MkTwoBirthRun _ _ _ a3 ending _ (RetireEmpty start) check2 _ (RetireEmpty thenState) check3 tail retired) active =
+  compactFromActualBirths {ne} {ke} {actor} {seed} {second} {third} {seedComp} {secondComp} {thirdComp}
+    episode seedCheck check2 check3 retired active
