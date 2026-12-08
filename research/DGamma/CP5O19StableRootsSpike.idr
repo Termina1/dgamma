@@ -107,3 +107,17 @@ record StableFirstRoot
   rootLocation : LocatedActionOccurrence action body
   0 rootLocatedExternal : RootOrchestrationStep nameEq (locatedTransition rootLocation)
   0 rootPrecedingInternal : NoRootOrchestration nameEq (beforeActionOccurrence rootLocation)
+
+export
+firstRootFromTape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, last : SystemState name key value world error} ->
+  {body : Transitions first last} -> {action : Action name key value world error} ->
+  {word : List (Action name key value world error)} ->
+  StableRootTape nameEq body (action :: word) -> StableFirstRoot name key world error value nameEq body action
+firstRootFromTape (TapeExternal {before} {middle} step rest root tail) =
+  MkStableFirstRoot (MkLocatedActionOccurrence before middle NoTransitions step rest Refl Refl) root NoRootOrchestrationEnd
+firstRootFromTape (TapeInternal {before} step rest excluded tail) =
+  case firstRootFromTape tail of
+    MkStableFirstRoot (MkLocatedActionOccurrence source target earlier head suffix label split) external internal =>
+      MkStableFirstRoot (MkLocatedActionOccurrence source target (MoreTransitions step earlier) head suffix label
+        (cong (MoreTransitions step) split)) external (NoRootOrchestrationStep step earlier excluded internal)
