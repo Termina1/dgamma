@@ -21,6 +21,12 @@ import Data.List
 import Data.Maybe
 import Decidable.Equality
 
+import DGamma.L2R29Occupancy
+
+import Data.List.Elem
+
+import Data.List.Quantifiers
+
 %default total
 %unbound_implicits off
 
@@ -44,3 +50,24 @@ reachedActivationQuiet (MkSystemState ambient (MkCoeffectContext entries unique)
     terminalAt entries = (0 ownUnique : UniqueKeys (bindingKeys entries)) ->
       (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (MkSystemState ambient (MkCoeffectContext entries ownUnique)) = True,
        noFailedFibers (MkSystemState ambient (MkCoeffectContext entries ownUnique)) = True)
+
+||| Inspect every actually found cell after the two original activations.
+||| Both leaves retain Root and empty dependencies; neither child returns.
+export
+0 activatedOriginalLookupFacts : (n : Nat) -> (fiber : Fiber Nat Bool (\key => Unit) Unit String) ->
+  (0 found : lookupFiber @{fst fixtureDictionaries} n (registry (activationCut 4)) = Just fiber) ->
+  (fiberParent fiber = Root, dependencies (componentDependencies (fiberComponent fiber)) = [])
+activatedOriginalLookupFacts n fiber found = choose _ allFacts
+  (lookupFiberInRegistryEntries (fst fixtureDictionaries) (registry (activationCut 4)) n fiber found)
+  where
+    property : Binding Nat (FiberAt Nat Bool (\key => Unit) Unit String) -> Type
+    property (Bind _ f) = (fiberParent f = Root, dependencies (componentDependencies (fiberComponent f)) = [])
+    0 allFacts : All property (registryFibers {name = Nat} {key = Bool} {value = \k => Unit} {world = Unit} {error = String}
+      (registry (activationCut 4)))
+    allFacts = (Refl, Refl) :: (Refl, Refl) :: (Refl, Refl) :: []
+    0 choose : (entries : List (Binding Nat (FiberAt Nat Bool (\key => Unit) Unit String))) ->
+      (0 ok : All property entries) -> Elem (Bind n fiber) entries ->
+      (fiberParent fiber = Root, dependencies (componentDependencies (fiberComponent fiber)) = [])
+    choose [] [] present = absurd present
+    choose (_ :: rest) (here :: later) Here = here
+    choose (_ :: rest) (_ :: later) (There present) = choose rest later present
