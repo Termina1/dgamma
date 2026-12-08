@@ -110,3 +110,59 @@ maxKeepsLargerLeft left right under = observe (left > right) Refl
     0 observe : (bit : Bool) -> (0 seen : (left > right) = bit) -> max left right = left
     observe True seen = rewrite seen in Refl
     observe False seen = rewrite seen in antisymmetric under (notGreater left right seen)
+
+||| The old targetPosition of each terminal root is exactly that root's
+||| physical position. The earlier different-anchor maximum is retained and
+||| proved no later than the final release cut, not silently discarded.
+export
+0 targetOnTerminalRootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} -> {pre : Transitions initial boundary} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (slot : Nat) -> (0 count : transitionCount pre = S slot) ->
+  (0 hit : Elem slot (scanReleaseOrdinals ne ke comp 0 (transitionCount pre) base)) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (rootSpecCatalog (transitionCount pre) ((seed, comp) :: roots))) ->
+  targetPosition ne ke (appendAvailability base (nativeTrailOfChain (rootRouteTrace route))) (catalogOrdinal entry) = catalogOrdinal entry
+targetOnTerminalRootRoute {name} {key} {world} {error} {value} ne ke seed comp {pre} base {roots} route slot count hit entry member =
+  case terminalRankFilters catalogOrdinal (anchorOf ne ke whole) (scanRootCatalog 0 base) tailCatalog cut ordinal (sameCut entry member)
+    before different sameCut of
+    (samePrior, otherPrior) => assemble
+      (trans (cong (filter (\e => catalogOrdinal e < ordinal && anchorOf ne ke whole (catalogOrdinal e) == anchorOf ne ke whole ordinal)) catalog)
+        (trans samePrior (filterEarlierRanks entry (rootSpecSlotOrder cut ((seed, comp) :: roots)) member)))
+      (trans (cong (filter (\e => catalogOrdinal e < ordinal && not (anchorOf ne ke whole (catalogOrdinal e) == anchorOf ne ke whole ordinal))) catalog) otherPrior)
+  where
+    0 cut : Nat
+    cut = transitionCount pre
+    0 ordinal : Nat
+    ordinal = catalogOrdinal entry
+    0 whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions pre (rootRouteTrace route))
+    whole = appendAvailability base (nativeTrailOfChain (rootRouteTrace route))
+    0 tailCatalog : List (RootCatalogEntry name key world error value)
+    tailCatalog = rootSpecCatalog cut ((seed, comp) :: roots)
+    0 catalog : scanRootCatalog 0 whole = scanRootCatalog 0 base ++ tailCatalog
+    catalog = rootRouteCatalogSplit ne ke comp base route
+    0 lower : LTE cut ordinal
+    lower = rootSpecAtOrAfter cut ((seed, comp) :: roots) entry member
+    0 before : (x : RootCatalogEntry name key world error value) -> (0 present : Elem x (scanRootCatalog 0 base)) ->
+      (catalogOrdinal x < ordinal) = True
+    before x present = fst (rankComparison (catalogOrdinal x) ordinal) (transitive (catalogBirthBeforeEnd base x present) lower)
+    0 different : (x : RootCatalogEntry name key world error value) -> (0 present : Elem x (scanRootCatalog 0 base)) ->
+      (anchorOf ne ke whole (catalogOrdinal x) == Just cut) = False
+    different x present = earlierOrdinalRejectsAnchor ne ke whole (catalogOrdinal x) cut (catalogBirthBeforeEnd base x present)
+    0 sameCut : (x : RootCatalogEntry name key world error value) -> (0 present : Elem x tailCatalog) ->
+      anchorOf ne ke whole (catalogOrdinal x) = Just cut
+    sameCut x present = trans (inheritedLastCutForRootRoute ne ke seed comp base route slot (catalogOrdinal x) count
+      (lteToLeTrue (rootSpecAtOrAfter cut ((seed, comp) :: roots) x present)) hit) (cong Just (sym count))
+    0 assemble :
+      (0 same : filter (\e => catalogOrdinal e < ordinal && anchorOf ne ke whole (catalogOrdinal e) == anchorOf ne ke whole ordinal)
+        (scanRootCatalog 0 whole) = earlierInCatalog member) ->
+      (0 other : filter (\e => catalogOrdinal e < ordinal && not (anchorOf ne ke whole (catalogOrdinal e) == anchorOf ne ke whole ordinal))
+        (scanRootCatalog 0 whole) = scanRootCatalog 0 base) -> targetPosition ne ke whole ordinal = ordinal
+    assemble same other =
+      rewrite same in rewrite other in rewrite sameCut entry member in
+      rewrite sym (rootSpecPhysicalRank cut ((seed, comp) :: roots) entry member) in
+        maxKeepsLargerLeft ordinal (fromMaybe 0 (lastReleaseCut (map catalogOrdinal (scanRootCatalog 0 base))))
+          (transitive (prefixOrdinalMaximum cut (scanRootCatalog 0 base) (catalogBirthBeforeEnd base)) lower)
