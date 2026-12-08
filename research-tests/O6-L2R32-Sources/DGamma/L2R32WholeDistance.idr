@@ -73,3 +73,22 @@ quietEarlierRootDistanceZero ne ke comp common suffix full beforeRoster entry pr
   rewrite trans (nativePrefixAnchor ne ke comp (nativeTrailOfChain common) (nativeTrailOfChain suffix) full
     (catalogOrdinal entry) (catalogBirthBeforeEnd (nativeTrailOfChain common) entry present))
     (quietPrefixAnchorNone ne ke (catalogOrdinal entry) (nativeTrailOfChain common) beforeRoster) in Refl
+
+||| Tail distances reduce to the proved exact inherited targets from R31,
+||| with native global split and exact cut transports rather than labels.
+export
+0 reachedFrameTailZero : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, final : SystemState name key value world error} -> {whole : Transitions initial final} ->
+  {roots : List (name, Component key value world error)} -> {anchor : Nat} ->
+  (frame : RoutedReleasePhaseFrame name key world error value ne ke owner seed comp roots whole anchor) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value whole) ->
+  (entry : RootCatalogEntry name key world error value) -> (0 inTail : Elem entry (rootSpecCatalog anchor ((seed, comp) :: roots))) ->
+  rootDistance ne ke full (catalogOrdinal entry) = 0
+reachedFrameTailZero ne ke owner seed comp {roots} frame full entry inTail =
+  replace {p = \tape => rootDistance ne ke tape (catalogOrdinal entry) = 0} (sym (nativeResearchTapeExact full))
+    (replace {p = \run => rootDistance ne ke (nativeTrailOfChain run) (catalogOrdinal entry) = 0} (reachedSplit frame)
+      (replace {p = \tape => rootDistance ne ke tape (catalogOrdinal entry) = 0}
+        (nativeResearchTapeExact (routedEpisodeTrail ne ke owner comp (reachedEpisode frame) (reachedRoots frame)))
+        (releasedEpisodeRootDistanceZero ne ke owner seed comp (reachedEpisode frame) (reachedRoots frame) entry
+          (replace {p = \n => Elem entry (rootSpecCatalog n ((seed, comp) :: roots))} (sym (reachedCut frame)) inTail))))
