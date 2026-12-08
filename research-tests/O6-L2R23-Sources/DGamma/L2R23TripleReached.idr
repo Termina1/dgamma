@@ -9,7 +9,10 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R3ForcedClosure
 import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Phase
 import DGamma.L2R6ForcedScan
 import DGamma.L2R20RetireNormalize
 import DGamma.L2R20RetireScans
@@ -25,6 +28,7 @@ import DGamma.L2R23TwoDelayPhases
 import DGamma.L2R23TripleMotion
 import DGamma.L2R23ChainWord
 import Data.List
+import Data.List.Elem
 import Data.Maybe
 import Data.Nat
 import Decidable.Equality
@@ -77,3 +81,16 @@ public export
 tripleCursorTrail run = orderedWholeTrail {nameEq = fst triDictionaries} {keyEq = snd triDictionaries} {seed = 4} {firstComp = triLeaf (Just 0)}
   triBase (gRoot4 triChecks) (twoRunObservation triBase (\bound => fst (tripleIndependentReleases bound))
     (\bound => snd (tripleIndependentReleases bound)) run)
+
+||| Native motion together with a source-constructed phase family at any
+||| of its cursors. Keep the cursor abstract until it is consumed; there is
+||| no reduction of the entire three-hop result to compute a phase.
+public export
+record TriplePhasedMotion where
+  constructor MkTriplePhasedMotion
+  tripleHops : TwoDelayPath Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+    5 7 0 (triLeaf (Just 1)) (triLeaf (Just 2)) tripleSeedPrefix tripleNativeCursor
+  0 phaseAtTripleCursor : {p, q, r : Nat} ->
+    (run : TwoBirthRun Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+      5 7 0 (triLeaf (Just 1)) (triLeaf (Just 2)) p q r (triState 6)) ->
+    RetireSchedulePhaseFamily (fst triDictionaries) (snd triDictionaries) (tripleCursorTrail run)
