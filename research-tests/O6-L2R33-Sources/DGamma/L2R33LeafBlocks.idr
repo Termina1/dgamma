@@ -165,3 +165,12 @@ parentBeforeLeaf5 past parent ext early5 obs = MkBlockBefore (appendTransitions 
   where
     0 opening5 : Transitions (afterFinish4 ext) (afterBegin5 ext)
     opening5 = MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) LBeginTag (begin5Checked ext)) NoTransitions
+
+||| The two leaf packets are contiguous at their exact shared reached cut.
+export
+0 leaf4BeforeLeaf5 : {0 first, source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first source) -> (ext : LeafActivations source) ->
+  (0 early4 : NoLifecycleBy 4 past) -> (0 early5 : NoLifecycleBy 5 past) -> (0 obs : LeafBlockObservations ext) ->
+  BlockBefore Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendTransitions past (activationTrace ext)) 4 5 (leaf4Block past ext early4 obs) (leaf5Block past ext early5 obs)
+leaf4BeforeLeaf5 past ext early4 early5 obs = MkBlockBefore NoTransitions Refl
