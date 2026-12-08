@@ -45,3 +45,18 @@ oldBirthInActivations past ext birth = case classifyNativeAppend past (activatio
       (locatedSatisfiesWord (\action => isLifecycleAction action = True) (Refl :: Refl :: Refl :: Refl :: [])
         (MkLocatedActionOccurrence (actionBeforeState birth) (actionAfterState birth) between
           (locatedTransition birth) (afterActionOccurrence birth) (locatedAction birth) exact))
+
+||| A birth in the old prefix is strictly before the first appended edge;
+||| the bound counts the actual prefix, selected edge and exact remainder.
+export
+0 prefixLocationBound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, cut, end : SystemState name key value world error} ->
+  {0 past : Transitions first cut} -> {0 tail : Transitions cut end} ->
+  {0 action : Action name key value world error} ->
+  (occ : LocatedActionOccurrence action (appendTransitions past tail)) ->
+  (location : NativePrefixLocation past {tail = tail} occ) -> LT (locatedActionOrdinal occ) (transitionCount past)
+prefixLocationBound occ location = replace {p = LT (locatedActionOrdinal occ)}
+  (trans (plusSuccRightSucc (locatedActionOrdinal occ) (transitionCount (untilCut location)))
+    (trans (sym (releaseAppendCount (beforeActionOccurrence occ) (MoreTransitions (locatedTransition occ) (untilCut location))))
+      (cong transitionCount (prefixDecomposition location))))
+  (LTESucc (lteAddRight (locatedActionOrdinal occ)))
