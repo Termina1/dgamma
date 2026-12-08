@@ -97,3 +97,31 @@ baTerminalWithActive early late birth4 birth5 active =
     (fst (baBothPhases early late birth4 birth5)) (snd (baBothPhases early late birth4 birth5))
     (baPlaced early late birth4 birth5 active)
     (fst (baProductionCoverage early late birth4 birth5 active)) (snd (baProductionCoverage early late birth4 birth5 active))
+
+||| Read the checked equations of this particular replay-built route and
+||| obtain end activity from its actual connected snapshot path.
+export
+0 certifyReachedLicensedRoute : {final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  (0 braid : ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 1 (controlScheduleRun False) (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route))) ->
+  PlacedLicensedTerminal final (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route))
+certifyReachedLicensedRoute {final} route braid =
+  onReleaseHead {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} (terminalOf final) route
+    (\early, afterB => onReleaseHead {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} (\tail => terminalOf final (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (registry (controlScheduleState False 1))} 2 early tail)) afterB
+      (\late, afterA => onReleaseBoundary {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} (\tail => terminalOf final (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (registry (controlScheduleState False 1))} 2 early (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (deleteBinding @{fst fixtureDictionaries} 2 (registry (controlScheduleState False 1)))} 1 late tail))) afterA
+        (\roots => onRootHead {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} (\tail => terminalOf final (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (registry (controlScheduleState False 1))} 2 early (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (deleteBinding @{fst fixtureDictionaries} 2 (registry (controlScheduleState False 1)))} 1 late (ReleasesDone {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} tail)))) roots
+          (\middle, birth4, rest => onRootHead {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} (\tail => terminalOf final (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (registry (controlScheduleState False 1))} 2 early (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (deleteBinding @{fst fixtureDictionaries} 2 (registry (controlScheduleState False 1)))} 1 late (ReleasesDone {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} (RootStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = baCut 2} 4 (anchorComponent True) birth4 tail))))) rest
+            (\second, birth5, done => onRootsEnd {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} (\end, tail => terminalOf end
+              (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (registry (controlScheduleState False 1))} 2 early (ReleaseStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = (deleteBinding @{fst fixtureDictionaries} 2 (registry (controlScheduleState False 1)))} 1 late (ReleasesDone {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} (RootStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = baCut 2} 4 (anchorComponent True) birth4 (RootStep {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {source = middle} 5 (anchorComponent False) birth5 tail)))))) done (baTerminalWithActive early late birth4 birth5)))))) active
+  where
+    0 terminalOf : (end : SystemState Nat Bool (\k => Unit) Unit String) ->
+      ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+      (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1)) [2,1] [(4, anchorComponent True), (5, anchorComponent False)] end -> Type
+    terminalOf end actual = (0 quiet : supportedActiveAt @{fst fixtureDictionaries} 0 end = True) ->
+      PlacedLicensedTerminal end (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace actual))
+    0 active : supportedActiveAt @{fst fixtureDictionaries} 0 final = True
+    active = trans (sym (activeByExtensional {first = controlScheduleState False 5} {last = final} (fst fixtureDictionaries) 0
+      (snapshotIntoExtensional (fst fixtureDictionaries) (controlScheduleState False 5) final (braidSnapshot braid)))) Refl
