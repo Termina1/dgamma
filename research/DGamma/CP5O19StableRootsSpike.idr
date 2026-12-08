@@ -270,3 +270,16 @@ nativeBlockRootTape : {name, key, world, error : Type} -> {value : key -> Type} 
   (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
   (word : List (Action name key value world error) ** StableRootTape nameEq (blockBody block) word)
 nativeBlockRootTape {nameEq} block = nativeStableRootTape nameEq (blockStart block) (blockBody block)
+
+||| Build an executable bearing map for a native actor order. The dependent
+||| word is scanned on the precise block returned by the owning decomposition.
+export
+nativeBlockMarked : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (order : List name) ->
+  ((actor : name) -> Elem actor order -> LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
+  name -> Bool
+nativeBlockMarked {nameEq} order locate actor = case isElem @{nameEq} actor order of
+  No absent => False
+  Yes member => hasExternalWord (fst (nativeBlockRootTape (locate actor member)))
