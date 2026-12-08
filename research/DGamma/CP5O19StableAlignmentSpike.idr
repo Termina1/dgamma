@@ -112,3 +112,11 @@ data UniqueActors : {a : Type} -> List a -> Type where
 dropExposesMember (_ :: _) Here member = There member
 dropExposesMember (_ :: _) (There _) Here = Here
 dropExposesMember (_ :: tail) (There pos) (There member) = There (dropExposesMember tail pos member)
+
+0 otherActorSurvives : {a : Type} -> {x, y : a} -> (source : List a) ->
+  (pos : Elem x source) -> Not (y = x) -> Elem y source -> Elem y (dropElem source pos)
+otherActorSurvives (_ :: _) Here distinct Here = void (distinct Refl)
+otherActorSurvives (_ :: _) Here distinct (There later) = later
+otherActorSurvives (_ :: _) (There _) distinct Here = Here
+otherActorSurvives (_ :: tail) (There pos) distinct (There later) =
+  There (otherActorSurvives tail pos distinct later)
