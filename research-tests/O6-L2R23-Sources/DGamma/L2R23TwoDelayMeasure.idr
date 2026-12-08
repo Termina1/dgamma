@@ -139,3 +139,28 @@ twoDelayCatalog {name} {key} {world} {error} {value} {ne} {ke} {seed} {second} {
           (beforeThirdRun run) (thirdCheck run) (afterThirdTrace run))
           (cong (MkRootCatalogEntry thirdSlot third thirdComp ::)
             (snd (chainRetireGap thirdComp (S thirdSlot) (afterThirdRun run))))))
+
+||| Consume the ordered rank through a compiler-owned explicit catalog
+||| observation. No equality of the membership proof before/after transport.
+export
+0 targetAtObservedRank : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {trace : Transitions initial final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (cut : Nat) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (0 anchors : (entry : RootCatalogEntry name key world error value) -> (0 appears : Elem entry (scanRootCatalog 0 trail)) ->
+    anchorOf ne ke trail (catalogOrdinal entry) = Just cut) ->
+  (entries : List (RootCatalogEntry name key world error value)) -> (0 catalog : scanRootCatalog 0 trail = entries) ->
+  (entry : RootCatalogEntry name key world error value) -> (0 member : Elem entry entries) ->
+  targetPosition ne ke trail (catalogOrdinal entry) = cut + length (earlierInCatalog member)
+targetAtObservedRank ne ke cut trail anchors entries catalog entry member =
+  case sharedCutFilters catalogOrdinal (anchorOf ne ke trail) entries cut (catalogOrdinal entry)
+    (anchorHere entry member) anchorHere of
+    (sameAnchor, noDifferent) => targetFromObservedRanks ne ke trail (catalogOrdinal entry) cut (earlierInCatalog member)
+      (anchorHere entry member)
+      (filterOverCatalog (\e => catalogOrdinal e < catalogOrdinal entry && anchorOf ne ke trail (catalogOrdinal e) == anchorOf ne ke trail (catalogOrdinal entry))
+        catalog (trans sameAnchor (filterEarlierRanks entry (replace {p = SlotOrder 0} catalog (nativeSlotOrder 0 trail)) member)))
+      (filterOverCatalog (\e => catalogOrdinal e < catalogOrdinal entry && not (anchorOf ne ke trail (catalogOrdinal e) == anchorOf ne ke trail (catalogOrdinal entry)))
+        catalog noDifferent)
+  where
+    0 anchorHere : (r : RootCatalogEntry name key world error value) -> (0 appears : Elem r entries) -> anchorOf ne ke trail (catalogOrdinal r) = Just cut
+    anchorHere r appears = anchors r (replace {p = Elem r} (sym catalog) appears)
