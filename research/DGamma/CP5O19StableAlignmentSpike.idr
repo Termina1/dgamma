@@ -81,3 +81,16 @@ bearingCongTail marked x {xs} {ys} eq =
       (trans eq (sym (bearingConsFree marked x ys free)))
     Right bearing => trans (bearingConsMarked marked x xs bearing)
       (trans (cong (x ::) eq) (sym (bearingConsMarked marked x ys bearing)))
+
+export
+0 exchangeBearingOrder : {a : Type} -> {marked : a -> Bool} -> {source, goal : List a} ->
+  StableExchange marked source goal -> bearingOrder marked source = bearingOrder marked goal
+exchangeBearingOrder {marked} (ExchangeFree [] left right back (Left free)) =
+  trans (bearingConsFree marked left (right :: back) free)
+    (bearingCongTail marked right {xs = back} {ys = left :: back} (sym (bearingConsFree marked left back free)))
+exchangeBearingOrder {marked} (ExchangeFree [] left right back (Right free)) =
+  trans (bearingCongTail marked left {xs = right :: back} {ys = back} (bearingConsFree marked right back free))
+    (sym (bearingConsFree marked right (left :: back) free))
+exchangeBearingOrder {marked} (ExchangeFree (x :: front) left right back allowed) =
+  bearingCongTail marked x {xs = front ++ (left :: right :: back)} {ys = front ++ (right :: left :: back)}
+    (exchangeBearingOrder (ExchangeFree front left right back allowed))
