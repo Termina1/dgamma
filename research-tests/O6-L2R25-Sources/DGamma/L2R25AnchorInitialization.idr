@@ -1,0 +1,39 @@
+module DGamma.L2R25AnchorInitialization
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import Prelude.EqOrd
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.L2R24SourcePremises
+import DGamma.L2R2SmallStates
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R19Root5Passage
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Equality.Core
+
+%default total
+%unbound_implicits off
+
+||| Literal construction order of the old seeded registry. These are
+||| candidate snapshots, not yet proof that the four actions can fire.
+public export
+initializerState : Nat -> SystemState Nat Bool (\key => Unit) Unit String
+initializerState 0 = MkSystemState () emptyContext
+initializerState 1 = MkSystemState ()
+  (insertBinding @{fst fixtureDictionaries} 0 (freshFiber (smallComponent False) Root) emptyContext Refl)
+initializerState 2 = MkSystemState ()
+  (insertBinding @{fst fixtureDictionaries} 3 (freshFiber (smallComponent False) (ChildOf 0)) (insertBinding @{fst fixtureDictionaries} 0 (freshFiber (smallComponent False) Root) emptyContext Refl) Refl)
+initializerState 3 = MkSystemState ()
+  (insertBinding @{fst fixtureDictionaries} 2 (freshFiber (anchorComponent False) (ChildOf 0)) (insertBinding @{fst fixtureDictionaries} 3 (freshFiber (smallComponent False) (ChildOf 0))
+    (insertBinding @{fst fixtureDictionaries} 0 (freshFiber (smallComponent False) Root) emptyContext Refl) Refl) Refl)
+initializerState _ = anchorState 0
