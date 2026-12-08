@@ -102,3 +102,23 @@ retireRetainsDeclaration {before = MkSystemState ambient source} {afterState} re
           (lookupReplacedFiber @{ne} actor old (retireFiber old) source found)))
           (trans (cong Just (cong2 (,) (fiberParentRetireHint old) (fiberComponentRetire old)))
             (cong declarationView (sym (trans (lookupFiberDecEqCoherent reader ne actor source) found))))
+
+||| An arbitrary native pre that never removes/rebirths this name, in
+||| the subdomain where its only own operations are Retires. The evidence
+||| tests labels only; it predicts no end fiber, registry, or scanner result.
+export
+0 retireForeignPrefixRetainsDeclaration : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (reader : DecEq name) -> (actor : name) -> (pre : Transitions first last) ->
+  (0 harmless : All (\action => Either (Not (actor = actionOwner action)) (action = ORetire actor)) (chainWord pre)) ->
+  declarationAt reader actor last = declarationAt reader actor first
+retireForeignPrefixRetainsDeclaration reader actor NoTransitions [] = Refl
+retireForeignPrefixRetainsDeclaration {first} reader actor (MoreTransitions (Fired {afterState = mid} ne ke action tag checked) tail) (safe :: rest) =
+  trans (retireForeignPrefixRetainsDeclaration reader actor tail rest) (localSafe safe)
+  where
+    0 localSafe : (0 safe : Either (Not (actor = actionOwner action)) (action = ORetire actor)) ->
+      declarationAt reader actor mid = declarationAt reader actor first
+    localSafe (Left foreign) = cong declarationView
+      (foreignLookupSeenAcrossNative reader actor (Fired {before = first} {afterState = mid} ne ke action tag checked) foreign)
+    localSafe (Right equality) = retireRetainsDeclaration reader actor
+      (Fired {before = first} {afterState = mid} ne ke action tag checked) equality
