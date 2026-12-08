@@ -62,3 +62,11 @@ r215LeftOnlyLocated _ Here = r213LeftOnlyLeftBlock
 r215LeftOnlyLocated _ (There later) = case later of
   Here => r213LeftOnlyRightBlock
   There missing => absurd missing
+
+export
+0 r215LeftOnlyFreeRight : nativeBlockMarked [4,0] r215LeftOnlyLocated 0 = False
+r215LeftOnlyFreeRight = trans (nativeBlockMarkCorrect [4,0] r215PairActorsUnique r215LeftOnlyLocated 0 (There Here))
+  (cong hasExternalWord (sameNativeRootWord
+    (sameExternalOrchestrationReflexiveSpike (the (DecEq Nat) %search) (blockBody r213LeftOnlyRightBlock))
+    (snd (nativeBlockRootTape r213LeftOnlyRightBlock))
+    (freeTape (o19ExpandedCoreNoRoot (fst r213PairRightGrammar)))))
