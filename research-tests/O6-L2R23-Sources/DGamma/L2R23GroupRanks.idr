@@ -66,3 +66,15 @@ nativeGroupCommonAnchor {name} {key} {world} {error} {value} {ne} {ke} {seed} {s
       LTE (catalogOrdinal seedEntry) (catalogOrdinal r)
     seedLe _ Here = reflexive
     seedLe r (There found) = lteSuccLeft (fst (actualLaterMembers run (S (catalogOrdinal seedEntry)) r found))
+
+||| A finite catalog in strict physical order (successor of the preceding
+||| ordinal is the next lower bound). Derived below from the native scan.
+public export
+data SlotOrder : {name, key, world, error : Type} -> {value : key -> Type} ->
+  Nat -> List (RootCatalogEntry name key world error value) -> Type where
+  SlotEnd : {name, key, world, error : Type} -> {value : key -> Type} -> {floor : Nat} ->
+    SlotOrder {name} {key} {world} {error} {value} floor []
+  SlotBirth : {name, key, world, error : Type} -> {value : key -> Type} -> {floor : Nat} ->
+    {entry : RootCatalogEntry name key world error value} -> {later : List (RootCatalogEntry name key world error value)} ->
+    (0 atOrAfter : LTE floor (catalogOrdinal entry)) ->
+    SlotOrder (S (catalogOrdinal entry)) later -> SlotOrder floor (entry :: later)
