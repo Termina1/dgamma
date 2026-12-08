@@ -64,3 +64,31 @@ record LeafActivationReplay (0 source : SystemState Nat Bool (\key => Unit) Unit
   0 finish4Snapshot : runtimeSnapshot (afterFinish4 leafReplay) = runtimeSnapshot (activationCut 2)
   0 begin5Snapshot : runtimeSnapshot (afterBegin5 leafReplay) = runtimeSnapshot (activationCut 3)
   0 finish5Snapshot : runtimeSnapshot (afterFinish5 leafReplay) = runtimeSnapshot (activationCut 4)
+
+||| Re-run the checked continuation on this actual admitted source; every
+||| successor supplies the next well-formedness proof. No supplied final
+||| success, final equality, or final activity premise.
+export
+0 replayLeafActivation : (source : SystemState Nat Bool (\k => Unit) Unit String) ->
+  (0 same : runtimeSnapshot (registeredState 12) = runtimeSnapshot source) ->
+  (0 valid : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} source = True) ->
+  LeafActivationReplay source
+replayLeafActivation source same valid =
+  case originalCheckedActivation of
+    (oldB4, oldF4, oldB5, oldF5) =>
+      case checkedAcrossSnapshot (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 4) LBeginTag
+        (registeredState 12) (activationCut 1) source oldB4 same valid of
+        MkCheckedSnapshotStep opened4 b4 s1 =>
+          case checkedAcrossSnapshot (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 4) LFinishTag
+            (activationCut 1) (activationCut 2) opened4 oldF4 (sym s1)
+            (checkedActionTargetValid (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 4) source opened4 LBeginTag b4) of
+            MkCheckedSnapshotStep finished4 f4 s2 =>
+              case checkedAcrossSnapshot (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) LBeginTag
+                (activationCut 2) (activationCut 3) finished4 oldB5 (sym s2)
+                (checkedActionTargetValid (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 4) opened4 finished4 LFinishTag f4) of
+                MkCheckedSnapshotStep opened5 b5 s3 =>
+                  case checkedAcrossSnapshot (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 5) LFinishTag
+                    (activationCut 3) (activationCut 4) opened5 oldF5 (sym s3)
+                    (checkedActionTargetValid (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) finished4 opened5 LBeginTag b5) of
+                    MkCheckedSnapshotStep finished5 f5 s4 =>
+                      MkLeafActivationReplay (MkLeafActivations opened4 finished4 opened5 finished5 b4 f4 b5 f5) s1 s2 s3 s4
