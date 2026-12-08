@@ -64,3 +64,27 @@ nativeFlattenBound f p items each n member = carry [] items (\_, absent => absur
     carry acc (source :: rest) fromAcc fromRest v found =
       carry (acc ++ f source) rest (appendBound acc (f source) fromAcc (fromRest source Here))
         (\next, there => fromRest next (There there)) v found
+
+||| Any authentic hit from one included catalog entry belongs to the
+||| flattened scan, regardless of earlier or later catalog entries.
+export
+0 nativeFlattenHit : {a, b : Type} -> (f : a -> List b) -> (items : List a) ->
+  (item : a) -> (0 member : Elem item items) -> (n : b) ->
+  (0 hit : Elem n (f item)) -> Elem n (concatMap f items)
+nativeFlattenHit f items item member n hit = carry item [] items member hit
+  where
+    0 appendR : (l, r : List b) -> (0 here : Elem n r) -> Elem n (l ++ r)
+    appendR [] r here = here
+    appendR (_ :: l) r here = There (appendR l r here)
+    0 appendL : (l, r : List b) -> (0 here : Elem n l) -> Elem n (l ++ r)
+    appendL [] r here = absurd here
+    appendL (_ :: l) r Here = Here
+    appendL (_ :: l) r (There later) = There (appendL l r later)
+    0 retains : (acc : List b) -> (rest : List a) ->
+      (0 found : Elem n acc) -> Elem n (foldl (\prior, e => prior ++ f e) acc rest)
+    retains acc [] found = found
+    retains acc (head :: rest) found = retains (acc ++ f head) rest (appendL acc (f head) found)
+    0 carry : (wanted : a) -> (acc : List b) -> (rest : List a) ->
+      (0 inRest : Elem wanted rest) -> (0 known : Elem n (f wanted)) -> Elem n (foldl (\prior, e => prior ++ f e) acc rest)
+    carry wanted acc (_ :: rest) Here known = retains (acc ++ f wanted) rest (appendR acc (f wanted) known)
+    carry wanted acc (head :: rest) (There later) known = carry wanted (acc ++ f head) rest later known
