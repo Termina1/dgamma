@@ -22,6 +22,8 @@ import Data.DPair
 import Data.List
 import Decidable.Equality
 
+import Data.Fin
+
 %default total
 %unbound_implicits off
 
@@ -46,3 +48,19 @@ rootRouteEndValid ne ke (RootStep n comp checked rest) valid = rootRouteEndValid
 releaseRouteEndValid ne ke (ReleasesDone roots) valid = rootRouteEndValid ne ke roots valid
 releaseRouteEndValid ne ke (ReleaseStep child checked rest) valid = releaseRouteEndValid ne ke rest
   (checkedActionTargetValid ne ke (ORemove child) _ _ ORemoveTag checked)
+
+||| Real continuation of the actual A-last producer output. The original
+||| snapshot equation is concrete; the other leg is the braid's own proof.
+export
+0 reachedReplay : (final : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  (0 braid : ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 1 (controlScheduleRun False)
+    (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route))) ->
+  LeafActivationReplay final
+reachedReplay final route braid = replayLeafActivation final
+  (trans originalToFalseSnapshot (braidSnapshot braid))
+  (releaseRouteEndValid (fst fixtureDictionaries) (snd fixtureDictionaries) route
+    (checkedTransitionTargetValid (controlScheduleEdge False 0)))
