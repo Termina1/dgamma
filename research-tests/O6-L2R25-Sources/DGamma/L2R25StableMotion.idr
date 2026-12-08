@@ -92,3 +92,18 @@ export
 appendStableMotion (StableIdle run) next = next
 appendStableMotion (StableHop via local external endpoint one more) next =
   StableHop via local external endpoint one (appendStableMotion more next)
+
+||| Compose the observed whole external order and the actual endpoint
+||| relation, rather than compare reified evaluation results.
+export
+0 stableMotionAgreement : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, before, ending : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {n : Nat} ->
+  {old : Transitions first before} -> {new : Transitions first ending} ->
+  {from : StableSchedule ne ke owner eligible base n old} -> {to : StableSchedule ne ke owner eligible base n new} ->
+  StableMotion from to -> (SameExternalOrchestration ne old new, RegistryExtensional name key world error value ne before ending)
+stableMotionAgreement {ne} {old} (StableIdle run) =
+  (sameExternalOrchestrationReflexiveSpike ne old, MkRegistryExtensional Refl (\_ => Refl))
+stableMotionAgreement {ne} (StableHop via local external endpoint one more) = case stableMotionAgreement more of
+  (sameLater, endLater) => (sameExternalOrchestrationTransitiveSpike ne external sameLater, extensionalTransitive endpoint endLater)
