@@ -25,6 +25,7 @@ import DGamma.L2R29PhysicalWord
 import DGamma.L2R29MoveCut
 import DGamma.L2R29Occupancy
 import DGamma.L2R29TwoCuts
+import DGamma.L2R29TwoHopElim
 import Data.Fin
 import Data.List
 import Data.List.Quantifiers
@@ -87,3 +88,15 @@ registeredTwoMoveSurvivor {mid} first second = case registeredTwoMoveCuts first 
   where
     0 middleWord : (0 atNine : length (prefixWord first) = 9) -> nativeActionWord mid = swapAdjacentAt 9 registeredLabels
     middleWord atNine = trans (moveUpdatesPhysicalWord first 9 atNine) (cong (swapAdjacentAt 9) registeredLabelsExact)
+
+||| The zero budget forces exactly two native moves, so every scalar-zero
+||| endpoint realizes the surviving word. There is no middle phase premise.
+export
+0 registeredEveryZeroWord : {final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {endRun : Transitions (registeredState 0) final} ->
+  {endpoint : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) endRun} ->
+  (it : DistanceIteration (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail endpoint) ->
+  (0 zero : totalDistance (fst fixtureDictionaries) (snd fixtureDictionaries) endpoint = 0) ->
+  nativeActionWord endpoint = bothRawSwapsWord
+registeredEveryZeroWord it zero = onExactlyTwoMoves it (registeredZeroCostsTwoHops it zero)
+  (\first, second => registeredTwoMoveSurvivor first second)
