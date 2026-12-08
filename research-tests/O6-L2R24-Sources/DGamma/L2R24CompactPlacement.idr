@@ -164,3 +164,47 @@ compactBodyOnCursor {ne} {ke} {actor} {seed} {second} {third} {seedComp} {second
   episode seedCheck (MkTwoBirthRun _ _ _ a3 ending _ (RetireEmpty start) check2 _ (RetireEmpty thenState) check3 tail retired) active =
   compactFromActualBirths {ne} {ke} {actor} {seed} {second} {third} {seedComp} {secondComp} {thirdComp}
     episode seedCheck check2 check3 retired active
+
+||| Placement on this exact actual compact cursor. The entire catalog is
+||| generated from the same structural cursor, and its common release comes
+||| from the common history; not a single target member is an input.
+export
+0 compactPlacedOnCursor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, seed, second, third : name} ->
+  {seedComp, secondComp, thirdComp : Component key value world error} -> {r : Nat} ->
+  {initial, boundary, first : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace episode)) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke actor seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (0 skipSecond : (b : Nat) -> scanReleaseOrdinals ne ke secondComp 0 b base = []) ->
+  (0 skipThird : (b : Nat) -> scanReleaseOrdinals ne ke thirdComp 0 b base = []) ->
+  (run : TwoBirthRun name key world error value ne ke second third actor secondComp thirdComp 0 0 r first) ->
+  (0 active : supportedActiveAt @{ne} actor (runEnd run) = True) ->
+  PlacedBundle name key world error value ne ke
+    (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck
+      (twoRunObservation base skipSecond skipThird run)) (transitionCount (episodePrefixTrace episode))
+compactPlacedOnCursor {name} {key} {world} {error} {value} {ne} {ke} {actor} {seed} {second} {third}
+  {seedComp} {secondComp} {thirdComp} {boundary} {first} episode base ready seedCheck skipSecond skipThird run active =
+  case compactBodyOnCursor {ne} {ke} {actor} {seed} {second} {third} {seedComp} {secondComp} {thirdComp} episode seedCheck run active of
+    MkCompactBirthBody member births starts allBirths =>
+      MkPlacedBundle (OInsert seed Root seedComp) cut member births starts
+        (trans allBirths (sym (trans (placedCatalogAllAt ne ke cut actual each) catalog)))
+  where
+    0 cut : Nat
+    cut = transitionCount (episodePrefixTrace episode)
+    0 actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions (episodePrefixTrace episode) (MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck)
+        (twoRunTrace run)))
+    actual = orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck
+      (twoRunObservation base skipSecond skipThird run)
+    0 each : (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (scanRootCatalog 0 actual)) ->
+      anchorOf ne ke actual (catalogOrdinal item) = Just cut
+    each item appears = trans (nativeGroupCommonAnchor {ne} {ke} {seed} {owner = actor} {seedComp} base ready seedCheck
+        (twoRunObservation base skipSecond skipThird run) item appears) (cong Just (sym (releaseCompletesPrefix ready)))
+    0 catalog : scanRootCatalog 0 actual =
+      [MkRootCatalogEntry cut seed seedComp, MkRootCatalogEntry (S cut) second secondComp, MkRootCatalogEntry (S (S cut)) third thirdComp]
+    catalog = trans (twoDelayCatalog {ne} {ke} {seed} {second} {third} {owner = actor} {seedComp} {secondComp} {thirdComp}
+        base ready seedCheck skipSecond skipThird run)
+      (cong (\c => [MkRootCatalogEntry c seed seedComp, MkRootCatalogEntry (S c) second secondComp, MkRootCatalogEntry (S (S c)) third thirdComp])
+        (sym (releaseCompletesPrefix ready)))
