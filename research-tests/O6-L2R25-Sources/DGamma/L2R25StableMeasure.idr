@@ -13,6 +13,7 @@ import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R5RootCatalog
 import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
 import DGamma.L2R8NativeWords
 import DGamma.L2R20RetireScans
 import DGamma.L2R22ArbitraryGroup
@@ -69,3 +70,24 @@ sumDelayCons head tail = shift head tail
     shift acc [] = sym (plusZeroRightNeutral acc)
     shift acc (x :: xs) = trans (shift (acc + x) xs)
       (trans (sym (plusAssociative acc x (foldl (+) 0 xs))) (cong (acc +) (sym (shift x xs))))
+
+||| Every delay contributes exactly once for each later root, including the
+||| delay prefixes propagated by earlier moves. This is measured on the
+||| actual native word and proved for an arbitrary entering delay count.
+export
+0 weightNativeDelays : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {trace : Transitions first last} -> (d : Nat) -> (run : StableSchedule ne ke owner eligible base n trace) ->
+  sum (nativeDelayVector d (chainWord trace)) = n * d + stableDelaySum run
+weightNativeDelays d (StableEnd state) = Refl
+weightNativeDelays d (StableWait {n} {rest} edge later) =
+  trans (weightNativeDelays (S d) later)
+    (trans (cong (\count => count + stableDelaySum later) (trans (multRightSuccPlus n d) (plusCommutative n (n * d))))
+      (trans (sym (plusAssociative (n * d) n (stableDelaySum later))) (cong (n * d +) (sym (waitSum edge later)))))
+weightNativeDelays {first} d (StableBirth {n} {mid} {rest} root comp checked noRelease foreign separate later) =
+  trans (sumDelayCons d (nativeDelayVector d (chainWord rest)))
+    (trans (cong (d +) (weightNativeDelays d later))
+      (trans (plusAssociative d (n * d) (stableDelaySum later))
+        (cong ((d + n * d) +) (sym (birthSum {first} {mid} root comp checked noRelease foreign separate later)))))
