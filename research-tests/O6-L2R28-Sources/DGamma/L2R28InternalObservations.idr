@@ -89,3 +89,60 @@ controlScheduleEndpoint True = MkRegistryExtensional Refl matchBA
     matchBA 4 = Refl
     matchBA 5 = Refl
     matchBA (S (S (S (S (S (S later)))))) = Refl
+
+||| This is the actual frozen external orchestration relation, not merely
+||| a list of root labels. The skipped controls have a real actor owner in
+||| each of their separately operated registries; no other edge is skipped.
+export
+0 controlScheduleExternal : (order : Bool) -> SameExternalOrchestration (fst fixtureDictionaries)
+  registeredRun (controlScheduleRun order)
+controlScheduleExternal False = sameExternalAppendSpike (fst fixtureDictionaries)
+  (sameExternalOrchestrationReflexiveSpike (fst fixtureDictionaries) commonControlPrefix)
+ (SkipLeftInternal (registeredEdge 7) (MoreTransitions (registeredEdge 8) (MoreTransitions (registeredEdge 9) (MoreTransitions (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions))))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (registeredEdge 7) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipLeftInternal (registeredEdge 8) (MoreTransitions (registeredEdge 9) (MoreTransitions (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions)))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (registeredEdge 8) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipLeftInternal (registeredEdge 9) (MoreTransitions (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (registeredEdge 9) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipRightInternal (controlScheduleEdge False 0) (MoreTransitions (controlScheduleEdge False 1) (MoreTransitions (controlScheduleEdge False 2) (MoreTransitions (controlScheduleEdge False 3) (MoreTransitions (controlScheduleEdge False 4) NoTransitions))))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (controlScheduleEdge False 0) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipRightInternal (controlScheduleEdge False 1) (MoreTransitions (controlScheduleEdge False 2) (MoreTransitions (controlScheduleEdge False 3) (MoreTransitions (controlScheduleEdge False 4) NoTransitions)))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (controlScheduleEdge False 1) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipRightInternal (controlScheduleEdge False 2) (MoreTransitions (controlScheduleEdge False 3) (MoreTransitions (controlScheduleEdge False 4) NoTransitions))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (controlScheduleEdge False 2) root))
+      (Refl {x = Just (the Nat 0)})))
+ (MatchExternalInput (registeredAction 10) (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions) (RootInsertStep Refl)
+   (controlScheduleEdge False 3) (MoreTransitions (controlScheduleEdge False 4) NoTransitions) (RootInsertStep Refl) Refl Refl
+ (MatchExternalInput (registeredAction 11) (registeredEdge 11) NoTransitions (RootInsertStep Refl)
+   (controlScheduleEdge False 4) NoTransitions (RootInsertStep Refl) Refl Refl
+   SameExternalOrchestrationEnd))))))))
+controlScheduleExternal True = sameExternalAppendSpike (fst fixtureDictionaries)
+  (sameExternalOrchestrationReflexiveSpike (fst fixtureDictionaries) commonControlPrefix)
+ (SkipLeftInternal (registeredEdge 7) (MoreTransitions (registeredEdge 8) (MoreTransitions (registeredEdge 9) (MoreTransitions (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions))))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (registeredEdge 7) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipLeftInternal (registeredEdge 8) (MoreTransitions (registeredEdge 9) (MoreTransitions (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions)))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (registeredEdge 8) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipLeftInternal (registeredEdge 9) (MoreTransitions (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (registeredEdge 9) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipRightInternal (controlScheduleEdge True 0) (MoreTransitions (controlScheduleEdge True 1) (MoreTransitions (controlScheduleEdge True 2) (MoreTransitions (controlScheduleEdge True 3) (MoreTransitions (controlScheduleEdge True 4) NoTransitions))))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (controlScheduleEdge True 0) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipRightInternal (controlScheduleEdge True 1) (MoreTransitions (controlScheduleEdge True 2) (MoreTransitions (controlScheduleEdge True 3) (MoreTransitions (controlScheduleEdge True 4) NoTransitions)))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (controlScheduleEdge True 1) root))
+      (Refl {x = Just (the Nat 0)})))
+ (SkipRightInternal (controlScheduleEdge True 2) (MoreTransitions (controlScheduleEdge True 3) (MoreTransitions (controlScheduleEdge True 4) NoTransitions))
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner (fst fixtureDictionaries) (controlScheduleEdge True 2) root))
+      (Refl {x = Just (the Nat 0)})))
+ (MatchExternalInput (registeredAction 10) (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions) (RootInsertStep Refl)
+   (controlScheduleEdge True 3) (MoreTransitions (controlScheduleEdge True 4) NoTransitions) (RootInsertStep Refl) Refl Refl
+ (MatchExternalInput (registeredAction 11) (registeredEdge 11) NoTransitions (RootInsertStep Refl)
+   (controlScheduleEdge True 4) NoTransitions (RootInsertStep Refl) Refl Refl
+   SameExternalOrchestrationEnd))))))))
