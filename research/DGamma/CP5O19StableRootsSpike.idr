@@ -6,6 +6,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5O19RootInputSeparationSpike
+import DGamma.CP5O19AttachedPairsSpike
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -185,3 +186,10 @@ classifyStableRemove nameEq before step actor exact = case observeStableCell (lo
     RootRetireStep fiber found root wrong => case trans (sym exact) wrong of Refl impossible
     RootRemoveStep fiber found root same => case trans (sym exact) same of
       Refl => exclude fiber found root)
+
+nativeLifecycleInternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {before, afterState : SystemState name key value world error} ->
+  {step : Transition before afterState} ->
+  (0 life : isLifecycleAction (transitionAction step) = True) -> StableRootDecision nameEq step
+nativeLifecycleInternal life = NativeInternal (\root =>
+  absurd (trans (sym life) (o19AttachedRootNonLifecycle root)))
