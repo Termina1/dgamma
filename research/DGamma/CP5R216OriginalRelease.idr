@@ -262,3 +262,33 @@ packetEventMetadata {name} {key} {world} {error} {value} nameEq keyEq trace alig
 scannedEventActorAtStamp {name} {key} {world} {error} {value} nameEq trace packet event scanned stamp =
   trans (sym (cong generationName (currentBirthStampExact (generatedPacketCurrentBirth name key world error value nameEq trace packet))))
     (trans (cong generationName stamp) (cong generationName (scannedBirthStampExact scanned)))
+
+||| No parent identification occurs in the discard alternative: only the
+||| retained scanner branch owns a paired event and parent-generation law.
+public export
+record OriginalReleaseBirthMatch
+  (name, key, world, error : Type) (value : key -> Type) (nameEq : DecEq name) (keyEq : DecEq key)
+  {first, leftLast, rightLast : SystemState name key value world error}
+  {left : Transitions first leftLast} {right : Transitions first rightLast}
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right)
+  (leftPacket : LocatedGeneratedOrchestration name key world error value nameEq left)
+  (rightPacket : LocatedGeneratedOrchestration name key world error value nameEq right) where
+  constructor MkOriginalReleaseBirthMatch
+  0 retainedLeftBirthEvent : RegistrationEvent name key world error value
+  0 retainedRightBirthEvent : RegistrationEvent name key world error value
+  0 retainedLeftBirthMember : Elem retainedLeftBirthEvent
+    (leftScannedEvents (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right
+      (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)))
+  0 retainedRightBirthMember : Elem retainedRightBirthEvent
+    (rightScannedEvents (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right
+      (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)))
+  0 retainedReleaseMatch : RegistrationEventMatch (generatedGenerationBijection inputs) retainedLeftBirthEvent retainedRightBirthEvent
+  0 retainedLeftParentBirth : CurrentGenerationBirth name key world error value left (eventParent retainedLeftBirthEvent)
+    (activationParentGeneration (leftMatchedActivation retainedReleaseMatch))
+  0 retainedRightParentBirth : CurrentGenerationBirth name key world error value right (eventParent retainedRightBirthEvent)
+    (activationParentGeneration (rightMatchedActivation retainedReleaseMatch))
+  0 originalLeftReleaseParent : generatedParent leftPacket = eventParent retainedLeftBirthEvent
+  0 originalRightReleaseParent : generatedParent rightPacket = eventParent retainedRightBirthEvent
+  0 originalMatchedReleaseComponent : fiberComponent (generatedFiber leftPacket) = fiberComponent (generatedFiber rightPacket)
+  0 originalLeftChildStamp : generatedCurrent leftPacket = eventChildGeneration retainedLeftBirthEvent
+  0 originalRightChildStamp : generatedCurrent rightPacket = eventChildGeneration retainedRightBirthEvent
