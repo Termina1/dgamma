@@ -207,3 +207,23 @@ releasedEpisodeRootDistanceZero ne ke owner seed comp episode route entry member
     inspect Nothing exact = rewrite exact in Refl
     inspect (Just _) exact = rewrite exact in
       rewrite targetOnReleasedEpisode ne ke owner seed comp episode route entry member in sym (minusZeroN (catalogOrdinal entry))
+
+||| Measure every member of the actual scanned placement fiber. The result
+||| includes the exact target before deriving zero of saturating distance.
+export
+0 measuredReleasedFiber : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (placedRootsAt ne ke (routedEpisodeTrail ne ke owner comp episode route) (transitionCount (episodePrefixTrace episode)))) ->
+  (targetPosition ne ke (routedEpisodeTrail ne ke owner comp episode route) (catalogOrdinal entry) = catalogOrdinal entry,
+   rootDistance ne ke (routedEpisodeTrail ne ke owner comp episode route) (catalogOrdinal entry) = 0)
+measuredReleasedFiber {name} {key} {world} {error} {value} ne ke owner seed comp episode {roots} route entry member =
+  (targetOnReleasedEpisode ne ke owner seed comp episode route entry nativeMember,
+   releasedEpisodeRootDistanceZero ne ke owner seed comp episode route entry nativeMember)
+  where
+    0 nativeMember : Elem entry (rootSpecCatalog (transitionCount (episodePrefixTrace episode)) ((seed, comp) :: roots))
+    nativeMember = replace {p = Elem entry} (routedEpisodeFiber ne ke owner seed comp episode route) member
