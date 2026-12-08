@@ -61,3 +61,17 @@ measuredAuthenticTriple = constructMeasuredTwoDelay (fst triDictionaries) (snd t
     apart eq = void (uninhabited (trans (sym (onlyChild (trans (sym (singletonDelayWord (beforeSecondRun tripleNativeCursor))) nativeFirst))) eq))
     0 foreignThird : Not (the Nat 0 = 7)
     foreignThird Refl impossible
+
+||| Original phase iteration, placement and production attached birth on
+||| the authentic generated-child run, never the older compact reference.
+export
+0 authenticTriplePlacedPhase : PlacedPhaseFinish Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+  (measuredCursorTrail {seed = 4} {seedComp = triLeaf (Just 0)} triBase (gRoot4 triChecks)
+    (\bound => fst (tripleIndependentReleases bound)) (\bound => snd (tripleIndependentReleases bound)) tripleNativeCursor)
+  (transitionCount (episodePrefixTrace triReleaseEpisode))
+authenticTriplePlacedPhase = reachedPlacedPhaseFinish
+  {ne = fst triDictionaries} {ke = snd triDictionaries} {actor = 0} {seed = 4} {second = 5} {third = 7}
+  {a = triLeaf (Just 0)} {b = triLeaf (Just 1)} {d = triLeaf (Just 2)}
+  triReleaseEpisode triBase triReady {seedCheck = gRoot4 triChecks}
+  {skipSecond = \bound => fst (tripleIndependentReleases bound)} {skipThird = \bound => snd (tripleIndependentReleases bound)}
+  tripleNativeCursor measuredAuthenticTriple (\eq => uninhabited eq) (\eq => uninhabited eq) (\eq => uninhabited eq) Refl
