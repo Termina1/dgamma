@@ -98,3 +98,14 @@ record OpenBeforeSiblingReleases (name, key, world, error : Type) (value : key -
   0 ownerBodyGrammar : ActorLifecycleOnlyExtended ne owner ownerBody
   0 ownerEarlierLife : EarlierNativeLife owner ownerBody
   0 ownerInstalled : InstalledTrace name key world error value ne ke owner ownerBody
+
+||| Preserve the authentic older lifecycle witness when the actual native
+||| child spine is appended; no lifecycle witness is synthesized there.
+export
+0 keepLifeBeforeReleaseSuffix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {owner : name} -> {start, cut, end : SystemState name key value world error} ->
+  {pre : Transitions start cut} -> (tail : Transitions cut end) ->
+  (0 before : EarlierNativeLife owner pre) -> EarlierNativeLife owner (appendTransitions pre tail)
+keepLifeBeforeReleaseSuffix tail (EarlierLifeHere step rest life owner) =
+  EarlierLifeHere step (appendTransitions rest tail) life owner
+keepLifeBeforeReleaseSuffix tail (EarlierLifeThere step rest) = EarlierLifeThere step (keepLifeBeforeReleaseSuffix tail rest)
