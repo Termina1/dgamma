@@ -56,3 +56,31 @@ physicalPrefixLabels loc = trans (prefixAt (beforeActionOccurrence loc) (MoreTra
       chainWord pre = take (transitionCount pre) (chainWord (appendTransitions pre rest))
     prefixAt NoTransitions rest = Refl
     prefixAt (MoreTransitions (Fired ne ke action tag checked) tail) rest = cong (action ::) (prefixAt tail rest)
+
+||| Any true release at the head after the actual prefix is a MEMBER of
+||| the bounded scan, regardless of earlier hits. No full window equality
+||| to a precomputed release list and no suffix observation is needed.
+export
+0 hitAfterPhysicalPrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, before, afterState, last : SystemState name key value world error} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root : Component key value world error) -> (offset, slack : Nat) ->
+  (pre : Transitions first before) -> (edge : Transition before afterState) -> (post : Transitions afterState last) ->
+  (0 hit : ownChildReleaseStep ne ke root before (transitionAction edge) = True) ->
+  Elem (transitionCount pre + offset) (nativeReleaseWindow ne ke root offset (transitionCount pre + S slack)
+    (appendTransitions pre (MoreTransitions edge post)))
+hitAfterPhysicalPrefix ne ke root offset slack NoTransitions edge post hit = rewrite hit in Here
+hitAfterPhysicalPrefix {first} ne ke root offset slack (MoreTransitions e tail) edge post hit =
+  observe (ownChildReleaseStep ne ke root first (transitionAction e)) Refl
+  where
+    0 later : Elem (S (transitionCount tail + offset)) (nativeReleaseWindow ne ke root (S offset)
+      (transitionCount tail + S slack) (appendTransitions tail (MoreTransitions edge post)))
+    later = replace {p = \n => Elem n (nativeReleaseWindow ne ke root (S offset)
+      (transitionCount tail + S slack) (appendTransitions tail (MoreTransitions edge post)))}
+      (sym (plusSuccRightSucc (transitionCount tail) offset))
+      (hitAfterPhysicalPrefix ne ke root (S offset) slack tail edge post hit)
+    0 observe : (seen : Bool) -> (0 eq : ownChildReleaseStep ne ke root first (transitionAction e) = seen) ->
+      Elem (transitionCount (MoreTransitions e tail) + offset) (nativeReleaseWindow ne ke root offset
+        (transitionCount (MoreTransitions e tail) + S slack)
+        (appendTransitions (MoreTransitions e tail) (MoreTransitions edge post)))
+    observe False eq = rewrite eq in later
+    observe True eq = rewrite eq in There later
