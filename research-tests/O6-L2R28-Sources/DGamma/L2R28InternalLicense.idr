@@ -88,3 +88,40 @@ licenseThroughRetireA {last} tail restLicensed childBRetires =
     d2 = RegistrationDisciplineStep (registeredEdge 2) tail3 (fst registeredRequests, childA) d3
     0 d1 : RegistrationDiscipline registeredProtocol (fst fixtureDictionaries) tail1
     d1 = RegistrationDisciplineStep (registeredEdge 1) tail2 () d2
+
+||| Full registration discipline on each reordered, checked whole run. The
+||| child suffix proofs are not transported from a different event order.
+export
+0 reorderedRegistration : (order : Bool) -> RegistrationDiscipline registeredProtocol (fst fixtureDictionaries) (controlScheduleRun order)
+reorderedRegistration False = licenseThroughRetireA (controlScheduleSuffix False)
+  (RegistrationDisciplineStep (controlScheduleEdge False 0) t1 ()
+    (RegistrationDisciplineStep (controlScheduleEdge False 1) t2 ()
+      (RegistrationDisciplineStep (controlScheduleEdge False 2) t3 ()
+        (RegistrationDisciplineStep (controlScheduleEdge False 3) t4 (1 ** Refl)
+          (RegistrationDisciplineStep (controlScheduleEdge False 4) NoTransitions (1 ** Refl) RegistrationDisciplineEnd)))))
+  (ChildRetiresNow (controlScheduleEdge False 0) t1 Refl)
+  where
+    0 t4 : Transitions (controlScheduleState False 4) (controlScheduleState False 5)
+    t4 = MoreTransitions (controlScheduleEdge False 4) NoTransitions
+    0 t3 : Transitions (controlScheduleState False 3) (controlScheduleState False 5)
+    t3 = MoreTransitions (controlScheduleEdge False 3) t4
+    0 t2 : Transitions (controlScheduleState False 2) (controlScheduleState False 5)
+    t2 = MoreTransitions (controlScheduleEdge False 2) t3
+    0 t1 : Transitions (controlScheduleState False 1) (controlScheduleState False 5)
+    t1 = MoreTransitions (controlScheduleEdge False 1) t2
+reorderedRegistration True = licenseThroughRetireA (controlScheduleSuffix True)
+  (RegistrationDisciplineStep (controlScheduleEdge True 0) t1 ()
+    (RegistrationDisciplineStep (controlScheduleEdge True 1) t2 ()
+      (RegistrationDisciplineStep (controlScheduleEdge True 2) t3 ()
+        (RegistrationDisciplineStep (controlScheduleEdge True 3) t4 (1 ** Refl)
+          (RegistrationDisciplineStep (controlScheduleEdge True 4) NoTransitions (1 ** Refl) RegistrationDisciplineEnd)))))
+  (ChildRetiresNow (controlScheduleEdge True 0) t1 Refl)
+  where
+    0 t4 : Transitions (controlScheduleState True 4) (controlScheduleState True 5)
+    t4 = MoreTransitions (controlScheduleEdge True 4) NoTransitions
+    0 t3 : Transitions (controlScheduleState True 3) (controlScheduleState True 5)
+    t3 = MoreTransitions (controlScheduleEdge True 3) t4
+    0 t2 : Transitions (controlScheduleState True 2) (controlScheduleState True 5)
+    t2 = MoreTransitions (controlScheduleEdge True 2) t3
+    0 t1 : Transitions (controlScheduleState True 1) (controlScheduleState True 5)
+    t1 = MoreTransitions (controlScheduleEdge True 1) t2
