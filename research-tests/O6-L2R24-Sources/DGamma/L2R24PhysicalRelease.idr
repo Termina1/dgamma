@@ -84,3 +84,24 @@ hitAfterPhysicalPrefix {first} ne ke root offset slack (MoreTransitions e tail) 
         (appendTransitions (MoreTransitions e tail) (MoreTransitions edge post)))
     observe False eq = rewrite eq in later
     observe True eq = rewrite eq in There later
+
+||| Soundness into the exact OLD scanner for a physically located release.
+||| `S slack` encodes strict boundedness of that occurrence below the cut.
+export
+0 locatedReleaseScanMember : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root : Component key value world error) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (label : Action name key value world error) -> (at : LocatedActionOccurrence label trace) -> (slack : Nat) ->
+  (0 hit : ownChildReleaseStep ne ke root (actionBeforeState at) label = True) ->
+  Elem (locatedActionOrdinal at) (scanReleaseOrdinals ne ke root 0 (locatedActionOrdinal at + S slack) trail)
+locatedReleaseScanMember ne ke root trail label at slack hit =
+  replace {p = Elem (locatedActionOrdinal at)}
+    (sym (trans (releaseScanFromWindow ne ke root 0 (locatedActionOrdinal at + S slack) trail)
+      (cong (nativeReleaseWindow ne ke root 0 (locatedActionOrdinal at + S slack))
+        (sym (actionOccurrenceDecomposition at)))))
+    (replace {p = \slot => Elem slot (nativeReleaseWindow ne ke root 0 (locatedActionOrdinal at + S slack)
+        (appendTransitions (beforeActionOccurrence at) (MoreTransitions (locatedTransition at) (afterActionOccurrence at))))}
+      (plusZeroRightNeutral (locatedActionOrdinal at))
+      (hitAfterPhysicalPrefix ne ke root 0 slack (beforeActionOccurrence at) (locatedTransition at) (afterActionOccurrence at)
+        (trans (cong (ownChildReleaseStep ne ke root (actionBeforeState at)) (locatedAction at)) hit)))
