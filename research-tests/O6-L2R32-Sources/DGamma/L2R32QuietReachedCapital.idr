@@ -43,3 +43,23 @@ record QuietPrefixReachedPhases (name, key, world, error : Type) (value : key ->
   0 reachedTerminalPhase : (entry : RootCatalogEntry name key world error value) ->
     (0 member : Elem entry (rootSpecCatalog anchor roots)) -> ForcedRootPhase name key world error value ne ke reachedTape entry
   0 reachedTotalZero : totalDistance ne ke reachedTape = 0
+
+||| Real source quietness is tested only up to the roster. Both outputs
+||| refer to the identical whole native tape; no suffix-only sum is used.
+export
+0 quietReachedSummary : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {ambient : world} -> {source : Registry name key value world error} ->
+  {initial, final : SystemState name key value world error} -> {children : List name} -> {roots : List (name, Component key value world error)} ->
+  (common : Transitions initial (MkSystemState ambient source)) ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children ((seed, comp) :: roots) final) ->
+  (frame : RoutedReleasePhaseFrame name key world error value ne ke owner seed comp roots (appendTransitions common (releaseRouteTrace route))
+    (transitionCount common + length children)) ->
+  (0 beforeRoster : All (\a => nonRemoveLabel a = True) (chainWord common)) ->
+  QuietPrefixReachedPhases name key world error value ne ke ((seed, comp) :: roots) (appendTransitions common (releaseRouteTrace route))
+    (transitionCount common + length children)
+quietReachedSummary ne ke owner seed comp common route frame beforeRoster =
+  MkQuietPrefixReachedPhases (nativeTrailOfChain (appendTransitions common (releaseRouteTrace route)))
+    (quietRosterWholePhase ne ke owner seed comp common route frame beforeRoster (nativeTrailOfChain (appendTransitions common (releaseRouteTrace route))))
+    (reachedFrameTailPhase ne ke owner seed comp frame (nativeTrailOfChain (appendTransitions common (releaseRouteTrace route))))
+    (quietRosterTotalDistanceZero ne ke owner seed comp common route frame beforeRoster (nativeTrailOfChain (appendTransitions common (releaseRouteTrace route))))
