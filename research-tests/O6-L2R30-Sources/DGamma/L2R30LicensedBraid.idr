@@ -19,6 +19,7 @@ import DGamma.L2R29LinkedSiblingRun
 import DGamma.L2R30LeafFrames
 import DGamma.L2R30ReleaseRoutes
 import DGamma.L2R30ReleaseBraid
+import Data.Fin
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -51,3 +52,23 @@ licensedBRoster = LeafRosterMore
     0 absent : Not (Elem (the Nat 2) [])
     absent Here impossible
     absent (There _) impossible
+
+||| Apply the finite producer to the R28 False licensed schedule at the
+||| actual checked cut after both true Retires.
+export
+0 deferredLicensed : (destination : SystemState Nat Bool (\k => Unit) Unit String **
+  after : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] destination **
+  ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 1 (controlScheduleRun False)
+    (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace after)))
+deferredLicensed = case deferRelease (fst fixtureDictionaries) (snd fixtureDictionaries) 0 ()
+  (registry (controlScheduleState False 1)) 1 [2] licensedABRoute licensedALeaf licensedBRoster distinct
+  (checkedTransitionTargetValid (controlScheduleEdge False 0)) of
+    (destination ** route ** braid) => (destination ** route ** braidWithNativePrefix prefixThroughSiblingRetirements braid)
+  where
+    0 distinct : Not (Elem (the Nat 1) [2])
+    distinct Here impossible
+    distinct (There Here) impossible
+    distinct (There (There _)) impossible
