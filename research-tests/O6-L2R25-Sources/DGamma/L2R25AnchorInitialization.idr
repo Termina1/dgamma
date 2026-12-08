@@ -127,3 +127,15 @@ initializerBirthSlot 3 = 1
 initializerBirthSlot 4 = 10
 initializerBirthSlot 5 = 11
 initializerBirthSlot _ = 0
+
+export
+0 augmentedBirthPhysicalSlot : (selected, slot : Nat) ->
+  (0 actual : rawInsertionNameAt Nat Bool Unit String (\key => Unit) slot rawAugmentedFrontier = Just selected) ->
+  slot = initializerBirthSlot selected
+augmentedBirthPhysicalSlot selected Z actual = case actual of Refl => Refl
+augmentedBirthPhysicalSlot selected (S Z) actual = case actual of Refl => Refl
+augmentedBirthPhysicalSlot selected (S (S Z)) actual = case actual of Refl => Refl
+augmentedBirthPhysicalSlot selected (S (S (S Z))) actual = case actual of Refl => Refl
+augmentedBirthPhysicalSlot selected (S (S (S (S old)))) actual = case frontierBirthChoices selected old actual of
+  Left (ordinal, actor) => rewrite ordinal in rewrite actor in Refl
+  Right (ordinal, actor) => rewrite ordinal in rewrite actor in Refl
