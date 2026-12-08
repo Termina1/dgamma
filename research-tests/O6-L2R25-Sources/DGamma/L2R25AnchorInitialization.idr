@@ -115,3 +115,15 @@ rawInitializerNotDisciplined protocol
 export
 0 rawAugmentedFrontier : Transitions (initializerState 0) (root5EarlyState True)
 rawAugmentedFrontier = appendTransitions rawAnchorInitializer (fst root5Advanced)
+
+||| Native absolute coordinates on the augmented raw trace. The two old
+||| births physically shift by four; this predicts nothing about anchors.
+public export
+initializerBirthSlot : Nat -> Nat
+initializerBirthSlot 0 = 0
+initializerBirthSlot 1 = 3
+initializerBirthSlot 2 = 2
+initializerBirthSlot 3 = 1
+initializerBirthSlot 4 = 10
+initializerBirthSlot 5 = 11
+initializerBirthSlot _ = 0
