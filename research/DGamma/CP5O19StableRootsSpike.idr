@@ -260,3 +260,13 @@ export
   O19AtMostOneExternalBlock nameEq left right
 selectedTapePermit leftWord rightWord left right (Left free) = Left (freeMarkOwnsNativeExclusion leftWord left free)
 selectedTapePermit leftWord rightWord left right (Right free) = Right (freeMarkOwnsNativeExclusion rightWord right free)
+
+||| The requested actor and its actual block came from the native owner, not
+||| from the action's (usually different) root name.
+export
+nativeBlockRootTape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
+  (word : List (Action name key value world error) ** StableRootTape nameEq (blockBody block) word)
+nativeBlockRootTape {nameEq} block = nativeStableRootTape nameEq (blockStart block) (blockBody block)
