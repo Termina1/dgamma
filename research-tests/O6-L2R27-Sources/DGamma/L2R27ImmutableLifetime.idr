@@ -104,3 +104,17 @@ immutableAfterLabelBirth {name} {key} {world} {error} {value} reader subject par
         (replace {p = NoSameNameBirth subject} (sym actual) allowed) previous next observed) seen present
 immutableAfterLabelBirth reader subject parent component (_ :: pre) middle (ReadOne _ edge label later) exact safe fiber found =
   immutableAfterLabelBirth reader subject parent component pre middle later (snd (consInjective exact)) safe fiber found
+
+||| A checked Remove must really find its source fiber; coherence applies
+||| to lawful lookups, not to the dictionary values as a whole.
+export
+0 observedCheckedRemoveBinding : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} -> (reader : DecEq name) -> (subject : name) ->
+  (edge : Transition before afterState) -> (0 remove : transitionAction edge = ORemove subject) ->
+  (fiber : Fiber name key value world error ** lookupFiber @{reader} subject (registry before) = Just fiber)
+observedCheckedRemoveBinding {before = MkSystemState ambient source} {afterState} reader subject (Fired writer ke action tag checked) remove =
+  case remove of
+    Refl => case removeSuccessView writer ke subject ambient source tag afterState
+      (checkedActionProjects writer ke (ORemove subject) (MkSystemState ambient source) afterState tag checked) of
+      MkRemoveSuccessView fiber found guard noChild =>
+        (fiber ** trans (lookupFiberDecEqCoherent reader writer subject source) found)
