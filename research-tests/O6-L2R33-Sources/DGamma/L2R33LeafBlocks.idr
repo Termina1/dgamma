@@ -12,6 +12,8 @@ import DGamma.L2R33ActivationReplay
 import Data.List
 import Decidable.Equality
 
+import DGamma.L2R33BlockObservations
+
 %default total
 %unbound_implicits off
 
@@ -49,3 +51,20 @@ export
 appendNoActorLife NoLifecycleByEnd after = after
 appendNoActorLife {tail} (NoLifecycleByStep step rest other earlier) after =
   NoLifecycleByStep step (appendTransitions rest tail) other (appendNoActorLife earlier after)
+
+||| Production Root4 block: its sole body edge is the actual L-Finish, and
+||| Root5's following packet contains no later lifecycle for Root4.
+export
+0 leaf4Block : {0 first, source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first source) -> (ext : LeafActivations source) ->
+  (0 earlier : NoLifecycleBy 4 past) -> (0 obs : LeafBlockObservations ext) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 4
+    (appendTransitions past (activationTrace ext))
+leaf4Block {source} past ext earlier obs = MkLocatedOpenEpisodeBlock source (afterBegin4 ext) (afterFinish4 ext)
+  past (MkBeginStep (begin4Checked ext)) (MoreTransitions finish NoTransitions)
+  (InstalledStep (LAdvance 4) LFinishTag (finish4Checked ext) NoTransitions (opened4Installed obs) (InstalledEnd (finished4Installed obs)))
+  (ActorWithoutForcedRoots (MoreTransitions finish NoTransitions) (CoreLifecycleStep finish NoTransitions Refl Refl CoreLifecycleEnd))
+  (secondLeafTrace ext) earlier (noFirstLeafLifeDuringSecond ext) (final4Active obs) Refl
+  where
+    0 finish : Transition (afterBegin4 ext) (afterFinish4 ext)
+    finish = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 4) LFinishTag (finish4Checked ext)
