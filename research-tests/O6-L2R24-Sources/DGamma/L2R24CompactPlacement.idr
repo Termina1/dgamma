@@ -208,3 +208,30 @@ compactPlacedOnCursor {name} {key} {world} {error} {value} {ne} {ke} {actor} {se
         base ready seedCheck skipSecond skipThird run)
       (cong (\c => [MkRootCatalogEntry c seed seedComp, MkRootCatalogEntry (S c) second secondComp, MkRootCatalogEntry (S (S c)) third thirdComp])
         (sym (releaseCompletesPrefix ready)))
+
+||| The actually reached A26 compact cursor, with terminal activity proven
+||| from the original endpoint and the real composed native evolution.
+export
+0 measuredReachPlaced : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, seed, second, third : name} ->
+  {seedComp, secondComp, thirdComp : Component key value world error} ->
+  {initial, boundary, first : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace episode)) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke actor seedComp base) ->
+  {0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)} ->
+  {0 skipSecond : (b : Nat) -> scanReleaseOrdinals ne ke secondComp 0 b base = []} ->
+  {0 skipThird : (b : Nat) -> scanReleaseOrdinals ne ke thirdComp 0 b base = []} ->
+  {source : TwoBirthRun name key world error value ne ke second third actor secondComp thirdComp 1 1 0 first} ->
+  (reach : MeasuredTwoDelayReach name key world error value ne ke seed second third actor seedComp secondComp thirdComp
+    base seedCheck skipSecond skipThird source) ->
+  (0 originalActive : supportedActiveAt @{ne} actor (runEnd source) = True) ->
+  PlacedBundle name key world error value ne ke
+    (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck
+      (twoRunObservation base skipSecond skipThird (nextRun (moveThirdAgain (nativeMeasuredPath reach)))))
+    (transitionCount (episodePrefixTrace episode))
+measuredReachPlaced {ne} {ke} {actor} {seed} {second} {third} {seedComp} {secondComp} {thirdComp}
+  episode base ready {seedCheck} {skipSecond} {skipThird} reach originalActive =
+  compactPlacedOnCursor {ne} {ke} {actor} {seed} {second} {third} {seedComp} {secondComp} {thirdComp}
+    episode base ready seedCheck skipSecond skipThird (nextRun (moveThirdAgain (nativeMeasuredPath reach)))
+    (trans (sym (activeByExtensional ne actor (snd (twoDelayTerminalAgreement (nativeMeasuredPath reach))))) originalActive)
