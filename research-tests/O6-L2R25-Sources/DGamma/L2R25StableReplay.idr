@@ -58,3 +58,17 @@ record StableReplay (name, key, world, error : Type) (value : key -> Type)
   0 copiedExternal : SameExternalOrchestration ne original copiedTrace
   0 copiedEndpoint : RegistryExtensional name key world error value ne oldEnd copiedEnd
   0 copiedStableSum : stableDelaySum sourceRun = stableDelaySum copiedStable
+
+||| Rebuild a literal Retire across equal live bindings. Same label, actual
+||| target, actual lookup, and the original source-only classification.
+public export
+0 copyDelayWitness : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {oldFirst, oldLast, newFirst, newLast : SystemState name key value world error} ->
+  (edge : StableDelay name key world error value ne ke owner eligible oldFirst oldLast) ->
+  (0 same : RegistryExtensional name key world error value ne oldFirst newFirst) ->
+  (0 valid : registryWellFormed @{ne} @{ke} newFirst = True) ->
+  (0 checked : checkedApplyAction @{ne} @{ke} (ORetire (childName edge)) newFirst = Just (ORetireTag, newLast)) ->
+  StableDelay name key world error value ne ke owner eligible newFirst newLast
+copyDelayWitness edge same valid checked = MkStableDelay (childName edge) (childBefore edge) (childEligible edge)
+  (trans (sym (extensionalLookup same (childName edge))) (childLookup edge)) (childOwned edge) valid checked
