@@ -131,3 +131,14 @@ data StableHead : {name, key, world, error : Type} -> {value : key -> Type} ->
     (0 noRelease : (b : Nat) -> scanReleaseOrdinals ne ke comp 0 b base = []) ->
     (0 foreign : Not (owner = root)) -> (0 separate : (child : name) -> eligible child -> Not (child = root)) ->
     StableHead ne ke owner eligible base n (S n) (Fired {before = first} {afterState = mid} ne ke (OInsert root Root comp) OInsertTag checked)
+
+public export
+0 applyStableHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n, m : Nat} ->
+  {initial, boundary, first, mid, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {edge : Transition first mid} -> {tail : Transitions mid last} ->
+  StableHead ne ke owner eligible base n m edge -> StableSchedule ne ke owner eligible base n tail ->
+  StableSchedule ne ke owner eligible base m (MoreTransitions edge tail)
+applyStableHead (WaitHead edge) tail = StableWait edge tail
+applyStableHead (BirthHead root comp checked noRelease foreign separate) tail = StableBirth root comp checked noRelease foreign separate tail
