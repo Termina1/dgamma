@@ -73,3 +73,9 @@ ownRawInitializer = MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtur
       (OInsert 2 (ChildOf 0) (anchorComponent False)) OInsertTag rawInitChild2)
       (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
         (OInsert 1 (ChildOf 0) (anchorComponent True)) OInsertTag rawInitChild1) NoTransitions)))
+
+||| This is the same physical four-edge initializer: the equality below
+||| is of the literal indices, not of independently produced registries.
+public export
+0 checkedWholeRawTrace : Transitions (initializerState 0) (root5EarlyState True)
+checkedWholeRawTrace = appendTransitions ownRawInitializer (fst root5Advanced)
