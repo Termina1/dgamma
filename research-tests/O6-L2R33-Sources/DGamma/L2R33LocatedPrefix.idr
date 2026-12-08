@@ -40,3 +40,19 @@ prefixLocatedAction : {name, key, world, error : Type} -> {value : key -> Type} 
   NativePrefixLocation past {tail = tail} occ -> LocatedActionOccurrence action past
 prefixLocatedAction occ location = MkLocatedActionOccurrence (actionBeforeState occ) (actionAfterState occ)
   (beforeActionOccurrence occ) (locatedTransition occ) (untilCut location) (locatedAction occ) (prefixDecomposition location)
+
+||| Select an action predicate by the physical slot of a genuine occurrence.
+export
+0 locatedSatisfiesWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, end : SystemState name key value world error} -> {0 run : Transitions first end} ->
+  {0 action : Action name key value world error} ->
+  (0 prop : Action name key value world error -> Type) ->
+  (0 evidence : All prop (chainWord run)) -> (occ : LocatedActionOccurrence action run) -> prop action
+locatedSatisfiesWord {name} {key} {world} {error} {value} {run} {action} prop evidence occ =
+  find (locatedActionOrdinal occ) (chainWord run) evidence (locatedWordSlot occ)
+  where
+    0 find : (slot : Nat) -> (word : List (Action name key value world error)) ->
+      All prop word -> wordSlot slot word = Just action -> prop action
+    find slot [] [] equation = case equation of Refl impossible
+    find 0 (item :: rest) (yes :: later) equation = case equation of Refl => yes
+    find (S slot) (item :: rest) (yes :: later) equation = find slot rest later equation
