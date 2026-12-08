@@ -141,3 +141,25 @@ fixedPairWordSplit (x :: xs) (y :: ys) first next expectedFirst expectedNext res
     (front, remaining) => case fixedPairWordSplit xs ys first next expectedFirst expectedNext rest expectedRest
       (cong pred sameLength) remaining of
       (prefixSame, sameFirst, sameNext, suffix) => (cong2 (::) front prefixSame, sameFirst, sameNext, suffix)
+
+||| The words and the physical pair position, NOT a shared native prefix,
+||| characterize the label swap of an old AdmittedDistanceMove against a
+||| known literal source decomposition. No dictionary or registry equality.
+export
+0 oldMoveWordReframed : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions initial oldLast} -> {new : Transitions initial newLast} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  {oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new} ->
+  (step : AdmittedDistanceMove name key world error value ne ke oldTrail newTrail) ->
+  (beforeWord, afterWord : List (Action name key value world error)) -> (first, next : Action name key value world error) ->
+  (0 lengthBefore : length (prefixWord step) = length beforeWord) ->
+  (0 original : nativeActionWord oldTrail = beforeWord ++ first :: next :: afterWord) ->
+  nativeActionWord newTrail = beforeWord ++ next :: first :: afterWord
+oldMoveWordReframed step beforeWord afterWord first next lengthBefore original =
+  case (fixedPairWordSplit (prefixWord step) beforeWord (crossedAction step)
+    (OInsert (movedRoot step) Root (movedComponent step)) first next (suffixWord step) afterWord lengthBefore
+    (trans (sym (oldWordExact step)) original)) of
+    (sameFront, swappedFirst, swappedNext, sameEnd) => trans (newWordExact step)
+      (cong2 (++) sameFront (cong2 (::) swappedNext (cong2 (::) swappedFirst sameEnd)))
