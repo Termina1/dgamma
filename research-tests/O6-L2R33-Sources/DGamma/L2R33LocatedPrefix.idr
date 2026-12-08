@@ -28,3 +28,15 @@ record NativePrefixLocation {name, key, world, error : Type} {value : key -> Typ
   untilCut : Transitions (actionAfterState occ) cut
   0 prefixDecomposition : appendTransitions (beforeActionOccurrence occ)
     (MoreTransitions (locatedTransition occ) untilCut) = past
+
+||| Project the exact original located action with the same preceding trace,
+||| states and edge; the ordinal is definitionally unchanged.
+public export
+prefixLocatedAction : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, cut, end : SystemState name key value world error} ->
+  {0 past : Transitions first cut} -> {0 tail : Transitions cut end} ->
+  {0 action : Action name key value world error} ->
+  (occ : LocatedActionOccurrence action (appendTransitions past tail)) ->
+  NativePrefixLocation past {tail = tail} occ -> LocatedActionOccurrence action past
+prefixLocatedAction occ location = MkLocatedActionOccurrence (actionBeforeState occ) (actionAfterState occ)
+  (beforeActionOccurrence occ) (locatedTransition occ) (untilCut location) (locatedAction occ) (prefixDecomposition location)
