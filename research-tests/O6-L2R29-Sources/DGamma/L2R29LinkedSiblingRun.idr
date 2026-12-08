@@ -39,3 +39,10 @@ export
 licensedABRootSuffix = RootSuffixMore 4 (anchorComponent True) OInsertTag Refl
   (MoreTransitions (controlScheduleEdge False 4) NoTransitions)
   (RootSuffixMore 5 (anchorComponent False) OInsertTag Refl NoTransitions RootSuffixEnd)
+
+||| The two paths genuinely share the prefix including both tagged child
+||| yields, the real Finish and both Retires. The seam is after that prefix.
+public export
+0 prefixThroughSiblingRetirements : Transitions (registeredState 0) (controlScheduleState False 1)
+prefixThroughSiblingRetirements = appendTransitions commonControlPrefix
+  (MoreTransitions (controlScheduleEdge False 0) NoTransitions)
