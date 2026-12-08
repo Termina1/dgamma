@@ -226,3 +226,25 @@ releaseBeforeForcedRoot {block} anchor =
     (replace {p = LT (transitionCount (prefixToBlockOpening block) + locatedActionOrdinal (releaseOccurrence (anchorSharedRelease anchor)))}
       (sym (anchorRootAt anchor))
       (r216ShiftStrict (transitionCount (prefixToBlockOpening block)) _ _ (releaseHitInBounds (releaseOccurrence (anchorSharedRelease anchor)))))
+
+export
+0 anchoredReleaseRange :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace} ->
+  (anchor : BlockReleaseAnchor name key world error value nameEq keyEq owner block) ->
+  (LTE (transitionCount (traceBeforeBlock block)) (locatedActionOrdinal (generatedOccurrence (anchorPacket anchor))),
+   LT (locatedActionOrdinal (generatedOccurrence (anchorPacket anchor))) (transitionCount (prefixThroughBlock block)))
+anchoredReleaseRange {block} anchor =
+  (replace {p = LTE (transitionCount (traceBeforeBlock block))} (sym (anchorAt anchor))
+    (transitive (replace {p = LTE (transitionCount (traceBeforeBlock block))}
+      (sym (o19TransitionCountAppend (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)))
+      (lteAddRight (transitionCount (traceBeforeBlock block)))) (lteAddRight (transitionCount (prefixToBlockOpening block)))),
+   transitive (releaseBeforeForcedRoot anchor)
+    (replace {p = \n => LTE n (transitionCount (prefixThroughBlock block))} (sym (anchorRootAt anchor))
+      (replace {p = LTE (transitionCount (prefixToBlockOpening block) + transitionCount (anchorCore anchor))}
+        (sym (o19TransitionCountAppend (prefixToBlockOpening block) (blockBody block)))
+        (plusLteMonotoneLeft (transitionCount (prefixToBlockOpening block)) _ _
+          (replace {p = LTE (transitionCount (anchorCore anchor))}
+            (trans (sym (o19TransitionCountAppend (anchorCore anchor) (anchorTail anchor))) (cong transitionCount (anchorSplit anchor)))
+            (lteAddRight (transitionCount (anchorCore anchor))))))))
