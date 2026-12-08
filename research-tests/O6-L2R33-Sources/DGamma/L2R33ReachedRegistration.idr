@@ -42,3 +42,10 @@ export
   All (\action => nonChildInsert action = True) (chainWord (releaseRouteTrace route))
 releaseRouteChildFree (ReleasesDone roots) = rootRouteChildFree roots
 releaseRouteChildFree (ReleaseStep _ _ later) = Refl :: releaseRouteChildFree later
+
+||| Literal splitting of the R27 trace at the R28 shared native cut.
+public export
+0 registeredAfterCommon : Transitions (registeredState 7) (registeredState 12)
+registeredAfterCommon = MoreTransitions (registeredEdge 7) (MoreTransitions (registeredEdge 8)
+  (MoreTransitions (registeredEdge 9) (MoreTransitions (registeredEdge 10)
+    (MoreTransitions (registeredEdge 11) NoTransitions))))
