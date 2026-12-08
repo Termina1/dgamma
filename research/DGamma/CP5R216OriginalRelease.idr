@@ -161,3 +161,25 @@ record OriginalReleaseTransport
   0 originalReleaseComponent : fiberComponent (generatedFiber originalReleasePacket) = fiberComponent (generatedFiber replayed)
   0 originalReleaseAt : locatedActionOrdinal (generatedOccurrence originalReleasePacket) = locatedActionOrdinal (replayActionOrigin map replayRemoveHit)
   0 originalBirthCurrent : generatedCurrent originalReleasePacket = registrationGeneration (replayGeneratedRegistrationOrigin map replayChildBirth)
+
+export
+0 transportReleaseToOriginal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, sourceLast, replayLast : SystemState name key value world error} ->
+  (source : Transitions first sourceLast) -> (replay : Transitions first replayLast) ->
+  AlignedTransitions name key world error value nameEq keyEq source -> AlignedTransitions name key world error value nameEq keyEq replay ->
+  bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq replay ->
+  (map : ActionRegistrationReplayCorrespondence name key world error value source replay) ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq replay) -> generatedRemoval packet = True ->
+  OriginalReleaseTransport name key world error value nameEq map packet
+transportReleaseToOriginal {name} {key} {world} {error} {value} nameEq keyEq source replay aligned replayAligned empty unique replayUnique map packet removal =
+  case packetRemoveOccurrence packet removal of
+    (hit ** (ordinal, tag)) => case generatedControlBirth nameEq keyEq replay replayAligned empty replayUnique packet of
+      (birth ** stamped) => case removalAtKnownChildBirth nameEq keyEq source aligned empty unique
+        (generatedActor packet) (generatedParent packet) (fiberComponent (generatedFiber packet))
+        (replayActionOrigin map hit) (replayGeneratedRegistrationOrigin map birth) of
+        (original ** (kind, child, owner, component, originalAt, originalStamp)) =>
+          MkOriginalReleaseTransport hit ordinal tag birth stamped original kind child owner component originalAt originalStamp
