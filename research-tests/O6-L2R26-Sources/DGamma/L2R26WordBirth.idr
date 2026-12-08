@@ -77,3 +77,13 @@ declarationFromWordBirth {name} {key} {world} {error} {value} ne actor parent co
         stepLaw (Right eq) = retireRetainsDeclaration ne actor step (trans actual eq)
 declarationFromWordBirth ne actor parent comp (_ :: earlier) afterLabels (ReadOne _ edge label more) exact safe =
   declarationFromWordBirth ne actor parent comp earlier afterLabels more (snd (consInjective exact)) safe
+
+||| Reify a literal checked chain, rather than evaluating labels or rebuilding
+||| any dictionary-valued state. This definition is transparent to observers.
+public export
+0 nativeTrailOfChain : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (run : Transitions first last) -> DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run
+nativeTrailOfChain {first} NoTransitions = DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd first
+nativeTrailOfChain {first} (MoreTransitions edge later) =
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first edge later (nativeTrailOfChain later)
