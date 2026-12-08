@@ -136,3 +136,21 @@ registeredEdge 8 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (re
 registeredEdge 9 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 9) (registeredRule 9) Refl
 registeredEdge 10 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 10) (registeredRule 10) Refl
 registeredEdge 11 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) (registeredRule 11) Refl
+
+||| Constructor-by-constructor checked run, not an execute-and-cast reifier.
+public export
+0 registeredRun : Transitions (registeredState 0) (registeredState 12)
+registeredRun =
+  MoreTransitions (registeredEdge 0)
+    (MoreTransitions (registeredEdge 1)
+      (MoreTransitions (registeredEdge 2)
+        (MoreTransitions (registeredEdge 3)
+          (MoreTransitions (registeredEdge 4)
+            (MoreTransitions (registeredEdge 5)
+              (MoreTransitions (registeredEdge 6)
+                (MoreTransitions (registeredEdge 7)
+                  (MoreTransitions (registeredEdge 8)
+                    (MoreTransitions (registeredEdge 9)
+                      (MoreTransitions (registeredEdge 10)
+                        (MoreTransitions (registeredEdge 11)
+                          NoTransitions)))))))))))
