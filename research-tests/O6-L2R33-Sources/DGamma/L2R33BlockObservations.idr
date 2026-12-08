@@ -53,3 +53,21 @@ record LeafBlockObservations {0 source : SystemState Nat Bool (\key => Unit) Uni
   0 final0Active : supportedActiveAt @{fst fixtureDictionaries} 0 (afterFinish5 ext) = True
   0 final4Active : supportedActiveAt @{fst fixtureDictionaries} 4 (afterFinish5 ext) = True
   0 final5Active : supportedActiveAt @{fst fixtureDictionaries} 5 (afterFinish5 ext) = True
+
+||| Derived from checked reachability and the exact installed/active cells
+||| of the four computed cuts. The caller does not supply these observations.
+export
+0 observeReachedLeafBlocks : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (replayed : LeafActivationReplay source) -> LeafBlockObservations (leafReplay replayed)
+observeReachedLeafBlocks replayed = MkLeafBlockObservations
+  (trans (installedBySnapshot (fst fixtureDictionaries) 4 (afterBegin4 (leafReplay replayed)) (activationCut 1) (begin4Snapshot replayed)) Refl)
+  (trans (installedBySnapshot (fst fixtureDictionaries) 4 (afterFinish4 (leafReplay replayed)) (activationCut 2) (finish4Snapshot replayed)) Refl)
+  (trans (installedBySnapshot (fst fixtureDictionaries) 5 (afterBegin5 (leafReplay replayed)) (activationCut 3) (begin5Snapshot replayed)) Refl)
+  (trans (installedBySnapshot (fst fixtureDictionaries) 5 (afterFinish5 (leafReplay replayed)) (activationCut 4) (finish5Snapshot replayed)) Refl)
+  (trans (activeByExtensional (fst fixtureDictionaries) 0 observed) Refl)
+  (trans (activeByExtensional (fst fixtureDictionaries) 4 observed) Refl)
+  (trans (activeByExtensional (fst fixtureDictionaries) 5 observed) Refl)
+  where
+    0 observed : RegistryExtensional Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries)
+      (afterFinish5 (leafReplay replayed)) (activationCut 4)
+    observed = snapshotIntoExtensional (fst fixtureDictionaries) (afterFinish5 (leafReplay replayed)) (activationCut 4) (finish5Snapshot replayed)
