@@ -37,3 +37,37 @@ appendRetiresBefore tail (ChildRetiresLater step rest safe earlier) =
 appendNoRecovery NoParentRecoveryEnd after = after
 appendNoRecovery {tail} (NoParentRecoveryStep step rest safe earlier) after =
   NoParentRecoveryStep step (appendTransitions rest tail) safe (appendNoRecovery earlier after)
+
+||| Registration discipline composes on a really recovery-free native suffix.
+||| The pre-existing child's inverse-retirement obligation is re-established,
+||| not weakened by discarding its historical future in the prefix.
+export
+0 appendRecoveryFreeDiscipline : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, middle, end : SystemState name key value world error} ->
+  {protocol : RegistrationProtocol key value world error} -> {ne : DecEq name} ->
+  {0 front : Transitions first middle} -> (tail : Transitions middle end) ->
+  (0 suffixSafe : (parent : name) -> NoParentRecovery parent tail) ->
+  (0 before : RegistrationDiscipline protocol ne front) -> (0 after : RegistrationDiscipline protocol ne tail) ->
+  RegistrationDiscipline protocol ne (appendTransitions front tail)
+appendRecoveryFreeDiscipline tail suffixSafe RegistrationDisciplineEnd after = after
+appendRecoveryFreeDiscipline {name} {key} {world} {error} {value} {protocol} {ne} tail suffixSafe
+  (RegistrationDisciplineStep step rest facts more) after =
+  RegistrationDisciplineStep step (appendTransitions rest tail) (extendOne step rest facts)
+    (appendRecoveryFreeDiscipline tail suffixSafe more after)
+  where
+    0 extendOne : {0 stepFrom, stepTo : SystemState name key value world error} ->
+      (edge : Transition stepFrom stepTo) -> (rest : Transitions stepTo middle) ->
+      RegistrationStepDiscipline protocol ne (transitionAction edge) stepFrom rest ->
+      RegistrationStepDiscipline protocol ne (transitionAction edge) stepFrom (appendTransitions rest tail)
+    extendOne (Fired _ _ (OInsert _ Root _) _ _) rest facts = facts
+    extendOne (Fired _ _ (OInsert child (ChildOf parent) comp) _ _) rest (yield, ParentDoesNotRecover safe) =
+      (yield, ParentDoesNotRecover (appendNoRecovery safe (suffixSafe parent)))
+    extendOne (Fired _ _ (OInsert child (ChildOf parent) comp) _ _) rest (yield, ChildRetiredBeforeParent retired) =
+      (yield, ChildRetiredBeforeParent (appendRetiresBefore tail retired))
+    extendOne (Fired _ _ (ORetire _) _ _) rest facts = facts
+    extendOne (Fired _ _ (ORemove _) _ _) rest facts = facts
+    extendOne (Fired _ _ (LBegin _) _ _) rest facts = facts
+    extendOne (Fired _ _ (LAdvance _) _ _) rest facts = facts
+    extendOne (Fired _ _ (LDivert _) _ _) rest facts = facts
+    extendOne (Fired _ _ (LLeave _) _ _) rest facts = facts
+    extendOne (Fired _ _ (LUnload _) _ _) rest facts = facts
