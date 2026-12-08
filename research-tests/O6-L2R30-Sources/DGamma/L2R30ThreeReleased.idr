@@ -61,3 +61,11 @@ tripleCut = state
     state 5 = MkSystemState () noC
     state 6 = MkSystemState () with4
     state _ = MkSystemState () with5
+
+||| Native bootstrap from the common R28 reached cut, with a genuine third
+||| ChildOf0 insertion and retirement. Only raw native licensing is claimed.
+public export
+0 tripleBootstrap : Transitions (tripleCut 0) (tripleCut 2)
+tripleBootstrap = MoreTransitions
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 3 (ChildOf 0) (smallComponent False)) OInsertTag Refl)
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 3) ORetireTag Refl) NoTransitions)
