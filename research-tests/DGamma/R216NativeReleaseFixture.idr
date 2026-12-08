@@ -72,3 +72,8 @@ r216LocatedObserved {name} {key} {world} {error} {value} trace i bounded action 
         (trans labelled (justInjective (trans (sym (rawClosingActionAtLocated name key world error value trace selected
           (MkLocatedActionOccurrence before after prior step later labelled split)))
           (trans (cong (\n => rawClosingActionAt name key world error value n trace) exact) observed)))) split ** exact)
+
+export
+0 r216ExactLeftRemove :
+  (hit : LocatedActionOccurrence (ORemove (the Nat 5)) (licensedTrace r213PairPlan) ** locatedActionOrdinal hit = 6)
+r216ExactLeftRemove = r216LocatedObserved (licensedTrace r213PairPlan) 6 (the (LT 6 18) %search) (ORemove 5) Refl
