@@ -57,3 +57,19 @@ quietPrefixAnchorNone {name} {key} {world} {error} {value} {common} ne ke ordina
     0 emptyFold : (items : List (RootCatalogEntry name key world error value)) -> concatMap (const (the (List Nat) [])) items = []
     emptyFold [] = Refl
     emptyFold (_ :: items) = emptyFold items
+
+||| Prefix roots remain uncharged at the reached endpoint, even though
+||| later siblings really removed overlapping declarations on this tape.
+export
+0 quietEarlierRootDistanceZero : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  {initial, pivot, final : SystemState name key value world error} ->
+  (common : Transitions initial pivot) -> (suffix : Transitions pivot final) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions common suffix)) ->
+  (0 beforeRoster : All (\a => nonRemoveLabel a = True) (chainWord common)) ->
+  (entry : RootCatalogEntry name key world error value) -> (0 present : Elem entry (scanRootCatalog 0 (nativeTrailOfChain common))) ->
+  rootDistance ne ke full (catalogOrdinal entry) = 0
+quietEarlierRootDistanceZero ne ke comp common suffix full beforeRoster entry present =
+  rewrite trans (nativePrefixAnchor ne ke comp (nativeTrailOfChain common) (nativeTrailOfChain suffix) full
+    (catalogOrdinal entry) (catalogBirthBeforeEnd (nativeTrailOfChain common) entry present))
+    (quietPrefixAnchorNone ne ke (catalogOrdinal entry) (nativeTrailOfChain common) beforeRoster) in Refl
