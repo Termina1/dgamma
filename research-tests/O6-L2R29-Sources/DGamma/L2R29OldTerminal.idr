@@ -40,3 +40,14 @@ registeredDeniesOldTerminal result =
     (registeredEveryZeroWord (finiteIteration result) (iterationDistanceZero result)) of
     (member, forced, missing) => missing (iterationPhases result
       (MkRootCatalogEntry 11 5 (anchorComponent False)) member forced)
+
+||| Exact old source-specific function type. All source premises are supplied
+||| on the licensed origin; accessibility is ordinary Nat well-foundedness.
+export
+0 registeredDeniesOldIteration : Not (GeneralDistanceIteration (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail)
+registeredDeniesOldIteration produce = registeredDeniesOldTerminal
+  (produce (fst (snd registeredValidity))
+    (MkFrontNormal True (cong fst registeredSourceBits) Refl)
+    (MkForcedRootNeverRetired True (cong snd registeredSourceBits) Refl)
+    (\entry, member, forced => registeredPhases entry member forced)
+    (wellFounded {rel = LT} (totalDistance (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail)))
