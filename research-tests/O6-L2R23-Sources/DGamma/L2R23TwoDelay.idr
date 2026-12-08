@@ -211,3 +211,100 @@ export
   (NativeRootPassage name key world error value left right, SameExternalOrchestration ne left right) ->
   (NativeRootPassage name key world error value left' right', SameExternalOrchestration ne left' right')
 alignNativeMotion Refl Refl motion = motion
+
+||| Execute the first of the two kinds of motion: moving the second root
+||| left transfers a delay cell to the third root, at real native states.
+||| The third root's guards are rederived after replaying its own old gap.
+export
+0 shiftSecondAcrossRetire : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (second, third, owner : name) ->
+  (secondComp, thirdComp : Component key value world error) -> {p, q, r : Nat} ->
+  {initial, first, cut, oldCut, oldSecond, oldThirdCut, oldThird, oldEnd : SystemState name key value world error} ->
+  {earlier : Transitions first cut} -> {between : Transitions oldSecond oldThirdCut} -> {trailing : Transitions oldThird oldEnd} ->
+  (pre : Transitions initial first) -> (gap : RetireSpine ne ke second owner p earlier) ->
+  (crossed : ForeignRetire name key world error value ne ke second owner cut oldCut) ->
+  (0 oldSecondCheck : checkedApplyAction @{ne} @{ke} (OInsert second Root secondComp) oldCut = Just (OInsertTag, oldSecond)) ->
+  (thirdGap : RetireSpine ne ke third owner q between) ->
+  (0 oldThirdCheck : checkedApplyAction @{ne} @{ke} (OInsert third Root thirdComp) oldThirdCut = Just (OInsertTag, oldThird)) ->
+  (endGap : RetireSpine ne ke third owner r trailing) ->
+  (0 otherChild : Not (retiredChild crossed = third)) -> (0 foreignThird : Not (owner = third)) ->
+  TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p (S q) r pre
+    (appendTransitions pre (twoRunTrace {ne} {ke} {second} {third} {owner} {secondComp} {thirdComp} {p = S p} {q} {r} (MkTwoBirthRun oldCut oldSecond oldThirdCut oldThird oldEnd
+      (appendTransitions earlier (MoreTransitions (foreignRetireEdge crossed) NoTransitions))
+      (RetireSnoc gap crossed) oldSecondCheck between thirdGap oldThirdCheck trailing endGap)))
+shiftSecondAcrossRetire {name} {key} {world} {error} {value} ne ke second third owner secondComp thirdComp
+  {p} {q} {r} {initial} {first} {cut} {oldCut} {oldSecond} {oldThirdCut} {oldThird} {oldEnd} {earlier} {between} {trailing}
+  pre gap crossed oldSecondCheck thirdGap oldThirdCheck endGap otherChild foreignThird =
+  replay (swapForeignRetire ne ke second owner secondComp crossed oldSecondCheck)
+  where
+    0 sourceRun : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp (S p) q r first
+    sourceRun = MkTwoBirthRun oldCut oldSecond oldThirdCut oldThird oldEnd
+      (appendTransitions earlier (MoreTransitions (foreignRetireEdge crossed) NoTransitions))
+      (RetireSnoc gap crossed) oldSecondCheck between thirdGap oldThirdCheck trailing endGap
+    0 sourceTail : Transitions oldSecond oldEnd
+    sourceTail = appendTransitions between (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag oldThirdCheck) trailing)
+    0 sourceTailTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value sourceTail
+    sourceTailTrail = appendAvailability (retireSpineTrail thirdGap) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep oldThirdCut
+      (Fired ne ke (OInsert third Root thirdComp) OInsertTag oldThirdCheck) trailing (retireSpineTrail endGap))
+    0 beforeSame : appendTransitions (appendTransitions pre earlier) (MoreTransitions (foreignRetireEdge crossed)
+      (MoreTransitions (Fired ne ke (OInsert second Root secondComp) OInsertTag oldSecondCheck) sourceTail)) =
+      appendTransitions pre (twoRunTrace sourceRun)
+    beforeSame = trans (appendTransitionsAssociative pre earlier (MoreTransitions (foreignRetireEdge crossed)
+      (MoreTransitions (Fired ne ke (OInsert second Root secondComp) OInsertTag oldSecondCheck) sourceTail)))
+      (cong (appendTransitions pre) (sym (appendTransitionsAssociative earlier
+        (MoreTransitions (foreignRetireEdge crossed) NoTransitions)
+        (MoreTransitions (Fired ne ke (OInsert second Root secondComp) OInsertTag oldSecondCheck) sourceTail))))
+    0 finish : (pair : RootRetireSwap name key world error value ne ke second owner secondComp {oldEnd = oldSecond} crossed) ->
+      LastBirthReplay name key world error value ne ke third owner thirdComp q r
+        {current = swappedLocalEnd pair} between oldThirdCheck trailing ->
+      TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p (S q) r pre
+        (appendTransitions pre (twoRunTrace sourceRun))
+    finish pair copy = packReached reached aligned (copiedLastEndpoint copy)
+      where
+        0 remaining : Transitions (swappedLocalEnd pair) (copiedLastEnd copy)
+        remaining = appendTransitions (copiedLastBefore copy)
+          (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag (copiedLastCheck copy)) (copiedLastAfter copy))
+        0 remainingTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value remaining
+        remainingTrail = appendAvailability (retireSpineTrail (copiedLastDelay copy))
+          (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep (copiedLastCut copy)
+            (Fired ne ke (OInsert third Root thirdComp) OInsertTag (copiedLastCheck copy)) (copiedLastAfter copy)
+            (retireSpineTrail (copiedLastTrailing copy)))
+        0 nextRetire : ForeignRetire name key world error value ne ke third owner (earlyRootState pair) (swappedLocalEnd pair)
+        nextRetire = retireForLaterRoot (swappedRetire pair) foreignThird
+          (\same => otherChild (trans (sym (swappedChildExact pair)) same))
+        0 reached : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p (S q) r first
+        reached = MkTwoBirthRun cut (earlyRootState pair) (copiedLastCut copy) (copiedLastBorn copy) (copiedLastEnd copy)
+          earlier gap (swappedRootCheck pair)
+          (MoreTransitions (foreignRetireEdge nextRetire) (copiedLastBefore copy))
+          (prependRetireSpine nextRetire (copiedLastDelay copy)) (copiedLastCheck copy) (copiedLastAfter copy) (copiedLastTrailing copy)
+        0 afterSame : appendTransitions (appendTransitions pre earlier)
+          (MoreTransitions (Fired ne ke (OInsert second Root secondComp) OInsertTag (swappedRootCheck pair))
+            (MoreTransitions (foreignRetireEdge (swappedRetire pair)) remaining)) =
+          appendTransitions pre (twoRunTrace reached)
+        afterSame = trans (appendTransitionsAssociative pre earlier
+          (MoreTransitions (Fired ne ke (OInsert second Root secondComp) OInsertTag (swappedRootCheck pair))
+            (MoreTransitions (foreignRetireEdge (swappedRetire pair)) remaining)))
+          (cong (\edge => appendTransitions pre (appendTransitions earlier
+            (MoreTransitions (Fired ne ke (OInsert second Root secondComp) OInsertTag (swappedRootCheck pair))
+              (MoreTransitions edge remaining))))
+            (sym (retireReindexEdge (swappedRetire pair) foreignThird (\same => otherChild (trans (sym (swappedChildExact pair)) same)))))
+        0 aligned : (NativeRootPassage name key world error value (appendTransitions pre (twoRunTrace sourceRun))
+            (appendTransitions pre (twoRunTrace reached)),
+          SameExternalOrchestration ne (appendTransitions pre (twoRunTrace sourceRun)) (appendTransitions pre (twoRunTrace reached)))
+        aligned = alignNativeMotion beforeSame afterSame
+          (nativeRetireSquareFrame ne ke second owner secondComp (appendTransitions pre earlier) crossed oldSecondCheck pair
+            sourceTailTrail remainingTrail (trans (trailChainWord sourceTailTrail)
+              (trans (copiedLastWord copy) (sym (trailChainWord remainingTrail)))) (copiedLastExternal copy))
+        0 packReached : (at : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p (S q) r first) ->
+          (NativeRootPassage name key world error value (appendTransitions pre (twoRunTrace sourceRun)) (appendTransitions pre (twoRunTrace at)),
+          SameExternalOrchestration ne (appendTransitions pre (twoRunTrace sourceRun)) (appendTransitions pre (twoRunTrace at))) ->
+          (0 end : RegistryExtensional name key world error value ne oldEnd (runEnd at)) ->
+          TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p (S q) r pre
+            (appendTransitions pre (twoRunTrace sourceRun))
+        packReached at (motion, external) end = MkTwoRunStep at motion external end
+    0 replay : (pair : RootRetireSwap name key world error value ne ke second owner secondComp {oldEnd = oldSecond} crossed) ->
+      TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p (S q) r pre
+        (appendTransitions pre (twoRunTrace sourceRun))
+    replay pair = finish pair (replayLastBirth ne ke third owner thirdComp (swappedLocalEnd pair) thirdGap oldThirdCheck endGap
+      (swappedLocalEndpoint pair) (checkedActionTargetValid ne ke (ORetire (retiredChild (swappedRetire pair)))
+        (earlyRootState pair) (swappedLocalEnd pair) ORetireTag (retireChecked (swappedRetire pair))))
