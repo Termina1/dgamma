@@ -201,3 +201,17 @@ baRepresentative {middle} {final} early late birth4 birth5 active =
       where
         0 active4 : installedAt @{fst fixtureDictionaries} 0 middle = True
         active4 = installedAfterNonLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (OInsert 4 Root (anchorComponent True)) OInsertTag (baCut 2) middle Refl birth4 Refl
+
+||| Complete same-anchor catalog equality on this representative's native
+||| root bundle, not just a scalar distance or a lone early birth.
+export
+0 baPlaced : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  (0 active : supportedActiveAt @{fst fixtureDictionaries} 0 final = True) ->
+  PlacedBundle Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 10
+baPlaced early late birth4 birth5 active = MkPlacedBundle (OInsert 4 Root (anchorComponent True)) 10
+  (baRepresentative early late birth4 birth5 active) (nativeTrailOfChain (baBirthTail birth4 birth5)) Refl
+  (sym (baAnchorGroup early late birth4 birth5))
