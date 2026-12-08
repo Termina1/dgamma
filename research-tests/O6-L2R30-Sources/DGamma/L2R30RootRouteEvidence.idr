@@ -150,3 +150,28 @@ releaseScanAcrossRootRoute ne ke component offset bound {pre} prefixTrail route 
   trans (snd (retireNativeScanAppend ne ke component offset bound prefixTrail (nativeTrailOfChain (rootRouteTrace route))))
     (rewrite snd (rootRouteScans ne ke component (transitionCount pre + offset) bound route) in
       appendNilRightNeutral (scanReleaseOrdinals ne ke component offset bound prefixTrail))
+
+||| The first attached root is decoded at the exact physical release cut,
+||| regardless of earlier root catalog entries in the actual prefix.
+export
+0 firstRootAfterNativeStem : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root : name) -> (comp : Component key value world error) ->
+  {first, boundary, last : SystemState name key value world error} -> {pre : Transitions first boundary} ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((root, comp) :: roots) boundary last) ->
+  Elem (MkRootCatalogEntry (transitionCount pre) root comp)
+    (scanRootCatalog 0 (appendAvailability prefixTrail (nativeTrailOfChain (rootRouteTrace route))))
+firstRootAfterNativeStem ne ke root comp {pre} prefixTrail {roots} route =
+  replace {p = Elem (MkRootCatalogEntry (transitionCount pre) root comp)}
+    (sym (trans (fst (retireNativeScanAppend ne ke comp 0 (transitionCount pre) prefixTrail (nativeTrailOfChain (rootRouteTrace route))))
+      (cong (scanRootCatalog 0 prefixTrail ++) (trans
+        (fst (rootRouteScans ne ke comp (transitionCount pre + 0) 0 route))
+        (cong (\off => MkRootCatalogEntry off root comp :: rootSpecCatalog (S off) roots) (plusZeroRightNeutral (transitionCount pre)))))))
+    (appendHead (scanRootCatalog 0 prefixTrail))
+  where
+    0 appendHead : (earlier : List (RootCatalogEntry name key world error value)) ->
+      Elem (MkRootCatalogEntry (transitionCount pre) root comp)
+        (earlier ++ (MkRootCatalogEntry (transitionCount pre) root comp :: rootSpecCatalog (S (transitionCount pre)) roots))
+    appendHead [] = Here
+    appendHead (_ :: tail) = There (appendHead tail)
