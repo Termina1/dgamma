@@ -85,3 +85,13 @@ data ReleaseRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
       (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} child source))) ->
     ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient (deleteBinding @{ne} child source) children roots final ->
     ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (child :: children) roots final
+
+public export
+releaseRouteTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {ambient : world} -> {source : Registry name key value world error} ->
+  {children : List name} -> {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+  ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots final ->
+  Transitions (MkSystemState ambient source) final
+releaseRouteTrace (ReleasesDone roots) = rootRouteTrace roots
+releaseRouteTrace {ne} {ke} (ReleaseStep child checked tail) =
+  MoreTransitions (Fired ne ke (ORemove child) ORemoveTag checked) (releaseRouteTrace tail)
