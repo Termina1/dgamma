@@ -65,3 +65,11 @@ frontierFront = MkFrontNormal True Refl Refl
 export
 0 frontierNeverRetired : ForcedRootNeverRetired Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced)
 frontierNeverRetired = MkForcedRootNeverRetired True Refl Refl
+
+||| This is the complete structural phase family for the source word.
+export
+0 frontierAllPhases : (entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+  (0 member : Elem entry (scanRootCatalog 0 (snd root5Advanced))) ->
+  (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) (catalogOrdinal entry)) ->
+  ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) entry
+frontierAllPhases = snd root5AllPhasesFromPrefix
