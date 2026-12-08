@@ -33,3 +33,32 @@ nativeStableActorSwap : {name : Type} -> {marked : name -> Bool} -> {source, goa
 nativeStableActorSwap (ExchangeFree front left right back allowed) unique =
   MkStableActorSwap (MkAdjacentActorOrderSwap front left right back Refl Refl
     (uniqueAdjacentActors front left right back unique)) allowed
+
+||| Consume mark/lookup coherence at the two indices *actually selected* by
+||| safety. The native body proof cannot accidentally describe another member.
+export
+0 nativeSelectedBodiesPermit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, goal : List name} -> {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder trace) ->
+  (0 unique : UniqueActors sourceOrder) ->
+  (selection : StableActorSwap name (nativeBlockMarked sourceOrder (decomposedBlock blocks)) sourceOrder goal) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq trace) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq (selectedOrderSwap selection) trace blocks bundle) ->
+  O19AtMostOneExternalBlock nameEq
+    (blockBody (decomposedBlock blocks (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety)))
+    (blockBody (decomposedBlock blocks (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety)))
+nativeSelectedBodiesPermit nameEq keyEq protocol {sourceOrder} trace blocks unique selection bundle safety =
+  selectedTapePermit (fst (nativeBlockRootTape left)) (fst (nativeBlockRootTape right))
+    (snd (nativeBlockRootTape left)) (snd (nativeBlockRootTape right))
+    (case selectedFree selection of
+      Left free => Left (trans (sym (nativeBlockMarkCorrect sourceOrder unique (decomposedBlock blocks)
+        (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety))) free)
+      Right free => Right (trans (sym (nativeBlockMarkCorrect sourceOrder unique (decomposedBlock blocks)
+        (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety))) free))
+  where
+    0 left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft (selectedOrderSwap selection)) trace
+    left = decomposedBlock blocks (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety)
+    0 right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight (selectedOrderSwap selection)) trace
+    right = decomposedBlock blocks (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety)
