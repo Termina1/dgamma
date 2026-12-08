@@ -16,6 +16,8 @@ import DGamma.L2R30RouteWords
 import DGamma.L2R33EndpointRelation
 import Decidable.Equality
 
+import DGamma.L2R21Episode
+
 %default total
 %unbound_implicits off
 
@@ -30,3 +32,19 @@ export
   RegistryExtensional Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (registeredState 12) final
 reachedExtensional braid = composeExtensionalEndpoints (controlScheduleEndpoint False)
   (braidExtensional (fst fixtureDictionaries) braid)
+
+||| A pointwise failure on the UNEXTENDED terminal only. Although 4 is
+||| supported in the original, the reached fresh leaf has not yet run.
+export
+0 reachedUnextendedRoot4NoBlock :
+  {0 final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  {0 run : Transitions (registeredState 0) final} ->
+  (0 braid : ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 1 (controlScheduleRun False) run) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 4 run -> Void
+reachedUnextendedRoot4NoBlock braid block = absurd (trans (sym (blockActiveAtFinal block))
+  (trans (sym (activeByExtensional (fst fixtureDictionaries) 4 (reachedExtensional braid)))
+    inactiveOnOriginal))
+  where
+    0 inactiveOnOriginal : supportedActiveAt @{fst fixtureDictionaries} 4 (registeredState 12) = False
+    inactiveOnOriginal = Refl
