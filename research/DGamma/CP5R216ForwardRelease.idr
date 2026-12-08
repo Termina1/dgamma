@@ -40,3 +40,25 @@ forwardLocatedByReplay {name} {key} {world} {error} {value} {source} {target} ru
       observed = action -> (reached : LocatedActionOccurrence action target **
         locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence run) reached) = locatedActionOrdinal original)
     refine _ found origin Refl = (found ** origin)
+
+||| Reflection as well as preservation on the same restricted real replay.
+||| If the reached positions coincide, the sealed origin map agrees at that
+||| position; if reversed, its strict Remove order lemma contradicts input.
+export
+0 reachedRemoveOrderFromOrigins :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, lo, hi : SystemState name key value world error} -> {source : Transitions first lo} -> {target : Transitions first hi} ->
+  (run : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) -> RemovalOrderReplay run ->
+  {a, b : name} -> (early : LocatedActionOccurrence (ORemove a) target) -> (late : LocatedActionOccurrence (ORemove b) target) ->
+  LT (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence run) early))
+     (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence run) late)) ->
+  LT (locatedActionOrdinal early) (locatedActionOrdinal late)
+reachedRemoveOrderFromOrigins run choices early late smaller =
+  case isLTE (S (locatedActionOrdinal early)) (locatedActionOrdinal late) of
+    Yes good => good
+    No notAscending => case isLTE (S (locatedActionOrdinal late)) (locatedActionOrdinal early) of
+      Yes descending => void (LTImpliesNotGTE smaller (lteSuccLeft (removalOrderAcrossReplay run choices late early descending)))
+      No notDescending => void (succNotLTEpred
+        (replace {p = LT (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence run) early))}
+          (sym (o19FiniteOriginCongruent run early late (Control.Relation.antisymmetric (notLTImpliesGTE notDescending) (notLTImpliesGTE notAscending)))) smaller))
