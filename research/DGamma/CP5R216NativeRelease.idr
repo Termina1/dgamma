@@ -102,3 +102,31 @@ releaseHitInBounds (MkLocatedActionOccurrence source target prior step rest exac
     (replace {p = \n => LTE n (transitionCount prior + S (transitionCount rest))}
       (trans (sym (plusSuccRightSucc (transitionCount prior) Z)) (cong S (plusZeroRightNeutral (transitionCount prior))))
       (plusLteMonotoneLeft (transitionCount prior) 1 (S (transitionCount rest)) (LTESucc LTEZero)))
+
+||| The release proof and the A9 packet are tied to the same *physical* cut.
+||| The selected owner, shared provision, and exact root head are not inferred
+||| from the positions of matching action values.
+public export
+record BlockReleaseAnchor
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (owner : name)
+  {first, last : SystemState name key value world error} {trace : Transitions first last}
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace) where
+  constructor MkBlockReleaseAnchor
+  0 anchorCut : SystemState name key value world error
+  0 anchorCore : Transitions (blockStart block) anchorCut
+  0 anchorTail : Transitions anchorCut (blockEnd block)
+  0 anchorSplit : appendTransitions anchorCore anchorTail = blockBody block
+  0 anchorCoreOwned : ActorLifecycleCore nameEq owner anchorCore
+  0 anchorRoot : name
+  0 anchorRootComponent : Component key value world error
+  0 anchorSharedRelease : AttachedRelease name key world error value nameEq owner anchorCore anchorRootComponent
+  0 anchorRootHit : LocatedActionOccurrence (OInsert anchorRoot Root anchorRootComponent) trace
+  0 anchorRootAt : locatedActionOrdinal anchorRootHit = transitionCount (prefixToBlockOpening block) + transitionCount anchorCore
+  0 anchorPacket : LocatedGeneratedOrchestration name key world error value nameEq trace
+  0 anchorRemoval : generatedRemoval anchorPacket = True
+  0 anchorChild : generatedActor anchorPacket = releasedChild anchorSharedRelease
+  0 anchorOwner : generatedParent anchorPacket = owner
+  0 anchorFiber : generatedFiber anchorPacket = releasedFiber anchorSharedRelease
+  0 anchorAt : locatedActionOrdinal (generatedOccurrence anchorPacket) =
+    transitionCount (prefixToBlockOpening block) + locatedActionOrdinal (releaseOccurrence anchorSharedRelease)
