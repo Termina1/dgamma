@@ -1,0 +1,90 @@
+module DGamma.L2R27Native
+
+import Builtin
+import Prelude.Types
+import Prelude.Basics
+import Prelude.Interfaces
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.L2R2SmallStates
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R27Program
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Snapshots constructed from registry operations, starting literally empty.
+||| No target is cast from an evaluator. The two executed callbacks retain
+||| their sequential accumulators and the closed view they began with.
+public export
+registeredState : Nat -> SystemState Nat Bool (\key => Unit) Unit String
+registeredState = states
+  where
+    base : Fiber Nat Bool (\key => Unit) Unit String
+    base = freshFiber registeredParent Root
+    childA : Fiber Nat Bool (\key => Unit) Unit String
+    childA = freshFiber (anchorComponent True) (ChildOf 0)
+    childB : Fiber Nat Bool (\key => Unit) Unit String
+    childB = freshFiber (anchorComponent False) (ChildOf 0)
+    initial : SystemState Nat Bool (\key => Unit) Unit String
+    initial = MkSystemState () emptyContext
+    born : SystemState Nat Bool (\key => Unit) Unit String
+    born = MkSystemState () (insertBinding @{fst fixtureDictionaries} 0 base (registry initial) Refl)
+    opened : SystemState Nat Bool (\key => Unit) Unit String
+    opened = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 0
+      (setFiberLifecycle base (Reloading [registeredStep 0, registeredStep 1] id EmptyView)) (registry born))
+    firstChild : SystemState Nat Bool (\key => Unit) Unit String
+    firstChild = MkSystemState () (insertBinding @{fst fixtureDictionaries} 1 childA (registry opened) Refl)
+    cleanTable : OwnedTable Bool (\key => Unit) (componentProvisions registeredParent)
+    cleanTable = restrictOwnedPreservingOrder @{snd fixtureDictionaries}
+      (componentProvisions registeredParent) (ownedValues (fiberTable base))
+    once : LocalState Bool (\key => Unit) Unit (componentProvisions registeredParent) ->
+      LocalState Bool (\key => Unit) Unit (componentProvisions registeredParent)
+    once = pushLocalUndo @{snd fixtureDictionaries} (componentProvisions registeredParent) id id
+    iterated : SystemState Nat Bool (\key => Unit) Unit String
+    iterated = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 0
+      (setFiberRuntime base cleanTable (Reloading [registeredStep 1] once EmptyView)) (registry firstChild))
+    secondChild : SystemState Nat Bool (\key => Unit) Unit String
+    secondChild = MkSystemState () (insertBinding @{fst fixtureDictionaries} 2 childB (registry iterated) Refl)
+    finished : SystemState Nat Bool (\key => Unit) Unit String
+    finished = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 0
+      (setFiberRuntime base (restrictOwnedPreservingOrder @{snd fixtureDictionaries}
+        (componentProvisions registeredParent) (ownedValues cleanTable))
+        (Active (pushLocalUndo @{snd fixtureDictionaries} (componentProvisions registeredParent) once id) EmptyView)) (registry secondChild))
+    retiredA : SystemState Nat Bool (\key => Unit) Unit String
+    retiredA = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 1 (retireFiber childA) (registry finished))
+    removedA : SystemState Nat Bool (\key => Unit) Unit String
+    removedA = MkSystemState () (deleteBinding @{fst fixtureDictionaries} 1 (registry retiredA))
+    retiredB : SystemState Nat Bool (\key => Unit) Unit String
+    retiredB = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 2 (retireFiber childB) (registry removedA))
+    removedB : SystemState Nat Bool (\key => Unit) Unit String
+    removedB = MkSystemState () (deleteBinding @{fst fixtureDictionaries} 2 (registry retiredB))
+    rootA : SystemState Nat Bool (\key => Unit) Unit String
+    rootA = MkSystemState () (insertBinding @{fst fixtureDictionaries} 4
+      (freshFiber (anchorComponent True) Root) (registry removedB) Refl)
+    rootB : SystemState Nat Bool (\key => Unit) Unit String
+    rootB = MkSystemState () (insertBinding @{fst fixtureDictionaries} 5
+      (freshFiber (anchorComponent False) Root) (registry rootA) Refl)
+    states : Nat -> SystemState Nat Bool (\key => Unit) Unit String
+    states 0 = initial
+    states 1 = born
+    states 2 = opened
+    states 3 = firstChild
+    states 4 = iterated
+    states 5 = secondChild
+    states 6 = finished
+    states 7 = retiredA
+    states 8 = removedA
+    states 9 = retiredB
+    states 10 = removedB
+    states 11 = rootA
+    states _ = rootB
