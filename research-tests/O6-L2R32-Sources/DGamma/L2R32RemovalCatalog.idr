@@ -35,3 +35,20 @@ releaseRouteCatalogAfterRemovals {roots} reader keys comp offset (ReleasesDone t
 releaseRouteCatalogAfterRemovals {roots} reader keys comp offset (ReleaseStep {children} child checked tail) =
   trans (releaseRouteCatalogAfterRemovals reader keys comp (S offset) tail)
     (cong (\off => rootSpecCatalog off roots) (plusSuccRightSucc offset (length children)))
+
+||| Whole inventory: authentic roots from the common prefix, followed by
+||| exactly the terminal group. In particular NO earlier-phase obligations
+||| can come from the arbitrarily long sibling removal segment.
+export
+0 nativeCatalogForReleaseSchedule : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  {ambient : world} -> {source : Registry name key value world error} ->
+  {children : List name} -> {roots : List (name, Component key value world error)} ->
+  {initial, final : SystemState name key value world error} ->
+  (common : Transitions initial (MkSystemState ambient source)) ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots final) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions common (releaseRouteTrace route))) ->
+  scanRootCatalog 0 full = scanRootCatalog 0 (nativeTrailOfChain common) ++ rootSpecCatalog (transitionCount common + length children) roots
+nativeCatalogForReleaseSchedule ne ke comp common route full =
+  trans (catalogOnNativeAppend ne ke comp (nativeTrailOfChain common) (nativeTrailOfChain (releaseRouteTrace route)) full)
+    (cong (scanRootCatalog 0 (nativeTrailOfChain common) ++) (releaseRouteCatalogAfterRemovals ne ke comp (transitionCount common) route))
