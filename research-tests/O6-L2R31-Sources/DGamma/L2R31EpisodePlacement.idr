@@ -89,3 +89,38 @@ locatedEpisodeRootTail ne ke owner seed comp {final} episode route active =
       (run : Transitions source end) -> appendTransitions run NoTransitions = run
     identity NoTransitions = Refl
     identity (MoreTransitions step rest) = cong (MoreTransitions step) (identity rest)
+
+||| Exact scanned PlacedBundle after the release, retaining the physical
+||| representative at the first birth and the entire consecutive fiber.
+export
+0 placeReleasedRootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (0 active : supportedActiveAt @{ne} owner final = True) ->
+  PlacedBundle name key world error value ne ke (routedEpisodeTrail ne ke owner comp episode route)
+    (transitionCount (episodePrefixTrace episode))
+placeReleasedRootRoute {name} {key} {world} {error} {value} ne ke owner seed comp {initial} {boundary} {final} episode {roots}
+  (RootStep {middle} _ _ checked tail) active =
+  MkPlacedBundle (OInsert seed Root comp) cut representative routeTrail Refl
+    (trans (fst (rootRouteScans ne ke comp cut cut wholeRoute))
+      (sym (routedEpisodeFiber ne ke owner seed comp episode wholeRoute)))
+  where
+    0 cut : Nat
+    cut = transitionCount (episodePrefixTrace episode)
+    0 wholeRoute : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final
+    wholeRoute = RootStep seed comp checked tail
+    0 routeTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (rootRouteTrace wholeRoute)
+    routeTrail = nativeTrailOfChain (rootRouteTrace wholeRoute)
+    0 representative : DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value ne ke
+      (appendTransitions (episodePrefixTrace episode) (rootRouteTrace wholeRoute)) (OInsert seed Root comp) cut
+    representative = DGamma.L2R3AttachedGap.MkAttachedBundleOccurrence owner
+      (locatedEpisodeRootTail ne ke owner seed comp episode wholeRoute active)
+      boundary (releaseCore episode) (episodeOwnedCore episode) (rootRouteTrace wholeRoute)
+      (releasedSeedOrdersRoute ne ke owner seed comp episode wholeRoute) Refl
+      (MkLocatedActionOccurrence boundary middle NoTransitions (Fired ne ke (OInsert seed Root comp) OInsertTag checked)
+        (rootRouteTrace tail) Refl Refl)
+      cut (episodePhysicalCut episode) (sym (plusZeroRightNeutral cut)) reflexive
+      (gapHeadPositive cut (transitionCount (rootRouteTrace tail)))
