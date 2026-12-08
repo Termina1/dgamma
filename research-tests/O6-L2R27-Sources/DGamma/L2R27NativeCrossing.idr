@@ -71,3 +71,10 @@ beforeRealCrossB =
                 (MoreTransitions (registeredEdge 7)
                   (MoreTransitions (registeredEdge 8)
                     NoTransitions))))))))
+
+||| This is one checked realization of the alternative word, not an
+||| assumption that every hypothetical old result has these states.
+public export
+0 realCrossBRun : Transitions (registeredState 0) (crossedBState 2)
+realCrossBRun = appendTransitions beforeRealCrossB (MoreTransitions (fst realCrossBEdges)
+  (MoreTransitions (fst (snd realCrossBEdges)) (MoreTransitions (snd (snd realCrossBEdges)) NoTransitions)))
