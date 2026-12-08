@@ -41,3 +41,19 @@ licensedRemovalSquare = transposeRemoveSiblings (fst fixtureDictionaries) (snd f
   where
     0 apart : Not (the Nat 2 = 1)
     apart Refl impossible
+
+||| Transport the validity Boolean at a known singleton R28 cut by the
+||| actual observed bindings. Do not equate its proof-carrying registries.
+export
+0 regroupedCutValidFromObservation : (reached : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (0 same : runtimeSnapshot (controlScheduleState False 3) = runtimeSnapshot reached) ->
+  registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} reached = True
+regroupedCutValidFromObservation (MkSystemState ambient (MkCoeffectContext entries unique)) same =
+  observe entries unique (cong snapshotBindings same)
+  where
+    0 observe : (actual : List (Binding Nat (FiberAt Nat Bool (\key => Unit) Unit String))) ->
+      (0 keys : UniqueKeys (bindingKeys actual)) ->
+      (0 eq : bindings (registry (controlScheduleState False 3)) = actual) ->
+      registryWellFormed {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+        @{fst fixtureDictionaries} @{snd fixtureDictionaries} (MkSystemState ambient (MkCoeffectContext actual keys)) = True
+    observe _ keys Refl = Refl
