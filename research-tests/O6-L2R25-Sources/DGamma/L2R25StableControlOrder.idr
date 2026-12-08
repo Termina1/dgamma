@@ -56,3 +56,40 @@ readStablePassageWords {name} {key} {world} {error} {value} {first} step =
         chainWord pre ++ transitionAction th :: transitionAction adjacent :: chainWord tail
     pairWord pre (Fired ne ke a tagA checkA) (Fired nf kf b tagB checkB) tail =
       chainWordAppend pre (MoreTransitions (Fired ne ke a tagA checkA) (MoreTransitions (Fired nf kf b tagB checkB) tail))
+
+||| Stability also holds for the delay partition: the two authenticated
+||| native split words have identical Retire names in the same order.
+||| The other partition is already certified by SameExternalOrchestration.
+export
+0 stablePathRetireOrder : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, before, ending : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {old : Transitions first before} -> {new : Transitions first ending} ->
+  {from : StableSchedule ne ke owner eligible base n old} -> {to : StableSchedule ne ke owner eligible base n new} ->
+  StableMotion from to -> mapMaybe retireLabel (chainWord old) = mapMaybe retireLabel (chainWord new)
+stablePathRetireOrder (StableIdle run) = Refl
+stablePathRetireOrder {name} {key} {world} {error} {value} (StableHop via move external endpoint one more) =
+  case readStablePassageWords move of
+    (oldWord, newWord) => trans (cong (mapMaybe retireLabel) oldWord)
+      (trans (commuteRetire (chainWord (passagePrefix move)) (passageCrossed move) (chainWord (passageOldTail move)))
+        (trans (sym (cong (mapMaybe retireLabel) newWord)) (stablePathRetireOrder more)))
+  where
+    0 birth : Action name key value world error
+    birth = OInsert (passageRoot move) Root (passageComponent move)
+    0 commuteCore : (crossed : Action name key value world error) -> (tail : List (Action name key value world error)) ->
+      mapMaybe retireLabel (crossed :: birth :: tail) = mapMaybe retireLabel (birth :: crossed :: tail)
+    commuteCore (ORetire _) tail = Refl
+    commuteCore (ORemove _) tail = Refl
+    commuteCore (OInsert _ _ _) tail = Refl
+    commuteCore (LBegin _) tail = Refl
+    commuteCore (LAdvance _) tail = Refl
+    commuteCore (LDivert _) tail = Refl
+    commuteCore (LLeave _) tail = Refl
+    commuteCore (LUnload _) tail = Refl
+    0 commuteRetire : (preSegment : List (Action name key value world error)) -> (crossed : Action name key value world error) ->
+      (tail : List (Action name key value world error)) -> mapMaybe retireLabel (preSegment ++ crossed :: birth :: tail) =
+        mapMaybe retireLabel (preSegment ++ birth :: crossed :: tail)
+    commuteRetire preSegment crossed tail = trans (mapMaybeAppend retireLabel preSegment (crossed :: birth :: tail))
+      (trans (cong (mapMaybe retireLabel preSegment ++) (commuteCore crossed tail))
+        (sym (mapMaybeAppend retireLabel preSegment (birth :: crossed :: tail))))
