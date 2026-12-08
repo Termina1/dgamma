@@ -63,3 +63,17 @@ record CursorCross (name, key, world, error : Type) (value : key -> Type)
   0 crossSplit : appendTransitions priorCross (MoreTransitions (foreignRetireEdge originalRetire)
     (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag originalBirth) afterPair)) = whole
   0 crossSlot : transitionCount priorCross = slot
+
+||| Second birth of the actual native cursor, counting only preceding
+||| physical edges in its first delay.
+export
+0 secondCursorBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {second, third, owner : name} ->
+  {secondComp, thirdComp : Component key value world error} -> {p, q, r : Nat} ->
+  {first : SystemState name key value world error} ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q r first) ->
+  CursorBirth name key world error value ne ke second secondComp (twoRunTrace run) p
+secondCursorBirth {ne} {ke} {third} {secondComp} {thirdComp} run =
+  MkCursorBirth (beforeSecond run) (afterSecond run) (beforeSecondTrace run)
+    (appendTransitions (beforeThirdTrace run) (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag (thirdCheck run))
+      (afterThirdTrace run))) (secondCheck run) Refl (fst (chainRetireGap secondComp 0 (beforeSecondRun run)))
