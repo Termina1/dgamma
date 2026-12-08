@@ -179,3 +179,20 @@ fullStableDistances {name} {key} {world} {error} {value} {ne} {ke} {seed} {owner
         (trans (cong (minus cut . (cut +)) rankExact) (trans (cong (minus cut) (plusZeroRightNeutral cut)) (sym (minusZeroN cut))))
     0 nextDistances : map (dist . catalogOrdinal) restCatalog = nativeDelayVector 0 (chainWord rest)
     nextDistances = readStableCoordinates full dist cut 0 1 atRank run (CatalogStep seedEntry cursor)
+
+||| Original totalDistance is exactly the constructed finite compaction
+||| potential, not just bounded by it or supplied as a decrease assumption.
+export
+0 stableScalarExact : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} -> {initial, boundary, first, last : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {rest : Transitions first last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (run : StableSchedule ne ke owner eligible base n rest) ->
+  totalDistance ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run) = stableDelaySum run
+stableScalarExact {ne} {ke} {seed} {seedComp} {n} {rest} base ready seedCheck run =
+  trans (cong sum (fullStableDistances {ne} {ke} {seed} {seedComp} base ready seedCheck run))
+    (trans (sumDelayCons 0 (nativeDelayVector 0 (chainWord rest)))
+      (trans (weightNativeDelays 0 run) (cong (+ stableDelaySum run) (multZeroRightZero n))))
