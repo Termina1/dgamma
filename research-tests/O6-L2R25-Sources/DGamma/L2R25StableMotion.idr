@@ -188,3 +188,26 @@ public export
   (0 member : eligible (retiredChild step)) -> StableDelay name key world error value ne ke owner eligible start end
 stabilizeForeign step member = MkStableDelay (retiredChild step) (retiredPayload step) member
   (retireFound step) (retireParent step) (retireSourceValid step) (retireChecked step)
+
+||| The first remaining root now really is the next edge. Its residual
+||| still contains all subsequent checked roots, including their delays.
+public export
+record ExposedGroupBirth (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (owner : name) (eligible : name -> Type)
+  {initial, boundary, first, oldEnd : SystemState name key value world error} {history : Transitions initial boundary}
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history)
+  (n : Nat) {old : Transitions first oldEnd}
+  (source : StableSchedule ne ke owner eligible base (S n) old) where
+  constructor MkExposedGroupBirth
+  firstRoot : name
+  firstComponent : Component key value world error
+  firstBorn : SystemState name key value world error
+  exposedEnd : SystemState name key value world error
+  0 firstCheck : checkedApplyAction @{ne} @{ke} (OInsert firstRoot Root firstComponent) first = Just (OInsertTag, firstBorn)
+  0 firstNoRelease : (b : Nat) -> scanReleaseOrdinals ne ke firstComponent 0 b base = []
+  0 firstForeign : Not (owner = firstRoot)
+  0 firstSeparate : (child : name) -> eligible child -> Not (child = firstRoot)
+  exposedSuffix : Transitions firstBorn exposedEnd
+  exposedSchedule : StableSchedule ne ke owner eligible base n exposedSuffix
+  firstExposure : StableMotion source
+    (StableBirth {first} {mid = firstBorn} firstRoot firstComponent firstCheck firstNoRelease firstForeign firstSeparate exposedSchedule)
