@@ -1,0 +1,52 @@
+module DGamma.L2R33NativeCoverage
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R23ChainWord
+import DGamma.L2R27Native
+import DGamma.L2R28InternalSchedules
+import DGamma.L2R29LinkedSiblingRun
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R32LicensedWord
+import DGamma.L2R33ActivationReplay
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Lift fully classified native labels to the indexed production coverage.
+0 coverageFromNativeWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, end : SystemState name key value world error} -> (order : List name) ->
+  (run : Transitions first end) ->
+  (0 each : All (\a => Either (isLifecycleAction a = False)
+    (isLifecycleAction a = True, Elem (actionOwner a) order)) (chainWord run)) ->
+  LifecycleActorsCovered order run
+coverageFromNativeWord order NoTransitions [] = LifecycleActorsCoveredEnd
+coverageFromNativeWord {name} {key} {world} {error} {value} order (MoreTransitions (Fired ne ke a tag checked) rest) (here :: later) =
+  case here of
+    Left orchestration => CoveredOrchestrationStep (Fired ne ke a tag checked) rest orchestration
+      (coverageFromNativeWord order rest later)
+    Right (life, owner) => CoveredLifecycleStep (Fired ne ke a tag checked) rest life
+      (replace {p = \n => Elem n order} (sym (sameActor (Fired ne ke a tag checked))) owner)
+      (coverageFromNativeWord order rest later)
+  where
+    0 sameActor : {0 a, b : SystemState name key value world error} -> (step : Transition a b) ->
+      transitionActor step = actionOwner (transitionAction step)
+    sameActor (Fired _ _ (OInsert _ _ _) _ _) = Refl
+    sameActor (Fired _ _ (ORetire _) _ _) = Refl
+    sameActor (Fired _ _ (ORemove _) _ _) = Refl
+    sameActor (Fired _ _ (LBegin _) _ _) = Refl
+    sameActor (Fired _ _ (LAdvance _) _ _) = Refl
+    sameActor (Fired _ _ (LDivert _) _ _) = Refl
+    sameActor (Fired _ _ (LLeave _) _ _) = Refl
+    sameActor (Fired _ _ (LUnload _) _ _) = Refl
