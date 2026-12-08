@@ -70,3 +70,26 @@ licensedALastProductionBirths {final} run {root} {comp} birth =
     placed = earliestOnReachedReleaseRoute (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True)
       () (registry (controlScheduleState False 1)) prefixThroughSiblingRetirements [2]
       licensedALeaf licensedBRoster distinct Refl True Here Here run
+
+||| Root0 strictly precedes its actual Begin, Iter and Finish; the other
+||| two actual roots have no earlier or later lifecycle by their own name.
+export
+0 licensedALastRootLifetimes : {final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (run : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  {root : Nat} -> {comp : Component Bool (\k => Unit) Unit String} ->
+  (birth : LocatedActionOccurrence (OInsert root Root comp) (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace run))) ->
+  {action : Action Nat Bool (\k => Unit) Unit String} ->
+  (life : LocatedActionOccurrence action (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace run))) ->
+  (0 active : isLifecycleAction action = True) -> (0 owner : actionOwner action = root) ->
+  LT (locatedActionOrdinal birth) (locatedActionOrdinal life)
+licensedALastRootLifetimes run {root} {comp} birth {action} life active owner =
+  case licensedALastLifecycleSite (locatedActionOrdinal life) action
+    (trans (sym (cong (wordSlot (locatedActionOrdinal life)) (licensedALastReadsWord run))) (locatedWordSlot life)) active of
+    (ownerZero, later) =>
+      case licensedALastRootSite (locatedActionOrdinal birth) root comp
+        (trans (sym (cong (wordSlot (locatedActionOrdinal birth)) (licensedALastReadsWord run))) (locatedWordSlot birth)) of
+        Left (birthZero, _) => replace {p = \n => LT n (locatedActionOrdinal life)} (sym birthZero) later
+        Right (Left (_, rootFour)) => absurd (trans (sym ownerZero) (trans owner rootFour))
+        Right (Right (_, rootFive)) => absurd (trans (sym ownerZero) (trans owner rootFive))
