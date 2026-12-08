@@ -44,3 +44,14 @@ record OwnedRetirePair (name, key, world, error : Type) (value : key -> Type)
   selectedSlot : Nat
   originalFrame : CursorCross name key world error value ne ke selectedRoot owner selectedComponent left selectedSlot
   reachedFrame : CursorBirth name key world error value ne ke selectedRoot selectedComponent right selectedSlot
+
+||| Move the very same witnessed native cuts under a checked common prefix.
+export
+0 prefixOwnedRetirePair : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} ->
+  {initial, start, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions start leftEnd} -> {right : Transitions start rightEnd} ->
+  (pre : Transitions initial start) -> OwnedRetirePair name key world error value ne ke owner left right ->
+  OwnedRetirePair name key world error value ne ke owner (appendTransitions pre left) (appendTransitions pre right)
+prefixOwnedRetirePair pre (MkOwnedRetirePair root comp slot oldFrame newFrame) =
+  MkOwnedRetirePair root comp (transitionCount pre + slot) (prefixCursorCross pre oldFrame) (prefixCursorBirth pre newFrame)
