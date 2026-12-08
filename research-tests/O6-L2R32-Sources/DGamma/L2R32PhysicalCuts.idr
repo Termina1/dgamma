@@ -32,3 +32,10 @@ data NativeCutFacts : {name, key, world, error : Type} -> {value : key -> Type} 
     (0 here : fact past edge) ->
     NativeCutFacts fact (appendTransitions past (MoreTransitions edge NoTransitions)) tail ->
     NativeCutFacts fact past (MoreTransitions edge tail)
+
+export
+0 appendNoTransitionsRight : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, final : SystemState name key value world error} -> (run : Transitions first final) ->
+  appendTransitions run NoTransitions = run
+appendNoTransitionsRight NoTransitions = Refl
+appendNoTransitionsRight (MoreTransitions edge rest) = cong (MoreTransitions edge) (appendNoTransitionsRight rest)
