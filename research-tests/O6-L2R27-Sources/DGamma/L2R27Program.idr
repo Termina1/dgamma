@@ -32,3 +32,10 @@ registeredStep tag = MkStepEffect (Just tag) (\_, local => Right (local, id)) wi
       normalizeLocal (MkCoeffectSpec [] UniqueNil) before = before ->
       undo (normalizeLocal (MkCoeffectSpec [] UniqueNil) after) = before
     witness caps before _ _ Refl canonical = canonical
+
+||| A finite host program: first yield True, execute that step (LIter),
+||| then yield False and execute the second step (LFinish).
+public export
+registeredParent : Component Bool (\key => Unit) Unit String
+registeredParent = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpec [] UniqueNil)
+  [registeredStep 0, registeredStep 1]
