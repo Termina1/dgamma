@@ -54,3 +54,15 @@ extensionalCanonicalEndpoint {name} {key} {world} {error} {value} ne ke left rig
     emptyNames name absent = absurd absent
     0 emptyGenerations : (n : name) -> Elem n [] -> (birth : Nat ** Elem (MkRegistrationGeneration n birth) [])
     emptyGenerations n absent = absurd absent
+
+||| Compose only observations, never equality of whole registry records.
+export
+0 composeExtensionalEndpoints : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 left, middle, right : SystemState name key value world error} ->
+  {ne : DecEq name} ->
+  (0 first : RegistryExtensional name key world error value ne left middle) ->
+  (0 next : RegistryExtensional name key world error value ne middle right) ->
+  RegistryExtensional name key world error value ne left right
+composeExtensionalEndpoints first next = MkRegistryExtensional
+  (trans (extensionalWorld first) (extensionalWorld next))
+  (\n => trans (extensionalLookup first n) (extensionalLookup next n))
