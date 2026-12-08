@@ -92,3 +92,16 @@ export
   (actual : LocatedActionOccurrence label run ** locatedActionOrdinal actual = slot)
 locateFromExactWord {run} trail labels exact slot label there = locatePhysicalLabel slot run label
   (trans (nativeActionAtWord trail slot) (trans (cong (\word => head' (drop slot word)) exact) there))
+
+||| An immutable child declaration from actual allocation to actual Remove.
+public export
+record RawBirthRelease (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (child, parent : name) (comp : Component key value world error)
+  {initial, final : SystemState name key value world error} (run : Transitions initial final)
+  (bornAt, releaseAt : Nat) where
+  constructor MkRawBirthRelease
+  rawBirthOccurrence : LocatedActionOccurrence (OInsert child (ChildOf parent) comp) run
+  rawReleaseOccurrence : LocatedActionOccurrence (ORemove child) run
+  0 rawBirthOrdinal : locatedActionOrdinal rawBirthOccurrence = bornAt
+  0 rawReleaseOrdinal : locatedActionOrdinal rawReleaseOccurrence = releaseAt
+  0 rawDeclarationAtRelease : declarationAt ne child (actionBeforeState rawReleaseOccurrence) = Just (ChildOf parent, comp)
