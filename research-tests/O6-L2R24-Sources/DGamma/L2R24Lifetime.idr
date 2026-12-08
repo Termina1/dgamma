@@ -31,3 +31,9 @@ declarationView : {name, key, world, error : Type} -> {value : key -> Type} ->
   Maybe (Fiber name key value world error) -> Maybe (Parent name, Component key value world error)
 declarationView Nothing = Nothing
 declarationView (Just fiber) = Just (fiberParent fiber, fiberComponent fiber)
+
+public export
+declarationAt : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name -> name -> SystemState name key value world error -> Maybe (Parent name, Component key value world error)
+declarationAt {name} {key} {world} {error} {value} observer actor source =
+  declarationView (lookupFiber {name} {key} {world} {error} {value} @{observer} actor (registry source))
