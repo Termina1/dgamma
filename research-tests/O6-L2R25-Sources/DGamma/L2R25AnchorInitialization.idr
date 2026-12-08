@@ -139,3 +139,15 @@ augmentedBirthPhysicalSlot selected (S (S (S Z))) actual = case actual of Refl =
 augmentedBirthPhysicalSlot selected (S (S (S (S old)))) actual = case frontierBirthChoices selected old actual of
   Left (ordinal, actor) => rewrite ordinal in rewrite actor in Refl
   Right (ordinal, actor) => rewrite ordinal in rewrite actor in Refl
+
+||| All six births on the actual augmented *raw* trace, including the
+||| four initializer names. No guarded Boolean or assumed duplicate check.
+export
+0 rawAugmentedUniqueBirths : UniqueRawNameInsertions Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) rawAugmentedFrontier
+rawAugmentedUniqueBirths = MkUniqueRawNameInsertions
+  (\selected, leftParent, rightParent, leftComponent, rightComponent, left, right =>
+    trans (augmentedBirthPhysicalSlot selected (locatedActionOrdinal left)
+      (rawInsertionNameAtLocated Nat Bool Unit String (\key => Unit) rawAugmentedFrontier selected leftParent leftComponent left))
+      (sym (augmentedBirthPhysicalSlot selected (locatedActionOrdinal right)
+        (rawInsertionNameAtLocated Nat Bool Unit String (\key => Unit) rawAugmentedFrontier selected rightParent rightComponent right))))
