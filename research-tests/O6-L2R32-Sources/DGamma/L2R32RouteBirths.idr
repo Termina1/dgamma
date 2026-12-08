@@ -61,3 +61,23 @@ rootRouteBirthFacts ne ke past (RootStep {middle} root comp checked later) barri
     (rootRouteBirthFacts ne ke (appendTransitions past
       (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag checked) NoTransitions)) later
       (\_, _, _ => AfterProductionBarrier past (Fired ne ke (OInsert root Root comp) OInsertTag checked) (Right Refl)))
+
+||| Cover every physical root occurrence at/after this actual route cut.
+||| Name, component, and both source and ordinal come from the native split.
+export
+0 earliestRootOnRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, pivot, final : SystemState name key value world error} ->
+  (past : Transitions initial pivot) -> {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots pivot final) ->
+  (0 firstBarrier : (root : name) -> (comp : Component key value world error) ->
+    Elem (root, comp) (take 1 roots) -> ProductionBirthBarrier ne ke comp past) ->
+  {root : name} -> {comp : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert root Root comp) (appendTransitions past (rootRouteTrace route))) ->
+  (0 inTail : LTE (transitionCount past) (locatedActionOrdinal birth)) ->
+  (DGamma.CP3.EarliestAvailableRootBirth name key world error value ne ke
+    (appendTransitions past (rootRouteTrace route)) root comp birth,
+   lookupFiber {name} {key} {world} {error} {value} @{ne} root (registry (actionBeforeState birth)) = Nothing)
+earliestRootOnRoute ne ke past route firstBarrier {root} {comp} birth inTail =
+  case suffixFactForLocated (RootBirthAtCut ne ke) past (rootRouteTrace route)
+    (rootRouteBirthFacts ne ke past route firstBarrier) birth inTail root comp (locatedAction birth) of
+    (free, absent, barrier) => (earliestByImmediateBarrier ne ke birth free barrier, absent)
