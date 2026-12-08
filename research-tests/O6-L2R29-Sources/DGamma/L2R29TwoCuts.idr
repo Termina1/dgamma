@@ -45,3 +45,22 @@ firstMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere 
 firstMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere)))))))))))) impossible
 firstMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere))))))))))))) impossible
 firstMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere _))))))))))))) impossible
+
+||| On the post-first-swap mask there are exactly two possible positions.
+export
+0 secondMaskRise : {slot : Nat} ->
+  RiseAt slot [True, False, False, False, False, False, False, False, False, True, False, True] -> Either (slot = 8) (slot = 10)
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere))))))))) = Left Refl
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere))))))))))) = Right Refl
+secondMaskRise (RiseHere) impossible
+secondMaskRise (RiseThere (RiseHere)) impossible
+secondMaskRise (RiseThere (RiseThere (RiseHere))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseHere)))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere))))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere)))))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere))))))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere)))))))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere)))))))))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere)))))))))))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere))))))))))))) impossible
+secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere _))))))))))))) impossible
