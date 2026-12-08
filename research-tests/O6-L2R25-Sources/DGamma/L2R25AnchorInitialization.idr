@@ -37,3 +37,8 @@ initializerState 3 = MkSystemState ()
   (insertBinding @{fst fixtureDictionaries} 2 (freshFiber (anchorComponent False) (ChildOf 0)) (insertBinding @{fst fixtureDictionaries} 3 (freshFiber (smallComponent False) (ChildOf 0))
     (insertBinding @{fst fixtureDictionaries} 0 (freshFiber (smallComponent False) Root) emptyContext Refl) Refl) Refl)
 initializerState _ = anchorState 0
+
+export
+0 rawInitRoot : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+  (OInsert 0 Root (smallComponent False)) (initializerState 0) = Just (OInsertTag, initializerState 1)
+rawInitRoot = Refl
