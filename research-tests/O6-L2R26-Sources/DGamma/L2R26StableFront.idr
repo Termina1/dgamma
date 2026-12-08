@@ -16,6 +16,8 @@ import DGamma.L2R6ForcedScan
 import DGamma.L2R6FrontNormal
 import DGamma.L2R7PlacedCoverage
 import DGamma.L2R8OriginMembership
+import DGamma.L2R8NativeWords
+import DGamma.L2R23SelectedPhase
 import DGamma.L2R10PhaseScan
 import DGamma.L2R14PhaseRelease
 import DGamma.L2R20RetireScans
@@ -84,3 +86,42 @@ anchorForObservedBirthOrigin {name} {key} {world} {error} {value} ne ke cut whol
     eqSelf x (No contra) = absurd (contra Refl)
     0 itemKept : keep item = True
     itemKept = rewrite natSelf (catalogOrdinal item) in eqSelf (catalogRoot item) (decEq @{ne} (catalogRoot item) (catalogRoot item))
+
+||| Native front scan over a stable suffix: its Retires are checked child
+||| controls and its births are actual members of the anchored whole catalog.
+export
+0 stableTailFrontBits : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, last, start, end : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {rest : Transitions first last} -> {global : Transitions start end} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value global) ->
+  (cut, ordinal : Nat) -> (seen : Bool) ->
+  (0 each : (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (scanRootCatalog 0 whole)) ->
+    anchorOf ne ke whole (catalogOrdinal item) = Just cut) ->
+  (run : StableSchedule ne ke owner eligible base n rest) ->
+  (0 contained : (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (labelCatalog ordinal (chainWord rest))) ->
+    Elem item (scanRootCatalog 0 whole)) -> frontOnCheckedChain ne ke whole ordinal seen rest = (True, True)
+stableTailFrontBits whole cut ordinal seen each (StableEnd state) contained = sym (frontReadsCheckedChain _ _ whole ordinal seen (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state))
+stableTailFrontBits {name} {key} {world} {error} {value} {ne} {ke} {owner} {first} whole cut ordinal seen each
+  (StableWait {rest} edge later) contained =
+  trans (sym (frontReadsCheckedChain ne ke whole ordinal seen (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first (delayEdge edge) rest tail)))
+    (trans (frontSilentNativeStep ne ke whole ordinal seen (delayEdge edge) tail internal)
+      (trans (frontReadsCheckedChain ne ke whole (S ordinal) (seen || False) tail)
+        (stableTailFrontBits whole cut (S ordinal) (seen || False) each later contained)))
+  where
+    0 tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest
+    tail = observedGroupTrail (observeStableSchedule later)
+    0 internal : DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value ne (ORetire (childName edge)) first = False
+    internal = rewrite childLookup edge in rewrite childOwned edge in Refl
+stableTailFrontBits {name} {key} {world} {error} {value} {ne} {ke} {first} whole cut ordinal seen each
+  (StableBirth {mid} {rest} root comp checked noRelease foreign separate later) contained =
+  trans (sym (frontReadsCheckedChain ne ke whole ordinal seen (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first
+      (Fired ne ke (OInsert root Root comp) OInsertTag checked) rest tail)))
+    (trans (frontForcedBirthStep ne ke root comp whole ordinal seen checked tail
+        (anchorForObservedBirthOrigin ne ke cut whole each (MkRootCatalogEntry ordinal root comp) (contained _ Here)))
+      (trans (frontReadsCheckedChain ne ke whole (S ordinal) seen tail)
+        (stableTailFrontBits whole cut (S ordinal) seen each later (\item, member => contained item (There member)))))
+  where
+    0 tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest
+    tail = observedGroupTrail (observeStableSchedule later)
