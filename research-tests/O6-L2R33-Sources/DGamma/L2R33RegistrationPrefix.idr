@@ -210,3 +210,20 @@ sharedRegistrationCorrespondence {name} {key} {world} {error} {value}
       registrationGeneration (intoOriginal left) = registrationGeneration (intoOriginal right) ->
       registrationGeneration left = registrationGeneration right
     injective left right exact = trans (sym (intoGeneration left)) (trans exact (intoGeneration right))
+
+||| Child-free suffixes compose using the word of actual native appends.
+export
+0 appendChildFree : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, cut, end : SystemState name key value world error} ->
+  (front : Transitions first cut) -> (tail : Transitions cut end) ->
+  (0 before : All (\a => nonChildInsert a = True) (chainWord front)) ->
+  (0 after : All (\a => nonChildInsert a = True) (chainWord tail)) ->
+  All (\a => nonChildInsert a = True) (chainWord (appendTransitions front tail))
+appendChildFree {name} {key} {world} {error} {value} front tail before after =
+  replace {p = All (\a => nonChildInsert a = True)} (sym (chainWordAppend front tail)) (combine before after)
+  where
+    0 combine : {0 left, right : List (Action name key value world error)} ->
+      All (\a => nonChildInsert a = True) left -> All (\a => nonChildInsert a = True) right ->
+      All (\a => nonChildInsert a = True) (left ++ right)
+    combine [] rest = rest
+    combine (yes :: earlier) rest = yes :: combine earlier rest
