@@ -14,6 +14,8 @@ import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R2CheckedSnapshot
 import DGamma.L2R5RootCatalog
 import DGamma.L2R6Anchors
+import DGamma.L2R8IterationArithmetic
+import DGamma.L2R25StableMeasure
 import DGamma.L2R6IterationObligations
 import DGamma.L2R8NativeWords
 import DGamma.L2R20RetireNormalize
@@ -77,3 +79,19 @@ export
     (gRoot4 triChecks) (snd fourRootSource)) (transitionCount (episodePrefixTrace triReleaseEpisode))
 fourRootOriginalPlacedIteration = normalizeReleasedStable (fst triDictionaries) (snd triDictionaries) 0 4
   (triLeaf (Just 0)) triReleaseEpisode triBase triReady (gRoot4 triChecks) 3 (snd fourRootSource) fourRootOriginalActive
+
+||| Exactly FIVE original admitted moves on the four-root exercise's
+||| proven placed phase result, without running a closed target comparison.
+export
+0 fourRootOriginalFiveMoves : iterationSteps (finiteIteration (stablePhaseResult fourRootOriginalPlacedIteration)) = 5
+fourRootOriginalFiveMoves = trans (iterationStepsAtZero (finiteIteration phase) (iterationDistanceZero phase)) sourceFive
+  where
+    0 phase : PhaseIterationResult Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+      (wholeStableTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)} triBase
+        (gRoot4 triChecks) (snd fourRootSource))
+    phase = stablePhaseResult fourRootOriginalPlacedIteration
+    0 sourceFive : totalDistance (fst triDictionaries) (snd triDictionaries)
+      (wholeStableTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)} triBase
+        (gRoot4 triChecks) (snd fourRootSource)) = 5
+    sourceFive = trans (stableScalarExact {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {owner = 0}
+      {seedComp = triLeaf (Just 0)} triBase triReady (gRoot4 triChecks) (snd fourRootSource)) (fst fourRootSourceObservations)
