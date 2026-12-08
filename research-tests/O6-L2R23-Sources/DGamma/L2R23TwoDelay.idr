@@ -432,3 +432,12 @@ followTwoDelays {name} {key} {world} {error} {value} ne ke second third owner se
           TwoDelayPath name key world error value ne ke second third owner secondComp thirdComp pre source
         twice firstMove middleMove = MkTwoDelayPath firstMove middleMove
           (shiftThirdAcrossRetire ne ke second third owner secondComp thirdComp pre (nextRun middleMove))
+
+||| Native observation of the singleton gap. In particular callers need
+||| not reduce the dependent selection function on a closed checked trace.
+export
+0 singletonDelayWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (run : RetireSpine ne ke root owner 1 trace) -> chainWord trace = [ORetire (lastDelayChild run)]
+singletonDelayWord (RetireSnoc (RetireEmpty state) step) = Refl
