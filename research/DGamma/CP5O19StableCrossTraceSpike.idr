@@ -47,3 +47,20 @@ stableExternalSym (SkipLeftInternal step later excluded rest) = SkipRightInterna
 stableExternalSym (SkipRightInternal step later excluded rest) = SkipLeftInternal step later excluded (stableExternalSym rest)
 stableExternalSym (MatchExternalInput action left leftRest leftRoot right rightRest rightRoot leftEq rightEq rest) =
   MatchExternalInput action right rightRest rightRoot left leftRest leftRoot rightEq leftEq (stableExternalSym rest)
+
+||| Actual Theorem-73 input correspondence and the two schedules' placement
+||| projections give a relation on the two native canonical words.
+export
+0 stableCanonicalExternalRelation : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, leftLast, rightLast : SystemState name key value world error} ->
+  {left : Transitions first leftLast} -> {right : Transitions first rightLast} ->
+  (same : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (lhs : CanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (rhs : CanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  SameExternalOrchestration nameEq (canonicalTrace lhs) (canonicalTrace rhs)
+stableCanonicalExternalRelation {nameEq} same lhs rhs =
+  sameExternalOrchestrationTransitiveSpike nameEq
+    (stableExternalSym (placementExternalInputsSame (inputPlacement lhs)))
+    (sameExternalOrchestrationTransitiveSpike nameEq (sameExternalInputs same)
+      (placementExternalInputsSame (inputPlacement rhs)))
