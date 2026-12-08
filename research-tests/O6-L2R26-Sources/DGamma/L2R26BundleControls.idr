@@ -244,3 +244,40 @@ ownControlPairInstalled {ne} {ke} {actor} {root} {end} {mid} {last} before retir
     afterRetire = installedAfterNonLife ne ke actor (ORetire root) ORetireTag end mid Refl retireCheck before
     0 afterRemove : installedAt @{ne} actor last = True
     afterRemove = installedAfterNonLife ne ke actor (ORemove root) ORemoveTag mid last Refl removeCheck afterRetire
+
+||| A complete, native CP3 block with controls INSIDE its own bundle. It
+||| uses old release-core provenance but does not coerce it back to L2R3.
+export
+0 attachOwnedControlBody : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, root : name} -> {seedComp, comp : Component key value world error} ->
+  {initial, boundary, end, mid, last : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (births : Transitions boundary end) ->
+  (ordered : DGamma.L2R3Attached.OrderedForcedRootBundle ne actor (releaseCore episode) [] births) ->
+  (0 ownedBirth : BundleOwnedBirth name key world error value ne actor root comp ordered) ->
+  (0 installed : InstalledTrace name key world error value ne ke actor births) ->
+  (0 retireCheck : checkedApplyAction @{ne} @{ke} (ORetire root) end = Just (ORetireTag, mid)) ->
+  (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) ->
+  (0 active : supportedActiveAt @{ne} actor last = True) ->
+  LocatedOpenEpisodeBlock name key world error value ne ke actor
+    (appendTransitions (episodePrefixTrace episode) (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck)))
+attachOwnedControlBody {name} {key} {world} {error} {value} {ne} {ke} {actor} {root} {boundary} {last} episode births ordered ownedBirth installed retireCheck removeCheck active =
+  MkLocatedOpenEpisodeBlock (beforeBegin episode) (afterBegin episode) last (priorToBegin episode) (checkedBegin episode)
+    (appendTransitions (releaseCore episode) bundle) (appendInstalledTrace (releaseCore episode) bundle (episodeInstalledCore episode) fullInstalled)
+    (ActorWithForcedRoots (releaseCore episode) (productionCore (episodeOwnedCore episode)) bundle
+      (orderedBundleWithOwnControls ordered ownedBirth retireCheck removeCheck)) NoTransitions
+    (noPriorLife episode) NoLifecycleByEnd active split
+  where
+    0 bundle : Transitions boundary last
+    bundle = appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck)
+    0 fullInstalled : InstalledTrace name key world error value ne ke actor bundle
+    fullInstalled = appendInstalledTrace births (bundleRootControlTrace ne ke root retireCheck removeCheck) installed
+      (ownControlPairInstalled (installedAtTraceEnd installed) retireCheck removeCheck)
+    0 split : appendTransitions (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode))
+      (appendTransitions (appendTransitions (releaseCore episode) bundle) NoTransitions)) = appendTransitions (episodePrefixTrace episode) bundle
+    split = trans (episodeAttachSplit episode bundle NoTransitions)
+      (cong (appendTransitions (episodePrefixTrace episode)) (appendNoTail bundle))
+      where
+        0 appendNoTail : {first, end : SystemState name key value world error} -> (run : Transitions first end) -> appendTransitions run NoTransitions = run
+        appendNoTail NoTransitions = Refl
+        appendNoTail (MoreTransitions edge later) = cong (MoreTransitions edge) (appendNoTail later)
