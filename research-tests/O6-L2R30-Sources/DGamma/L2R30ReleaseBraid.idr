@@ -227,3 +227,13 @@ deferRelease {name} {key} {world} {error} {value} ne ke owner ambient source a (
       where
         checks : SiblingChecks name key world error value ne ke ambient source a b
         checks = siblingChecks ne ke ambient source owner a b apart aLeaf bLeaf valid second
+
+||| Keep the real already executed prefix on both sides of each hop.
+export
+0 braidWithNativePrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {hops : Nat} -> {initial, start, leftEnd, rightEnd : SystemState name key value world error} ->
+  (pre : Transitions initial start) -> {left : Transitions start leftEnd} -> {right : Transitions start rightEnd} ->
+  ReleaseBraid {name} {key} {world} {error} {value} ne hops left right ->
+  ReleaseBraid {name} {key} {world} {error} {value} ne hops (appendTransitions pre left) (appendTransitions pre right)
+braidWithNativePrefix NoTransitions path = path
+braidWithNativePrefix (MoreTransitions edge rest) path = BraidUnder edge (braidWithNativePrefix rest path)
