@@ -1,0 +1,38 @@
+module DGamma.R215StableOneTail
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.Section3Example
+import DGamma.CP5O19RootInputSeparationSpike
+import DGamma.CP5O19StableRootsSpike
+import DGamma.CP5O19StableCrossTraceSpike
+import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R212SharedProvisionTrace
+import DGamma.R212SharedProvisionSanction
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import DGamma.R213LeftAttachmentPassage
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Data.Fin
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Genuine left-bearing/right-free body pair. The right child's Retire and
+||| Remove are internal at its actual ChildOf lookups. The pre-existing
+||| two-edge Remove/Begin passage is local, not an entire swapped block run.
+export
+0 r215LeftBearingPermit : O19AtMostOneExternalBlock (the (DecEq Nat) %search)
+  (blockBody r213LeftOnlyLeftBlock) (blockBody r213LeftOnlyRightBlock)
+r215LeftBearingPermit = selectedTapePermit (fst (nativeBlockRootTape r213LeftOnlyLeftBlock)) []
+  (snd (nativeBlockRootTape r213LeftOnlyLeftBlock)) (freeTape (o19ExpandedCoreNoRoot (fst r213PairRightGrammar)))
+  (Right Refl)
