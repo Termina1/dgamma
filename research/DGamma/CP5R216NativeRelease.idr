@@ -169,3 +169,21 @@ scannedMarkExcludesEmptyTape nameEq start body emptyTape marked =
   case trans (sym (cong hasExternalWord (sameNativeRootWord (sameExternalOrchestrationReflexiveSpike nameEq body)
     (snd (nativeStableRootTape nameEq start body)) emptyTape))) marked of
     Refl impossible
+
+0 locateMarkedGrammar :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {owner : name} ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  AlignedTransitions name key world error value nameEq keyEq trace -> bindings (registry first) = [] ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace) ->
+  (body : Transitions (blockStart block) (blockEnd block)) ->
+  body = blockBody block -> ActorLifecycleOnly nameEq owner body ->
+  hasExternalWord (fst (nativeStableRootTape nameEq (blockStart block) body)) = True ->
+  BlockReleaseAnchor name key world error value nameEq keyEq owner block
+locateMarkedGrammar nameEq keyEq trace aligned empty block _ exact (ActorWithoutForcedRoots core owned) marked =
+  void (scannedMarkExcludesEmptyTape nameEq (blockStart block) core (freeTape (o19ExpandedCoreNoRoot owned)) marked)
+locateMarkedGrammar nameEq keyEq trace aligned empty block _ exact (ActorWithForcedRoots core owned NoTransitions bundle) marked =
+  void (scannedMarkExcludesEmptyTape nameEq (blockStart block) (appendTransitions core NoTransitions)
+    (appendRootTape NoTransitions (freeTape (o19ExpandedCoreNoRoot owned)) TapeEnd) marked)
+locateMarkedGrammar nameEq keyEq trace aligned empty block _ exact (ActorWithForcedRoots core owned (MoreTransitions entry remaining) bundle) marked =
+  locateForcedRelease nameEq keyEq trace aligned empty block core owned entry remaining exact bundle
