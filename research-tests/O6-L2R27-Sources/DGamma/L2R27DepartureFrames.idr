@@ -94,3 +94,20 @@ laterChildBDepartureOwned = CoreLifecycleStep departureEdge3
   (CoreChildRemoveStep departureEdge4 (MoreTransitions departureEdge5 NoTransitions) 2
     (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))) Refl Refl Refl
     (CoreLifecycleStep departureEdge5 NoTransitions Refl Refl CoreLifecycleEnd))
+
+||| Authentic earlier generation in the complete departure branch, with
+||| actual program-counter provenance at its genuine birth, not a seeded row.
+export
+0 earlierBInDeparture :
+  (born : LocatedGeneratedRegistration 2 0 (anchorComponent False) childBDepartureRun **
+    (registrationOrdinal born = 4,
+     ParentRegistrationYield registeredProtocol (fst fixtureDictionaries) 0 (anchorComponent False) (registrationBefore born)))
+earlierBInDeparture = (MkLocatedGeneratedRegistration (registeredState 4) (registeredState 5) pre (registeredEdge 4)
+  post Refl Refl ** (Refl, snd registeredRequests))
+  where
+    0 pre : Transitions (registeredState 0) (registeredState 4)
+    pre = MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1)
+      (MoreTransitions (registeredEdge 2) (MoreTransitions (registeredEdge 3) NoTransitions)))
+    0 post : Transitions (registeredState 5) (departureCut 5)
+    post = MoreTransitions (registeredEdge 5) (MoreTransitions (registeredEdge 6) (MoreTransitions (registeredEdge 7)
+      (MoreTransitions departureEdge0 (MoreTransitions departureEdge1 (MoreTransitions departureEdge2 childBDepartureCore)))))
