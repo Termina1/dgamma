@@ -29,3 +29,19 @@ export
   swapAdjacentAt (length pre) (pre ++ one :: two :: post) = pre ++ two :: one :: post
 swapAtActualPrefix [] one two post = Refl
 swapAtActualPrefix (label :: pre) one two post = cong (label ::) (swapAtActualPrefix pre one two post)
+
+||| Use the two native word equations only, with no equality of native cuts.
+export
+0 moveUpdatesPhysicalWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions initial oldLast} -> {new : Transitions initial newLast} ->
+  {oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  (step : AdmittedDistanceMove name key world error value ne ke oldTrail newTrail) ->
+  (cut : Nat) -> (0 atCut : length (prefixWord step) = cut) ->
+  nativeActionWord newTrail = swapAdjacentAt cut (nativeActionWord oldTrail)
+moveUpdatesPhysicalWord step cut atCut = trans (newWordExact step)
+  (trans (sym (swapAtActualPrefix (prefixWord step) (crossedAction step)
+    (OInsert (movedRoot step) Root (movedComponent step)) (suffixWord step)))
+    (cong2 swapAdjacentAt atCut (sym (oldWordExact step))))
