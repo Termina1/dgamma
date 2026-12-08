@@ -112,3 +112,22 @@ exactBindingThroughForeign ne root NoTransitions [] = Refl
 exactBindingThroughForeign ne root (MoreTransitions (Fired writer ke action tag checked) tail) (distinct :: later) =
   trans (exactBindingThroughForeign ne root tail later)
     (foreignLookupSeenAcrossNative ne root (Fired writer ke action tag checked) distinct)
+
+||| Select the first actual birth of the remaining spine (so it need not
+||| be the first in the whole bundle) and prove its real final lookup.
+export
+0 ownBundleBirthAtHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner : name} -> {older : List name} ->
+  {coreStart, cut, start, next, end : SystemState name key value world error} ->
+  {core : Transitions coreStart cut} -> {rest : Transitions next end} ->
+  (root : name) -> (comp : Component key value world error) -> (edge : Transition start next) ->
+  (0 label : transitionAction edge = OInsert root Root comp) ->
+  (0 why : DGamma.L2R3Attached.AttachedReason ne owner core older comp) ->
+  (tail : DGamma.L2R3Attached.OrderedForcedRootBundle ne owner core (root :: older) rest) ->
+  (0 foreign : All (\action => Not (root = actionOwner action)) (chainWord rest)) ->
+  BundleOwnedBirth name key world error value ne owner root comp
+    (DGamma.L2R3Attached.ForcedBundleStep root comp edge rest label why tail)
+ownBundleBirthAtHead {ne} {start} {next} {rest} root comp edge label why tail foreign = MkBundleOwnedBirth
+  (MkLocatedActionOccurrence start next NoTransitions edge rest label Refl)
+  (orderedBirthHistoryKeeps tail Here)
+  (trans (exactBindingThroughForeign ne root rest foreign) (freshLookupAtBundleBirth ne root comp edge label))
