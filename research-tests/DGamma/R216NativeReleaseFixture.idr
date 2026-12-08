@@ -1,0 +1,39 @@
+module DGamma.R216NativeReleaseFixture
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.Section3Example
+import DGamma.Unified
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19StableAlignmentSpike
+import DGamma.CP5O19StableRootsSpike
+import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5CurrentGenerationBirthSpike
+import DGamma.CP5GeneratedRetirementTransportSpike
+import DGamma.CP5R216NativeRelease
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import DGamma.R213TwoProvisionBlocks
+import DGamma.R213TwoProvisionSanction
+import DGamma.R215StableDual
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+export
+0 r216MarkedLeft : BlockReleaseAnchor Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  4 (decomposedBlock r213PairDecomposition 4 Here)
+r216MarkedLeft = markedBlockRelease (licensedTrace r213PairPlan) (licensedAlignment r213PairPlan) Refl
+  [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 4 Here
+  (trans (nativeBlockMarkCorrect [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 4 Here)
+    (cong hasExternalWord (fst r215DualNativeWords)))
