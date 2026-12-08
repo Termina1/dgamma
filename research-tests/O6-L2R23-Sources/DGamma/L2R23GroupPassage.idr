@@ -84,3 +84,28 @@ nativeRetireSquareFrame ne ke root owner comp {source} {mid} {oldBorn} {oldSuffi
     oldRoot = Fired ne ke (OInsert root Root comp) OInsertTag oldCheck
     0 newRoot : Transition source (earlyRootState pair)
     newRoot = Fired ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck pair)
+
+||| The crossed pair and the copied later group are parts of one produced
+||| native path step. All projections refer to the same reached chain.
+public export
+record GroupPassageResult (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (root, owner : name) (comp : Component key value world error)
+  {historicalStart, boundary, initial, source, mid, oldBorn, oldEnd : SystemState name key value world error}
+  {history : Transitions historicalStart boundary} (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history)
+  (pre : Transitions initial source)
+  (crossed : ForeignRetire name key world error value ne ke root owner source mid)
+  (0 oldCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) mid = Just (OInsertTag, oldBorn))
+  (oldSuffix : Transitions oldBorn oldEnd) where
+  constructor MkGroupPassageResult
+  movedPair : RootRetireSwap name key world error value ne ke root owner comp {oldEnd = oldBorn} crossed
+  movedContinuation : NativeGroupReplay name key world error value ne ke owner {current = swappedLocalEnd movedPair} base oldSuffix
+  0 movedPassage : NativeRootPassage name key world error value
+    (appendTransitions pre (MoreTransitions (foreignRetireEdge crossed)
+      (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) oldSuffix)))
+    (appendTransitions pre (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck movedPair))
+      (MoreTransitions (foreignRetireEdge (swappedRetire movedPair)) (copiedGroupTrace movedContinuation))))
+  0 movedExternal : SameExternalOrchestration ne
+    (appendTransitions pre (MoreTransitions (foreignRetireEdge crossed)
+      (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) oldSuffix)))
+    (appendTransitions pre (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck movedPair))
+      (MoreTransitions (foreignRetireEdge (swappedRetire movedPair)) (copiedGroupTrace movedContinuation))))
