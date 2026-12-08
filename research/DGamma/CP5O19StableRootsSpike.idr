@@ -247,3 +247,16 @@ export
   (0 free : hasExternalWord word = False) -> NoRootOrchestration nameEq body
 freeMarkOwnsNativeExclusion [] tape free = noRootsFromTape tape
 freeMarkOwnsNativeExclusion (_ :: _) tape free = absurd free
+
+||| Decode the list scheduler's selected allowance on these exact tapes.
+||| No proof of local safety or native replay is obtained here.
+export
+0 selectedTapePermit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {leftFirst, leftLast, rightFirst, rightLast : SystemState name key value world error} ->
+  {left : Transitions leftFirst leftLast} -> {right : Transitions rightFirst rightLast} ->
+  (leftWord, rightWord : List (Action name key value world error)) ->
+  StableRootTape nameEq left leftWord -> StableRootTape nameEq right rightWord ->
+  Either (hasExternalWord leftWord = False) (hasExternalWord rightWord = False) ->
+  O19AtMostOneExternalBlock nameEq left right
+selectedTapePermit leftWord rightWord left right (Left free) = Left (freeMarkOwnsNativeExclusion leftWord left free)
+selectedTapePermit leftWord rightWord left right (Right free) = Right (freeMarkOwnsNativeExclusion rightWord right free)
