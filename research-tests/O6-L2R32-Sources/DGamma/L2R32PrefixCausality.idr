@@ -116,3 +116,18 @@ prefixEligibleCatalog {name} {key} {world} {error} {value} {past} ne ke comp bas
     discard [] each = Refl
     discard (x :: xs) each = trans (filterObservedHead (\e => catalogOrdinal e <= query) x xs False (each x Here))
       (discard xs (\e, member => each e (There member)))
+
+||| Pointwise equality on an actual finite inventory lifts to its fold.
+export
+0 concatMapOnMembers : {item, output : Type} -> (old, new : item -> List output) -> (items : List item) ->
+  (0 each : (entry : item) -> (0 present : Elem entry items) -> old entry = new entry) ->
+  concatMap old items = concatMap new items
+concatMapOnMembers {item} {output} old new items each = collect [] items each
+  where
+    0 collect : (start : List output) -> (todo : List item) ->
+      (0 agree : (entry : item) -> (0 found : Elem entry todo) -> old entry = new entry) ->
+      foldl (\acc, entry => acc ++ old entry) start todo = foldl (\acc, entry => acc ++ new entry) start todo
+    collect start [] agree = Refl
+    collect start (e :: es) agree = trans
+      (cong (\acc => foldl (\before, entry => before ++ old entry) acc es) (cong (start ++) (agree e Here)))
+      (collect (start ++ new e) es (\later, found => agree later (There found)))
