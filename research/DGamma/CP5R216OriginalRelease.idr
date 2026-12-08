@@ -351,3 +351,36 @@ matchRetainedOriginalRelease {name} {key} {world} {error} {value}
               (acceptedRightEventParentBirth name key world error value nameEq left right (generatedGenerationBijection inputs)
                 (generatedRegistrationTree inputs) rightEvent rightIn (rightMatchedActivation matched) (rightActivationPresent matched))
               parent rightParent (trans comp (trans (matchedComponent matched) (sym rightComponent))) stamp rightStamp
+
+||| Classify the actual original birth before transferring any owner identity.
+||| A discard certifies a closing parent episode, not a paired parent.
+export
+0 matchOriginalReleaseOrClosing :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, leftLast, rightLast : SystemState name key value world error} ->
+  (left : Transitions first leftLast) -> (right : Transitions first rightLast) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (a9 : GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection inputs)) ->
+  AlignedTransitions name key world error value nameEq keyEq left ->
+  AlignedTransitions name key world error value nameEq keyEq right -> bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left -> UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq left) ->
+  Either
+    (classified : ClassifiedGeneratedBirth name key world error value Z left
+      (leftScannedEvents (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right
+        (generatedGenerationBijection inputs) (generatedRegistrationTree inputs))) (generatedActor packet) **
+      DeletedClosingRegistration (coveredEvent classified) (afterActionOccurrence (scannedLocatedBirth (coveredBirth classified))))
+    (OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet))
+matchOriginalReleaseOrClosing {name} {key} {world} {error} {value}
+  nameEq keyEq left right inputs a9 alignedLeft alignedRight empty uniqueLeft uniqueRight packet =
+    case generatedControlBirth nameEq keyEq left alignedLeft empty uniqueLeft packet of
+      (birth ** stamped) =>
+        case acceptedLeftBirthCoverage name key world error value nameEq left right (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
+          (generatedActor packet) (generatedParent packet) (fiberComponent (generatedFiber packet)) (generatedRegistrationActionOccurrence birth) of
+          MkClassifiedGeneratedBirth event child scanned (Left retained) => Right
+            (matchRetainedOriginalRelease nameEq keyEq left right inputs a9 alignedLeft alignedRight empty uniqueLeft uniqueRight packet event
+              (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right (generatedGenerationBijection inputs)
+                (generatedRegistrationTree inputs)) Refl retained (sym child))
+          MkClassifiedGeneratedBirth event child scanned (Right discarded) => Left
+            (MkClassifiedGeneratedBirth event child scanned (Right discarded) ** discarded)
