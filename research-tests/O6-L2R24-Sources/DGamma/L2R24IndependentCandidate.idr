@@ -105,3 +105,18 @@ independentPrefixKeepsChild2 {run} trail labels loc atSix =
 export
 0 initialChild2Declaration : declarationAt (fst fixtureDictionaries) 2 (anchorState 0) = Just (ChildOf 0, anchorComponent False)
 initialChild2Declaration = Refl
+
+||| The immutable declaration is read at the independent candidate's
+||| actual Remove2 source. The root and child really share [False].
+export
+0 independentChild2ReleaseGuard : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (anchorState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
+    OInsert 4 Root (anchorComponent True), ORemove 2, OInsert 5 Root (anchorComponent False), ORetire 3]) ->
+  (loc : LocatedActionOccurrence (ORemove 2) run) -> (0 atSix : locatedActionOrdinal loc = 6) ->
+  ownChildReleaseStep (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) (actionBeforeState loc) (ORemove 2) = True
+independentChild2ReleaseGuard trail labels loc atSix = releaseFromDeclarationView (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (anchorComponent False) (anchorComponent False) 2 0 (actionBeforeState loc)
+  (trans (retireForeignPrefixRetainsDeclaration (fst fixtureDictionaries) 2 (beforeActionOccurrence loc)
+    (independentPrefixKeepsChild2 trail labels loc atSix)) initialChild2Declaration) Refl
