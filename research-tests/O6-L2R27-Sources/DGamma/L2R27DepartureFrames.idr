@@ -57,3 +57,30 @@ public export
 childBDepartureRun = MoreTransitions (registeredEdge 0)
   (appendTransitions (appendTransitions priorAReleaseCore priorABirthBundle)
     (MoreTransitions departureEdge1 (MoreTransitions departureEdge2 childBDepartureCore)))
+
+||| The first segment really has the frozen production owned-core plus
+||| attached-birth grammar. This is a local body, not a global open episode
+||| claim (the host later departs) or a sanctioned replay theorem.
+export
+0 priorAttachedBody : ActorLifecycleOnly (fst fixtureDictionaries) 0 (appendTransitions priorAReleaseCore priorABirthBundle)
+priorAttachedBody = ActorWithForcedRoots priorAReleaseCore coreOwned priorABirthBundle
+  (ForcedBundleInsert 4 (anchorComponent True) departureEdge0 NoTransitions Refl
+    (DGamma.CP3.KeyReleased releaseA) ForcedBundleEnd)
+  where
+    0 throughRetireA : Transitions (registeredState 1) (registeredState 7)
+    throughRetireA = MoreTransitions (registeredEdge 1) (MoreTransitions (registeredEdge 2)
+      (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4)
+        (MoreTransitions (registeredEdge 5) (MoreTransitions (registeredEdge 6) NoTransitions)))))
+    0 releaseA : DGamma.CP3.AttachedRelease Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) 0 priorAReleaseCore (anchorComponent True)
+    releaseA = DGamma.CP3.MkAttachedRelease 1 (retireFiber (freshFiber (anchorComponent True) (ChildOf 0)))
+      (MkLocatedActionOccurrence (registeredState 7) (registeredState 8) throughRetireA (registeredEdge 7)
+        NoTransitions Refl Refl) Refl Refl True Here Here
+    0 coreOwned : ActorLifecycleCore (fst fixtureDictionaries) 0 priorAReleaseCore
+    coreOwned = CoreLifecycleStep (registeredEdge 1) _ Refl Refl
+      (CoreYieldedRegistrationStep (registeredEdge 2) _ Refl
+        (CoreLifecycleStep (registeredEdge 3) _ Refl Refl
+          (CoreYieldedRegistrationStep (registeredEdge 4) _ Refl
+            (CoreLifecycleStep (registeredEdge 5) _ Refl Refl
+              (CoreChildRetireStep (registeredEdge 6) _ 1 (freshFiber (anchorComponent True) (ChildOf 0)) Refl Refl Refl
+                (CoreChildRemoveStep (registeredEdge 7) NoTransitions 1 (retireFiber (freshFiber (anchorComponent True) (ChildOf 0)))
+                  Refl Refl Refl CoreLifecycleEnd))))))
