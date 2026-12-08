@@ -32,3 +32,13 @@ export
   All (\action => nonChildInsert action = True) (chainWord (rootRouteTrace route))
 rootRouteChildFree RootsDone = []
 rootRouteChildFree (RootStep _ _ _ further) = Refl :: rootRouteChildFree further
+
+export
+0 releaseRouteChildFree : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {0 ambient : world} -> {0 source : Registry name key value world error} ->
+  {children : List name} -> {roots : List (name, Component key value world error)} ->
+  {0 final : SystemState name key value world error} ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots final) ->
+  All (\action => nonChildInsert action = True) (chainWord (releaseRouteTrace route))
+releaseRouteChildFree (ReleasesDone roots) = rootRouteChildFree roots
+releaseRouteChildFree (ReleaseStep _ _ later) = Refl :: releaseRouteChildFree later
