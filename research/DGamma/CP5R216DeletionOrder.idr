@@ -19,3 +19,36 @@ import Decidable.Equality
   (prior : Nat ** (base = Just prior, at = S prior))
 sourceSuccessorOrdinal Nothing at Refl impossible
 sourceSuccessorOrdinal (Just before) _ Refl = (before ** (Refl, Refl))
+
+||| A generation-aware subsequence never reverses two *retained* coordinates.
+||| This does not claim existence of a retained coordinate for any source hit.
+export
+0 retainedSubsequenceStrict :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} ->
+  {p, q, r, s : SystemState name key value world error} -> {source : Transitions p q} -> {target : Transitions r s} ->
+  {deletable : Nat -> GenerationEnvironment name -> Action name key value world error -> Type} ->
+  {clock : Nat} -> {live : GenerationEnvironment name} ->
+  (subseq : GenerationActionSubsequence nameEq deletable clock live source target) ->
+  (i, j, oi, oj : Nat) -> generationSubsequenceSourceOrdinal subseq i = Just oi ->
+  generationSubsequenceSourceOrdinal subseq j = Just oj -> LT i j -> LT oi oj
+retainedSubsequenceStrict GenerationActionSubsequenceEnd i j oi oj first late ordered = void (case first of Refl impossible)
+retainedSubsequenceStrict (KeepGenerationAction s ss t ts outside labelled rest) Z Z oi oj first second earlier = void (case earlier of LTESucc contra impossible)
+retainedSubsequenceStrict (KeepGenerationAction s ss t ts outside labelled rest) (S i) Z oi oj first second earlier = void (case earlier of LTESucc contra impossible)
+retainedSubsequenceStrict (KeepGenerationAction s ss t ts outside labelled rest) Z (S j) oi oj first later ordered =
+  case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest j) oj later of
+    (prior ** (observed, out)) => replace {p = \n => LT n oj} (justInjective first)
+      (replace {p = LT Z} (sym out) (LTESucc LTEZero))
+retainedSubsequenceStrict (KeepGenerationAction s ss t ts outside labelled rest) (S i) (S j) oi oj first second (LTESucc earlier) =
+  case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest i) oi first of
+    (before ** (firstExact, earlyOut)) =>
+      case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest j) oj second of
+        (after ** (secondExact, lateOut)) => replace {p = \n => LT n oj} (sym earlyOut)
+          (replace {p = LT (S before)} (sym lateOut)
+            (LTESucc (retainedSubsequenceStrict rest i j before after firstExact secondExact earlier)))
+retainedSubsequenceStrict (DeleteGenerationAction step tail omitted rest) i j oi oj first second earlier =
+  case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest i) oi first of
+    (before ** (firstExact, earlyOut)) =>
+      case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest j) oj second of
+        (after ** (secondExact, lateOut)) => replace {p = \n => LT n oj} (sym earlyOut)
+          (replace {p = LT (S before)} (sym lateOut)
+            (LTESucc (retainedSubsequenceStrict rest i j before after firstExact secondExact earlier)))
