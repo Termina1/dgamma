@@ -83,3 +83,19 @@ braidSnapshot {ne} (BraidHop crossing rest) = trans (observed crossing) (braidSn
       runtimeSnapshot leftEnd = runtimeSnapshot cut
     observed (ReleasesCross _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ output) = output
 braidSnapshot (BraidUnder _ rest) = braidSnapshot rest
+
+||| Frozen external order across the path, including any shared prefix.
+export
+0 braidExternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {hops : Nat} -> {start, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions start leftEnd} -> {right : Transitions start rightEnd} ->
+  ReleaseBraid {name} {key} {world} {error} {value} ne hops left right -> SameExternalOrchestration ne left right
+braidExternal ne (BraidStop run) = sameExternalOrchestrationReflexiveSpike ne run
+braidExternal ne (BraidHop crossing rest) = sameExternalOrchestrationTransitiveSpike ne (observed crossing) (braidExternal ne rest)
+  where
+    0 observed : {cut : SystemState name key value world error} ->
+      {sourceRun : Transitions start leftEnd} -> {nextRun : Transitions start cut} ->
+      ReleaseCrossing {name} {key} {world} {error} {value} ne sourceRun nextRun -> SameExternalOrchestration ne sourceRun nextRun
+    observed (ReleasesCross _ _ _ _ _ _ _ _ _ _ _ _ _ local _ wrapped _) = sameExternalAppendSpike ne local wrapped
+braidExternal ne (BraidUnder sharedEdge rest) = sameExternalAppendSpike ne
+  (sameExternalOrchestrationReflexiveSpike ne (MoreTransitions sharedEdge NoTransitions)) (braidExternal ne rest)
