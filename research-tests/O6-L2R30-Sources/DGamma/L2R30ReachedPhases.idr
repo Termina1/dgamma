@@ -113,3 +113,18 @@ export
   placedRootsAt (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 10 =
     [MkRootCatalogEntry 10 4 (anchorComponent True), MkRootCatalogEntry 11 5 (anchorComponent False)]
 baAnchorGroup early late birth4 birth5 = Refl
+
+||| Derive genuine intervals for the exact reached trace from just its
+||| physical post-crossing stem; the root portion supplies no ownership.
+export
+0 baTerminalPhaseFamily : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  (entry : RootCatalogEntry Nat Bool Unit String (\k => Unit)) ->
+  (0 member : Elem entry (scanRootCatalog 0 (baStitchedTrail early late birth4 birth5))) ->
+  (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) (catalogOrdinal entry)) ->
+  ForcedRootPhase Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) entry
+baTerminalPhaseFamily early late birth4 birth5 = prefixTestsProduceForcedFamily (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (nativeTrailOfChain (baStem early late)) (baStitchedTrail early late birth4 birth5) (baBirthTail birth4 birth5) Refl Refl
