@@ -38,3 +38,23 @@ rootSpecCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
   Nat -> List (name, Component key value world error) -> List (RootCatalogEntry name key world error value)
 rootSpecCatalog offset [] = []
 rootSpecCatalog offset ((root, comp) :: tail) = MkRootCatalogEntry offset root comp :: rootSpecCatalog (S offset) tail
+
+||| Birth-only route => exact catalog AND no removals, at arbitrary
+||| observing component, start ordinal and cutoff. Derived from the edges.
+export
+0 rootRouteScans : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {roots : List (name, Component key value world error)} ->
+  {source, final : SystemState name key value world error} ->
+  (reader : DecEq name) -> (keys : DecEq key) -> (observe : Component key value world error) -> (offset, bound : Nat) ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots source final) ->
+  (scanRootCatalog offset (nativeTrailOfChain (rootRouteTrace route)) = rootSpecCatalog offset roots,
+   scanReleaseOrdinals reader keys observe offset bound (nativeTrailOfChain (rootRouteTrace route)) = [])
+rootRouteScans reader keys observe offset bound RootsDone = (Refl, Refl)
+rootRouteScans reader keys observe offset bound (RootStep root comp native tail) =
+  case rootRouteScans reader keys observe (S offset) bound tail of
+    (catalog, quiet) => (cong (MkRootCatalogEntry offset root comp ::) catalog,
+      rewrite andNever (offset < bound) in quiet)
+  where
+    0 andNever : (b : Bool) -> b && False = False
+    andNever False = Refl
+    andNever True = Refl
