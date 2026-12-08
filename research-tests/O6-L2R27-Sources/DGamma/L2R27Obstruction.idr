@@ -88,3 +88,17 @@ export
 registeredAlternativeNoPhase trail labels = case registeredAlternativeAnchor trail labels of
   (anchor, member, forced) => (member, forced, \phase => phasePenultimateRootContradiction phase
     9 4 (anchorComponent True) anchor (trans (nativeActionAtWord trail 9) (trans (cong (\word => head' (drop 9 word)) labels) Refl)))
+
+||| Exact unchanged old auxiliary, refuted on the registered whole run.
+export
+0 registeredDeniesOldUniqueMove : Not (GeneralAdmittedMoveExistenceUnique (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail)
+registeredDeniesOldUniqueMove producer =
+  case producer registeredUnique (fst (snd registeredValidity)) (MkFrontNormal True (cong fst registeredSourceBits) Refl)
+    (MkForcedRootNeverRetired True (cong snd registeredSourceBits) Refl)
+    (\entry, member, forced => registeredPhases entry member forced)
+    (MkRootCatalogEntry 10 4 (anchorComponent True)) (fst registeredSelected) (fst (snd registeredSelected))
+    (\entry, member, earlier, forced => registeredEarlierPlaced entry member earlier forced)
+    (replace {p = LT 0} (sym (snd (snd registeredSelected))) (LTESucc LTEZero)) of
+    (nextFinal ** nextRun ** nextTrail ** step ** (selected, atSelected, front, never, phases)) =>
+      case registeredAlternativeNoPhase nextTrail (registeredMoveWord step atSelected) of
+        (member, forced, noPhase) => noPhase (phases (MkRootCatalogEntry 11 5 (anchorComponent False)) member forced)
