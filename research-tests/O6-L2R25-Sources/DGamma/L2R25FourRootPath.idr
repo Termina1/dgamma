@@ -60,3 +60,16 @@ fourRootFivePassages = finish (compactStable (fst triDictionaries) (snd triDicti
       (trans (compactNativeCost result) (fst fourRootSourceObservations))
       (stableOnReleaseFrame {ne = fst triDictionaries} {ke = snd triDictionaries} {owner = 0} {seed = 4} {seedComp = triLeaf (Just 0)}
         triBase triReady (gRoot4 triChecks) (compactMotion result)))
+
+||| Complete original source distances for the four distinct non-empty
+||| provisions, on the literal source that starts fourRootFivePassages.
+export
+0 fourRootOriginalDistances :
+  map (\e => rootDistance (fst triDictionaries) (snd triDictionaries)
+    (wholeStableTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)} triBase (gRoot4 triChecks) (snd fourRootSource))
+    (catalogOrdinal e))
+    (scanRootCatalog 0 (wholeStableTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)}
+      triBase (gRoot4 triChecks) (snd fourRootSource))) = [0, 1, 2, 2]
+fourRootOriginalDistances = trans (fullStableDistances {ne = fst triDictionaries} {ke = snd triDictionaries} {owner = 0} {seed = 4}
+  {seedComp = triLeaf (Just 0)} triBase triReady (gRoot4 triChecks) (snd fourRootSource))
+  (cong (\actions => 0 :: nativeDelayVector 0 actions) (snd fourRootSourceObservations))
