@@ -103,3 +103,34 @@ orderedReleasedRootRoute ne ke actor seed comp episode (RootStep _ _ checked tai
   DGamma.CP3.ForcedBundleInsert seed comp (Fired ne ke (OInsert seed Root comp) OInsertTag checked) (rootRouteTrace tail) Refl
     (DGamma.CP3.KeyReleased (productionRelease (episodeLocalRelease episode)))
     (orderedBarrierRootRoute ne ke actor seed (releaseCore episode) Here tail)
+
+||| Unlike the caller's scan cutoff, this bound is the physical end of the
+||| tape. It applies to every root's releases, including past catalog roots.
+export
+0 releaseBeforePhysicalEnd : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, final : SystemState name key value world error} -> {run : Transitions first final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) -> (offset, bound : Nat) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (ord : Nat) -> (0 found : Elem ord (scanReleaseOrdinals ne ke comp offset bound trail)) -> LT ord (transitionCount run + offset)
+releaseBeforePhysicalEnd ne ke comp offset bound (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) ord found = absurd found
+releaseBeforePhysicalEnd ne ke comp offset bound
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired sourceNe sourceKe action tag checked) rest tail) ord found =
+  observe ((offset < bound) && ownChildReleaseStep ne ke comp source action) Refl found
+  where
+    0 under : (stepCount, afterN : Nat) -> LTE afterN (stepCount + afterN)
+    under Z afterN = reflexive
+    under (S n) afterN = lteSuccRight (under n afterN)
+    0 later : (n : Nat) -> Elem n (scanReleaseOrdinals ne ke comp (S offset) bound tail) ->
+      LT n (S (transitionCount rest + offset))
+    later n seen = replace {p = LT n} (sym (plusSuccRightSucc (transitionCount rest) offset))
+      (releaseBeforePhysicalEnd ne ke comp (S offset) bound tail n seen)
+    0 headOrLater : (n : Nat) -> Elem n (offset :: scanReleaseOrdinals ne ke comp (S offset) bound tail) ->
+      LT n (S (transitionCount rest + offset))
+    headOrLater _ Here = LTESucc (under (transitionCount rest) offset)
+    headOrLater n (There seen) = later n seen
+    0 observe : (bit : Bool) -> (0 measured : ((offset < bound) && ownChildReleaseStep ne ke comp source action) = bit) ->
+      (0 actual : Elem ord (scanReleaseOrdinals ne ke comp offset bound
+        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired sourceNe sourceKe action tag checked) rest tail))) ->
+      LT ord (S (transitionCount rest + offset))
+    observe False measured actual = later ord (replace {p = Elem ord} (rewrite measured in Refl) actual)
+    observe True measured actual = headOrLater ord (replace {p = Elem ord} (rewrite measured in Refl) actual)
