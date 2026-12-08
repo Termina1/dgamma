@@ -49,3 +49,30 @@ rootSwapChoices (crossed :: born :: suffix) =
   case (isNativeRootBirth crossed, isNativeRootBirth born) of
     (False, True) => (born :: crossed :: suffix) :: map (crossed ::) (rootSwapChoices (born :: suffix))
     _ => map (crossed ::) (rootSwapChoices (born :: suffix))
+
+||| Read the checked move's two physical labels at its recorded adjacent
+||| cut. This projects observations, rather than generating a successor.
+export
+0 admittedPairAtCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions initial oldLast} -> {new : Transitions initial newLast} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  {oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new} ->
+  (step : AdmittedDistanceMove name key world error value ne ke oldTrail newTrail) ->
+  (map isNativeRootBirth (head' (drop (length (prefixWord step)) (nativeActionWord oldTrail))) = Just False,
+   map isNativeRootBirth (head' (drop (S (length (prefixWord step))) (nativeActionWord oldTrail))) = Just True)
+admittedPairAtCut step = case readPair (prefixWord step) (crossedAction step)
+  (OInsert (movedRoot step) Root (movedComponent step)) (suffixWord step) of
+    (first, next) =>
+      (trans (cong (map isNativeRootBirth . head' . drop (length (prefixWord step))) (oldWordExact step))
+        (trans (cong (map isNativeRootBirth) first) (cong Just (crossingNotRoot (crossingAdmitted step)))),
+       trans (cong (map isNativeRootBirth . head' . drop (S (length (prefixWord step)))) (oldWordExact step))
+        (cong (map isNativeRootBirth) next))
+  where
+    0 readPair : (pre : List (Action name key value world error)) ->
+      (one, two : Action name key value world error) -> (post : List (Action name key value world error)) ->
+      (head' (drop (length pre) (pre ++ one :: two :: post)) = Just one,
+       head' (drop (S (length pre)) (pre ++ one :: two :: post)) = Just two)
+    readPair [] one two post = (Refl, Refl)
+    readPair (_ :: pre) one two post = readPair pre one two post
