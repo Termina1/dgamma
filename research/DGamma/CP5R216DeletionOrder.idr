@@ -142,3 +142,19 @@ deletionEmbeddingStrict result _ _ _ _
   fst (sameOffsetStrict (deletionOriginalBeforeCount result + deletionOriginalEpisodeCount result) lo ro)
     (retainedSubsequenceStrict (afterDeletion result) li ri lo ro l r
       (snd (sameOffsetStrict (deletionSurvivingBeforeCount result + deletionSurvivingEpisodeCount result) li ri) earlier))
+
+0 chainStepEmbedding :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (premises : CanonicalizationPremises name key world error value protocol nameEq keyEq source) ->
+  (episode : DeletableClosingEpisode name key world error value nameEq keyEq source) ->
+  (step : DeletionChainStep name key world error value protocol nameEq keyEq source premises episode) ->
+  {action : Action name key value world error} -> (point : LocatedActionOccurrence action (survivingTrace (deletionResult step))) ->
+  DeletionSurvivingOrdinalEmbedding (deletionResult step) (locatedActionOrdinal point)
+    (locatedActionOrdinal (replayActionOrigin (deletionOccurrenceCorrespondence step) point))
+chainStepEmbedding nameEq keyEq protocol source premises episode step point =
+  replace {p = \correspondence => DeletionSurvivingOrdinalEmbedding (deletionResult step) (locatedActionOrdinal point)
+    (locatedActionOrdinal (replayActionOrigin correspondence point))} (sym (deletionOccurrenceCorrespondenceExact step))
+    (everySurvivingOccurrenceEmbedded (deletionStepOperationalOccurrenceFoldSpike nameEq keyEq protocol source premises episode
+      (deletionResult step) (deletionProducerCapital step)) point)
