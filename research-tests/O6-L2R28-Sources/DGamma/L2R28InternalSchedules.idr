@@ -74,3 +74,19 @@ controlScheduleState True = states
     states 3 = MkSystemState () releasedBoth
     states 4 = MkSystemState () rootA
     states _ = MkSystemState () rootB
+
+||| Native guards at every new cut, including both actual child-control
+||| checks and both roots, for each independently operated release order.
+public export
+0 controlScheduleEdge : (releaseBA : Bool) -> (slot : Fin 5) ->
+  Transition (controlScheduleState releaseBA (finToNat slot)) (controlScheduleState releaseBA (S (finToNat slot)))
+controlScheduleEdge False 0 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 2) ORetireTag Refl
+controlScheduleEdge False 1 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 1) ORemoveTag Refl
+controlScheduleEdge False 2 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag Refl
+controlScheduleEdge False 3 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 10) OInsertTag Refl
+controlScheduleEdge False 4 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) OInsertTag Refl
+controlScheduleEdge True 0 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 2) ORetireTag Refl
+controlScheduleEdge True 1 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag Refl
+controlScheduleEdge True 2 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 1) ORemoveTag Refl
+controlScheduleEdge True 3 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 10) OInsertTag Refl
+controlScheduleEdge True 4 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) OInsertTag Refl
