@@ -112,3 +112,16 @@ observeStableSchedule (StableWait {first} {rest} edge more) = case observeStable
 observeStableSchedule {ne} {ke} {owner} {base} (StableBirth {first} root comp checked noRelease foreign separate more) =
   observeDelayedBirth {nameEq = ne} {keyEq = ke} {root} {owner} {base} comp (RetireEmpty first) checked noRelease
     (observeStableSchedule more)
+
+||| Each Retire contributes once for each birth to its right. This is the
+||| sum of cumulative earlier delays, calculated by the source structure.
+public export
+0 stableDelaySum : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, last : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {trace : Transitions first last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  StableSchedule ne ke owner eligible base n trace -> Nat
+stableDelaySum (StableEnd state) = 0
+stableDelaySum (StableWait {n} edge more) = n + stableDelaySum more
+stableDelaySum (StableBirth root comp checked noRelease foreign separate more) = stableDelaySum more
