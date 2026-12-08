@@ -93,3 +93,30 @@ releaseScanFromWindow {name} {key} {world} {error} {value}
         nativeReleaseWindow {first = source} ne ke comp offset (S budget) (MoreTransitions (Fired {before = source} d1 d2 action tag ok) rest)
     consume False actual = rewrite strictlyBelow offset budget in rewrite actual in shifted
     consume True actual = rewrite strictlyBelow offset budget in rewrite actual in cong (offset ::) shifted
+
+||| Split an actual native history at its full literal prefix, retaining
+||| the exact suffix budget and offset. This counts physical edges, not
+||| release events or only external inputs.
+export
+0 releaseWindowAppendExact : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, mid, last : SystemState name key value world error} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) -> (offset, extra : Nat) ->
+  (front : Transitions first mid) -> (tail : Transitions mid last) ->
+  nativeReleaseWindow ne ke comp offset (transitionCount front + extra) (appendTransitions front tail) =
+  nativeReleaseWindow ne ke comp offset (transitionCount front) front ++ nativeReleaseWindow ne ke comp (transitionCount front + offset) extra tail
+releaseWindowAppendExact ne ke comp offset extra NoTransitions tail = Refl
+releaseWindowAppendExact {first} ne ke comp offset extra (MoreTransitions edge later) tail =
+  observed (ownChildReleaseStep ne ke comp first (transitionAction edge)) Refl
+  where
+    0 recurse : nativeReleaseWindow ne ke comp (S offset) (transitionCount later + extra) (appendTransitions later tail) =
+      nativeReleaseWindow ne ke comp (S offset) (transitionCount later) later ++
+        nativeReleaseWindow ne ke comp (S (transitionCount later + offset)) extra tail
+    recurse = trans (releaseWindowAppendExact ne ke comp (S offset) extra later tail)
+      (cong (\start => nativeReleaseWindow ne ke comp (S offset) (transitionCount later) later ++
+        nativeReleaseWindow ne ke comp start extra tail) (sym (plusSuccRightSucc (transitionCount later) offset)))
+    0 observed : (seen : Bool) -> (0 scan : ownChildReleaseStep ne ke comp first (transitionAction edge) = seen) ->
+      nativeReleaseWindow ne ke comp offset (S (transitionCount later + extra)) (appendTransitions (MoreTransitions edge later) tail) =
+      nativeReleaseWindow ne ke comp offset (S (transitionCount later)) (MoreTransitions edge later) ++
+        nativeReleaseWindow ne ke comp (S (transitionCount later + offset)) extra tail
+    observed False scan = rewrite scan in recurse
+    observed True scan = rewrite scan in cong (offset ::) recurse
