@@ -262,3 +262,19 @@ export
 rawCandidateRoot5Obstruction trail labels = case rawRoot5AttainedAnchor trail labels of
   (anchor, member, forced) => (member, forced, \phase => phasePenultimateRootContradiction phase
     9 4 (anchorComponent True) anchor (trans (nativeActionAtWord trail 9) (trans (cong (\word => head' (drop 9 word)) labels) Refl)))
+
+||| The exact old selected-move existence type is false even with a common
+||| empty origin and unique births, on this PROVABLY UNDISCIPLINED raw source.
+||| No statement about licensed executions, the paper or production follows.
+export
+0 rawFromEmptyDeniesOldUniqueMove : Not (GeneralAdmittedMoveExistenceUnique (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail)
+rawFromEmptyDeniesOldUniqueMove producer =
+  case producer checkedRawUniqueBirths rawOriginValid (MkFrontNormal True (cong fst rawSourceBits) Refl)
+    (MkForcedRootNeverRetired True (cong snd rawSourceBits) Refl)
+    (\entry, member, forced => rawOriginPhases entry member forced)
+    (MkRootCatalogEntry 10 4 (anchorComponent True)) (fst rawSelectedRoot4) (fst (snd rawSelectedRoot4))
+    (\entry, member, earlier, forced => rawEarlierPlaced entry member earlier forced)
+    (replace {p = LT 0} (sym (snd (snd rawSelectedRoot4))) (LTESucc LTEZero)) of
+    (nextFinal ** nextRun ** nextTrail ** step ** (selected, atSelected, front, never, phases)) =>
+      case rawCandidateRoot5Obstruction nextTrail (rawOldMoveDeterminesWord step atSelected) of
+        (member, forced, noPhase) => noPhase (phases (MkRootCatalogEntry 11 5 (anchorComponent False)) member forced)
