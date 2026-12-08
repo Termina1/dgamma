@@ -46,3 +46,13 @@ crossedBState = cuts
     cuts 0 = MkSystemState () withA
     cuts 1 = MkSystemState () afterB
     cuts _ = MkSystemState () (insertBinding @{fst fixtureDictionaries} 5 (freshFiber (anchorComponent False) Root) afterB Refl)
+
+||| Three actually enabled edges after the common source cut.
+public export
+0 realCrossBEdges :
+  (Transition (registeredState 9) (crossedBState 0),
+   Transition (crossedBState 0) (crossedBState 1),
+   Transition (crossedBState 1) (crossedBState 2))
+realCrossBEdges = (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 10) OInsertTag Refl,
+  Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 9) ORemoveTag Refl,
+  Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) OInsertTag Refl)
