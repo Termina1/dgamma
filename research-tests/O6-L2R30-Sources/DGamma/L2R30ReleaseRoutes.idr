@@ -142,3 +142,17 @@ export
   (0 consume : (tail : RootRoute {name} {key} {world} {error} {value} ne ke roots (MkSystemState ambient source) final) ->
      result (ReleasesDone {source} tail)) -> result route
 onReleaseBoundary result (ReleasesDone tail) consume = consume tail
+
+||| Reify the original native root check without imposing an equality of
+||| proof-carrying registries or any additional relationship of states.
+export
+0 onRootHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root : name} -> {comp : Component key value world error} ->
+  {roots : List (name, Component key value world error)} -> {source, final : SystemState name key value world error} ->
+  (0 result : RootRoute {name} {key} {world} {error} {value} ne ke ((root, comp) :: roots) source final -> Type) ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((root, comp) :: roots) source final) ->
+  (0 consume : (middle : SystemState name key value world error) ->
+     (0 checked : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (OInsert root Root comp) source = Just (OInsertTag, middle)) ->
+     (tail : RootRoute {name} {key} {world} {error} {value} ne ke roots middle final) ->
+     result (RootStep {source} root comp checked tail)) -> result route
+onRootHead result (RootStep {middle} _ _ checked tail) consume = consume middle checked tail
