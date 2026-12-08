@@ -43,3 +43,16 @@ export
   {trace : Transitions first last} -> NoRootOrchestration nameEq trace -> StableRootTape nameEq trace []
 freeTape NoRootOrchestrationEnd = TapeEnd
 freeTape (NoRootOrchestrationStep step rest excluded tail) = TapeInternal step rest excluded (freeTape tail)
+
+export
+appendRootTape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, middle, last : SystemState name key value world error} ->
+  {left : Transitions first middle} -> (right : Transitions middle last) ->
+  {xs, ys : List (Action name key value world error)} ->
+  StableRootTape nameEq left xs -> StableRootTape nameEq right ys ->
+  StableRootTape nameEq (appendTransitions left right) (xs ++ ys)
+appendRootTape right TapeEnd suffix = suffix
+appendRootTape right (TapeInternal step rest excluded tail) suffix =
+  TapeInternal step (appendTransitions rest right) excluded (appendRootTape right tail suffix)
+appendRootTape right (TapeExternal step rest root tail) suffix =
+  TapeExternal step (appendTransitions rest right) root (appendRootTape right tail suffix)
