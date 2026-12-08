@@ -51,3 +51,40 @@ export
 internalReleaseFrame ne owner l r ls rs ownL ownR rest =
   SkipLeftInternal l ls (\root => absurd (trans (sym (rootInputHasNoPhaseOwner ne l root)) ownL))
     (SkipRightInternal r rs (\root => absurd (trans (sym (rootInputHasNoPhaseOwner ne r root)) ownR)) rest)
+
+||| Replay the untouched physical suffix after a local exchange. The
+||| endpoint and path are produced; no alternate applicability is supplied.
+export
+0 replayReleaseRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (ambient : world) ->
+  (source, current : Registry name key value world error) ->
+  {children : List name} -> {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+  (original : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots final) ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source children ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner current children ->
+  (0 same : runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient source) = runtimeSnapshot (MkSystemState ambient current)) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient current) = True) ->
+  (end : SystemState name key value world error **
+    route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient current children roots end **
+    (SameExternalOrchestration ne (releaseRouteTrace original) (releaseRouteTrace route),
+     runtimeSnapshot final = runtimeSnapshot end))
+replayReleaseRoute ne ke owner ambient source current (ReleasesDone births) LeafRosterEnd LeafRosterEnd same valid =
+  case replayRootRoute ne ke (MkSystemState ambient current) births same valid of
+    (end ** route ** evidence) => (end ** ReleasesDone route ** evidence)
+replayReleaseRoute {name} {key} {world} {error} {value} ne ke owner ambient source current
+  (ReleaseStep child old next) (LeafRosterMore hereL freshL tailL) (LeafRosterMore hereR freshR tailR) same valid =
+  case replayReleaseRoute ne ke owner ambient (deleteBinding @{ne} child source) (deleteBinding @{ne} child current) next
+    (rosterAfterDelete ne owner child source freshL tailL) (rosterAfterDelete ne owner child current freshR tailR)
+    (deleteCutCoherent ne child ambient source current same)
+    (checkedActionTargetValid ne ke (ORemove child) (MkSystemState ambient current)
+      (MkSystemState ambient (deleteBinding @{ne} child current)) ORemoveTag now) of
+    (end ** route ** (ext, snaps)) =>
+      (end ** ReleaseStep child now route **
+        (internalReleaseFrame ne owner (Fired ne ke (ORemove child) ORemoveTag old) (Fired ne ke (ORemove child) ORemoveTag now)
+          (releaseRouteTrace next) (releaseRouteTrace route)
+          (readyOwner ne ambient source owner child hereL) (readyOwner ne ambient current owner child hereR) ext,
+         snaps))
+  where
+    0 now : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke}
+      (ORemove child) (MkSystemState ambient current) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} child current))
+    now = checkReadyLeaf ne ke owner child ambient current hereR valid
