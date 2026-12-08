@@ -108,3 +108,22 @@ nativeLocationInSuffix {name} {key} {world} {error} {value} {initial} {pivot} {f
     one step remaining (MkLocatedActionOccurrence before after NoTransitions edge suffix label split) later = absurd later
     one step remaining (MkLocatedActionOccurrence before after (MoreTransitions prior small) edge suffix label split) later =
       case split of Refl => MkNativeSuffixLocation small Refl Refl
+
+||| Project a cursor fact to the original whole-run occurrence. The split
+||| carries the exact before state, edge, action and prefix (thus ordinal).
+export
+0 suffixFactForLocated : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, pivot, final : SystemState name key value world error} ->
+  (fact : {before, after : SystemState name key value world error} ->
+    Transitions initial before -> Transition before after -> Type) ->
+  (past : Transitions initial pivot) -> (tail : Transitions pivot final) ->
+  (0 facts : NativeCutFacts fact past tail) -> {action : Action name key value world error} ->
+  (occ : LocatedActionOccurrence action (appendTransitions past tail)) ->
+  (0 placedInTail : LTE (transitionCount past) (locatedActionOrdinal occ)) ->
+  fact (beforeActionOccurrence occ) (locatedTransition occ)
+suffixFactForLocated fact past tail facts occ placedInTail =
+  case nativeLocationInSuffix past tail occ placedInTail of
+    MkNativeSuffixLocation between exact readTail =>
+      replace {p = \run => fact run (locatedTransition occ)} exact
+        (consumeNativeCut fact past facts (MkLocatedActionOccurrence (actionBeforeState occ) (actionAfterState occ)
+          between (locatedTransition occ) (afterActionOccurrence occ) (locatedAction occ) readTail))
