@@ -100,3 +100,9 @@ public export
 nativeOriginalActivation = MkLeafActivations (activationCut 1) (activationCut 2) (activationCut 3) (activationCut 4)
   (fst originalCheckedActivation) (fst (snd originalCheckedActivation))
   (fst (snd (snd originalCheckedActivation))) (snd (snd (snd originalCheckedActivation)))
+
+||| The original for the extended schedule really contains the four new
+||| native transitions. Its endpoint is activationCut 4, not R27 cut 12.
+public export
+0 extendedRegisteredRun : Transitions (registeredState 0) (activationCut 4)
+extendedRegisteredRun = appendTransitions registeredRun (activationTrace nativeOriginalActivation)
