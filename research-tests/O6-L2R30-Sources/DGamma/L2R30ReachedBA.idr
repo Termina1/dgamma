@@ -45,3 +45,16 @@ public export
 baStem early late = appendTransitions prefixThroughSiblingRetirements
   (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag early)
     (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 1) ORemoveTag late) NoTransitions))
+
+||| Keep the replayed root targets abstract. The exact four checked edges
+||| are supplied by the finite producer, not selected by this consumer.
+public export
+0 baRun : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 beforeA : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 lastA : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  Transitions (registeredState 0) final
+baRun early late birth4 birth5 = appendTransitions (baStem early late)
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag birth4)
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag birth5) NoTransitions))
