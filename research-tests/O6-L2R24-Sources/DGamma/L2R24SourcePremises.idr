@@ -95,3 +95,8 @@ frontierBirthPosition selected (S (S (S (S (S (S (S (S (S later))))))))) observe
 export
 0 frontierRoot4Member : Elem (MkRootCatalogEntry 6 4 (anchorComponent True)) (scanRootCatalog 0 (snd root5Advanced))
 frontierRoot4Member = Here
+
+||| Root4 is key-forced, rather than only later than a different seed.
+export
+0 frontierRoot4Forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) 6
+frontierRoot4Forced = KeyForces {ordinal = 6} Here Refl
