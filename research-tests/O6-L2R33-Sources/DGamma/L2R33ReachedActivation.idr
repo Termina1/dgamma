@@ -35,3 +35,14 @@ import Decidable.Equality
 rootRouteEndValid ne ke RootsDone valid = valid
 rootRouteEndValid ne ke (RootStep n comp checked rest) valid = rootRouteEndValid ne ke rest
   (checkedActionTargetValid ne ke (OInsert n Root comp) _ _ OInsertTag checked)
+
+0 releaseRouteEndValid : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {0 ambient : world} -> {0 source : Registry name key value world error} ->
+  {children : List name} -> {roots : List (name, Component key value world error)} ->
+  {0 final : SystemState name key value world error} ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots final) ->
+  (0 valid : registryWellFormed {name} {key} {value} {world} {error} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  registryWellFormed @{ne} @{ke} final = True
+releaseRouteEndValid ne ke (ReleasesDone roots) valid = rootRouteEndValid ne ke roots valid
+releaseRouteEndValid ne ke (ReleaseStep child checked rest) valid = releaseRouteEndValid ne ke rest
+  (checkedActionTargetValid ne ke (ORemove child) _ _ ORemoveTag checked)
