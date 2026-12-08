@@ -81,3 +81,9 @@ registeredTrail = nativeTrailOfChain registeredRun
 export
 0 registeredSourceBits : scanFrontDisposition (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail 0 False registeredTrail = (True, True)
 registeredSourceBits = Refl
+
+||| Direct phase side tests across all twelve source edges, including
+||| actual LIter and LFinish in the same actor-owned release history.
+export
+0 registeredPhaseAdmission : prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail registeredTrail = True
+registeredPhaseAdmission = Refl
