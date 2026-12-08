@@ -12,6 +12,8 @@ import Data.List
 import Data.List.Quantifiers
 import Data.Maybe
 
+import Data.DPair
+
 %default total
 %unbound_implicits off
 
@@ -66,3 +68,13 @@ record PrefixRegistrationCopy {name, key, world, error : Type} {value : key -> T
   constructor MkPrefixRegistrationCopy
   copiedRegistration : LocatedGeneratedRegistration child parent component target
   0 copiedOrdinal : registrationOrdinal copiedRegistration = registrationOrdinal occurrence
+
+||| Only a type-level view: intermediate states in Transitions are erased.
+||| Runtime reconstruction below instead retains the states from the input
+||| LocatedGeneratedRegistration and the actual supplied target tail.
+0 nativeFront : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, final : SystemState name key value world error} -> Transitions first final ->
+  Maybe (mid : SystemState name key value world error **
+    (Transition first mid, Transitions mid final))
+nativeFront NoTransitions = Nothing
+nativeFront (MoreTransitions {middle} step rest) = Just (middle ** (step, rest))
