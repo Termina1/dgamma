@@ -107,3 +107,23 @@ realCrossBEndpoint = MkRegistryExtensional Refl agree
     agree 4 = Refl
     agree 5 = Refl
     agree (S (S (S (S (S (S later)))))) = Refl
+
+||| The actual crossing is even old distance-admitted (2 to 1). The
+||| obstruction is specifically the destination-phase FAMILY, not movement,
+||| endpoint equality, or the scalar decrease required of this crossing.
+export
+0 realCrossBOldAdmitted : AdmittedDistanceMove Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+  (snd fixtureDictionaries) registeredTrail (nativeTrailOfChain realCrossBRun)
+realCrossBOldAdmitted = MkAdmittedDistanceMove 4 (anchorComponent True)
+  [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3, registeredAction 4,
+   registeredAction 5, registeredAction 6, registeredAction 7, registeredAction 8]
+  (ORemove 2) [registeredAction 11]
+  (MkLocatedActionOccurrence (registeredState 9) (registeredState 10) beforeRealCrossB (registeredEdge 9)
+    (MoreTransitions (registeredEdge 10) (MoreTransitions (registeredEdge 11) NoTransitions)) Refl Refl)
+  (MkLocatedActionOccurrence (registeredState 9) (crossedBState 0) beforeRealCrossB (fst realCrossBEdges)
+    (MoreTransitions (fst (snd realCrossBEdges)) (MoreTransitions (snd (snd realCrossBEdges)) NoTransitions)) Refl Refl)
+  Refl Refl (CrossChildRemove (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))) Refl Refl notRoot)
+  (fst (snd registeredSelected)) Refl Refl Refl Refl 2 1 Refl Refl Refl realCrossBEndpoint
+  where
+    0 notRoot : Not (the Nat 0 = 4)
+    notRoot Refl impossible
