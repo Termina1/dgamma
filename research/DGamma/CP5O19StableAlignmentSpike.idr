@@ -13,3 +13,13 @@ public export
 bearingOrder : {a : Type} -> (a -> Bool) -> List a -> List a
 bearingOrder marked [] = []
 bearingOrder marked (x :: xs) = if marked x then x :: bearingOrder marked xs else bearingOrder marked xs
+
+||| This is a list-level swap, not an operational diamond. The prefix/suffix
+||| are literal, and there is no constructor that exchanges two marked items.
+public export
+data StableExchange : {a : Type} -> (a -> Bool) -> List a -> List a -> Type where
+  ExchangeFree : {a : Type} -> {marked : a -> Bool} ->
+    (front : List a) -> (left, right : a) -> (back : List a) ->
+    (0 allowed : Either (marked left = False) (marked right = False)) ->
+    StableExchange marked (front ++ (left :: right :: back))
+      (front ++ (right :: left :: back))
