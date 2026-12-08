@@ -64,3 +64,26 @@ secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere
 secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere)))))))))))) impossible
 secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseHere))))))))))))) impossible
 secondMaskRise (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere (RiseThere _))))))))))))) impossible
+
+||| Positions of TWO consecutive real moves; no intermediate phase premise.
+||| Only the binary words are classified, not the underlying native states.
+export
+0 registeredTwoMoveCuts : {middle, final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {middleRun : Transitions (registeredState 0) middle} -> {endRun : Transitions (registeredState 0) final} ->
+  {mid : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) middleRun} ->
+  {endpoint : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) endRun} ->
+  (first : AdmittedDistanceMove Nat Bool Unit String (\key => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail mid) ->
+  (second : AdmittedDistanceMove Nat Bool Unit String (\key => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) mid endpoint) ->
+  (length (prefixWord first) = 9,
+   Either (length (prefixWord second) = 8) (length (prefixWord second) = 10))
+registeredTwoMoveCuts {mid} first second = (firstAt, secondMaskRise
+  (replace {p = RiseAt (length (prefixWord second))}
+    (trans (cong (map isNativeRootBirth) middleExact) Refl) (admittedRise second)))
+  where
+    0 firstAt : length (prefixWord first) = 9
+    firstAt = firstMaskRise (replace {p = RiseAt (length (prefixWord first))}
+      (trans (cong (map isNativeRootBirth) registeredLabelsExact) Refl) (admittedRise first))
+    0 middleExact : nativeActionWord mid = swapAdjacentAt 9 registeredLabels
+    middleExact = trans (moveUpdatesPhysicalWord first 9 firstAt) (cong (swapAdjacentAt 9) registeredLabelsExact)
