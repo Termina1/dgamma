@@ -46,3 +46,19 @@ public export
 earlierChildBranch = MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1) (MoreTransitions (registeredEdge 2)
   (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4) (MoreTransitions (registeredEdge 5)
     (MoreTransitions earlierChildBegins NoTransitions))))))
+
+||| The two actual generated child occurrences in the earlier branch.
+export
+0 earlierLocatedChildren :
+  (LocatedGeneratedRegistration 1 0 (anchorComponent True) earlierChildBranch,
+   LocatedGeneratedRegistration 2 0 (anchorComponent False) earlierChildBranch)
+earlierLocatedChildren =
+  (MkLocatedGeneratedRegistration (registeredState 2) (registeredState 3)
+     (MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1) NoTransitions))
+     (registeredEdge 2)
+     (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4) (MoreTransitions (registeredEdge 5)
+       (MoreTransitions earlierChildBegins NoTransitions)))) Refl Refl,
+   MkLocatedGeneratedRegistration (registeredState 4) (registeredState 5)
+     (MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1) (MoreTransitions (registeredEdge 2)
+       (MoreTransitions (registeredEdge 3) NoTransitions))))
+     (registeredEdge 4) (MoreTransitions (registeredEdge 5) (MoreTransitions earlierChildBegins NoTransitions)) Refl Refl)
