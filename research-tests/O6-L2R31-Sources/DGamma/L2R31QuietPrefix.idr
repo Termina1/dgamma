@@ -64,3 +64,45 @@ noRemoveWindow {name} {key} {world} {error} {value} {initial} ne ke comp offset 
     quiet (LDivert _) safe = Refl
     quiet (LUnload _) safe = Refl
     quiet (LLeave _) safe = Refl
+
+||| No inductively forced birth at/before the end of a genuinely remove-free
+||| prefix: a candidate force yields an actual catalog seed, whose own scan
+||| stays within the prefix and cannot contain any ORemove. The prefix may
+||| already contain real, unforced root births.
+export
+0 noForcedThroughQuietCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  {initial, cut, final : SystemState name key value world error} ->
+  (pre : Transitions initial cut) -> (tail : Transitions cut final) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions pre tail)) ->
+  (0 silent : All (\a => nonRemoveLabel a = True) (chainWord pre)) ->
+  (ordinal : Nat) -> (0 early : LTE ordinal (transitionCount pre)) -> Not (ForcedOnTrace ne ke trail ordinal)
+noForcedThroughQuietCut {name} {key} {world} {error} {value} ne ke pre tail trail silent ordinal early forced =
+  rejectBasis (forcedSeedBasis forced)
+  where
+    0 rejectBasis : ForcedSeedBasis (\n => Elem n (map catalogOrdinal (scanRootCatalog 0 trail)))
+      (\n => keyForcedOrdinal ne ke trail n = True) ordinal -> Void
+    rejectBasis (MkForcedSeedBasis seed member forcedKey below) =
+      rejectHit seed (transitive below early) (anyHitObserved
+        (\entry => catalogOrdinal entry == seed && not (null (scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) trail)))
+        (scanRootCatalog 0 trail) True forcedKey Refl)
+      where
+        0 rejectHit : (n : Nat) -> (0 before : LTE n (transitionCount pre)) ->
+          AnyHit (\e => catalogOrdinal e == n && not (null (scanReleaseOrdinals ne ke (catalogComponent e) 0 (catalogOrdinal e) trail)))
+            (scanRootCatalog 0 trail) -> Void
+        rejectHit n before (MkAnyHit e present good) =
+          rejectEarly e (replace {p = \q => LTE q (transitionCount pre)} (sym (phaseNatEqual (catalogOrdinal e) n (fst tests))) before) (snd tests)
+          where
+            0 tests : ((catalogOrdinal e == n) = True,
+              not (null (scanReleaseOrdinals ne ke (catalogComponent e) 0 (catalogOrdinal e) trail)) = True)
+            tests = acceptedConjunction (catalogOrdinal e == n)
+              (not (null (scanReleaseOrdinals ne ke (catalogComponent e) 0 (catalogOrdinal e) trail))) good
+            0 rejectEarly : (entry : RootCatalogEntry name key world error value) ->
+              (0 under : LTE (catalogOrdinal entry) (transitionCount pre)) ->
+              (0 hasHit : not (null (scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) trail)) = True) -> Void
+            rejectEarly entry under hasHit = absurd (trans (sym (cong (not . null) empty)) hasHit)
+              where
+                0 empty : scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) trail = []
+                empty = trans (releaseScanFromWindow ne ke (catalogComponent entry) 0 (catalogOrdinal entry) trail)
+                  (trans (releaseWindowOnPre ne ke (catalogComponent entry) 0 (catalogOrdinal entry) pre tail under)
+                    (noRemoveWindow ne ke (catalogComponent entry) 0 (catalogOrdinal entry) pre silent))
