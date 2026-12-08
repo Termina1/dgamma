@@ -281,3 +281,34 @@ attachOwnedControlBody {name} {key} {world} {error} {value} {ne} {ke} {actor} {r
         0 appendNoTail : {first, end : SystemState name key value world error} -> (run : Transitions first end) -> appendTransitions run NoTransitions = run
         appendNoTail NoTransitions = Refl
         appendNoTail (MoreTransitions edge later) = cong (MoreTransitions edge) (appendNoTail later)
+
+||| Frozen located membership for either control (or any actual member
+||| of this append). The offset and upper bound come from the original
+||| release cut and the exact native decomposition.
+export
+0 coverageInOwnedControlBody : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, root : name} -> {seedComp, comp : Component key value world error} ->
+  {initial, boundary, end, mid, last : SystemState name key value world error} -> {label : Action name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (births : Transitions boundary end) ->
+  (ordered : DGamma.L2R3Attached.OrderedForcedRootBundle ne actor (releaseCore episode) [] births) ->
+  (0 ownedBirth : BundleOwnedBirth name key world error value ne actor root comp ordered) ->
+  (0 installed : InstalledTrace name key world error value ne ke actor births) ->
+  (0 retireCheck : checkedApplyAction @{ne} @{ke} (ORetire root) end = Just (ORetireTag, mid)) ->
+  (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) ->
+  (0 active : supportedActiveAt @{ne} actor last = True) ->
+  (member : LocatedActionOccurrence label (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck))) ->
+  DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke
+    (appendTransitions (episodePrefixTrace episode) (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck)))
+    label (transitionCount (episodePrefixTrace episode) + locatedActionOrdinal member)
+coverageInOwnedControlBody {ne} {ke} {actor} {root} {boundary} episode births ordered ownedBirth installed retireCheck removeCheck active member =
+  DGamma.CP3.MkAttachedBundleOccurrence actor (attachOwnedControlBody episode births ordered ownedBirth installed retireCheck removeCheck active)
+    boundary (releaseCore episode) (productionCore (episodeOwnedCore episode)) _
+    (orderedBundleWithOwnControls ordered ownedBirth retireCheck removeCheck) Refl member
+    (transitionCount (episodePrefixTrace episode)) (episodePhysicalCut episode) Refl
+    (lteAddRight (transitionCount (episodePrefixTrace episode)))
+    (replace {p = \n => LTE n (transitionCount (episodePrefixTrace episode) + transitionCount
+      (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck)))}
+      (sym (plusSuccRightSucc (transitionCount (episodePrefixTrace episode)) (locatedActionOrdinal member)))
+      (plusLteMonotoneLeft (transitionCount (episodePrefixTrace episode)) (S (locatedActionOrdinal member))
+        (transitionCount (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck))) (locatedBirthBound member)))
