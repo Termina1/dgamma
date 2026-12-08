@@ -254,3 +254,20 @@ selectedNativeRoot5Obstruction trail passage atSelectedBirth selectedRoot select
     (cut, member, forced) => (member, forced,
       \phase => phasePenultimateRootContradiction phase 5 4 (anchorComponent True) cut
         (snd (advancedRoot4Crossing passage atSelectedBirth selectedRoot selectedComponent)))
+
+||| The displaced actual child release still belongs to actor0 on every
+||| selected native pair, independently of new edge dictionaries.
+export
+0 selectedDisplacedPhaseOwner : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) last} ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (0 selectedRoot : passageRoot passage = 4) -> (0 selectedComponent : passageComponent passage = anchorComponent True) ->
+  phaseActionOwner (fst fixtureDictionaries) (passageNewMiddle passage) (transitionAction (passageNewCross passage)) = Just 0
+selectedDisplacedPhaseOwner passage atSelectedBirth selectedRoot selectedComponent =
+  rewrite trans (passageNewCrossAction passage) (fst (advancedRoot4Crossing passage atSelectedBirth selectedRoot selectedComponent)) in
+  rewrite arbitrarySelectedChild2Lookup passage atSelectedBirth inserted in Refl
+  where
+    0 inserted : transitionAction (passageNewRoot passage) = OInsert 4 Root (anchorComponent True)
+    inserted = trans (passageNewRootAction passage) (trans (cong (\root => OInsert root Root (passageComponent passage)) selectedRoot)
+      (cong (OInsert 4 Root) selectedComponent))
