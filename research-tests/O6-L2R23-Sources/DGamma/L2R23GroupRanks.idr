@@ -171,3 +171,37 @@ filterEarlierRanks selected (SlotBirth {entry} {later} atFloor rest) (There memb
   trans (filterObservedHead (\item => catalogOrdinal item < catalogOrdinal selected) entry later True
     (fst (rankComparison (catalogOrdinal entry) (catalogOrdinal selected)) (rankLowerBound rest member)))
     (cong (entry ::) (filterEarlierRanks selected rest member))
+
+||| All earlier same-anchor members are exactly the physical earlier prefix;
+||| an earlier different-anchor/nonforced blocker cannot occur here.
+export
+0 sharedCutFilters : {item : Type} ->
+  (pos : item -> Nat) -> (anchor : Nat -> Maybe Nat) -> (entries : List item) ->
+  (cut, chosen : Nat) -> (0 chosenCut : anchor chosen = Just cut) ->
+  (0 each : (entry : item) -> (0 found : Elem entry entries) -> anchor (pos entry) = Just cut) ->
+  (filter (\e => pos e < chosen && anchor (pos e) == anchor chosen) entries = filter (\e => pos e < chosen) entries,
+   filter (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) entries = [])
+sharedCutFilters pos anchor [] cut chosen chosenCut each = (Refl, Refl)
+sharedCutFilters {item} pos anchor (entry :: rest) cut chosen chosenCut each =
+  observe (pos entry < chosen) Refl (sharedCutFilters pos anchor rest cut chosen chosenCut
+    (\e, found => each e (There found)))
+  where
+    0 reflexiveNatEq : (n : Nat) -> (n == n) = True
+    reflexiveNatEq Z = Refl
+    reflexiveNatEq (S n) = reflexiveNatEq n
+    0 same : (anchor (pos entry) == anchor chosen) = True
+    same = rewrite each entry Here in rewrite chosenCut in reflexiveNatEq cut
+    0 observe : (seen : Bool) -> (0 actual : (pos entry < chosen) = seen) ->
+      (filter (\e => pos e < chosen && anchor (pos e) == anchor chosen) rest = filter (\e => pos e < chosen) rest,
+       filter (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) rest = []) ->
+      (filter (\e => pos e < chosen && anchor (pos e) == anchor chosen) (entry :: rest) = filter (\e => pos e < chosen) (entry :: rest),
+       filter (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) (entry :: rest) = [])
+    observe False actual (sameLater, differentLater) =
+      (trans (filterObservedHead (\e => pos e < chosen && anchor (pos e) == anchor chosen) entry rest False (rewrite actual in Refl))
+        (trans sameLater (sym (filterObservedHead (\e => pos e < chosen) entry rest False actual))),
+       trans (filterObservedHead (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) entry rest False (rewrite actual in Refl)) differentLater)
+    observe True actual (sameLater, differentLater) =
+      (trans (filterObservedHead (\e => pos e < chosen && anchor (pos e) == anchor chosen) entry rest True (rewrite actual in same))
+        (trans (cong (entry ::) sameLater) (sym (filterObservedHead (\e => pos e < chosen) entry rest True actual))),
+       trans (filterObservedHead (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) entry rest False
+        (rewrite actual in rewrite same in Refl)) differentLater)
