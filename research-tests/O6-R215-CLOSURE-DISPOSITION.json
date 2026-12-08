@@ -1,0 +1,247 @@
+{
+  "utc": "2026-12-08T22:13:50.040994+00:00",
+  "head": "d821e46c5a832c27abbffb9f1ab86670052e69b5",
+  "planSHA": "ba16f3059537ba26faaf2fb69a846bb0e357450c460f4681f72f78c910234f81",
+  "trackedCount": 603,
+  "directEdgeCount": 6147,
+  "freshChangedDependentCount": 10,
+  "inheritedCount": 593,
+  "inheritedCounts": {
+    "seeded production (package verified; not individually re-elaborated)": 207,
+    "fresh own positive PASS": 231,
+    "fresh own BROKEN": 1,
+    "blocked by untrusted/missing import": 102,
+    "fresh expected-negative contract PASS": 39,
+    "legacy not applicable; standing gate": 11,
+    "pre-existing R137 BROKEN (record only; standing gate)": 1,
+    "retired source; execute neither moved file nor old TTC": 1
+  },
+  "noNewlyEligibleInOldGraph": true,
+  "entries": [
+    {
+      "unit": "V215-PACKAGE",
+      "path": "package",
+      "sourceSHA256": "aee761a37757cb047ddbf0f846bc23ce830ed755422f96852d08eb435c368727",
+      "recordSHA256": "64365492074500067820f7d3fef3e10a085a77faacb78d265dbaf33df89da1e2",
+      "streamSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "TTC": null,
+      "started": "2026-12-08T22:08:19.799075+00:00",
+      "ended": "2026-12-08T22:08:35.061432+00:00",
+      "buildingLines": [],
+      "warnings": 0,
+      "minimumFreeBytes": 11633385472,
+      "maxSampleRSSKiB": 230400
+    },
+    {
+      "unit": "V215-01",
+      "path": "research/DGamma/CP5O19StableAlignmentSpike.idr",
+      "sourceSHA256": "686e708c4e61a5154fd2ba7a51877de0a86cd4732a2f2ce1d223a5c3ab0c7f35",
+      "recordSHA256": "2ac557de26867a117d423c6ce9bad6b8fac56e75cd6551c44ae4ead19db9596e",
+      "streamSHA256": "859def44950875510bdcedcfd506ce3bb8ce6154253ebefc8554ecacb33eb8b2",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19StableAlignmentSpike.ttc",
+        "bytes": 226010,
+        "mtimeNs": 1796767716248174389,
+        "sha256": "5e0905f37383ea9967dd0d1620796383fa9f358f02df4153d6dbb9c465e17813"
+      },
+      "started": "2026-12-08T22:08:35.575868+00:00",
+      "ended": "2026-12-08T22:08:37.138802+00:00",
+      "buildingLines": [
+        "DGamma.CP5O19StableAlignmentSpike (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5O19StableAlignmentSpike.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11633074176,
+      "maxSampleRSSKiB": 0
+    },
+    {
+      "unit": "V215-02",
+      "path": "research/DGamma/CP5O19StableRootsSpike.idr",
+      "sourceSHA256": "0e8bc6b6f4e6fe9f95e1a5717813a356d4e897fa300dcd6a383c72b48a4b0e44",
+      "recordSHA256": "3eae1516a013dbc36a8ab8f64e35c76f05b8dc0f63c32e2ed4e917375983075c",
+      "streamSHA256": "968a5c96c43ceeae51cc6e42e65100cf43c98dcf8259a4dec9b10d84720399ea",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19StableRootsSpike.ttc",
+        "bytes": 429975,
+        "mtimeNs": 1796767718781324508,
+        "sha256": "b3485f6fae64d33df13b0d444b48b0cf454d6f401d3a298b4c3b9d3835c84be0"
+      },
+      "started": "2026-12-08T22:08:37.740631+00:00",
+      "ended": "2026-12-08T22:08:40.356505+00:00",
+      "buildingLines": [
+        "DGamma.CP5O19StableRootsSpike (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5O19StableRootsSpike.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11632861184,
+      "maxSampleRSSKiB": 529664
+    },
+    {
+      "unit": "V215-03",
+      "path": "research/DGamma/CP5O19StableCrossTraceSpike.idr",
+      "sourceSHA256": "50c969fd9ded4dcddaff09fee9fe27405714efe650898a779d3b37d1af40a1b6",
+      "recordSHA256": "d9d1b46927aedbb6761aeebf84c17be40e6c3ed753c5eb48e1f7a4504de27c98",
+      "streamSHA256": "b14d17c3a9aa99dc0089c6b6dcd77e6a13b6ac8a9d8a7f49247dc46ebd780633",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19StableCrossTraceSpike.ttc",
+        "bytes": 855207,
+        "mtimeNs": 1796767722749836509,
+        "sha256": "e18ba6529fabad3203e5f798c81d4e7f2b1b730c5953de760a5dcff03ca4c5c3"
+      },
+      "started": "2026-12-08T22:08:41.144195+00:00",
+      "ended": "2026-12-08T22:08:43.751945+00:00",
+      "buildingLines": [
+        "DGamma.CP5O19StableCrossTraceSpike (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5O19StableCrossTraceSpike.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11632816128,
+      "maxSampleRSSKiB": 375648
+    },
+    {
+      "unit": "V215-04",
+      "path": "research/DGamma/CP5O19StableMappedOrderSpike.idr",
+      "sourceSHA256": "82d20f5ffccfbbe890be10710d6887fe68c684c1e4abb9ed1736bc4722ec2aff",
+      "recordSHA256": "1363207dbef65cfc3e8249b8d680ac7e0d830032eefab235cbce34957c33c04e",
+      "streamSHA256": "a6851dec982460b78bee32a3230ff27fb7fff644fd20159bf88673671bfac15a",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19StableMappedOrderSpike.ttc",
+        "bytes": 230427,
+        "mtimeNs": 1796767726428639146,
+        "sha256": "9f3dd393a93fb6c091d5942ae3799288cb720a4564d7c5d9653a9a56a838f1a0"
+      },
+      "started": "2026-12-08T22:08:45.004453+00:00",
+      "ended": "2026-12-08T22:08:48.676766+00:00",
+      "buildingLines": [
+        "DGamma.CP5O19StableMappedOrderSpike (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5O19StableMappedOrderSpike.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11632443392,
+      "maxSampleRSSKiB": 4314624
+    },
+    {
+      "unit": "V215-05",
+      "path": "research/DGamma/CP5O19StableOperationalSpike.idr",
+      "sourceSHA256": "62066f303eea92e6a588fd15be1cfbac902b05821f4c4b11d713159ca8eb5919",
+      "recordSHA256": "cb7322f7b2a72b69ccbd541d88ed1b8a0f157fd48add247430dd626bc2eb7841",
+      "streamSHA256": "ecd5ead22f2ee4087e9f82fb62530dcc17a4bda62800768504de691fa2ed7223",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5O19StableOperationalSpike.ttc",
+        "bytes": 455368,
+        "mtimeNs": 1796767732528839092,
+        "sha256": "7466d19ffb0863614491c7ff0f93140b3770a0f00ba36cda5b8cbb0c2042a28f"
+      },
+      "started": "2026-12-08T22:08:50.418084+00:00",
+      "ended": "2026-12-08T22:08:55.192395+00:00",
+      "buildingLines": [
+        "DGamma.CP5O19StableOperationalSpike (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5O19StableOperationalSpike.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11631333376,
+      "maxSampleRSSKiB": 3203904
+    },
+    {
+      "unit": "V215-06",
+      "path": "research-tests/DGamma/R215StableDual.idr",
+      "sourceSHA256": "b87d4bb01529e7405a07a46b0c85eea542775ff88f2432b62d422c497a3275cf",
+      "recordSHA256": "c9823da92b4ffd10e211999d1c73bafdf51823b3a383adf2e7fc0695bd957186",
+      "streamSHA256": "698a60817f244ff321a415864f0363feec98ec564823df4c2328906359ae25e8",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R215StableDual.ttc",
+        "bytes": 4689651,
+        "mtimeNs": 1796767753645568800,
+        "sha256": "6b93392787b15f5be526062f19fb4c5a620145d9fc4afffb072b24152d0220ac"
+      },
+      "started": "2026-12-08T22:08:57.178782+00:00",
+      "ended": "2026-12-08T22:09:15.649602+00:00",
+      "buildingLines": [
+        "DGamma.R215StableDual (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R215StableDual.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11629129728,
+      "maxSampleRSSKiB": 2689600
+    },
+    {
+      "unit": "V215-07",
+      "path": "research-tests/DGamma/R215StableFreeReplay.idr",
+      "sourceSHA256": "ef7d560429cfd3503db011dd4f2a5db2969fba01db57b266a538935151268ca0",
+      "recordSHA256": "31eee93a13efd34aab147ff968ff7fe75e8c28d76100126455c90fb387db9e47",
+      "streamSHA256": "64972b7d8be6139a428a72ab6911d91ee7999f6449fd8ca116bc79f4e8dbf9a9",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R215StableFreeReplay.ttc",
+        "bytes": 10128882,
+        "mtimeNs": 1796767761456286879,
+        "sha256": "7d77c34f78fb9b30875f10246c38c4b49176fe523d297da61f7b78c438987fe0"
+      },
+      "started": "2026-12-08T22:09:17.827070+00:00",
+      "ended": "2026-12-08T22:09:23.626202+00:00",
+      "buildingLines": [
+        "DGamma.R215StableFreeReplay (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R215StableFreeReplay.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11627286528,
+      "maxSampleRSSKiB": 4566256
+    },
+    {
+      "unit": "V215-08",
+      "path": "research-tests/DGamma/R215StableOneTail.idr",
+      "sourceSHA256": "ae885f988cdfbe693a13518a129d1f7a382e1eea35ca118638d6afd140e27de7",
+      "recordSHA256": "1736df095ec128487aa7b694b680bb6c0d536fdd18bbf59e32208667cd3f7843",
+      "streamSHA256": "a7b04cc2f03d7f300d800903e8ec3d4d983f19f2ad4d228d5133c3487369327c",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R215StableOneTail.ttc",
+        "bytes": 6930853,
+        "mtimeNs": 1796767822268488107,
+        "sha256": "7bfabed9322cffb9e626f8036b9114f44f1c3486ad964f05eac57ab1068bfe28"
+      },
+      "started": "2026-12-08T22:09:25.734475+00:00",
+      "ended": "2026-12-08T22:10:24.428243+00:00",
+      "buildingLines": [
+        "DGamma.R215StableOneTail (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R215StableOneTail.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11596967936,
+      "maxSampleRSSKiB": 3229424
+    },
+    {
+      "unit": "V215-09",
+      "path": "research-tests/DGamma/R215StableOwnerGap.idr",
+      "sourceSHA256": "d8bf2d412b105d278fb3e3ac6af71df2990955660ae5cb21f6dc90b832d95f23",
+      "recordSHA256": "cf94af2cbdf1c374157a97ba393e6a26e3f882c07fa346f90b96b8ce38b191f6",
+      "streamSHA256": "1b85a443ef583d5b427e7d1b42b05ed9297512c73bf6c414fe9cd80d5717a544",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R215StableOwnerGap.ttc",
+        "bytes": 562033442,
+        "mtimeNs": 1796768003697732799,
+        "sha256": "dd357c800c9a7c13c7f9309f7d6998aa017f5fe48b7cd098efb23281049abb25"
+      },
+      "started": "2026-12-08T22:10:26.637030+00:00",
+      "ended": "2026-12-08T22:13:38.168387+00:00",
+      "buildingLines": [
+        "DGamma.R215StableOwnerGap (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R215StableOwnerGap.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11587899392,
+      "maxSampleRSSKiB": 9467248
+    },
+    {
+      "unit": "V215-10",
+      "path": "research-tests/DGamma/R215StableSameInputs.idr",
+      "sourceSHA256": "8d6a6915a05f747ac88dca8d927af65f870f41748012c3516d25cce8de7f956b",
+      "recordSHA256": "d174853d4eb5daed683fe8f131575ecedb7c4fdea8e7e8cce99aa956da5949ce",
+      "streamSHA256": "e7ea00a22856c2126441bc60229b69eda9d58e787d4c6e78024d9a93d5a8c117",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/R215StableSameInputs.ttc",
+        "bytes": 750166,
+        "mtimeNs": 1796768025966712431,
+        "sha256": "9fa4097a423a6af82d22305c8bc460a99aceec9ecbd5e4f957bfe70622ed1406"
+      },
+      "started": "2026-12-08T22:13:40.761263+00:00",
+      "ended": "2026-12-08T22:13:48.686196+00:00",
+      "buildingLines": [
+        "DGamma.R215StableSameInputs (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R215StableSameInputs.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 11611971584,
+      "maxSampleRSSKiB": 7201600
+    }
+  ],
+  "complete": true
+}

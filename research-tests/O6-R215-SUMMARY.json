@@ -1,0 +1,185 @@
+{
+  "sourceHead": "d821e46c5a832c27abbffb9f1ab86670052e69b5",
+  "authority": "Owner 21:09 Option 3 reconfirmed 21:47, research only",
+  "status": "CHECKED-PARTIAL",
+  "completeD": true,
+  "files": {
+    "research-tests/DGamma/R215StableDual.idr": {
+      "sha256": "b87d4bb01529e7405a07a46b0c85eea542775ff88f2432b62d422c497a3275cf",
+      "bytes": 3994
+    },
+    "research-tests/DGamma/R215StableFreeReplay.idr": {
+      "sha256": "ef7d560429cfd3503db011dd4f2a5db2969fba01db57b266a538935151268ca0",
+      "bytes": 5182
+    },
+    "research-tests/DGamma/R215StableOneTail.idr": {
+      "sha256": "ae885f988cdfbe693a13518a129d1f7a382e1eea35ca118638d6afd140e27de7",
+      "bytes": 5092
+    },
+    "research-tests/DGamma/R215StableOwnerGap.idr": {
+      "sha256": "d8bf2d412b105d278fb3e3ac6af71df2990955660ae5cb21f6dc90b832d95f23",
+      "bytes": 3212
+    },
+    "research-tests/DGamma/R215StableSameInputs.idr": {
+      "sha256": "8d6a6915a05f747ac88dca8d927af65f870f41748012c3516d25cce8de7f956b",
+      "bytes": 11223
+    },
+    "research/DGamma/CP5O19StableAlignmentSpike.idr": {
+      "sha256": "686e708c4e61a5154fd2ba7a51877de0a86cd4732a2f2ce1d223a5c3ab0c7f35",
+      "bytes": 13386
+    },
+    "research/DGamma/CP5O19StableCrossTraceSpike.idr": {
+      "sha256": "50c969fd9ded4dcddaff09fee9fe27405714efe650898a779d3b37d1af40a1b6",
+      "bytes": 12729
+    },
+    "research/DGamma/CP5O19StableMappedOrderSpike.idr": {
+      "sha256": "82d20f5ffccfbbe890be10710d6887fe68c684c1e4abb9ed1736bc4722ec2aff",
+      "bytes": 11778
+    },
+    "research/DGamma/CP5O19StableOperationalSpike.idr": {
+      "sha256": "62066f303eea92e6a588fd15be1cfbac902b05821f4c4b11d713159ca8eb5919",
+      "bytes": 10333
+    },
+    "research/DGamma/CP5O19StableRootsSpike.idr": {
+      "sha256": "0e8bc6b6f4e6fe9f95e1a5717813a356d4e897fa300dcd6a383c72b48a4b0e44",
+      "bytes": 20530
+    }
+  },
+  "stats": {
+    "I": {
+      "invocations": 31,
+      "passed": 26,
+      "rejected": [
+        "I08-1",
+        "I13-1",
+        "I17-1",
+        "I18-1",
+        "I17-2"
+      ]
+    },
+    "S": {
+      "invocations": 31,
+      "passed": 26,
+      "rejected": [
+        "S09-1",
+        "S09-2",
+        "S10-1",
+        "S20-1",
+        "S24-1"
+      ]
+    },
+    "X": {
+      "invocations": 30,
+      "passed": 26,
+      "rejected": [
+        "X11-1",
+        "X12-1",
+        "X23-1",
+        "X25-1"
+      ]
+    },
+    "P": {
+      "invocations": 29,
+      "passed": 24,
+      "rejected": [
+        "P06-1",
+        "P08-1",
+        "P11-1",
+        "P13-1",
+        "P20-1"
+      ]
+    }
+  },
+  "proofBindings": 102,
+  "quarantinedProofBinding": [
+    "P11-1"
+  ],
+  "guardedRevert": "1a12d7e6",
+  "nativeRecords": 136,
+  "effectivePasses": 117,
+  "preflightOnly": [
+    "P12-cache-preflight",
+    "P25-1"
+  ],
+  "cacheRefreshes": [
+    "V-ROOT",
+    "V-XTRACE",
+    "V-OPER",
+    "V-DUAL"
+  ],
+  "minimumFreeBytes": 11587899392,
+  "diskSamples": 1490,
+  "crossLaneOverlappingUnits": [
+    "S10-2",
+    "S11-1",
+    "S12-1",
+    "S17-1",
+    "I04-1",
+    "I08-2",
+    "I17-1",
+    "I21-1",
+    "I22-1",
+    "I23-1",
+    "P01-1",
+    "X05-1",
+    "P09-1",
+    "P10-1",
+    "P16-1",
+    "X11-1",
+    "V-DUAL",
+    "X12-1",
+    "P20-1",
+    "P20-2",
+    "P21-1",
+    "P22-1",
+    "X24-1",
+    "X25-1",
+    "X25-2",
+    "P23-1",
+    "P24-1",
+    "S26-1",
+    "V215-PACKAGE",
+    "V215-01",
+    "V215-02",
+    "V215-03",
+    "V215-04",
+    "V215-05",
+    "V215-06",
+    "V215-07",
+    "V215-08",
+    "V215-09",
+    "V215-10"
+  ],
+  "standstillSha": "15167d09318a06e75ce956ca769c6f97c2f6a0e38ec58bc94a5bacd84f3c386f",
+  "validationPlanSha": "ba16f3059537ba26faaf2fb69a846bb0e357450c460f4681f72f78c910234f81",
+  "validationResultSha": "a438a74fd6b2a2bb7e7c1188ccfed73d9d8ab783eb73ac1933dd1f0c50681538",
+  "predecessor": "R214b FULL 593/593, not rerun here",
+  "specialReview": {
+    "id": "0b06366e-5466-4597-83fd-3ba0402b0b4c",
+    "head": "8976b50b",
+    "verdict": "ACCEPT/no findings",
+    "scope": "X25 authentic native identical-word and actual original evidence checking ownership-only negative"
+  },
+  "normalReview": {
+    "id": "024fc05e-f09d-4d74-bb97-54a0e29e16d7",
+    "head": "d821e46c5a832c27abbffb9f1ab86670052e69b5",
+    "verdict": "ACCEPT/no issues",
+    "scope": "independent source-only; D separate",
+    "provenance": "supervisor relay; immutable source standstill",
+    "notes": [
+      "102 admitted proof bindings, four cache V, 19 native rejects including P11 quarantine",
+      "R211 full list alignment [1,2,3]→[3,1,2] is distinct from the actual native Whole [1,2,3]→[2,1,3].",
+      "X26 native in-core Remove only; original A9 matched generation/strict order does not itself transport its parent.",
+      "Candidate A text is not a repair: R189 direct callee would disappear and its separate call remains mismatched."
+    ]
+  },
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ]
+}
