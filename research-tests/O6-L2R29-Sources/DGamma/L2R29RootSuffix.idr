@@ -43,3 +43,29 @@ record ReplayedRootSuffix (name, key, world, error : Type) (value : key -> Type)
   suffixReplay : Transitions current suffixEnd
   0 suffixSameExternal : SameExternalOrchestration ne original suffixReplay
   0 suffixSameSnapshot : runtimeSnapshot final = runtimeSnapshot suffixEnd
+
+||| Replay the remaining checked original suffix from the new local cut.
+||| Applicability and snapshot coherent output of each native edge are
+||| derived by checkedAcrossSnapshot; no terminal callback is required.
+export
+0 replayRootBirthSuffix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (current : SystemState name key value world error) ->
+  {initial, final : SystemState name key value world error} -> {original : Transitions initial final} ->
+  RootBirthSuffix ne ke original ->
+  (0 same : runtimeSnapshot initial = runtimeSnapshot current) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} current = True) ->
+  ReplayedRootSuffix name key world error value ne current original
+replayRootBirthSuffix ne ke current RootSuffixEnd same _ =
+  MkReplayedRootSuffix current NoTransitions SameExternalOrchestrationEnd same
+replayRootBirthSuffix ne ke current {initial} (RootSuffixMore {middle} root component tag checked rest native) same valid =
+  case checkedAcrossSnapshot ne ke (OInsert root Root component) tag initial middle current checked same valid of
+    MkCheckedSnapshotStep next now exact =>
+      case replayRootBirthSuffix ne ke next native (sym exact)
+        (checkedActionTargetValid ne ke (OInsert root Root component) current next tag now) of
+        MkReplayedRootSuffix end tail external output =>
+          MkReplayedRootSuffix end
+            (MoreTransitions (Fired ne ke (OInsert root Root component) tag now) tail)
+            (MatchExternalInput (OInsert root Root component)
+              (Fired ne ke (OInsert root Root component) tag checked) rest (RootInsertStep Refl)
+              (Fired ne ke (OInsert root Root component) tag now) tail (RootInsertStep Refl) Refl Refl external)
+            output
