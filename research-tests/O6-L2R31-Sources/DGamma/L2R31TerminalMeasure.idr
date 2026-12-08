@@ -44,3 +44,11 @@ rootSpecPhysicalRank start [] entry member = absurd member
 rootSpecPhysicalRank start ((root, comp) :: tail) _ Here = sym (plusZeroRightNeutral start)
 rootSpecPhysicalRank start ((root, comp) :: tail) entry (There later) =
   trans (rootSpecPhysicalRank (S start) tail entry later) (plusSuccRightSucc start (length (earlierInCatalog later)))
+
+||| The consecutive specification inherits strict physical order before
+||| it is used to calculate the target rank in the actual scan.
+export
+0 rootSpecSlotOrder : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (start : Nat) -> (roots : List (name, Component key value world error)) -> SlotOrder start (rootSpecCatalog start roots)
+rootSpecSlotOrder start [] = SlotEnd
+rootSpecSlotOrder start ((root, comp) :: tail) = SlotBirth reflexive (rootSpecSlotOrder (S start) tail)
