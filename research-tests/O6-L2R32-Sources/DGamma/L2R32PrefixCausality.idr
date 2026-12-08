@@ -131,3 +131,30 @@ concatMapOnMembers {item} {output} old new items each = collect [] items each
     collect start (e :: es) agree = trans
       (cong (\acc => foldl (\before, entry => before ++ old entry) acc es) (cong (start ++) (agree e Here)))
       (collect (start ++ new e) es (\later, found => agree later (There found)))
+
+||| The complete ordered release input to the maximum is invariant before
+||| the common cut. Even a forced root keeps the same authentic anchor.
+export
+0 nativePrefixAnchor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, final : SystemState name key value world error} -> {past : Transitions first cut} -> {suffix : Transitions cut final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value past) ->
+  (tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value suffix) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions past suffix)) ->
+  (query : Nat) -> (0 early : LT query (transitionCount past)) -> anchorOf ne ke full query = anchorOf ne ke base query
+nativePrefixAnchor {name} {key} {world} {error} {value} {past} {suffix} ne ke comp base tail full query early =
+  cong lastReleaseCut (trans
+    (cong (concatMap (\e => scanReleaseOrdinals ne ke (catalogComponent e) 0 (catalogOrdinal e) full))
+      (prefixEligibleCatalog ne ke comp base tail full query early))
+    (concatMapOnMembers (\e => scanReleaseOrdinals ne ke (catalogComponent e) 0 (catalogOrdinal e) full)
+      (\e => scanReleaseOrdinals ne ke (catalogComponent e) 0 (catalogOrdinal e) base)
+      (filter (\e => catalogOrdinal e <= query) (scanRootCatalog 0 base)) transport))
+  where
+    0 transport : (entry : RootCatalogEntry name key world error value) ->
+      (0 present : Elem entry (filter (\e => catalogOrdinal e <= query) (scanRootCatalog 0 base))) ->
+      scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) full =
+      scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) base
+    transport entry present = releaseScanOnNativePrefix ne ke (catalogComponent entry) (catalogOrdinal entry) past suffix base full
+      (transitive (lteReflectsLTE (catalogOrdinal entry) query
+        (trans (sym (leToLte (catalogOrdinal entry) query))
+          (witnessedFilterTest (\e => catalogOrdinal e <= query) (scanRootCatalog 0 base) entry present))) (lteSuccLeft early))
