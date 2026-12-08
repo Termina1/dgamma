@@ -26,6 +26,7 @@ import DGamma.L2R9OrdinalScan
 import DGamma.L2R6FrontNormal
 import DGamma.L2R6Anchors
 import DGamma.L2R5RootCatalog
+import DGamma.L2R3ForcedClosure
 import DGamma.L2R6ForcedScan
 import DGamma.L2R6Phase
 import DGamma.L2R16AnchorTrace
@@ -61,3 +62,18 @@ export
   ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True) entry
 regroupedPhases = prefixTestsProduceForcedFamily (fst fixtureDictionaries) (snd fixtureDictionaries)
   (controlScheduleTrail True) (controlScheduleTrail True) NoTransitions Refl regroupedPhaseChecks
+
+||| Both members' phase witnesses are exercised, not merely quantified.
+export
+0 regroupedActualPhases :
+  (ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (controlScheduleTrail True) (MkRootCatalogEntry 10 4 (anchorComponent True)),
+   ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (controlScheduleTrail True) (MkRootCatalogEntry 11 5 (anchorComponent False)))
+regroupedActualPhases =
+  (regroupedPhases (MkRootCatalogEntry 10 4 (anchorComponent True))
+    (replace {p = Elem (MkRootCatalogEntry 10 4 (anchorComponent True))} (sym (fst regroupedProfile)) (There Here))
+    (KeyForces {ordinal = 10} (There Here) Refl),
+   regroupedPhases (MkRootCatalogEntry 11 5 (anchorComponent False))
+    (replace {p = Elem (MkRootCatalogEntry 11 5 (anchorComponent False))} (sym (fst regroupedProfile)) (There (There Here)))
+    (KeyForces {ordinal = 11} (There (There Here)) Refl))
