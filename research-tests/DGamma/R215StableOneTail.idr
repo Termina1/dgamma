@@ -70,3 +70,13 @@ r215LeftOnlyFreeRight = trans (nativeBlockMarkCorrect [4,0] r215PairActorsUnique
     (sameExternalOrchestrationReflexiveSpike (the (DecEq Nat) %search) (blockBody r213LeftOnlyRightBlock))
     (snd (nativeBlockRootTape r213LeftOnlyRightBlock))
     (freeTape (o19ExpandedCoreNoRoot (fst r213PairRightGrammar)))))
+
+||| The computed path takes this one-tail order inversion. It does NOT rely
+||| on the now-forbidden two-bearing reversal of the R214 source.
+export
+0 r215LeftOnlySelected : StableExchange (nativeBlockMarked [4,0] r215LeftOnlyLocated) [4,0] [0,4]
+r215LeftOnlySelected = singleStableExchange
+  (bubbleStable (nativeBlockMarked [4,0] r215LeftOnlyLocated) 0 [4,0] (There Here)
+    r215PairActorsUnique {laterBearing = []} (Left r215LeftOnlyFreeRight))
+  (bubbleSecondFreeIsOne (nativeBlockMarked [4,0] r215LeftOnlyLocated) 4 0 []
+    r215PairActorsUnique r215LeftOnlyFreeRight)
