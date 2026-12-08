@@ -45,3 +45,10 @@ r216MarkedRight = markedBlockRelease (licensedTrace r213PairPlan) (licensedAlign
   [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 0 (There Here)
   (trans (nativeBlockMarkCorrect [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 0 (There Here))
     (cong hasExternalWord (snd r215DualNativeWords)))
+
+export
+0 r216MarkedPairOrdered :
+  LT (locatedActionOrdinal (generatedOccurrence (anchorPacket r216MarkedLeft)))
+     (locatedActionOrdinal (generatedOccurrence (anchorPacket r216MarkedRight)))
+r216MarkedPairOrdered = anchoredReleasesFollowSupport (licensedTrace r213PairPlan) r213PairDecomposition Here (There Here)
+  (BeforeHere Here) r216MarkedLeft r216MarkedRight
