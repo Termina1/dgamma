@@ -18,6 +18,7 @@ import DGamma.CP5O19StableMappedOrderSpike
 import DGamma.CP5O19RootInputSeparationSpike
 import DGamma.CP5O19CartesianLengthSpike
 import DGamma.CP5O19ReachedBlocksSpike
+import DGamma.CP5O19SurfaceSpike
 import Data.List
 import Data.List.Elem
 import Data.Nat
@@ -262,3 +263,16 @@ export
   (i, j : Nat) -> LT i (transitionCount (prefixThroughBlock left)) -> LTE (transitionCount (traceBeforeBlock right)) j -> LT i j
 releaseRangesFollowBlocks trace left right order i j below above =
   transitive below (transitive (o19OrderedBoundaryLTE trace left right order) above)
+
+export
+0 anchoredReleasesFollowSupport :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} -> {a, b : name} ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) -> {roster : List name} ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq roster trace) ->
+  (aIn : Elem a roster) -> (bIn : Elem b roster) -> BeforeIn a b roster ->
+  (left : BlockReleaseAnchor name key world error value nameEq keyEq a (decomposedBlock blocks a aIn)) ->
+  (right : BlockReleaseAnchor name key world error value nameEq keyEq b (decomposedBlock blocks b bIn)) ->
+  LT (locatedActionOrdinal (generatedOccurrence (anchorPacket left))) (locatedActionOrdinal (generatedOccurrence (anchorPacket right)))
+anchoredReleasesFollowSupport {a} {b} trace blocks aIn bIn before left right =
+  releaseRangesFollowBlocks trace (decomposedBlock blocks a aIn) (decomposedBlock blocks b bIn)
+    (decomposedBlocksFollowOrder blocks a b aIn bIn before) _ _ (snd (anchoredReleaseRange left)) (fst (anchoredReleaseRange right))
