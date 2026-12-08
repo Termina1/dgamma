@@ -58,3 +58,17 @@ rootRouteScans reader keys observe offset bound (RootStep root comp native tail)
     0 andNever : (b : Bool) -> b && False = False
     andNever False = Refl
     andNever True = Refl
+
+||| The actual root-only tail preserves owner installation at every cut.
+||| No target activity is inferred from formation of an ordered catalog.
+export
+0 installedOverRootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> {roots : List (name, Component key value world error)} ->
+  {source, final : SystemState name key value world error} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots source final) ->
+  (0 ready : installedAt @{ne} owner source = True) ->
+  InstalledTrace name key world error value ne ke owner (rootRouteTrace route)
+installedOverRootRoute ne ke owner RootsDone ready = InstalledEnd ready
+installedOverRootRoute ne ke owner {source} (RootStep {middle} root comp checked tail) ready =
+  InstalledStep (OInsert root Root comp) OInsertTag checked (rootRouteTrace tail) ready
+    (installedOverRootRoute ne ke owner tail (installedAfterNonLife ne ke owner (OInsert root Root comp) OInsertTag source middle Refl checked ready))
