@@ -27,6 +27,8 @@ import Data.List.Elem
 
 import Data.List.Quantifiers
 
+import DGamma.L2R33OriginalOrder
+
 %default total
 %unbound_implicits off
 
@@ -71,3 +73,28 @@ activatedOriginalLookupFacts n fiber found = choose _ allFacts
     choose [] [] present = absurd present
     choose (_ :: rest) (here :: later) Here = here
     choose (_ :: rest) (_ :: later) (There present) = choose rest later present
+
+||| The least support is recomputed at the real extended original endpoint.
+||| Its support *set* still agrees, and support edges are separately excluded.
+export
+0 activatedOriginalLinearizes : LinearizesSupport Nat Bool Unit String (\k => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) (activationCut 4) [0,4,5]
+activatedOriginalLinearizes = MkLinearizesSupport (orderUnique registeredLinearizes)
+  (\n, present => replace {p = \xs => listMember @{fst fixtureDictionaries} n xs = True} sameSupport
+    (orderSound registeredLinearizes n present))
+  (\n, supported => orderComplete registeredLinearizes n (replace
+    {p = \xs => listMember @{fst fixtureDictionaries} n xs = True} (sym sameSupport) supported))
+  (\lo, hi, path, _, _ => void (noPath path))
+  where
+    0 sameSupport : supportSet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (registeredState 12) =
+      supportSet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (activationCut 4)
+    sameSupport = Refl
+    0 noEdge : {from, to : Nat} -> SupportEdge (fst fixtureDictionaries) (activationCut 4) from to -> Void
+    noEdge {to} (SupportPrecedence edge) = absurd (replace {p = Elem (edgeKey edge)}
+      (snd (activatedOriginalLookupFacts to (consumerFiber edge) (consumerFound edge))) (consumerDeclares edge))
+    noEdge {to} (SupportParent edge) = case
+      trans (sym (fst (activatedOriginalLookupFacts to (childFiber edge) (childFound edge)))) (childParent edge) of
+      Refl impossible
+    0 noPath : {from, to : Nat} -> SupportPath (fst fixtureDictionaries) (activationCut 4) from to -> Void
+    noPath (SupportPathOne edge) = noEdge edge
+    noPath (SupportPathMore edge _) = noEdge edge
