@@ -99,3 +99,16 @@ braidExternal ne (BraidHop crossing rest) = sameExternalOrchestrationTransitiveS
     observed (ReleasesCross _ _ _ _ _ _ _ _ _ _ _ _ _ local _ wrapped _) = sameExternalAppendSpike ne local wrapped
 braidExternal ne (BraidUnder sharedEdge rest) = sameExternalAppendSpike ne
   (sameExternalOrchestrationReflexiveSpike ne (MoreTransitions sharedEdge NoTransitions)) (braidExternal ne rest)
+
+||| The local endpoint equation used by the suffix replay. No native check
+||| is normalized here, only ordered deletion algebra.
+export
+0 exchangedDeletionCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ambient : world) -> (source : Registry name key value world error) ->
+  (a, b : name) -> (0 apart : Not (b = a)) ->
+  runtimeSnapshot {name} {key} {world} {error} {value}
+    (MkSystemState ambient (deleteBinding @{ne} b (deleteBinding @{ne} a source))) =
+  runtimeSnapshot {name} {key} {world} {error} {value}
+    (MkSystemState ambient (deleteBinding @{ne} a (deleteBinding @{ne} b source)))
+exchangedDeletionCut ne ambient source a b apart =
+  cong (MkRuntimeSnapshot ambient) (deleteBindingDistinctCommuteBindings ne b a apart source)
