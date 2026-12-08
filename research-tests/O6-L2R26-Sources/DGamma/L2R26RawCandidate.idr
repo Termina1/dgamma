@@ -105,3 +105,27 @@ record RawBirthRelease (name, key, world, error : Type) (value : key -> Type)
   0 rawBirthOrdinal : locatedActionOrdinal rawBirthOccurrence = bornAt
   0 rawReleaseOrdinal : locatedActionOrdinal rawReleaseOccurrence = releaseAt
   0 rawDeclarationAtRelease : declarationAt ne child (actionBeforeState rawReleaseOccurrence) = Just (ChildOf parent, comp)
+
+||| Both physical occurrences are observed in the independently checked
+||| whole run. The real prefix to Remove is then decoded through fresh birth
+||| and immutable lifetime; only label equations are ever transported.
+export
+0 observeRawBirthRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {run : Transitions initial final} ->
+  (ne : DecEq name) -> (child, parent : name) -> (comp : Component key value world error) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (labels : List (Action name key value world error)) -> (0 exact : nativeActionWord trail = labels) ->
+  (before, afterLabels : List (Action name key value world error)) -> (releaseAt : Nat) ->
+  (0 readsBirth : head' (drop (length before) labels) = Just (OInsert child (ChildOf parent) comp)) ->
+  (0 readsRelease : head' (drop releaseAt labels) = Just (ORemove child)) ->
+  (0 prefixShape : take releaseAt labels = before ++ OInsert child (ChildOf parent) comp :: afterLabels) ->
+  (0 safe : All (\action => Either (Not (child = actionOwner action)) (action = ORetire child)) afterLabels) ->
+  RawBirthRelease name key world error value ne child parent comp run (length before) releaseAt
+observeRawBirthRelease {run} ne child parent comp trail labels exact before afterLabels releaseAt readsBirth readsRelease prefixShape safe =
+  case locateFromExactWord trail labels exact (length before) (OInsert child (ChildOf parent) comp) readsBirth of
+    (birth ** birthSlot) => case locateFromExactWord trail labels exact releaseAt (ORemove child) readsRelease of
+      (release ** releaseSlot) => MkRawBirthRelease birth release birthSlot releaseSlot
+        (declarationFromWordBirth ne child (ChildOf parent) comp before afterLabels (readExactChain (beforeActionOccurrence release))
+          (trans (physicalPrefixLabels release)
+            (trans (cong (\slot => take slot (chainWord run)) releaseSlot)
+              (trans (cong (take releaseAt) (trans (sym (trailChainWord trail)) exact)) prefixShape))) safe)
