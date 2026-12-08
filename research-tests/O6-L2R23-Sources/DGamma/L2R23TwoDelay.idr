@@ -94,3 +94,14 @@ twoRunObservation {ne} {ke} {second} {third} {owner} {secondComp} {thirdComp} ba
     (beforeSecondRun run) (secondCheck run) skipSecond
     (observeDelayedBirth {nameEq = ne} {keyEq = ke} {root = third} {owner} {base} thirdComp
       (beforeThirdRun run) (thirdCheck run) skipThird (observeRetirementAfterGroup (afterThirdRun run)))
+
+||| The re-indexed retirement is the SAME operation and checked edge,
+||| not a new edit of the schedule. The changed proofs are not compared.
+export
+0 retireReindexEdge : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {beforeRoot, afterRoot, owner : name} ->
+  {source, end : SystemState name key value world error} ->
+  (step : ForeignRetire name key world error value ne ke beforeRoot owner source end) ->
+  (0 foreign : Not (owner = afterRoot)) -> (0 other : Not (retiredChild step = afterRoot)) ->
+  foreignRetireEdge (retireForLaterRoot step foreign other) = foreignRetireEdge step
+retireReindexEdge (MkForeignRetire child payload found parent oldForeign oldOther valid checked) foreign other = Refl
