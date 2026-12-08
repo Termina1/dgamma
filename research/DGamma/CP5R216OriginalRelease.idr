@@ -252,3 +252,13 @@ packetEventMetadata {name} {key} {world} {error} {value} nameEq keyEq trace alig
   where
     0 childOfEq : {p, q : name} -> (the (Parent name) (ChildOf p)) = ChildOf q -> p = q
     childOfEq Refl = Refl
+
+0 scannedEventActorAtStamp :
+  {name, key, world, error : Type} -> {value : key -> Type} -> (nameEq : DecEq name) ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq trace) ->
+  (event : RegistrationEvent name key world error value) -> ScannedRegistrationBirth name key world error value Z trace event ->
+  generatedCurrent packet = eventChildGeneration event -> generatedActor packet = eventChild event
+scannedEventActorAtStamp {name} {key} {world} {error} {value} nameEq trace packet event scanned stamp =
+  trans (sym (cong generationName (currentBirthStampExact (generatedPacketCurrentBirth name key world error value nameEq trace packet))))
+    (trans (cong generationName stamp) (cong generationName (scannedBirthStampExact scanned)))
