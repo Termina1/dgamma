@@ -290,3 +290,14 @@ exposeStableBirth ne ke (StableWait edge more) = case exposeStableBirth ne ke mo
       MkExposedGroupBirth movedRoot movedComp early final copyCheck copyRelease copyForeign copySeparate tail suffix outer =>
         MkExposedGroupBirth movedRoot movedComp early final copyCheck copyRelease copyForeign copySeparate tail suffix
           (appendStableMotion (underStableHead (WaitHead edge) inner) outer)
+
+public export
+0 stableMotionLength : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, before, ending : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {n : Nat} ->
+  {old : Transitions first before} -> {new : Transitions first ending} ->
+  {from : StableSchedule ne ke owner eligible base n old} -> {to : StableSchedule ne ke owner eligible base n new} ->
+  StableMotion from to -> Nat
+stableMotionLength (StableIdle run) = 0
+stableMotionLength (StableHop via local external endpoint one more) = S (stableMotionLength more)
