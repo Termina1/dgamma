@@ -23,3 +23,11 @@ data StableExchange : {a : Type} -> (a -> Bool) -> List a -> List a -> Type wher
     (0 allowed : Either (marked left = False) (marked right = False)) ->
     StableExchange marked (front ++ (left :: right :: back))
       (front ++ (right :: left :: back))
+
+public export
+data StablePath : {a : Type} -> (a -> Bool) -> List a -> List a -> Type where
+  AlignmentDone : {a : Type} -> {marked : a -> Bool} -> {items : List a} ->
+    StablePath marked items items
+  AlignmentNext : {a : Type} -> {marked : a -> Bool} -> {source, middle, goal : List a} ->
+    StableExchange marked source middle -> StablePath marked middle goal ->
+    StablePath marked source goal
