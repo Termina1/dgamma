@@ -214,3 +214,33 @@ inheritedLastCutForRootRoute {name} {key} {world} {error} {value} ne ke root com
       (trans (plusZeroRightNeutral (transitionCount pre)) counts)
       (releaseBeforePhysicalEnd ne ke (catalogComponent rootEntry) 0 (catalogOrdinal rootEntry) prefixTrail n
         (replace {p = Elem n} (releaseScanAcrossRootRoute ne ke (catalogComponent rootEntry) 0 (catalogOrdinal rootEntry) prefixTrail route) found)))
+
+||| Located frozen production block on the arbitrary actual root-only
+||| continuation of one authentic release episode. The final supported
+||| activity remains a separate explicit premise, not assumed by attachment.
+export
+0 releasedRootRouteBlock : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (0 active : supportedActiveAt @{ne} actor final = True) ->
+  LocatedOpenEpisodeBlock name key world error value ne ke actor (appendTransitions (episodePrefixTrace episode) (rootRouteTrace route))
+releasedRootRouteBlock ne ke actor seed comp {final} episode route active =
+  MkLocatedOpenEpisodeBlock (beforeBegin episode) (afterBegin episode) final
+    (priorToBegin episode) (checkedBegin episode) (appendTransitions (releaseCore episode) (rootRouteTrace route))
+    (appendInstalledTrace (releaseCore episode) (rootRouteTrace route) (episodeInstalledCore episode)
+      (installedOverRootRoute ne ke actor route (installedAtTraceEnd (episodeInstalledCore episode))))
+    (ActorWithForcedRoots (releaseCore episode) (productionCore (episodeOwnedCore episode)) (rootRouteTrace route)
+      (orderedReleasedRootRoute ne ke actor seed comp episode route))
+    NoTransitions (noPriorLife episode) NoLifecycleByEnd active
+    (trans (cong (\body => appendTransitions (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode)) body))
+      (identity (appendTransitions (releaseCore episode) (rootRouteTrace route))))
+      (sym (appendTransitionsAssociative (priorToBegin episode)
+        (MoreTransitions (beginTransition (checkedBegin episode)) (releaseCore episode)) (rootRouteTrace route))))
+  where
+    0 identity : {source, end : SystemState name key value world error} ->
+      (run : Transitions source end) -> appendTransitions run NoTransitions = run
+    identity NoTransitions = Refl
+    identity (MoreTransitions step rest) = cong (MoreTransitions step) (identity rest)
