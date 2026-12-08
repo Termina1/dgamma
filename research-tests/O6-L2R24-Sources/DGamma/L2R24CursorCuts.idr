@@ -164,3 +164,18 @@ prefixCursorBirth {ne} {ke} {root} {comp} prior (MkCursorBirth source target pre
     (trans (appendTransitionsAssociative prior pre (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag accepted) post))
       (cong (appendTransitions prior) split))
     (trans (releaseAppendCount prior pre) (cong (transitionCount prior +) atSlot))
+
+||| Prefix the same native history to a source crossing, preserving owner,
+||| real child binding, and the original checked delayed root insert.
+export
+0 prefixCursorCross : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} -> {comp : Component key value world error} ->
+  {initial, mid, last : SystemState name key value world error} -> {localRun : Transitions mid last} -> {slot : Nat} ->
+  (prior : Transitions initial mid) -> CursorCross name key world error value ne ke root owner comp localRun slot ->
+  CursorCross name key world error value ne ke root owner comp (appendTransitions prior localRun) (transitionCount prior + slot)
+prefixCursorCross {ne} {ke} {root} {comp} prior (MkCursorCross source cut born pre retired post accepted split atSlot) =
+  MkCursorCross source cut born (appendTransitions prior pre) retired post accepted
+    (trans (appendTransitionsAssociative prior pre (MoreTransitions (foreignRetireEdge retired)
+        (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag accepted) post)))
+      (cong (appendTransitions prior) split))
+    (trans (releaseAppendCount prior pre) (cong (transitionCount prior +) atSlot))
