@@ -120,3 +120,33 @@ secondCursorCross {name} {key} {world} {error} {value} {ne} {ke} {second} {third
   where
     0 post : Transitions born2 ending
     post = appendTransitions gap (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag nextCheck) tail)
+
+||| Both third-root moves cross the last actual child Retire of their
+||| positive current third gap. Nothing is selected from the new schedule.
+export
+0 thirdCursorCross : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {second, third, owner : name} ->
+  {secondComp, thirdComp : Component key value world error} -> {p, q, r : Nat} ->
+  {first : SystemState name key value world error} ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p (S q) r first) ->
+  CursorCross name key world error value ne ke third owner thirdComp (twoRunTrace run) (p + S q)
+thirdCursorCross {name} {key} {world} {error} {value} {ne} {ke} {second} {third} {secondComp} {thirdComp} {p} {q} {first}
+  (MkTwoBirthRun source2 born2 source3 born3 ending pre2 gap check2 _ (RetireSnoc {cut} {pre = earlierTrace} earlier crossed) late tail retired) =
+  MkCursorCross cut source3 born3 pre crossed tail late split count
+  where
+    0 e2 : Transition source2 born2
+    e2 = Fired ne ke (OInsert second Root secondComp) OInsertTag check2
+    0 e3 : Transition source3 born3
+    e3 = Fired ne ke (OInsert third Root thirdComp) OInsertTag late
+    0 pre : Transitions first cut
+    pre = appendTransitions pre2 (MoreTransitions e2 earlierTrace)
+    0 atPair : Transitions cut ending
+    atPair = MoreTransitions (foreignRetireEdge crossed) (MoreTransitions e3 tail)
+    0 split : appendTransitions pre atPair = appendTransitions pre2 (MoreTransitions e2
+      (appendTransitions (appendTransitions earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions)) (MoreTransitions e3 tail)))
+    split = trans (appendTransitionsAssociative pre2 (MoreTransitions e2 earlierTrace) atPair)
+      (cong (\segment => appendTransitions pre2 (MoreTransitions e2 segment))
+        (sym (appendTransitionsAssociative earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions) (MoreTransitions e3 tail))))
+    0 count : transitionCount pre = p + S q
+    count = trans (releaseAppendCount pre2 (MoreTransitions e2 earlierTrace))
+      (cong2 (\a,b => a + S b) (fst (chainRetireGap secondComp 0 gap)) (fst (chainRetireGap thirdComp 0 earlier)))
