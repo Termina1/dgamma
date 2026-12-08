@@ -94,3 +94,12 @@ commonAnchorsDetermineOrder idEq anchor (x :: xs) (y :: ys) to from leftOrder ri
       (_, Here) => void (different Refl)
       (There xin, There yin) => void (strictOrdinalSelfImpossible (anchor x)
         (transitive (leftOrder x y (BeforeHere yin)) (lteSuccLeft (rightOrder y x (BeforeHere xin)))))
+
+0 bearingMembershipTrue : {a : Type} -> {x : a} -> (marked : a -> Bool) -> (xs : List a) ->
+  Elem x (bearingOrder marked xs) -> marked x = True
+bearingMembershipTrue marked [] present = absurd present
+bearingMembershipTrue {x} marked (y :: ys) present = case markCases (marked y) of
+  Left free => bearingMembershipTrue marked ys (replace {p = Elem x} (bearingConsFree marked y ys free) present)
+  Right root => case replace {p = Elem x} (bearingConsMarked marked y ys root) present of
+    Here => root
+    There later => bearingMembershipTrue marked ys later
