@@ -143,3 +143,19 @@ retiredBAtLaterDeparture = (beforeRetire, atLeave,
     afterRetire = lookupReplacedFiber @{fst fixtureDictionaries} 2 bornB retiredB (registry (departureCut 0)) beforeRetire
     0 atLeave : lookupFiber @{fst fixtureDictionaries} 2 (registry (departureCut 2)) = Just retiredB
     atLeave = followForeignLabel (fst fixtureDictionaries) 2 retiredB departureEdge2 (ORetire 0) Refl apartZero afterRetire
+
+||| Physical later control on the complete native branch, with exact
+||| retained ChildOf0/[False] declaration, inactive/uninstalled lifecycle
+||| and retirement from the earlier genuine generation.
+export
+0 physicalBDepartureRemoval :
+  (actual : LocatedActionOccurrence (ORemove 2) childBDepartureRun **
+    (locatedActionOrdinal actual = 12,
+     lookupFiber @{fst fixtureDictionaries} 2 (registry (actionBeforeState actual)) =
+       Just (retireFiber (freshFiber (anchorComponent False) (ChildOf 0)))))
+physicalBDepartureRemoval = (MkLocatedActionOccurrence (departureCut 3) (departureCut 4) splitAtRemoval
+  departureEdge4 (MoreTransitions departureEdge5 NoTransitions) Refl Refl ** (Refl, snd (snd retiredBAtLaterDeparture)))
+  where
+    0 splitAtRemoval : Transitions (registeredState 0) (departureCut 3)
+    splitAtRemoval = MoreTransitions (registeredEdge 0) (appendTransitions (appendTransitions priorAReleaseCore priorABirthBundle)
+      (MoreTransitions departureEdge1 (MoreTransitions departureEdge2 (MoreTransitions departureEdge3 NoTransitions))))
