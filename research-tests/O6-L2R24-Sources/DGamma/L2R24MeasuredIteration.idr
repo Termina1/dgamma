@@ -14,9 +14,11 @@ import DGamma.L2R6ForcedScan
 import DGamma.L2R6Iteration
 import DGamma.L2R6IterationObligations
 import DGamma.L2R6Phase
+import DGamma.L2R8NativeWords
 import DGamma.L2R18NativePassage
 import DGamma.L2R20RetireNormalize
 import DGamma.L2R20RetireScans
+import DGamma.L2R20RetireSpine
 import DGamma.L2R22ArbitraryGroup
 import DGamma.L2R23MeasuredReach
 import DGamma.L2R23TwoDelay
@@ -98,3 +100,54 @@ admitMeasuredCursorStep {name} {key} {world} {error} {value} {ne} {ke} {seed} {o
       ForcedOnTrace ne ke (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird left) (catalogOrdinal entry)
     each entry appears = fst (arbitraryGroupPhases {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp}
       base ready seedCheck (twoRunObservation base skipSecond skipThird left) entry appears)
+
+||| The three original admitted moves on the three genuinely produced
+||| adjacent pairs. No comparison to an independently evaluated path, and
+||| all scalar transitions come from the SAME A26 cursor witness.
+export
+0 measuredReachIteration : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, seed, second, third : name} ->
+  {seedComp, secondComp, thirdComp : Component key value world error} ->
+  {initial, boundary, first : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke actor seedComp base) ->
+  {0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)} ->
+  {0 skipSecond : (b : Nat) -> scanReleaseOrdinals ne ke secondComp 0 b base = []} ->
+  {0 skipThird : (b : Nat) -> scanReleaseOrdinals ne ke thirdComp 0 b base = []} ->
+  (source : TwoBirthRun name key world error value ne ke second third actor secondComp thirdComp 1 1 0 first) ->
+  (reach : MeasuredTwoDelayReach name key world error value ne ke seed second third actor seedComp secondComp thirdComp
+    base seedCheck skipSecond skipThird source) ->
+  DistanceIteration ne ke (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird source)
+    (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird (nextRun (moveThirdAgain (nativeMeasuredPath reach))))
+measuredReachIteration {name} {key} {world} {error} {value} {ne} {ke} {actor} {seed} {second} {third}
+  {seedComp} {secondComp} {thirdComp} {first} base ready {seedCheck} {skipSecond} {skipThird} source reach =
+  IterationMove firstAdmitted (IterationMove secondAdmitted (IterationMove thirdAdmitted (IterationDone (measuredCursorTrail {seed} {seedComp}
+    base seedCheck skipSecond skipThird (nextRun (moveThirdAgain (nativeMeasuredPath reach)))))))
+  where
+    0 cursor1 : TwoBirthRun name key world error value ne ke second third actor secondComp thirdComp 0 2 0 first
+    cursor1 = nextRun (moveSecond (nativeMeasuredPath reach))
+    0 cursor2 : TwoBirthRun name key world error value ne ke second third actor secondComp thirdComp 0 1 1 first
+    cursor2 = nextRun (moveThirdOnce (nativeMeasuredPath reach))
+    0 cursor3 : TwoBirthRun name key world error value ne ke second third actor secondComp thirdComp 0 0 2 first
+    cursor3 = nextRun (moveThirdAgain (nativeMeasuredPath reach))
+    0 firstAdmitted : AdmittedDistanceMove name key world error value ne ke
+      (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird source)
+      (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird cursor1)
+    firstAdmitted = admitMeasuredCursorStep {seed} {seedComp} {root = second} {comp = secondComp}
+      base ready seedCheck skipSecond skipThird source (moveSecond (nativeMeasuredPath reach))
+      (secondCursorCross source) (secondCursorBirth cursor1) 2
+      (fst (snd (eachCursorObservation reach source))) (fst (snd (eachCursorObservation reach cursor1)))
+    0 secondAdmitted : AdmittedDistanceMove name key world error value ne ke
+      (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird cursor1)
+      (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird cursor2)
+    secondAdmitted = admitMeasuredCursorStep {seed} {seedComp} {root = third} {comp = thirdComp}
+      base ready seedCheck skipSecond skipThird cursor1 (moveThirdOnce (nativeMeasuredPath reach))
+      (thirdCursorCross cursor1) (thirdCursorBirth cursor2) 1
+      (fst (snd (eachCursorObservation reach cursor1))) (fst (snd (eachCursorObservation reach cursor2)))
+    0 thirdAdmitted : AdmittedDistanceMove name key world error value ne ke
+      (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird cursor2)
+      (measuredCursorTrail {seed} {seedComp} base seedCheck skipSecond skipThird cursor3)
+    thirdAdmitted = admitMeasuredCursorStep {seed} {seedComp} {root = third} {comp = thirdComp}
+      base ready seedCheck skipSecond skipThird cursor2 (moveThirdAgain (nativeMeasuredPath reach))
+      (thirdCursorCross cursor2) (thirdCursorBirth cursor3) 0
+      (fst (snd (eachCursorObservation reach cursor2))) (fst (snd (eachCursorObservation reach cursor3)))
