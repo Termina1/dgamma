@@ -1,0 +1,53 @@
+module DGamma.L2R23TripleReached
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5Extensional
+import DGamma.L2R6ForcedScan
+import DGamma.L2R20RetireNormalize
+import DGamma.L2R20RetireScans
+import DGamma.L2R20RetireSquare
+import DGamma.L2R20RetireSpine
+import DGamma.L2R21Episode
+import DGamma.L2R22ArbitraryGroup
+import DGamma.L2R22TripleCases
+import DGamma.L2R22TripleEpisode
+import DGamma.L2R22TripleFixture
+import DGamma.L2R23TwoDelay
+import DGamma.L2R23TwoDelayPhases
+import DGamma.L2R23TripleMotion
+import DGamma.L2R23ChainWord
+import Data.List
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Construct the reached two-delay trajectory from the authentic source
+||| and the actual selected child label, without closed replay reduction.
+export
+0 generatedTripleMotion : TwoDelayPath Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+  5 7 0 (triLeaf (Just 1)) (triLeaf (Just 2)) tripleSeedPrefix tripleNativeCursor
+generatedTripleMotion = followTwoDelays (fst triDictionaries) (snd triDictionaries) 5 7 0
+  (triLeaf (Just 1)) (triLeaf (Just 2)) tripleSeedPrefix tripleNativeCursor apart foreignThird
+  where
+    0 nativeFirst : chainWord (beforeSecondTrace tripleNativeCursor) = [ORetire 2]
+    nativeFirst = Refl
+    0 onlyChild : {n : Nat} -> [the (Action Nat Nat (\key => Unit) Unit String) (ORetire n)] = [ORetire 2] -> n = 2
+    onlyChild eq = cong actionOwner (fst (consInjective eq))
+    0 apart : Not (lastDelayChild (beforeSecondRun tripleNativeCursor) = 7)
+    apart eq = no (trans (sym (onlyChild (trans (sym (singletonDelayWord (beforeSecondRun tripleNativeCursor))) nativeFirst))) eq)
+      where
+        0 no : Not (the Nat 2 = 7)
+        no Refl impossible
+    0 foreignThird : Not (the Nat 0 = 7)
+    foreignThird Refl impossible
