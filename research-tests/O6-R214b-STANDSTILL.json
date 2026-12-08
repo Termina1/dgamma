@@ -1,0 +1,63 @@
+{
+  "sourceHead": "592d8801ad50d7638f9a37e467500ea036313d61",
+  "newPath": "research-tests/DGamma/R214bPairClosed.idr",
+  "newSHA256": "07520f342567f190240086df028461b88415f43eb398019918d31817427be1ce",
+  "newBytes": 3093,
+  "oldPath": "research-tests/DGamma/R214PairObstruction.idr",
+  "oldSHA256": "42072b8088da2683439d49924d2ad0dc9811a86a8906e0d2e899e3e0c4960d10",
+  "originalDeclaredTypePath": "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+  "originalDeclaredExplicitTelescopeSHA256": "3bea08db179a2960795d1e10cadf89dd425205e0ae270af12515ff7acf66108e",
+  "originalDeclaredExplicitTelescopeBytes": 976,
+  "exactClosedType": "  Not ({name, key, world, error : Type} -> {value : key -> Type} ->\n    (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n    (protocol : RegistrationProtocol key value world error) ->\n    {sourceOrder, targetOrder : List name} ->\n    (orderSwap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->\n    {initial, sourceFinal : SystemState name key value world error} ->\n    (sourceTrace : Transitions initial sourceFinal) ->\n    (sourceBlocks : ActorBlockDecomposition name key world error value nameEq keyEq\n      sourceOrder sourceTrace) ->\n    (sourcePremises : ReplayInvariantBundle name key world error value protocol\n      nameEq keyEq sourceTrace) ->\n    (0 sourceUnique : UniqueRawNameInsertions name key world error value nameEq keyEq sourceTrace) ->\n    (applicableSafety : AdjacentActorSwapSafety name key world error value protocol nameEq\n      keyEq orderSwap sourceTrace sourceBlocks sourcePremises) ->\n    OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq\n      orderSwap sourceTrace sourceBlocks sourcePremises applicableSafety)",
+  "qualification": "The old declared tail is byte-identical modulo indentation after explicit implicit type/value binders and Not. The body call to o19ActualOperationalBlockSwap is neither imported nor called. Its legacy-only extra function is not the denied type.",
+  "closedNative": {
+    "A01-1": {
+      "recordSHA256": "e106df4402880a18496937653615288cd7a6a384c8694188a137d4028ad551de",
+      "path": "research-tests/DGamma/R214bPairClosed.idr",
+      "sourceSHA256": "4b18a2100219c707fd8458786ed22c3f7cdc3599f11843ad14a66cc47a42c4da",
+      "streamSHA256": "9ead971fd2d2ca22dd04be0eb0e85091893c7c4e650cb67f081136c622cc8869",
+      "start": "2026-12-08T10:05:16.749942+00:00",
+      "end": "2026-12-08T10:05:20.457993+00:00",
+      "build": [
+        "DGamma.R214bPairClosed (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R214bPairClosed.idr)"
+      ],
+      "passed": true
+    },
+    "A02-1": {
+      "recordSHA256": "da9b5561acd5addf01d6c2c244541aa88f7b14e28c0790ef78d73b7a995dbdb7",
+      "path": "research-tests/DGamma/R214bPairClosed.idr",
+      "sourceSHA256": "476fd0c876417130e93280689ad7727cd3a564e5179e710d342d0a7861a00a51",
+      "streamSHA256": "9ead971fd2d2ca22dd04be0eb0e85091893c7c4e650cb67f081136c622cc8869",
+      "start": "2026-12-08T10:05:39.217223+00:00",
+      "end": "2026-12-08T10:05:42.937993+00:00",
+      "build": [
+        "DGamma.R214bPairClosed (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R214bPairClosed.idr)"
+      ],
+      "passed": true
+    },
+    "A03-1": {
+      "recordSHA256": "34ddc75d85411abf5fe9eacaae5e9f8fc9b3f9862918a61977d00a9d24160318",
+      "path": "research-tests/DGamma/R214bPairClosed.idr",
+      "sourceSHA256": "2772b4b4ef926c5f9de2fe16f55cac11e1623587c2fd4185f8b4fceee6e48432",
+      "streamSHA256": "9ead971fd2d2ca22dd04be0eb0e85091893c7c4e650cb67f081136c622cc8869",
+      "start": "2026-12-08T10:05:56.227816+00:00",
+      "end": "2026-12-08T10:05:59.917023+00:00",
+      "build": [
+        "DGamma.R214bPairClosed (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R214bPairClosed.idr)"
+      ],
+      "passed": true
+    },
+    "A04-1": {
+      "recordSHA256": "2efe1f7e488da9207b1ad0347878fc0a4f7cd7651409d585a2c201e6d2f51365",
+      "path": "research-tests/DGamma/R214bPairClosed.idr",
+      "sourceSHA256": "07520f342567f190240086df028461b88415f43eb398019918d31817427be1ce",
+      "streamSHA256": "9ead971fd2d2ca22dd04be0eb0e85091893c7c4e650cb67f081136c622cc8869",
+      "start": "2026-12-08T10:06:09.741277+00:00",
+      "end": "2026-12-08T10:06:13.439197+00:00",
+      "build": [
+        "DGamma.R214bPairClosed (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R214bPairClosed.idr)"
+      ],
+      "passed": true
+    }
+  }
+}

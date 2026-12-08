@@ -1,0 +1,370 @@
+{
+  "utc": "2026-12-08T10:05:00.929607+00:00",
+  "reconciled": true,
+  "heldSourceHead": "08a9940e4212009189d6a01cbfb0a881f33e0612",
+  "lastAcceptedSeal": "06cd14f92f21c517108481a638e2ae423ec68505",
+  "ledgerSHA256": "0758f59b99f33fc91eb95a81c6e405a1efa9e0853f89db9604732b8b0ab75e83",
+  "guardedCommitReceiptSHA256": "26ba864fa11ae7180eeb9eeb057953cf1029a76668b4d3b444359276e25eb88d",
+  "historicalGitOnlyDocCommit": "182e15915abee4be45e79c15bcb3163169db26de",
+  "guardedBindings": [
+    {
+      "unit": "X01-1",
+      "commit": "e6bfd7888351479000ca6904b7c6b4e26e04bb86",
+      "path": "research-tests/DGamma/R214PairObstruction.idr",
+      "bytes": 1587,
+      "sourceSHA256": "adda3bd8c5ccf5b3c173db096e9c9afe013acaa49740fb93a0bba94e4cd98a04",
+      "recordSHA256": "140e48a6af96f13b4cc31e69cc5c1ac4926d3be4a1ca1f2b98a47eb0f64f8244",
+      "streamSHA256": "290c6d20f3771ea85f1e80d8acd8b0620c009e16560650817a2748627b7422da"
+    },
+    {
+      "unit": "R01-1",
+      "commit": "bc5c71972012a35f800cac89f7c1c049a2867b6c",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 2246,
+      "sourceSHA256": "2354d43b4acd24bb889970d1d35c5fbd9f99facd7b0699296bcda95713352337",
+      "recordSHA256": "00d8ca963c44da4fd3abd65d96ce48be8b78ba1e64b9fb3c7ee4ebe803384155",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R02-2",
+      "commit": "b1aa7d292ce1d5b19cd227a982d53be1476873f0",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 3177,
+      "sourceSHA256": "753f73460880c3c85de6cca10675af52eea097da7ab8cf33406cef6eb00b62d1",
+      "recordSHA256": "139051f8495adf54ae1ceeb2cd0a56758450094801942d76410601baf0c5cb91",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R03-1",
+      "commit": "a716c289a6dfa4adaba04e23827edce3b685ec11",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 3978,
+      "sourceSHA256": "2766e6f3158e2a460e9c6e306df4b88795991f3491325c8842ea6ccd82b72b2b",
+      "recordSHA256": "23f16d7946f37ceacddb93a65a2c9ef31f1f0e66ae55ad61dece3dae28d2b60f",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R04-2",
+      "commit": "af0611aee3ea7585af0e2e38033c7abb52460c69",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 4971,
+      "sourceSHA256": "6de08b241afb03a979f27e61765110d027407d2e20aa99bc89891754de92173e",
+      "recordSHA256": "fb7c60763c6d769420118a3ddca6eb3e86754007c9a41b26071db74dcf0a2301",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R05-1",
+      "commit": "f515950ce49b66c430df40504e96c252fefdd59c",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 5362,
+      "sourceSHA256": "138213b6ff97b07dc54e520cb32fe5c4214f43f9e25397e3e0753ae082439f57",
+      "recordSHA256": "4ce7ab10a7b6c6f5df1ecf2d4ea04081c06f74dc7696e02a27373a99b80cb41b",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R06-1",
+      "commit": "301680ff22b66581e49fcedda5c1dafb497a9fff",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 6027,
+      "sourceSHA256": "856e0b9f060a8a80e4a9892ed0bb6637feec75f3cd8f51fecc5bca7fe64127f5",
+      "recordSHA256": "1a20054bbb8484eec6f8e16556a72e5d9b1a5fb7abe19819b0f4b9f9ff662c13",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R07-2",
+      "commit": "2a48a78dee35e5b79cc4448e8416e6059ed8d9f9",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 6493,
+      "sourceSHA256": "9c8ae0637b61c399a4a80163aa9fab0914001fab0adf06ddb388ee6ef5d35ce7",
+      "recordSHA256": "4a71d81d9e8fa0e8036840fdde8fe622ee94610c6f3066fdebabe08ce764316c",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R08-1",
+      "commit": "fe1a2909417ae20cf43b32f6d29fbf97cce509a2",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 6647,
+      "sourceSHA256": "dffa6e0d15305e04a17756932b02eeeaa7e8618d7b22f5334a0ce722f25c07d0",
+      "recordSHA256": "e030372c9baf79efe0bd240cd7faeac60aec903ed3ec854443a07e1f78007211",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R09-1",
+      "commit": "0dd4a23c8dab5f48fe6ed827d7249270a95f334b",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 6952,
+      "sourceSHA256": "97dcba38bde2b193e0848cdfdff55ee2697ddfb37094199cb4ac22b9ff4b8d3b",
+      "recordSHA256": "68be3ae0c0e2b9bd1fe79437fba59617c19d2549bea221e5bcb26850ddf61f24",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R10-1",
+      "commit": "9a0c96cbf93fea47a40f2ac83c078caf4bbf4380",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 7142,
+      "sourceSHA256": "5bcb0564e2c37087451584229cdc2073889d7de9256387c04499822cd23190be",
+      "recordSHA256": "5cae803069bbf1fa0acd4248ed262c316ae175e3728d0de499c5bd2c74ee804f",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R11-1",
+      "commit": "92e8b35ee9e71d784b93b28e28296d4ae806d0ab",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 7451,
+      "sourceSHA256": "9392d70eec5c67f472a51b73578fa43325e300d47bbbd8f29c58bf659cccef2b",
+      "recordSHA256": "56aa58efb9d865aaf98de6fa869cb2781239ba1732a77a2ce51992983d9ec0cc",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R12-1",
+      "commit": "3e19a46f7179205273c4ba27a1013ec8fa94d34a",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 7644,
+      "sourceSHA256": "190b8948bdf421719b362560341871ecf5cf6d1760d700b10206af8f6e7f8bd7",
+      "recordSHA256": "76e15b1b073515a05fc063918dd99311848fc3f58426b6b729e82db3c1b7f1f5",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R13-1",
+      "commit": "2e575fa1cd0c49531166183570aefa39265d1283",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 8081,
+      "sourceSHA256": "6a0b7ac0c912d243aaf6258f6f3f36bb677b2b19ac2a8a99f7550dfbccefd92c",
+      "recordSHA256": "3960e2f608e0447974d2f8ed5f402e7c9f68a803e2525a79907fe6bbd15f727a",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R14-1",
+      "commit": "034e0dccc6fc392e5704a63927318597038e3127",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 8658,
+      "sourceSHA256": "563b9a48605efc654c0e373a057263194531025c7d9483d203868c5aa862d063",
+      "recordSHA256": "41002fdcfe7ff48bacc8bc489f70e4824882678deb176e84adfab67c6fd973df",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "X02-2",
+      "commit": "d24229a42c832eda6c43bfc548bbc66641c429f2",
+      "path": "research-tests/DGamma/R214PairObstruction.idr",
+      "bytes": 3482,
+      "sourceSHA256": "42072b8088da2683439d49924d2ad0dc9811a86a8906e0d2e899e3e0c4960d10",
+      "recordSHA256": "be033028804a8975051d1bfba39b16aa6d811079197d0b67bdaa96fd6322be2f",
+      "streamSHA256": "290c6d20f3771ea85f1e80d8acd8b0620c009e16560650817a2748627b7422da"
+    },
+    {
+      "unit": "R15-1",
+      "commit": "beabe3a43d9c91bcbfd6aef7ec98042a9d713e7e",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 9670,
+      "sourceSHA256": "cbd2ad7681201de5a5f8b1a35707b0baf30e97939df955ff75db0d7409940722",
+      "recordSHA256": "3d702451e7e8a5ed3eb0a680039d083afffadef3e4d9105ffde866edd521f46b",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R16-1",
+      "commit": "5099b58a0ec500eaab66de3b5df5b97dcce0bbbd",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 10239,
+      "sourceSHA256": "cfe5efbfa7766639bfc377deec0343f52372aa854fc36507d9ed67d4e8c7dca2",
+      "recordSHA256": "517ef1264ed5ba50175a0033456d9c650f9a3167ad72a1289962afcc9f679446",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R17-1",
+      "commit": "aa76b0dda8e2f44b71d5856fe416e87481d41ebf",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 10613,
+      "sourceSHA256": "2e7b1a6d71a9942b02e4bf135bceaa5f36ceb6e87790056ed1045dcccad8d22f",
+      "recordSHA256": "c0cd933b78b84048e5955408534c23f97ae4faef60048ac707cc3ac73271accb",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "R18-1",
+      "commit": "bb4471bdab952eeda51ca0684fe2589a6ae73a05",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 10755,
+      "sourceSHA256": "c7d0044822c8db3e178282167ab35e46901cb2111adf8d6a822f27a59653f00e",
+      "recordSHA256": "3d86329420a1136da5e591ca18479871a0e7c2eec58d34181bc4df178439f756",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G01-2",
+      "commit": "4581096f8a94005a945b64f3e540ef90a8a5b68e",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 11726,
+      "sourceSHA256": "7a01fea961ada6ecad75989308078e205f0a19af24b3d4e53767f998dfd87f5d",
+      "recordSHA256": "fd39e00e60f28f84c3e52dfa6f4050d732bb15d97c20a4568fa62bbc15cc7f41",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G02-1",
+      "commit": "7ab36b3240f9eab390dc30bf4a76f99a3e443e28",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 12457,
+      "sourceSHA256": "f50068a2e743ae595a21cf1ad359fde89651814227b7b84d7ed807750142027d",
+      "recordSHA256": "dafc725be01cbe8310baa6f5e19f78d29d69bb575a2287ac84345663b2a325c7",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G03-2",
+      "commit": "3f60f45bf876d132d6848c7b9aa7ff72ab2cd1df",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 13410,
+      "sourceSHA256": "458e21af3e74bb7f16c98d23117d75fb30077112fa800279d7169290ecf53004",
+      "recordSHA256": "1b10ea74981bd0eb9bb5c7a7d330e89851086de7adc1b2e5267eb2878cd84535",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G04-1",
+      "commit": "f2cc1f79e41c75ee04ce172e2e6c24508d5af3c5",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 13793,
+      "sourceSHA256": "8b39deb4d54b8cc587998728f537c8ab6c19079d4816e43158020cd992cf4002",
+      "recordSHA256": "2cc216cf5d80ad8ed822d3070af7833a32a3037a65522233668c9fb744503398",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G05-1",
+      "commit": "1a10eb82913ca686dc0ba42b19fd0eb0b369b503",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 14452,
+      "sourceSHA256": "7896b8ae5e17c072f7da2f32f2a31dbcbc01c29cc1ade969781e35b526d07c19",
+      "recordSHA256": "70568534618a3461b6d8f2460cd63d704721dddfd37ddb597fc3fa4649dc70b5",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G06-1",
+      "commit": "a6e5104fac06dd4f2efa95c2b2d9c4f5ffec3048",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 15053,
+      "sourceSHA256": "2d4c662e0e4a9a42123313cb4972aa73e65ca4337143a798de698d3f04f49c30",
+      "recordSHA256": "e51c8f5e4903ab0fc220a520a08efa524f0d8f4ff17e85fe57bcbc8c6be939ea",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G07-1",
+      "commit": "b22d0b0961998efe23ae9c4e65556abad9ad119b",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 15551,
+      "sourceSHA256": "1008c2092b56b3f7423090b58d51ac1ac060f4af3bef53aaf67b74f35290ce3f",
+      "recordSHA256": "1426327120f0c8f10819b1bf9c0f67101819f8dc3b2036c4dd064c88e825a9e6",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G08-1",
+      "commit": "c7f59826a1f875f898787484c7a3b27c134f5dce",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 16196,
+      "sourceSHA256": "18e9e18ef3db164427d4bb95fda810d93fa58372f3f4b943072339d94bae3724",
+      "recordSHA256": "646f44b676ef2c945a79db7fa585702bf4114655a38c9521a0ec252760f0d590",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G09-1",
+      "commit": "d24ca625a0b45d4166fe4bd1624738fc92c34aa3",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 17117,
+      "sourceSHA256": "e37270421a4de4ae78266c8269b6074c227b9a8838a0bd2ed90685b5d9024198",
+      "recordSHA256": "a5a7ea4e928d74cf0cbc5e60d5b13c47693cc574547f622440cce4075d45f7b7",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G10-1",
+      "commit": "c4844d37a48938cf61a3d19503b153a6dfabb4a8",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 17671,
+      "sourceSHA256": "d482e2415bcdf817f2f0cadcc3ab60c5604db36874da567c0d90ed0d5a1c0694",
+      "recordSHA256": "8932beb2c4b4647381a3c1d1b0bc9a83fccce607a076f28b9ef102aefa852411",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G11-1",
+      "commit": "2642b9359f3df00cd69c93f1f73c2fa936f0c8ad",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 18830,
+      "sourceSHA256": "b12798b99d2790d48f7f9535553b0e409a71a09a1216bd83d830f1caceb10e91",
+      "recordSHA256": "f9f13623213a39763241b0461205e6c79e075307726a1803e648538119c23c36",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    },
+    {
+      "unit": "G12-1",
+      "commit": "08a9940e4212009189d6a01cbfb0a881f33e0612",
+      "path": "research-tests/DGamma/R214PairRuntime.idr",
+      "bytes": 19587,
+      "sourceSHA256": "897191dfdcb2324f02d3759bc85eb2ea5ea864e1019c4bde9cc8c73879c39d2a",
+      "recordSHA256": "f9f2e71a8d0c12595d249d10f7ce5ca6b536c20b842ad6680d7e95d532c743b0",
+      "streamSHA256": "b6c67fe4d7c1c40770fdd21001ade341999e663e6a789152253d24154efe88d5"
+    }
+  ],
+  "rejections": [
+    {
+      "unit": "R02-1",
+      "exit": 0,
+      "sourceSHA256": "5c9c92b91217aafb8161fd5448d8be2b8be58490f73b9141c0b4558eb4738adb",
+      "streamSHA256": "e2a2bf96407805ff9ee3d53353c6eca7aed2b7006747460b1b200bce9df68ef0",
+      "recordSHA256": "b855da9a2761591c279683882204537259a6d3929af7966434f4160fb3400843"
+    },
+    {
+      "unit": "R04-1",
+      "exit": 1,
+      "sourceSHA256": "f3c98163c856120d64b503dbeef2da7f7a2be8915e2b56046d739dd97017372a",
+      "streamSHA256": "d5e411b6bfe078bd988f65226ec89d72958a69dfe80e9854bc575e810af84482",
+      "recordSHA256": "764c918d591beac69b14328e712b3f05c70964e9de0b2673af615f4a4b76c156"
+    },
+    {
+      "unit": "R07-1",
+      "exit": 1,
+      "sourceSHA256": "67b632424998547d8334cb99b3bd5c0de769cb5269c04325ad4e41453906a8ed",
+      "streamSHA256": "eb1f4a0347eab43e7f1678bc3cd521bb11c09044f106a7845dec6a67907452d2",
+      "recordSHA256": "327abc5a48ac9050508ed53e4a54db5da1927b05a0b93d020e4dd269a38ec39f"
+    },
+    {
+      "unit": "X02-1",
+      "exit": 1,
+      "sourceSHA256": "10c915baee96610be1fb7bd0858892ecd7d238bbb5cd1bec46d5bc29c89ff5f2",
+      "streamSHA256": "ebc2ab8d1f4e0c0774bc6029211288b17ff49aa50de0d32b43f47fb05a4a6694",
+      "recordSHA256": "ef427d33c0544bf572b0397e85a4759bf7855c97626f73b1cb7d3ba21d639677"
+    },
+    {
+      "unit": "G01-1",
+      "exit": 1,
+      "sourceSHA256": "185172d7dd5746bdebb131191fd4be142c69848108d257b84889f16f90c75f73",
+      "streamSHA256": "0fd21a270065b15d540728c47a554acfc925a01fcc08fa6d29fad9f32b8444d4",
+      "recordSHA256": "2df23b25d64b7fcd23ed42454b3efb2a488620b218254de18d63d216b3316413"
+    },
+    {
+      "unit": "G03-1",
+      "exit": 1,
+      "sourceSHA256": "20d7a04de4c184cda4650f05d05e40807ca18bf2f21708d333934e3d7ce5b0ef",
+      "streamSHA256": "676fad37b10911bdd391705a41b40d8a8ef333fb18e89412ac78b9301f61e18b",
+      "recordSHA256": "21a239331513a32a52a207653a34c3f75c00242418423b2d8595532fa077754a"
+    }
+  ],
+  "temporaryImports": {
+    "research-tests/DGamma/R214PairObstruction.idr": {
+      "unit": "X02-2",
+      "pin": {
+        "localPath": "build/ttc/2025081600/DGamma/R214PairObstruction.ttc",
+        "bytes": 164738,
+        "mtimeNs": 1796685337073932643,
+        "sha256": "3702ee2e673b11272f2f16f4f169ff73b3d2fd5e03abfeedf906116c07cfc168"
+      }
+    },
+    "research-tests/DGamma/R214PairRuntime.idr": {
+      "unit": "G12-1",
+      "pin": {
+        "localPath": "build/ttc/2025081600/DGamma/R214PairRuntime.ttc",
+        "bytes": 99437468,
+        "mtimeNs": 1796685582315433321,
+        "sha256": "5310cfe9681ebee4856e413c834eb1962be150395769efdddb2f4811aa6e9f3b"
+      }
+    }
+  },
+  "productionSupport": {
+    "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+    "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340",
+    "mtimeNs": 1788997534601237763,
+    "bytes": 2122510
+  },
+  "nativeCount": 38
+}
