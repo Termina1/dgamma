@@ -47,3 +47,27 @@ memberBlocksProvisions {name} {key} {world} {error} {value} ke wanted child obse
   trans (cong (\tailGuard => not (provisionOverlap @{ke} wanted (componentProvisions (fiberComponent fiber))) && tailGuard)
     (memberBlocksProvisions ke wanted child observed rest later clash))
     (andFalseFalse (not (provisionOverlap @{ke} wanted (componentProvisions (fiberComponent fiber)))))
+
+||| A root's actual checked insertion is impossible at a declaration-blocked
+||| source cut. Consume the native writer's guard, not a copied snapshot.
+export
+0 checkedRootRejectsOccupied : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} ->
+  (actor : name) -> (component : Component key value world error) -> (edge : Transition before afterState) ->
+  (0 label : transitionAction edge = OInsert actor Root component) ->
+  (0 blocked : (ke : DecEq key) ->
+    DGamma.CP5AvailabilityAwarePlacement.rootDeclaredProvisionsFree name key world error value ke component before = False) -> Void
+checkedRootRejectsOccupied {name} {key} {world} {error} {value} {before} {afterState}
+  actor component (Fired ne ke action tag checked) label blocked = case label of
+    Refl => impossibleInsertion (blocked ke)
+      (checkedActionProjects ne ke (OInsert actor Root component) before afterState tag checked)
+  where
+    0 impossibleInsertion : (0 guard : provisionsDisjointFrom @{ke} {name} {key} {world} {error} {value}
+      (componentProvisions component) (registryFibers {name} {key} {world} {error} {value} (registry before)) = False) ->
+      (0 raw : applyAction @{ne} @{ke} (OInsert actor Root component) before = Just (tag, afterState)) -> Void
+    impossibleInsertion guard raw = absurd (trans (sym raw) (blockedResult guard))
+      where
+        0 blockedResult : (0 denied : provisionsDisjointFrom @{ke} {name} {key} {world} {error} {value}
+          (componentProvisions component) (registryFibers {name} {key} {world} {error} {value} (registry before)) = False) ->
+          applyAction @{ne} @{ke} (OInsert actor Root component) before = Nothing
+        blockedResult denied = rewrite denied in Refl
