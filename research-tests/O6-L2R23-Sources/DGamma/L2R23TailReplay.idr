@@ -12,6 +12,7 @@ import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.L2R5Extensional
 import DGamma.L2R5ExtensionalRetire
+import DGamma.L2R6Iteration
 import DGamma.L2R8NativeWords
 import DGamma.L2R13InsertExtensional
 import DGamma.L2R20RetireSquare
@@ -41,3 +42,22 @@ replayRootBirth {name} {key} {world} {error} {value} ne ke root component source
   checkedRootAcrossExtensional ne ke root component source born reached OInsertTag original entry valid
     (provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} (componentProvisions component) (bindings (registry source)))
     Refl (sym (provisionGuardExtensional ne ke (componentProvisions component) source reached entry))
+
+||| Replay certificate over the actual native source spine. The copy keeps
+||| the exact delayed-birth shape; its equations concern operations and
+||| observations, not equality of checked-edge witnesses or binding lists.
+public export
+record ReplayedGroupTail (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (owner : name)
+  {initial, boundary, oldFirst, oldEnd, current : SystemState name key value world error}
+  {pre : Transitions initial boundary} {original : Transitions oldFirst oldEnd}
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre}
+  (0 sourceRun : OrderedGroupTail ne ke owner base original) where
+  constructor MkReplayedGroupTail
+  replayedGroupEnd : SystemState name key value world error
+  replayedGroupTrace : Transitions current replayedGroupEnd
+  replayedGroupRun : OrderedGroupTail ne ke owner base replayedGroupTrace
+  0 replayedGroupWord : nativeActionWord (orderedTailTrail sourceRun) = nativeActionWord (orderedTailTrail replayedGroupRun)
+  0 replayedGroupExternal : SameExternalOrchestration ne original replayedGroupTrace
+  0 replayedGroupEndpoint : RegistryExtensional name key world error value ne oldEnd replayedGroupEnd
+  0 replayedGroupValid : registryWellFormed @{ne} @{ke} replayedGroupEnd = True
