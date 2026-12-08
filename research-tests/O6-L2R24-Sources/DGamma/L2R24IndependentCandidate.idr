@@ -70,3 +70,14 @@ oldFrontierTargetWord step atSelected = oldMoveWordReframed step
   [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2]
   [OInsert 5 Root (anchorComponent False), ORetire 3] (ORemove 2) (OInsert 4 Root (anchorComponent True))
   (cong pred atSelected) Refl
+
+||| In every checked realization the actual Remove2 head is at physical 6.
+export
+0 independentRemove2At : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (anchorState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
+    OInsert 4 Root (anchorComponent True), ORemove 2, OInsert 5 Root (anchorComponent False), ORetire 3]) ->
+  (loc : LocatedActionOccurrence (ORemove 2) run ** locatedActionOrdinal loc = 6)
+independentRemove2At {run} trail labels = locatePhysicalLabel 6 run (ORemove 2)
+  (trans (nativeActionAtWord trail 6) (trans (cong (\word => head' (drop 6 word)) labels) Refl))
