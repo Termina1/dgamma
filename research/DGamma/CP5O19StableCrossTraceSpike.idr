@@ -103,3 +103,15 @@ locateStableBlockRoot block (MkStableFirstRoot (MkLocatedActionOccurrence source
          (trans (sym (appendTransitionsAssociative earlier (MoreTransitions step later) (traceAfterBlock block)))
            (cong (\body => appendTransitions body (traceAfterBlock block)) split)))
         (blockDecomposition block))) ** root)
+
+||| Return the physical position for a particular *occurrence* in the external
+||| word. `Elem` distinguishes repeats; the label alone does not.
+export
+rootTapeOrdinal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> {word : List (Action name key value world error)} ->
+  {action : Action name key value world error} -> StableRootTape nameEq trace word -> Elem action word -> Nat
+rootTapeOrdinal TapeEnd pos = absurd pos
+rootTapeOrdinal (TapeInternal step rest excluded tail) pos = S (rootTapeOrdinal tail pos)
+rootTapeOrdinal (TapeExternal step rest root tail) Here = Z
+rootTapeOrdinal (TapeExternal step rest root tail) (There pos) = S (rootTapeOrdinal tail pos)
