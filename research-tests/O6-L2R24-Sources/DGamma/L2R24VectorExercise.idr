@@ -45,3 +45,14 @@ measuredRootVector {name} {key} {world} {error} {value} ne ke trail = map distan
   where
     0 distanceAt : RootCatalogEntry name key world error value -> Nat
     distanceAt entry = rootDistance ne ke trail (catalogOrdinal entry)
+
+||| A finite receipt for four observed native vectors. The producer below
+||| supplies these four indices from one abstract measured path, so the
+||| record does not elaborate four dependent replay telescopes at once.
+public export
+record FourMeasuredVectors (source, first, second, third : List Nat) where
+  constructor MkFourMeasuredVectors
+  0 sourceVector : source = [0,1,2]
+  0 firstVector : first = [0,0,2]
+  0 secondVector : second = [0,0,1]
+  0 thirdVector : third = [0,0,0]
