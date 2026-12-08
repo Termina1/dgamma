@@ -89,3 +89,14 @@ physicalLastReleaseHit {name} {key} {world} {error} {value} ne ke comp {source} 
     0 rightHead : (xs : List Nat) -> Elem (transitionCount pre) (xs ++ [transitionCount pre])
     rightHead [] = Here
     rightHead (_ :: tail) = There (rightHead tail)
+
+||| The actual native trace to just before the release, retaining the
+||| opened activation and every checked own child control.
+public export
+0 beforeEpisodeRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {comp : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  Transitions initial (beforeRemove episode)
+beforeEpisodeRelease episode = appendTransitions (priorToBegin episode)
+  (MoreTransitions (beginTransition (checkedBegin episode)) (beforeRelease episode))
