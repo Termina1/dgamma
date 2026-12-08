@@ -34,3 +34,14 @@ baCut : Nat -> SystemState Nat Bool (\k => Unit) Unit String
 baCut 0 = controlScheduleState False 1
 baCut 1 = MkSystemState () (deleteBinding @{fst fixtureDictionaries} 2 (registry (controlScheduleState False 1)))
 baCut _ = MkSystemState () (deleteBinding @{fst fixtureDictionaries} 1 (deleteBinding @{fst fixtureDictionaries} 2 (registry (controlScheduleState False 1))))
+
+||| Native prefix through the last A release, parameterized by the actual
+||| opposite checks. No alternative root checks or final trace are here.
+public export
+0 baStem :
+  (0 beforeA : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 lastA : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  Transitions (registeredState 0) (baCut 2)
+baStem early late = appendTransitions prefixThroughSiblingRetirements
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag early)
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 1) ORemoveTag late) NoTransitions))
