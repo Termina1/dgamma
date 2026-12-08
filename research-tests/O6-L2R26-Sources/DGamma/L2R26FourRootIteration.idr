@@ -45,3 +45,25 @@ export
 0 fourRootReleaseActivity : (fiber : Fiber Nat Nat (\key => Unit) Unit String **
   (lookupFiber @{fst triDictionaries} 0 (registry (triState 5)) = Just fiber, isActive (fiberLifecycle fiber) = True))
 fourRootReleaseActivity = (_ ** (Refl, Refl))
+
+||| Original endpoint activity, obtained from the release boundary along
+||| source-native foreign seed, two actual child Retires and three births.
+export
+0 fourRootOriginalActive : supportedActiveAt @{fst triDictionaries} 0 (snapshotAfter fourthCheckedBirth) = True
+fourRootOriginalActive = case fourRootReleaseActivity of
+  (fiber ** (found, active)) => activityFromObservedBinding (fst triDictionaries) 0 (snapshotAfter fourthCheckedBirth) fiber
+    (stableOriginalOwnerLookup (snd fourRootSource) foreignDelay fiber
+      (followForeignLabel (fst triDictionaries) 0 fiber
+        (Fired {before = triState 5} {afterState = triState 6} (fst triDictionaries) (snd triDictionaries)
+          (OInsert 4 Root (triLeaf (Just 0))) OInsertTag (gRoot4 triChecks))
+        (OInsert 4 Root (triLeaf (Just 0))) Refl seedDistinct found)) active
+  where
+    0 distinctTwo : Not (the Nat 0 = 2)
+    distinctTwo Refl impossible
+    0 distinctThree : Not (the Nat 0 = 3)
+    distinctThree Refl impossible
+    0 seedDistinct : Not (the Nat 0 = 4)
+    seedDistinct Refl impossible
+    0 foreignDelay : (child : Nat) -> Either (child = 2) (child = 3) -> Not (0 = child)
+    foreignDelay child (Left two) same = distinctTwo (trans same two)
+    foreignDelay child (Right three) same = distinctThree (trans same three)
