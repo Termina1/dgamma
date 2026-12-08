@@ -120,3 +120,18 @@ independentChild2ReleaseGuard trail labels loc atSix = releaseFromDeclarationVie
   (anchorComponent False) (anchorComponent False) 2 0 (actionBeforeState loc)
   (trans (retireForeignPrefixRetainsDeclaration (fst fixtureDictionaries) 2 (beforeActionOccurrence loc)
     (independentPrefixKeepsChild2 trail labels loc atSix)) initialChild2Declaration) Refl
+
+||| The new observation is one real hit at 6, not an equality of scanners,
+||| full ordered dictionaries, initial lookup proofs, or final states.
+export
+0 independentWordReleaseHit : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (anchorState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
+    OInsert 4 Root (anchorComponent True), ORemove 2, OInsert 5 Root (anchorComponent False), ORetire 3]) ->
+  Elem 6 (scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail)
+independentWordReleaseHit trail labels = case independentRemove2At trail labels of
+  (loc ** atSix) => replace {p = \n => Elem n (scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries)
+       (anchorComponent False) 0 (n + 1) trail)} atSix
+    (locatedReleaseScanMember (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) trail
+       (ORemove 2) loc 0 (independentChild2ReleaseGuard trail labels loc atSix))
