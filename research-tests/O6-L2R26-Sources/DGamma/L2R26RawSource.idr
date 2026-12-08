@@ -131,3 +131,9 @@ rawEarlierPlaced _ Here earlier forced = Refl
 rawEarlierPlaced _ (There Here) earlier forced = absurd (succNotLTEpred earlier)
 rawEarlierPlaced _ (There (There Here)) earlier forced = absurd (succNotLTEpred (lteSuccLeft earlier))
 rawEarlierPlaced _ (There (There (There later))) earlier forced = absurd later
+
+||| Root0's real earlier entry is not in the least forced closure.
+export
+0 rawRoot0Unforced : Not (ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail 0)
+rawRoot0Unforced forced = absurd (classifyForcedComplete (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail
+  (MkRootCatalogEntry 0 0 (smallComponent False)) False Refl forced)
