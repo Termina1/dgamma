@@ -45,3 +45,25 @@ data ReleaseCrossing : {name, key, world, error : Type} -> {value : key -> Type}
     (0 outputSnapshot : runtimeSnapshot leftEnd = runtimeSnapshot rightEnd) ->
     ReleaseCrossing {name} {key} {world} {error} {value} ne
       (MoreTransitions oldA (MoreTransitions oldB oldSuffix)) (MoreTransitions newB (MoreTransitions newA newSuffix))
+
+||| A finite path over actual traces. Each recursive neighbor is the
+||| *literal same trace*, at the same indexed endpoint. Under does not
+||| contribute a crossing: it keeps one native common sharedEdge edge.
+public export
+data ReleaseBraid : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name -> Nat -> {start, leftEnd, rightEnd : SystemState name key value world error} ->
+  Transitions start leftEnd -> Transitions start rightEnd -> Type where
+  BraidStop : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {start, end : SystemState name key value world error} -> (run : Transitions start end) ->
+    ReleaseBraid {name} {key} {world} {error} {value} ne 0 run run
+  BraidHop : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {start, leftEnd, midEnd, rightEnd : SystemState name key value world error} ->
+    {left : Transitions start leftEnd} -> {middle : Transitions start midEnd} -> {right : Transitions start rightEnd} -> {hops : Nat} ->
+    ReleaseCrossing {name} {key} {world} {error} {value} ne left middle ->
+    ReleaseBraid {name} {key} {world} {error} {value} ne hops middle right ->
+    ReleaseBraid {name} {key} {world} {error} {value} ne (S hops) left right
+  BraidUnder : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {start, cut, leftEnd, rightEnd : SystemState name key value world error} ->
+    {left : Transitions cut leftEnd} -> {right : Transitions cut rightEnd} -> {hops : Nat} ->
+    (sharedEdge : Transition start cut) -> ReleaseBraid {name} {key} {world} {error} {value} ne hops left right ->
+    ReleaseBraid {name} {key} {world} {error} {value} ne hops (MoreTransitions sharedEdge left) (MoreTransitions sharedEdge right)
