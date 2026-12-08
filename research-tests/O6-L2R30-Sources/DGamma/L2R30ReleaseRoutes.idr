@@ -156,3 +156,14 @@ export
      (tail : RootRoute {name} {key} {world} {error} {value} ne ke roots middle final) ->
      result (RootStep {source} root comp checked tail)) -> result route
 onRootHead result (RootStep {middle} _ _ checked tail) consume = consume middle checked tail
+
+||| Closing exactly the terminal position of a root route forces the final
+||| state to be its actual last reached state, by constructor elimination.
+export
+0 onRootsEnd : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {source, final : SystemState name key value world error} ->
+  (0 result : (end : SystemState name key value world error) ->
+    RootRoute {name} {key} {world} {error} {value} ne ke [] source end -> Type) ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke [] source final) ->
+  (0 done : result source (RootsDone {state = source})) -> result final route
+onRootsEnd result RootsDone done = done
