@@ -196,3 +196,11 @@ stableScalarExact {ne} {ke} {seed} {seedComp} {n} {rest} base ready seedCheck ru
   trans (cong sum (fullStableDistances {ne} {ke} {seed} {seedComp} base ready seedCheck run))
     (trans (sumDelayCons 0 (nativeDelayVector 0 (chainWord rest)))
       (trans (weightNativeDelays 0 run) (cong (+ stableDelaySum run) (multZeroRightZero n))))
+
+0 noBirthsNoPotential : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {rest : Transitions first last} -> (run : StableSchedule ne ke owner eligible base 0 rest) -> stableDelaySum run = 0
+noBirthsNoPotential (StableEnd state) = Refl
+noBirthsNoPotential (StableWait edge later) = trans (waitSum edge later) (noBirthsNoPotential later)
