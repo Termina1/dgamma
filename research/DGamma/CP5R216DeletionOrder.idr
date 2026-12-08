@@ -177,3 +177,38 @@ deletionChainOriginsStrict nameEq keyEq protocol (ClosingFreeDeletionStep source
     (chainStepEmbedding nameEq keyEq protocol source premises episode step (replayActionOrigin (closingFreeDeletionOccurrenceFold rest) early))
     (chainStepEmbedding nameEq keyEq protocol source premises episode step (replayActionOrigin (closingFreeDeletionOccurrenceFold rest) late))
     (deletionChainOriginsStrict nameEq keyEq protocol rest early late earlier)
+
+||| Decide whether a source coordinate is actually retained.  Returning its
+||| target coordinate is a theorem about the scanned subsequence, not a
+||| request for the caller to supply the desired destination location.
+export
+0 locateSubsequenceRetention :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} ->
+  {p, q, r, s : SystemState name key value world error} -> {source : Transitions p q} -> {target : Transitions r s} ->
+  {deletable : Nat -> GenerationEnvironment name -> Action name key value world error -> Type} ->
+  {clock : Nat} -> {live : GenerationEnvironment name} ->
+  (subseq : GenerationActionSubsequence nameEq deletable clock live source target) -> (sourcePosition : Nat) ->
+  Either ((n : Nat) -> Not (generationSubsequenceSourceOrdinal subseq n = Just sourcePosition))
+    (position : Nat ** generationSubsequenceSourceOrdinal subseq position = Just sourcePosition)
+locateSubsequenceRetention GenerationActionSubsequenceEnd sourcePosition = Left (\n, same => case same of Refl impossible)
+locateSubsequenceRetention (KeepGenerationAction s ss t ts outside labelled rest) Z = Right (Z ** Refl)
+locateSubsequenceRetention (KeepGenerationAction s ss t ts outside labelled rest) (S p) =
+  case locateSubsequenceRetention rest p of
+    Right (at ** exact) => Right (S at ** cong (map S) exact)
+    Left absent => Left (refute rest p absent)
+  where
+    0 refute : (tail : GenerationActionSubsequence nameEq deletable _ _ ss ts) -> (wanted : Nat) ->
+      ((n : Nat) -> Not (generationSubsequenceSourceOrdinal tail n = Just wanted)) ->
+      (u : Nat) -> Not (generationSubsequenceSourceOrdinal (KeepGenerationAction s ss t ts outside labelled tail) u = Just (S wanted))
+    refute tail wanted absent Z same = case same of Refl impossible
+    refute tail wanted absent (S u) same =
+      case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal tail u) (S wanted) same of
+        (earlier ** (observed, eq)) => absent u (trans observed (cong Just (injective (sym eq))))
+locateSubsequenceRetention (DeleteGenerationAction step tail omitted rest) Z =
+  Left (\n, exact => case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest n) Z exact of
+    (_ ** (_, equality)) => case equality of Refl impossible)
+locateSubsequenceRetention (DeleteGenerationAction step tail omitted rest) (S p) =
+  case locateSubsequenceRetention rest p of
+    Right (at ** exact) => Right (at ** cong (map S) exact)
+    Left absent => Left (\n, exact => case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest n) (S p) exact of
+      (_ ** (observed, eq)) => absent n (trans observed (cong Just (injective (sym eq)))))
