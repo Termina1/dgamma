@@ -84,3 +84,21 @@ nativeStepRetainsStatic {before} {afterState} reader selected (Fired writer ke a
       Refl => localEditRetainsStatic reader writer (actionOwner action) (registry before)
         (systemRegistryUpdate (applyActionLocalUpdate writer ke action before afterState tag
           (checkedActionProjects writer ke action before afterState tag checked))) beforePresent afterPresent
+
+||| Retire is known to be an own replacement from the actual evaluator
+||| success view, so no target-presence assumption is needed here.
+export
+0 retireRetainsDeclaration : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} ->
+  (reader : DecEq name) -> (actor : name) -> (edge : Transition before afterState) ->
+  (0 label : transitionAction edge = ORetire actor) ->
+  declarationAt reader actor afterState = declarationAt reader actor before
+retireRetainsDeclaration {before = MkSystemState ambient source} {afterState} reader actor (Fired ne ke a tag checked) label =
+  case label of
+    Refl => case retireSuccessView ne ke actor ambient source tag afterState
+      (checkedActionProjects ne ke (ORetire actor) (MkSystemState ambient source) afterState tag checked) of
+      MkRetireSuccessView old found =>
+        trans (cong declarationView (trans (lookupFiberDecEqCoherent reader ne actor (replaceBinding @{ne} actor (retireFiber old) source))
+          (lookupReplacedFiber @{ne} actor old (retireFiber old) source found)))
+          (trans (cong Just (cong2 (,) (fiberParentRetireHint old) (fiberComponentRetire old)))
+            (cong declarationView (sym (trans (lookupFiberDecEqCoherent reader ne actor source) found))))
