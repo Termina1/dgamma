@@ -76,3 +76,20 @@ coreOwnedRemoveSource (CoreLifecycleStep _ _ _ _ tail) step (OccursLater later) 
 coreOwnedRemoveSource (CoreYieldedRegistrationStep _ _ _ tail) step (OccursLater later) child action = coreOwnedRemoveSource tail step later child action
 coreOwnedRemoveSource (CoreChildRetireStep _ _ _ _ _ _ _ tail) step (OccursLater later) child action = coreOwnedRemoveSource tail step later child action
 coreOwnedRemoveSource (CoreChildRemoveStep _ _ _ _ _ _ _ tail) step (OccursLater later) child action = coreOwnedRemoveSource tail step later child action
+
+||| The right block can be root-free. Its core release is independently
+||| located and checked, with metadata from its real prefix source registry.
+public export
+record OwnedCoreRelease
+  (name, key, world, error : Type) (value : key -> Type) (nameEq : DecEq name) (keyEq : DecEq key)
+  (owner, child : name)
+  {first, last : SystemState name key value world error} {trace : Transitions first last}
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace) where
+  constructor MkOwnedCoreRelease
+  0 ownedReleaseOccurrence : LocatedActionOccurrence (ORemove child) trace
+  0 ownedReleaseSource : Fiber name key value world error
+  0 ownedReleaseLookup : lookupFiber {name} {key} {value} {world} {error} @{nameEq} child
+    (registry (actionBeforeState ownedReleaseOccurrence)) = Just ownedReleaseSource
+  0 ownedReleaseParent : fiberParent ownedReleaseSource = ChildOf owner
+  0 ownedReleaseBegin : LTE (transitionCount (traceBeforeBlock block)) (locatedActionOrdinal ownedReleaseOccurrence)
+  0 ownedReleaseEnd : LT (locatedActionOrdinal ownedReleaseOccurrence) (transitionCount (prefixThroughBlock block))
