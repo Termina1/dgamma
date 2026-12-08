@@ -109,3 +109,56 @@ export
 keepLifeBeforeReleaseSuffix tail (EarlierLifeHere step rest life owner) =
   EarlierLifeHere step (appendTransitions rest tail) life owner
 keepLifeBeforeReleaseSuffix tail (EarlierLifeThere step rest) = EarlierLifeThere step (keepLifeBeforeReleaseSuffix tail rest)
+
+||| Assemble a fully source-identified release-ending episode and its
+||| terminal root group from a native route where A was deferred. The old
+||| core is unchanged, and the shared key belongs to the original A binding.
+export
+0 attachRoutedLastLeaf : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, a, seed : name) -> (comp : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) -> (siblings : List name) ->
+  {roots : List (name, Component key value world error)} -> {initial, final : SystemState name key value world error} ->
+  (stem : OpenBeforeSiblingReleases name key world error value ne ke owner initial (MkSystemState ambient source)) ->
+  (aReady : ReadyLeaf name key world error value ne owner a source) ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source siblings -> (0 uniqueA : Not (Elem a siblings)) ->
+  (shared : key) -> (0 fromA : Elem shared (dependencies (componentProvisions (fiberComponent (leafFiber aReady))))) ->
+  (0 fromSeed : Elem shared (dependencies (componentProvisions comp))) ->
+  (run : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (siblings ++ [a]) ((seed, comp) :: roots) final) ->
+  (0 active : supportedActiveAt {name} {key} {world} {error} {value} @{ne} owner final = True) ->
+  RootTailAttachment name key world error value ne ke owner
+    (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+      (releaseRouteTrace run))
+attachRoutedLastLeaf {name} {key} {world} {error} {value} ne ke owner a seed comp ambient source siblings {roots} {initial} {final}
+  stem aReady roster uniqueA shared fromA fromSeed run active =
+  assemble (splitLastRoutedLeaf ne ke owner a ambient source siblings aReady roster uniqueA
+    (installedAtTraceEnd (ownerInstalled stem)) run)
+  where
+    0 assemble : LastRoutedLeaf name key world error value ne ke owner a ambient source (leafFiber aReady) siblings ((seed, comp) :: roots) final run ->
+      RootTailAttachment name key world error value ne ke owner
+        (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+          (releaseRouteTrace run))
+    assemble (MkLastRoutedLeaf atRelease before found parent last births owned install count exact) =
+      replace {p = RootTailAttachment name key world error value ne ke owner} sameRun
+        (attachOwnedReleaseRoute ne ke owner seed comp releaseEpisode births active)
+      where
+        0 releaseEpisode : ReleaseEpisode name key world error value ne ke owner comp initial
+          (MkSystemState ambient (deleteBinding @{ne} a atRelease))
+        releaseEpisode = MkReleaseEpisode (priorState stem) (openedState stem) (MkSystemState ambient atRelease)
+          (priorNative stem) (openedNative stem) (appendTransitions (ownerBody stem) before)
+          a (leafFiber aReady) shared last (noEarlierOwnerLifecycle stem)
+          (appendOwnedReleaseTrace before (ownerBodyGrammar stem) owned)
+          (keepLifeBeforeReleaseSuffix before (ownerEarlierLife stem))
+          (appendInstalledTrace (ownerBody stem) before (ownerInstalled stem) install)
+          found parent fromA fromSeed
+        0 sameRun : appendTransitions (episodePrefixTrace releaseEpisode) (rootRouteTrace births) =
+          appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+            (releaseRouteTrace run)
+        sameRun = trans (appendTransitionsAssociative (priorNative stem)
+          (MoreTransitions (beginTransition (openedNative stem)) (releaseCore releaseEpisode)) (rootRouteTrace births))
+          (trans (cong (\segment => appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) segment))
+            (trans (appendTransitionsAssociative (appendTransitions (ownerBody stem) before)
+                (MoreTransitions (releaseEdge releaseEpisode) NoTransitions) (rootRouteTrace births))
+              (trans (appendTransitionsAssociative (ownerBody stem) before (MoreTransitions (releaseEdge releaseEpisode) (rootRouteTrace births)))
+                (cong (appendTransitions (ownerBody stem)) exact))))
+            (sym (appendTransitionsAssociative (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem))
+              (releaseRouteTrace run))))
