@@ -87,3 +87,19 @@ orderedBarrierRootRoute ne ke actor seed core present RootsDone = DGamma.CP3.For
 orderedBarrierRootRoute ne ke actor seed core present (RootStep root comp checked tail) =
   DGamma.CP3.ForcedBundleInsert root comp (Fired ne ke (OInsert root Root comp) OInsertTag checked) (rootRouteTrace tail) Refl
     (DGamma.CP3.EarlierForcedRoot {earlier = seed} present) (orderedBarrierRootRoute ne ke actor seed core (There present) tail)
+
+||| Open the production attachment with an authentic last-child release.
+||| No local history is accepted at this interface: it starts empty and
+||| exactly the first native root consumes the concrete key witness.
+export
+0 orderedReleasedRootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor, seed : name) -> (comp : Component key value world error) ->
+  {first, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor comp first boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  DGamma.CP3.OrderedForcedRootBundle ne actor (releaseCore episode) [] (rootRouteTrace route)
+orderedReleasedRootRoute ne ke actor seed comp episode (RootStep _ _ checked tail) =
+  DGamma.CP3.ForcedBundleInsert seed comp (Fired ne ke (OInsert seed Root comp) OInsertTag checked) (rootRouteTrace tail) Refl
+    (DGamma.CP3.KeyReleased (productionRelease (episodeLocalRelease episode)))
+    (orderedBarrierRootRoute ne ke actor seed (releaseCore episode) Here tail)
