@@ -95,3 +95,16 @@ readNativeWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) (_ :
 readNativeWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke a tag checked) rest tail) [] exact = absurd exact
 readNativeWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke a tag checked) rest tail) (b :: labels) exact =
   ReadOne b (Fired ne ke a tag checked) (fst (consInjective exact)) (readNativeWord tail labels (snd (consInjective exact)))
+
+||| Preserve an observed child lookup at a foreign native action selected
+||| by label, even at independently checked states and dictionaries.
+export
+0 followForeignLabel : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} ->
+  (reader : DecEq name) -> (selected : name) -> (f : Fiber name key value world error) ->
+  (edge : Transition before afterState) -> (label : Action name key value world error) ->
+  (0 actual : transitionAction edge = label) -> (0 foreign : Not (selected = actionOwner label)) ->
+  (0 observed : lookupFiber {name} {key} {world} {error} {value} @{reader} selected (registry before) = Just f) ->
+  lookupFiber {name} {key} {world} {error} {value} @{reader} selected (registry afterState) = Just f
+followForeignLabel reader selected f edge label actual foreign observed =
+  trans (foreignLookupSeenAcrossNative reader selected edge (\same => foreign (trans same (cong actionOwner actual)))) observed
