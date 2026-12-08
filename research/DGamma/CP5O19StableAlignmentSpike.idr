@@ -38,3 +38,9 @@ underFixedHead : {a : Type} -> {marked : a -> Bool} -> {source, goal : List a} -
 underFixedHead head AlignmentDone = AlignmentDone
 underFixedHead head (AlignmentNext (ExchangeFree front left right back allowed) rest) =
   AlignmentNext (ExchangeFree (head :: front) left right back allowed) (underFixedHead head rest)
+
+export
+continueAlignment : {a : Type} -> {marked : a -> Bool} -> {source, middle, goal : List a} ->
+  StablePath marked source middle -> StablePath marked middle goal -> StablePath marked source goal
+continueAlignment AlignmentDone next = next
+continueAlignment (AlignmentNext step rest) next = AlignmentNext step (continueAlignment rest next)
