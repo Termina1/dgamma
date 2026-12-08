@@ -47,3 +47,9 @@ activationTrace ext =
   (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 4) LFinishTag (finish4Checked ext))
   (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) LBeginTag (begin5Checked ext))
   (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 5) LFinishTag (finish5Checked ext)) NoTransitions)))
+
+||| Actual successful suffix of the R27 original.
+public export
+0 originalActivation : LeafActivations (registeredState 12)
+originalActivation = case originalCheckedActivation of
+  (b4, f4, b5, f5) => MkLeafActivations (activationCut 1) (activationCut 2) (activationCut 3) (activationCut 4) b4 f4 b5 f5
