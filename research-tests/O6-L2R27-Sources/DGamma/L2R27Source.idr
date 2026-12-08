@@ -71,3 +71,8 @@ export
    registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} (registeredState 0) = True,
    MonitorTargets registeredRun)
 registeredValidity = (Refl, Refl, monitorEveryNativeTarget registeredRun)
+
+||| Whole availability built from the disciplined native chain, not a replay.
+public export
+0 registeredTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) registeredRun
+registeredTrail = nativeTrailOfChain registeredRun
