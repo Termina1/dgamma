@@ -15,6 +15,7 @@ import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5R216NativeRelease
+import DGamma.CP5R216OriginalRelease
 import DGamma.CP5O19PhysicalOriginSpike
 import DGamma.CP5RawClosingRankSpike
 import Data.Maybe
@@ -82,3 +83,18 @@ export
 0 r216ExactRightRemove :
   (hit : LocatedActionOccurrence (ORemove (the Nat 1)) (licensedTrace r213PairPlan) ** locatedActionOrdinal hit = 14)
 r216ExactRightRemove = r216LocatedObserved (licensedTrace r213PairPlan) 14 (the (LT 14 18) %search) (ORemove 1) Refl
+
+0 r216ExactPairPacket : (child, owner, cut, born : Nat) ->
+  (location : LocatedActionOccurrence (ORemove child) (licensedTrace r213PairPlan) ** locatedActionOrdinal location = cut) ->
+  (birth : LocatedActionOccurrence (OInsert child (ChildOf owner) providerComponent) (licensedTrace r213PairPlan) ** locatedActionOrdinal birth = born) ->
+  (packet : LocatedGeneratedOrchestration Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (licensedTrace r213PairPlan) **
+    (generatedRemoval packet = True, generatedActor packet = child, generatedParent packet = owner,
+     fiberComponent (generatedFiber packet) = providerComponent, locatedActionOrdinal (generatedOccurrence packet) = cut,
+     generatedCurrent packet = MkRegistrationGeneration child born))
+r216ExactPairPacket child owner cut born (hit ** atCut)
+  (MkLocatedActionOccurrence before after prior transition later action split ** atBirth) =
+    case removalAtKnownChildBirth (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)
+      (licensedAlignment r213PairPlan) Refl r213PairUnique child owner providerComponent hit
+      (MkLocatedGeneratedRegistration before after prior transition later action split) of
+      (packet ** (kind, actor, parent, component, position, stamp)) =>
+        (packet ** (kind, actor, parent, component, trans position atCut, trans stamp (cong (MkRegistrationGeneration child) atBirth)))
