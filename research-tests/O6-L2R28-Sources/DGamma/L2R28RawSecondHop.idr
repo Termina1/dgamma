@@ -50,3 +50,10 @@ public export
 secondHopEndEdges =
   (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 9) ORemoveTag Refl,
    Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) OInsertTag Refl)
+
+||| The actual shared cut at 8, following the real first release A.
+public export
+0 beforeSecondHop : Transitions (registeredState 0) (registeredState 8)
+beforeSecondHop = MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1)
+  (MoreTransitions (registeredEdge 2) (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4)
+    (MoreTransitions (registeredEdge 5) (MoreTransitions (registeredEdge 6) (MoreTransitions (registeredEdge 7) NoTransitions)))))))
