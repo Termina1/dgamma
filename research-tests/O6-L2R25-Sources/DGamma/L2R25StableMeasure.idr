@@ -230,3 +230,18 @@ export
   (moves : StableMotion source terminal) -> stableDelaySum source = stableMotionLength moves + stableDelaySum terminal
 stablePathCost (StableIdle run) = Refl
 stablePathCost (StableHop via local external endpoint one more) = trans one (cong S (stablePathCost more))
+
+||| Every produced full compaction has exactly its actual structural
+||| potential in native hops. Any numeric fixture can use this theorem
+||| without normalizing the compound replay and comparing traces.
+export
+0 compactNativeCost : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {rest : Transitions first last} -> {run : StableSchedule ne ke owner eligible base n rest} ->
+  (result : StableCompaction name key world error value ne ke owner eligible base n run) ->
+  stableMotionLength (compactMotion result) = stableDelaySum run
+compactNativeCost result = sym (trans (stablePathCost (compactMotion result))
+  (trans (cong (stableMotionLength (compactMotion result) +) (compactPotentialZero (compactShape result)))
+    (plusZeroRightNeutral (stableMotionLength (compactMotion result)))))
