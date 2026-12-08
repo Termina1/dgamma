@@ -33,3 +33,12 @@ export
 trailChainWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
 trailChainWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke a tag check) rest later) =
   cong (a ::) (trailChainWord later)
+
+||| Append on the exact native indices, not a reconstruction of trails.
+export
+0 chainWordAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, center, last : SystemState name key value world error} ->
+  (front : Transitions first center) -> (tail : Transitions center last) ->
+  chainWord (appendTransitions front tail) = chainWord front ++ chainWord tail
+chainWordAppend NoTransitions tail = Refl
+chainWordAppend (MoreTransitions (Fired ne ke action tag checked) later) tail = cong (action ::) (chainWordAppend later tail)
