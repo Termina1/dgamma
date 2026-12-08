@@ -58,3 +58,15 @@ chainCatalogAppend {name} {key} {world} {error} {value}
     rootAppend (LDivert who) left right = Refl
     rootAppend (LUnload who) left right = Refl
     rootAppend (LLeave who) left right = Refl
+
+||| A native retirement gap consumes physical slots but contributes no
+||| root identity to the compiled catalog.
+export
+0 chainRetireGap : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} -> {n : Nat} ->
+  {first, cut : SystemState name key value world error} -> {trace : Transitions first cut} ->
+  (comp : Component key value world error) -> (offset : Nat) -> (run : RetireSpine ne ke root owner n trace) ->
+  (transitionCount trace = n, checkedChainCatalog offset trace = [])
+chainRetireGap {ne} {ke} comp offset run =
+  case retireSpineScans ne ke comp offset 0 run of
+    (count, catalog, _) => (count, trans (sym (catalogFromExactChain offset (retireSpineTrail run))) catalog)
