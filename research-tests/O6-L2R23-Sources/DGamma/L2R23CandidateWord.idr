@@ -121,3 +121,23 @@ export
   nativeReleaseWindow ne ke comp at (S budget) (MoreTransitions edge tail) = (if seen then at :: placed else placed)
 releaseWindowConsObserved ne ke comp at budget edge False guard rest = rewrite guard in rest
 releaseWindowConsObserved ne ke comp at budget edge True guard rest = rewrite guard in cong (at ::) rest
+
+||| Align at a physical word split without equality of native prefixes.
+||| Both a selected pair and its entire suffix are recovered from the old
+||| word and a length, using constructor injectivity of labels only.
+export
+0 fixedPairWordSplit : {a : Type} ->
+  (left, known : List a) -> (first, next, expectedFirst, expectedNext : a) -> (rest, expectedRest : List a) ->
+  (0 sameLength : length left = length known) ->
+  (0 whole : left ++ first :: next :: rest = known ++ expectedFirst :: expectedNext :: expectedRest) ->
+  (left = known, first = expectedFirst, next = expectedNext, rest = expectedRest)
+fixedPairWordSplit [] [] first next expectedFirst expectedNext rest expectedRest sameLength whole =
+  case consInjective whole of
+    (sameFirst, tails) => case consInjective tails of (sameNext, suffix) => (Refl, sameFirst, sameNext, suffix)
+fixedPairWordSplit [] (y :: ys) first next expectedFirst expectedNext rest expectedRest sameLength whole = absurd sameLength
+fixedPairWordSplit (x :: xs) [] first next expectedFirst expectedNext rest expectedRest sameLength whole = absurd sameLength
+fixedPairWordSplit (x :: xs) (y :: ys) first next expectedFirst expectedNext rest expectedRest sameLength whole =
+  case consInjective whole of
+    (front, remaining) => case fixedPairWordSplit xs ys first next expectedFirst expectedNext rest expectedRest
+      (cong pred sameLength) remaining of
+      (prefixSame, sameFirst, sameNext, suffix) => (cong2 (::) front prefixSame, sameFirst, sameNext, suffix)
