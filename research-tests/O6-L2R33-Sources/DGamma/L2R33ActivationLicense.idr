@@ -95,3 +95,11 @@ activationNoRecovery ext parent =
     finishSafe (ParentDivertsBefore eq) = case eq of Refl impossible
     finishSafe (ParentDivertsAfter _ eq) = case eq of Refl impossible
     finishSafe (ParentRaises _ eq) = case eq of Refl impossible
+
+export
+0 activationDiscipline : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (protocol : RegistrationProtocol Bool (\k => Unit) Unit String) ->
+  (extension : LeafActivations source) -> RegistrationDiscipline protocol (fst fixtureDictionaries) (activationTrace extension)
+activationDiscipline protocol ext = RegistrationDisciplineStep _ _ ()
+  (RegistrationDisciplineStep _ _ () (RegistrationDisciplineStep _ _ ()
+    (RegistrationDisciplineStep _ _ () RegistrationDisciplineEnd)))
