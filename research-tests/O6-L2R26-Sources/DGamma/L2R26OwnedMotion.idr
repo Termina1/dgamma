@@ -255,3 +255,25 @@ record OwnedCompaction (name, key, world, error : Type) (value : key -> Type)
   ownedSchedule : StableSchedule ne ke owner eligible base n ownedTrace
   ownedShape : CompactStable ownedSchedule
   ownedPath : OwnedMotion source ownedSchedule
+
+||| Stable compaction, left to right. At S n, expose the first actual birth,
+||| then hold it fixed while recursing on precisely the n later births.
+||| The inner recursion follows the source Wait spine; the outer recursion
+||| consumes one birth. There is no caller-supplied fuel or decrease oracle.
+export
+0 compactOwned : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, oldEnd : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {old : Transitions first oldEnd} ->
+  (n : Nat) -> (source : StableSchedule ne ke owner eligible base n old) ->
+  OwnedCompaction name key world error value ne ke owner eligible base n source
+compactOwned ne ke {oldEnd} {old} Z source = MkOwnedCompaction oldEnd old source (CompactDelayTail source) (OwnedIdle source)
+compactOwned ne ke {first} (S n) source = case exposeOwnedBirth ne ke source of
+  MkExposedOwnedBirth root comp born end checked noRelease foreign separate rest residual expose =>
+    case compactOwned ne ke n residual of
+      MkOwnedCompaction terminal lastTrace lastRun shape path => MkOwnedCompaction terminal
+        (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag checked) lastTrace)
+        (StableBirth {first} {mid = born} root comp checked noRelease foreign separate lastRun)
+        (CompactKeepBirth {first} {mid = born} root comp checked noRelease foreign separate lastRun shape)
+        (appendOwnedMotion expose (underOwnedHead (BirthHead {first} {mid = born} root comp checked noRelease foreign separate) path))
