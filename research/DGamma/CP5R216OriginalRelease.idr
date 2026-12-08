@@ -292,3 +292,62 @@ record OriginalReleaseBirthMatch
   0 originalMatchedReleaseComponent : fiberComponent (generatedFiber leftPacket) = fiberComponent (generatedFiber rightPacket)
   0 originalLeftChildStamp : generatedCurrent leftPacket = eventChildGeneration retainedLeftBirthEvent
   0 originalRightChildStamp : generatedCurrent rightPacket = eventChildGeneration retainedRightBirthEvent
+
+0 matchRetainedOriginalRelease :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, leftLast, rightLast : SystemState name key value world error} ->
+  (left : Transitions first leftLast) -> (right : Transitions first rightLast) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (a9 : GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection inputs)) ->
+  AlignedTransitions name key world error value nameEq keyEq left ->
+  AlignedTransitions name key world error value nameEq keyEq right -> bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left -> UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq left) ->
+  (event : RegistrationEvent name key world error value) ->
+  (scanner : AuthenticatedRegistrationMatching name key world error value (generatedGenerationBijection inputs) left right) ->
+  scanner = acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right (generatedGenerationBijection inputs) (generatedRegistrationTree inputs) ->
+  Elem event (leftScannedEvents scanner) -> generatedActor packet = eventChild event ->
+  OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet)
+matchRetainedOriginalRelease {name} {key} {world} {error} {value}
+  nameEq keyEq left right inputs a9 alignedLeft alignedRight empty uniqueLeft uniqueRight packet event _ Refl leftMember child =
+    case matchedEventForward (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right
+      (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)) event leftMember of
+      (opposite ** (rightMember, matches)) =>
+        case packetEventMetadata nameEq keyEq left alignedLeft empty uniqueLeft packet event
+          (leftScannedBirths (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right
+            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)) event leftMember) child of
+          (leftParent, leftComponent, leftStamp) =>
+            authenticateRight opposite rightMember matches leftParent leftComponent leftStamp
+  where
+    0 authenticateRight : (opposite : RegistrationEvent name key world error value) ->
+      (rightMember : Elem opposite (rightScannedEvents (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right
+        (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)))) ->
+      (matches : RegistrationEventMatch (generatedGenerationBijection inputs) event opposite) ->
+      generatedParent packet = eventParent event -> fiberComponent (generatedFiber packet) = eventComponent event ->
+      generatedCurrent packet = eventChildGeneration event ->
+      OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet)
+    authenticateRight opposite rightMember matches leftParent leftComponent leftStamp =
+      fromScan opposite rightMember matches leftParent leftComponent leftStamp
+        (rightScannedBirths (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right
+          (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)) opposite rightMember)
+      where
+        0 fromScan : (rightEvent : RegistrationEvent name key world error value) ->
+          (rightIn : Elem rightEvent (rightScannedEvents (acceptedAuthenticatedRegistrationMatching name key world error value nameEq left right
+            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)))) ->
+          (matched : RegistrationEventMatch (generatedGenerationBijection inputs) event rightEvent) ->
+          generatedParent packet = eventParent event -> fiberComponent (generatedFiber packet) = eventComponent event ->
+          generatedCurrent packet = eventChildGeneration event ->
+          ScannedRegistrationBirth name key world error value Z right rightEvent ->
+          OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet)
+        fromScan rightEvent rightIn matched parent comp stamp scanned =
+          case packetEventMetadata nameEq keyEq right alignedRight empty uniqueRight (generatedForward a9 packet) rightEvent scanned
+            (scannedEventActorAtStamp nameEq right (generatedForward a9 packet) rightEvent scanned
+              (trans (sym (generatedForwardGeneration a9 packet))
+                (trans (cong (generationForward (generatedGenerationBijection inputs)) stamp) (matchedChildGeneration matched)))) of
+            (rightParent, rightComponent, rightStamp) => MkOriginalReleaseBirthMatch event rightEvent leftMember rightIn matched
+              (acceptedLeftEventParentBirth name key world error value nameEq left right (generatedGenerationBijection inputs)
+                (generatedRegistrationTree inputs) event leftMember (leftMatchedActivation matched) (leftActivationPresent matched))
+              (acceptedRightEventParentBirth name key world error value nameEq left right (generatedGenerationBijection inputs)
+                (generatedRegistrationTree inputs) rightEvent rightIn (rightMatchedActivation matched) (rightActivationPresent matched))
+              parent rightParent (trans comp (trans (matchedComponent matched) (sym rightComponent))) stamp rightStamp
