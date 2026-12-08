@@ -154,3 +154,20 @@ canonicalLeftBearingOrderUnderAnchors {nameEq} same lhs rhs matching anchor left
       anchor (supportOrder (canonicalSchedule lhs))
       (map (renameBackward (currentNameBijection (endpointRenaming same))) (supportOrder (canonicalSchedule rhs)))
       to from leftOrdered rightOrdered
+
+||| A nonempty tail from the empty bundle history must start with a key-
+||| forced Root Insert, and owns the real ChildOf(owner) Remove in its core.
+||| This does NOT yet turn that release into a matched ORIGINAL A9 event.
+export
+0 firstForcedHeadOwnedRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {owner : name} ->
+  {first, coreEnd, before, middle, last : SystemState name key value world error} ->
+  {core : Transitions first coreEnd} -> {step : Transition before middle} -> {rest : Transitions middle last} ->
+  OrderedForcedRootBundle nameEq owner core [] (MoreTransitions step rest) ->
+  (root : name ** component : Component key value world error **
+    (transitionAction step = OInsert root Root component, AttachedRelease name key world error value nameEq owner core component))
+firstForcedHeadOwnedRelease (ForcedBundleInsert root component _ _ exact (KeyReleased release) tail) =
+  (root ** component ** (exact, release))
+firstForcedHeadOwnedRelease (ForcedBundleInsert root component _ _ exact (EarlierForcedRoot absent) tail) = void (absurd absent)
+firstForcedHeadOwnedRelease (ForcedBundleRetire root fiber _ _ absent found parent exact tail) = void (absurd absent)
+firstForcedHeadOwnedRelease (ForcedBundleRemove root fiber _ _ absent found parent exact tail) = void (absurd absent)
