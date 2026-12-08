@@ -225,3 +225,22 @@ locateControlsAfterBirths {ne} {ke} {root} {end} {mid} {last} births birth retir
     retiredEdge = Fired ne ke (ORetire root) ORetireTag retireCheck
     0 removedEdge : Transition mid last
     removedEdge = Fired ne ke (ORemove root) ORemoveTag removeCheck
+
+||| Native controls do not end the owner's installation. Their evaluator
+||| success, not merely their labels, is threaded through the certificate.
+export
+0 ownControlPairInstalled : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, root : name} ->
+  {end, mid, last : SystemState name key value world error} ->
+  (0 before : installedAt @{ne} actor end = True) ->
+  (0 retireCheck : checkedApplyAction @{ne} @{ke} (ORetire root) end = Just (ORetireTag, mid)) ->
+  (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) ->
+  InstalledTrace name key world error value ne ke actor (bundleRootControlTrace {first = end} {mid} {last} ne ke root retireCheck removeCheck)
+ownControlPairInstalled {ne} {ke} {actor} {root} {end} {mid} {last} before retireCheck removeCheck =
+  InstalledStep (ORetire root) ORetireTag retireCheck _ before
+    (InstalledStep (ORemove root) ORemoveTag removeCheck NoTransitions afterRetire (InstalledEnd afterRemove))
+  where
+    0 afterRetire : installedAt @{ne} actor mid = True
+    afterRetire = installedAfterNonLife ne ke actor (ORetire root) ORetireTag end mid Refl retireCheck before
+    0 afterRemove : installedAt @{ne} actor last = True
+    afterRemove = installedAfterNonLife ne ke actor (ORemove root) ORemoveTag mid last Refl removeCheck afterRetire
