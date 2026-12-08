@@ -160,3 +160,29 @@ public export
   (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) -> Transitions first last
 bundleRootControlTrace ne ke root retireCheck removeCheck = MoreTransitions (Fired ne ke (ORetire root) ORetireTag retireCheck)
   (MoreTransitions (Fired ne ke (ORemove root) ORemoveTag removeCheck) NoTransitions)
+
+||| Frozen CP3 admits these appended controls from authenticated membership
+||| in this bundle and the physical fresh/retired root lookups. The wrapper
+||| starts from [], so it cannot silently assume cross-bundle history.
+export
+0 orderedBundleWithOwnControls : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner, root : name} -> {comp : Component key value world error} ->
+  {coreStart, cut, start, end, mid, last : SystemState name key value world error} ->
+  {core : Transitions coreStart cut} -> {births : Transitions start end} ->
+  (ordered : DGamma.L2R3Attached.OrderedForcedRootBundle ne owner core [] births) ->
+  (0 own : BundleOwnedBirth name key world error value ne owner root comp ordered) ->
+  (0 retireCheck : checkedApplyAction @{ne} @{ke} (ORetire root) end = Just (ORetireTag, mid)) ->
+  (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) ->
+  DGamma.CP3.OrderedForcedRootBundle ne owner core [] (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck))
+orderedBundleWithOwnControls {ne} {ke} {root} {comp} {end} {mid} {last} ordered own retireCheck removeCheck =
+  appendAfterOrderedBirths ordered (bundleRootControlTrace ne ke root retireCheck removeCheck)
+    (DGamma.CP3.ForcedBundleRetire root (freshFiber comp Root) retiredEdge (MoreTransitions removedEdge NoTransitions)
+      (retainedBundleMember own) (currentRootFromBirth own) Refl Refl
+      (DGamma.CP3.ForcedBundleRemove root (retireFiber (freshFiber comp Root)) removedEdge NoTransitions
+        (retainedBundleMember own) (selectedRetireLookup ne root (freshFiber comp Root) retiredEdge Refl (currentRootFromBirth own))
+        Refl Refl DGamma.CP3.ForcedBundleEnd))
+  where
+    0 retiredEdge : Transition end mid
+    retiredEdge = Fired ne ke (ORetire root) ORetireTag retireCheck
+    0 removedEdge : Transition mid last
+    removedEdge = Fired ne ke (ORemove root) ORemoveTag removeCheck
