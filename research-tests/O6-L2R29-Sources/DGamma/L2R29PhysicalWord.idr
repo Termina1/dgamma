@@ -23,3 +23,9 @@ swapAdjacentAt Z (one :: two :: rest) = two :: one :: rest
 swapAdjacentAt Z word = word
 swapAdjacentAt (S cut) (label :: rest) = label :: swapAdjacentAt cut rest
 swapAdjacentAt (S cut) [] = []
+
+export
+0 swapAtActualPrefix : {a : Type} -> (pre : List a) -> (one, two : a) -> (post : List a) ->
+  swapAdjacentAt (length pre) (pre ++ one :: two :: post) = pre ++ two :: one :: post
+swapAtActualPrefix [] one two post = Refl
+swapAtActualPrefix (label :: pre) one two post = cong (label ::) (swapAtActualPrefix pre one two post)
