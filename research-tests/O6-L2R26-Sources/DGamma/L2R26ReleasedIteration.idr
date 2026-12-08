@@ -29,6 +29,9 @@ import DGamma.L2R6Phase
 import DGamma.L2R25StableMeasure
 import DGamma.L2R25ReleasedGroup
 import DGamma.L2R25ReleasedCoverage
+import DGamma.L2R25OrderedAdapter
+import DGamma.L2R23ChainWord
+import Data.List.Quantifiers
 import DGamma.L2R26OwnedMotion
 import DGamma.L2R26DistanceIteration
 import DGamma.L2R26StableFront
@@ -153,3 +156,24 @@ export
     (transitionCount (episodePrefixTrace episode))
 normalizeReleasedStable ne ke actor seed seedComp episode base ready seedCheck n source originalActive =
   placeOwnedCompaction {ne} {ke} {actor} {seed} {seedComp} episode base ready seedCheck (compactOwned ne ke n source) originalActive
+
+||| Checked conditional twin on the OLD arbitrary OrderedGroupTail input,
+||| with source-only eligibility. The returned native cursor is the exact
+||| old source index; the returned compact result is generated from it.
+export
+0 normalizeOrderedReleasedStable : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor, seed : name) -> {eligible : name -> Type} ->
+  (seedComp : Component key value world error) ->
+  {initial, boundary, first, oldEnd : SystemState name key value world error} -> {old : Transitions first oldEnd} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace episode)) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke actor seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  OrderedGroupTail ne ke actor base old -> (0 classes : All (StableAlphabet actor eligible) (chainWord old)) ->
+  (0 active : supportedActiveAt @{ne} actor oldEnd = True) ->
+  (n : Nat ** (source : StableSchedule ne ke actor eligible base n old **
+    PlacedStableIteration name key world error value ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck source)
+      (transitionCount (episodePrefixTrace episode))))
+normalizeOrderedReleasedStable ne ke actor seed seedComp episode base ready seedCheck ordered classes active =
+  case stableFromOrderedGroup ordered classes of
+    (n ** source) => (n ** (source ** normalizeReleasedStable ne ke actor seed seedComp episode base ready seedCheck n source active))
