@@ -197,3 +197,22 @@ selectedRoot4NativeWord {last} {new} trail passage atSelectedBirth selectedRoot 
     afterExactly = trans (sym (dropPair before (ORemove 2) (OInsert 4 Root (anchorComponent True)) suffix))
       (trans (cong (drop (S (S (length before)))) (sym source))
         (trans (cong (\count => drop (S (S count)) (nativeActionWord (snd root5Advanced))) lengthBefore) Refl))
+
+||| These native observations force Root5 and set its actual anchor at 7.
+||| No candidate phase, target scan acceptance or choice of dictionaries is
+||| assumed; the only arguments are the checked trail and scan equations.
+export
+0 root5AnchorFromSelectedScans : {initial, final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions initial final} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 catalog : scanRootCatalog 0 trail = [MkRootCatalogEntry 5 4 (anchorComponent True), MkRootCatalogEntry 7 5 (anchorComponent False)]) ->
+  (0 left : scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 5 trail = [3]) ->
+  (0 right : scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail = [6]) ->
+  (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7 = Just 7,
+   Elem (MkRootCatalogEntry 7 5 (anchorComponent False)) (scanRootCatalog 0 trail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7)
+root5AnchorFromSelectedScans trail catalog left right =
+  (rewrite catalog in rewrite left in rewrite right in Refl,
+   replace {p = Elem (MkRootCatalogEntry 7 5 (anchorComponent False))} (sym catalog) (There Here),
+   KeyForces {ordinal = 7} (replace {p = Elem 7} (sym (cong (map catalogOrdinal) catalog)) (There Here))
+     (rewrite catalog in rewrite right in Refl))
