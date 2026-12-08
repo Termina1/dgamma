@@ -78,3 +78,12 @@ data SlotOrder : {name, key, world, error : Type} -> {value : key -> Type} ->
     {entry : RootCatalogEntry name key world error value} -> {later : List (RootCatalogEntry name key world error value)} ->
     (0 atOrAfter : LTE floor (catalogOrdinal entry)) ->
     SlotOrder (S (catalogOrdinal entry)) later -> SlotOrder floor (entry :: later)
+
+||| Strengthen the statement by admitting a looser lower bound, without
+||| changing any catalog member or its physical ordinal.
+export
+0 weakenSlotFloor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {low, high : Nat} -> {cat : List (RootCatalogEntry name key world error value)} ->
+  (0 floor : LTE low high) -> SlotOrder high cat -> SlotOrder low cat
+weakenSlotFloor floor SlotEnd = SlotEnd
+weakenSlotFloor floor (SlotBirth high next) = SlotBirth (transitive floor high) next
