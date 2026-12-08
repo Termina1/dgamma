@@ -110,3 +110,12 @@ export
   ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail entry
 rawOriginPhases = prefixTestsProduceForcedFamily (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail checkedWholeRawTrail
   NoTransitions Refl wholeRawPhaseAdmission
+
+||| Actual chosen Root4 is key-forced at physical 10. Its measure is read
+||| from the full old scalar operator, including the new initial Root0.
+export
+0 rawSelectedRoot4 :
+  (Elem (MkRootCatalogEntry 10 4 (anchorComponent True)) (scanRootCatalog 0 checkedWholeRawTrail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail 10,
+   rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail 10 = 2)
+rawSelectedRoot4 = (There Here, KeyForces {ordinal = 10} (There Here) Refl, Refl)
