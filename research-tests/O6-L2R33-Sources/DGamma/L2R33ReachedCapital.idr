@@ -81,3 +81,13 @@ makeReachedScheduleCapital {final} route braid = MkReachedScheduleCapital
       endpointWithdrawnGenerations (extensionalCanonicalEndpoint (fst fixtureDictionaries) (snd fixtureDictionaries)
         (registeredState 12) final (reachedExtensional braid)) = [])
     metadata = extensionalWithdrawalLists (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredState 12) final (reachedExtensional braid)
+
+||| Closed consumer of one native producer call. This is intentionally not
+||| a CanonicalSchedule: the two supported leaf episodes are not yet present.
+export
+0 registeredALastProductionCapital :
+  (final : SystemState Nat Bool (\key => Unit) Unit String **
+   run : Transitions (registeredState 0) final ** ReachedScheduleCapital final run)
+registeredALastProductionCapital = case deferredLicensed of
+  (final ** route ** braid) =>
+    (final ** appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route) ** makeReachedScheduleCapital route braid)
