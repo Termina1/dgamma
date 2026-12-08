@@ -31,6 +31,8 @@ import DGamma.L2R18NativePassage
 import DGamma.L2R19PrefixPhases
 import DGamma.L2R10PhaseScan
 import DGamma.L2R9OrdinalScan
+import DGamma.L2R8NativeWords
+import DGamma.L2R20RetireScans
 import DGamma.L2R6FrontNormal
 import DGamma.L2R6Anchors
 import DGamma.L2R5RootCatalog
@@ -87,3 +89,15 @@ public export
 baBirthTail birth4 birth5 =
   MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag birth4)
     (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag birth5) NoTransitions)
+
+||| Compose the checked availability views at the producer's actual release
+||| cut. This value is indexed by the same native run, not by an old route.
+public export
+0 baStitchedTrail : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\k => Unit) (baRun early late birth4 birth5)
+baStitchedTrail early late birth4 birth5 = appendAvailability (nativeTrailOfChain (baStem early late))
+  (nativeTrailOfChain (baBirthTail birth4 birth5))
