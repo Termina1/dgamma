@@ -76,3 +76,6 @@ retainedSubsequenceBounds (DeleteGenerationAction step tail omitted rest) j orig
 sameOffsetStrict Z a b = (id, id)
 sameOffsetStrict (S p) a b = (\earlier => LTESucc (fst (sameOffsetStrict p a b) earlier),
   \earlier => case earlier of LTESucc smaller => snd (sameOffsetStrict p a b) smaller)
+
+0 beforeLaterSegment : (i, start, j : Nat) -> LT i start -> LT i (start + j)
+beforeLaterSegment i start j above = Control.Relation.transitive above (lteAddRight {m = j} start)
