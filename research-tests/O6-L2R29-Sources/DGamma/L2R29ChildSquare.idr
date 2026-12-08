@@ -76,3 +76,13 @@ internalPairsExternal ne parent left1 left2 right1 right2 l1 l2 r1 r2 =
         (SkipRightInternal right2 NoTransitions
           (\root => absurd (trans (sym (rootInputHasNoPhaseOwner ne right2 root)) r2))
           SameExternalOrchestrationEnd)))
+
+||| The control owner is the actual observed binding's parent, not the raw
+||| label. Retirement and removal reduce to the same owner observation.
+export
+0 controlOwnerAtLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (source : SystemState name key value world error) -> (child : name) ->
+  (fiber : Fiber name key value world error) ->
+  (0 found : lookupFiber {name} {key} {world} {error} {value} @{ne} child (registry source) = Just fiber) ->
+  phaseActionOwner {name} {key} {world} {error} {value} ne source (ORetire child) = phaseParentOwner (fiberParent fiber)
+controlOwnerAtLookup ne source child fiber found = rewrite found in Refl
