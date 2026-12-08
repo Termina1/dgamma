@@ -22,3 +22,14 @@ chainWord : {name, key, world, error : Type} -> {value : key -> Type} ->
   Transitions first last -> List (Action name key value world error)
 chainWord NoTransitions = []
 chainWord (MoreTransitions (Fired ne ke action tag checked) later) = action :: chainWord later
+
+||| Every availability reification reads the same indexed labels. No
+||| comparison of availability proofs or erased transition fields is made.
+export
+0 trailChainWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  nativeActionWord trail = chainWord trace
+trailChainWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
+trailChainWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke a tag check) rest later) =
+  cong (a ::) (trailChainWord later)
