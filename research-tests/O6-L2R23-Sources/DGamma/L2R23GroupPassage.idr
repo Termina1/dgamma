@@ -162,3 +162,27 @@ observeRetireBeforeGroup {source} {later} step (MkObservedGroupTail tail silent 
     (\observing, offset, bound => rewrite andFalseFalse (offset < bound) in silent observing (S offset) bound)
     (\offset, entry, member => case index (S offset) entry member of
       (laterBound, absent) => (lteSuccLeft laterBound, absent))
+
+||| Rebuild native catalog and release capital for the moved schedule.
+||| The Retire may now be in front of a surviving later birth; it shifts
+||| that tail's observed offsets and is never treated as another release.
+export
+0 reachedGroupMoveTail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} -> {n : Nat} ->
+  {comp : Component key value world error} ->
+  {historyFirst, boundary, initial, first, cut, oldCut, oldBorn, oldEnd : SystemState name key value world error} ->
+  {history : Transitions historyFirst boundary} -> {previous : Transitions first cut} ->
+  {pre : Transitions initial cut} -> {post : Transitions oldBorn oldEnd} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {crossed : ForeignRetire name key world error value ne ke root owner cut oldCut} ->
+  {0 oldCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) oldCut = Just (OInsertTag, oldBorn)} ->
+  (past : RetireSpine ne ke root owner n previous) ->
+  (0 skip : (bound : Nat) -> scanReleaseOrdinals ne ke comp 0 bound base = []) ->
+  (hop : GroupPassageResult name key world error value ne ke root owner comp base pre crossed oldCheck post) ->
+  ObservedGroupTail name key world error value ne ke base
+    (appendTransitions previous
+      (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck (movedPair hop)))
+        (MoreTransitions (foreignRetireEdge (swappedRetire (movedPair hop))) (copiedGroupTrace (movedContinuation hop)))))
+reachedGroupMoveTail {ne} {ke} {root} {owner} {comp} {base} past skip (MkGroupPassageResult pair replayed native external) =
+  observeDelayedBirth {nameEq = ne} {keyEq = ke} {root} {owner} {base} comp past (swappedRootCheck pair) skip
+    (observeRetireBeforeGroup (swappedRetire pair) (observeGroupTail (copiedGroupRun replayed)))
