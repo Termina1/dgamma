@@ -30,3 +30,16 @@ export
 readExactChain {first} NoTransitions = ReadNothing first
 readExactChain (MoreTransitions (Fired ne ke action tag checked) tail) =
   ReadOne action (Fired ne ke action tag checked) Refl (readExactChain tail)
+
+||| Validate the immutable declaration at an actual independently checked
+||| raw birth. Only the writer chooses its evaluator and its dictionaries.
+export
+0 declarationAtNativeBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (ne : DecEq name) -> (actor : name) -> (parent : Parent name) -> (comp : Component key value world error) ->
+  (edge : Transition first last) -> (0 label : transitionAction edge = OInsert actor parent comp) ->
+  declarationAt ne actor last = Just (parent, comp)
+declarationAtNativeBirth {first} {last} ne actor parent comp (Fired writer ke action tag checked) label = case label of
+  Refl => cong declarationView (trans (lookupFiberDecEqCoherent ne writer actor (registry last))
+    (oInsertResultLookup writer ke actor parent comp first last tag
+      (checkedActionProjects writer ke (OInsert actor parent comp) first last tag checked)))
