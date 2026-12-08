@@ -93,3 +93,36 @@ generatedControlBirth {name} {key} {world} {error} {value} nameEq keyEq trace al
     (generatedFiber packet) (generatedFound packet) of
     (located ** stamped) => case locateBirthAtGeneratedParent located (generatedParentExact packet) of
       (birth ** ordinal) => (birth ** trans (cong (MkRegistrationGeneration (generatedActor packet)) ordinal) (sym stamped))
+
+||| Original source metadata is determined by comparing its *own* current
+||| birth against an independently located original child insertion. This
+||| does not identify the two dependent occurrence or lookup proof tokens.
+export
+0 removalAtKnownChildBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  AlignedTransitions name key world error value nameEq keyEq trace -> bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
+  (child, owner : name) -> (component : Component key value world error) ->
+  (hit : LocatedActionOccurrence (ORemove child) trace) ->
+  (birth : LocatedGeneratedRegistration child owner component trace) ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq trace **
+    (generatedRemoval packet = True, generatedActor packet = child, generatedParent packet = owner,
+     fiberComponent (generatedFiber packet) = component,
+     locatedActionOrdinal (generatedOccurrence packet) = locatedActionOrdinal hit,
+     generatedCurrent packet = registrationGeneration birth))
+removalAtKnownChildBirth {name} {key} {world} {error} {value} nameEq keyEq trace aligned empty unique child owner component hit birth =
+  case locatedRemoveSource nameEq keyEq trace aligned child hit of
+    MkRemoveSourceView fiber found guard leaf =>
+      case uniqueRawBirthMetadata name key world error value nameEq keyEq trace unique child (fiberParent fiber) (ChildOf owner)
+        (fiberComponent fiber) component
+        (rawMetadataBirthAtPrefix name key world error value nameEq keyEq trace (beforeActionOccurrence hit)
+          (MoreTransitions (locatedTransition hit) (afterActionOccurrence hit)) (actionOccurrenceDecomposition hit)
+          (alignedBeforePhysicalHit hit aligned) empty child fiber found)
+        (generatedRegistrationActionOccurrence birth) of
+        metadata => case releasePacketFromSource nameEq keyEq trace aligned empty child owner fiber hit found (cong fst metadata) of
+          (packet ** (kind, actorExact, ownerExact, fiberExact, ordinal)) => (packet **
+            (kind, actorExact, ownerExact, trans (cong fiberComponent fiberExact) (cong snd metadata), ordinal,
+             generatedPacketMatchesCurrentBirth name key world error value nameEq keyEq trace unique packet child actorExact (registrationGeneration birth)
+               (MkCurrentGenerationBirth (ChildOf owner) component (generatedRegistrationActionOccurrence birth) Refl)))
