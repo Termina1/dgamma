@@ -109,3 +109,35 @@ record GroupPassageResult (name, key, world, error : Type) (value : key -> Type)
       (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) oldSuffix)))
     (appendTransitions pre (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck movedPair))
       (MoreTransitions (foreignRetireEdge (swappedRetire movedPair)) (copiedGroupTrace movedContinuation))))
+
+||| Cross one actual child Retire without exchanging roots. All later
+||| insertions and controls are rebuilt from their original native payloads
+||| and the local square's produced pointwise endpoint.
+export
+0 passWithLaterBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root, owner : name) -> (comp : Component key value world error) ->
+  {historicalStart, boundary, initial, source, mid, oldBorn, oldEnd : SystemState name key value world error} ->
+  {history : Transitions historicalStart boundary} -> (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  {oldSuffix : Transitions oldBorn oldEnd} ->
+  (pre : Transitions initial source) ->
+  (crossed : ForeignRetire name key world error value ne ke root owner source mid) ->
+  (0 oldCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) mid = Just (OInsertTag, oldBorn)) ->
+  (later : OrderedGroupTail ne ke owner base oldSuffix) ->
+  GroupPassageResult name key world error value ne ke root owner comp base pre crossed oldCheck oldSuffix
+passWithLaterBirths {name} {key} {world} {error} {value} ne ke root owner comp base pre crossed oldCheck later =
+  continue (swapForeignRetire ne ke root owner comp crossed oldCheck)
+  where
+    0 finish : (pair : RootRetireSwap name key world error value ne ke root owner comp {oldEnd = oldBorn} crossed) ->
+      (replayed : NativeGroupReplay name key world error value ne ke owner {current = swappedLocalEnd pair} base oldSuffix) ->
+      GroupPassageResult name key world error value ne ke root owner comp base pre crossed oldCheck oldSuffix
+    finish pair replayed = case nativeRetireSquareFrame ne ke root owner comp pre crossed oldCheck pair
+      (orderedTailTrail later) (orderedTailTrail (copiedGroupRun replayed))
+      (trans (trailChainWord (orderedTailTrail later))
+        (trans (copiedGroupWord replayed) (sym (trailChainWord (orderedTailTrail (copiedGroupRun replayed))))))
+      (copiedGroupExternal replayed) of
+      (native, external) => MkGroupPassageResult pair replayed native external
+    0 continue : (pair : RootRetireSwap name key world error value ne ke root owner comp {oldEnd = oldBorn} crossed) ->
+      GroupPassageResult name key world error value ne ke root owner comp base pre crossed oldCheck oldSuffix
+    continue pair = finish pair (replayNativeGroup ne ke (swappedLocalEnd pair) later (swappedLocalEndpoint pair)
+      (checkedActionTargetValid ne ke (ORetire (retiredChild (swappedRetire pair))) (earlyRootState pair)
+        (swappedLocalEnd pair) ORetireTag (retireChecked (swappedRetire pair))))
