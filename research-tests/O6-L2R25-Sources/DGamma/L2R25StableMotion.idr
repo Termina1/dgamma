@@ -48,3 +48,32 @@ frameNativePassage pre move = MkNativeRootPassage (passageRoot move) (passageCom
   (trans (appendTransitionsAssociative pre (passagePrefix move)
      (MoreTransitions (passageNewRoot move) (MoreTransitions (passageNewCross move) (passageNewTail move))))
     (cong (appendTransitions pre) (passageNewSplit move))) (passageTailWord move)
+
+||| Native, composable hops with a stable grammar at every actual vertex.
+||| The exact-one law below refers to the source structural sum, not the
+||| historical rootDistance operator (identified separately if needed).
+public export
+data StableMotion : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {n : Nat} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  StableSchedule ne ke owner eligible base n left -> StableSchedule ne ke owner eligible base n right -> Type where
+  StableIdle : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+    {initial, boundary, first, ending : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {n : Nat} ->
+    {trace : Transitions first ending} -> (run : StableSchedule ne ke owner eligible base n trace) -> StableMotion run run
+  StableHop : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+    {initial, boundary, first, before, via, afterState : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {n : Nat} ->
+    {old : Transitions first before} -> {middle : Transitions first via} -> {new : Transitions first afterState} ->
+    {from : StableSchedule ne ke owner eligible base n old} -> {to : StableSchedule ne ke owner eligible base n new} ->
+    (through : StableSchedule ne ke owner eligible base n middle) ->
+    (0 local : NativeRootPassage name key world error value old middle) ->
+    (0 external : SameExternalOrchestration ne old middle) ->
+    (0 endpoint : RegistryExtensional name key world error value ne before via) ->
+    (0 exactOne : stableDelaySum from = S (stableDelaySum through)) ->
+    StableMotion through to -> StableMotion from to
