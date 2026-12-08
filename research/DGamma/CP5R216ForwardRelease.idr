@@ -62,3 +62,25 @@ reachedRemoveOrderFromOrigins run choices early late smaller =
       No notDescending => void (succNotLTEpred
         (replace {p = LT (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence run) early))}
           (sym (o19FiniteOriginCongruent run early late (Control.Relation.antisymmetric (notLTImpliesGTE notDescending) (notLTImpliesGTE notAscending)))) smaller))
+
+||| Forward producer for two concrete retained source removals. For a
+||| deletion-free slice no caller supplies any target occurrence at all.
+export
+0 forwardOrderedRemovePair :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, lo, hi : SystemState name key value world error} -> {source : Transitions first lo} -> {target : Transitions first hi} ->
+  (run : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) -> RemovalOrderReplay run ->
+  {a, b : name} -> (early : LocatedActionOccurrence (ORemove a) source) -> (late : LocatedActionOccurrence (ORemove b) source) ->
+  LT (locatedActionOrdinal early) (locatedActionOrdinal late) ->
+  (reachedEarly : LocatedActionOccurrence (ORemove a) target ** reachedLate : LocatedActionOccurrence (ORemove b) target **
+    (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence run) reachedEarly) = locatedActionOrdinal early,
+     locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence run) reachedLate) = locatedActionOrdinal late,
+     LT (locatedActionOrdinal reachedEarly) (locatedActionOrdinal reachedLate)))
+forwardOrderedRemovePair run choices early late order =
+  case forwardLocatedByReplay run early of
+    (reachedEarly ** earlyOrigin) => case forwardLocatedByReplay run late of
+      (reachedLate ** lateOrigin) => (reachedEarly ** reachedLate **
+        (earlyOrigin, lateOrigin, reachedRemoveOrderFromOrigins run choices reachedEarly reachedLate
+          (replace {p = \n => LT n (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence run) reachedLate))} (sym earlyOrigin)
+            (replace {p = LT (locatedActionOrdinal early)} (sym lateOrigin) order))))
