@@ -82,3 +82,19 @@ splitLastRoutedLeaf {name} {key} {world} {error} {value} ne ke owner a ambient s
     first : Transition {name} {key} {world} {error} {value}
       (MkSystemState ambient source) (MkSystemState ambient (deleteBinding @{ne} b source))
     first = Fired ne ke (ORemove b) ORemoveTag checked
+
+||| Authenticated already executed owner core down to the common cut. The
+||| prefix may contain earlier root inputs; there is no foreign birth in
+||| this actor's core. The first Begin is real and activity is not a label.
+public export
+record OpenBeforeSiblingReleases (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (owner : name) (initial, cut : SystemState name key value world error) where
+  constructor MkOpenBeforeSiblingReleases
+  priorState, openedState : SystemState name key value world error
+  priorNative : Transitions initial priorState
+  openedNative : BeginStep ne ke owner priorState openedState
+  ownerBody : Transitions openedState cut
+  0 noEarlierOwnerLifecycle : NoLifecycleBy owner priorNative
+  0 ownerBodyGrammar : ActorLifecycleOnlyExtended ne owner ownerBody
+  0 ownerEarlierLife : EarlierNativeLife owner ownerBody
+  0 ownerInstalled : InstalledTrace name key world error value ne ke owner ownerBody
