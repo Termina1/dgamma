@@ -60,3 +60,27 @@ prefixLocationBound occ location = replace {p = LT (locatedActionOrdinal occ)}
     (trans (sym (releaseAppendCount (beforeActionOccurrence occ) (MoreTransitions (locatedTransition occ) (untilCut location))))
       (cong transitionCount (prefixDecomposition location))))
   (LTESucc (lteAddRight (locatedActionOrdinal occ)))
+
+||| Both freshness and earliest availability depend on the very same old
+||| cut and prefix, not merely on the matching external input or ordinal.
+export
+0 extendedBirthFacts : {0 first, fromEnd, toEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions first fromEnd} ->
+  (past : Transitions first toEnd) -> {0 order : List Nat} ->
+  (0 before : DGamma.CP3.CanonicalInputPlacement Nat Bool Unit String (\k => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) fromEnd order original past) ->
+  (ext : LeafActivations toEnd) -> {0 root : Nat} -> {0 comp : Component Bool (\k => Unit) Unit String} ->
+  (birth : LocatedActionOccurrence (OInsert root Root comp) (appendTransitions past (activationTrace ext))) ->
+  (DGamma.CP3.EarliestAvailableRootBirth Nat Bool Unit String (\k => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) (appendTransitions past (activationTrace ext)) root comp birth,
+   lookupFiber {key = Bool} {value = \k => Unit} {world = Unit} {error = String} @{fst fixtureDictionaries} root (registry (actionBeforeState birth)) = Nothing)
+extendedBirthFacts past before ext birth = keep (oldBirthInActivations past ext birth)
+  where
+    0 keep : (native : NativePrefixLocation past {tail = activationTrace ext} birth) ->
+      (DGamma.CP3.EarliestAvailableRootBirth Nat Bool Unit String (\k => Unit)
+        (fst fixtureDictionaries) (snd fixtureDictionaries) (appendTransitions past (activationTrace ext)) root comp birth,
+       lookupFiber {key = Bool} {value = \k => Unit} {world = Unit} {error = String} @{fst fixtureDictionaries} root (registry (actionBeforeState birth)) = Nothing)
+    keep native =
+      case rootGenerationEarliestAvailable before (prefixLocatedAction birth native) of
+        MkEarliestAvailableRootBirth tape available earlier =>
+          (MkEarliestAvailableRootBirth tape available earlier, rootGenerationFresh before (prefixLocatedAction birth native))
