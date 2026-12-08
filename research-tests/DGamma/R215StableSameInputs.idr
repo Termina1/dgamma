@@ -53,3 +53,83 @@ stableRootBirthsIdentity start (MoreTransitions step rest) =
     consume (LDivert n) same tail = skip (LDivert n) same Refl tail
     consume (LLeave n) same tail = skip (LLeave n) same Refl tail
     consume (LUnload n) same tail = skip (LUnload n) same Refl tail
+
+||| This diagonal witnesses the two real retained child births (5@3 and
+||| 1@11), each in its actual surviving parent activation. It is not a
+||| fabricated correspondence between swapped source traces.
+export
+0 r215PairGenerationTree : RegistrationCorrespondenceByGeneration
+  (the (DecEq Nat) %search) identityRegistrationGenerationBijection
+  (licensedTrace r213PairPlan) (licensedTrace r213PairPlan)
+r215PairGenerationTree = MkRegistrationCorrespondenceByGeneration _ _
+  (ordinary (OInsert 4 Root r174ProvisionParent) _ _ Refl Refl
+    (ordinary (OInsert 0 Root r174ProvisionParent) _ _ Refl Refl
+    (ordinary (LBegin 4) _ _ Refl Refl
+    (keep 5 4 providerComponent _ _ Refl
+    (MkRegistrationActivation (MkRegistrationGeneration 4 0) 2) Refl
+    (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     NoParentUnloadEnd))))))))))))))
+    (ordinary (ORetire 5) _ _ Refl Refl
+    (ordinary (LAdvance 4) _ _ Refl Refl
+    (ordinary (ORemove 5) _ _ Refl Refl
+    (ordinary (OInsert 6 Root providerComponent) _ _ Refl Refl
+    (ordinary (ORetire 6) _ _ Refl Refl
+    (ordinary (ORemove 6) _ _ Refl Refl
+    (ordinary (LBegin 0) _ _ Refl Refl
+    (keep 1 0 providerComponent _ _ Refl
+    (MkRegistrationActivation (MkRegistrationGeneration 0 1) 10) Refl
+    (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     (NoParentUnloadStep _ _ (\same => case same of Refl impossible)
+     NoParentUnloadEnd))))))
+    (ordinary (ORetire 1) _ _ Refl Refl
+    (ordinary (LAdvance 0) _ _ Refl Refl
+    (ordinary (ORemove 1) _ _ Refl Refl
+    (ordinary (OInsert 2 Root providerComponent) _ _ Refl Refl
+    (ordinary (ORetire 2) _ _ Refl Refl
+    (ordinary (ORemove 2) _ _ Refl Refl
+    RegistrationCorrespondenceEnd))))))))))))))))))
+  where
+    0 ordinary : {ordinal : Nat} -> {index, finalIndex : RegistrationIndexState Nat} ->
+      {before, middle, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (action : Action Nat ToyKey ToyValue ToyRuntime String) -> (step : Transition before middle) -> (rest : Transitions middle last) ->
+      transitionAction step = action -> isGeneratedRegistrationAction action = False ->
+      RegistrationTraceCorrespondence (the (DecEq Nat) %search) identityRegistrationGenerationBijection
+        (S ordinal) (advanceRegistrationIndex @{(the (DecEq Nat) %search)} ordinal action index) rest finalIndex
+        (S ordinal) (advanceRegistrationIndex @{(the (DecEq Nat) %search)} ordinal action index) rest finalIndex [] [] ->
+      RegistrationTraceCorrespondence (the (DecEq Nat) %search) identityRegistrationGenerationBijection
+        ordinal index (MoreTransitions step rest) finalIndex ordinal index (MoreTransitions step rest) finalIndex [] []
+    ordinary action step rest exact internal tail = SkipLeftNonRegistration action step rest exact internal
+      (SkipRightNonRegistration action step rest exact internal tail)
+    0 keep : {ordinal : Nat} -> {index, finalIndex : RegistrationIndexState Nat} ->
+      {before, middle, last : SystemState Nat ToyKey ToyValue ToyRuntime String} -> (child, parent : Nat) ->
+      (component : Component ToyKey ToyValue ToyRuntime String) -> (step : Transition before middle) -> (rest : Transitions middle last) ->
+      transitionAction step = OInsert child (ChildOf parent) component ->
+      (activation : RegistrationActivation Nat) -> eventParentActivation (registrationEventAt @{(the (DecEq Nat) %search)} ordinal index child parent component) = Just activation ->
+      NoParentUnload (eventParent (registrationEventAt @{(the (DecEq Nat) %search)} ordinal index child parent component)) rest ->
+      RegistrationTraceCorrespondence (the (DecEq Nat) %search) identityRegistrationGenerationBijection
+        (S ordinal) (advanceSurvivingRegistrationIndex @{(the (DecEq Nat) %search)} ordinal child parent component index) rest finalIndex
+        (S ordinal) (advanceSurvivingRegistrationIndex @{(the (DecEq Nat) %search)} ordinal child parent component index) rest finalIndex [] [] ->
+      RegistrationTraceCorrespondence (the (DecEq Nat) %search) identityRegistrationGenerationBijection
+        ordinal index (MoreTransitions step rest) finalIndex ordinal index (MoreTransitions step rest) finalIndex [] []
+    keep {ordinal} {index} child parent component step rest exact activation present noUnload tail =
+      QueueLeftGeneratedRegistration step rest exact (MkSurvivingRegistration activation present noUnload)
+        (MatchRightWithPendingLeft step rest exact (MkSurvivingRegistration activation present noUnload)
+          [] (registrationEventAt @{(the (DecEq Nat) %search)} ordinal index child parent component) []
+          (MkRegistrationEventMatch Refl activation activation present present Refl Refl Refl) tail)
