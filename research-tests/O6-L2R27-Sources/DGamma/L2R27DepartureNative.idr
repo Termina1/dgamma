@@ -74,3 +74,8 @@ departureCut = cuts
 public export
 0 departureEdge0 : Transition (registeredState 8) (departureCut 0)
 departureEdge0 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag Refl
+
+||| Independently checked departure branch edge 1.
+public export
+0 departureEdge1 : Transition (departureCut 0) (departureCut 1)
+departureEdge1 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 2) ORetireTag Refl
