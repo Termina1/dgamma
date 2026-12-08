@@ -136,3 +136,27 @@ immutableAtLocatedRemove reader subject parent comp release pre middle beforeLab
     (fiber ** found) => trans (cong declarationView found) (cong Just
       (immutableAfterLabelBirth reader subject parent comp pre middle (readExactChain (beforeActionOccurrence release))
         beforeLabels safe fiber found))
+
+||| Both occurrences are read from this candidate, not matched to another
+||| registry. Only the exact labels BEFORE its actual Remove are constrained
+||| by the interval shape; the suffix after the Remove is unrestricted.
+export
+0 independentlyObservedRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {run : Transitions initial final} ->
+  (ne : DecEq name) -> (child, parent : name) -> (comp : Component key value world error) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (labels : List (Action name key value world error)) -> (0 exact : nativeActionWord trail = labels) ->
+  (pre, middle : List (Action name key value world error)) -> (releaseAt : Nat) ->
+  (0 readsBirth : head' (drop (length pre) labels) = Just (OInsert child (ChildOf parent) comp)) ->
+  (0 readsRelease : head' (drop releaseAt labels) = Just (ORemove child)) ->
+  (0 prefixShape : take releaseAt labels = pre ++ OInsert child (ChildOf parent) comp :: middle) ->
+  (0 safe : All (NoSameNameBirth child) middle) ->
+  RawBirthRelease name key world error value ne child parent comp run (length pre) releaseAt
+independentlyObservedRelease {run} ne child parent comp trail labels exact pre middle releaseAt readsBirth readsRelease prefixShape safe =
+  case locateFromExactWord trail labels exact (length pre) (OInsert child (ChildOf parent) comp) readsBirth of
+    (birth ** birthSlot) => case locateFromExactWord trail labels exact releaseAt (ORemove child) readsRelease of
+      (release ** releaseSlot) => MkRawBirthRelease birth release birthSlot releaseSlot
+        (immutableAtLocatedRemove ne child (ChildOf parent) comp release pre middle
+          (trans (physicalPrefixLabels release)
+            (trans (cong (\slot => take slot (chainWord run)) releaseSlot)
+              (trans (cong (take releaseAt) (trans (sym (trailChainWord trail)) exact)) prefixShape))) safe)
