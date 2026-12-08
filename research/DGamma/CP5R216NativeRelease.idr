@@ -89,3 +89,16 @@ releaseHitThroughBlock block local = frameReleaseHit (prefixToBlockOpening block
   (trans (appendTransitionsAssociative (traceBeforeBlock block)
     (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)
     (appendTransitions (blockBody block) (traceAfterBlock block))) (blockDecomposition block)) local
+
+export
+0 releaseHitInBounds :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {action : Action name key value world error} -> (hit : LocatedActionOccurrence action trace) ->
+  LT (locatedActionOrdinal hit) (transitionCount trace)
+releaseHitInBounds (MkLocatedActionOccurrence source target prior step rest exact split) =
+  replace {p = LT (transitionCount prior)}
+    (trans (sym (o19TransitionCountAppend prior (MoreTransitions step rest))) (cong transitionCount split))
+    (replace {p = \n => LTE n (transitionCount prior + S (transitionCount rest))}
+      (trans (sym (plusSuccRightSucc (transitionCount prior) Z)) (cong S (plusZeroRightNeutral (transitionCount prior))))
+      (plusLteMonotoneLeft (transitionCount prior) 1 (S (transitionCount rest)) (LTESucc LTEZero)))
