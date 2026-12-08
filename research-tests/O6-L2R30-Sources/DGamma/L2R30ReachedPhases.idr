@@ -19,6 +19,9 @@ import DGamma.L2R6Iteration
 import DGamma.L2R27Source
 import DGamma.L2R28InternalSchedules
 import DGamma.L2R30ReachedBA
+import DGamma.L2R29LinkedSiblingRun
+import Prelude.EqOrd
+import Prelude.Interfaces
 import DGamma.L2R3AttachedGap
 import DGamma.L2R21Episode
 import DGamma.L2R7PlacedCoverage
@@ -62,3 +65,15 @@ public export
   (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
   DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\k => Unit) (baRun early late birth4 birth5)
 baTrail early late birth4 birth5 = nativeTrailOfChain (baRun early late birth4 birth5)
+
+||| The bounded native stem already contains both actual release hits and
+||| exactly one prior root. The root suffix will not add releases.
+export
+0 baStemScans :
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (scanRootCatalog 0 (nativeTrailOfChain (baStem early late)) = [MkRootCatalogEntry 0 0 registeredParent],
+   scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent True) 0 10 (nativeTrailOfChain (baStem early late)) = [9],
+   scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 11 (nativeTrailOfChain (baStem early late)) = [8],
+   transitionCount (baStem early late) = 10)
+baStemScans early late = (Refl, Refl, Refl, Refl)
