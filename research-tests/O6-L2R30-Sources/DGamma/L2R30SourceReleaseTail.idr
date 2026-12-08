@@ -100,3 +100,19 @@ public export
   Transitions initial (beforeRemove episode)
 beforeEpisodeRelease episode = appendTransitions (priorToBegin episode)
   (MoreTransitions (beginTransition (checkedBegin episode)) (beforeRelease episode))
+
+||| The located CP3 attachment and anchor family refer to one exact run
+||| and one checked availability view. This is not CanonicalInputPlacement
+||| for arbitrary mixed-block traces.
+public export
+record RootTailAttachment (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (owner : name)
+  {initial, final : SystemState name key value world error} (run : Transitions initial final) where
+  constructor MkRootTailAttachment
+  reachedTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run
+  releaseCut : Nat
+  0 inheritedCut : (entry : RootCatalogEntry name key world error value) ->
+    (0 member : Elem entry (scanRootCatalog 0 reachedTrail)) ->
+    (0 afterSeed : (releaseCut <= catalogOrdinal entry) = True) ->
+    anchorOf ne ke reachedTrail (catalogOrdinal entry) = Just releaseCut
+  0 productionTailBlock : LocatedOpenEpisodeBlock name key world error value ne ke owner run
