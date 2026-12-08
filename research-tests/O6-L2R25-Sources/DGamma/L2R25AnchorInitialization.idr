@@ -20,6 +20,19 @@ import DGamma.L2R2SmallStates
 import DGamma.L2R10OrdinalData
 import DGamma.L2R16AnchorStates
 import DGamma.L2R19Root5Passage
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R16AnchorNative
+import DGamma.L2R16AnchorTrail
+import DGamma.L2R19PrefixFixtures
+import DGamma.L2R13TerminalMove
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R18AnchorPassage
+import DGamma.L2R18NativePassage
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R16AnchorSquare
+import DGamma.L2R16ProductionBridge
+import DGamma.L2R23ChainWord
+import DGamma.L2R23SelectedPhase
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -175,3 +188,17 @@ rawAugmentedTrail = appendAvailability (reify rawAnchorInitializer) (snd root5Ad
       DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace
     reify {first} NoTransitions = DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd first
     reify {first} (MoreTransitions step rest) = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first step rest (reify rest)
+
+||| The additional root is real: rebuilding the whole catalog from empty
+||| is not the same proof problem as shifting the two old ordinal literals.
+export
+0 rawAugmentedCatalog : scanRootCatalog 0 rawAugmentedTrail =
+  [MkRootCatalogEntry 0 0 (smallComponent False), MkRootCatalogEntry 10 4 (anchorComponent True), MkRootCatalogEntry 11 5 (anchorComponent False)]
+rawAugmentedCatalog = trans (catalogFromNativeLabels 0 rawAugmentedTrail)
+  (trans (cong (labelCatalog 0) (trailChainWord rawAugmentedTrail))
+    (trans (cong (labelCatalog 0) (chainWordAppend rawAnchorInitializer (fst root5Advanced)))
+      (cong (\tail => labelCatalog 0 (chainWord rawAnchorInitializer ++ tail)) oldWord)))
+  where
+    0 oldWord : chainWord (fst root5Advanced) = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2, ORemove 2,
+      OInsert 4 Root (anchorComponent True), OInsert 5 Root (anchorComponent False), ORetire 3]
+    oldWord = Refl
