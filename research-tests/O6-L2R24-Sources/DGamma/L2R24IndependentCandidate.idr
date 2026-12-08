@@ -135,3 +135,24 @@ independentWordReleaseHit trail labels = case independentRemove2At trail labels 
        (anchorComponent False) 0 (n + 1) trail)} atSix
     (locatedReleaseScanMember (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) trail
        (ORemove 2) loc 0 (independentChild2ReleaseGuard trail labels loc atSix))
+
+||| For every realization of the alternate word, Root5 is a genuine forced
+||| birth at 7 and has no structural phase. The actual hit at 6 bounds and
+||| attains its maximum; Root4's distinct birth at 5 breaks its owned core.
+export
+0 independentRoot5Obstruction : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (anchorState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
+    OInsert 4 Root (anchorComponent True), ORemove 2, OInsert 5 Root (anchorComponent False), ORetire 3]) ->
+  (Elem (MkRootCatalogEntry 7 5 (anchorComponent False)) (scanRootCatalog 0 trail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7,
+   Not (ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      trail (MkRootCatalogEntry 7 5 (anchorComponent False))))
+independentRoot5Obstruction trail labels =
+  case root5AnchorFromMaximalHit trail
+    (trans (catalogFromNativeLabels 0 trail) (trans (cong (labelCatalog 0) labels) Refl))
+    (independentWordReleaseHit trail labels) of
+    (anchor, member, forced) => (member, forced, \phase => phasePenultimateRootContradiction phase
+      5 4 (anchorComponent True) anchor (trans (nativeActionAtWord trail 5)
+        (trans (cong (\word => head' (drop 5 word)) labels) Refl)))
