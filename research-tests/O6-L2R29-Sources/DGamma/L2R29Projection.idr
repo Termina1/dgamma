@@ -61,3 +61,18 @@ oldMovePreservesBothOrders step =
       (OInsert (movedRoot step) Root (movedComponent step)) (suffixWord step) False
       (crossingNotRoot (crossingAdmitted step)) Refl)
       (sym (cong (filter isNativeRootBirth) (newWordExact step)))))
+
+export
+0 oldIterationPreservesBothOrders : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions initial oldLast} -> {new : Transitions initial newLast} ->
+  {oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  DistanceIteration ne ke oldTrail newTrail ->
+  (filter (not . isNativeRootBirth) (nativeActionWord oldTrail) = filter (not . isNativeRootBirth) (nativeActionWord newTrail),
+   filter isNativeRootBirth (nativeActionWord oldTrail) = filter isNativeRootBirth (nativeActionWord newTrail))
+oldIterationPreservesBothOrders (IterationDone _) = (Refl, Refl)
+oldIterationPreservesBothOrders (IterationMove move tail) = case oldMovePreservesBothOrders move of
+  (internal, roots) => case oldIterationPreservesBothOrders tail of
+    (laterInternal, laterRoots) => (trans internal laterInternal, trans roots laterRoots)
