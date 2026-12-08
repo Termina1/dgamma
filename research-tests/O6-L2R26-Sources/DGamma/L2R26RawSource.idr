@@ -100,3 +100,13 @@ rawSourceBits = Refl
 export
 0 wholeRawPhaseAdmission : prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail checkedWholeRawTrail = True
 wholeRawPhaseAdmission = Refl
+
+||| Structural phases of every genuinely forced catalog root on the whole
+||| raw source. The unchanged generic producer reads actual native cuts.
+export
+0 rawOriginPhases : (entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+  (0 member : Elem entry (scanRootCatalog 0 checkedWholeRawTrail)) ->
+  (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail (catalogOrdinal entry)) ->
+  ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail entry
+rawOriginPhases = prefixTestsProduceForcedFamily (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail checkedWholeRawTrail
+  NoTransitions Refl wholeRawPhaseAdmission
