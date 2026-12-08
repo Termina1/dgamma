@@ -63,3 +63,37 @@ export
 reachedRegistrationCorrespondence route = sharedRegistrationCorrespondence
   commonControlPrefix registeredAfterCommon (MoreTransitions (controlScheduleEdge False 0) (releaseRouteTrace route))
   (Refl :: Refl :: Refl :: Refl :: Refl :: []) (Refl :: releaseRouteChildFree route)
+
+||| Both added native tails may vary independently and may contain new Root
+||| inserts; the condition is precisely absence of generated insertions.
+export
+0 extendedReachedRegistration : {0 final, originalEnd, canonicalEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  (originalExtra : Transitions (registeredState 12) originalEnd) ->
+  (canonicalExtra : Transitions final canonicalEnd) ->
+  (0 originalClean : All (\a => nonChildInsert a = True) (chainWord originalExtra)) ->
+  (0 canonicalClean : All (\a => nonChildInsert a = True) (chainWord canonicalExtra)) ->
+  CanonicalRegistrationCorrespondence (appendTransitions registeredRun originalExtra)
+    (appendTransitions (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route)) canonicalExtra) []
+extendedReachedRegistration {final} route originalExtra canonicalExtra originalClean canonicalClean =
+  replace {p = \run => CanonicalRegistrationCorrespondence run target []} originalSplit
+    (replace {p = \run => CanonicalRegistrationCorrespondence
+      (appendTransitions commonControlPrefix (appendTransitions registeredAfterCommon originalExtra)) run []} canonicalSplit
+      (sharedRegistrationCorrespondence commonControlPrefix (appendTransitions registeredAfterCommon originalExtra)
+        (appendTransitions (canonicalChanged route) canonicalExtra)
+        (appendChildFree registeredAfterCommon originalExtra (Refl :: Refl :: Refl :: Refl :: Refl :: []) originalClean)
+        (appendChildFree (canonicalChanged route) canonicalExtra (Refl :: releaseRouteChildFree route) canonicalClean)))
+  where
+    0 canonicalChanged : (real : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+      (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+      [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) -> Transitions (registeredState 7) final
+    canonicalChanged real = MoreTransitions (controlScheduleEdge False 0) (releaseRouteTrace real)
+    0 target : Transitions (registeredState 0) canonicalEnd
+    target = appendTransitions (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route)) canonicalExtra
+    0 originalSplit : appendTransitions commonControlPrefix (appendTransitions registeredAfterCommon originalExtra) =
+      appendTransitions registeredRun originalExtra
+    originalSplit = sym (appendTransitionsAssociative commonControlPrefix registeredAfterCommon originalExtra)
+    0 canonicalSplit : appendTransitions commonControlPrefix (appendTransitions (canonicalChanged route) canonicalExtra) = target
+    canonicalSplit = sym (appendTransitionsAssociative commonControlPrefix (canonicalChanged route) canonicalExtra)
