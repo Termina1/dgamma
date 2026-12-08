@@ -208,3 +208,8 @@ markedBlockRelease {nameEq} {keyEq} trace aligned empty roster unique blocks act
       (snd (nativeStableRootTape nameEq (blockStart (blocks actor member)) (blockBody (blocks actor member))))
       (snd (nativeBlockRootTape (blocks actor member)))))
       (trans (sym (nativeBlockMarkCorrect roster unique blocks actor member)) marked))
+
+0 r216ShiftStrict : (base, x, y : Nat) -> LT x y -> LT (base + x) (base + y)
+r216ShiftStrict base x y earlier =
+  replace {p = \n => LTE n (base + y)} (sym (plusSuccRightSucc base x))
+    (plusLteMonotoneLeft base (S x) y earlier)
