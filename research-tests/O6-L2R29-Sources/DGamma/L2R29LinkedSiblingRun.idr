@@ -78,3 +78,18 @@ licensedSiblingReroute = complete licensedRemovalSquare
               (sameExternalOrchestrationReflexiveSpike (fst fixtureDictionaries) prefixThroughSiblingRetirements)
               (squarePreservesExternal square) external,
              snapshotIntoExtensional (fst fixtureDictionaries) (controlScheduleState False 5) end output))
+
+||| Relate that same produced run to the original R27 inputs and endpoint.
+||| The first leg is R28's checked A-then-B schedule relation, not the
+||| unfinished generic Remove/Retire transposition from this shift.
+export
+0 siblingRerouteFromRegistered : (destination : SystemState Nat Bool (\key => Unit) Unit String **
+  run : Transitions (registeredState 0) destination **
+  (SameExternalOrchestration (fst fixtureDictionaries) registeredRun run,
+   RegistryExtensional Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (registeredState 12) destination))
+siblingRerouteFromRegistered = case licensedSiblingReroute of
+  (end ** run ** (external, endpoint)) =>
+    (end ** run **
+      (sameExternalOrchestrationTransitiveSpike (fst fixtureDictionaries) (controlScheduleExternal False) external,
+       MkRegistryExtensional (trans (extensionalWorld (controlScheduleEndpoint False)) (extensionalWorld endpoint))
+         (\wanted => trans (extensionalLookup (controlScheduleEndpoint False) wanted) (extensionalLookup endpoint wanted))))
