@@ -11,6 +11,7 @@ import DGamma.CP5O19StableRootsSpike
 import DGamma.CP5O19StableMappedOrderSpike
 import DGamma.CP5O19ReachedBlocksSpike
 import DGamma.CP5O19CartesianLengthSpike
+import DGamma.CP5O19PhysicalOriginSpike
 import DGamma.CP5O19RootInputSeparationSpike
 import DGamma.CP5R216NativeRelease
 import Data.List
@@ -93,3 +94,35 @@ record OwnedCoreRelease
   0 ownedReleaseParent : fiberParent ownedReleaseSource = ChildOf owner
   0 ownedReleaseBegin : LTE (transitionCount (traceBeforeBlock block)) (locatedActionOrdinal ownedReleaseOccurrence)
   0 ownedReleaseEnd : LT (locatedActionOrdinal ownedReleaseOccurrence) (transitionCount (prefixThroughBlock block))
+
+||| Rebuild a truly owned right range from the captured core split, raw
+||| location and native core constructors, with no supplied owner lookup.
+export
+0 locateOwnedCoreRemove :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner, child : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace) ->
+  {cut : SystemState name key value world error} -> (core : Transitions (blockStart block) cut) ->
+  (tail : Transitions cut (blockEnd block)) -> (coreSplit : appendTransitions core tail = blockBody block) ->
+  ActorLifecycleCore nameEq owner core -> (hit : LocatedActionOccurrence (ORemove child) core) ->
+  (result : OwnedCoreRelease name key world error value nameEq keyEq owner child block **
+    locatedActionOrdinal (ownedReleaseOccurrence result) = transitionCount (prefixToBlockOpening block) + locatedActionOrdinal hit)
+locateOwnedCoreRemove {name} {key} {world} {error} {value} {nameEq} {child} block core tail split only hit =
+  case coreOwnedRemoveSource only (locatedTransition hit) (o19LocatedMember hit) child (locatedAction hit) of
+    (fiber ** (found, parent)) => case frameReleaseHit NoTransitions core tail split hit of
+      (bodyHit ** (bodySource, bodyAt)) => case releaseHitThroughBlock block bodyHit of
+        (global ** (globalSource, globalAt)) =>
+          (MkOwnedCoreRelease global fiber
+            (replace {p = \state => lookupFiber {name} {key} {value} {world} {error} @{nameEq} child (registry state) = Just fiber}
+              (sym (trans globalSource bodySource)) found) parent
+            (replace {p = LTE (transitionCount (traceBeforeBlock block))} (sym globalAt)
+              (Control.Relation.transitive (replace {p = LTE (transitionCount (traceBeforeBlock block))}
+                (sym (o19TransitionCountAppend (traceBeforeBlock block) (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)))
+                (lteAddRight (transitionCount (traceBeforeBlock block)))) (lteAddRight (transitionCount (prefixToBlockOpening block)))))
+            (replace {p = \n => LT n (transitionCount (prefixThroughBlock block))} (sym globalAt)
+              (replace {p = LT (transitionCount (prefixToBlockOpening block) + locatedActionOrdinal bodyHit)}
+                (sym (o19TransitionCountAppend (prefixToBlockOpening block) (blockBody block)))
+                (replace {p = \n => LTE n (transitionCount (prefixToBlockOpening block) + transitionCount (blockBody block))}
+                  (sym (plusSuccRightSucc (transitionCount (prefixToBlockOpening block)) (locatedActionOrdinal bodyHit)))
+                  (plusLteMonotoneLeft (transitionCount (prefixToBlockOpening block)) _ _ (releaseHitInBounds bodyHit))))) **
+            trans globalAt (cong (transitionCount (prefixToBlockOpening block) +) bodyAt))
