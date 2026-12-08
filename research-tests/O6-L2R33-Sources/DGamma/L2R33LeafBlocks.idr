@@ -133,3 +133,15 @@ oldBlockThrough block tail =
           (appendTransitionsAssociative (blockBody block) (traceAfterBlock block) tail))
         (sym (appendTransitionsAssociative (traceBeforeBlock block)
           (MoreTransitions (beginTransition (blockOpening block)) (blockBody block)) (appendTransitions (traceAfterBlock block) tail)))))
+
+||| Root4 physically opens after the entire parent's attached block.
+export
+0 parentBeforeLeaf4 : {0 first, source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first source) ->
+  (parent : LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 past) ->
+  (ext : LeafActivations source) -> (0 early4 : NoLifecycleBy 4 past) -> (0 obs : LeafBlockObservations ext) ->
+  BlockBefore Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendTransitions past (activationTrace ext)) 0 4
+    (appendOpenBlock parent (activationTrace ext) (noParentLifeInActivation ext) (final0Active obs)) (leaf4Block past ext early4 obs)
+parentBeforeLeaf4 past parent ext early4 obs = MkBlockBefore (traceAfterBlock parent)
+  (oldBlockThrough parent (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 4) LBeginTag (begin4Checked ext)) NoTransitions))
