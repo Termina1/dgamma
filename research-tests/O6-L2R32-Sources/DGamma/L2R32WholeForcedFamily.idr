@@ -99,3 +99,24 @@ noForcedOnQuietNativePrefix ne ke common beforeRoster ordinal early forced =
   noForcedThroughQuietCut ne ke common NoTransitions (nativeTrailOfChain (appendTransitions common NoTransitions)) beforeRoster ordinal early
     (replace {p = \run => ForcedOnTrace ne ke (nativeTrailOfChain run) ordinal}
       (sym (appendNoTransitionsRight common)) forced)
+
+||| Whole-family producer on the useful quiet-before-roster subclass. Old
+||| roots do not have to be absent, and no removal AFTER the roster cut is
+||| excluded. The family is on the checked reached tape, not a rescan oracle.
+export
+0 quietRosterWholePhase : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {ambient : world} -> {source : Registry name key value world error} ->
+  {initial, final : SystemState name key value world error} -> {children : List name} -> {roots : List (name, Component key value world error)} ->
+  (common : Transitions initial (MkSystemState ambient source)) ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children ((seed, comp) :: roots) final) ->
+  (frame : RoutedReleasePhaseFrame name key world error value ne ke owner seed comp roots (appendTransitions common (releaseRouteTrace route))
+    (transitionCount common + length children)) ->
+  (0 beforeRoster : All (\a => nonRemoveLabel a = True) (chainWord common)) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions common (releaseRouteTrace route))) ->
+  (entry : RootCatalogEntry name key world error value) -> (0 member : Elem entry (scanRootCatalog 0 full)) ->
+  (0 forced : ForcedOnTrace ne ke full (catalogOrdinal entry)) -> ForcedRootPhase name key world error value ne ke full entry
+quietRosterWholePhase ne ke owner seed comp common route frame beforeRoster =
+  wholeReleasePhaseFromPrefix ne ke owner seed comp common route frame
+    (\entry, member, forced => void (noForcedOnQuietNativePrefix ne ke common beforeRoster (catalogOrdinal entry)
+      (lteSuccLeft (catalogBirthBeforeEnd (nativeTrailOfChain common) entry member)) forced))
