@@ -87,3 +87,28 @@ export
   (0 floor : LTE low high) -> SlotOrder high cat -> SlotOrder low cat
 weakenSlotFloor floor SlotEnd = SlotEnd
 weakenSlotFloor floor (SlotBirth high next) = SlotBirth (transitive floor high) next
+
+||| The actual physical catalog is strictly increasing with respect to the
+||| input scan offset. Only a native Root OInsert contributes an entry.
+export
+0 nativeSlotOrder : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (start : Nat) -> (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  SlotOrder start (scanRootCatalog start trail)
+nativeSlotOrder start (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = SlotEnd
+nativeSlotOrder {name} {key} {world} {error} {value} start
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke action tag checked) rest tail) =
+  classify action (nativeSlotOrder (S start) tail)
+  where
+    0 classify : (a : Action name key value world error) ->
+      SlotOrder (S start) (scanRootCatalog (S start) tail) ->
+      SlotOrder start (rootCatalogStep start a (scanRootCatalog (S start) tail))
+    classify (OInsert root Root component) ordered = SlotBirth reflexive ordered
+    classify (OInsert child (ChildOf parent) component) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
+    classify (ORetire actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
+    classify (ORemove actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
+    classify (LBegin actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
+    classify (LAdvance actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
+    classify (LDivert actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
+    classify (LUnload actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
+    classify (LLeave actor) ordered = weakenSlotFloor (lteSuccRight reflexive) ordered
