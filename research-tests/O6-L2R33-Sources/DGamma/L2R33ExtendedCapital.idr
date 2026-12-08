@@ -50,3 +50,17 @@ import Decidable.Equality
     (activationCut 4) (afterFinish5 (leafReplay replayed))
 extendedEndpointsObserved (MkLeafActivationReplay extra _ _ _ exact) = snapshotIntoExtensional (fst fixtureDictionaries)
   (activationCut 4) (afterFinish5 extra) (sym exact)
+
+||| A complete, native production schedule, with computed endpoint checks.
+||| The checks concern the endpoints of THIS schedule, not a second run.
+public export
+record ActivatedNativeSchedule where
+  constructor MkActivatedNativeSchedule
+  quietSchedule : CanonicalSchedule Nat Bool Unit String (\k => Unit) registeredProtocol
+    (fst fixtureDictionaries) (snd fixtureDictionaries) extendedRegisteredRun
+  0 originalQuiet : quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (activationCut 4) = True
+  0 originalHealthy : noFailedFibers (activationCut 4) = True
+  0 canonicalQuiet : quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (canonicalFinal quietSchedule) = True
+  0 canonicalHealthy : noFailedFibers (canonicalFinal quietSchedule) = True
+  0 extendedNoWithdrawnNames : endpointWithdrawnNames (canonicalEndpoint quietSchedule) = []
+  0 extendedNoWithdrawnBirths : endpointWithdrawnGenerations (canonicalEndpoint quietSchedule) = []
