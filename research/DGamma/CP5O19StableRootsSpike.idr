@@ -10,6 +10,7 @@ import DGamma.CP5O19AttachedPairsSpike
 import Data.List
 import Data.List.Elem
 import Data.Maybe
+import Data.Singleton
 import Decidable.Equality
 
 %default total
@@ -212,3 +213,8 @@ classifyStableStep nameEq before step@(Fired _ _ (LAdvance _) _ _) = nativeLifec
 classifyStableStep nameEq before step@(Fired _ _ (LDivert _) _ _) = nativeLifecycleInternal {step} {nameEq} Refl
 classifyStableStep nameEq before step@(Fired _ _ (LLeave _) _ _) = nativeLifecycleInternal {step} {nameEq} Refl
 classifyStableStep nameEq before step@(Fired _ _ (LUnload _) _ _) = nativeLifecycleInternal {step} {nameEq} Refl
+
+recoverCheckedNext : {a : Type} -> {0 expected : a} -> (seen : Maybe a) ->
+  (0 checked : seen = Just expected) -> Singleton expected
+recoverCheckedNext Nothing checked = void (case checked of Refl impossible)
+recoverCheckedNext (Just actual) checked = reindex (justInjective checked) (Val actual)
