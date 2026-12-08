@@ -105,3 +105,15 @@ frontierRoot4Forced = KeyForces {ordinal = 6} Here Refl
 export
 0 frontierRoot4Positive : LT 0 (rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) 6)
 frontierRoot4Positive = LTESucc LTEZero
+
+||| No catalog member precedes physical slot 6; the old universal premise
+||| is therefore discharged, not assumed or limited to one selected earlier root.
+export
+0 frontierEarlierPlaced : (entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+  (0 member : Elem entry (scanRootCatalog 0 (snd root5Advanced))) ->
+  (0 earlier : LT (catalogOrdinal entry) 6) ->
+  (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) (catalogOrdinal entry)) ->
+  rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) (catalogOrdinal entry) = 0
+frontierEarlierPlaced _ Here earlier forced = absurd (succNotLTEpred earlier)
+frontierEarlierPlaced _ (There Here) earlier forced = absurd (succNotLTEpred (lteSuccLeft earlier))
+frontierEarlierPlaced entry (There (There later)) earlier forced = absurd later
