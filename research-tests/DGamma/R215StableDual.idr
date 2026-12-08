@@ -50,3 +50,8 @@ r215DualNativeWords =
       (TapeExternal _ _ (RootInsertStep Refl)
         (TapeExternal _ _ (RootRetireStep (freshFiber providerComponent Root) Refl Refl Refl)
           (TapeExternal _ _ (RootRemoveStep (retireFiber (freshFiber providerComponent Root)) Refl Refl Refl) TapeEnd)))))
+
+export
+0 r215PairActorsUnique : UniqueActors [the Nat 4,0]
+r215PairActorsUnique = DistinctActor (\member => case member of Here impossible; There rest => absurd rest)
+  (DistinctActor absurd EmptyActors)
