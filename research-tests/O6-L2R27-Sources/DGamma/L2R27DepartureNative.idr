@@ -69,3 +69,8 @@ departureCut = cuts
     cuts 3 = MkSystemState () started
     cuts 4 = MkSystemState () removedB
     cuts _ = MkSystemState (localWorld restored) finalReg
+
+||| Independently checked departure branch edge 0.
+public export
+0 departureEdge0 : Transition (registeredState 8) (departureCut 0)
+departureEdge0 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag Refl
