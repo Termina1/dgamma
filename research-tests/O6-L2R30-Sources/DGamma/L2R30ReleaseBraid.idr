@@ -67,3 +67,19 @@ data ReleaseBraid : {name, key, world, error : Type} -> {value : key -> Type} ->
     {left : Transitions cut leftEnd} -> {right : Transitions cut rightEnd} -> {hops : Nat} ->
     (sharedEdge : Transition start cut) -> ReleaseBraid {name} {key} {world} {error} {value} ne hops left right ->
     ReleaseBraid {name} {key} {world} {error} {value} ne hops (MoreTransitions sharedEdge left) (MoreTransitions sharedEdge right)
+
+||| Project the exact snapshots across a real chain of neighbors.
+export
+0 braidSnapshot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {hops : Nat} -> {start, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions start leftEnd} -> {right : Transitions start rightEnd} ->
+  ReleaseBraid {name} {key} {world} {error} {value} ne hops left right -> runtimeSnapshot leftEnd = runtimeSnapshot rightEnd
+braidSnapshot (BraidStop _) = Refl
+braidSnapshot {ne} (BraidHop crossing rest) = trans (observed crossing) (braidSnapshot rest)
+  where
+    0 observed : {cut : SystemState name key value world error} ->
+      {sourceRun : Transitions start leftEnd} -> {nextRun : Transitions start cut} ->
+      ReleaseCrossing {name} {key} {world} {error} {value} ne sourceRun nextRun ->
+      runtimeSnapshot leftEnd = runtimeSnapshot cut
+    observed (ReleasesCross _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ output) = output
+braidSnapshot (BraidUnder _ rest) = braidSnapshot rest
