@@ -90,3 +90,11 @@ controlScheduleEdge True 1 = Fired (fst fixtureDictionaries) (snd fixtureDiction
 controlScheduleEdge True 2 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 1) ORemoveTag Refl
 controlScheduleEdge True 3 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 10) OInsertTag Refl
 controlScheduleEdge True 4 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) OInsertTag Refl
+
+||| The licensed registered prefix, unmodified through both yields,
+||| actual LFinish and Retire1. Nothing past this prefix is reused.
+public export
+0 commonControlPrefix : Transitions (registeredState 0) (registeredState 7)
+commonControlPrefix = MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1)
+  (MoreTransitions (registeredEdge 2) (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4)
+    (MoreTransitions (registeredEdge 5) (MoreTransitions (registeredEdge 6) NoTransitions))))))
