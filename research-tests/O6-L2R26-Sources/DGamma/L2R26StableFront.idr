@@ -125,3 +125,50 @@ stableTailFrontBits {name} {key} {world} {error} {value} {ne} {ke} {first} whole
   where
     0 tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest
     tail = observedGroupTrail (observeStableSchedule later)
+
+||| Derive both historical disposition bits on ANY actual stable cursor.
+||| The release history's observed owner means it has no root controls;
+||| the suffix does not admit any root control either, after reordering.
+export
+0 stableReleaseFrontBits : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner, seed : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} ->
+  {initial, boundary, first, last : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {rest : Transitions first last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (run : StableSchedule ne ke owner eligible base n rest) ->
+  scanFrontDisposition ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run) 0 False
+    (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run) = (True, True)
+stableReleaseFrontBits {name} {key} {world} {error} {value} {ne} {ke} {seed} {owner} {seedComp} {boundary} {first} {history} {rest}
+  base ready seedCheck run = frontAcrossOwnedPrefix ne ke owner whole 0 False base seeded (releasePrefixOwned ready) finish
+  where
+    0 offset : Nat
+    offset = transitionCount history + 0
+    0 tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest
+    tail = observedGroupTrail (observeStableSchedule run)
+    0 seeded : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (MoreTransitions (Fired {before = boundary} {afterState = first} ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) rest)
+    seeded = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) rest tail
+    0 whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions history (MoreTransitions (Fired {before = boundary} {afterState = first} ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) rest))
+    whole = wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run
+    0 each : (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (scanRootCatalog 0 whole)) ->
+      anchorOf ne ke whole (catalogOrdinal item) = Just (S (soleReleaseSlot ready))
+    each item appears = nativeGroupCommonAnchor {ne} {ke} {seed} {owner} {seedComp} base ready seedCheck (observeStableSchedule run) item appears
+    0 seedEntry : RootCatalogEntry name key world error value
+    seedEntry = MkRootCatalogEntry offset seed seedComp
+    0 catalog : scanRootCatalog 0 whole = seedEntry :: scanRootCatalog (S offset) tail
+    catalog = fst (orderedWholeScans {nameEq = ne} {keyEq = ke} {seed} {owner} {firstComp = seedComp}
+      base ready seedCheck (observeStableSchedule run) seedComp 0)
+    0 labels : scanRootCatalog (S offset) tail = labelCatalog (S offset) (chainWord rest)
+    labels = trans (catalogFromNativeLabels (S offset) tail) (cong (labelCatalog (S offset)) (trailChainWord tail))
+    0 contained : (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (labelCatalog (S offset) (chainWord rest))) ->
+      Elem item (scanRootCatalog 0 whole)
+    contained item appears = replace {p = Elem item} (sym catalog) (There (replace {p = Elem item} (sym labels) appears))
+    0 finish : (seen : Bool) -> scanFrontDisposition ne ke whole offset seen seeded = (True, True)
+    finish seen = trans (frontForcedBirthStep ne ke seed seedComp whole offset seen seedCheck tail
+      (anchorForObservedBirthOrigin ne ke (S (soleReleaseSlot ready)) whole each seedEntry (replace {p = Elem seedEntry} (sym catalog) Here)))
+      (trans (frontReadsCheckedChain ne ke whole (S offset) seen tail)
+        (stableTailFrontBits whole (S (soleReleaseSlot ready)) (S offset) seen each run contained))
