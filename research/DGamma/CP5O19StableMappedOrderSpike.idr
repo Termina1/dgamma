@@ -34,3 +34,10 @@ LeftBearingTargetOrder same lhs rhs =
   bearingOrder (nativeBlockMarked (supportOrder (canonicalSchedule lhs))
     (decomposedBlock (canonicalActorBlockDecomposition lhs)))
     (map (renameBackward (currentNameBijection (endpointRenaming same))) (supportOrder (canonicalSchedule rhs)))
+
+0 stableMapPreimage : {a, b : Type} -> (f : a -> b) -> (xs : List a) -> {y : b} ->
+  Elem y (map f xs) -> (x : a ** (Elem x xs, f x = y))
+stableMapPreimage f [] present = absurd present
+stableMapPreimage f (x :: xs) Here = (x ** (Here, Refl))
+stableMapPreimage f (x :: xs) (There later) = case stableMapPreimage f xs later of
+  (original ** (whereIn, same)) => (original ** (There whereIn, same))
