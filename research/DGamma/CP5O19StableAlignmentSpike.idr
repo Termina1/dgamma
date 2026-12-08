@@ -201,3 +201,14 @@ alignStable idEq marked source (x :: xs) sourceUnique (DistinctActor absent goal
         (dropCommonBearingHead marked x (dropElem source pos) xs
           (trans (sym (pathBearingOrder (bubbleStable marked x source pos sourceUnique
             (chooseStableHead marked x source xs sameProjection)))) sameProjection))))
+
+||| Structural uniqueness of paths *to a particular actor* in a duplicate-free
+||| list, not proof irrelevance for arbitrary dependent witnesses.
+export
+0 uniqueActorMember : {a : Type} -> {x : a} -> {items : List a} ->
+  UniqueActors items -> (first, second : Elem x items) -> first = second
+uniqueActorMember (DistinctActor absent unique) Here Here = Refl
+uniqueActorMember (DistinctActor absent unique) Here (There later) = void (absent later)
+uniqueActorMember (DistinctActor absent unique) (There later) Here = void (absent later)
+uniqueActorMember (DistinctActor absent unique) (There first) (There second) =
+  cong There (uniqueActorMember unique first second)
