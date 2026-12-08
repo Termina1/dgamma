@@ -59,3 +59,17 @@ appendAfterOrderedBirths {ne} {owner} {core} {older} (DGamma.L2R3Attached.Forced
     0 reason : DGamma.L2R3Attached.AttachedReason ne owner core older comp -> DGamma.CP3.AttachedReason ne owner core older comp
     reason (DGamma.L2R3Attached.KeyReleased packet) = DGamma.CP3.KeyReleased (productionRelease packet)
     reason (DGamma.L2R3Attached.EarlierForcedRoot member) = DGamma.CP3.EarlierForcedRoot member
+
+||| A root chosen by its actual insertion in this bundle, not raw numeric
+||| rank or global name membership. Suffix exclusion is a source condition,
+||| governing the uninterrupted lifetime of that particular birth.
+public export
+record BundleOwnedBirth (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (owner, root : name) (comp : Component key value world error)
+  {coreStart, cut, start, end : SystemState name key value world error}
+  {core : Transitions coreStart cut} {older : List name} {births : Transitions start end}
+  (ordered : DGamma.L2R3Attached.OrderedForcedRootBundle ne owner core older births) where
+  constructor MkBundleOwnedBirth
+  selectedBirth : LocatedActionOccurrence (OInsert root Root comp) births
+  0 retainedBundleMember : Elem root (bundleBirthHistory ordered)
+  0 currentRootFromBirth : lookupFiber @{ne} root (registry end) = Just (freshFiber comp Root)
