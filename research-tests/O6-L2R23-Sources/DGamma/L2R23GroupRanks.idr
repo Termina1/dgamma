@@ -133,3 +133,16 @@ rankComparison Z (S y) = (\_ => Refl, \later => absurd later)
 rankComparison (S x) Z = (\earlier => absurd earlier, \_ => Refl)
 rankComparison (S x) (S y) = (\(LTESucc earlier) => fst (rankComparison x y) earlier,
   \(LTESucc later) => snd (rankComparison x y) later)
+
+||| If the selection is at or below the catalog floor, no physical entry
+||| passes the earlier-position filter.
+export
+0 noEarlierBelowFloor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {floor : Nat} -> {entries : List (RootCatalogEntry name key world error value)} ->
+  (chosen : Nat) -> (0 early : LTE chosen floor) -> SlotOrder floor entries ->
+  filter (\entry => catalogOrdinal entry < chosen) entries = []
+noEarlierBelowFloor chosen early SlotEnd = Refl
+noEarlierBelowFloor chosen early (SlotBirth {entry} {later} atFloor afterHead) =
+  trans (filterObservedHead (\item => catalogOrdinal item < chosen) entry later False
+    (snd (rankComparison (catalogOrdinal entry) chosen) (transitive early atFloor)))
+    (noEarlierBelowFloor chosen (lteSuccRight (transitive early atFloor)) afterHead)
