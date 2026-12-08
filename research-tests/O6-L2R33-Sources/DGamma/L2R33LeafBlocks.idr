@@ -40,3 +40,12 @@ export
   (ext : LeafActivations source) -> NoLifecycleBy 5 (firstLeafTrace ext)
 noSecondLeafLifeDuringFirst ext = NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible)
   (NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible) NoLifecycleByEnd)
+
+export
+0 appendNoActorLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, cut, end : SystemState name key value world error} -> {actor : name} ->
+  {0 front : Transitions first cut} -> {tail : Transitions cut end} ->
+  NoLifecycleBy actor front -> NoLifecycleBy actor tail -> NoLifecycleBy actor (appendTransitions front tail)
+appendNoActorLife NoLifecycleByEnd after = after
+appendNoActorLife {tail} (NoLifecycleByStep step rest other earlier) after =
+  NoLifecycleByStep step (appendTransitions rest tail) other (appendNoActorLife earlier after)
