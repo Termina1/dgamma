@@ -57,3 +57,12 @@ activationCut selected = cuts selected
     cuts 2 = finish4
     cuts 3 = begin5
     cuts 4 = finish5
+
+||| Real monitor success including the native empty-program Finish rule.
+export
+0 originalCheckedActivation :
+  (checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (LBegin 4) (activationCut 0) = Just (LBeginTag, activationCut 1),
+   checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (LAdvance 4) (activationCut 1) = Just (LFinishTag, activationCut 2),
+   checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (LBegin 5) (activationCut 2) = Just (LBeginTag, activationCut 3),
+   checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (LAdvance 5) (activationCut 3) = Just (LFinishTag, activationCut 4))
+originalCheckedActivation = (Refl, Refl, Refl, Refl)
