@@ -96,3 +96,17 @@ prefixOrdinalMaximum {name} {key} {world} {error} {value} cap prior early =
     0 observe : (seen : Maybe Nat) -> (0 exact : lastReleaseCut (map catalogOrdinal prior) = seen) -> LTE (fromMaybe 0 seen) cap
     observe Nothing exact = LTEZero
     observe (Just n) exact = boundedExclusiveMaximum cap (map catalogOrdinal prior) (mapped prior early) n exact
+
+||| Consume the actual Prelude max, including the tie case.
+export
+0 maxKeepsLargerLeft : (left, right : Nat) -> (0 under : LTE right left) -> max left right = left
+maxKeepsLargerLeft left right under = observe (left > right) Refl
+  where
+    0 notGreater : (x, y : Nat) -> (0 seen : (x > y) = False) -> LTE x y
+    notGreater Z Z seen = LTEZero
+    notGreater Z (S y) seen = LTEZero
+    notGreater (S x) Z seen = absurd seen
+    notGreater (S x) (S y) seen = LTESucc (notGreater x y seen)
+    0 observe : (bit : Bool) -> (0 seen : (left > right) = bit) -> max left right = left
+    observe True seen = rewrite seen in Refl
+    observe False seen = rewrite seen in antisymmetric under (notGreater left right seen)
