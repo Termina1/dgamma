@@ -61,3 +61,7 @@ stableMappedCarriers renaming lhs rhs matching =
    \actor, member => case stableMapPreimage (renameBackward renaming) (supportOrder rhs) member of
      (rightActor ** (whereIn, same)) => replace {p = \n => Elem n (supportOrder lhs)}
        same (rightSupportMapped matching rightActor whereIn))
+
+0 strictOrdinalSelfImpossible : (point : Nat) -> Not (LT point point)
+strictOrdinalSelfImpossible Z (LTESucc prf) impossible
+strictOrdinalSelfImpossible (S point) (LTESucc earlier) = strictOrdinalSelfImpossible point earlier
