@@ -130,3 +130,14 @@ labelCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
   Nat -> List (Action name key value world error) -> List (RootCatalogEntry name key world error value)
 labelCatalog offset [] = []
 labelCatalog offset (action :: rest) = rootCatalogStep offset action (labelCatalog (S offset) rest)
+
+||| Read the actual scanner's catalog from the native word; no metadata
+||| pair or dictionary record is compared.
+export
+0 catalogFromNativeLabels : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (offset : Nat) -> (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  scanRootCatalog offset trail = labelCatalog offset (nativeActionWord trail)
+catalogFromNativeLabels offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
+catalogFromNativeLabels offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke a tag check) rest tail) =
+  cong (rootCatalogStep offset a) (catalogFromNativeLabels (S offset) tail)
