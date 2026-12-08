@@ -46,3 +46,20 @@ sharedKeyOverlaps ke incoming held shared inIncoming inHeld =
     0 seen : (bit : Bool) -> (0 equation : elemDec @{ke} shared (dependencies held) = bit) -> bit = True
     seen False equation = absurd (elemDecFalseNotElem @{ke} shared (dependencies held) equation inHeld)
     seen True equation = Refl
+
+||| Use the declaration in the actual Remove source. Retirement and
+||| installation do not affect this premise; runtime provisions are unused.
+export
+0 beforeRemoveBlocksBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (child : name) -> (comp : Component key value world error) ->
+  {first, before, current : SystemState name key value world error} ->
+  (beforeLast : Transitions first before) -> (edge : Transition before current) ->
+  (0 removes : transitionAction edge = ORemove child) ->
+  (fiber : Fiber name key value world error) -> (0 found : lookupFiber @{ne} child (registry before) = Just fiber) ->
+  (shared : key) -> (0 incoming : Elem shared (dependencies (componentProvisions comp))) ->
+  (0 held : Elem shared (dependencies (componentProvisions (fiberComponent fiber)))) ->
+  ProductionBirthBarrier ne ke comp (appendTransitions beforeLast (MoreTransitions edge NoTransitions))
+beforeRemoveBlocksBirth ne ke child comp {before} beforeLast edge removes fiber found shared incoming held =
+  AfterProductionBarrier beforeLast edge (Left (memberBlocksProvisions ke (componentProvisions comp) child fiber
+    (registryFibers (registry before)) (lookupFiberInRegistryEntries ne (registry before) child fiber found)
+    (sharedKeyOverlaps ke (componentProvisions comp) (componentProvisions (fiberComponent fiber)) shared incoming held)))
