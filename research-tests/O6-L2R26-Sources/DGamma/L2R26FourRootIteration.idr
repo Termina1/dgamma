@@ -67,3 +67,13 @@ fourRootOriginalActive = case fourRootReleaseActivity of
     0 foreignDelay : (child : Nat) -> Either (child = 2) (child = 3) -> Not (0 = child)
     foreignDelay child (Left two) same = distinctTwo (trans same two)
     foreignDelay child (Right three) same = distinctThree (trans same three)
+
+||| Four genuine rooted births starting at the checked Child1 release.
+||| All original moves, terminal phase result and native CP3 coverage are
+||| constructed by the arbitrary-size producer on this exact source trail.
+export
+0 fourRootOriginalPlacedIteration : PlacedStableIteration Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+  (wholeStableTrail {ne = fst triDictionaries} {ke = snd triDictionaries} {seed = 4} {seedComp = triLeaf (Just 0)} triBase
+    (gRoot4 triChecks) (snd fourRootSource)) (transitionCount (episodePrefixTrace triReleaseEpisode))
+fourRootOriginalPlacedIteration = normalizeReleasedStable (fst triDictionaries) (snd triDictionaries) 0 4
+  (triLeaf (Just 0)) triReleaseEpisode triBase triReady (gRoot4 triChecks) 3 (snd fourRootSource) fourRootOriginalActive
