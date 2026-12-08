@@ -118,3 +118,16 @@ underOwnedHead {ne} {edge} frame {before} (OwnedHop via cuts local external endp
     (frameNativePassage (MoreTransitions edge NoTransitions) local)
     (sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne (MoreTransitions edge NoTransitions)) external)
     endpoint (headPreservesOne frame before via one) (underOwnedHead frame more)
+
+||| Keep the R25 native path and all its data; forget only the added cut frames.
+export
+0 forgetOwnership : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, before, ending : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {n : Nat} ->
+  {old : Transitions first before} -> {new : Transitions first ending} ->
+  {from : StableSchedule ne ke owner eligible base n old} -> {to : StableSchedule ne ke owner eligible base n new} ->
+  OwnedMotion from to -> StableMotion from to
+forgetOwnership (OwnedIdle run) = StableIdle run
+forgetOwnership (OwnedHop via cuts local external endpoint one more) =
+  StableHop via local external endpoint one (forgetOwnership more)
