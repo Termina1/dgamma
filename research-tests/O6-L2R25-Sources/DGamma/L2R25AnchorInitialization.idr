@@ -85,3 +85,18 @@ export
 0 rawSeedReachedFromEmpty : ReachedFromEmpty Nat Bool Unit String (\key => Unit)
   (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorState 0)
 rawSeedReachedFromEmpty = MkReachedFromEmpty (initializerState 0) rawAnchorInitializer rawAnchorInitializerAligned Refl Refl
+
+||| No protocol can license Child3 at this literal first child cut. Its
+||| parent is the actual fresh uninstalled root with empty component program.
+export
+0 firstLiteralChildUnlicensed : (protocol : RegistrationProtocol Bool (\key => Unit) Unit String) ->
+  Not (ParentRegistrationYield protocol (fst fixtureDictionaries) 0 (smallComponent False) (initializerState 1))
+firstLiteralChildUnlicensed protocol yield = disallow (parentFiberAtYield yield) (parentFoundAtYield yield) (sourceStep yield)
+  (sourceBelongsToProgram yield)
+  where
+    0 disallow : (fiber : Fiber Nat Bool (\key => Unit) Unit String) ->
+      (0 found : lookupFiber @{fst fixtureDictionaries} 0 (registry (initializerState 1)) = Just fiber) ->
+      (step : StepEffect Bool (\key => Unit) Unit String (dependencies (componentDependencies (fiberComponent fiber)))
+        (componentProvisions (fiberComponent fiber))) ->
+      (0 sourceItem : Elem step (componentProgram (fiberComponent fiber))) -> Void
+    disallow _ Refl step sourceItem = absurd sourceItem
