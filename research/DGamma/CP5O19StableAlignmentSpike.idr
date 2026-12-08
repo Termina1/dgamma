@@ -225,3 +225,9 @@ export
 uniqueAdjacentActors [] left right later (DistinctActor absent unique) same = absent (replace {p = \n => Elem n (right :: later)} (sym same) Here)
 uniqueAdjacentActors (head :: rest) left right later (DistinctActor absent unique) same =
   uniqueAdjacentActors rest left right later unique same
+
+export
+0 bubbleSecondFreeIsOne : {a : Type} -> (marked : a -> Bool) -> (first, next : a) -> (rest : List a) ->
+  (0 unique : UniqueActors (first :: next :: rest)) -> (0 free : marked next = False) ->
+  alignmentLength (bubbleStable marked next (first :: next :: rest) (There Here) unique {laterBearing = []} (Left free)) = 1
+bubbleSecondFreeIsOne marked first next rest (DistinctActor absent unique) free = Refl
