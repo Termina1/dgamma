@@ -147,3 +147,18 @@ baBothPhases early late birth4 birth5 =
    baTerminalPhaseFamily early late birth4 birth5 (MkRootCatalogEntry 11 5 (anchorComponent False))
     (There (There Here)) (OrderForces {earlier = 10} {later = 11}
       (KeyForces {ordinal = 10} (There Here) Refl) (There (There Here)) reflexive))
+
+||| Both maxima are the *same* exact cut, and each placement target is its
+||| physical ordered rank. Root0 stays unforced and outside the group.
+export
+0 baPhysicalTargets : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 0 = Nothing,
+   anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 10 = Just 10,
+   anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 11 = Just 10,
+   targetPosition (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 10 = 10,
+   targetPosition (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) 11 = 11)
+baPhysicalTargets early late birth4 birth5 = (Refl, Refl, Refl, Refl, Refl)
