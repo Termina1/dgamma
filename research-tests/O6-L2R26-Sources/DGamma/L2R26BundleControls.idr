@@ -131,3 +131,21 @@ ownBundleBirthAtHead {ne} {start} {next} {rest} root comp edge label why tail fo
   (MkLocatedActionOccurrence start next NoTransitions edge rest label Refl)
   (orderedBirthHistoryKeeps tail Here)
   (trans (exactBindingThroughForeign ne root rest foreign) (freshLookupAtBundleBirth ne root comp edge label))
+
+||| Reframe that same occurrence under an earlier birth in this same
+||| ordered bundle, without changing its final binding or accumulated proof.
+export
+0 ownBundleBirthUnderHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner, selected : name} -> {selectedComp : Component key value world error} -> {older : List name} ->
+  {coreStart, cut, start, next, end : SystemState name key value world error} ->
+  {core : Transitions coreStart cut} -> {rest : Transitions next end} ->
+  (root : name) -> (comp : Component key value world error) -> (edge : Transition start next) ->
+  (0 label : transitionAction edge = OInsert root Root comp) ->
+  (0 why : DGamma.L2R3Attached.AttachedReason ne owner core older comp) ->
+  (tail : DGamma.L2R3Attached.OrderedForcedRootBundle ne owner core (root :: older) rest) ->
+  BundleOwnedBirth name key world error value ne owner selected selectedComp tail ->
+  BundleOwnedBirth name key world error value ne owner selected selectedComp
+    (DGamma.L2R3Attached.ForcedBundleStep root comp edge rest label why tail)
+ownBundleBirthUnderHead root comp edge label why tail (MkBundleOwnedBirth (MkLocatedActionOccurrence source target earlier birth later actual split) member found) =
+  MkBundleOwnedBirth (MkLocatedActionOccurrence source target (MoreTransitions edge earlier) birth later actual
+    (cong (MoreTransitions edge) split)) member found
