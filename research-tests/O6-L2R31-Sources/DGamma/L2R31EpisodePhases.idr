@@ -66,3 +66,15 @@ export
   (episode : ReleaseEpisode name key world error value ne ke actor comp initial boundary) ->
   Transitions initial (afterBegin episode)
 openedEpisodePrefix episode = appendTransitions (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode)) NoTransitions)
+
+||| Physical core ends one edge after the genuine local release occurrence.
+export
+0 episodeEndsOnAttachedRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {comp : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor comp initial boundary) ->
+  transitionCount (releaseCore episode) = S (locatedActionOrdinal (DGamma.L2R3Attached.AttachedRelease.releaseOccurrence (episodeLocalRelease episode)))
+episodeEndsOnAttachedRelease episode =
+  trans (releaseAppendCount (beforeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions))
+    (trans (sym (plusSuccRightSucc (transitionCount (beforeRelease episode)) 0))
+      (cong S (plusZeroRightNeutral (transitionCount (beforeRelease episode)))))
