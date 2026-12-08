@@ -46,3 +46,39 @@ record LastRoutedLeaf (name, key, world, error : Type) (value : key -> Type)
   0 previousCount : transitionCount beforeA = length siblings
   0 routedExactSplit : appendTransitions beforeA
     (MoreTransitions (Fired ne ke (ORemove a) ORemoveTag lastCheck) (rootRouteTrace afterARoots)) = releaseRouteTrace run
+
+||| Follow the produced route, preserving A's original binding and every
+||| sibling's native ownership. No guessed final cut or checked suffix.
+export
+0 splitLastRoutedLeaf : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, a : name) -> (ambient : world) -> (source : Registry name key value world error) ->
+  (siblings : List name) -> {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+  (aReady : ReadyLeaf name key world error value ne owner a source) ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source siblings ->
+  (0 uniqueA : Not (Elem a siblings)) -> (0 installed : installedAt {name} {key} {world} {error} {value} @{ne} owner (MkSystemState ambient source) = True) ->
+  (run : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (siblings ++ [a]) roots final) ->
+  LastRoutedLeaf name key world error value ne ke owner a ambient source (leafFiber aReady) siblings roots final run
+splitLastRoutedLeaf {name} {key} {world} {error} {value} ne ke owner a ambient source [] {roots} {final} aReady LeafRosterEnd uniqueA installed
+  (ReleaseStep _ last remaining) =
+  onReleaseBoundary {name} {key} {world} {error} {value} {ne} {ke} {ambient} {source = deleteBinding @{ne} a source} {roots} {final} (\after => LastRoutedLeaf name key world error value ne ke owner a ambient source
+    (leafFiber aReady) [] roots final (ReleaseStep {name} {key} {world} {error} {value} {ne} {ke} {ambient} {source} a last after)) remaining
+    (\births => MkLastRoutedLeaf source NoTransitions (leafFound aReady) (leafParent aReady) last births
+      ExtendedLifecycleEnd (InstalledEnd installed) Refl Refl)
+splitLastRoutedLeaf {name} {key} {world} {error} {value} ne ke owner a ambient source (b :: siblings) aReady
+  (LeafRosterMore hereB fresh rest) uniqueA installed (ReleaseStep _ checked later) =
+  case splitLastRoutedLeaf ne ke owner a ambient (deleteBinding @{ne} b source) siblings
+    (MkReadyLeaf (leafFiber aReady) (trans (lookupDeleteOther @{ne} a b apart source) (leafFound aReady)) (leafParent aReady)
+      (leafRetired aReady) (leafInactive aReady) (hasChildDeleteFalse ne a b source (leafChildless aReady)))
+    (rosterAfterDelete ne owner b source fresh rest) (\hit => uniqueA (There hit))
+    (installedAfterNonLife ne ke owner (ORemove b) ORemoveTag (MkSystemState ambient source)
+      (MkSystemState ambient (deleteBinding @{ne} b source)) Refl checked installed) later of
+    MkLastRoutedLeaf boundary before found parent last births owned install count exact =>
+      MkLastRoutedLeaf boundary (MoreTransitions first before) found parent last births
+        (ExtendedChildRemoveStep first before b (leafFiber hereB) (leafFound hereB) (leafParent hereB) Refl owned)
+        (InstalledStep (ORemove b) ORemoveTag checked before installed install) (cong S count) (cong (MoreTransitions first) exact)
+  where
+    0 apart : Not (a = b)
+    apart eq = uniqueA (replace {p = \n => Elem n (b :: siblings)} (sym eq) Here)
+    first : Transition {name} {key} {world} {error} {value}
+      (MkSystemState ambient source) (MkSystemState ambient (deleteBinding @{ne} b source))
+    first = Fired ne ke (ORemove b) ORemoveTag checked
