@@ -79,3 +79,8 @@ ownRawInitializer = MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtur
 public export
 0 checkedWholeRawTrace : Transitions (initializerState 0) (root5EarlyState True)
 checkedWholeRawTrace = appendTransitions ownRawInitializer (fst root5Advanced)
+
+||| Whole availability built from the immutable real chain, not a replay.
+public export
+0 checkedWholeRawTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) checkedWholeRawTrace
+checkedWholeRawTrail = nativeTrailOfChain checkedWholeRawTrace
