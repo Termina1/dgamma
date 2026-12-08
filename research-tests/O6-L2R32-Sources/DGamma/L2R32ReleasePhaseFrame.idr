@@ -91,3 +91,24 @@ frameActualReleasePhase {name} {key} {world} {error} {value} ne ke owner child s
         0 oneSibling : (earlier : List name) -> length (earlier ++ [child]) = S (length earlier)
         oneSibling [] = Refl
         oneSibling (_ :: earlier) = cong S (oneSibling earlier)
+
+||| Apply frame construction to the actual reached route, whose roster is
+||| the original held leaf roster. Uses only native position and ownership.
+export
+0 frameOnReachedRelease : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, child, seed : name) -> (comp : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  (siblings : List name) -> {roots : List (name, Component key value world error)} ->
+  {initial, final : SystemState name key value world error} ->
+  (stem : OpenBeforeSiblingReleases name key world error value ne ke owner initial (MkSystemState ambient source)) ->
+  (held : ReadyLeaf name key world error value ne owner child source) ->
+  (roster : LeafRoster {name} {key} {world} {error} {value} ne owner source siblings) -> (0 distinct : Not (Elem child siblings)) ->
+  (shared : key) -> (0 fromChild : Elem shared (dependencies (componentProvisions (fiberComponent (leafFiber held))))) ->
+  (0 fromRoot : Elem shared (dependencies (componentProvisions comp))) ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (siblings ++ [child]) ((seed, comp) :: roots) final) ->
+  RoutedReleasePhaseFrame name key world error value ne ke owner seed comp roots
+    (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem))) (releaseRouteTrace route))
+    (transitionCount (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem))) + length (siblings ++ [child]))
+frameOnReachedRelease ne ke owner child seed comp ambient source siblings stem held roster distinct shared fromChild fromRoot route =
+  frameActualReleasePhase ne ke owner child seed comp ambient source siblings stem (leafFiber held) shared fromChild fromRoot route
+    (splitLastRoutedLeaf ne ke owner child ambient source siblings held roster distinct (installedAtTraceEnd (ownerInstalled stem)) route)
