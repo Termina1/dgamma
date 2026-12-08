@@ -22,3 +22,8 @@ import Decidable.Equality
 adjacentFirstComesFromSecond p (AdjacentPrefixOrdinal before) = void (adjacentPrefixNotMovedRight before)
 adjacentFirstComesFromSecond p AdjacentMovedRightOrdinal = Refl
 adjacentFirstComesFromSecond p (AdjacentSuffixOrdinal after) = void (adjacentMovedRightNotSuffix after)
+
+0 adjacentSecondComesFromFirst : (p : Nat) -> {from : Nat} -> AdjacentSwapOrdinalRelation p (S p) from -> from = p
+adjacentSecondComesFromFirst p (AdjacentPrefixOrdinal before) = void (adjacentPrefixNotMovedLeft before)
+adjacentSecondComesFromFirst p AdjacentMovedLeftOrdinal = Refl
+adjacentSecondComesFromFirst p (AdjacentSuffixOrdinal after) = void (adjacentMovedLeftNotSuffix after)
