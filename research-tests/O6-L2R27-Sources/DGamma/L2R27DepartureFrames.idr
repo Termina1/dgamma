@@ -159,3 +159,33 @@ physicalBDepartureRemoval = (MkLocatedActionOccurrence (departureCut 3) (departu
     0 splitAtRemoval : Transitions (registeredState 0) (departureCut 3)
     splitAtRemoval = MoreTransitions (registeredEdge 0) (appendTransitions (appendTransitions priorAReleaseCore priorABirthBundle)
       (MoreTransitions departureEdge1 (MoreTransitions departureEdge2 (MoreTransitions departureEdge3 NoTransitions))))
+
+||| The earlier genuine B registration carries its own retirement witness
+||| in the alternate's actual suffix. The later LLeave is after that Retire.
+export
+0 earlierBRetiresBeforeDeparture : ChildRetirementProvenance 0 2 (afterRegistration (fst earlierBInDeparture))
+earlierBRetiresBeforeDeparture = ChildRetiredBeforeParent (ChildRetiresLater (registeredEdge 5) _ finishSafe
+  (ChildRetiresLater (registeredEdge 6) _ retireASafe
+    (ChildRetiresLater (registeredEdge 7) _ removeASafe
+      (ChildRetiresLater departureEdge0 _ rootSafe (ChildRetiresNow departureEdge1 _ Refl)))))
+  where
+    0 finishSafe : ParentRecoveryStep 0 (registeredEdge 5) -> Void
+    finishSafe (ParentLeaves Refl) impossible
+    finishSafe (ParentDivertsBefore Refl) impossible
+    finishSafe (ParentDivertsAfter exact Refl) impossible
+    finishSafe (ParentRaises exact Refl) impossible
+    0 retireASafe : ParentRecoveryStep 0 (registeredEdge 6) -> Void
+    retireASafe (ParentLeaves Refl) impossible
+    retireASafe (ParentDivertsBefore Refl) impossible
+    retireASafe (ParentDivertsAfter Refl wrong) impossible
+    retireASafe (ParentRaises Refl wrong) impossible
+    0 removeASafe : ParentRecoveryStep 0 (registeredEdge 7) -> Void
+    removeASafe (ParentLeaves Refl) impossible
+    removeASafe (ParentDivertsBefore Refl) impossible
+    removeASafe (ParentDivertsAfter Refl wrong) impossible
+    removeASafe (ParentRaises Refl wrong) impossible
+    0 rootSafe : ParentRecoveryStep 0 departureEdge0 -> Void
+    rootSafe (ParentLeaves Refl) impossible
+    rootSafe (ParentDivertsBefore Refl) impossible
+    rootSafe (ParentDivertsAfter Refl wrong) impossible
+    rootSafe (ParentRaises Refl wrong) impossible
