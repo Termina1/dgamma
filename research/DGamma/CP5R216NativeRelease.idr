@@ -1,0 +1,52 @@
+module DGamma.CP5R216NativeRelease
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedRetirementTransportSpike
+import DGamma.CP5CurrentGenerationBirthSpike
+import DGamma.CP5O19StableRootsSpike
+import DGamma.CP5O19StableMappedOrderSpike
+import DGamma.CP5O19RootInputSeparationSpike
+import DGamma.CP5O19CartesianLengthSpike
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Build an A9 removal at the supplied physical cut. Generation is computed
+||| from the genuine aligned prefix, not read from the final registry.
+export
+0 releasePacketFromSource :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) ->
+  AlignedTransitions name key world error value nameEq keyEq trace ->
+  bindings (registry first) = [] ->
+  (child, owner : name) -> (fiber : Fiber name key value world error) ->
+  (hit : LocatedActionOccurrence (ORemove child) trace) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} child (registry (actionBeforeState hit)) = Just fiber ->
+  fiberParent fiber = ChildOf owner ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq trace **
+    (generatedRemoval packet = True, generatedActor packet = child,
+     generatedParent packet = owner, generatedFiber packet = fiber,
+     locatedActionOrdinal (generatedOccurrence packet) = locatedActionOrdinal hit))
+releasePacketFromSource {name} {key} {world} {error} {value} nameEq keyEq trace aligned empty child owner fiber hit found parent =
+  case generatedCompletePrefixScan name key world error value nameEq Z [] (beforeActionOccurrence hit) of
+    (ordinal ** live ** scan) =>
+      case currentDomainFromEmptyScan name key world error value nameEq keyEq (beforeActionOccurrence hit) ordinal live scan
+        (fst (alignedAppendSplit (beforeActionOccurrence hit) (MoreTransitions (locatedTransition hit) (afterActionOccurrence hit))
+          (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym (actionOccurrenceDecomposition hit)) aligned)))
+        empty child fiber found of
+        (stamp ** current) => (MkLocatedGeneratedOrchestration child True hit fiber owner found parent ordinal live scan stamp current **
+          (Refl, Refl, Refl, Refl, Refl))
