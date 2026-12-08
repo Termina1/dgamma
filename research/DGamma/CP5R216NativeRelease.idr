@@ -12,6 +12,7 @@ import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5O19StableRootsSpike
+import DGamma.CP5O19StableCrossTraceSpike
 import DGamma.CP5O19StableMappedOrderSpike
 import DGamma.CP5O19RootInputSeparationSpike
 import DGamma.CP5O19CartesianLengthSpike
@@ -158,3 +159,13 @@ locateForcedRelease {name} {key} {world} {error} {value} nameEq keyEq trace alig
                     (headHit ** (_, headAt)) =>
                       MkBlockReleaseAnchor cut core (MoreTransitions entry remaining) bodyExact owned root component release headHit headAt
                         packet removal child ownerExact fiber (trans packetAt (trans wholeAt (cong (transitionCount (prefixToBlockOpening block) +) bodyAt)))
+
+0 scannedMarkExcludesEmptyTape :
+  {name, key, world, error : Type} -> {value : key -> Type} -> (nameEq : DecEq name) ->
+  (start : SystemState name key value world error) -> {last : SystemState name key value world error} ->
+  (body : Transitions start last) -> StableRootTape nameEq body [] ->
+  Not (hasExternalWord (fst (nativeStableRootTape nameEq start body)) = True)
+scannedMarkExcludesEmptyTape nameEq start body emptyTape marked =
+  case trans (sym (cong hasExternalWord (sameNativeRootWord (sameExternalOrchestrationReflexiveSpike nameEq body)
+    (snd (nativeStableRootTape nameEq start body)) emptyTape))) marked of
+    Refl impossible
