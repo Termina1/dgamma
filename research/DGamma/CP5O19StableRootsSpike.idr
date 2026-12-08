@@ -56,3 +56,23 @@ appendRootTape right (TapeInternal step rest excluded tail) suffix =
   TapeInternal step (appendTransitions rest right) excluded (appendRootTape right tail suffix)
 appendRootTape right (TapeExternal step rest root tail) suffix =
   TapeExternal step (appendTransitions rest right) root (appendRootTape right tail suffix)
+
+||| Every edge of the real ordered forced tail contributes to the word,
+||| including controls with actual Root lookups at their checked sources.
+export
+0 forcedRootTape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, coreEnd, before, last : SystemState name key value world error} ->
+  {core : Transitions first coreEnd} -> {roots : List name} -> {bundle : Transitions before last} ->
+  OrderedForcedRootBundle nameEq actor core roots bundle ->
+  (word : List (Action name key value world error) ** StableRootTape nameEq bundle word)
+forcedRootTape ForcedBundleEnd = ([] ** TapeEnd)
+forcedRootTape (ForcedBundleInsert root component step rest exact reason tail) =
+  case forcedRootTape tail of
+    (word ** tape) => (transitionAction step :: word ** TapeExternal step rest (RootInsertStep exact) tape)
+forcedRootTape (ForcedBundleRetire root fiber step rest prior found parent exact tail) =
+  case forcedRootTape tail of
+    (word ** tape) => (transitionAction step :: word ** TapeExternal step rest (RootRetireStep fiber found parent exact) tape)
+forcedRootTape (ForcedBundleRemove root fiber step rest prior found parent exact tail) =
+  case forcedRootTape tail of
+    (word ** tape) => (transitionAction step :: word ** TapeExternal step rest (RootRemoveStep fiber found parent exact) tape)
