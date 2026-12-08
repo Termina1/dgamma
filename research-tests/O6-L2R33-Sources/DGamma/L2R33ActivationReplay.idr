@@ -1,0 +1,40 @@
+module DGamma.L2R33ActivationReplay
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.L2R2CheckedSnapshot
+import DGamma.L2R10OrdinalData
+import DGamma.L2R27Native
+import DGamma.L2R33ActivationFixture
+import Data.DPair
+import Data.Fin
+import Data.List
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Owner-bound reached states and actual checked rules. Finish is the tag
+||| of LAdvance on an empty program, not a second primitive action.
+public export
+record LeafActivations (0 source : SystemState Nat Bool (\key => Unit) Unit String) where
+  constructor MkLeafActivations
+  afterBegin4 : SystemState Nat Bool (\key => Unit) Unit String
+  afterFinish4 : SystemState Nat Bool (\key => Unit) Unit String
+  afterBegin5 : SystemState Nat Bool (\key => Unit) Unit String
+  afterFinish5 : SystemState Nat Bool (\key => Unit) Unit String
+  0 begin4Checked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (LBegin 4) source = Just (LBeginTag, afterBegin4)
+  0 finish4Checked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (LAdvance 4) afterBegin4 = Just (LFinishTag, afterFinish4)
+  0 begin5Checked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (LBegin 5) afterFinish4 = Just (LBeginTag, afterBegin5)
+  0 finish5Checked : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+    (LAdvance 5) afterBegin5 = Just (LFinishTag, afterFinish5)
