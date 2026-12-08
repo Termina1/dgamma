@@ -146,3 +146,10 @@ noEarlierBelowFloor chosen early (SlotBirth {entry} {later} atFloor afterHead) =
   trans (filterObservedHead (\item => catalogOrdinal item < chosen) entry later False
     (snd (rankComparison (catalogOrdinal entry) chosen) (transitive early atFloor)))
     (noEarlierBelowFloor chosen (lteSuccRight (transitive early atFloor)) afterHead)
+
+||| Physical rank prefix identifies the exact list of earlier roots, not
+||| any set cardinality (several distinct roots may share the same cut).
+public export
+0 earlierInCatalog : {item : Type} -> {entry : item} -> {entries : List item} -> Elem entry entries -> List item
+earlierInCatalog Here = []
+earlierInCatalog (There {y} later) = y :: earlierInCatalog later
