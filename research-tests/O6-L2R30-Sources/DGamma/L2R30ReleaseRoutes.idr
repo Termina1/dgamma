@@ -131,3 +131,14 @@ export
      (tail : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient (deleteBinding @{ne} child source) rest roots final) ->
      result (ReleaseStep {source} child checked tail)) -> result route
 onReleaseHead result (ReleaseStep _ checked tail) consume = consume checked tail
+
+||| Empty Remove spine view: expose the exact already checked root route.
+export
+0 onReleaseBoundary : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {ambient : world} -> {source : Registry name key value world error} ->
+  {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+  (0 result : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source [] roots final -> Type) ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source [] roots final) ->
+  (0 consume : (tail : RootRoute {name} {key} {world} {error} {value} ne ke roots (MkSystemState ambient source) final) ->
+     result (ReleasesDone {source} tail)) -> result route
+onReleaseBoundary result (ReleasesDone tail) consume = consume tail
