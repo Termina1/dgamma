@@ -49,3 +49,8 @@ export
 0 bearingConsFree : {a : Type} -> (marked : a -> Bool) -> (x : a) -> (xs : List a) ->
   marked x = False -> bearingOrder marked (x :: xs) = bearingOrder marked xs
 bearingConsFree marked x xs eq = rewrite eq in Refl
+
+export
+0 bearingConsMarked : {a : Type} -> (marked : a -> Bool) -> (x : a) -> (xs : List a) ->
+  marked x = True -> bearingOrder marked (x :: xs) = x :: bearingOrder marked xs
+bearingConsMarked marked x xs eq = rewrite eq in Refl
