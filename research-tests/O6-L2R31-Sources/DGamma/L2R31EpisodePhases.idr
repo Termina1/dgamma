@@ -91,3 +91,14 @@ episodeCoreSplit episode tail =
   trans (appendTransitionsAssociative (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode)) NoTransitions)
       (appendTransitions (releaseCore episode) tail))
     (sym (appendTransitionsAssociative (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode)) (releaseCore episode)) tail))
+
+||| The absolute end of the genuine owned core equals the native stem cut.
+export
+0 openedEpisodeCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {comp : Component key value world error} ->
+  {initial, boundary : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor comp initial boundary) ->
+  transitionCount (openedEpisodePrefix episode) + transitionCount (releaseCore episode) = transitionCount (episodePrefixTrace episode)
+openedEpisodeCut episode = trans (sym (releaseAppendCount (openedEpisodePrefix episode) (releaseCore episode)))
+  (cong transitionCount (appendTransitionsAssociative (priorToBegin episode)
+    (MoreTransitions (beginTransition (checkedBegin episode)) NoTransitions) (releaseCore episode)))
