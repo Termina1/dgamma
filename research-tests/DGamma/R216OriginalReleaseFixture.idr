@@ -43,3 +43,13 @@ export
      generatedCurrent packet = MkRegistrationGeneration 1 11))
 r216ExactRightPacket = r216ExactPairPacket 1 0 14 11 r216ExactRightRemove
   (r216LocatedObserved (licensedTrace r213PairPlan) 11 (the (LT 11 18) %search) (OInsert 1 (ChildOf 0) providerComponent) Refl)
+
+||| Both real forcing heads, observed at their own global cuts. No equality
+||| of block segmentation is inferred from this external word.
+export
+0 r216ExactForcingHeads :
+  ((hit : LocatedActionOccurrence (OInsert (the Nat 6) Root providerComponent) (licensedTrace r213PairPlan) ** locatedActionOrdinal hit = 7),
+   (hit : LocatedActionOccurrence (OInsert (the Nat 2) Root providerComponent) (licensedTrace r213PairPlan) ** locatedActionOrdinal hit = 15))
+r216ExactForcingHeads =
+  (r216LocatedObserved (licensedTrace r213PairPlan) 7 (the (LT 7 18) %search) (OInsert 6 Root providerComponent) Refl,
+   r216LocatedObserved (licensedTrace r213PairPlan) 15 (the (LT 15 18) %search) (OInsert 2 Root providerComponent) Refl)
