@@ -117,3 +117,20 @@ export
 frontierEarlierPlaced _ Here earlier forced = absurd (succNotLTEpred earlier)
 frontierEarlierPlaced _ (There Here) earlier forced = absurd (succNotLTEpred (lteSuccLeft earlier))
 frontierEarlierPlaced entry (There (There later)) earlier forced = absurd later
+
+||| Sparse positional inversion: return the two possible physical birth
+||| coordinates with their read names. No proof-dependent conditional is used.
+export
+0 frontierBirthChoices : (selected, slot : Nat) ->
+  (0 observed : rawInsertionNameAt Nat Bool Unit String (\key => Unit) slot (fst root5Advanced) = Just selected) ->
+  Either (slot = 6, selected = 4) (slot = 7, selected = 5)
+frontierBirthChoices selected Z observed = case observed of Refl impossible
+frontierBirthChoices selected (S Z) observed = case observed of Refl impossible
+frontierBirthChoices selected (S (S Z)) observed = case observed of Refl impossible
+frontierBirthChoices selected (S (S (S Z))) observed = case observed of Refl impossible
+frontierBirthChoices selected (S (S (S (S Z)))) observed = case observed of Refl impossible
+frontierBirthChoices selected (S (S (S (S (S Z))))) observed = case observed of Refl impossible
+frontierBirthChoices selected (S (S (S (S (S (S Z)))))) observed = case observed of Refl => Left (Refl, Refl)
+frontierBirthChoices selected (S (S (S (S (S (S (S Z))))))) observed = case observed of Refl => Right (Refl, Refl)
+frontierBirthChoices selected (S (S (S (S (S (S (S (S Z)))))))) observed = case observed of Refl impossible
+frontierBirthChoices selected (S (S (S (S (S (S (S (S (S later))))))))) observed = case observed of Refl impossible
