@@ -98,3 +98,9 @@ public export
 commonControlPrefix = MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1)
   (MoreTransitions (registeredEdge 2) (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4)
     (MoreTransitions (registeredEdge 5) (MoreTransitions (registeredEdge 6) NoTransitions))))))
+
+public export
+0 controlScheduleSuffix : (order : Bool) -> Transitions (controlScheduleState order 0) (controlScheduleState order 5)
+controlScheduleSuffix order = MoreTransitions (controlScheduleEdge order 0) (MoreTransitions (controlScheduleEdge order 1)
+  (MoreTransitions (controlScheduleEdge order 2) (MoreTransitions (controlScheduleEdge order 3)
+    (MoreTransitions (controlScheduleEdge order 4) NoTransitions))))
