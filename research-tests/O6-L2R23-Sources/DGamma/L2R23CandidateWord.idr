@@ -1,0 +1,67 @@
+module DGamma.L2R23CandidateWord
+
+import Builtin
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4DeletionSelectedForeignOrchestration
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.L2R2SmallStates
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6FrontNormal
+import DGamma.L2R6Iteration
+import DGamma.L2R6IterationObligations
+import DGamma.L2R6Phase
+import DGamma.L2R10OrdinalData
+import DGamma.L2R10UniqueMoveDomain
+import DGamma.L2R11WordInventory
+import DGamma.L2R16AnchorStates
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R19PhaseStructure
+import DGamma.L2R19Root5Passage
+import DGamma.L2R20Frontier
+import DGamma.L2R22SelectedObservations
+import DGamma.L2R23SelectedPhase
+import Data.Bool
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Decidable
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Native Retire transforms the actual observed fiber to its retired form
+||| under ANY lawful observation dictionary. The native source may differ
+||| in all unrelated cells; the checked guard and the observation are not
+||| equated, and deterministic dictionary function equality is not used.
+export
+0 selectedRetireLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} ->
+  (reader : DecEq name) -> (selected : name) -> (f : Fiber name key value world error) ->
+  (edge : Transition before afterState) -> (0 action : transitionAction edge = ORetire selected) ->
+  (0 beforeFound : lookupFiber {name} {key} {world} {error} {value} @{reader} selected (registry before) = Just f) ->
+  lookupFiber {name} {key} {world} {error} {value} @{reader} selected (registry afterState) = Just (retireFiber f)
+selectedRetireLookup {name} {key} {world} {error} {value} {before = MkSystemState ambient (MkCoeffectContext entries unique)} {afterState}
+  reader selected f (Fired ne ke a tag checked) action beforeFound = case action of
+    Refl => case retireSuccessView ne ke selected ambient (MkCoeffectContext entries unique) tag afterState
+      (checkedActionProjects ne ke (ORetire selected) (MkSystemState ambient (MkCoeffectContext entries unique)) afterState tag checked) of
+      MkRetireSuccessView old found =>
+        trans (lookupFiberDecEqCoherent reader ne selected (replaceBinding @{ne} selected (retireFiber old) (MkCoeffectContext entries unique)))
+          (trans (lookupReplaceEntries @{ne} selected old (retireFiber old) entries found)
+            (cong (Just . retireFiber) (justInjective (trans (sym found)
+              (trans (lookupFiberDecEqCoherent ne reader selected (MkCoeffectContext entries unique)) beforeFound)))))
