@@ -120,3 +120,24 @@ frontOnCheckedChain {name} {key} {world} {error} {value} {first} ne ke whole ord
     (not (rootControlAction action && DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value ne action first &&
       originForced ne ke whole (rootOriginAt ne (actionOwner action) ordinal (scanRootCatalog 0 whole))))
     (frontOnCheckedChain ne ke whole (S ordinal) (seen || isLifecycleAction action) tail)
+
+||| Compare observations on one native chain, not two availability witnesses
+||| themselves. Erased below: no proof irrelevance or dictionary equality.
+export
+0 frontReadsCheckedChain : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final, source, last : SystemState name key value world error} ->
+  {wholeTrace : Transitions initial final} -> {rest : Transitions source last} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value wholeTrace) ->
+  (ordinal : Nat) -> (seen : Bool) ->
+  (actual : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value rest) ->
+  scanFrontDisposition ne ke whole ordinal seen actual = frontOnCheckedChain ne ke whole ordinal seen rest
+frontReadsCheckedChain ne ke whole ordinal seen (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
+frontReadsCheckedChain {name} {key} {world} {error} {value} ne ke whole ordinal seen
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired wn wk action tag checked) rest tail) =
+  cong (frontControlHead
+    (not (seen && DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value ne action source &&
+      not (originForced ne ke whole (rootOriginAt ne (actionOwner action) ordinal (scanRootCatalog 0 whole)))))
+    (not (rootControlAction action && DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value ne action source &&
+      originForced ne ke whole (rootOriginAt ne (actionOwner action) ordinal (scanRootCatalog 0 whole)))))
+    (frontReadsCheckedChain ne ke whole (S ordinal) (seen || isLifecycleAction action) tail)
