@@ -201,3 +201,21 @@ releaseCapitalTargetFacts {name} {key} {world} {error} {value} nameEq keyEq prot
   (replayAligned (sortedPremises sorted),
    uniqueInsertionsAfterFiniteDerivation name key world error value protocol nameEq keyEq (sortingAdjacentDerivation sorted)
      (uniqueInsertionsAfterReduction name key world error value nameEq keyEq protocol reduction unique))
+
+||| Original-side transport for any actual accepted canonical capital.
+||| Alignment and target uniqueness are derived, not additional hypotheses.
+export
+0 canonicalReleaseToOriginal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, sourceLast : SystemState name key value world error} -> (source : Transitions first sourceLast) ->
+  (capital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq source) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq (canonicalTrace (canonicalSchedule capital))) ->
+  generatedRemoval packet = True ->
+  OriginalReleaseTransport name key world error value nameEq (canonicalOccurrenceCorrespondence capital) packet
+canonicalReleaseToOriginal nameEq keyEq protocol source capital unique packet removal =
+  case releaseCapitalTargetFacts nameEq keyEq protocol capital unique of
+    (aligned, targetUnique) => transportReleaseToOriginal nameEq keyEq source (canonicalTrace (canonicalSchedule capital))
+      (replayAligned (chainReplayCapital (capitalPremises capital))) aligned (replayInitialEmpty (chainReplayCapital (capitalPremises capital)))
+      unique targetUnique (canonicalOccurrenceCorrespondence capital) packet removal
