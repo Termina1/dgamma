@@ -39,3 +39,26 @@ export
   appendTransitions run NoTransitions = run
 appendNoTransitionsRight NoTransitions = Refl
 appendNoTransitionsRight (MoreTransitions edge rest) = cong (MoreTransitions edge) (appendNoTransitionsRight rest)
+
+||| Select the fact at an arbitrary authentic located action. Recursion is
+||| on the native between-event prefix, not on equality or search of labels.
+export
+0 consumeNativeCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, current, final : SystemState name key value world error} ->
+  (fact : {before, after : SystemState name key value world error} ->
+    Transitions initial before -> Transition before after -> Type) ->
+  (past : Transitions initial current) -> {tail : Transitions current final} ->
+  (0 facts : NativeCutFacts fact past tail) -> {action : Action name key value world error} ->
+  (occ : LocatedActionOccurrence action tail) ->
+  fact (appendTransitions past (beforeActionOccurrence occ)) (locatedTransition occ)
+consumeNativeCut fact past (NativeCutStep here _) (MkLocatedActionOccurrence before after NoTransitions edge later label split) =
+  case split of
+    Refl => replace {p = \run => fact run edge} (sym (appendNoTransitionsRight past)) here
+consumeNativeCut fact past (NativeCutStep here remaining)
+  (MkLocatedActionOccurrence before after (MoreTransitions earlier small) edge later label split) =
+  case split of
+    Refl => replace {p = \run => fact run edge} (appendTransitionsAssociative past (MoreTransitions earlier NoTransitions) small)
+      (consumeNativeCut fact (appendTransitions past (MoreTransitions earlier NoTransitions)) remaining
+        (MkLocatedActionOccurrence before after small edge later label Refl))
+consumeNativeCut fact past NativeCutEnd (MkLocatedActionOccurrence before after NoTransitions edge later label split) = case split of Refl impossible
+consumeNativeCut fact past NativeCutEnd (MkLocatedActionOccurrence before after (MoreTransitions earlier small) edge later label split) = case split of Refl impossible
