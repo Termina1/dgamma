@@ -36,3 +36,7 @@ export
 r215LeftBearingPermit = selectedTapePermit (fst (nativeBlockRootTape r213LeftOnlyLeftBlock)) []
   (snd (nativeBlockRootTape r213LeftOnlyLeftBlock)) (freeTape (o19ExpandedCoreNoRoot (fst r213PairRightGrammar)))
   (Right Refl)
+
+export
+0 r215R212LeftBody : Transitions (r212FixtureState 3) (r212FixtureState 4)
+r215R212LeftBody = MoreTransitions (r212EdgeAt (FS (FS (FS FZ)))) NoTransitions
