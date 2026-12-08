@@ -46,3 +46,23 @@ export
 licensedALastReadsWord run = trans (chainWordAppend prefixThroughSiblingRetirements (releaseRouteTrace run))
   (cong (chainWord prefixThroughSiblingRetirements ++) (trans
     (sym (trailChainWord (nativeTrailOfChain (releaseRouteTrace run)))) (releaseRouteWord run)))
+
+||| This finite recognition only supplies ordinal cases, not availability
+||| or freshness. Those depend on the states of the matched native edges.
+export
+0 licensedALastRootSite : (slot, root : Nat) -> (comp : Component Bool (\k => Unit) Unit String) ->
+  (0 actual : wordSlot slot licensedALastWord = Just (OInsert root Root comp)) ->
+  Either (slot = 0, root = 0) (Either (slot = 10, root = 4) (slot = 11, root = 5))
+licensedALastRootSite Z root comp actual = case actual of Refl => Left (Refl, Refl)
+licensedALastRootSite (S Z) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S Z)) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S (S Z))) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S (S (S Z)))) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S (S (S (S Z))))) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S (S (S (S (S Z)))))) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S (S (S (S (S (S Z))))))) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S (S (S (S (S (S (S Z)))))))) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S (S (S (S (S (S (S (S Z))))))))) root comp actual = case actual of Refl impossible
+licensedALastRootSite (S (S (S (S (S (S (S (S (S (S Z)))))))))) root comp actual = case actual of Refl => Right (Left (Refl, Refl))
+licensedALastRootSite (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) root comp actual = case actual of Refl => Right (Right (Refl, Refl))
+licensedALastRootSite (S (S (S (S (S (S (S (S (S (S (S (S later)))))))))))) root comp actual = case actual of Refl impossible
