@@ -1,0 +1,120 @@
+{
+  "shift": "L2R23",
+  "utc": "2026-12-08T03:48:39.695733+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "52627e48d42c837fa0d659a1a2eee7f9e8fffa89",
+  "upstreamAtSeal": "1e5aeaa7113c4f4918de3e79fe06fac7868ba95e",
+  "authorityVerbatim": "L2R23 FINAL RULING ACCEPT CHECKED-PARTIAL source 52627e48; reviewer 579586e9 ACCEPT-WITH-NOTES/no P1. Parent verified 10 proposal hashes+sizes 61134401…, all 2080 archive member hashes, 89 commit/source/receipt bindings, 17/17 fresh reverse closure on 835/9394, frozen/census. Authorize ONE guarded docs/evidence-only seal of EXACT ten proposed byte files in /tmp/dgamma-l2r23/proposed mapped as proposal, plus ONE O6-L2R23-FINAL-GATE.json authority receipt. Include BOTH reviewer P2 qualifications: N19’s moved suffix genuine, but whole-target phases refer to `history+seed+past+moved suffix`; passage/whole external witness use `pre`, and ONLY match under the same prefix/frame (no general eq); S/A joint trajectory unaffected. Baseline 3 inherited broken and 139 inherited blocked INCLUDING separate R172 retired cause + 34 descendants (possible overlap), not 'their 139' all due to three failures. Q observer dictionaries fixed, candidate Fired dictionaries unrestricted; old word-only move not refuted. Keep three-root terminal distinct from R22 separate compact fixture, no old PhaseIterationResult/PlacedBundle on it. No rewrite proposed 10, no source/tool/compiler/shared-root/main changes, push/fetch/merge. Upstream remains 1e5aeaa7 until parent pushes seal. Return SHA and stand down.",
+  "externalReview": {
+    "id": "579586e9",
+    "verdict": "ACCEPT-WITH-NOTES",
+    "P1": false
+  },
+  "reviewQualifications": [
+    "N19 genuinely constructs phases of the reached schedule history + seed + past + moved suffix. The native passage and its whole external-order witness are framed by pre; these describe the same whole moved chain only at the same prefix/frame. No general equality of frames is asserted. The S/A joint trajectory is unaffected.",
+    "L2R23 inherits three BROKEN rows and 139 blocked rows from the actual L2R22 FULL. The blocked inventory includes a separate retired R172 root cause with 34 blocked descendants; causes can overlap. The audit’s “their 139” does not attribute all blocks to the three BROKEN rows.",
+    "Q fixes the lookup/release observer dictionaries while allowing unrestricted lawful candidate Fired dictionaries. The checked obstruction covers the selected native common-prefix passage class; the word-only old move spec is not refuted.",
+    "The produced three-root terminal is not identified with the separate R22 compact reference. No old PhaseIterationResult or PlacedBundle is inhabited at the produced terminal."
+  ],
+  "proposalSHA256": "61134401ef1517d7fc518ac00e582cc292ccbecdaaeea23a8888228a4dcb0bee",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R23-CLOSURE-DISPOSITION.json": "6fe366cc3b6f410af857210b461e07bfa0d49884e9142a3c838ba193b8ba1598",
+    "research-tests/O6-L2R23-CLOSURE-PLAN.json": "25f1ad85ca75d93e7fef624d07aa1a4bcd330f3b306969a6f60f591eb1f34f1d",
+    "research-tests/O6-L2R23-FINAL-SUMMARY.json": "3cda9f8cc8e7e2a6aed6d91be294297fd35d5d57960fded5f305bf68c9903884",
+    "research-tests/O6-L2R23-GRIND-SHIFT-AUDIT.md": "d4a2896115292eb69616c191663d25e09675929d33b207504d2b03ea561fe63e",
+    "research-tests/O6-L2R23-PER-MODULE-COSTS.tsv": "b875ed091173ef7955bc42ac68128108b53b8805939a63dbe9aeb4ff9a44b59c",
+    "research-tests/O6-L2R23-RAW-EVIDENCE-MANIFEST.json": "ce44b2289ce5d83d317842553449e5d7dc0ccebd81e66ddafedb54687fb5b610",
+    "research-tests/O6-L2R23-RAW-EVIDENCE.tar.gz": "9f54c87b1bb32fb9bffa2659caa4293afb90cfd99041a8c190a3dfc5b97935e5",
+    "research-tests/O6-L2R23-SOURCE-RECEIPTS.json": "2e9e9fb67d0b8e75b3d8e12fd327ee9be9d89660d82611e283d78842eab42f7e",
+    "research-tests/O6-L2R23-TIER2-STATUS.md": "0bbc9269a98794ca8e406af6af8962ae4cdcc945e14a97f243e69fd0bc896c4f",
+    "research-tests/O6-L2R23-VERIFICATION.json": "9477464aed869b6a74dea09ba397ed42a4a3dbcada78896e45e96417b8c79783"
+  },
+  "selfPath": "research-tests/O6-L2R23-FINAL-GATE.json",
+  "summary": {
+    "utc": "2026-12-08T03:43:52.598091+00:00",
+    "sourceHead": "52627e48d42c837fa0d659a1a2eee7f9e8fffa89",
+    "upstreamAtProposal": "1e5aeaa7113c4f4918de3e79fe06fac7868ba95e",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23ArbitraryDistanceBounds.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23CandidateWord.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23ChainWord.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23ChildPlan.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23GroupPassage.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23GroupRanks.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23GuardFrame.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23MeasuredReach.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23SelectedMaximum.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23SelectedPhase.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23TailReplay.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23TripleMeasurements.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23TripleMotion.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23TripleReached.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23TwoDelay.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23TwoDelayMeasure.idr",
+      "research-tests/O6-L2R23-Sources/DGamma/L2R23TwoDelayPhases.idr"
+    ],
+    "proofAccepted": 89,
+    "proofRejected": 47,
+    "cacheRefreshes": 2,
+    "nativeChecks": 156,
+    "archiveSHA256": "9f54c87b1bb32fb9bffa2659caa4293afb90cfd99041a8c190a3dfc5b97935e5",
+    "archiveMembers": 2080,
+    "closure": 17,
+    "inventory": 835,
+    "edges": 9394,
+    "inheritedFullPins": 627,
+    "inheritedBroken": 3,
+    "inheritedBlocked": 139,
+    "retiredDescendants": 34,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "awaitingIndependentReview": true,
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    }
+  },
+  "scope": "one exact docs/evidence-only seal, no push"
+}
