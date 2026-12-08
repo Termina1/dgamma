@@ -111,3 +111,35 @@ earlierBInDeparture = (MkLocatedGeneratedRegistration (registeredState 4) (regis
     0 post : Transitions (registeredState 5) (departureCut 5)
     post = MoreTransitions (registeredEdge 5) (MoreTransitions (registeredEdge 6) (MoreTransitions (registeredEdge 7)
       (MoreTransitions departureEdge0 (MoreTransitions departureEdge1 (MoreTransitions departureEdge2 childBDepartureCore)))))
+
+||| Follow B's *exact* binding, not merely its name: same fresh generation
+||| across earlier Finish, controls on A, and the earlier attached root.
+||| Its real earlier retirement changes only the status; foreign retirement
+||| of parent0 and LLeave do not change it before the later Remove.
+export
+0 retiredBAtLaterDeparture :
+  (lookupFiber @{fst fixtureDictionaries} 2 (registry (departureCut 0)) = Just (freshFiber (anchorComponent False) (ChildOf 0)),
+   lookupFiber @{fst fixtureDictionaries} 2 (registry (departureCut 2)) = Just (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))),
+   lookupFiber @{fst fixtureDictionaries} 2 (registry (departureCut 3)) = Just (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))))
+retiredBAtLaterDeparture = (beforeRetire, atLeave,
+  followForeignLabel (fst fixtureDictionaries) 2 retiredB departureEdge3 (LLeave 0) Refl apartZero atLeave)
+  where
+    bornB : Fiber Nat Bool (\key => Unit) Unit String
+    bornB = freshFiber (anchorComponent False) (ChildOf 0)
+    retiredB : Fiber Nat Bool (\key => Unit) Unit String
+    retiredB = retireFiber bornB
+    0 apartZero : Not (the Nat 2 = 0)
+    apartZero Refl impossible
+    0 apartOne : Not (the Nat 2 = 1)
+    apartOne Refl impossible
+    0 apartFour : Not (the Nat 2 = 4)
+    apartFour Refl impossible
+    0 beforeRetire : lookupFiber @{fst fixtureDictionaries} 2 (registry (departureCut 0)) = Just bornB
+    beforeRetire = followForeignLabel (fst fixtureDictionaries) 2 bornB departureEdge0 (OInsert 4 Root (anchorComponent True)) Refl apartFour
+      (followForeignLabel (fst fixtureDictionaries) 2 bornB (registeredEdge 7) (ORemove 1) Refl apartOne
+        (followForeignLabel (fst fixtureDictionaries) 2 bornB (registeredEdge 6) (ORetire 1) Refl apartOne
+          (followForeignLabel (fst fixtureDictionaries) 2 bornB (registeredEdge 5) (LAdvance 0) Refl apartZero Refl)))
+    0 afterRetire : lookupFiber @{fst fixtureDictionaries} 2 (registry (departureCut 1)) = Just retiredB
+    afterRetire = lookupReplacedFiber @{fst fixtureDictionaries} 2 bornB retiredB (registry (departureCut 0)) beforeRetire
+    0 atLeave : lookupFiber @{fst fixtureDictionaries} 2 (registry (departureCut 2)) = Just retiredB
+    atLeave = followForeignLabel (fst fixtureDictionaries) 2 retiredB departureEdge2 (ORetire 0) Refl apartZero afterRetire
