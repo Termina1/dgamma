@@ -34,3 +34,15 @@ export
   applyAction {name} {key} {world} {error} {value} @{ne} @{ke} (ORemove actor) (MkSystemState ambient source) =
     Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} actor source))
 removeAtPresent ne ke actor ambient source fiber found allowed = rewrite found in rewrite allowed in Refl
+
+||| Change only the childlessness conjunct from one checked deletion cut
+||| to another. The precise retired/inactive fiber has not changed.
+export
+0 removalGuardWithChildlessness : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (fiber : Fiber name key value world error) -> (old, next : Bool) ->
+  (0 oldEmpty : old = False) -> (0 nextEmpty : next = False) ->
+  (0 allowed : retired fiber && isInactive (fiberLifecycle fiber) && not old = True) ->
+  retired fiber && isInactive (fiberLifecycle fiber) && not next = True
+removalGuardWithChildlessness fiber old next oldEmpty nextEmpty allowed =
+  replace {p = \bit => retired fiber && isInactive (fiberLifecycle fiber) && not bit = True}
+    (trans oldEmpty (sym nextEmpty)) allowed
