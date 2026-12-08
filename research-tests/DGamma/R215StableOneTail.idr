@@ -8,6 +8,9 @@ import DGamma.CP3
 import DGamma.Metatheory
 import DGamma.Section3Example
 import DGamma.CP5O19RootInputSeparationSpike
+import DGamma.CP5O19StableAlignmentSpike
+import DGamma.CP5O19StableOperationalSpike
+import DGamma.R215StableDual
 import DGamma.CP5O19StableRootsSpike
 import DGamma.CP5O19StableCrossTraceSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
@@ -51,3 +54,11 @@ r215RightBearingPermit = selectedTapePermit []
   (freeTape (o19ExpandedCoreNoRoot {actor = 4} (CoreLifecycleStep (r212EdgeAt (FS (FS (FS FZ)))) NoTransitions Refl Refl CoreLifecycleEnd)))
   (snd (nativeStableRootTape (the (DecEq Nat) %search) (r212FixtureState 5) (appendTransitions r212RightCore r212ForcedTail)))
   (Left Refl)
+
+export
+0 r215LeftOnlyLocated : (actor : Nat) -> Elem actor [4,0] ->
+  LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) actor (licensedTrace r213LeftOnlyPlan)
+r215LeftOnlyLocated _ Here = r213LeftOnlyLeftBlock
+r215LeftOnlyLocated _ (There later) = case later of
+  Here => r213LeftOnlyRightBlock
+  There missing => absurd missing
