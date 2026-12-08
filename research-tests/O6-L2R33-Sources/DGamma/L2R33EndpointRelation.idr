@@ -66,3 +66,13 @@ export
 composeExtensionalEndpoints first next = MkRegistryExtensional
   (trans (extensionalWorld first) (extensionalWorld next))
   (\n => trans (extensionalLookup first n) (extensionalLookup next n))
+
+||| The lists are observations of this exact producer, not postulated for
+||| an arbitrary endpoint value.
+export
+0 extensionalWithdrawalLists : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (0 left, right : SystemState name key value world error) ->
+  (0 same : RegistryExtensional name key world error value ne left right) ->
+  (endpointWithdrawnNames (extensionalCanonicalEndpoint ne ke left right same) = [],
+   endpointWithdrawnGenerations (extensionalCanonicalEndpoint ne ke left right same) = [])
+extensionalWithdrawalLists ne ke left right same = (Refl, Refl)
