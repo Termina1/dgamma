@@ -96,3 +96,25 @@ tripleOtherLeaves = LeafRosterMore
     0 noFurther : Not (Elem (the Nat 3) [])
     noFurther Here impossible
     noFurther (There _) impossible
+
+||| A real two-crossing path over three Remove edges. Each side is framed
+||| by the identical actual native prefix (including the third retirement).
+export
+0 tripleReleaseBraid : (end : SystemState Nat Bool (\k => Unit) Unit String **
+  run : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (tripleCut 2))
+    [2,3,1] [(4, anchorComponent True), (5, anchorComponent False)] end **
+  ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 2
+    (appendTransitions (appendTransitions prefixThroughSiblingRetirements tripleBootstrap) (releaseRouteTrace tripleOriginal))
+    (appendTransitions (appendTransitions prefixThroughSiblingRetirements tripleBootstrap) (releaseRouteTrace run)))
+tripleReleaseBraid = case deferRelease (fst fixtureDictionaries) (snd fixtureDictionaries) 0 () (registry (tripleCut 2))
+  1 [2,3] tripleOriginal tripleAReady tripleOtherLeaves distinct
+    (checkedActionTargetValid (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 3) (tripleCut 1) (tripleCut 2) ORetireTag Refl) of
+  (end ** run ** braid) => (end ** run ** braidWithNativePrefix (appendTransitions prefixThroughSiblingRetirements tripleBootstrap) braid)
+  where
+    0 distinct : Not (Elem (the Nat 1) [2,3])
+    distinct Here impossible
+    distinct (There Here) impossible
+    distinct (There (There Here)) impossible
+    distinct (There (There (There _))) impossible
