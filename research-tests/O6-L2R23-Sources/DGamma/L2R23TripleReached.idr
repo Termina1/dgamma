@@ -64,3 +64,16 @@ tripleIndependentReleases 2 = (Refl, Refl)
 tripleIndependentReleases 3 = (Refl, Refl)
 tripleIndependentReleases 4 = (Refl, Refl)
 tripleIndependentReleases (S (S (S (S (S later))))) = (Refl, Refl)
+
+||| Both measurements and phases read this same produced cursor trail.
+public export
+0 tripleCursorTrail : {p, q, r : Nat} ->
+  (run : TwoBirthRun Nat Nat Unit String (\key => Unit) (fst triDictionaries) (snd triDictionaries)
+    5 7 0 (triLeaf (Just 1)) (triLeaf (Just 2)) p q r (triState 6)) ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Nat Unit String (\key => Unit)
+    (appendTransitions (episodePrefixTrace triReleaseEpisode)
+      (MoreTransitions (Fired (fst triDictionaries) (snd triDictionaries) (OInsert 4 Root (triLeaf (Just 0))) OInsertTag (gRoot4 triChecks))
+        (twoRunTrace run)))
+tripleCursorTrail run = orderedWholeTrail {nameEq = fst triDictionaries} {keyEq = snd triDictionaries} {seed = 4} {firstComp = triLeaf (Just 0)}
+  triBase (gRoot4 triChecks) (twoRunObservation triBase (\bound => fst (tripleIndependentReleases bound))
+    (\bound => snd (tripleIndependentReleases bound)) run)
