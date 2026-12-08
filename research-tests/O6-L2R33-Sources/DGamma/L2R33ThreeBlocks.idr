@@ -31,3 +31,17 @@ record ThreeBlocks {0 first, end : SystemState Nat Bool (\key => Unit) Unit Stri
     run 0 5 locatedParent0 locatedLeaf5
   0 leaf4Before5 : BlockBefore Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
     run 4 5 locatedLeaf4 locatedLeaf5
+
+||| Select by the support membership's actual path, not by raw-name search.
+public export
+blockFromOrder : {0 first, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 run : Transitions first end} -> ThreeBlocks run -> (n : Nat) -> Elem n [0,4,5] ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) n run
+blockFromOrder {run} blocks n pos = choose [0,4,5] (locatedParent0 blocks :: locatedLeaf4 blocks :: locatedLeaf5 blocks :: []) pos
+  where
+    choose : (order : List Nat) -> All (\a => LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit)
+      (fst fixtureDictionaries) (snd fixtureDictionaries) a run) order -> Elem n order ->
+      LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) n run
+    choose [] [] p = void (absurd p)
+    choose (_ :: rest) (here :: later) Here = here
+    choose (_ :: rest) (_ :: later) (There p) = choose rest later p
