@@ -121,3 +121,16 @@ firstRootFromTape (TapeInternal {before} step rest excluded tail) =
     MkStableFirstRoot (MkLocatedActionOccurrence source target earlier head suffix label split) external internal =>
       MkStableFirstRoot (MkLocatedActionOccurrence source target (MoreTransitions step earlier) head suffix label
         (cong (MoreTransitions step) split)) external (NoRootOrchestrationStep step earlier excluded internal)
+
+||| A root witness comes only from the actual source cell of the native edge.
+public export
+data StableRootCell : {name, key, world, error : Type} -> {value : key -> Type} ->
+  Maybe (Fiber name key value world error) -> Type where
+  SeenRootCell : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {slot : Maybe (Fiber name key value world error)} ->
+    (fiber : Fiber name key value world error) -> (0 found : slot = Just fiber) ->
+    (0 parent : fiberParent fiber = Root) -> StableRootCell slot
+  SeenNoRootCell : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {slot : Maybe (Fiber name key value world error)} ->
+    (0 exclude : (fiber : Fiber name key value world error) -> slot = Just fiber -> fiberParent fiber = Root -> Void) ->
+    StableRootCell slot
