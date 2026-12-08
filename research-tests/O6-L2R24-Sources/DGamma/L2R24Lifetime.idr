@@ -122,3 +122,23 @@ retireForeignPrefixRetainsDeclaration {first} reader actor (MoreTransitions (Fir
       (foreignLookupSeenAcrossNative reader actor (Fired {before = first} {afterState = mid} ne ke action tag checked) foreign)
     localSafe (Right equality) = retireRetainsDeclaration reader actor
       (Fired {before = first} {afterState = mid} ne ke action tag checked) equality
+
+||| Decode the release at a real Remove input directly from the immutable
+||| components and actual declared provisioning keys, with no lifecycle test.
+export
+0 releaseFromDeclarationView : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (reader : DecEq name) -> (ke : DecEq key) -> (root, child : Component key value world error) ->
+  (actor, owner : name) -> (source : SystemState name key value world error) ->
+  (0 hasDeclaration : declarationAt reader actor source = Just (ChildOf owner, child)) ->
+  (0 overlap : childDeclaredOverlap ke root (ChildOf owner) child = True) ->
+  ownChildReleaseStep reader ke root source (ORemove actor) = True
+releaseFromDeclarationView {name} {key} {world} {error} {value} reader ke root child actor owner source hasDeclaration overlap =
+  observe (lookupFiber {name} {key} {world} {error} {value} @{reader} actor (registry source)) Refl hasDeclaration
+  where
+    0 observe : (val : Maybe (Fiber name key value world error)) ->
+      (0 atSource : lookupFiber {name} {key} {world} {error} {value} @{reader} actor (registry source) = val) ->
+      (0 matches : declarationView val = Just (ChildOf owner, child)) ->
+      ownChildReleaseStep reader ke root source (ORemove actor) = True
+    observe Nothing atSource matches = absurd matches
+    observe (Just fiber) atSource matches = rewrite atSource in
+      trans (cong (\decl => childDeclaredOverlap ke root (fst decl) (snd decl)) (justInjective matches)) overlap
