@@ -60,3 +60,32 @@ public export
 endingEdgeTrail {source} {after} pre edge = appendAvailability (nativeTrailOfChain pre)
   (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source edge NoTransitions
     (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd after))
+
+||| An authentic accepted release at the physical last edge actually enters
+||| the bounded key scan for the immediate next root. No upper-bound oracle.
+export
+0 physicalLastReleaseHit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  {initial, source, after : SystemState name key value world error} ->
+  (pre : Transitions initial source) -> (edge : Transition source after) ->
+  (0 accepted : ownChildReleaseStep ne ke comp source (transitionAction edge) = True) ->
+  Elem (transitionCount pre) (scanReleaseOrdinals ne ke comp 0 (S (transitionCount pre)) (endingEdgeTrail pre edge))
+physicalLastReleaseHit {name} {key} {world} {error} {value} ne ke comp {source} {after} pre (Fired sourceNe sourceKe action tag checked) accepted =
+  replace {p = Elem (transitionCount pre)} (sym (trans
+    (snd (retireNativeScanAppend ne ke comp 0 (S (transitionCount pre)) (nativeTrailOfChain pre) one))
+    (cong (scanReleaseOrdinals ne ke comp 0 (S (transitionCount pre)) (nativeTrailOfChain pre) ++) (trans
+      (cong (\off => scanReleaseOrdinals ne ke comp off (S (transitionCount pre)) one) (plusZeroRightNeutral (transitionCount pre))) exact))))
+    (rightHead (scanReleaseOrdinals ne ke comp 0 (S (transitionCount pre)) (nativeTrailOfChain pre)))
+  where
+    0 one : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (MoreTransitions (Fired {before = source} {afterState = after} sourceNe sourceKe action tag checked) NoTransitions)
+    one = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired sourceNe sourceKe action tag checked) NoTransitions
+      (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd after)
+    0 ltNext : (n : Nat) -> (n < S n) = True
+    ltNext Z = Refl
+    ltNext (S n) = ltNext n
+    0 exact : scanReleaseOrdinals ne ke comp (transitionCount pre) (S (transitionCount pre)) one = [transitionCount pre]
+    exact = rewrite ltNext (transitionCount pre) in rewrite accepted in Refl
+    0 rightHead : (xs : List Nat) -> Elem (transitionCount pre) (xs ++ [transitionCount pre])
+    rightHead [] = Here
+    rightHead (_ :: tail) = There (rightHead tail)
