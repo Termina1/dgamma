@@ -32,3 +32,10 @@ record StableDelay (name, key, world, error : Type) (value : key -> Type)
   0 childOwned : fiberParent childBefore = ChildOf owner
   0 delayValid : registryWellFormed @{ne} @{ke} source = True
   0 delayChecked : checkedApplyAction @{ne} @{ke} (ORetire childName) source = Just (ORetireTag, target)
+
+public export
+0 delayEdge : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {source, end : SystemState name key value world error} ->
+  StableDelay name key world error value ne ke owner eligible source end -> Transition source end
+delayEdge {ne} {ke} delay = Fired ne ke (ORetire (childName delay)) ORetireTag (delayChecked delay)
