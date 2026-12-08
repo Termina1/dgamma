@@ -47,3 +47,13 @@ releaseScanOnNativePrefix ne ke comp bound past suffix base full beforeCut =
   trans (releaseScanFromWindow ne ke comp 0 bound full)
     (trans (releaseWindowOnPre ne ke comp 0 bound past suffix beforeCut)
       (sym (releaseScanFromWindow ne ke comp 0 bound base)))
+
+||| The suffix catalog cannot have an entry before the actual offset.
+export
+0 rootCatalogAtOrAfterOffset : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, final : SystemState name key value world error} -> {run : Transitions first final} ->
+  (offset : Nat) -> (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (entry : RootCatalogEntry name key world error value) -> (0 present : Elem entry (scanRootCatalog offset trail)) ->
+  LTE offset (catalogOrdinal entry)
+rootCatalogAtOrAfterOffset offset trail entry present = case scanCatalogBirth offset trail entry present of
+  MkCatalogBirthAt occurrence exact => replace {p = LTE offset} (sym exact) (lteAddRight offset)
