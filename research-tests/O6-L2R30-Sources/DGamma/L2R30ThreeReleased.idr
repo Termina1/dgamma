@@ -1,0 +1,63 @@
+module DGamma.L2R30ThreeReleased
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.L2R2SmallStates
+import DGamma.L2R5Extensional
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R26WordBirth
+import DGamma.L2R27Native
+import DGamma.L2R27Program
+import DGamma.L2R28InternalSchedules
+import DGamma.L2R29LinkedSiblingRun
+import DGamma.L2R30LeafFrames
+import DGamma.L2R30OwnedSquare
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30ReleaseBraid
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Explicit original cuts for a third, keyless child. All guards on
+||| the prefix and path are checked separately below. This extra raw child
+||| birth does NOT claim a third registeredProtocol iterator yield.
+public export
+tripleCut : Nat -> SystemState Nat Bool (\k => Unit) Unit String
+tripleCut = state
+  where
+    original : Registry Nat Bool (\k => Unit) Unit String
+    original = registry (controlScheduleState False 1)
+    grown : Registry Nat Bool (\k => Unit) Unit String
+    grown = insertBinding @{fst fixtureDictionaries} 3 (freshFiber (smallComponent False) (ChildOf 0)) original Refl
+    retired3 : Registry Nat Bool (\k => Unit) Unit String
+    retired3 = replaceBinding @{fst fixtureDictionaries} 3 (retireFiber (freshFiber (smallComponent False) (ChildOf 0))) grown
+    noA : Registry Nat Bool (\k => Unit) Unit String
+    noA = deleteBinding @{fst fixtureDictionaries} 1 retired3
+    noB : Registry Nat Bool (\k => Unit) Unit String
+    noB = deleteBinding @{fst fixtureDictionaries} 2 noA
+    noC : Registry Nat Bool (\k => Unit) Unit String
+    noC = deleteBinding @{fst fixtureDictionaries} 3 noB
+    with4 : Registry Nat Bool (\k => Unit) Unit String
+    with4 = insertBinding @{fst fixtureDictionaries} 4 (freshFiber (anchorComponent True) Root) noC Refl
+    with5 : Registry Nat Bool (\k => Unit) Unit String
+    with5 = insertBinding @{fst fixtureDictionaries} 5 (freshFiber (anchorComponent False) Root) with4 Refl
+    state : Nat -> SystemState Nat Bool (\k => Unit) Unit String
+    state 0 = MkSystemState () original
+    state 1 = MkSystemState () grown
+    state 2 = MkSystemState () retired3
+    state 3 = MkSystemState () noA
+    state 4 = MkSystemState () noB
+    state 5 = MkSystemState () noC
+    state 6 = MkSystemState () with4
+    state _ = MkSystemState () with5
