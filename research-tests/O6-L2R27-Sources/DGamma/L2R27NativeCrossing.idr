@@ -89,3 +89,21 @@ realCrossBPassage = MkNativeRootPassage 4 (anchorComponent True) (ORemove 2)
   (MoreTransitions (registeredEdge 11) NoTransitions) (MoreTransitions (snd (snd realCrossBEdges)) NoTransitions)
   (nativeTrailOfChain (MoreTransitions (registeredEdge 11) NoTransitions))
   (nativeTrailOfChain (MoreTransitions (snd (snd realCrossBEdges)) NoTransitions)) Refl Refl Refl Refl Refl Refl Refl
+
+||| Success of the raw passage also preserves the ambient world and all
+||| exact fiber lookups. Opaque registry witnesses are not equated.
+export
+0 realCrossBEndpoint : RegistryExtensional Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+  (registeredState 12) (crossedBState 2)
+realCrossBEndpoint = MkRegistryExtensional Refl agree
+  where
+    0 agree : (wanted : Nat) ->
+      lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} @{fst fixtureDictionaries} wanted (registry (registeredState 12)) =
+      lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} @{fst fixtureDictionaries} wanted (registry (crossedBState 2))
+    agree 0 = Refl
+    agree 1 = Refl
+    agree 2 = Refl
+    agree 3 = Refl
+    agree 4 = Refl
+    agree 5 = Refl
+    agree (S (S (S (S (S (S later)))))) = Refl
