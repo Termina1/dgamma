@@ -76,3 +76,8 @@ registeredValidity = (Refl, Refl, monitorEveryNativeTarget registeredRun)
 public export
 0 registeredTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) registeredRun
 registeredTrail = nativeTrailOfChain registeredRun
+
+||| Both old front/no-forced-control bits on the actual registered source.
+export
+0 registeredSourceBits : scanFrontDisposition (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail 0 False registeredTrail = (True, True)
+registeredSourceBits = Refl
