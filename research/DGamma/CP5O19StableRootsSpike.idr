@@ -172,3 +172,16 @@ classifyStableRetire nameEq before step actor exact = case observeStableCell (lo
     RootRemoveStep fiber found root wrong => case trans (sym exact) wrong of Refl impossible
     RootRetireStep fiber found root same => case trans (sym exact) same of
       Refl => exclude fiber found root)
+
+classifyStableRemove : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (before : SystemState name key value world error) ->
+  {afterState : SystemState name key value world error} ->
+  (step : Transition before afterState) -> (actor : name) ->
+  (0 exact : transitionAction step = ORemove actor) -> StableRootDecision nameEq step
+classifyStableRemove nameEq before step actor exact = case observeStableCell (lookupFiber @{nameEq} actor (registry before)) of
+  SeenRootCell fiber found root => NativeRoot (RootRemoveStep fiber found root exact)
+  SeenNoRootCell exclude => NativeInternal (\native => case native of
+    RootInsertStep wrong => case trans (sym exact) wrong of Refl impossible
+    RootRetireStep fiber found root wrong => case trans (sym exact) wrong of Refl impossible
+    RootRemoveStep fiber found root same => case trans (sym exact) same of
+      Refl => exclude fiber found root)
