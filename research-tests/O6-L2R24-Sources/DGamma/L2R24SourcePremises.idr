@@ -90,3 +90,8 @@ frontierBirthPosition selected (S (S (S (S (S (S Z)))))) observed = case observe
 frontierBirthPosition selected (S (S (S (S (S (S (S Z))))))) observed = case observed of Refl => Refl
 frontierBirthPosition selected (S (S (S (S (S (S (S (S Z)))))))) observed = case observed of Refl impossible
 frontierBirthPosition selected (S (S (S (S (S (S (S (S (S later))))))))) observed = case observed of Refl impossible
+
+||| The selected catalog entry is a real Root4 insertion at physical 6.
+export
+0 frontierRoot4Member : Elem (MkRootCatalogEntry 6 4 (anchorComponent True)) (scanRootCatalog 0 (snd root5Advanced))
+frontierRoot4Member = Here
