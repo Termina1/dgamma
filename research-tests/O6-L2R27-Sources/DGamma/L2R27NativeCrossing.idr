@@ -78,3 +78,14 @@ public export
 0 realCrossBRun : Transitions (registeredState 0) (crossedBState 2)
 realCrossBRun = appendTransitions beforeRealCrossB (MoreTransitions (fst realCrossBEdges)
   (MoreTransitions (fst (snd realCrossBEdges)) (MoreTransitions (snd (snd realCrossBEdges)) NoTransitions)))
+
+||| Two native orders of the pair at indexed states with the same exact
+||| beginning, and separately checked Root5 continuations.
+export
+0 realCrossBPassage : NativeRootPassage Nat Bool Unit String (\key => Unit) registeredRun realCrossBRun
+realCrossBPassage = MkNativeRootPassage 4 (anchorComponent True) (ORemove 2)
+  (registeredState 9) (registeredState 10) (registeredState 11) (crossedBState 0) (crossedBState 1)
+  beforeRealCrossB (registeredEdge 9) (registeredEdge 10) (fst realCrossBEdges) (fst (snd realCrossBEdges))
+  (MoreTransitions (registeredEdge 11) NoTransitions) (MoreTransitions (snd (snd realCrossBEdges)) NoTransitions)
+  (nativeTrailOfChain (MoreTransitions (registeredEdge 11) NoTransitions))
+  (nativeTrailOfChain (MoreTransitions (snd (snd realCrossBEdges)) NoTransitions)) Refl Refl Refl Refl Refl Refl Refl
