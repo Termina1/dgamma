@@ -71,3 +71,13 @@ secondHopAdmitted = MkAdmittedDistanceMove 4 (anchorComponent True)
   where
     0 notRoot : Not (the Nat 0 = 4)
     notRoot Refl impossible
+
+||| The exact old relation does reach ZERO by two native moves. This is
+||| only the scalar iteration, not the original phase-bearing result.
+export
+0 registeredScalarIterationToZero :
+  (DistanceIteration (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail (nativeTrailOfChain secondHopRun),
+   totalDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (nativeTrailOfChain secondHopRun) = 0)
+registeredScalarIterationToZero =
+  (IterationMove realCrossBOldAdmitted (IterationMove secondHopAdmitted (IterationDone (nativeTrailOfChain secondHopRun))),
+   afterDistanceEquation secondHopAdmitted)
