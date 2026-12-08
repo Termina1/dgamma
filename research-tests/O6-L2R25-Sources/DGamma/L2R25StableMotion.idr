@@ -177,3 +177,14 @@ underStableHead {ne} {edge} frame {before} (StableHop via local external endpoin
   StableHop (applyStableHead frame via) (frameNativePassage (MoreTransitions edge NoTransitions) local)
     (sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne (MoreTransitions edge NoTransitions)) external)
     endpoint (headPreservesOne frame before via one) (underStableHead frame more)
+
+||| Forget only the singled-out root of the local square. The same source
+||| class can be transferred by the square's exact child-label observation.
+public export
+0 stabilizeForeign : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} -> {eligible : name -> Type} ->
+  {start, end : SystemState name key value world error} ->
+  (step : ForeignRetire name key world error value ne ke root owner start end) ->
+  (0 member : eligible (retiredChild step)) -> StableDelay name key world error value ne ke owner eligible start end
+stabilizeForeign step member = MkStableDelay (retiredChild step) (retiredPayload step) member
+  (retireFound step) (retireParent step) (retireSourceValid step) (retireChecked step)
