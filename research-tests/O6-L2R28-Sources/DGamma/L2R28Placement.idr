@@ -114,3 +114,17 @@ regroupedPlaced = MkPlacedBundle (OInsert 4 Root (anchorComponent True)) 10 memb
       (MkLocatedActionOccurrence (controlScheduleState True 3) (controlScheduleState True 4) NoTransitions
         (controlScheduleEdge True 3) (MoreTransitions (controlScheduleEdge True 4) NoTransitions) Refl Refl)
       10 Refl Refl reflexive (LTESucc (lteSuccRight reflexive))
+
+||| Both members—including the independently decoded second birth—are
+||| placed on exactly this native trail in the frozen production grammar.
+export
+0 regroupedProductionMembers :
+  (DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (controlScheduleRun True) (OInsert 4 Root (anchorComponent True)) 10,
+   DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (controlScheduleRun True) (OInsert 5 Root (anchorComponent False)) 11)
+regroupedProductionMembers =
+  (productionBundleMember (placedCatalogCoverage regroupedPlaced (MkRootCatalogEntry 10 4 (anchorComponent True))
+    (replace {p = Elem (MkRootCatalogEntry 10 4 (anchorComponent True))} (sym regroupedPlacedCatalog) Here)),
+   productionBundleMember (placedCatalogCoverage regroupedPlaced (MkRootCatalogEntry 11 5 (anchorComponent False))
+    (replace {p = Elem (MkRootCatalogEntry 11 5 (anchorComponent False))} (sym regroupedPlacedCatalog) (There Here))))
