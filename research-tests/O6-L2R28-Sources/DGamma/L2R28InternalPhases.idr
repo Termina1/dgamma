@@ -53,3 +53,11 @@ export
 0 regroupedPhaseChecks : prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries)
   (controlScheduleTrail True) (controlScheduleTrail True) = True
 regroupedPhaseChecks = Refl
+
+export
+0 regroupedPhases : (entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+  (0 member : Elem entry (scanRootCatalog 0 (controlScheduleTrail True))) ->
+  (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True) (catalogOrdinal entry)) ->
+  ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True) entry
+regroupedPhases = prefixTestsProduceForcedFamily (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (controlScheduleTrail True) (controlScheduleTrail True) NoTransitions Refl regroupedPhaseChecks
