@@ -128,3 +128,38 @@ scanActualLastLeaf {name} {key} {world} {error} {value} ne ke owner a seed comp 
                 (cong (appendTransitions (ownerBody stem)) exact))))
             (sym (appendTransitionsAssociative (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem))
               (releaseRouteTrace run))))
+
+||| Reorder once and certify that very native A-last result, not a second
+||| invocation of P22 or equality to an independent normalizer. Includes
+||| the exact old scanned placement and real phases only on the terminal
+||| root group; it is not CanonicalInputPlacement or whole-prefix phase.
+export
+0 deferAndScanOwnedRoots : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, a, seed : name) -> (comp : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) -> (siblings : List name) ->
+  {roots : List (name, Component key value world error)} -> {initial, final : SystemState name key value world error} ->
+  (stem : OpenBeforeSiblingReleases name key world error value ne ke owner initial (MkSystemState ambient source)) ->
+  (aReady : ReadyLeaf name key world error value ne owner a source) ->
+  (roster : LeafRoster {name} {key} {world} {error} {value} ne owner source siblings) -> (0 uniqueA : Not (Elem a siblings)) ->
+  (shared : key) -> (0 fromA : Elem shared (dependencies (componentProvisions (fiberComponent (leafFiber aReady))))) ->
+  (0 fromSeed : Elem shared (dependencies (componentProvisions comp))) ->
+  (original : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (a :: siblings) ((seed, comp) :: roots) final) ->
+  (0 originalActive : supportedActiveAt {name} {key} {world} {error} {value} @{ne} owner final = True) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  (destination : SystemState name key value world error **
+    reordered : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (siblings ++ [a]) ((seed, comp) :: roots) destination **
+    (ReleaseBraid {name} {key} {world} {error} {value} ne (length siblings) {start = initial}
+      (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+        (releaseRouteTrace original))
+      (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+        (releaseRouteTrace reordered)),
+     ScannedTerminalGroup name key world error value ne ke owner ((seed, comp) :: roots)
+       (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+         (releaseRouteTrace reordered))))
+deferAndScanOwnedRoots ne ke owner a seed comp ambient source siblings stem aReady roster uniqueA shared fromA fromSeed original originalActive valid =
+  case deferRelease ne ke owner ambient source a siblings original aReady roster uniqueA valid of
+    (destination ** route ** connected) =>
+      (destination ** route **
+        (braidWithNativePrefix (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem))) connected,
+         scanActualLastLeaf ne ke owner a seed comp ambient source siblings stem aReady roster uniqueA shared fromA fromSeed route
+           (trans (sym (activeByExtensional ne owner (braidExtensional ne connected))) originalActive)))
