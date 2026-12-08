@@ -8,6 +8,8 @@ import DGamma.CP3
 import DGamma.Metatheory
 import DGamma.Section3Example
 import DGamma.CP5O19RootInputSeparationSpike
+import DGamma.CP5O19AttachedPairsSpike
+import DGamma.Unified
 import DGamma.CP5O19StableAlignmentSpike
 import DGamma.CP5O19StableOperationalSpike
 import DGamma.R215StableDual
@@ -86,3 +88,15 @@ export
 r215LeftOriginalBoundary = MoreTransitions
   (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 6) ORemoveTag Refl)
   (MoreTransitions (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (LBegin 0) LBeginTag Refl) NoTransitions)
+
+||| Native SAME external word on the checked local OA/AO passage: actual
+||| Root lookup both before and after the other actor's opening. This is
+||| one edge crossing from the selected blocks, not their complete product.
+export
+0 r215LeftBoundarySameExternal : SameExternalOrchestration (the (DecEq Nat) %search)
+  r215LeftOriginalBoundary r213LeftTailControlPassage
+r215LeftBoundarySameExternal = SkipRightInternal _ _ (\root => absurd (o19AttachedRootNonLifecycle root))
+  (MatchExternalInput (ORemove 6) _ _
+    (RootRemoveStep (retireFiber (freshFiber providerComponent Root)) Refl Refl Refl) _ _
+    (RootRemoveStep (retireFiber (freshFiber providerComponent Root)) Refl Refl Refl) Refl Refl
+    (SkipLeftInternal _ _ (\root => absurd (o19AttachedRootNonLifecycle root)) SameExternalOrchestrationEnd))
