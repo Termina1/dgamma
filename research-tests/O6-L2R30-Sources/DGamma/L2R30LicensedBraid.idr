@@ -40,3 +40,14 @@ public export
 0 licensedALeaf : ReadyLeaf Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) 0 1
     (registry (controlScheduleState False 1))
 licensedALeaf = MkReadyLeaf (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Refl Refl Refl Refl
+
+public export
+0 licensedBRoster : LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  (fst fixtureDictionaries) 0 (registry (controlScheduleState False 1)) [2]
+licensedBRoster = LeafRosterMore
+  (MkReadyLeaf (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))) Refl Refl Refl Refl Refl)
+  absent LeafRosterEnd
+  where
+    0 absent : Not (Elem (the Nat 2) [])
+    absent Here impossible
+    absent (There _) impossible
