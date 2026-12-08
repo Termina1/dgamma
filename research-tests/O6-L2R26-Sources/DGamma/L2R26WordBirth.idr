@@ -43,3 +43,37 @@ declarationAtNativeBirth {first} {last} ne actor parent comp (Fired writer ke ac
   Refl => cong declarationView (trans (lookupFiberDecEqCoherent ne writer actor (registry last))
     (oInsertResultLookup writer ke actor parent comp first last tag
       (checkedActionProjects writer ke (OInsert actor parent comp) first last tag checked)))
+
+||| Following checked foreign edges and own Retires preserves the birth's
+||| static parent and component until the actual selected release source.
+export
+0 declarationFromWordBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {run : Transitions first last} ->
+  (ne : DecEq name) -> (actor : name) -> (parent : Parent name) -> (comp : Component key value world error) ->
+  (before, afterLabels : List (Action name key value world error)) ->
+  {labels : List (Action name key value world error)} -> NativeLabelSpine run labels ->
+  (0 exact : labels = before ++ OInsert actor parent comp :: afterLabels) ->
+  (0 safe : All (\action => Either (Not (actor = actionOwner action)) (action = ORetire actor)) afterLabels) ->
+  declarationAt ne actor last = Just (parent, comp)
+declarationFromWordBirth ne actor parent comp [] afterLabels (ReadNothing state) exact safe = absurd exact
+declarationFromWordBirth ne actor parent comp (_ :: earlier) afterLabels (ReadNothing state) exact safe = absurd exact
+declarationFromWordBirth {name} {key} {world} {error} {value} ne actor parent comp [] afterLabels (ReadOne _ edge atBirth more) exact safe =
+  case consInjective exact of
+    (birthLabel, suffixLabels) => trans (keep more (replace {p = All (\action => Either (Not (actor = actionOwner action)) (action = ORetire actor))}
+        (sym suffixLabels) safe)) (declarationAtNativeBirth ne actor parent comp edge (trans atBirth birthLabel))
+  where
+    0 keep : {source, end : SystemState name key value world error} -> {tailRun : Transitions source end} ->
+      {labels : List (Action name key value world error)} -> NativeLabelSpine tailRun labels ->
+      (0 accepted : All (\action => Either (Not (actor = actionOwner action)) (action = ORetire actor)) labels) ->
+      declarationAt ne actor end = declarationAt ne actor source
+    keep (ReadNothing state) [] = Refl
+    keep {source} (ReadOne {mid} action step actual next) (choice :: choices) =
+      trans (keep next choices) (stepLaw choice)
+      where
+        0 stepLaw : (0 which : Either (Not (actor = actionOwner action)) (action = ORetire actor)) ->
+          declarationAt ne actor mid = declarationAt ne actor source
+        stepLaw (Left foreign) = cong declarationView (foreignLookupSeenAcrossNative ne actor step
+          (\eq => foreign (trans eq (cong actionOwner actual))))
+        stepLaw (Right eq) = retireRetainsDeclaration ne actor step (trans actual eq)
+declarationFromWordBirth ne actor parent comp (_ :: earlier) afterLabels (ReadOne _ edge label more) exact safe =
+  declarationFromWordBirth ne actor parent comp earlier afterLabels more (snd (consInjective exact)) safe
