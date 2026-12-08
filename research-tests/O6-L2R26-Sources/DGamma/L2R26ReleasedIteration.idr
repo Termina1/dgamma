@@ -71,3 +71,21 @@ phaseFromOwnedCompaction {name} {key} {world} {error} {value} {ne} {ke} {owner} 
     steps = ownedDistanceIteration {ne} {ke} {owner} {seed} {seedComp} base ready seedCheck (ownedPath result)
     0 bits : scanFrontDisposition ne ke finalTrail 0 False finalTrail = (True, True)
     bits = stableReleaseFrontBits {ne} {ke} {owner} {seed} {seedComp} base ready seedCheck (ownedSchedule result)
+
+||| The legacy and stronger paths, placement and every production member
+||| share the same reached trail, not independently constructed targets.
+public export
+record PlacedStableIteration (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key)
+  {initial, final : SystemState name key value world error} {trace : Transitions initial final}
+  (source : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) (cut : Nat) where
+  constructor MkPlacedStableIteration
+  stablePhaseResult : PhaseIterationResult name key world error value ne ke source
+  stablePathSteps : Nat
+  0 stableFullPhases : RetirePhasePath ne ke stablePathSteps source (iterationTrail stablePhaseResult)
+  0 stableExternalOrder : SameExternalOrchestration ne trace (iterationTrace stablePhaseResult)
+  stablePlacement : PlacedBundle name key world error value ne ke (iterationTrail stablePhaseResult) cut
+  0 stableMemberCoverage : (item : RootCatalogEntry name key world error value) ->
+    (0 appears : Elem item (scanRootCatalog 0 (iterationTrail stablePhaseResult))) ->
+    DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke (iterationTrace stablePhaseResult)
+      (OInsert (catalogRoot item) Root (catalogComponent item)) (catalogOrdinal item)
