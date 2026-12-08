@@ -238,3 +238,15 @@ twoDelayDistances {name} {key} {world} {error} {value} {ne} {ke} {seed} {second}
     0 vector : map (\e => rootDistance ne ke actual (catalogOrdinal e)) (scanRootCatalog 0 actual) = [0, p, q+p]
     vector = trans (cong (map (\e => rootDistance ne ke actual (catalogOrdinal e))) actualCatalog)
       (cong2 (::) firstDistance (cong2 (::) nextDistance (cong (:: []) thirdDistance)))
+
+||| Actual coordinates of the two kinds of native one-cell motion.
+||| A second-root move leaves the third absolute slot and distance fixed;
+||| both kinds decrease the old total sum by exactly one on this class.
+export
+0 twoDelayDropArithmetic : (p, q : Nat) ->
+  (q + S p = S q + p,
+   S p + (q + S p) = S (p + (S q + p)),
+   p + (S q + p) = S (p + (q + p)))
+twoDelayDropArithmetic p q =
+  (sym (plusSuccRightSucc q p), cong (\later => S (p + later)) (sym (plusSuccRightSucc q p)),
+   sym (plusSuccRightSucc p (q+p)))
