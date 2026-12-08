@@ -72,3 +72,56 @@ public export
   StableDelay name key world error value ne ke owner eligible newFirst newLast
 copyDelayWitness edge same valid checked = MkStableDelay (childName edge) (childBefore edge) (childEligible edge)
   (trans (sym (extensionalLookup same (childName edge))) (childLookup edge)) (childOwned edge) valid checked
+
+||| Replay the remaining checked word, including independently delayed
+||| roots and a final arbitrary retire suffix. Root guards are RE-derived
+||| from actual unique entries by the R23 replay kernel, not copied blindly.
+export
+0 replayStableSchedule : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, oldFirst, oldEnd : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {source : Transitions oldFirst oldEnd} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  (current : SystemState name key value world error) -> (sourceRun : StableSchedule ne ke owner eligible base n source) ->
+  (0 same : RegistryExtensional name key world error value ne oldFirst current) ->
+  (0 valid : registryWellFormed @{ne} @{ke} current = True) ->
+  StableReplay name key world error value ne ke owner eligible {current} base n sourceRun
+replayStableSchedule ne ke current (StableEnd state) same valid =
+  MkStableReplay current NoTransitions (StableEnd current) Refl SameExternalOrchestrationEnd same Refl
+replayStableSchedule {name} {key} {world} {error} {value} {owner} {eligible} {base} ne ke current
+  (StableWait {n} {first} {mid} {rest} edge later) same valid =
+  case checkedRetireAcrossExtensional ne ke (childName edge) first mid current ORetireTag (delayChecked edge) same valid of
+    MkCheckedExtensionalStep newMid checked nextSame =>
+      finish newMid (copyDelayWitness edge same valid checked) Refl
+        (replayStableSchedule ne ke newMid later nextSame
+          (checkedActionTargetValid ne ke (ORetire (childName edge)) current newMid ORetireTag checked))
+  where
+    0 finish : (newMid : SystemState name key value world error) ->
+      (newEdge : StableDelay name key world error value ne ke owner eligible current newMid) ->
+      (0 sameChild : childName edge = childName newEdge) ->
+      StableReplay name key world error value ne ke owner eligible {current = newMid} base n later ->
+      StableReplay name key world error value ne ke owner eligible {current} base n (StableWait edge later)
+    finish newMid newEdge sameChild (MkStableReplay last copy copied word external endpoint measure) =
+      MkStableReplay last (MoreTransitions (delayEdge newEdge) copy) (StableWait newEdge copied)
+        (trans (cong (ORetire (childName edge) ::) word) (cong (\c => ORetire c :: chainWord copy) sameChild))
+        (SkipLeftInternal (delayEdge edge) rest (stableDelayInternal edge)
+          (SkipRightInternal (delayEdge newEdge) copy (stableDelayInternal newEdge) external)) endpoint (trans (waitSum edge later) (trans (cong (n +) measure) (sym (waitSum newEdge copied))))
+replayStableSchedule {name} {key} {world} {error} {value} {owner} {eligible} {base} ne ke current
+  (StableBirth {n} {first} {mid} {rest} root comp checked noRelease foreign separate later) same valid =
+  case replayRootBirth ne ke root comp first mid current checked same valid of
+    MkCheckedExtensionalStep born copyCheck nextSame => finish born copyCheck
+      (replayStableSchedule ne ke born later nextSame
+        (checkedActionTargetValid ne ke (OInsert root Root comp) current born OInsertTag copyCheck))
+  where
+    0 finish : (born : SystemState name key value world error) ->
+      (0 copyCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) current = Just (OInsertTag, born)) ->
+      StableReplay name key world error value ne ke owner eligible {current = born} base n later ->
+      StableReplay name key world error value ne ke owner eligible {current} base (S n)
+        (StableBirth {first} {mid} root comp checked noRelease foreign separate later)
+    finish born copyCheck (MkStableReplay last copy copied word external endpoint measure) =
+      MkStableReplay last (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag copyCheck) copy)
+        (StableBirth root comp copyCheck noRelease foreign separate copied)
+        (cong (OInsert root Root comp ::) word)
+        (MatchExternalInput (OInsert root Root comp) (Fired ne ke (OInsert root Root comp) OInsertTag checked) rest (RootInsertStep Refl)
+          (Fired ne ke (OInsert root Root comp) OInsertTag copyCheck) copy (RootInsertStep Refl) Refl Refl external) endpoint (trans (birthSum {first} {mid} root comp checked noRelease foreign separate later)
+          (trans measure (sym (birthSum {first = current} {mid = born} root comp copyCheck noRelease foreign separate copied))))
