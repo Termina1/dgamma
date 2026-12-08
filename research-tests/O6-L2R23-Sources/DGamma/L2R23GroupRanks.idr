@@ -1,0 +1,68 @@
+module DGamma.L2R23GroupRanks
+
+import Builtin
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R20RetireScans
+import DGamma.L2R22ArbitraryGroup
+import DGamma.L2R22GroupMeasure
+import Data.Bool
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Every member's actual old scanner maximum is the immutable release
+||| cut. This is obtained from the native group source, not a phase oracle.
+export
+0 nativeGroupCommonAnchor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, owner : name} -> {seedComp : Component key value world error} ->
+  {initial, boundary, first, last : SystemState name key value world error} ->
+  {pre : Transitions initial boundary} -> {post : Transitions first last} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (run : ObservedGroupTail name key world error value ne ke base post) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (scanRootCatalog 0 (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck run))) ->
+  anchorOf ne ke (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck run)
+    (catalogOrdinal entry) = Just (S (soleReleaseSlot ready))
+nativeGroupCommonAnchor {name} {key} {world} {error} {value} {ne} {ke} {seed} {seedComp} {pre} {post} base ready seedCheck run entry member =
+  inheritedAnchorAt ne ke whole seedEntry restEntries (soleReleaseSlot ready) (catalogOrdinal entry)
+    catalog (seedLe entry (replace {p = Elem entry} catalog member)) release noOther
+  where
+    0 whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions pre (MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) post))
+    whole = orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck run
+    0 seedEntry : RootCatalogEntry name key world error value
+    seedEntry = MkRootCatalogEntry (transitionCount pre + 0) seed seedComp
+    0 restEntries : List (RootCatalogEntry name key world error value)
+    restEntries = scanRootCatalog (S (catalogOrdinal seedEntry)) (observedGroupTrail run)
+    0 catalog : scanRootCatalog 0 whole = seedEntry :: restEntries
+    catalog = fst (orderedWholeScans base ready seedCheck run seedComp (catalogOrdinal seedEntry))
+    0 release : scanReleaseOrdinals ne ke seedComp 0 (catalogOrdinal seedEntry) whole = [soleReleaseSlot ready]
+    release = trans (snd (orderedWholeScans base ready seedCheck run seedComp (catalogOrdinal seedEntry)))
+      (soleCompletedRelease ready (catalogOrdinal seedEntry) (lteAddRight (transitionCount pre)))
+    0 noOther : (r : RootCatalogEntry name key world error value) -> (0 found : Elem r restEntries) ->
+      scanReleaseOrdinals ne ke (catalogComponent r) 0 (catalogOrdinal r) whole = []
+    noOther r found = trans (snd (orderedWholeScans base ready seedCheck run (catalogComponent r) (catalogOrdinal r)))
+      (snd (actualLaterMembers run (S (catalogOrdinal seedEntry)) r found) (catalogOrdinal r))
+    0 seedLe : (r : RootCatalogEntry name key world error value) -> (0 found : Elem r (seedEntry :: restEntries)) ->
+      LTE (catalogOrdinal seedEntry) (catalogOrdinal r)
+    seedLe _ Here = reflexive
+    seedLe r (There found) = lteSuccLeft (fst (actualLaterMembers run (S (catalogOrdinal seedEntry)) r found))
