@@ -81,3 +81,17 @@ data NativeLabelSpine : {name, key, world, error : Type} -> {value : key -> Type
     (event : Action name key value world error) -> (edge : Transition first mid) ->
     (0 exact : transitionAction edge = event) ->
     NativeLabelSpine tail steps -> NativeLabelSpine (MoreTransitions edge tail) (event :: steps)
+
+||| Turn the old move's honest native word equation into actual observed
+||| edges, with no hypothesis of the same original native prefix.
+export
+0 readNativeWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (labels : List (Action name key value world error)) -> (0 exact : nativeActionWord trail = labels) ->
+  NativeLabelSpine trace labels
+readNativeWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) [] exact = ReadNothing state
+readNativeWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) (_ :: _) exact = absurd exact
+readNativeWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke a tag checked) rest tail) [] exact = absurd exact
+readNativeWord (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke a tag checked) rest tail) (b :: labels) exact =
+  ReadOne b (Fired ne ke a tag checked) (fst (consInjective exact)) (readNativeWord tail labels (snd (consInjective exact)))
