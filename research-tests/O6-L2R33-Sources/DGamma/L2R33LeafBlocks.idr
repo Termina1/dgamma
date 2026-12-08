@@ -28,3 +28,9 @@ secondLeafTrace : {0 source : SystemState Nat Bool (\key => Unit) Unit String} -
 secondLeafTrace ext =
   MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 5) LBeginTag (begin5Checked ext))
     (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LAdvance 5) LFinishTag (finish5Checked ext)) NoTransitions)
+
+export
+0 noFirstLeafLifeDuringSecond : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (ext : LeafActivations source) -> NoLifecycleBy 4 (secondLeafTrace ext)
+noFirstLeafLifeDuringSecond ext = NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible)
+  (NoLifecycleByStep _ _ (\_, eq => case eq of Refl impossible) NoLifecycleByEnd)
