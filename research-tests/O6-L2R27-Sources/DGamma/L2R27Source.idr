@@ -87,3 +87,12 @@ registeredSourceBits = Refl
 export
 0 registeredPhaseAdmission : prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail registeredTrail = True
 registeredPhaseAdmission = Refl
+
+||| Construct every genuinely forced source phase from actual native cuts.
+export
+0 registeredPhases : (entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+  (0 member : Elem entry (scanRootCatalog 0 registeredTrail)) ->
+  (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail (catalogOrdinal entry)) ->
+  ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail entry
+registeredPhases = prefixTestsProduceForcedFamily (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail registeredTrail
+  NoTransitions Refl registeredPhaseAdmission
