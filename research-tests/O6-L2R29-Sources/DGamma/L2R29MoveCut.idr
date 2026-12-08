@@ -30,3 +30,10 @@ export
   chainWord (beforeActionOccurrence birth) = take cut (nativeActionWord trail)
 physicalBirthPrefix {run} trail birth cut atCut = trans (physicalPrefixLabels birth)
   (trans (cong (\slot => take slot (chainWord run)) atCut) (cong (take cut) (sym (trailChainWord trail))))
+
+||| Component observation of an OInsert label (no Component DecEq needed).
+public export
+birthDeclaration : {name, key, world, error : Type} -> {value : key -> Type} ->
+  Action name key value world error -> Maybe (Component key value world error)
+birthDeclaration (OInsert _ _ component) = Just component
+birthDeclaration _ = Nothing
