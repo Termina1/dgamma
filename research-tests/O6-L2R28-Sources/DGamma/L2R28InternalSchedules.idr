@@ -104,3 +104,8 @@ public export
 controlScheduleSuffix order = MoreTransitions (controlScheduleEdge order 0) (MoreTransitions (controlScheduleEdge order 1)
   (MoreTransitions (controlScheduleEdge order 2) (MoreTransitions (controlScheduleEdge order 3)
     (MoreTransitions (controlScheduleEdge order 4) NoTransitions))))
+
+public export
+0 controlScheduleRun : (order : Bool) -> Transitions (registeredState 0) (controlScheduleState order 5)
+controlScheduleRun False = appendTransitions commonControlPrefix (controlScheduleSuffix False)
+controlScheduleRun True = appendTransitions commonControlPrefix (controlScheduleSuffix True)
