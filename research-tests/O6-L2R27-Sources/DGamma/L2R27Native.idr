@@ -88,3 +88,19 @@ registeredState = states
     states 10 = removedB
     states 11 = rootA
     states _ = rootB
+
+||| Physical input labels.
+public export
+registeredAction : Fin 12 -> Action Nat Bool (\key => Unit) Unit String
+registeredAction 0 = OInsert 0 Root registeredParent
+registeredAction 1 = LBegin 0
+registeredAction 2 = OInsert 1 (ChildOf 0) (anchorComponent True)
+registeredAction 3 = LAdvance 0
+registeredAction 4 = OInsert 2 (ChildOf 0) (anchorComponent False)
+registeredAction 5 = LAdvance 0
+registeredAction 6 = ORetire 1
+registeredAction 7 = ORemove 1
+registeredAction 8 = ORetire 2
+registeredAction 9 = ORemove 2
+registeredAction 10 = OInsert 4 Root (anchorComponent True)
+registeredAction 11 = OInsert 5 Root (anchorComponent False)
