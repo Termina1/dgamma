@@ -161,3 +161,26 @@ rootTapeLocatedAtRank (TapeExternal head rest external tail) (There pos) =
     (MkLocatedActionOccurrence source target earlier step later exact split ** (root, ordinal)) =>
       (MkLocatedActionOccurrence source target (MoreTransitions head earlier) step later exact
         (cong (MoreTransitions head) split) ** (root, cong S ordinal))
+
+||| Pairwise order transport for actual external events. The right locations
+||| here need not be owned by the renamings of the left block owners.
+export
+0 nativeRootPairTransport : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {leftFirst, leftLast, rightFirst, rightLast : SystemState name key value world error} ->
+  {left : Transitions leftFirst leftLast} -> {right : Transitions rightFirst rightLast} ->
+  {xs, ys : List (Action name key value world error)} ->
+  {firstAction, secondAction : Action name key value world error} ->
+  (same : SameExternalOrchestration nameEq left right) ->
+  (leftTape : StableRootTape nameEq left xs) -> (rightTape : StableRootTape nameEq right ys) ->
+  (earlier : Elem firstAction xs) -> (later : Elem secondAction xs) ->
+  LT (elemToNat earlier) (elemToNat later) ->
+  (earlierRight : Elem firstAction ys ** laterRight : Elem secondAction ys **
+    (elemToNat earlierRight = elemToNat earlier, elemToNat laterRight = elemToNat later,
+     LT (rootTapeOrdinal rightTape earlierRight) (rootTapeOrdinal rightTape laterRight)))
+nativeRootPairTransport same leftTape rightTape earlier later ordered =
+  case transportRootRank (sameNativeRootWord same leftTape rightTape) earlier of
+    (earlierRight ** firstEq) => case transportRootRank (sameNativeRootWord same leftTape rightTape) later of
+      (laterRight ** secondEq) => (earlierRight ** laterRight ** (firstEq, secondEq,
+        rootTapeOrdinalsIncrease rightTape earlierRight laterRight
+          (replace {p = \end => LT (elemToNat earlierRight) end} (sym secondEq)
+            (replace {p = \start => LT start (elemToNat later)} (sym firstEq) ordered))))
