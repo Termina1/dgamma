@@ -41,3 +41,22 @@ export
   ForeignRetire name key world error value ne ke afterRoot owner source end
 retireForLaterRoot (MkForeignRetire child payload found parent oldForeign oldOther valid checked) foreign other =
   MkForeignRetire child payload found parent foreign other valid checked
+
+||| Two later native births after an immutable seed cut. All three native
+||| child-Retire runs are physically counted, and the final one is not a
+||| delay of any birth. Names/components are fixed across a motion.
+public export
+record TwoBirthRun (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (second, third, owner : name)
+  (secondComp, thirdComp : Component key value world error)
+  (beforeCount, betweenCount, afterCount : Nat) (first : SystemState name key value world error) where
+  constructor MkTwoBirthRun
+  beforeSecond, afterSecond, beforeThird, afterThird, runEnd : SystemState name key value world error
+  beforeSecondTrace : Transitions first beforeSecond
+  beforeSecondRun : RetireSpine ne ke second owner beforeCount beforeSecondTrace
+  0 secondCheck : checkedApplyAction @{ne} @{ke} (OInsert second Root secondComp) beforeSecond = Just (OInsertTag, afterSecond)
+  beforeThirdTrace : Transitions afterSecond beforeThird
+  beforeThirdRun : RetireSpine ne ke third owner betweenCount beforeThirdTrace
+  0 thirdCheck : checkedApplyAction @{ne} @{ke} (OInsert third Root thirdComp) beforeThird = Just (OInsertTag, afterThird)
+  afterThirdTrace : Transitions afterThird runEnd
+  afterThirdRun : RetireSpine ne ke third owner afterCount afterThirdTrace
