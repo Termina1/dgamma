@@ -88,3 +88,18 @@ orderedControlUsesLocalHistory {name} {key} {world} {error} {value} order root s
       case derive following n at of
         Left earlier => Left earlier
         Right born => Right (prepend born)
+
+||| The frozen attached wrapper starts the bundle with `[]`. Every control
+||| of a root therefore has an earlier root birth inside that SAME bundle.
+||| There is no analogous claim for child controls in the owner core.
+export
+0 attachedRootControlHasEarlierOwnBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {actor : name} -> {first, cut, start, end : SystemState name key value world error} ->
+  {core : Transitions first cut} -> {bundle : Transitions start end} ->
+  (order : DGamma.CP3.OrderedForcedRootBundle ne actor core [] bundle) ->
+  (root : name) -> (slot : Nat) ->
+  (0 actual : Either (nativeActionAt slot bundle = Just (ORetire root)) (nativeActionAt slot bundle = Just (ORemove root))) ->
+  EarlierPhysicalBundleBirth bundle root slot
+attachedRootControlHasEarlierOwnBirth order root slot actual = case orderedControlUsesLocalHistory order root slot actual of
+  Left absent => absurd absent
+  Right born => born
