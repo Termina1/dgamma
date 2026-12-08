@@ -65,3 +65,32 @@ stableMappedCarriers renaming lhs rhs matching =
 0 strictOrdinalSelfImpossible : (point : Nat) -> Not (LT point point)
 strictOrdinalSelfImpossible Z (LTESucc prf) impossible
 strictOrdinalSelfImpossible (S point) (LTESucc earlier) = strictOrdinalSelfImpossible point earlier
+
+||| Restricted structural sufficiency: ordering the same roster by the same
+||| actual anchor ordinals forces order equality. Does not invent a name Ord
+||| and does not derive right-anchor monotonicity from support membership.
+export
+0 commonAnchorsDetermineOrder : {a : Type} -> (idEq : DecEq a) -> (anchor : a -> Nat) ->
+  (xs, ys : List a) ->
+  ((item : a) -> Elem item xs -> Elem item ys) -> ((item : a) -> Elem item ys -> Elem item xs) ->
+  ((earlier, later : a) -> BeforeIn earlier later xs -> LT (anchor earlier) (anchor later)) ->
+  ((earlier, later : a) -> BeforeIn earlier later ys -> LT (anchor earlier) (anchor later)) -> xs = ys
+commonAnchorsDetermineOrder idEq anchor [] [] to from leftOrder rightOrder = Refl
+commonAnchorsDetermineOrder idEq anchor [] (y :: ys) to from leftOrder rightOrder = void (absurd (from y Here))
+commonAnchorsDetermineOrder idEq anchor (x :: xs) [] to from leftOrder rightOrder = void (absurd (to x Here))
+commonAnchorsDetermineOrder idEq anchor (x :: xs) (y :: ys) to from leftOrder rightOrder =
+  case decEq @{idEq} x y of
+    Yes Refl => cong (x ::) (commonAnchorsDetermineOrder idEq anchor xs ys
+      (\item, pos => case to item (There pos) of
+        Here => void (strictOrdinalSelfImpossible (anchor x) (leftOrder x x (BeforeHere pos)))
+        There tail => tail)
+      (\item, pos => case from item (There pos) of
+        Here => void (strictOrdinalSelfImpossible (anchor x) (rightOrder x x (BeforeHere pos)))
+        There tail => tail)
+      (\earlier, later, before => leftOrder earlier later (BeforeThere before))
+      (\earlier, later, before => rightOrder earlier later (BeforeThere before)))
+    No different => case (to x Here, from y Here) of
+      (Here, _) => void (different Refl)
+      (_, Here) => void (different Refl)
+      (There xin, There yin) => void (strictOrdinalSelfImpossible (anchor x)
+        (transitive (leftOrder x y (BeforeHere yin)) (lteSuccLeft (rightOrder y x (BeforeHere xin)))))
