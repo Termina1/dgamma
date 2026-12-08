@@ -146,3 +146,14 @@ controlScheduleExternal True = sameExternalAppendSpike (fst fixtureDictionaries)
  (MatchExternalInput (registeredAction 11) (registeredEdge 11) NoTransitions (RootInsertStep Refl)
    (controlScheduleEdge True 4) NoTransitions (RootInsertStep Refl) Refl Refl
    SameExternalOrchestrationEnd))))))))
+
+||| Native profile on the B-then-A release order: the later independent
+||| B provision inherits A's larger all-catalog anchor. Root0 remains in
+||| the complete catalog and is NOT part of the attached group.
+export
+0 regroupedProfile :
+  (scanRootCatalog 0 (controlScheduleTrail True) =
+    [MkRootCatalogEntry 0 0 registeredParent, MkRootCatalogEntry 10 4 (anchorComponent True), MkRootCatalogEntry 11 5 (anchorComponent False)],
+   map (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True)) [0, 10, 11] = [Nothing, Just 10, Just 10],
+   map (rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleTrail True)) [0, 10, 11] = [0, 0, 0])
+regroupedProfile = (Refl, Refl, Refl)
