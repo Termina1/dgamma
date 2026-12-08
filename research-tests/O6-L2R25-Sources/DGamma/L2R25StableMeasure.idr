@@ -245,3 +245,20 @@ export
 compactNativeCost result = sym (trans (stablePathCost (compactMotion result))
   (trans (cong (stableMotionLength (compactMotion result) +) (compactPotentialZero (compactShape result)))
     (plusZeroRightNeutral (stableMotionLength (compactMotion result)))))
+
+||| Original scalar at the endpoints of every genuine hop of this ONE
+||| stable motion, on the same whole native frames used for its phases.
+public export
+0 WholeHopScalars : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} -> {initial, boundary, first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  {from : StableSchedule ne ke owner eligible base n left} -> {to : StableSchedule ne ke owner eligible base n right} ->
+  StableMotion from to -> Type
+WholeHopScalars base seedCheck (StableIdle run) = ()
+WholeHopScalars {ne} {ke} {seed} {seedComp} base seedCheck {from} (StableHop through local external endpoint one more) =
+  (totalDistance ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck from) =
+     S (totalDistance ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck through)),
+   WholeHopScalars {ne} {ke} {seed} {seedComp} base seedCheck more)
