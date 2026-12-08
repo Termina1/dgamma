@@ -119,3 +119,15 @@ export
    ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail 10,
    rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail 10 = 2)
 rawSelectedRoot4 = (There Here, KeyForces {ordinal = 10} (There Here) Refl, Refl)
+
+||| Every earlier member of this actual catalog has old distance zero.
+||| The only earlier entry, Root0, has no anchor (even without forcedness).
+export
+0 rawEarlierPlaced : (entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+  (0 member : Elem entry (scanRootCatalog 0 checkedWholeRawTrail)) -> (0 earlier : LT (catalogOrdinal entry) 10) ->
+  (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail (catalogOrdinal entry)) ->
+  rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail (catalogOrdinal entry) = 0
+rawEarlierPlaced _ Here earlier forced = Refl
+rawEarlierPlaced _ (There Here) earlier forced = absurd (succNotLTEpred earlier)
+rawEarlierPlaced _ (There (There Here)) earlier forced = absurd (succNotLTEpred (lteSuccLeft earlier))
+rawEarlierPlaced _ (There (There (There later))) earlier forced = absurd later
