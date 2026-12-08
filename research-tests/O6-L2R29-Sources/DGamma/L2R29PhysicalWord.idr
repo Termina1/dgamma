@@ -52,3 +52,18 @@ export
   take 2 (drop (length pre) (pre ++ one :: two :: post)) = [one, two]
 pairAfterPrefix [] one two post = Refl
 pairAfterPrefix (_ :: pre) one two post = pairAfterPrefix pre one two post
+
+export
+0 movedPairAtPhysicalCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions initial oldLast} -> {new : Transitions initial newLast} ->
+  {oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  (step : AdmittedDistanceMove name key world error value ne ke oldTrail newTrail) ->
+  (cut : Nat) -> (0 atCut : length (prefixWord step) = cut) ->
+  take 2 (drop cut (nativeActionWord oldTrail)) = [crossedAction step, OInsert (movedRoot step) Root (movedComponent step)]
+movedPairAtPhysicalCut step cut atCut = trans
+  (cong2 (\slot, word => take 2 (drop slot word)) (sym atCut) (oldWordExact step))
+  (pairAfterPrefix (prefixWord step) (crossedAction step)
+    (OInsert (movedRoot step) Root (movedComponent step)) (suffixWord step))
