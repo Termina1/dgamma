@@ -213,3 +213,16 @@ markedBlockRelease {nameEq} {keyEq} trace aligned empty roster unique blocks act
 r216ShiftStrict base x y earlier =
   replace {p = \n => LTE n (base + y)} (sym (plusSuccRightSucc base x))
     (plusLteMonotoneLeft base (S x) y earlier)
+
+export
+0 releaseBeforeForcedRoot :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace} ->
+  (anchor : BlockReleaseAnchor name key world error value nameEq keyEq owner block) ->
+  LT (locatedActionOrdinal (generatedOccurrence (anchorPacket anchor))) (locatedActionOrdinal (anchorRootHit anchor))
+releaseBeforeForcedRoot {block} anchor =
+  replace {p = \n => LT n (locatedActionOrdinal (anchorRootHit anchor))} (sym (anchorAt anchor))
+    (replace {p = LT (transitionCount (prefixToBlockOpening block) + locatedActionOrdinal (releaseOccurrence (anchorSharedRelease anchor)))}
+      (sym (anchorRootAt anchor))
+      (r216ShiftStrict (transitionCount (prefixToBlockOpening block)) _ _ (releaseHitInBounds (releaseOccurrence (anchorSharedRelease anchor)))))
