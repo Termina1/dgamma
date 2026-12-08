@@ -1,0 +1,87 @@
+{
+  "utc": "2026-12-08T09:08:41.994634+00:00",
+  "sourceHead": "9e7ec0d77772fc96ce9fc000edab7070bb6c7fdc",
+  "upstreamAtProposal": "035d5072af0b61e1be0bf5688b4a1bfb988fc17b",
+  "proposedDisposition": "CHECKED-PARTIAL",
+  "changedActiveSources": [
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26BundleControlFixture.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26BundleControls.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26DistanceIteration.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26FourRootIteration.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26OwnedMotion.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26RawCandidate.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26RawSource.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26RawUnique.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26RawValidity.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26ReleasedIteration.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26StableActivity.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26StableFront.idr",
+    "research-tests/O6-L2R26-Sources/DGamma/L2R26WordBirth.idr"
+  ],
+  "proofAccepted": 82,
+  "proofRejected": 22,
+  "cacheRefreshes": 1,
+  "nativeChecks": 119,
+  "archiveSHA256": "06d31aa3bb6d37750e1dbacb15475c4611571e4e41c28c88c652276cf860571d",
+  "archiveMembers": 2083,
+  "closure": 13,
+  "inventory": 879,
+  "edges": 10276,
+  "inheritedPinnedTTCs": 675,
+  "inheritedFullPins": 675,
+  "inheritedOverlayPins": 0,
+  "inheritedBroken": 3,
+  "inheritedBlocked": 139,
+  "retiredDescendants": 34,
+  "productionSeeded": 207,
+  "productionBuilding": 0,
+  "predecessorReview": {
+    "scope": "R25 FULL",
+    "id": "f08faf60"
+  },
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "protected": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "namedHoles": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "CP4SupportSolution": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  }
+}
