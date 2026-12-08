@@ -77,3 +77,8 @@ export
 0 r216ExactLeftRemove :
   (hit : LocatedActionOccurrence (ORemove (the Nat 5)) (licensedTrace r213PairPlan) ** locatedActionOrdinal hit = 6)
 r216ExactLeftRemove = r216LocatedObserved (licensedTrace r213PairPlan) 6 (the (LT 6 18) %search) (ORemove 5) Refl
+
+export
+0 r216ExactRightRemove :
+  (hit : LocatedActionOccurrence (ORemove (the Nat 1)) (licensedTrace r213PairPlan) ** locatedActionOrdinal hit = 14)
+r216ExactRightRemove = r216LocatedObserved (licensedTrace r213PairPlan) 14 (the (LT 14 18) %search) (ORemove 1) Refl
