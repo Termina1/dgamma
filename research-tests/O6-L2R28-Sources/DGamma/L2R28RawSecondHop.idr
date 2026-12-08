@@ -1,0 +1,46 @@
+module DGamma.L2R28RawSecondHop
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R26WordBirth
+import DGamma.L2R27Program
+import DGamma.L2R27Native
+import DGamma.L2R27Source
+import DGamma.L2R27NativeCrossing
+import DGamma.L2R27DepartureNative
+import DGamma.L2R28IntervalObstruction
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Native controls after the previously checked early Root4 and Retire2.
+||| The final registry is constructed from these cuts, not imported.
+public export
+secondHopState : Bool -> SystemState Nat Bool (\key => Unit) Unit String
+secondHopState = cuts
+  where
+    removed : Registry Nat Bool (\key => Unit) Unit String
+    removed = deleteBinding @{fst fixtureDictionaries} 2 (registry (departureCut 1))
+    cuts : Bool -> SystemState Nat Bool (\key => Unit) Unit String
+    cuts False = MkSystemState () removed
+    cuts True = MkSystemState () (insertBinding @{fst fixtureDictionaries} 5
+      (freshFiber (anchorComponent False) Root) removed Refl)
