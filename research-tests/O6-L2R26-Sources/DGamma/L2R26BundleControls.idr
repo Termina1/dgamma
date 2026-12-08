@@ -149,3 +149,14 @@ export
 ownBundleBirthUnderHead root comp edge label why tail (MkBundleOwnedBirth (MkLocatedActionOccurrence source target earlier birth later actual split) member found) =
   MkBundleOwnedBirth (MkLocatedActionOccurrence source target (MoreTransitions edge earlier) birth later actual
     (cong (MoreTransitions edge) split)) member found
+
+||| Native Retire/Remove pair; each cut retains the original evaluator
+||| guard and actual action, not an assumed unavailable production edge.
+public export
+0 bundleRootControlTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, mid, last : SystemState name key value world error} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root : name) ->
+  (0 retireCheck : checkedApplyAction @{ne} @{ke} (ORetire root) first = Just (ORetireTag, mid)) ->
+  (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) -> Transitions first last
+bundleRootControlTrace ne ke root retireCheck removeCheck = MoreTransitions (Fired ne ke (ORetire root) ORetireTag retireCheck)
+  (MoreTransitions (Fired ne ke (ORemove root) ORemoveTag removeCheck) NoTransitions)
