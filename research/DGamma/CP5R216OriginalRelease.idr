@@ -15,6 +15,9 @@ import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5ImmutableBirthMetadataSpike
+import DGamma.CP5ConfluenceRenamingCompositionSpike
+import DGamma.CP5SupportedBirthCoverageSpike
+import DGamma.CP5MatchedBirthMetadataSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5UniqueRawNameDeletion
 import DGamma.CP5R216NativeRelease
@@ -219,3 +222,33 @@ canonicalReleaseToOriginal nameEq keyEq protocol source capital unique packet re
     (aligned, targetUnique) => transportReleaseToOriginal nameEq keyEq source (canonicalTrace (canonicalSchedule capital))
       (replayAligned (chainReplayCapital (capitalPremises capital))) aligned (replayInitialEmpty (chainReplayCapital (capitalPremises capital)))
       unique targetUnique (canonicalOccurrenceCorrespondence capital) packet removal
+
+||| Parent and component of an A9 packet agree with the scanner event only
+||| after both are tied to the same unique child birth in THIS original.
+export
+0 packetEventMetadata :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  AlignedTransitions name key world error value nameEq keyEq trace -> bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq trace) ->
+  (event : RegistrationEvent name key world error value) -> ScannedRegistrationBirth name key world error value Z trace event ->
+  generatedActor packet = eventChild event ->
+  (generatedParent packet = eventParent event,
+   fiberComponent (generatedFiber packet) = eventComponent event,
+   generatedCurrent packet = eventChildGeneration event)
+packetEventMetadata {name} {key} {world} {error} {value} nameEq keyEq trace aligned empty unique packet event scanned child =
+  case generatedControlBirth nameEq keyEq trace aligned empty unique packet of
+    (birth ** stamped) => case uniqueRawBirthMetadata name key world error value nameEq keyEq trace unique
+      (eventChild event) (ChildOf (generatedParent packet)) (ChildOf (eventParent event))
+      (fiberComponent (generatedFiber packet)) (eventComponent event)
+      (replace {p = \actor => LocatedActionOccurrence (OInsert actor (ChildOf (generatedParent packet)) (fiberComponent (generatedFiber packet))) trace}
+        child (generatedRegistrationActionOccurrence birth)) (scannedLocatedBirth scanned) of
+      metadata => (childOfEq (cong fst metadata), cong snd metadata,
+        currentBirthMatchesScannedEvent name key world error value nameEq keyEq trace unique event scanned (generatedCurrent packet)
+          (replace {p = \actor => CurrentGenerationBirth name key world error value trace actor (generatedCurrent packet)} child
+            (generatedPacketCurrentBirth name key world error value nameEq trace packet)))
+  where
+    0 childOfEq : {p, q : name} -> (the (Parent name) (ChildOf p)) = ChildOf q -> p = q
+    childOfEq Refl = Refl
