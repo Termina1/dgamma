@@ -34,3 +34,18 @@ mappedPrefixRise test [] crossed born post before afterBit =
   rewrite before in rewrite afterBit in RiseHere
 mappedPrefixRise test (_ :: pre) crossed born post before afterBit =
   RiseThere (mappedPrefixRise test pre crossed born post before afterBit)
+
+||| Every old admitted move selects a real rise at its physical prefix length.
+export
+0 admittedRise : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions initial oldLast} -> {new : Transitions initial newLast} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  {oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new} ->
+  (step : AdmittedDistanceMove name key world error value ne ke oldTrail newTrail) ->
+  RiseAt (length (prefixWord step)) (map isNativeRootBirth (nativeActionWord oldTrail))
+admittedRise step = rewrite oldWordExact step in
+  mappedPrefixRise isNativeRootBirth (prefixWord step) (crossedAction step)
+    (OInsert (movedRoot step) Root (movedComponent step)) (suffixWord step)
+    (crossingNotRoot (crossingAdmitted step)) Refl
