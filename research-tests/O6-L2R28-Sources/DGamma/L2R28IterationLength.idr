@@ -6,14 +6,23 @@ import Prelude.Types
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.Metatheory
+import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5RootCatalog
 import DGamma.L2R6Iteration
 import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
 import DGamma.L2R10OrdinalData
 import DGamma.L2R16AnchorStates
+import DGamma.L2R26WordBirth
+import DGamma.L2R27Program
 import DGamma.L2R27Native
 import DGamma.L2R27Source
 import DGamma.L2R27NativeCrossing
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.Maybe
 import Data.Nat
 import Decidable.Equality
 
@@ -48,3 +57,19 @@ iterationConservesStepBudget (IterationDone _) = Refl
 iterationConservesStepBudget (IterationMove move remaining) =
   trans (beforeDistanceEquation move) (trans (dropsExactlyOne move)
     (cong S (trans (sym (afterDistanceEquation move)) (iterationConservesStepBudget remaining))))
+
+||| On the original licensed run, every old zero endpoint requires exactly
+||| two admitted hops. This is not a classification of their native words.
+export
+0 registeredZeroCostsTwoHops : {finalState : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (registeredState 0) finalState} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) new} ->
+  (it : DistanceIteration (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail newTrail) ->
+  (0 zero : totalDistance (fst fixtureDictionaries) (snd fixtureDictionaries) newTrail = 0) ->
+  nativeIterationSteps it = 2
+registeredZeroCostsTwoHops it zero = sym (trans (sym (originTotal))
+  (trans (iterationConservesStepBudget it)
+    (trans (cong (nativeIterationSteps it +) zero) (plusZeroRightNeutral (nativeIterationSteps it)))))
+  where
+    0 originTotal : totalDistance (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail = 2
+    originTotal = Refl
