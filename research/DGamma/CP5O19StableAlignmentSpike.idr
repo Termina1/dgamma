@@ -59,3 +59,14 @@ export
 markCases : (seen : Bool) -> Either (seen = False) (seen = True)
 markCases False = Left Refl
 markCases True = Right Refl
+
+export
+0 bearingMemberSource : {a : Type} -> {x : a} -> (marked : a -> Bool) ->
+  (items : List a) -> Elem x (bearingOrder marked items) -> Elem x items
+bearingMemberSource marked [] member = absurd member
+bearingMemberSource {x} marked (y :: ys) member =
+  case markCases (marked y) of
+    Left free => There (bearingMemberSource marked ys (replace {p = Elem x} (bearingConsFree marked y ys free) member))
+    Right bearing => case replace {p = Elem x} (bearingConsMarked marked y ys bearing) member of
+      Here => Here
+      There later => There (bearingMemberSource marked ys later)
