@@ -1,0 +1,45 @@
+module DGamma.CP5R216OriginalRelease
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP4DeletionSelectedDeletedOrchestration
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceCanonicalSortSpike
+import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedRetirementTransportSpike
+import DGamma.CP5CurrentGenerationBirthSpike
+import DGamma.CP5RetirementHistorySpike
+import DGamma.CP5ImmutableBirthMetadataSpike
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5R216NativeRelease
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Recover the actual owned source of a native removal at its indexed cut.
+||| The raw evaluator result is projected from the aligned checked edge.
+export
+0 locatedRemoveSource :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> AlignedTransitions name key world error value nameEq keyEq trace ->
+  (child : name) -> (hit : LocatedActionOccurrence (ORemove child) trace) ->
+  RemoveSourceView name key world error value nameEq child (registry (actionBeforeState hit))
+locatedRemoveSource {name} {key} {world} {error} {value} nameEq keyEq trace aligned child hit =
+  observe (actionBeforeState hit) (transitionTag (locatedTransition hit)) (actionAfterState hit)
+    (retirementAlignedLocatedRaw name key world error value nameEq keyEq trace aligned (ORemove child) hit)
+  where
+    0 observe : (state : SystemState name key value world error) -> (tag : RuleTag) -> (after : SystemState name key value world error) ->
+      applyAction @{nameEq} @{keyEq} (ORemove child) state = Just (tag, after) ->
+      RemoveSourceView name key world error value nameEq child (registry state)
+    observe (MkSystemState ambient cells) tag after raw = removeSourceView nameEq keyEq child ambient cells tag after raw
