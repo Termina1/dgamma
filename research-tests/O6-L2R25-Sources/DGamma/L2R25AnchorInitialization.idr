@@ -151,3 +151,11 @@ rawAugmentedUniqueBirths = MkUniqueRawNameInsertions
       (rawInsertionNameAtLocated Nat Bool Unit String (\key => Unit) rawAugmentedFrontier selected leftParent leftComponent left))
       (sym (augmentedBirthPhysicalSlot selected (locatedActionOrdinal right)
         (rawInsertionNameAtLocated Nat Bool Unit String (\key => Unit) rawAugmentedFrontier selected rightParent rightComponent right))))
+
+||| Adding the old nine checked actions cannot retroactively license the
+||| first child birth in this particular augmented raw trace.
+export
+0 rawAugmentedNotDisciplined : (protocol : RegistrationProtocol Bool (\key => Unit) Unit String) ->
+  Not (RegistrationDiscipline protocol (fst fixtureDictionaries) rawAugmentedFrontier)
+rawAugmentedNotDisciplined protocol
+  (RegistrationDisciplineStep _ _ _ (RegistrationDisciplineStep _ _ (license, _) _)) = firstLiteralChildUnlicensed protocol license
