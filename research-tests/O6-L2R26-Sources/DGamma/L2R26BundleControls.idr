@@ -39,3 +39,23 @@ public export
   DGamma.L2R3Attached.OrderedForcedRootBundle ne owner core older births -> List name
 bundleBirthHistory {older} DGamma.L2R3Attached.ForcedBundleEnd = older
 bundleBirthHistory (DGamma.L2R3Attached.ForcedBundleStep root comp edge rest label why more) = bundleBirthHistory more
+
+||| Frame any native CP3 bundle suffix behind a birth-only ordered prefix,
+||| respecting the actual accumulated roots from that precise spine.
+export
+0 appendAfterOrderedBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner : name} -> {older : List name} ->
+  {coreStart, cut, start, end, terminal : SystemState name key value world error} ->
+  {core : Transitions coreStart cut} -> {births : Transitions start end} ->
+  (ordered : DGamma.L2R3Attached.OrderedForcedRootBundle ne owner core older births) ->
+  (controls : Transitions end terminal) ->
+  DGamma.CP3.OrderedForcedRootBundle ne owner core (bundleBirthHistory ordered) controls ->
+  DGamma.CP3.OrderedForcedRootBundle ne owner core older (appendTransitions births controls)
+appendAfterOrderedBirths DGamma.L2R3Attached.ForcedBundleEnd controls tail = tail
+appendAfterOrderedBirths {ne} {owner} {core} {older} (DGamma.L2R3Attached.ForcedBundleStep root comp edge rest label why more) controls tail =
+  DGamma.CP3.ForcedBundleInsert root comp edge (appendTransitions rest controls) label (reason why)
+    (appendAfterOrderedBirths more controls tail)
+  where
+    0 reason : DGamma.L2R3Attached.AttachedReason ne owner core older comp -> DGamma.CP3.AttachedReason ne owner core older comp
+    reason (DGamma.L2R3Attached.KeyReleased packet) = DGamma.CP3.KeyReleased (productionRelease packet)
+    reason (DGamma.L2R3Attached.EarlierForcedRoot member) = DGamma.CP3.EarlierForcedRoot member
