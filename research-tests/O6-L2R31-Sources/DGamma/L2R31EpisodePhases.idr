@@ -1,0 +1,59 @@
+module DGamma.L2R31EpisodePhases
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import Prelude.EqOrd
+import Prelude.Interfaces
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R3Attached
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Anchors
+import DGamma.L2R6Phase
+import DGamma.L2R7Classifier
+import DGamma.L2R8NativeWords
+import DGamma.L2R18ReleaseInterval
+import DGamma.L2R21Episode
+import DGamma.L2R26WordBirth
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30RootRouteEvidence
+import DGamma.L2R31TerminalCatalog
+import DGamma.L2R31EpisodeScan
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| A actual catalog member and a native release hit jointly force its key
+||| test. After this observation later roots need not have their own hit.
+export
+0 seedForcedByScannedHit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {run : Transitions initial final} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (entry : RootCatalogEntry name key world error value) -> (0 member : Elem entry (scanRootCatalog 0 trail)) ->
+  (slot : Nat) -> (0 hit : Elem slot (scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) trail)) ->
+  keyForcedOrdinal ne ke trail (catalogOrdinal entry) = True
+seedForcedByScannedHit {name} {key} {world} {error} {value} ne ke trail entry member slot hit =
+  anyMappedMember id predicate (scanRootCatalog 0 trail) entry (elemMap id member)
+    (rewrite self (catalogOrdinal entry) in positive
+      (scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) trail) hit)
+  where
+    predicate : RootCatalogEntry name key world error value -> Bool
+    predicate item = catalogOrdinal item == catalogOrdinal entry &&
+      not (null (scanReleaseOrdinals ne ke (catalogComponent item) 0 (catalogOrdinal item) trail))
+    0 self : (n : Nat) -> (n == n) = True
+    self Z = Refl
+    self (S n) = self n
+    0 positive : (xs : List Nat) -> (0 present : Elem slot xs) -> not (null xs) = True
+    positive [] present = absurd present
+    positive (_ :: _) present = Refl
