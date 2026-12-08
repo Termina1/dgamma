@@ -223,3 +223,24 @@ targetAtNativeRank ne ke cut trail allAnchored selected member =
     (allAnchored selected member) allAnchored of
     (sameAnchor, noDifferent) => targetFromObservedRanks ne ke trail (catalogOrdinal selected) cut (earlierInCatalog member)
       (allAnchored selected member) (trans sameAnchor (filterEarlierRanks selected (nativeSlotOrder 0 trail) member)) noDifferent
+
+||| A prefix rank has its true non-saturating physical lower bound, provided
+||| the compiled first root sits on or after the seed cut.
+export
+0 rankPhysicalFloor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {floor : Nat} -> {entries : List (RootCatalogEntry name key world error value)} ->
+  {entry : RootCatalogEntry name key world error value} ->
+  SlotOrder floor entries -> (0 appears : Elem entry entries) ->
+  LTE (floor + length (earlierInCatalog appears)) (catalogOrdinal entry)
+rankPhysicalFloor SlotEnd appears = absurd appears
+rankPhysicalFloor {floor} (SlotBirth afterFloor later) Here =
+  replace {p = \low => LTE low (catalogOrdinal entry)} (sym (plusZeroRightNeutral floor)) afterFloor
+rankPhysicalFloor {floor} (SlotBirth {entry = head} atFloor afterHead) (There later) =
+  replace {p = \low => LTE low (catalogOrdinal entry)} (plusSuccRightSucc floor (length (earlierInCatalog later)))
+    (transitive (plusBelow (S floor) (S (catalogOrdinal head)) (length (earlierInCatalog later)) (LTESucc atFloor))
+      (rankPhysicalFloor afterHead later))
+  where
+    0 plusBelow : (a, b, suffix : Nat) -> (0 order : LTE a b) -> LTE (a + suffix) (b + suffix)
+    plusBelow Z b suffix order = replace {p = LTE suffix} (plusCommutative suffix b) (lteAddRight suffix)
+    plusBelow (S a) Z suffix order = absurd order
+    plusBelow (S a) (S b) suffix (LTESucc order) = LTESucc (plusBelow a b suffix order)
