@@ -60,3 +60,18 @@ record TwoBirthRun (name, key, world, error : Type) (value : key -> Type)
   0 thirdCheck : checkedApplyAction @{ne} @{ke} (OInsert third Root thirdComp) beforeThird = Just (OInsertTag, afterThird)
   afterThirdTrace : Transitions afterThird runEnd
   afterThirdRun : RetireSpine ne ke third owner afterCount afterThirdTrace
+
+||| Physical word of the cursor; the actual checked states and not the gap
+||| counts determine its Transition values.
+public export
+0 twoRunTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {second, third, owner : name} ->
+  {secondComp, thirdComp : Component key value world error} -> {p, q, r : Nat} ->
+  {first : SystemState name key value world error} ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q r first) ->
+  Transitions first (runEnd run)
+twoRunTrace {ne} {ke} {second} {third} {secondComp} {thirdComp} run =
+  appendTransitions (beforeSecondTrace run) (MoreTransitions
+    (Fired ne ke (OInsert second Root secondComp) OInsertTag (secondCheck run))
+    (appendTransitions (beforeThirdTrace run) (MoreTransitions
+      (Fired ne ke (OInsert third Root thirdComp) OInsertTag (thirdCheck run)) (afterThirdTrace run))))
