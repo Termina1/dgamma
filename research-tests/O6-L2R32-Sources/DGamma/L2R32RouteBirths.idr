@@ -44,3 +44,20 @@ alignedRootBirthFact ne ke {before} {after} past actor component tag checked bar
   case same of
     Refl => case nativeProductionRootGuard ne ke actor component before after tag checked of
       (free, absent) => (free, absent, barrier)
+
+||| An arbitrary nonempty checked root route has a physical placement fact
+||| at every cursor. Only its FIRST birth needs the caller's last barrier.
+export
+0 rootRouteBirthFacts : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, before, final : SystemState name key value world error} ->
+  (past : Transitions initial before) -> {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots before final) ->
+  (0 barrier : (root : name) -> (comp : Component key value world error) ->
+    Elem (root, comp) (take 1 roots) -> ProductionBirthBarrier ne ke comp past) ->
+  NativeCutFacts (RootBirthAtCut ne ke) past (rootRouteTrace route)
+rootRouteBirthFacts ne ke past RootsDone barrier = NativeCutEnd
+rootRouteBirthFacts ne ke past (RootStep {middle} root comp checked later) barrier =
+  NativeCutStep (alignedRootBirthFact ne ke past root comp OInsertTag checked (barrier root comp Here))
+    (rootRouteBirthFacts ne ke (appendTransitions past
+      (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag checked) NoTransitions)) later
+      (\_, _, _ => AfterProductionBarrier past (Fired ne ke (OInsert root Root comp) OInsertTag checked) (Right Refl)))
