@@ -14,6 +14,14 @@ import Data.List.Quantifiers
 import Data.Nat
 import Decidable.Equality
 
+import DGamma.L2R33ActivationReplay
+
+import DGamma.L2R33BlockObservations
+
+import DGamma.L2R33LeafBlocks
+
+import DGamma.L2R33NativeCoverage
+
 %default total
 %unbound_implicits off
 
@@ -89,3 +97,30 @@ blockOrderFromSupport {run} blocks unique lo hi loIn hiIn ordered = select order
     0 select : {l, h : Nat} -> BeforeIn l h [0,4,5] -> (lp : Elem l [0,4,5]) -> (hp : Elem h [0,4,5]) -> result lp hp
     select (BeforeHere member) lp hp = zeroTo member lp hp
     select (BeforeThere later) lp hp = fromSecond later lp hp
+
+||| Produce all three complete physical blocks in one extended run, using
+||| the real parent block and the actual new leaf observations.
+export
+0 formThreeBlocks : {0 first, cut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first cut) ->
+  (parent : LocatedOpenEpisodeBlock Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 past) ->
+  (0 coverage : LifecycleActorsCovered [0] past) -> (ext : LeafActivations cut) ->
+  (0 obs : LeafBlockObservations ext) -> ThreeBlocks (appendTransitions past (activationTrace ext))
+formThreeBlocks past parent coverage ext obs = MkThreeBlocks
+  (appendOpenBlock parent (activationTrace ext) (noParentLifeInActivation ext) (final0Active obs))
+  (leaf4Block past ext noEarly4 obs) (leaf5Block past ext noEarly5 obs)
+  (parentBeforeLeaf4 past parent ext noEarly4 obs) (parentBeforeLeaf5 past parent ext noEarly5 obs)
+  (DGamma.L2R33LeafBlocks.leaf4BeforeLeaf5 past ext noEarly4 noEarly5 obs)
+  where
+    0 noEarly4 : NoLifecycleBy 4 past
+    noEarly4 = noOutsideActorLife absent coverage
+      where
+        0 absent : Not (Elem (the Nat 4) [0])
+        absent Here impossible
+        absent (There later) = absurd later
+    0 noEarly5 : NoLifecycleBy 5 past
+    noEarly5 = noOutsideActorLife absent coverage
+      where
+        0 absent : Not (Elem (the Nat 5) [0])
+        absent Here impossible
+        absent (There later) = absurd later
