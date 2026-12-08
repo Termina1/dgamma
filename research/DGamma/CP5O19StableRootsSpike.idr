@@ -5,6 +5,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
+import DGamma.CP5O19StableAlignmentSpike
 import DGamma.CP5O19RootInputSeparationSpike
 import DGamma.CP5O19AttachedPairsSpike
 import Data.List
@@ -271,6 +272,15 @@ nativeBlockRootTape : {name, key, world, error : Type} -> {value : key -> Type} 
   (word : List (Action name key value world error) ** StableRootTape nameEq (blockBody block) word)
 nativeBlockRootTape {nameEq} block = nativeStableRootTape nameEq (blockStart block) (blockBody block)
 
+nativeMarkByDecision : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {order : List name} ->
+  (Elem actor order -> LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
+  Dec (Elem actor order) -> Bool
+nativeMarkByDecision locate (No absent) = False
+nativeMarkByDecision locate (Yes member) = hasExternalWord (fst (nativeBlockRootTape (locate member)))
+
 ||| Build an executable bearing map for a native actor order. The dependent
 ||| word is scanned on the precise block returned by the owning decomposition.
 export
@@ -280,6 +290,4 @@ nativeBlockMarked : {name, key, world, error : Type} -> {value : key -> Type} ->
   (order : List name) ->
   ((actor : name) -> Elem actor order -> LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
   name -> Bool
-nativeBlockMarked {nameEq} order locate actor = case isElem @{nameEq} actor order of
-  No absent => False
-  Yes member => hasExternalWord (fst (nativeBlockRootTape (locate actor member)))
+nativeBlockMarked {nameEq} order locate actor = nativeMarkByDecision (locate actor) (isElem @{nameEq} actor order)
