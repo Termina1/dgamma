@@ -66,3 +66,16 @@ removeBackAcrossDelete ne ke child foreign ambient source apart leaf valid {tag}
         (removeAtPresent ne ke child ambient source fiber
           (trans (sym (lookupDeleteOther @{ne} child foreign apart source)) found)
           (removalGuardWithChildlessness fiber _ _ empty leaf guard))
+
+||| A finite, pairwise distinct roster at ONE cut. It contains neither an
+||| alternate trace nor new applicability equations.
+public export
+data LeafRoster : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name -> name -> Registry name key value world error -> List name -> Type where
+  LeafRosterEnd : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {owner : name} -> {source : Registry name key value world error} ->
+    LeafRoster {name} {key} {world} {error} {value} ne owner source []
+  LeafRosterMore : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {owner, child : name} -> {source : Registry name key value world error} -> {rest : List name} ->
+    ReadyLeaf name key world error value ne owner child source -> (0 fresh : Not (Elem child rest)) ->
+    LeafRoster {name} {key} {world} {error} {value} ne owner source rest -> LeafRoster {name} {key} {world} {error} {value} ne owner source (child :: rest)
