@@ -15,6 +15,7 @@ import DGamma.L2R5ExtensionalRetire
 import DGamma.L2R6ForcedScan
 import DGamma.L2R6Iteration
 import DGamma.L2R8NativeWords
+import DGamma.L2R10PhaseScan
 import DGamma.L2R18NativePassage
 import DGamma.L2R20RetireSquare
 import DGamma.L2R20RetireSpine
@@ -24,6 +25,7 @@ import DGamma.L2R23ChainWord
 import DGamma.L2R23TailReplay
 import DGamma.L2R23GroupPassage
 import Data.List
+import Data.List.Quantifiers
 import Data.Maybe
 import Decidable.Equality
 
@@ -146,3 +148,55 @@ record LastBirthReplay (name, key, world, error : Type) (value : key -> Type)
     (appendTransitions copiedLastBefore (MoreTransitions
       (Fired ne ke (OInsert root Root comp) OInsertTag copiedLastCheck) copiedLastAfter))
   0 copiedLastEndpoint : RegistryExtensional name key world error value ne oldEnd copiedLastEnd
+
+||| Replay the remaining delayed birth and trailing controls, pointedly
+||| retaining the native gap rather than inverting a reified target word.
+export
+0 replayLastBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root, owner : name) -> (comp : Component key value world error) ->
+  {q, r : Nat} -> {oldFirst, oldCut, oldBorn, oldEnd : SystemState name key value world error} ->
+  {before : Transitions oldFirst oldCut} -> {afterTrace : Transitions oldBorn oldEnd} ->
+  (current : SystemState name key value world error) ->
+  (delay : RetireSpine ne ke root owner q before) ->
+  (0 oldCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) oldCut = Just (OInsertTag, oldBorn)) ->
+  (tail : RetireSpine ne ke root owner r afterTrace) ->
+  (0 same : RegistryExtensional name key world error value ne oldFirst current) ->
+  (0 valid : registryWellFormed @{ne} @{ke} current = True) ->
+  LastBirthReplay name key world error value ne ke root owner comp q r {current} before oldCheck afterTrace
+replayLastBirth ne ke root owner comp {oldCut} {oldBorn} {before} {afterTrace} current delay oldCheck tail same valid =
+  case replayRetireSpine ne ke current delay same valid of
+    MkReplayedRetireSpine newCut copyDelay copiedGap gapWord sameCut validCut =>
+      case replayRootBirth ne ke root comp oldCut oldBorn newCut oldCheck sameCut validCut of
+        MkCheckedExtensionalStep newBorn copyBirth sameBorn =>
+          case replayRetireSpine ne ke newBorn tail sameBorn
+            (checkedActionTargetValid ne ke (OInsert root Root comp) newCut newBorn OInsertTag copyBirth) of
+            MkReplayedRetireSpine newEnd copyAfter copiedSuffix afterWord sameEnd validEnd =>
+              MkLastBirthReplay newCut newBorn newEnd copyDelay copiedGap copyBirth copyAfter copiedSuffix
+                (exactWords newCut newBorn copyBirth copyDelay copiedGap copyAfter copiedSuffix gapWord afterWord)
+                (sameExternalAppendSpike ne
+                  (ownedSuffixesExternal ne owner (retireSpineTrail delay) (retireSpineTrail copiedGap)
+                    (retireSpineOwned delay) (retireSpineOwned copiedGap))
+                  (MatchExternalInput (OInsert root Root comp)
+                    (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) afterTrace (RootInsertStep Refl)
+                    (Fired ne ke (OInsert root Root comp) OInsertTag copyBirth) copyAfter (RootInsertStep Refl) Refl Refl
+                    (ownedSuffixesExternal ne owner (retireSpineTrail tail) (retireSpineTrail copiedSuffix)
+                      (retireSpineOwned tail) (retireSpineOwned copiedSuffix)))) sameEnd
+  where
+    0 exactWords : (newCut, newBorn : SystemState name key value world error) ->
+      {newEnd : SystemState name key value world error} ->
+      (0 bornCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) newCut = Just (OInsertTag, newBorn)) ->
+      (newDelay : Transitions current newCut) -> (newGap : RetireSpine ne ke root owner q newDelay) ->
+      (newAfter : Transitions newBorn newEnd) -> (newTail : RetireSpine ne ke root owner r newAfter) ->
+      (0 gapWord : nativeActionWord (retireSpineTrail delay) = nativeActionWord (retireSpineTrail newGap)) ->
+      (0 afterWord : nativeActionWord (retireSpineTrail tail) = nativeActionWord (retireSpineTrail newTail)) ->
+      chainWord (appendTransitions before
+        (MoreTransitions (Fired {before = oldCut} {afterState = oldBorn} ne ke (OInsert root Root comp) OInsertTag oldCheck) afterTrace)) =
+      chainWord (appendTransitions newDelay
+        (MoreTransitions (Fired {before = newCut} {afterState = newBorn} ne ke (OInsert root Root comp) OInsertTag bornCheck) newAfter))
+    exactWords newCut newBorn bornCheck newDelay newGap newAfter newTail gapWord afterWord =
+      trans (chainWordAppend before (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) afterTrace))
+        (trans (cong (\actions => actions ++ (OInsert root Root comp :: chainWord afterTrace))
+          (trans (sym (trailChainWord (retireSpineTrail delay))) (trans gapWord (trailChainWord (retireSpineTrail newGap)))))
+          (trans (cong (\actions => chainWord newDelay ++ (OInsert root Root comp :: actions))
+            (trans (sym (trailChainWord (retireSpineTrail tail))) (trans afterWord (trailChainWord (retireSpineTrail newTail)))))
+            (sym (chainWordAppend newDelay (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag bornCheck) newAfter)))))
