@@ -123,3 +123,13 @@ export
 rankLowerBound SlotEnd appears = absurd appears
 rankLowerBound (SlotBirth afterFloor more) Here = afterFloor
 rankLowerBound (SlotBirth afterFloor more) (There later) = transitive afterFloor (lteSuccLeft (rankLowerBound more later))
+
+||| Consume the propositional order before using the executable Nat guard.
+export
+0 rankComparison : (x, y : Nat) ->
+  ((0 earlier : LT x y) -> (x < y) = True, (0 notEarlier : LTE y x) -> (x < y) = False)
+rankComparison Z Z = (\earlier => absurd earlier, \_ => Refl)
+rankComparison Z (S y) = (\_ => Refl, \later => absurd later)
+rankComparison (S x) Z = (\earlier => absurd earlier, \_ => Refl)
+rankComparison (S x) (S y) = (\(LTESucc earlier) => fst (rankComparison x y) earlier,
+  \(LTESucc later) => snd (rankComparison x y) later)
