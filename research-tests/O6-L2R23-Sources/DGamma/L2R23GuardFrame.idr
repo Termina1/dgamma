@@ -1,0 +1,46 @@
+module DGamma.L2R23GuardFrame
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP4ProgressReliance
+import DGamma.L2R5Extensional
+import Data.Bool
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| A successful finite declaration guard excludes overlap with every
+||| actual lookup, irrespective of how far into the registry it is found.
+export
+0 clearAtLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (ask : CoeffectSpec key) ->
+  (entries : List (Binding name (FiberAt name key value world error))) ->
+  (wanted : name) -> (payload : Fiber name key value world error) ->
+  (0 found : lookupEntries {key = name} {value = FiberAt name key value world error} @{ne} wanted entries = Just payload) ->
+  (0 free : provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} ask entries = True) ->
+  not (provisionOverlap @{ke} ask (componentProvisions (fiberComponent payload))) = True
+clearAtLookup ne ke ask [] wanted payload found free = case found of Refl impossible
+clearAtLookup {name} {key} {world} {error} {value}
+  ne ke ask (Bind current headFiber :: rest) wanted payload found free =
+  consume (decEq @{ne} wanted current) Refl found
+  where
+    0 consume : (seen : Dec (wanted = current)) -> (0 obs : decEq @{ne} wanted current = seen) ->
+      (0 look : lookupEntries {key = name} {value = FiberAt name key value world error} @{ne} wanted (Bind current headFiber :: rest) = Just payload) ->
+      not (provisionOverlap @{ke} ask (componentProvisions (fiberComponent payload))) = True
+    consume (Yes same) obs look = case same of
+      Refl => case justInjective (replace {p = \r => r = Just payload}
+          (rewrite obs in Refl) look) of
+        Refl => boolAndLeft _ _ free
+    consume (No different) obs look = clearAtLookup {name} {key} {world} {error} {value} ne ke ask rest wanted payload
+      (replace {p = \r => r = Just payload} (rewrite obs in Refl) look)
+      (boolAndRight _ _ free)
