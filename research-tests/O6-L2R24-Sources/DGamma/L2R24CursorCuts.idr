@@ -77,3 +77,27 @@ secondCursorBirth {ne} {ke} {third} {secondComp} {thirdComp} run =
   MkCursorBirth (beforeSecond run) (afterSecond run) (beforeSecondTrace run)
     (appendTransitions (beforeThirdTrace run) (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag (thirdCheck run))
       (afterThirdTrace run))) (secondCheck run) Refl (fst (chainRetireGap secondComp 0 (beforeSecondRun run)))
+
+||| Third birth of the actual native cursor, counting the second birth and
+||| both live preceding gaps on this exact trace.
+export
+0 thirdCursorBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {second, third, owner : name} ->
+  {secondComp, thirdComp : Component key value world error} -> {p, q, r : Nat} ->
+  {first : SystemState name key value world error} ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q r first) ->
+  CursorBirth name key world error value ne ke third thirdComp (twoRunTrace run) (p + S q)
+thirdCursorBirth {name} {key} {world} {error} {value} {ne} {ke} {second} {third} {secondComp} {thirdComp} {p} {q} {first} run =
+  MkCursorBirth (beforeThird run) (afterThird run) pre (afterThirdTrace run) (thirdCheck run) split count
+  where
+    0 e2 : Transition (beforeSecond run) (afterSecond run)
+    e2 = Fired ne ke (OInsert second Root secondComp) OInsertTag (secondCheck run)
+    0 e3 : Transition (beforeThird run) (afterThird run)
+    e3 = Fired ne ke (OInsert third Root thirdComp) OInsertTag (thirdCheck run)
+    0 pre : Transitions first (beforeThird run)
+    pre = appendTransitions (beforeSecondTrace run) (MoreTransitions e2 (beforeThirdTrace run))
+    0 split : appendTransitions pre (MoreTransitions e3 (afterThirdTrace run)) = twoRunTrace run
+    split = appendTransitionsAssociative (beforeSecondTrace run) (MoreTransitions e2 (beforeThirdTrace run)) (MoreTransitions e3 (afterThirdTrace run))
+    0 count : transitionCount pre = p + S q
+    count = trans (releaseAppendCount (beforeSecondTrace run) (MoreTransitions e2 (beforeThirdTrace run)))
+      (cong2 (\a,b => a + S b) (fst (chainRetireGap secondComp 0 (beforeSecondRun run))) (fst (chainRetireGap thirdComp 0 (beforeThirdRun run))))
