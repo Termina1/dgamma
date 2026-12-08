@@ -77,3 +77,13 @@ export
    scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 11 (nativeTrailOfChain (baStem early late)) = [8],
    transitionCount (baStem early late) = 10)
 baStemScans early late = (Refl, Refl, Refl, Refl)
+
+||| The two root births at the actual replayed states, in external order.
+public export
+0 baBirthTail : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  Transitions (baCut 2) final
+baBirthTail birth4 birth5 =
+  MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag birth4)
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag birth5) NoTransitions)
