@@ -21,6 +21,8 @@ import DGamma.L2R34Release
 import DGamma.L2R30RouteWords
 import DGamma.L2R5Extensional
 import DGamma.CP4RuntimeBindings
+import DGamma.L2R2RootPhase
+import DGamma.L2R34Support
 import Data.Fin
 import Data.List
 import Data.List.Elem
@@ -62,3 +64,28 @@ deferredSibling = case deferRelease (fst fixtureDictionaries) (snd fixtureDictio
     0 distinct : Not (Elem (the Nat 1) [2])
     distinct Here impossible
     distinct (There none) = absurd none
+
+||| The endpoint of the returned native BA route has the same observed
+||| surviving Child3 and least support as the actual AB source tail.
+||| The output state is existentially taken from deferRelease, not prescribed.
+export
+0 reachedSiblingSupport : (destination : SystemState Nat Bool (\k => Unit) Unit String **
+  route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] destination **
+  (SupportPath (fst fixtureDictionaries) destination 0 3,
+   supportSet @{fst fixtureDictionaries} @{snd fixtureDictionaries} destination = [3,0,4,5],
+   BeforeIn (the Nat 0) 3 [0,3,4,5]))
+reachedSiblingSupport = case deferredSibling of
+  (destination ** route ** braid) =>
+    (destination ** route **
+      (SupportPathOne (SupportParent (MkParentSupportEdge
+        (freshFiber (siblingProgram []) (ChildOf 0))
+        (trans (sym (extensionalLookup (braidExtensional (fst fixtureDictionaries) braid) 3)) childInOriginal) Refl)),
+       trans (sym (supportSetAcrossSnapshot (fst fixtureDictionaries) (snd fixtureDictionaries)
+         (siblingState 14) destination (braidSnapshot braid))) siblingOriginalSupport,
+       BeforeHere Here))
+  where
+    0 childInOriginal : lookupFiber @{fst fixtureDictionaries} 3 (registry (siblingState 14)) =
+      Just (freshFiber (siblingProgram []) (ChildOf 0))
+    childInOriginal = Refl
