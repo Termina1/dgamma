@@ -35,3 +35,8 @@ earlierChildBranchEnd : SystemState Nat Bool (\key => Unit) Unit String
 earlierChildBranchEnd = MkSystemState () (replaceBinding @{fst fixtureDictionaries} 1
   (setFiberLifecycle (freshFiber (anchorComponent True) (ChildOf 0)) (Reloading [] id EmptyView))
   (registry (registeredState 6)))
+
+||| Native checked LBegin by the generated child, not only parent life.
+public export
+0 earlierChildBegins : Transition (registeredState 6) earlierChildBranchEnd
+earlierChildBegins = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LBegin 1) LBeginTag Refl
