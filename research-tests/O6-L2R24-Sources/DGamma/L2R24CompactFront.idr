@@ -7,6 +7,7 @@ import Prelude.Interfaces
 import Prelude.Types
 import DGamma.Calculus
 import DGamma.Coeffects
+import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R5RootCatalog
@@ -102,3 +103,20 @@ compactForcedOrigins {name} {key} {world} {error} {value} ne ke seed second thir
     forcedOne item hit origin = trans (cong (originForced ne ke whole)
       (trans (cong (rootOriginAt ne (catalogRoot item) (catalogOrdinal item)) catalog) origin))
       (rewrite anchored item (replace {p = Elem item} (sym catalog) hit) in Refl)
+
+||| The front predicates inspect actual sources and labels; fix the WHOLE
+||| trail used for observers, and scan the traversed chain directly.
+export
+0 frontOnCheckedChain : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final, first, last : SystemState name key value world error} -> {wholeTrace : Transitions initial final} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value wholeTrace) ->
+  (ordinal : Nat) -> (seen : Bool) -> Transitions first last -> (Bool, Bool)
+frontOnCheckedChain ne ke whole ordinal seen NoTransitions = (True, True)
+frontOnCheckedChain {name} {key} {world} {error} {value} {first} ne ke whole ordinal seen
+  (MoreTransitions (Fired wn wk action tag checked) tail) = frontControlHead
+    (not (seen && DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value ne action first &&
+      not (originForced ne ke whole (rootOriginAt ne (actionOwner action) ordinal (scanRootCatalog 0 whole)))))
+    (not (rootControlAction action && DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value ne action first &&
+      originForced ne ke whole (rootOriginAt ne (actionOwner action) ordinal (scanRootCatalog 0 whole))))
+    (frontOnCheckedChain ne ke whole (S ordinal) (seen || isLifecycleAction action) tail)
