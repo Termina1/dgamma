@@ -16,6 +16,7 @@ import DGamma.L2R6Anchors
 import DGamma.L2R7CatalogBirth
 import DGamma.L2R7Classifier
 import DGamma.L2R13PhaseEntry
+import DGamma.L2R13ForcedAnchor
 import DGamma.L2R23SelectedMaximum
 import DGamma.L2R27ReleaseMaximum
 import Data.List
@@ -74,3 +75,21 @@ catalogBirthBeforeEnd {run} trail entry member = inspect (scanCatalogBirth 0 tra
     0 inspect : CatalogBirthAt name key world error value entry 0 run -> LT (catalogOrdinal entry) (transitionCount run)
     inspect (MkCatalogBirthAt occurrence exact) =
       replace {p = \n => LT n (transitionCount run)} (sym exact) (locatedBirthBound occurrence)
+
+||| A root born before the physical cut cannot have that later anchor.
+export
+0 earlierOrdinalRejectsAnchor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, final : SystemState name key value world error} -> {run : Transitions first final} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (ordinal, cut : Nat) -> (0 early : LT ordinal cut) -> (anchorOf ne ke trail ordinal == Just cut) = False
+earlierOrdinalRejectsAnchor ne ke trail ordinal cut early = observe (anchorOf ne ke trail ordinal) Refl
+  where
+    0 observe : (result : Maybe Nat) -> (0 actual : anchorOf ne ke trail ordinal = result) -> (result == Just cut) = False
+    observe Nothing actual = Refl
+    observe (Just seen) actual = branch (seen == cut) Refl
+      where
+        0 branch : (bit : Bool) -> (0 equal : (seen == cut) = bit) -> bit = False
+        branch False equal = Refl
+        branch True equal = void (succNotLTEpred (transitive early
+          (anchorDoesNotSeeFuture ne ke trail ordinal cut (trans actual (cong Just (phaseNatEqual seen cut equal))))))
