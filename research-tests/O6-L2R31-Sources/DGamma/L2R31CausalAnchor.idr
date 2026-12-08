@@ -14,6 +14,7 @@ import DGamma.L2R5RootCatalog
 import DGamma.L2R6ForcedScan
 import DGamma.L2R6Anchors
 import DGamma.L2R7CatalogBirth
+import DGamma.L2R7Classifier
 import DGamma.L2R13PhaseEntry
 import DGamma.L2R23SelectedMaximum
 import DGamma.L2R27ReleaseMaximum
@@ -34,3 +35,29 @@ export
 boundedExclusiveMaximum cap items each cut exact =
   case phaseMaximumIndex items cut exact of
     (hit, exclusive) => replace {p = \val => LTE val cap} exclusive (each (pred cut) hit)
+
+||| Causality for the native scanner, with no phase-acceptance hypothesis.
+||| Every retained seed is at or before the query, and every hit is strictly
+||| before that seed's own cutoff, including on scans of the whole trace.
+export
+0 anchorDoesNotSeeFuture : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, final : SystemState name key value world error} -> {run : Transitions first final} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (ordinal, cut : Nat) -> (0 exact : anchorOf ne ke trail ordinal = Just cut) -> LTE cut ordinal
+anchorDoesNotSeeFuture {name} {key} {world} {error} {value} ne ke trail ordinal cut exact =
+  boundedExclusiveMaximum ordinal (concatMap scan (filter keep inventory))
+    (nativeFlattenBound scan (\n => LT n ordinal) (filter keep inventory) preceding) cut exact
+  where
+    0 inventory : List (RootCatalogEntry name key world error value)
+    inventory = scanRootCatalog 0 trail
+    keep : RootCatalogEntry name key world error value -> Bool
+    keep item = catalogOrdinal item <= ordinal
+    scan : RootCatalogEntry name key world error value -> List Nat
+    scan item = scanReleaseOrdinals ne ke (catalogComponent item) 0 (catalogOrdinal item) trail
+    0 preceding : (item : RootCatalogEntry name key world error value) ->
+      (0 kept : Elem item (filter keep inventory)) -> (n : Nat) -> (0 hit : Elem n (scan item)) -> LT n ordinal
+    preceding item kept n hit = transitive
+      (releaseMemberStrictlyBefore ne ke (catalogComponent item) 0 (catalogOrdinal item) trail n hit)
+      (lteReflectsLTE (catalogOrdinal item) ordinal
+        (trans (sym (leToLte (catalogOrdinal item) ordinal)) (witnessedFilterTest keep inventory item kept)))
