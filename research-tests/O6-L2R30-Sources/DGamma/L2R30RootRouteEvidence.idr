@@ -134,3 +134,19 @@ releaseBeforePhysicalEnd ne ke comp offset bound
       LT ord (S (transitionCount rest + offset))
     observe False measured actual = later ord (replace {p = Elem ord} (rewrite measured in Refl) actual)
     observe True measured actual = headOrLater ord (replace {p = Elem ord} (rewrite measured in Refl) actual)
+
+||| Any root-only continuation preserves the exact entire earlier release
+||| scan, even for later catalog roots with their own earlier key overlaps.
+export
+0 releaseScanAcrossRootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (component : Component key value world error) -> (offset, bound : Nat) ->
+  {first, boundary, last : SystemState name key value world error} -> {pre : Transitions first boundary} ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots boundary last) ->
+  scanReleaseOrdinals ne ke component offset bound (appendAvailability prefixTrail (nativeTrailOfChain (rootRouteTrace route))) =
+  scanReleaseOrdinals ne ke component offset bound prefixTrail
+releaseScanAcrossRootRoute ne ke component offset bound {pre} prefixTrail route =
+  trans (snd (retireNativeScanAppend ne ke component offset bound prefixTrail (nativeTrailOfChain (rootRouteTrace route))))
+    (rewrite snd (rootRouteScans ne ke component (transitionCount pre + offset) bound route) in
+      appendNilRightNeutral (scanReleaseOrdinals ne ke component offset bound prefixTrail))
