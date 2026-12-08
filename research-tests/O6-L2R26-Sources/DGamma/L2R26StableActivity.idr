@@ -37,3 +37,13 @@ stableOriginalOwnerLookup {ne} {ke} {owner} {first} (StableBirth {mid} root comp
   stableOriginalOwnerLookup later foreignDelay fiber (followForeignLabel ne owner fiber
     (Fired {before = first} {afterState = mid} ne ke (OInsert root Root comp) OInsertTag checked)
     (OInsert root Root comp) Refl foreign found)
+
+||| Translate the preserved concrete fiber's actual lifecycle, not its
+||| support flag, into the CP3 active-end observer.
+export
+0 activityFromObservedBinding : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (owner : name) -> (state : SystemState name key value world error) ->
+  (fiber : Fiber name key value world error) ->
+  (0 found : lookupFiber @{ne} owner (registry state) = Just fiber) ->
+  (0 active : isActive (fiberLifecycle fiber) = True) -> supportedActiveAt @{ne} owner state = True
+activityFromObservedBinding ne owner state fiber found active = rewrite found in active
