@@ -90,3 +90,10 @@ nonLifeAfterRootObstructsPhase {trace} phase slot root component nonLife silent 
         (trans (cong isLifecycleAction (justInjective (trans (sym following)
           (trans (cong (\at => nativeActionAt at trace) (sym atFollowing)) readLife))))
           (trans (phaseLifecycleEquation phase) (phaseLifecycleAccepted phase)))))
+
+||| The concrete candidate with Root4 just before the two child-B controls.
+public export
+bothRawSwapsWord : List (Action Nat Bool (\key => Unit) Unit String)
+bothRawSwapsWord = [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3,
+  registeredAction 4, registeredAction 5, registeredAction 6, registeredAction 7, registeredAction 10,
+  registeredAction 8, registeredAction 9, registeredAction 11]
