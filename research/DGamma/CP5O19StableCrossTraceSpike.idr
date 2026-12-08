@@ -36,3 +36,14 @@ sameNativeRootWord (MatchExternalInput _ _ _ _ _ _ root _ _ rest) left (TapeInte
 sameNativeRootWord (MatchExternalInput _ _ _ _ _ _ _ leftExact rightExact rest)
   (TapeExternal _ _ _ leftTail) (TapeExternal _ _ _ rightTail) =
   cong2 (::) (trans leftExact (sym rightExact)) (sameNativeRootWord rest leftTail rightTail)
+
+export
+0 stableExternalSym : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {leftFirst, leftLast, rightFirst, rightLast : SystemState name key value world error} ->
+  {left : Transitions leftFirst leftLast} -> {right : Transitions rightFirst rightLast} ->
+  SameExternalOrchestration nameEq left right -> SameExternalOrchestration nameEq right left
+stableExternalSym SameExternalOrchestrationEnd = SameExternalOrchestrationEnd
+stableExternalSym (SkipLeftInternal step later excluded rest) = SkipRightInternal step later excluded (stableExternalSym rest)
+stableExternalSym (SkipRightInternal step later excluded rest) = SkipLeftInternal step later excluded (stableExternalSym rest)
+stableExternalSym (MatchExternalInput action left leftRest leftRoot right rightRest rightRoot leftEq rightEq rest) =
+  MatchExternalInput action right rightRest rightRoot left leftRest leftRoot rightEq leftEq (stableExternalSym rest)
