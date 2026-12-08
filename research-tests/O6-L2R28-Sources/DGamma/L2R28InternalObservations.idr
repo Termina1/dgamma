@@ -52,3 +52,12 @@ public export
 0 controlScheduleTrail : (order : Bool) ->
   DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) (controlScheduleRun order)
 controlScheduleTrail order = nativeTrailOfChain (controlScheduleRun order)
+
+||| Exact native action labels after either adjacent internal reordering.
+export
+0 controlScheduleWords :
+  (nativeActionWord (controlScheduleTrail False) = [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3,
+    registeredAction 4, registeredAction 5, registeredAction 6, registeredAction 8, registeredAction 7, registeredAction 9, registeredAction 10, registeredAction 11],
+   nativeActionWord (controlScheduleTrail True) = [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3,
+    registeredAction 4, registeredAction 5, registeredAction 6, registeredAction 8, registeredAction 9, registeredAction 7, registeredAction 10, registeredAction 11])
+controlScheduleWords = (Refl, Refl)
