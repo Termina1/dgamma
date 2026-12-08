@@ -246,3 +246,19 @@ ordinalInEligibleCatalog {name} {key} {world} {error} {value} query entries = (i
     forget member = case phaseMapMember catalogOrdinal (filter (\e => catalogOrdinal e <= query) entries) query member of
       (entry ** (found, equal)) => replace {p = \n => Elem n (map catalogOrdinal entries)} equal
         (elemMap catalogOrdinal (phaseFilterMember (\e => catalogOrdinal e <= query) entry entries found))
+
+||| Membership at a physical ordinal is transported by exact eligible
+||| catalog equality; this preserves repeated labels at distinct cuts.
+export
+0 prefixRootOrdinalByCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (query : Nat) -> (left, right : List (RootCatalogEntry name key world error value)) ->
+  (0 same : filter (\e => catalogOrdinal e <= query) left = filter (\e => catalogOrdinal e <= query) right) ->
+  (Elem query (map catalogOrdinal left) -> Elem query (map catalogOrdinal right),
+   Elem query (map catalogOrdinal right) -> Elem query (map catalogOrdinal left))
+prefixRootOrdinalByCatalog query left right same =
+  (\here => snd (ordinalInEligibleCatalog query right) (shift same (fst (ordinalInEligibleCatalog query left) here)),
+   \here => snd (ordinalInEligibleCatalog query left) (shift (sym same) (fst (ordinalInEligibleCatalog query right) here)))
+  where
+    0 shift : {a, b : List (RootCatalogEntry name key world error value)} -> (0 eq : a = b) ->
+      Elem query (map catalogOrdinal a) -> Elem query (map catalogOrdinal b)
+    shift Refl here = here
