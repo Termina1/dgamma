@@ -48,3 +48,15 @@ observedDeclaredChildRelease ne ke owner child component source fiber shared act
     0 seen : (bit : Bool) -> (0 observation : elemDec @{ke} shared (dependencies (componentProvisions component)) = bit) -> bit = True
     seen False observation = absurd (elemDecFalseNotElem @{ke} shared (dependencies (componentProvisions component)) observation right)
     seen True observation = Refl
+
+||| Native trail of a literal owned prefix followed by an identified final
+||| checked edge. No forced classification is built into this view.
+public export
+0 endingEdgeTrail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, source, after : SystemState name key value world error} ->
+  (pre : Transitions initial source) -> (edge : Transition source after) ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+    (appendTransitions pre (MoreTransitions edge NoTransitions))
+endingEdgeTrail {source} {after} pre edge = appendAvailability (nativeTrailOfChain pre)
+  (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source edge NoTransitions
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd after))
