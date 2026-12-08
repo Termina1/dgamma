@@ -50,6 +50,15 @@ import Data.Nat
 import Decidable.Decidable
 import Decidable.Equality
 
+import DGamma.L2R16AnchorNative
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R16AnchorTrail
+import DGamma.L2R19IndexedCore
+import DGamma.L2R20RetireScans
+import DGamma.L2R21AlignedBarrier
+import DGamma.L2R22Admitted
+import DGamma.L2R23ChainWord
+
 %default total
 %unbound_implicits off
 
@@ -136,3 +145,44 @@ attainedReleaseMaximum ceiling (x :: xs) each reaches = cong (Just . S) (finish 
     finish acc (one :: more) under bounded (There (There found)) =
       finish (max acc one) more (maxBelow acc one ceiling under (bounded one Here))
         (\n, inMore => bounded n (There inMore)) (There found)
+
+||| The displaced Remove2 is an actual member of Root5's bounded release
+||| scan, on every selected native target. A prefix may contribute other
+||| entries; this extremal proof does not need to reconstruct or equate it.
+export
+0 selectedDisplacedReleaseHit : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) new) ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (0 selectedRoot : passageRoot passage = 4) -> (0 selectedComponent : passageComponent passage = anchorComponent True) ->
+  Elem 6 (scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail)
+selectedDisplacedReleaseHit {last} {new} trail passage atSelectedBirth selectedRoot selectedComponent =
+  replace {p = Elem 6} (sym observation) (fromRight historical)
+  where
+    0 atCut : transitionCount (passagePrefix passage) = 5
+    atCut = cong pred atSelectedBirth
+    0 alternative : Transitions (passageSource passage) last
+    alternative = MoreTransitions (passageNewRoot passage) (MoreTransitions (passageNewCross passage) (passageNewTail passage))
+    0 historical : List Nat
+    historical = nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0
+      (transitionCount (passagePrefix passage)) (passagePrefix passage)
+    0 shifted : nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 5 2 alternative = [6]
+    shifted = releaseWindowConsObserved (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 5 1
+      (passageNewRoot passage) {tail = MoreTransitions (passageNewCross passage) (passageNewTail passage)} {placed = [6]} False
+      (rewrite passageNewRootAction passage in Refl)
+      (releaseWindowConsObserved (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 6 0
+        (passageNewCross passage) {tail = passageNewTail passage} {placed = []} True
+        (arbitrarySelectedReleaseBit passage atSelectedBirth selectedRoot selectedComponent) Refl)
+    0 observation : scanReleaseOrdinals (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail = historical ++ [6]
+    observation = trans (releaseScanFromWindow (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail)
+      (trans (cong (nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7) (sym (passageNewSplit passage)))
+        (trans (cong (\b => nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 b
+          (appendTransitions (passagePrefix passage) alternative)) (cong (+ 2) (sym atCut)))
+          (trans (releaseWindowAppendExact (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 2
+            (passagePrefix passage) alternative)
+            (cong (historical ++) (trans (cong (\offset => nativeReleaseWindow (fst fixtureDictionaries) (snd fixtureDictionaries)
+              (anchorComponent False) offset 2 alternative) (trans (plusZeroRightNeutral (transitionCount (passagePrefix passage))) atCut)) shifted)))))
+    0 fromRight : (history : List Nat) -> Elem 6 (history ++ [6])
+    fromRight [] = Here
+    fromRight (_ :: more) = There (fromRight more)
