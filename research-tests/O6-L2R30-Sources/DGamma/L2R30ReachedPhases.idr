@@ -215,3 +215,20 @@ export
 baPlaced early late birth4 birth5 active = MkPlacedBundle (OInsert 4 Root (anchorComponent True)) 10
   (baRepresentative early late birth4 birth5 active) (nativeTrailOfChain (baBirthTail birth4 birth5)) Refl
   (sym (baAnchorGroup early late birth4 birth5))
+
+||| Decode each actual physical position into the frozen CP3 grammar. Root5
+||| is obtained from the complete catalog, not by using Root4's position.
+export
+0 baProductionCoverage : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  (0 active : supportedActiveAt @{fst fixtureDictionaries} 0 final = True) ->
+  (DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (baRun early late birth4 birth5) (OInsert 4 Root (anchorComponent True)) 10,
+   DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (baRun early late birth4 birth5) (OInsert 5 Root (anchorComponent False)) 11)
+baProductionCoverage early late birth4 birth5 active =
+  (productionBundleMember (placedCatalogCoverage (baPlaced early late birth4 birth5 active) (MkRootCatalogEntry 10 4 (anchorComponent True))
+    (replace {p = Elem (MkRootCatalogEntry 10 4 (anchorComponent True))} (sym (baAnchorGroup early late birth4 birth5)) Here)),
+   productionBundleMember (placedCatalogCoverage (baPlaced early late birth4 birth5 active) (MkRootCatalogEntry 11 5 (anchorComponent False))
+    (replace {p = Elem (MkRootCatalogEntry 11 5 (anchorComponent False))} (sym (baAnchorGroup early late birth4 birth5)) (There Here))))
