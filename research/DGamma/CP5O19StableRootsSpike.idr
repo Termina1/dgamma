@@ -302,3 +302,14 @@ nativeBlockMarked {nameEq} order locate actor = nativeMarkByDecision (locate act
 observedNativeMarkCorrect unique locate expected (No absent) = void (absent expected)
 observedNativeMarkCorrect unique locate expected (Yes found) =
   cong (\pos => hasExternalWord (fst (nativeBlockRootTape (locate pos)))) (uniqueActorMember unique found expected)
+
+export
+0 nativeBlockMarkCorrect : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (order : List name) -> (0 unique : UniqueActors order) ->
+  (locate : (actor : name) -> Elem actor order -> LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
+  (actor : name) -> (member : Elem actor order) ->
+  nativeBlockMarked order locate actor = hasExternalWord (fst (nativeBlockRootTape (locate actor member)))
+nativeBlockMarkCorrect {nameEq} order unique locate actor member =
+  observedNativeMarkCorrect unique (locate actor) member (isElem @{nameEq} actor order)
