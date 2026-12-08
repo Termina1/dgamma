@@ -61,3 +61,11 @@ nativeDelayVector d [] = []
 nativeDelayVector d (ORetire _ :: tail) = nativeDelayVector (S d) tail
 nativeDelayVector d (OInsert _ Root _ :: tail) = d :: nativeDelayVector d tail
 nativeDelayVector d (_ :: tail) = nativeDelayVector d tail
+
+0 sumDelayCons : (head : Nat) -> (tail : List Nat) -> sum (head :: tail) = head + sum tail
+sumDelayCons head tail = shift head tail
+  where
+    0 shift : (acc : Nat) -> (terms : List Nat) -> foldl (+) acc terms = acc + foldl (+) 0 terms
+    shift acc [] = sym (plusZeroRightNeutral acc)
+    shift acc (x :: xs) = trans (shift (acc + x) xs)
+      (trans (sym (plusAssociative acc x (foldl (+) 0 xs))) (cong (acc +) (sym (shift x xs))))
