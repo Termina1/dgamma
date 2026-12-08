@@ -238,3 +238,12 @@ public export
 hasExternalWord : {a : Type} -> List a -> Bool
 hasExternalWord [] = False
 hasExternalWord (_ :: _) = True
+
+export
+0 freeMarkOwnsNativeExclusion : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, last : SystemState name key value world error} ->
+  {body : Transitions first last} -> (word : List (Action name key value world error)) ->
+  (0 tape : StableRootTape nameEq body word) ->
+  (0 free : hasExternalWord word = False) -> NoRootOrchestration nameEq body
+freeMarkOwnsNativeExclusion [] tape free = noRootsFromTape tape
+freeMarkOwnsNativeExclusion (_ :: _) tape free = absurd free
