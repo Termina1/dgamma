@@ -98,3 +98,38 @@ export
   (start : Nat) -> (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
   scanRootCatalog start trail = labelCatalog start (chainWord trace)
 catalogOnStableChain start trail = trans (catalogFromNativeLabels start trail) (cong (labelCatalog start) (trailChainWord trail))
+
+||| Take exactly the contiguous birth prefix. Every later attachment uses
+||| the immediately preceding ACTUAL birth; the final tail is left intact.
+export
+0 sliceCompactBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner, prior : name} -> {eligible : name -> Type} -> {older : List name} ->
+  {initial, boundary, coreStart, coreEnd, first, last : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  (core : Transitions coreStart coreEnd) -> {n : Nat} -> {trace : Transitions first last} ->
+  {source : StableSchedule ne ke owner eligible base n trace} ->
+  (0 active : installedAt @{ne} owner first = True) -> CompactStable source ->
+  CompactBirthSlice name key world error value ne ke owner eligible base core (prior :: older) n source
+sliceCompactBirths {first} {trace} core active (CompactDelayTail tail) =
+  MkCompactBirthSlice first NoTransitions trace Refl DGamma.L2R3Attached.ForcedBundleEnd (InstalledEnd active)
+    (noLifecycleInStableDelays tail) (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd first) Refl (noCatalogInStableDelays tail)
+sliceCompactBirths {name} {key} {world} {error} {value} {ne} {ke} {owner} {prior} {older} {base} {first} {last}
+  core active (CompactKeepBirth {eligible} {n} {mid} {rest} root comp checked noRelease foreign separate tail compact) =
+  build (sliceCompactBirths {prior = root} {older = prior :: older} core stillInstalled compact)
+  where
+    0 stillInstalled : installedAt @{ne} owner mid = True
+    stillInstalled = installedAfterNonLife ne ke owner (OInsert root Root comp) OInsertTag first mid Refl checked active
+    0 birth : Transition first mid
+    birth = Fired ne ke (OInsert root Root comp) OInsertTag checked
+    0 source : StableSchedule ne ke owner eligible base (S n) (MoreTransitions birth rest)
+    source = StableBirth {first} {mid} root comp checked noRelease foreign separate tail
+    0 build : CompactBirthSlice name key world error value ne ke owner eligible base core (root :: prior :: older) n tail ->
+      CompactBirthSlice name key world error value ne ke owner eligible base core (prior :: older) (S n) source
+    build (MkCompactBirthSlice cut births afterRun split order installed silent trail width covers) =
+      MkCompactBirthSlice cut (MoreTransitions birth births) afterRun (cong (MoreTransitions birth) split)
+        (DGamma.L2R3Attached.ForcedBundleStep root comp birth births Refl (DGamma.L2R3Attached.EarlierForcedRoot {earlier = prior} Here) order)
+        (InstalledStep (OInsert root Root comp) OInsertTag checked births active installed) silent
+        (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first birth births trail) (cong S width)
+        (\offset => trans (catalogOnStableChain offset (observedGroupTrail (observeStableSchedule source)))
+          (cong (MkRootCatalogEntry offset root comp ::)
+            (trans (sym (catalogOnStableChain (S offset) (observedGroupTrail (observeStableSchedule tail)))) (covers (S offset)))))
