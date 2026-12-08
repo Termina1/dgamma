@@ -35,6 +35,8 @@ import DGamma.L2R7PlacedCoverage
 
 import DGamma.L2R14PhaseRelease
 
+import DGamma.L2R3ForcedClosure
+
 %default total
 %unbound_implicits off
 
@@ -262,3 +264,33 @@ prefixRootOrdinalByCatalog query left right same =
     0 shift : {a, b : List (RootCatalogEntry name key world error value)} -> (0 eq : a = b) ->
       Elem query (map catalogOrdinal a) -> Elem query (map catalogOrdinal b)
     shift Refl here = here
+
+||| Ordered forcing is invariant for an earlier root. Both transports
+||| recurse through the least closure, not just the executable classifier.
+export
+0 nativePrefixForceAgreement : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, final : SystemState name key value world error} -> {past : Transitions first cut} -> {suffix : Transitions cut final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value past) ->
+  (tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value suffix) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions past suffix)) ->
+  (query : Nat) -> (0 early : LT query (transitionCount past)) ->
+  (ForcedOnTrace ne ke full query -> ForcedOnTrace ne ke base query,
+   ForcedOnTrace ne ke base query -> ForcedOnTrace ne ke full query)
+nativePrefixForceAgreement {past} ne ke comp base tail full query early = (\f => restrict query f early, \f => extendForce query f early)
+  where
+    0 rootAt : (n : Nat) -> (0 under : LT n (transitionCount past)) ->
+      (Elem n (map catalogOrdinal (scanRootCatalog 0 full)) -> Elem n (map catalogOrdinal (scanRootCatalog 0 base)),
+       Elem n (map catalogOrdinal (scanRootCatalog 0 base)) -> Elem n (map catalogOrdinal (scanRootCatalog 0 full)))
+    rootAt n under = prefixRootOrdinalByCatalog n (scanRootCatalog 0 full) (scanRootCatalog 0 base)
+      (prefixEligibleCatalog ne ke comp base tail full n under)
+    0 restrict : (n : Nat) -> (0 f : ForcedOnTrace ne ke full n) -> (0 under : LT n (transitionCount past)) -> ForcedOnTrace ne ke base n
+    restrict n (DGamma.L2R3ForcedClosure.KeyForces root seeded) under = DGamma.L2R3ForcedClosure.KeyForces
+      (fst (rootAt n under) root) (trans (sym (nativePrefixKeyForce ne ke comp base tail full n under)) seeded)
+    restrict n (DGamma.L2R3ForcedClosure.OrderForces {earlier} previous root ordered) under = DGamma.L2R3ForcedClosure.OrderForces
+      (restrict earlier previous (transitive ordered (lteSuccLeft under))) (fst (rootAt n under) root) ordered
+    0 extendForce : (n : Nat) -> (0 f : ForcedOnTrace ne ke base n) -> (0 under : LT n (transitionCount past)) -> ForcedOnTrace ne ke full n
+    extendForce n (DGamma.L2R3ForcedClosure.KeyForces root seeded) under = DGamma.L2R3ForcedClosure.KeyForces
+      (snd (rootAt n under) root) (trans (nativePrefixKeyForce ne ke comp base tail full n under) seeded)
+    extendForce n (DGamma.L2R3ForcedClosure.OrderForces {earlier} previous root ordered) under = DGamma.L2R3ForcedClosure.OrderForces
+      (extendForce earlier previous (transitive ordered (lteSuccLeft under))) (snd (rootAt n under) root) ordered
