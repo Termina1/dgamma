@@ -64,3 +64,11 @@ alignedBeforePhysicalHit {name} {key} {world} {error} {value} {nameEq} {keyEq} h
   (birth : LocatedGeneratedRegistration child owner component trace ** registrationOrdinal birth = locatedActionOrdinal located)
 asLocatedChildBirth (MkLocatedActionOccurrence before after prior step later exact split) =
   (MkLocatedGeneratedRegistration before after prior step later exact split ** Refl)
+
+0 locateBirthAtGeneratedParent :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {child, owner : name} -> {component : Component key value world error} -> {parent : Parent name} ->
+  (located : LocatedActionOccurrence (OInsert child parent component) trace) -> parent = ChildOf owner ->
+  (birth : LocatedGeneratedRegistration child owner component trace ** registrationOrdinal birth = locatedActionOrdinal located)
+locateBirthAtGeneratedParent located Refl = asLocatedChildBirth located
