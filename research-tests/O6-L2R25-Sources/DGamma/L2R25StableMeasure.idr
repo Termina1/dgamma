@@ -262,3 +262,22 @@ WholeHopScalars {ne} {ke} {seed} {seedComp} base seedCheck {from} (StableHop thr
   (totalDistance ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck from) =
      S (totalDistance ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck through)),
    WholeHopScalars {ne} {ke} {seed} {seedComp} base seedCheck more)
+
+||| No decrease assumption between separately computed scalar measures.
+||| StableHop's derived exact-one law is transported through two actual
+||| complete scanner calculations, at the very incident native vertices.
+export
+0 measureEveryStableHop : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} -> {initial, boundary, first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  {from : StableSchedule ne ke owner eligible base n left} -> {to : StableSchedule ne ke owner eligible base n right} ->
+  (moves : StableMotion from to) -> WholeHopScalars {ne} {ke} {seed} {seedComp} base seedCheck moves
+measureEveryStableHop base ready seedCheck (StableIdle run) = ()
+measureEveryStableHop {ne} {ke} {seed} {seedComp} base ready seedCheck {from} (StableHop through local external endpoint one more) =
+  (trans (stableScalarExact {ne} {ke} {seed} {seedComp} base ready seedCheck from)
+     (trans one (cong S (sym (stableScalarExact {ne} {ke} {seed} {seedComp} base ready seedCheck through)))),
+   measureEveryStableHop {ne} {ke} {seed} {seedComp} base ready seedCheck more)
