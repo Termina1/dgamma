@@ -61,3 +61,16 @@ anchorDoesNotSeeFuture {name} {key} {world} {error} {value} ne ke trail ordinal 
       (releaseMemberStrictlyBefore ne ke (catalogComponent item) 0 (catalogOrdinal item) trail n hit)
       (lteReflectsLTE (catalogOrdinal item) ordinal
         (trans (sym (leToLte (catalogOrdinal item) ordinal)) (witnessedFilterTest keep inventory item kept)))
+
+||| A prefix member's absolute birth is inside the prefix, not at its end.
+export
+0 catalogBirthBeforeEnd : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, final : SystemState name key value world error} -> {run : Transitions first final} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (entry : RootCatalogEntry name key world error value) -> (0 member : Elem entry (scanRootCatalog 0 trail)) ->
+  LT (catalogOrdinal entry) (transitionCount run)
+catalogBirthBeforeEnd {run} trail entry member = inspect (scanCatalogBirth 0 trail entry member)
+  where
+    0 inspect : CatalogBirthAt name key world error value entry 0 run -> LT (catalogOrdinal entry) (transitionCount run)
+    inspect (MkCatalogBirthAt occurrence exact) =
+      replace {p = \n => LT n (transitionCount run)} (sym exact) (locatedBirthBound occurrence)
