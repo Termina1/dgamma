@@ -62,3 +62,25 @@ localEditRetainsStatic reader writer actor source LocalDelete beforePresent afte
   void (afterPresent (cong declarationView
     (trans (lookupFiberDecEqCoherent reader writer actor (deleteBinding @{writer} actor source))
       (DGamma.CP4DeletionSelectedOwn.lookupDeleteSelf @{writer} actor source))))
+
+||| One actual step's immutable lookup for a name present on both sides.
+||| The writer dictionaries come from Fired; the observer's dictionary is
+||| independent. Own lifecycle/Retire and all foreign changes are covered.
+export
+0 nativeStepRetainsStatic : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} ->
+  (reader : DecEq name) -> (selected : name) -> (edge : Transition before afterState) ->
+  (0 beforePresent : Not (declarationAt reader selected before = Nothing)) ->
+  (0 afterPresent : Not (declarationAt reader selected afterState = Nothing)) ->
+  declarationAt reader selected afterState = declarationAt reader selected before
+nativeStepRetainsStatic {before} {afterState} reader selected (Fired writer ke action tag checked) beforePresent afterPresent =
+  observeOwner (decEq @{reader} selected (actionOwner action))
+  where
+    0 observeOwner : Dec (selected = actionOwner action) ->
+      declarationAt reader selected afterState = declarationAt reader selected before
+    observeOwner (No foreign) = cong declarationView (foreignLookupSeenAcrossNative reader selected
+      (Fired {before} {afterState} writer ke action tag checked) foreign)
+    observeOwner (Yes same) = case same of
+      Refl => localEditRetainsStatic reader writer (actionOwner action) (registry before)
+        (systemRegistryUpdate (applyActionLocalUpdate writer ke action before afterState tag
+          (checkedActionProjects writer ke action before afterState tag checked))) beforePresent afterPresent
