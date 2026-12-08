@@ -122,3 +122,37 @@ physicalLastEpisodeSlot episode =
     (trans (releaseAppendCount (beforeEpisodeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions))
       (trans (sym (plusSuccRightSucc (transitionCount (beforeEpisodeRelease episode)) 0))
         (cong S (plusZeroRightNeutral (transitionCount (beforeEpisodeRelease episode))))))
+
+||| On the narrower native domain with no ORemove before the designated
+||| release, all strictly earlier ordinals are really unforced on the
+||| whole reached tape. Earlier catalog roots are not assumed absent.
+export
+0 releasedEpisodeNoEarlierForce : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots boundary final) ->
+  (0 silent : All (\a => nonRemoveLabel a = True) (chainWord (beforeEpisodeRelease episode))) ->
+  (ordinal : Nat) -> (0 early : LT ordinal (transitionCount (episodePrefixTrace episode))) ->
+  Not (ForcedOnTrace ne ke (routedEpisodeTrail ne ke owner comp episode route) ordinal)
+releasedEpisodeNoEarlierForce {name} {key} {world} {error} {value} ne ke owner comp {initial} {final} episode route silent ordinal early =
+  reject (routedEpisodeTrail ne ke owner comp episode route) split
+  where
+    0 pre : Transitions initial (beforeRemove episode)
+    pre = beforeEpisodeRelease episode
+    0 suffix : Transitions (beforeRemove episode) final
+    suffix = MoreTransitions (releaseEdge episode) (rootRouteTrace route)
+    0 split : appendTransitions pre suffix = appendTransitions (episodePrefixTrace episode) (rootRouteTrace route)
+    split = trans (sym (appendTransitionsAssociative pre (MoreTransitions (releaseEdge episode) NoTransitions) (rootRouteTrace route)))
+      (cong (\front => appendTransitions front (rootRouteTrace route))
+        (appendTransitionsAssociative (priorToBegin episode)
+          (MoreTransitions (beginTransition (checkedBegin episode)) (beforeRelease episode)) (MoreTransitions (releaseEdge episode) NoTransitions)))
+    0 unSucc : {a, b : Nat} -> LT a (S b) -> LTE a b
+    unSucc (LTESucc earlier) = earlier
+    0 before : LTE ordinal (transitionCount pre)
+    before = unSucc (replace {p = LT ordinal} (physicalLastEpisodeSlot episode) early)
+    0 reject : {seen : Transitions initial final} ->
+      (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value seen) ->
+      (0 same : appendTransitions pre suffix = seen) -> Not (ForcedOnTrace ne ke trail ordinal)
+    reject trail Refl = noForcedThroughQuietCut ne ke pre suffix trail silent ordinal before
