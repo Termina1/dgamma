@@ -108,3 +108,19 @@ export
 0 noActivationChildBirth : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
   (ext : LeafActivations source) -> All (\a => nonChildInsert a = True) (chainWord (activationTrace ext))
 noActivationChildBirth ext = Refl :: Refl :: Refl :: Refl :: []
+
+||| Two native four-edge extensions carry no root orchestration inputs.
+||| The skipped transitions are the actual checked suffixes of each run.
+export
+0 activationsHaveSameInputs : {0 left, right : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (original : LeafActivations left) -> (canonical : LeafActivations right) ->
+  SameExternalOrchestration (fst fixtureDictionaries) (activationTrace original) (activationTrace canonical)
+activationsHaveSameInputs original canonical =
+  SkipLeftInternal _ _ (lifecycleCannotBeRoot _ Refl)
+  (SkipLeftInternal _ _ (lifecycleCannotBeRoot _ Refl)
+  (SkipLeftInternal _ _ (lifecycleCannotBeRoot _ Refl)
+  (SkipLeftInternal _ _ (lifecycleCannotBeRoot _ Refl)
+  (SkipRightInternal _ _ (lifecycleCannotBeRoot _ Refl)
+  (SkipRightInternal _ _ (lifecycleCannotBeRoot _ Refl)
+  (SkipRightInternal _ _ (lifecycleCannotBeRoot _ Refl)
+  (SkipRightInternal _ _ (lifecycleCannotBeRoot _ Refl) SameExternalOrchestrationEnd)))))))
