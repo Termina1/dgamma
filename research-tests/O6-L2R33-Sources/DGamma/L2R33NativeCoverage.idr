@@ -81,3 +81,14 @@ extendReachedCoverage (CoveredLifecycleStep edge rest life atZero covered) ext =
     sameZero (There later) = absurd later
 extendReachedCoverage (CoveredOrchestrationStep edge rest other covered) ext =
   CoveredOrchestrationStep edge (appendTransitions rest (activationTrace ext)) other (extendReachedCoverage covered ext)
+
+export
+0 noOutsideActorLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, end : SystemState name key value world error} ->
+  {0 run : Transitions first end} -> {actor : name} -> {order : List name} ->
+  (0 apart : Not (Elem actor order)) -> LifecycleActorsCovered order run -> NoLifecycleBy actor run
+noOutsideActorLife apart LifecycleActorsCoveredEnd = NoLifecycleByEnd
+noOutsideActorLife {order} apart (CoveredLifecycleStep edge rest life included later) =
+  NoLifecycleByStep edge rest (\_, eq => apart (replace {p = \n => Elem n order} eq included)) (noOutsideActorLife apart later)
+noOutsideActorLife apart (CoveredOrchestrationStep edge rest noLife later) =
+  NoLifecycleByStep edge rest (\life, _ => absurd (trans (sym noLife) life)) (noOutsideActorLife apart later)
