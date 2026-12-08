@@ -9,6 +9,11 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R8NativeWords
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.L2R24SourcePremises
 import DGamma.L2R2SmallStates
@@ -159,3 +164,14 @@ export
   Not (RegistrationDiscipline protocol (fst fixtureDictionaries) rawAugmentedFrontier)
 rawAugmentedNotDisciplined protocol
   (RegistrationDisciplineStep _ _ _ (RegistrationDisciplineStep _ _ (license, _) _)) = firstLiteralChildUnlicensed protocol license
+
+||| A complete, independently reified WHOLE trail from the empty state;
+||| the old R24 trail remains a literal suffix, not a respecified source.
+export
+0 rawAugmentedTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) rawAugmentedFrontier
+rawAugmentedTrail = appendAvailability (reify rawAnchorInitializer) (snd root5Advanced)
+  where
+    0 reify : {first, last : SystemState Nat Bool (\key => Unit) Unit String} -> (trace : Transitions first last) ->
+      DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) trace
+    reify {first} NoTransitions = DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd first
+    reify {first} (MoreTransitions step rest) = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first step rest (reify rest)
