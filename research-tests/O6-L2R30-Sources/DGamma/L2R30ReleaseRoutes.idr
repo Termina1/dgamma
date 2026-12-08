@@ -115,3 +115,19 @@ export
   transitionCount (releaseRouteTrace run) = length children + length roots
 releaseRouteLength (ReleasesDone roots) = rootRouteLength roots
 releaseRouteLength (ReleaseStep _ _ tail) = cong S (releaseRouteLength tail)
+
+||| Dependent one-head view over abstract state/reader indices. The packet
+||| remains literally the native input; this cannot cast proofs to a
+||| different route or forget a producer dictionary.
+export
+0 onReleaseHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {ambient : world} -> {source : Registry name key value world error} ->
+  {child : name} -> {rest : List name} -> {roots : List (name, Component key value world error)} ->
+  {final : SystemState name key value world error} ->
+  (0 result : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (child :: rest) roots final -> Type) ->
+  (route : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (child :: rest) roots final) ->
+  (0 consume : (0 checked : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (ORemove child)
+        (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} child source))) ->
+     (tail : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient (deleteBinding @{ne} child source) rest roots final) ->
+     result (ReleaseStep {source} child checked tail)) -> result route
+onReleaseHead result (ReleaseStep _ checked tail) consume = consume checked tail
