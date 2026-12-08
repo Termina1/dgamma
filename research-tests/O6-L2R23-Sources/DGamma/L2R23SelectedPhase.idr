@@ -18,12 +18,14 @@ import DGamma.L2R6ForcedScan
 import DGamma.L2R6Iteration
 import DGamma.L2R6Phase
 import DGamma.L2R8NativeWords
+import DGamma.L2R10OrdinalData
 import DGamma.L2R11WordInventory
 import DGamma.L2R16AnchorNative
 import DGamma.L2R16AnchorSegments
 import DGamma.L2R16AnchorStates
 import DGamma.L2R16AnchorTrail
 import DGamma.L2R16AnchorTrace
+import DGamma.L2R18AnchorPassage
 import DGamma.L2R18NativePassage
 import DGamma.L2R19IndexedCore
 import DGamma.L2R19PhaseStructure
@@ -120,3 +122,11 @@ releaseWindowAppendExact {first} ne ke comp offset extra (MoreTransitions edge l
         nativeReleaseWindow ne ke comp (S (transitionCount later + offset)) extra tail
     observed False scan = rewrite scan in recurse
     observed True scan = rewrite scan in cong (offset ::) recurse
+
+||| Root entries depend on native action labels, including the original
+||| component value; their physical ordinals count all preceding labels.
+public export
+labelCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  Nat -> List (Action name key value world error) -> List (RootCatalogEntry name key world error value)
+labelCatalog offset [] = []
+labelCatalog offset (action :: rest) = rootCatalogStep offset action (labelCatalog (S offset) rest)
