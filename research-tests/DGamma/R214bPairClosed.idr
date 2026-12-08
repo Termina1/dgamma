@@ -35,3 +35,11 @@ public export
     (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
     (licensedTrace r213PairPlan) r213PairDecomposition r214bPairBundle
 r214bPairSafety = r213PairSafetyGivenIndependent r214PairIndependent
+
+||| No operational result on this exact source, decomposition, bundle and safety.
+public export
+0 r214bPairDeniesOperational :
+  Not (OperationalAdjacentBlockSwap Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
+    (licensedTrace r213PairPlan) r213PairDecomposition r214bPairBundle r214bPairSafety)
+r214bPairDeniesOperational = r214PairDeniesOperationalGivenIndependent r214PairIndependent
