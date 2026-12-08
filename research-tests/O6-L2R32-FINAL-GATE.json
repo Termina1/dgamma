@@ -1,0 +1,112 @@
+{
+  "shift": "L2R32",
+  "utc": "2026-12-08T20:59:14.925969+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "f42f7d63bade26cde9d091632285df90852a9b24",
+  "upstreamAtSeal": "2c1b761400abad073a43c2ba49594d4a249e3957",
+  "authorityVerbatim": "L2R32 FINAL ACCEPT CHECKED-PARTIAL source f42f7d63, house spot-check. 970/11702 independently enumerated, closure 23/23, 207 separate seeded package, 82 proof receipts, 134 native incl 26 rejects and two V; all 2135 archive hashes and ten proposal pins independently verified, frozen/census intact. Authorize ONE guarded docs/evidence-only seal of exactly ten O6-L2R32-* files pinned by 2486-B proposal e6ed0b26eba968181da5f70251abf98035fd1dab5e55a54f9e315a36656f329a plus one NEW research-tests/O6-L2R32-FINAL-GATE.json authority receipt. Preserve precise scope: complete frozen placement and discipline on actual two-child result relative to R27, whole phases/total zero, supported child clause nonvacuously exercised on distinct earlier branch, not LinearizesSupport/CanonicalSchedule or universal result; third raw. No source/compiler/fetch/push/merge or other changes. Return seal SHA, stand down.",
+  "proposalSHA256": "e6ed0b26eba968181da5f70251abf98035fd1dab5e55a54f9e315a36656f329a",
+  "proposalBytes": 2486,
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R32-CLOSURE-DISPOSITION.json": "407639881d267fcacec2f11199f093a6a7e3019795cc7e342f7476332420285b",
+    "research-tests/O6-L2R32-CLOSURE-PLAN.json": "bd1365c11a38ba67af0a5d913bfcb8e07d67e6463ea1c6bed0df5c898ab2a70c",
+    "research-tests/O6-L2R32-FINAL-SUMMARY.json": "bf5f67c56ae022233553962a3523e6614c7937311cd253490e9039087503508f",
+    "research-tests/O6-L2R32-GRIND-SHIFT-AUDIT.md": "10e406fef3588286e16ed5b58ea398e4df387baad3ed4afed71f5e1bf43fcb2b",
+    "research-tests/O6-L2R32-PER-MODULE-COSTS.tsv": "384c4a256fe907ba1ba6a3beee88a99c510c2e3e1b56c369a7f75c7b5d8d47b4",
+    "research-tests/O6-L2R32-RAW-EVIDENCE-MANIFEST.json": "f256c5c9461df996a0814da0449d3212734b647dca15bbb7422a6e2226a11989",
+    "research-tests/O6-L2R32-RAW-EVIDENCE.tar.gz": "27c9c76ff2bdd5a1ce77874612da84d64ce4a869eb4d296872c1e36b0ce388b6",
+    "research-tests/O6-L2R32-SOURCE-RECEIPTS.json": "8ec3bebd8e9b3724584792a2fac0f32a3912b913839adeee0004b7ea20b0335e",
+    "research-tests/O6-L2R32-TIER2-STATUS.md": "1b04b23256187d4203ed001a8711237640102f8ff48f4a0a53a36e7ef35f6ed7",
+    "research-tests/O6-L2R32-VERIFICATION.json": "5d052493fc6e44f0262ececda8e40c3df8f4a7dd2e758a188473644852969d60"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R32-CLOSURE-DISPOSITION.json": 3754312,
+    "research-tests/O6-L2R32-CLOSURE-PLAN.json": 2395080,
+    "research-tests/O6-L2R32-FINAL-SUMMARY.json": 8741,
+    "research-tests/O6-L2R32-GRIND-SHIFT-AUDIT.md": 10662,
+    "research-tests/O6-L2R32-PER-MODULE-COSTS.tsv": 5935,
+    "research-tests/O6-L2R32-RAW-EVIDENCE-MANIFEST.json": 328960,
+    "research-tests/O6-L2R32-RAW-EVIDENCE.tar.gz": 11443271,
+    "research-tests/O6-L2R32-SOURCE-RECEIPTS.json": 55324,
+    "research-tests/O6-L2R32-TIER2-STATUS.md": 4125,
+    "research-tests/O6-L2R32-VERIFICATION.json": 23114
+  },
+  "selfPath": "research-tests/O6-L2R32-FINAL-GATE.json",
+  "houseMechanicalVerification": "Supervisor independent enumeration of 970 paths/11702 edges, fresh closure 23/23, 207 separate seeded package, 82 proof receipts, all 134 native, all 2135 archive hashes and ten proposal pins; frozen/census intact. House spot-check accepted.",
+  "regularReview": {
+    "status": "not due after R31; house spot-check ACCEPT",
+    "scope": "Complete actual finite CP3 placement/registration plus whole phases and old scalar zero. Separate actual earlier child clause; third child raw only. No LinearizesSupport, CanonicalSchedule, general placement, or Theorem 73."
+  },
+  "verified": {
+    "inventory": 970,
+    "edges": 11702,
+    "freshClosure": 23,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "proofBindings": 82,
+    "nativeChecks": 134,
+    "nativeRejects": 26,
+    "cacheRefreshes": 2,
+    "rawArchiveSHA256": "27c9c76ff2bdd5a1ce77874612da84d64ce4a869eb4d296872c1e36b0ce388b6",
+    "rawArchiveMembers": 2135,
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  "capacity": [
+    {
+      "utc": "2026-12-08T20:59:14.521967+00:00",
+      "availableKiB": 12228188
+    },
+    {
+      "utc": "2026-12-08T20:59:14.909987+00:00",
+      "availableKiB": 12228180
+    },
+    {
+      "utc": "2026-12-08T20:59:14.910012+00:00",
+      "availableKiB": 12228180
+    },
+    {
+      "utc": "2026-12-08T20:59:14.912860+00:00",
+      "availableKiB": 12224496
+    },
+    {
+      "utc": "2026-12-08T20:59:14.914559+00:00",
+      "availableKiB": 12222148
+    },
+    {
+      "utc": "2026-12-08T20:59:14.914802+00:00",
+      "availableKiB": 12222132
+    },
+    {
+      "utc": "2026-12-08T20:59:14.914983+00:00",
+      "availableKiB": 12222116
+    },
+    {
+      "utc": "2026-12-08T20:59:14.915614+00:00",
+      "availableKiB": 12221788
+    },
+    {
+      "utc": "2026-12-08T20:59:14.925356+00:00",
+      "availableKiB": 12210608
+    },
+    {
+      "utc": "2026-12-08T20:59:14.925618+00:00",
+      "availableKiB": 12210548
+    },
+    {
+      "utc": "2026-12-08T20:59:14.925801+00:00",
+      "availableKiB": 12210536
+    },
+    {
+      "utc": "2026-12-08T20:59:14.925966+00:00",
+      "availableKiB": 12210508
+    }
+  ]
+}
