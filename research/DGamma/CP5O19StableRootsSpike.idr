@@ -88,3 +88,10 @@ grammarRootTape (ActorWithoutForcedRoots core grammar) = ([] ** freeTape (o19Exp
 grammarRootTape (ActorWithForcedRoots core grammar bundle forced) =
   case forcedRootTape forced of
     (word ** tape) => (word ** appendRootTape bundle (freeTape (o19ExpandedCoreNoRoot grammar)) tape)
+
+export
+0 noRootsFromTape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> StableRootTape nameEq trace [] -> NoRootOrchestration nameEq trace
+noRootsFromTape TapeEnd = NoRootOrchestrationEnd
+noRootsFromTape (TapeInternal step rest excluded tail) = NoRootOrchestrationStep step rest excluded (noRootsFromTape tail)
