@@ -97,3 +97,34 @@ bothRawSwapsWord : List (Action Nat Bool (\key => Unit) Unit String)
 bothRawSwapsWord = [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3,
   registeredAction 4, registeredAction 5, registeredAction 6, registeredAction 7, registeredAction 10,
   registeredAction 8, registeredAction 9, registeredAction 11]
+
+||| This is a fixed-word impossibility, not a result about all iterations.
+||| Any native realization of this word has actual Root5 forcing and
+||| maximum 11; the earlier lifecycle cannot be the intervening Retire2.
+export
+0 bothRawSwapsLackPhase : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (registeredState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = bothRawSwapsWord) ->
+  (Elem (MkRootCatalogEntry 11 5 (anchorComponent False)) (scanRootCatalog 0 trail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) trail 11,
+   Not (ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+     trail (MkRootCatalogEntry 11 5 (anchorComponent False))))
+bothRawSwapsLackPhase trail labels = case adjacentHitForcesAndAttains (fst fixtureDictionaries) (snd fixtureDictionaries)
+  trail 10 5 (anchorComponent False) member (rawBirthReleaseHit (fst fixtureDictionaries) (snd fixtureDictionaries)
+    2 0 (anchorComponent False) trail release Refl) of
+    (bound, force) => (member, force, \phase => nonLifeAfterRootObstructsPhase phase 8 4 (anchorComponent True)
+      (ORetire 2) Refl bound
+      (trans (nativeActionAtWord trail 8) (trans (cong (\word => head' (drop 8 word)) labels) Refl))
+      (trans (nativeActionAtWord trail 9) (trans (cong (\word => head' (drop 9 word)) labels) Refl)))
+  where
+    0 apart : Not (the Nat 2 = 4)
+    apart Refl impossible
+    0 member : Elem (MkRootCatalogEntry 11 5 (anchorComponent False)) (scanRootCatalog 0 trail)
+    member = replace {p = Elem (MkRootCatalogEntry 11 5 (anchorComponent False))}
+      (sym (trans (catalogFromNativeLabels 0 trail) (cong (labelCatalog 0) labels))) (There (There Here))
+    0 release : RawBirthRelease Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) 2 0 (anchorComponent False) run 4 10
+    release = independentlyObservedRelease (fst fixtureDictionaries) 2 0 (anchorComponent False) trail bothRawSwapsWord labels
+      [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3]
+      [registeredAction 5, registeredAction 6, registeredAction 7, registeredAction 10, registeredAction 8] 10 Refl Refl Refl
+      [(), (), (), apart, ()]
