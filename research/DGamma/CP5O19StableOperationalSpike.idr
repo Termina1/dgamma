@@ -88,3 +88,12 @@ nativeSelectedBlocksPermit nameEq keyEq protocol trace blocks unique selection b
   case nativeSelectedBodiesPermit nameEq keyEq protocol trace blocks unique selection bundle safety of
     Left free => Left (noRootWithOpening (decomposedBlock blocks (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety)) free)
     Right free => Right (noRootWithOpening (decomposedBlock blocks (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety)) free)
+
+export
+singleStableExchange : {a : Type} -> {marked : a -> Bool} -> {source, goal : List a} ->
+  (plan : StablePath marked source goal) -> (0 single : alignmentLength plan = 1) ->
+  StableExchange marked source goal
+singleStableExchange AlignmentDone single = void (case single of Refl impossible)
+singleStableExchange (AlignmentNext step AlignmentDone) single = step
+singleStableExchange (AlignmentNext step (AlignmentNext next rest)) single =
+  void (case single of Refl impossible)
