@@ -35,3 +35,8 @@ public export
   [1,2] [(4, anchorComponent True), (5, anchorComponent False)] (controlScheduleState False 5)
 licensedABRoute = ReleaseStep 1 Refl (ReleaseStep 2 Refl (ReleasesDone
   (RootStep 4 (anchorComponent True) Refl (RootStep 5 (anchorComponent False) Refl RootsDone))))
+
+public export
+0 licensedALeaf : ReadyLeaf Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) 0 1
+    (registry (controlScheduleState False 1))
+licensedALeaf = MkReadyLeaf (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Refl Refl Refl Refl
