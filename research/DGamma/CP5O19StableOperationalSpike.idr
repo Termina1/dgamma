@@ -25,3 +25,11 @@ record StableActorSwap (name : Type) (marked : name -> Bool) (source, goal : Lis
   constructor MkStableActorSwap
   selectedOrderSwap : AdjacentActorOrderSwap name source goal
   0 selectedFree : Either (marked (actorLeft selectedOrderSwap) = False) (marked (actorRight selectedOrderSwap) = False)
+
+export
+nativeStableActorSwap : {name : Type} -> {marked : name -> Bool} -> {source, goal : List name} ->
+  (step : StableExchange marked source goal) -> (0 unique : UniqueActors source) ->
+  StableActorSwap name marked source goal
+nativeStableActorSwap (ExchangeFree front left right back allowed) unique =
+  MkStableActorSwap (MkAdjacentActorOrderSwap front left right back Refl Refl
+    (uniqueAdjacentActors front left right back unique)) allowed
