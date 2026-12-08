@@ -72,3 +72,24 @@ asLocatedChildBirth (MkLocatedActionOccurrence before after prior step later exa
   (located : LocatedActionOccurrence (OInsert child parent component) trace) -> parent = ChildOf owner ->
   (birth : LocatedGeneratedRegistration child owner component trace ** registrationOrdinal birth = locatedActionOrdinal located)
 locateBirthAtGeneratedParent located Refl = asLocatedChildBirth located
+
+||| Birth of this precise packet's current child generation, at the same
+||| immutable parent and component as the actual pre-control source cell.
+export
+0 generatedControlBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  AlignedTransitions name key world error value nameEq keyEq trace -> bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq trace) ->
+  (birth : LocatedGeneratedRegistration (generatedActor packet) (generatedParent packet) (fiberComponent (generatedFiber packet)) trace **
+    registrationGeneration birth = generatedCurrent packet)
+generatedControlBirth {name} {key} {world} {error} {value} nameEq keyEq trace aligned empty unique packet =
+  case currentBirthAtPrefixMetadata name key world error value nameEq keyEq trace
+    (beforeActionOccurrence (generatedOccurrence packet)) (MoreTransitions (locatedTransition (generatedOccurrence packet)) (afterActionOccurrence (generatedOccurrence packet)))
+    (actionOccurrenceDecomposition (generatedOccurrence packet)) (alignedBeforePhysicalHit (generatedOccurrence packet) aligned) empty unique
+    (generatedActor packet) (generatedCurrent packet) (generatedPacketCurrentBirth name key world error value nameEq trace packet)
+    (generatedFiber packet) (generatedFound packet) of
+    (located ** stamped) => case locateBirthAtGeneratedParent located (generatedParentExact packet) of
+      (birth ** ordinal) => (birth ** trans (cong (MkRegistrationGeneration (generatedActor packet)) ordinal) (sym stamped))
