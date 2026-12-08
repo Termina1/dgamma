@@ -39,3 +39,10 @@ public export
 registeredParent : Component Bool (\key => Unit) Unit String
 registeredParent = MkComponent (MkCoeffectSpec [] UniqueNil) (MkCoeffectSpec [] UniqueNil)
   [registeredStep 0, registeredStep 1]
+
+||| Only two supported tags, each naming a distinct actual declaration.
+public export
+registeredCatalog : Nat -> Maybe (Component Bool (\key => Unit) Unit String)
+registeredCatalog 0 = Just (anchorComponent True)
+registeredCatalog 1 = Just (anchorComponent False)
+registeredCatalog (S (S other)) = Nothing
