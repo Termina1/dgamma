@@ -52,3 +52,13 @@ registeredMoveWord step atSelected = oldMoveWordReframed step
    registeredAction 5, registeredAction 6, registeredAction 7, registeredAction 8]
   [registeredAction 11] (ORemove 2) (OInsert 4 Root (anchorComponent True))
   (cong pred atSelected) Refl
+
+||| Read the actual root catalog in every independent realization.
+export
+0 registeredAlternativeCatalog : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (registeredState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = registeredAlternative) ->
+  scanRootCatalog 0 trail = [MkRootCatalogEntry 0 0 registeredParent, MkRootCatalogEntry 9 4 (anchorComponent True),
+    MkRootCatalogEntry 11 5 (anchorComponent False)]
+registeredAlternativeCatalog trail labels = trans (catalogFromNativeLabels 0 trail) (trans (cong (labelCatalog 0) labels) Refl)
