@@ -108,3 +108,22 @@ data RemovalOrderReplay :
     {rest : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq (swappedTrace next) target} ->
     Either ((child : name) -> Not (transitionAction left = ORemove child)) ((child : name) -> Not (transitionAction right = ORemove child)) ->
     RemovalOrderReplay rest -> RemovalOrderReplay (FiniteAdjacentSwapStep original prior left right later orientation diamond next target rest)
+
+export
+0 removalOrderAcrossReplay :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) -> RemovalOrderReplay chain ->
+  {a, b : name} -> (early : LocatedActionOccurrence (ORemove a) target) -> (late : LocatedActionOccurrence (ORemove b) target) ->
+  LT (locatedActionOrdinal early) (locatedActionOrdinal late) ->
+  LT (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) early))
+     (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) late))
+removalOrderAcrossReplay FiniteAdjacentSwapDone RemovalReplayEnd early late ordered = ordered
+removalOrderAcrossReplay (FiniteAdjacentSwapStep source prior left right later orientation diamond result target tail)
+  (RemovalReplayStep choice supportedTail) early late ordered =
+    nativeSwapPreservesRemoveOrder source prior left right later diamond result choice
+      (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) early)
+      (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) late)
+      (removalOrderAcrossReplay tail supportedTail early late ordered)
