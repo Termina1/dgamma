@@ -185,3 +185,25 @@ targetOnReleasedEpisode {name} {key} {world} {error} {value} ne ke owner seed co
   where
     0 stem : EpisodeNativeStem name key world error value ne ke comp (episodePrefixTrace episode)
     stem = scanReleasedEpisode ne ke owner comp episode
+
+||| Each member of the placed suffix has zero old distance at its real
+||| ordinal. This is not a zero result for arbitrary earlier prefix roots.
+export
+0 releasedEpisodeRootDistanceZero : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (rootSpecCatalog (transitionCount (episodePrefixTrace episode)) ((seed, comp) :: roots))) ->
+  rootDistance ne ke (routedEpisodeTrail ne ke owner comp episode route) (catalogOrdinal entry) = 0
+releasedEpisodeRootDistanceZero ne ke owner seed comp episode route entry member =
+  inspect (anchorOf ne ke (routedEpisodeTrail ne ke owner comp episode route) (catalogOrdinal entry)) Refl
+  where
+    0 inspect : (seen : Maybe Nat) ->
+      (0 exact : anchorOf ne ke (routedEpisodeTrail ne ke owner comp episode route) (catalogOrdinal entry) = seen) ->
+      rootDistance ne ke (routedEpisodeTrail ne ke owner comp episode route) (catalogOrdinal entry) = 0
+    inspect Nothing exact = rewrite exact in Refl
+    inspect (Just _) exact = rewrite exact in
+      rewrite targetOnReleasedEpisode ne ke owner seed comp episode route entry member in sym (minusZeroN (catalogOrdinal entry))
