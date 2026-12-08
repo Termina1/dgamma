@@ -24,6 +24,7 @@ import DGamma.R213TwoProvisionBlocks
 import DGamma.R213TwoProvisionSanction
 import DGamma.R214bPairClosed
 import DGamma.R214PairRuntime
+import DGamma.R215StableDual
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -51,3 +52,17 @@ r215TrimmedRight = MkLocatedOpenEpisodeBlock (r213PairCut 10) (r213PairCut 11) (
     (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
       (NoLifecycleByStep _ _ (\life => case life of Refl impossible) NoLifecycleByEnd)))
   (blockActiveAtFinal r213PairRightBlock) Refl
+
+||| Real limited negative: root-word identity alone cannot determine whether
+||| this very owner includes its tail. It does NOT refute the left-marked
+||| target ORDER constraint: these two block views do not reverse any actors.
+export
+0 r215ExactOwnerCoverageGap : Not
+  (fst (nativeBlockRootTape r213PairRightBlock) = fst (nativeBlockRootTape r215TrimmedRight))
+r215ExactOwnerCoverageGap same = nonEmptyEmpty (trans (sym (snd r215DualNativeWords)) (trans same
+  (sameNativeRootWord
+    (sameExternalOrchestrationReflexiveSpike (the (DecEq Nat) %search) (blockBody r215TrimmedRight))
+    (snd (nativeBlockRootTape r215TrimmedRight)) (freeTape (o19ExpandedCoreNoRoot (fst r213PairRightGrammar))))))
+  where
+    0 nonEmptyEmpty : Not ([OInsert (the Nat 2) Root providerComponent, ORetire 2, ORemove 2] = [])
+    nonEmptyEmpty mismatch = case mismatch of Refl impossible
