@@ -49,3 +49,17 @@ public export
 registeredAfterCommon = MoreTransitions (registeredEdge 7) (MoreTransitions (registeredEdge 8)
   (MoreTransitions (registeredEdge 9) (MoreTransitions (registeredEdge 10)
     (MoreTransitions (registeredEdge 11) NoTransitions))))
+
+||| Both physical registrations at slots 2 and 4 are retained. The change
+||| after the native cut includes O-Retire/O-Remove and two ROOT inserts;
+||| neither child's later removal withdraws its historical generation.
+export
+0 reachedRegistrationCorrespondence : {0 final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  CanonicalRegistrationCorrespondence registeredRun
+    (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route)) []
+reachedRegistrationCorrespondence route = sharedRegistrationCorrespondence
+  commonControlPrefix registeredAfterCommon (MoreTransitions (controlScheduleEdge False 0) (releaseRouteTrace route))
+  (Refl :: Refl :: Refl :: Refl :: Refl :: []) (Refl :: releaseRouteChildFree route)
