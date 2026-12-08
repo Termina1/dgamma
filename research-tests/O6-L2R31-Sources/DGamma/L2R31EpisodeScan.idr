@@ -45,3 +45,35 @@ record EpisodeNativeStem (name, key, world, error : Type) (value : key -> Type)
   stemFinalSlot : Nat
   0 stemCutExact : transitionCount pre = S stemFinalSlot
   0 stemReleaseHit : Elem stemFinalSlot (scanReleaseOrdinals ne ke comp 0 (transitionCount pre) stemTrail)
+
+||| No seed/key/word is decoded from an arbitrary RootTailAttachment:
+||| the final checked ORemove and both declared-key memberships are taken
+||| from the original ReleaseEpisode.
+export
+0 scanReleasedEpisode : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (comp : Component key value world error) ->
+  {initial, boundary : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  EpisodeNativeStem name key world error value ne ke comp (episodePrefixTrace episode)
+scanReleasedEpisode {name} {key} {world} {error} {value} ne ke owner comp {initial} {boundary} episode =
+  replace {p = EpisodeNativeStem name key world error value ne ke comp} exact
+    (MkEpisodeNativeStem base slot count
+      (replace {p = \bound => Elem slot (scanReleaseOrdinals ne ke comp 0 bound base)} (sym count)
+        (physicalLastReleaseHit ne ke comp (beforeEpisodeRelease episode) (releaseEdge episode)
+          (observedDeclaredChildRelease ne ke owner (childRemoved episode) comp (beforeRemove episode)
+            (activeDeclaration episode) (releasedProvision episode) (removalSourceLookup episode) (ownRemovedChild episode)
+            (childHadKey episode) (rootWantsKey episode)))))
+  where
+    0 tape : Transitions initial boundary
+    tape = appendTransitions (beforeEpisodeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions)
+    0 base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value tape
+    base = endingEdgeTrail (beforeEpisodeRelease episode) (releaseEdge episode)
+    0 exact : tape = episodePrefixTrace episode
+    exact = appendTransitionsAssociative (priorToBegin episode)
+      (MoreTransitions (beginTransition (checkedBegin episode)) (beforeRelease episode))
+      (MoreTransitions (releaseEdge episode) NoTransitions)
+    0 slot : Nat
+    slot = transitionCount (beforeEpisodeRelease episode)
+    0 count : transitionCount tape = S slot
+    count = trans (releaseAppendCount (beforeEpisodeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions))
+      (trans (sym (plusSuccRightSucc slot 0)) (cong S (plusZeroRightNeutral slot)))
