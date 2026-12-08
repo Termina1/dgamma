@@ -82,3 +82,57 @@ releaseMemberStrictlyBefore ne ke comp offset bound
     seen True exact member = headOrTail ord
       (fromLT offset bound (boolAndLeft (offset < bound) (ownChildReleaseStep ne ke comp source action) exact))
       (replace {p = Elem ord} (rewrite exact in Refl) member)
+
+||| A finite scan's maximum is exact once an actual member meets the upper
+||| bound. No equality of the scans or of their order is required.
+export
+0 attainedReleaseMaximum : (ceiling : Nat) -> (items : List Nat) ->
+  (0 each : (n : Nat) -> (0 member : Elem n items) -> LTE n ceiling) ->
+  (0 reaches : Elem ceiling items) -> lastReleaseCut items = Just (S ceiling)
+attainedReleaseMaximum ceiling [] each reaches = absurd reaches
+attainedReleaseMaximum ceiling (x :: xs) each reaches = cong (Just . S) (finish x xs (each x Here) (\n, member => each n (There member)) reaches)
+  where
+    0 maxBelow : (a,b,cap : Nat) -> (0 left : LTE a cap) -> (0 right : LTE b cap) -> LTE (max a b) cap
+    maxBelow a b cap left right = observe (a > b) Refl
+      where
+        0 observe : (bit : Bool) -> (0 isGreater : (a > b) = bit) -> LTE (max a b) cap
+        observe False isGreater = rewrite isGreater in right
+        observe True isGreater = rewrite isGreater in left
+    0 noHigher : (a,b : Nat) -> (0 under : LTE a b) -> (a > b) = False
+    noHigher Z Z under = Refl
+    noHigher Z (S b) under = Refl
+    noHigher (S a) Z under = absurd under
+    noHigher (S a) (S b) (LTESucc under) = noHigher a b under
+    0 strictlyHigher : (a,b : Nat) -> (0 under : LT a b) -> (b > a) = True
+    strictlyHigher Z Z under = absurd under
+    strictlyHigher Z (S b) under = Refl
+    strictlyHigher (S a) Z under = absurd under
+    strictlyHigher (S a) (S b) (LTESucc under) = strictlyHigher a b under
+    0 splitLTE : (a,b : Nat) -> (0 under : LTE a b) -> Either (a = b) (LT a b)
+    splitLTE Z Z under = Left Refl
+    splitLTE Z (S b) under = Right (LTESucc LTEZero)
+    splitLTE (S a) Z under = absurd under
+    splitLTE (S a) (S b) (LTESucc under) = case splitLTE a b under of
+      Left same => Left (cong S same)
+      Right lower => Right (LTESucc lower)
+    0 absorbsLeft : (cap, a : Nat) -> (0 under : LTE a cap) -> max cap a = cap
+    absorbsLeft cap a under = case splitLTE a cap under of
+      Left same => rewrite same in rewrite noHigher cap cap reflexive in Refl
+      Right lower => rewrite strictlyHigher a cap lower in Refl
+    0 absorbsRight : (cap, a : Nat) -> (0 under : LTE a cap) -> max a cap = cap
+    absorbsRight cap a under = rewrite noHigher a cap under in Refl
+    0 settled : (rest : List Nat) -> (0 bounded : (n : Nat) -> (0 inRest : Elem n rest) -> LTE n ceiling) ->
+      foldl max ceiling rest = ceiling
+    settled [] bounded = Refl
+    settled (head :: remaining) bounded = rewrite absorbsLeft ceiling head (bounded head Here) in
+      settled remaining (\n, inRest => bounded n (There inRest))
+    0 finish : (acc : Nat) -> (rest : List Nat) -> (0 under : LTE acc ceiling) ->
+      (0 bounded : (n : Nat) -> (0 inRest : Elem n rest) -> LTE n ceiling) -> (0 found : Elem ceiling (acc :: rest)) ->
+      foldl max acc rest = ceiling
+    finish _ rest under bounded Here = settled rest bounded
+    finish acc [] under bounded (There no) = absurd no
+    finish acc (_ :: more) under bounded (There Here) = rewrite absorbsRight ceiling acc under in
+      settled more (\n, inMore => bounded n (There inMore))
+    finish acc (one :: more) under bounded (There (There found)) =
+      finish (max acc one) more (maxBelow acc one ceiling under (bounded one Here))
+        (\n, inMore => bounded n (There inMore)) (There found)
