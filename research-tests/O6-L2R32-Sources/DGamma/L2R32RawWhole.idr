@@ -66,3 +66,8 @@ rawThreeRosterStem = MkOpenBeforeSiblingReleases (priorState licensedRosterStem)
     0 addedInstalled : InstalledTrace Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 tripleBootstrap
     addedInstalled = InstalledStep (OInsert 3 (ChildOf 0) (smallComponent False)) OInsertTag Refl (MoreTransitions childRetire NoTransitions) Refl
       (InstalledStep (ORetire 3) ORetireTag Refl NoTransitions Refl (InstalledEnd Refl))
+
+||| Scan before the three native sibling removals, not before the last one.
+export
+0 rawBeforeRosterQuiet : All (\a => nonRemoveLabel a = True) (chainWord (appendTransitions prefixThroughSiblingRetirements tripleBootstrap))
+rawBeforeRosterQuiet = Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: []
