@@ -77,3 +77,16 @@ scanReleasedEpisode {name} {key} {world} {error} {value} ne ke owner comp {initi
     0 count : transitionCount tape = S slot
     count = trans (releaseAppendCount (beforeEpisodeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions))
       (trans (sym (plusSuccRightSucc slot 0)) (cong S (plusZeroRightNeutral slot)))
+
+||| The native scan on exactly the original episode and actual root route.
+export
+0 routedEpisodeTrail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots boundary final) ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+    (appendTransitions (episodePrefixTrace episode) (rootRouteTrace route))
+routedEpisodeTrail ne ke owner comp episode route =
+  appendAvailability (stemTrail (scanReleasedEpisode ne ke owner comp episode)) (nativeTrailOfChain (rootRouteTrace route))
