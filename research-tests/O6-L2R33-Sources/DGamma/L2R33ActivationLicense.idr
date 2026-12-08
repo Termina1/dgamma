@@ -29,3 +29,11 @@ import Decidable.Equality
 appendRetiresBefore tail (ChildRetiresNow step rest event) = ChildRetiresNow step (appendTransitions rest tail) event
 appendRetiresBefore tail (ChildRetiresLater step rest safe earlier) =
   ChildRetiresLater step (appendTransitions rest tail) safe (appendRetiresBefore tail earlier)
+
+0 appendNoRecovery : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {parent : name} -> {0 first, middle, end : SystemState name key value world error} ->
+  {0 front : Transitions first middle} -> {tail : Transitions middle end} ->
+  NoParentRecovery parent front -> NoParentRecovery parent tail -> NoParentRecovery parent (appendTransitions front tail)
+appendNoRecovery NoParentRecoveryEnd after = after
+appendNoRecovery {tail} (NoParentRecoveryStep step rest safe earlier) after =
+  NoParentRecoveryStep step (appendTransitions rest tail) safe (appendNoRecovery earlier after)
