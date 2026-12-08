@@ -146,3 +146,19 @@ siblingEdge 6 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (sibli
 siblingEdge 7 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 7) (siblingRule 7) Refl
 siblingEdge 8 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 8) (siblingRule 8) Refl
 siblingEdge 9 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 9) (siblingRule 9) Refl
+
+||| This prefix starts literally empty and ends just after the two Retires.
+public export
+0 siblingPrefix : Transitions (siblingState 0) (siblingState 10)
+siblingPrefix =
+  (MoreTransitions (siblingEdge 0)
+    (MoreTransitions (siblingEdge 1)
+    (MoreTransitions (siblingEdge 2)
+    (MoreTransitions (siblingEdge 3)
+    (MoreTransitions (siblingEdge 4)
+    (MoreTransitions (siblingEdge 5)
+    (MoreTransitions (siblingEdge 6)
+    (MoreTransitions (siblingEdge 7)
+    (MoreTransitions (siblingEdge 8)
+    (MoreTransitions (siblingEdge 9)
+      NoTransitions))))))))))
