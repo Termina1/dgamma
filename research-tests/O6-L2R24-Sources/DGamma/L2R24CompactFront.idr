@@ -72,3 +72,33 @@ compactThreeOrigins ne seed second third a b d cut before2 before3a before3b =
     0 belowTwo : (x : Nat) -> (x <= S (S x)) = True
     belowTwo Z = Refl
     belowTwo (S x) = belowTwo x
+
+||| The three real compact root origins are all forced, from actual scanner
+||| anchors and membership derived from the complete native catalog.
+export
+0 compactForcedOrigins : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {trace : Transitions initial final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (seed, second, third : name) ->
+  (a, b, d : Component key value world error) -> (cut : Nat) ->
+  (whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (0 before2 : Not (second = seed)) -> (0 before3a : Not (third = seed)) -> (0 before3b : Not (third = second)) ->
+  (0 catalog : scanRootCatalog 0 whole = [MkRootCatalogEntry cut seed a, MkRootCatalogEntry (S cut) second b, MkRootCatalogEntry (S (S cut)) third d]) ->
+  (0 anchored : (item : RootCatalogEntry name key world error value) -> (0 hit : Elem item (scanRootCatalog 0 whole)) ->
+    anchorOf ne ke whole (catalogOrdinal item) = Just cut) ->
+  (originForced ne ke whole (rootOriginAt ne seed cut (scanRootCatalog 0 whole)) = True,
+   originForced ne ke whole (rootOriginAt ne second (S cut) (scanRootCatalog 0 whole)) = True,
+   originForced ne ke whole (rootOriginAt ne third (S (S cut)) (scanRootCatalog 0 whole)) = True)
+compactForcedOrigins {name} {key} {world} {error} {value} ne ke seed second third a b d cut whole before2 before3a before3b catalog anchored =
+  case compactThreeOrigins ne seed second third a b d cut before2 before3a before3b of
+    (one, two, three) => (forcedOne (MkRootCatalogEntry cut seed a) Here one,
+      forcedOne (MkRootCatalogEntry (S cut) second b) (There Here) two,
+      forcedOne (MkRootCatalogEntry (S (S cut)) third d) (There (There Here)) three)
+  where
+    0 entries : List (RootCatalogEntry name key world error value)
+    entries = [MkRootCatalogEntry cut seed a, MkRootCatalogEntry (S cut) second b, MkRootCatalogEntry (S (S cut)) third d]
+    0 forcedOne : (item : RootCatalogEntry name key world error value) -> (0 hit : Elem item entries) ->
+      (0 origin : rootOriginAt ne (catalogRoot item) (catalogOrdinal item) entries = Just (catalogOrdinal item)) ->
+      originForced ne ke whole (rootOriginAt ne (catalogRoot item) (catalogOrdinal item) (scanRootCatalog 0 whole)) = True
+    forcedOne item hit origin = trans (cong (originForced ne ke whole)
+      (trans (cong (rootOriginAt ne (catalogRoot item) (catalogOrdinal item)) catalog) origin))
+      (rewrite anchored item (replace {p = Elem item} (sym catalog) hit) in Refl)
