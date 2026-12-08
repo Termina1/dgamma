@@ -84,6 +84,7 @@ export
   (hit : LocatedActionOccurrence (ORemove (the Nat 1)) (licensedTrace r213PairPlan) ** locatedActionOrdinal hit = 14)
 r216ExactRightRemove = r216LocatedObserved (licensedTrace r213PairPlan) 14 (the (LT 14 18) %search) (ORemove 1) Refl
 
+export
 0 r216ExactPairPacket : (child, owner, cut, born : Nat) ->
   (location : LocatedActionOccurrence (ORemove child) (licensedTrace r213PairPlan) ** locatedActionOrdinal location = cut) ->
   (birth : LocatedActionOccurrence (OInsert child (ChildOf owner) providerComponent) (licensedTrace r213PairPlan) ** locatedActionOrdinal birth = born) ->
@@ -98,3 +99,14 @@ r216ExactPairPacket child owner cut born (hit ** atCut)
       (MkLocatedGeneratedRegistration before after prior transition later action split) of
       (packet ** (kind, actor, parent, component, position, stamp)) =>
         (packet ** (kind, actor, parent, component, trans position atCut, trans stamp (cong (MkRegistrationGeneration child) atBirth)))
+
+||| The independently observed left child birth is 5@3. The actual Remove
+||| at 6 therefore carries generation 5@3 with parent 4 and its component.
+export
+0 r216ExactLeftPacket :
+  (packet : LocatedGeneratedOrchestration Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (licensedTrace r213PairPlan) **
+    (generatedRemoval packet = True, generatedActor packet = 5, generatedParent packet = 4,
+     fiberComponent (generatedFiber packet) = providerComponent, locatedActionOrdinal (generatedOccurrence packet) = 6,
+     generatedCurrent packet = MkRegistrationGeneration 5 3))
+r216ExactLeftPacket = r216ExactPairPacket 5 4 6 3 r216ExactLeftRemove
+  (r216LocatedObserved (licensedTrace r213PairPlan) 3 (the (LT 3 18) %search) (OInsert 5 (ChildOf 4) providerComponent) Refl)
