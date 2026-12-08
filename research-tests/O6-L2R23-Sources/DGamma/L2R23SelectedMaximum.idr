@@ -230,3 +230,27 @@ root5AnchorFromMaximalHit trail catalog hit =
       Left first => lteSuccRight (lteSuccLeft (releaseMemberStrictlyBefore (fst fixtureDictionaries) (snd fixtureDictionaries)
         (anchorComponent True) 0 5 trail n first))
       Right last => underSix (releaseMemberStrictlyBefore (fst fixtureDictionaries) (snd fixtureDictionaries) (anchorComponent False) 0 7 trail n last)
+
+||| No destination in the entire selected native Root4 class can provide
+||| Root5's actual structural phase. Both its native catalog membership and
+||| true forcedness are derived. This does not identify an old word-only
+||| admitted move with a common-prefix passage.
+export
+0 selectedNativeRoot5Obstruction : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) new) ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (0 selectedRoot : passageRoot passage = 4) -> (0 selectedComponent : passageComponent passage = anchorComponent True) ->
+  (Elem (MkRootCatalogEntry 7 5 (anchorComponent False)) (scanRootCatalog 0 trail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) trail 7,
+   Not (ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+     trail (MkRootCatalogEntry 7 5 (anchorComponent False))))
+selectedNativeRoot5Obstruction trail passage atSelectedBirth selectedRoot selectedComponent =
+  case root5AnchorFromMaximalHit trail
+    (trans (catalogFromNativeLabels 0 trail)
+      (trans (cong (labelCatalog 0) (selectedRoot4NativeWord trail passage atSelectedBirth selectedRoot selectedComponent)) Refl))
+    (selectedDisplacedReleaseHit trail passage atSelectedBirth selectedRoot selectedComponent) of
+    (cut, member, forced) => (member, forced,
+      \phase => phasePenultimateRootContradiction phase 5 4 (anchorComponent True) cut
+        (snd (advancedRoot4Crossing passage atSelectedBirth selectedRoot selectedComponent)))
