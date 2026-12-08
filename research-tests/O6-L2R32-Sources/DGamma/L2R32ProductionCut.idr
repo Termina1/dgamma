@@ -88,3 +88,24 @@ immediateBarrierRejects ne ke comp (Fired sourceNe sourceKe action tag checked) 
 immediateBarrierRejects {name} {key} {world} {error} {value} ne ke comp {before}
   (Fired sourceNe sourceKe action tag checked) (Right input) =
   rewrite input in andFalseFalse (DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp before)
+
+||| Failure at the physically last edge excludes all strictly earlier cuts.
+export
+0 productionBarrierExcludesEarlier : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  {first, current : SystemState name key value world error} -> {pre : Transitions first current} ->
+  (0 barrier : ProductionBirthBarrier ne ke comp pre) -> (earlier : Nat) ->
+  (0 bounded : LT earlier (transitionCount pre)) ->
+  DGamma.CP3.rootCutCompatible name key world error value ne ke comp earlier (productionTape pre) = False
+productionBarrierExcludesEarlier ne ke comp AtProductionOrigin earlier bounded = absurd bounded
+productionBarrierExcludesEarlier ne ke comp (AfterProductionBarrier beforeLast edge reason) earlier bounded =
+  productionCutInheritsFailure ne ke comp beforeLast (MoreTransitions edge NoTransitions)
+    (immediateBarrierRejects ne ke comp edge reason) earlier
+    (fromLteSucc (replace {p = LTE (S earlier)} (transitionCountAppendOrdinary beforeLast (MoreTransitions edge NoTransitions)) bounded))
+  where
+    0 transitionCountAppendOrdinary : {start, join, end : SystemState name key value world error} ->
+      (left : Transitions start join) -> (right : Transitions join end) ->
+      transitionCount (appendTransitions left right) = transitionCount right + transitionCount left
+    transitionCountAppendOrdinary NoTransitions right = sym (plusZeroRightNeutral (transitionCount right))
+    transitionCountAppendOrdinary (MoreTransitions step rest) right =
+      trans (cong S (transitionCountAppendOrdinary rest right)) (plusSuccRightSucc (transitionCount right) (transitionCount rest))
