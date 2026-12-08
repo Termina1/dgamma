@@ -107,3 +107,27 @@ stableMotionAgreement {ne} {old} (StableIdle run) =
   (sameExternalOrchestrationReflexiveSpike ne old, MkRegistryExtensional Refl (\_ => Refl))
 stableMotionAgreement {ne} (StableHop via local external endpoint one more) = case stableMotionAgreement more of
   (sameLater, endLater) => (sameExternalOrchestrationTransitiveSpike ne external sameLater, extensionalTransitive endpoint endLater)
+
+||| One physical edge held fixed while a motion occurs to its right. The
+||| head is a concrete source constructor, not an arbitrary frame/decrease.
+public export
+data StableHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (eligible : name -> Type) ->
+  {initial, boundary : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history ->
+  Nat -> Nat -> {first, mid : SystemState name key value world error} -> Transition first mid -> Type where
+  WaitHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+    {initial, boundary, first, mid : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+    (edge : StableDelay name key world error value ne ke owner eligible first mid) ->
+    StableHead ne ke owner eligible base n n (delayEdge edge)
+  BirthHead : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+    {initial, boundary, first, mid : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+    (root : name) -> (comp : Component key value world error) ->
+    (0 checked : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) first = Just (OInsertTag, mid)) ->
+    (0 noRelease : (b : Nat) -> scanReleaseOrdinals ne ke comp 0 b base = []) ->
+    (0 foreign : Not (owner = root)) -> (0 separate : (child : name) -> eligible child -> Not (child = root)) ->
+    StableHead ne ke owner eligible base n (S n) (Fired {before = first} {afterState = mid} ne ke (OInsert root Root comp) OInsertTag checked)
