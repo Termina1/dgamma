@@ -9,6 +9,7 @@ import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP4DeletionSelectedForeignOrchestration
 import DGamma.CP4ProgressPotential
+import DGamma.CP4RuntimeBindings
 import DGamma.L2R14ActionShapes
 import DGamma.L2R15OperationSnapshots
 import DGamma.L2R20DependentLifecycle
@@ -60,3 +61,17 @@ export
     MkSystemState (localWorld after) (replaceBinding @{ne} actor (finishPayloadAfterEffect ke fiber priorUndo view after undo) (registry source)))
 singletonFinishRaw ne ke actor source fiber step priorUndo view caps after undo actualFiber continuation actualCaps ran matches =
   rewrite actualFiber in rewrite continuation in rewrite actualCaps in rewrite ran in rewrite matches in Refl
+
+||| Native shapes on both sides of the actual foreign insertion with one
+||| shared effect result. Only the unrelated registry frame can differ.
+public export
+record SingletonFinishPair (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (actor : name) (resultWorld : world)
+  (payload : Fiber name key value world error) (source, afterInsert : SystemState name key value world error) where
+  constructor MkSingletonFinishPair
+  finishBeforeInsert : NativeActionShape name key world error value ne ke (LAdvance actor) source LFinishTag
+    (MkRuntimeSnapshot resultWorld (replaceEntries @{ne} actor payload (bindings (registry source))))
+  finishAfterInsert : NativeActionShape name key world error value ne ke (LAdvance actor) afterInsert LFinishTag
+    (MkRuntimeSnapshot resultWorld (replaceEntries @{ne} actor payload (bindings (registry afterInsert))))
+  0 uninterruptedForeignLookup : (other : name) -> (0 foreign : Not (other = actor)) ->
+    lookupFiber {name} {key} {value} {world} {error} @{ne} other (registry (shapeTarget finishAfterInsert)) = lookupFiber {name} {key} {value} {world} {error} @{ne} other (registry afterInsert)
