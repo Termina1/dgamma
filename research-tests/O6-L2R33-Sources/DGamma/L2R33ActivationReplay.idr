@@ -53,3 +53,14 @@ public export
 0 originalActivation : LeafActivations (registeredState 12)
 originalActivation = case originalCheckedActivation of
   (b4, f4, b5, f5) => MkLeafActivations (activationCut 1) (activationCut 2) (activationCut 3) (activationCut 4) b4 f4 b5 f5
+
+||| Replay owns all four resulting runtime observations. These equalities
+||| are of ordered snapshots, not equality of proof-carrying registries.
+public export
+record LeafActivationReplay (0 source : SystemState Nat Bool (\key => Unit) Unit String) where
+  constructor MkLeafActivationReplay
+  leafReplay : LeafActivations source
+  0 begin4Snapshot : runtimeSnapshot (afterBegin4 leafReplay) = runtimeSnapshot (activationCut 1)
+  0 finish4Snapshot : runtimeSnapshot (afterFinish4 leafReplay) = runtimeSnapshot (activationCut 2)
+  0 begin5Snapshot : runtimeSnapshot (afterBegin5 leafReplay) = runtimeSnapshot (activationCut 3)
+  0 finish5Snapshot : runtimeSnapshot (afterFinish5 leafReplay) = runtimeSnapshot (activationCut 4)
