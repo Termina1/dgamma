@@ -70,3 +70,10 @@ rawAnchorInitializer = MoreTransitions (Fired (fst fixtureDictionaries) (snd fix
       (OInsert 2 (ChildOf 0) (anchorComponent False)) OInsertTag rawInitChild2)
       (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
         (OInsert 1 (ChildOf 0) (anchorComponent True)) OInsertTag rawInitChild1) NoTransitions)))
+
+export
+0 rawAnchorInitializerAligned : AlignedTransitions Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) rawAnchorInitializer
+rawAnchorInitializerAligned = AlignedStep (OInsert 0 Root (smallComponent False)) OInsertTag rawInitRoot _
+  (AlignedStep (OInsert 3 (ChildOf 0) (smallComponent False)) OInsertTag rawInitChild3 _
+    (AlignedStep (OInsert 2 (ChildOf 0) (anchorComponent False)) OInsertTag rawInitChild2 _
+      (AlignedStep (OInsert 1 (ChildOf 0) (anchorComponent True)) OInsertTag rawInitChild1 _ AlignedEnd)))
