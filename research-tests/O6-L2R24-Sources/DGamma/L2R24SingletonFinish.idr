@@ -33,3 +33,30 @@ finishPayloadAfterEffect : {name, key, world, error : Type} -> {value : key -> T
   Fiber name key value world error
 finishPayloadAfterEffect ke fiber priorUndo view after undo = setFiberRuntime fiber (localTable after)
   (Active (pushLocalUndo @{ke} (componentProvisions (fiberComponent fiber)) priorUndo undo) view)
+
+||| The actual one-effect successful LAdvance branch. Its payload depends
+||| on the executed result and undo, not on a pre-asserted target shape.
+export
+0 singletonFinishRaw : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  (source : SystemState name key value world error) -> (fiber : Fiber name key value world error) ->
+  (step : StepEffect key value world error (dependencies (componentDependencies (fiberComponent fiber)))
+    (componentProvisions (fiberComponent fiber))) ->
+  (priorUndo : LocalState key value world (componentProvisions (fiberComponent fiber)) ->
+    LocalState key value world (componentProvisions (fiberComponent fiber))) ->
+  (view : View name (dependencies (componentDependencies (fiberComponent fiber)))) ->
+  (caps : DepValues key value (dependencies (componentDependencies (fiberComponent fiber)))) ->
+  (after : LocalState key value world (componentProvisions (fiberComponent fiber))) ->
+  (undo : LocalState key value world (componentProvisions (fiberComponent fiber)) ->
+    LocalState key value world (componentProvisions (fiberComponent fiber))) ->
+  (0 actualFiber : lookupFiber @{ne} actor (registry source) = Just fiber) ->
+  (0 continuation : fiberLifecycle fiber = Reloading [step] priorUndo view) ->
+  (0 actualCaps : resolveCommittedValues @{ne} @{ke} {value} {world} {error}
+    (dependencies (componentDependencies (fiberComponent fiber))) view (registry source) = Just caps) ->
+  (0 ran : runStepEffect step caps (MkLocalState (worldState source)
+    (restrictOwnedPreservingOrder @{ke} (componentProvisions (fiberComponent fiber)) (ownedValues (fiberTable fiber)))) = Right (after, undo)) ->
+  (0 matches : targetMatches @{ne} (targetFiber @{ne} @{ke} fiber (registry source)) view = True) ->
+  applyAction @{ne} @{ke} (LAdvance actor) source = Just (LFinishTag,
+    MkSystemState (localWorld after) (replaceBinding @{ne} actor (finishPayloadAfterEffect ke fiber priorUndo view after undo) (registry source)))
+singletonFinishRaw ne ke actor source fiber step priorUndo view caps after undo actualFiber continuation actualCaps ran matches =
+  rewrite actualFiber in rewrite continuation in rewrite actualCaps in rewrite ran in rewrite matches in Refl
