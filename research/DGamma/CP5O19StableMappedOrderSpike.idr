@@ -41,3 +41,23 @@ stableMapPreimage f [] present = absurd present
 stableMapPreimage f (x :: xs) Here = (x ** (Here, Refl))
 stableMapPreimage f (x :: xs) (There later) = case stableMapPreimage f xs later of
   (original ** (whereIn, same)) => (original ** (There whereIn, same))
+
+||| The current accepted matching proves carrier equality after unrenaming,
+||| not an order relation or equality of canonical block ownership.
+export
+0 stableMappedCarriers : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, leftLast, rightLast : SystemState name key value world error} ->
+  {left : Transitions first leftLast} -> {right : Transitions first rightLast} ->
+  (renaming : NameBijection name) ->
+  (lhs : CanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (rhs : CanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  MappedCanonicalSupportOrders name key world error value protocol nameEq keyEq left right renaming lhs rhs ->
+  (((actor : name) -> Elem actor (supportOrder lhs) -> Elem actor (map (renameBackward renaming) (supportOrder rhs))),
+   ((actor : name) -> Elem actor (map (renameBackward renaming) (supportOrder rhs)) -> Elem actor (supportOrder lhs)))
+stableMappedCarriers renaming lhs rhs matching =
+  (\actor, member => replace {p = \n => Elem n (map (renameBackward renaming) (supportOrder rhs))}
+    (renameLeftInverse renaming actor) (elemMap (renameBackward renaming) (leftSupportMapped matching actor member)),
+   \actor, member => case stableMapPreimage (renameBackward renaming) (supportOrder rhs) member of
+     (rightActor ** (whereIn, same)) => replace {p = \n => Elem n (supportOrder lhs)}
+       same (rightSupportMapped matching rightActor whereIn))
