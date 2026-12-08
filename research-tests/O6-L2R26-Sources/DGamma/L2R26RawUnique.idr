@@ -75,3 +75,15 @@ checkedRawBirthSlot selected (S (S (S Z))) actual = case actual of Refl => Refl
 checkedRawBirthSlot selected (S (S (S (S old)))) actual = case frontierBirthChoices selected old actual of
   Left (ordinal, actor) => rewrite ordinal in rewrite actor in Refl
   Right (ordinal, actor) => rewrite ordinal in rewrite actor in Refl
+
+||| All six births on the actual augmented *raw* trace, including the
+||| four initializer names. No guarded Boolean or assumed duplicate check.
+export
+0 checkedRawUniqueBirths : UniqueRawNameInsertions Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrace
+checkedRawUniqueBirths = MkUniqueRawNameInsertions
+  (\selected, leftParent, rightParent, leftComponent, rightComponent, left, right =>
+    trans (checkedRawBirthSlot selected (locatedActionOrdinal left)
+      (rawInsertionNameAtLocated Nat Bool Unit String (\key => Unit) checkedWholeRawTrace selected leftParent leftComponent left))
+      (sym (checkedRawBirthSlot selected (locatedActionOrdinal right)
+        (rawInsertionNameAtLocated Nat Bool Unit String (\key => Unit) checkedWholeRawTrace selected rightParent rightComponent right))))
