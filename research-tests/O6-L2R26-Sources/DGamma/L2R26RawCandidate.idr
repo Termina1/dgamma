@@ -80,3 +80,15 @@ rawOldMoveDeterminesWord step atSelected = oldMoveWordReframed step
    LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2]
   [OInsert 5 Root (anchorComponent False), ORetire 3] (ORemove 2) (OInsert 4 Root (anchorComponent True))
   (cong pred atSelected) Refl
+
+||| Native physical occurrence in every checked realization of a label word.
+export
+0 locateFromExactWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {run : Transitions initial final} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (labels : List (Action name key value world error)) -> (0 exact : nativeActionWord trail = labels) ->
+  (slot : Nat) -> (label : Action name key value world error) ->
+  (0 there : head' (drop slot labels) = Just label) ->
+  (actual : LocatedActionOccurrence label run ** locatedActionOrdinal actual = slot)
+locateFromExactWord {run} trail labels exact slot label there = locatePhysicalLabel slot run label
+  (trans (nativeActionAtWord trail slot) (trans (cong (\word => head' (drop slot word)) exact) there))
