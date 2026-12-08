@@ -55,3 +55,21 @@ licensedChildBAtCandidateRemove trail labels = independentlyObservedRelease (fst
   where
     0 apart : Not (the Nat 2 = 4)
     apart Refl impossible
+
+||| B's hit at 10 attains the true maximum of the whole ranked-prefix
+||| catalog, so later Root5 is genuinely key-forced with exclusive cut 11.
+export
+0 registeredAlternativeAnchor : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (registeredState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = registeredAlternative) ->
+  (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) trail 11 = Just 11,
+   Elem (MkRootCatalogEntry 11 5 (anchorComponent False)) (scanRootCatalog 0 trail),
+   ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) trail 11)
+registeredAlternativeAnchor trail labels = case adjacentHitForcesAndAttains (fst fixtureDictionaries) (snd fixtureDictionaries)
+  trail 10 5 (anchorComponent False) member (rawBirthReleaseHit (fst fixtureDictionaries) (snd fixtureDictionaries)
+    2 0 (anchorComponent False) trail (licensedChildBAtCandidateRemove trail labels) Refl) of
+  (anchor, forced) => (anchor, member, forced)
+  where
+    0 member : Elem (MkRootCatalogEntry 11 5 (anchorComponent False)) (scanRootCatalog 0 trail)
+    member = replace {p = Elem (MkRootCatalogEntry 11 5 (anchorComponent False))} (sym (registeredAlternativeCatalog trail labels)) (There (There Here))
