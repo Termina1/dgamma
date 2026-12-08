@@ -9,6 +9,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
+import DGamma.CP4ProgressNoDeadlock
 import DGamma.CP5ActorLifecycleOnlyExtended
 import DGamma.L2R2SmallStates
 import DGamma.L2R2SmallExecution
@@ -76,3 +77,39 @@ smallControlBirthOrder = DGamma.L2R3Attached.ForcedBundleStep 3 (smallComponent 
     (Fired {before = controlState 5} {afterState = controlState 6} (fst fixtureDictionaries) (snd fixtureDictionaries)
       (OInsert 4 Root (smallComponent False)) OInsertTag (insertS barrierNativeExecution)) NoTransitions Refl
     (DGamma.L2R3Attached.EarlierForcedRoot Here) DGamma.L2R3Attached.ForcedBundleEnd)
+
+||| The generic new production adapter covers actual control ordinals
+||| 6 and 7, after Root3 at 4 and its Root4 barrier at 5.
+export
+0 smallActualControlCoverage :
+  (DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendTransitions (episodePrefixTrace smallControlRelease) (appendTransitions smallControlBirths
+      (bundleRootControlTrace (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (retireR controlNativeExecution) (removeR controlNativeExecution))))
+    (ORetire 3) 6,
+   DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendTransitions (episodePrefixTrace smallControlRelease) (appendTransitions smallControlBirths
+      (bundleRootControlTrace (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (retireR controlNativeExecution) (removeR controlNativeExecution))))
+    (ORemove 3) 7)
+smallActualControlCoverage = coverOwnBundleControls smallControlRelease smallControlBirths smallControlBirthOrder own installed
+  (retireR controlNativeExecution) (removeR controlNativeExecution)
+  (activeOwnerAfterOwnBundleControls {ne = fst fixtureDictionaries} {ke = snd fixtureDictionaries} {actor = 0} {root = 3}
+    {end = controlState 6} {mid = controlState 7} {last = controlState 8} apartOwner parent Refl Refl (retireR controlNativeExecution) (removeR controlNativeExecution))
+  where
+    0 apartRoot : Not (the Nat 3 = 4)
+    apartRoot Refl impossible
+    0 apartOwner : Not (the Nat 0 = 3)
+    apartOwner Refl impossible
+    0 parent : Fiber Nat Bool (\key => Unit) Unit String
+    parent = setFiberLifecycle (freshFiber (smallComponent False) Root) (Active id EmptyView)
+    0 own : BundleOwnedBirth Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) 0 3 (smallComponent True) smallControlBirthOrder
+    own = ownBundleBirthAtHead 3 (smallComponent True)
+      (Fired {before = controlState 4} {afterState = controlState 5} (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (OInsert 3 Root (smallComponent True)) OInsertTag (smallInsert3 smallNativeExecution)) Refl
+      (DGamma.L2R3Attached.KeyReleased (episodeLocalRelease smallControlRelease))
+      (DGamma.L2R3Attached.ForcedBundleStep 4 (smallComponent False)
+        (Fired {before = controlState 5} {afterState = controlState 6} (fst fixtureDictionaries) (snd fixtureDictionaries)
+          (OInsert 4 Root (smallComponent False)) OInsertTag (insertS barrierNativeExecution)) NoTransitions Refl
+        (DGamma.L2R3Attached.EarlierForcedRoot Here) DGamma.L2R3Attached.ForcedBundleEnd) [apartRoot]
+    0 installed : InstalledTrace Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 smallControlBirths
+    installed = InstalledStep (OInsert 3 Root (smallComponent True)) OInsertTag (smallInsert3 smallNativeExecution) _ Refl
+      (InstalledStep (OInsert 4 Root (smallComponent False)) OInsertTag (insertS barrierNativeExecution) NoTransitions Refl (InstalledEnd Refl))
