@@ -76,3 +76,23 @@ terminalRankFilters {item} pos anchor prior suffix cut chosen chosenCut before d
     0 allPrior : filter (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) prior = prior
     allPrior = filterOrderedSplit (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) [] prior (\e, absent => absurd absent)
       (\e, member => rewrite before e member in rewrite chosenCut in rewrite different e member in Refl)
+
+||| The physical end of the earlier prefix dominates even its latest root
+||| birth's successor. Retain the real different-anchor contribution.
+export
+0 prefixOrdinalMaximum : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (cap : Nat) -> (prior : List (RootCatalogEntry name key world error value)) ->
+  (0 early : (entry : RootCatalogEntry name key world error value) -> (0 member : Elem entry prior) -> LT (catalogOrdinal entry) cap) ->
+  LTE (fromMaybe 0 (lastReleaseCut (map catalogOrdinal prior))) cap
+prefixOrdinalMaximum {name} {key} {world} {error} {value} cap prior early =
+  observe (lastReleaseCut (map catalogOrdinal prior)) Refl
+  where
+    0 mapped : (items : List (RootCatalogEntry name key world error value)) ->
+      (0 before : (entry : RootCatalogEntry name key world error value) -> (0 member : Elem entry items) -> LT (catalogOrdinal entry) cap) ->
+      (n : Nat) -> (0 hit : Elem n (map catalogOrdinal items)) -> LT n cap
+    mapped [] before n hit = absurd hit
+    mapped (e :: es) before _ Here = before e Here
+    mapped (_ :: es) before n (There hit) = mapped es (\e, mem => before e (There mem)) n hit
+    0 observe : (seen : Maybe Nat) -> (0 exact : lastReleaseCut (map catalogOrdinal prior) = seen) -> LTE (fromMaybe 0 seen) cap
+    observe Nothing exact = LTEZero
+    observe (Just n) exact = boundedExclusiveMaximum cap (map catalogOrdinal prior) (mapped prior early) n exact
