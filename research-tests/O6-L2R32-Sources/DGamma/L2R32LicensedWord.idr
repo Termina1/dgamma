@@ -66,3 +66,22 @@ licensedALastRootSite (S (S (S (S (S (S (S (S (S Z))))))))) root comp actual = c
 licensedALastRootSite (S (S (S (S (S (S (S (S (S (S Z)))))))))) root comp actual = case actual of Refl => Right (Left (Refl, Refl))
 licensedALastRootSite (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) root comp actual = case actual of Refl => Right (Right (Refl, Refl))
 licensedALastRootSite (S (S (S (S (S (S (S (S (S (S (S (S later)))))))))))) root comp actual = case actual of Refl impossible
+
+||| Real Begin/Iter/Finish at slots 1/3/5 all belong to actor 0.
+export
+0 licensedALastLifecycleSite : (slot : Nat) -> (act : Action Nat Bool (\k => Unit) Unit String) ->
+  (0 actual : wordSlot slot licensedALastWord = Just act) -> (0 lifecycle : isLifecycleAction act = True) ->
+  (actionOwner act = 0, LT 0 slot)
+licensedALastLifecycleSite Z act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S Z) act actual lifecycle = case actual of Refl => (Refl, LTESucc LTEZero)
+licensedALastLifecycleSite (S (S Z)) act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S (S (S Z))) act actual lifecycle = case actual of Refl => (Refl, LTESucc LTEZero)
+licensedALastLifecycleSite (S (S (S (S Z)))) act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S (S (S (S (S Z))))) act actual lifecycle = case actual of Refl => (Refl, LTESucc LTEZero)
+licensedALastLifecycleSite (S (S (S (S (S (S Z)))))) act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S (S (S (S (S (S (S Z))))))) act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S (S (S (S (S (S (S (S Z)))))))) act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S (S (S (S (S (S (S (S (S Z))))))))) act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S (S (S (S (S (S (S (S (S (S Z)))))))))) act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) act actual lifecycle = case actual of Refl => absurd lifecycle
+licensedALastLifecycleSite (S (S (S (S (S (S (S (S (S (S (S (S later)))))))))))) act actual lifecycle = case actual of Refl impossible
