@@ -40,3 +40,47 @@ retireNonExternal {ne} {owner} {source} step external =
   case trans (sym (rootInputHasNoPhaseOwner ne (foreignRetireEdge step) external))
     (rewrite retireFound step in cong phaseParentOwner (retireParent step)) of
     Refl impossible
+
+||| Frame the actual adjacent square by a literally common checked prefix
+||| and a replayed continuation. Earlier roots are matched in the prefix;
+||| neither the selected root nor any later input is skipped.
+export
+0 nativeRetireSquareFrame : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root, owner : name) -> (comp : Component key value world error) ->
+  {initial, source, mid, oldBorn, oldEnd, newEnd : SystemState name key value world error} ->
+  {oldSuffix : Transitions oldBorn oldEnd} ->
+  (pre : Transitions initial source) ->
+  (crossed : ForeignRetire name key world error value ne ke root owner source mid) ->
+  (0 oldCheck : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) mid = Just (OInsertTag, oldBorn)) ->
+  (pair : RootRetireSwap name key world error value ne ke root owner comp {oldEnd = oldBorn} crossed) ->
+  {newSuffix : Transitions (swappedLocalEnd pair) newEnd} ->
+  (oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value oldSuffix) ->
+  (newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value newSuffix) ->
+  (0 suffixWords : nativeActionWord oldTrail = nativeActionWord newTrail) ->
+  (0 suffixExternal : SameExternalOrchestration ne oldSuffix newSuffix) ->
+  (NativeRootPassage name key world error value
+     (appendTransitions pre (MoreTransitions (foreignRetireEdge crossed)
+       (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) oldSuffix)))
+     (appendTransitions pre (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck pair))
+       (MoreTransitions (foreignRetireEdge (swappedRetire pair)) newSuffix))),
+   SameExternalOrchestration ne
+     (appendTransitions pre (MoreTransitions (foreignRetireEdge crossed)
+       (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag oldCheck) oldSuffix)))
+     (appendTransitions pre (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck pair))
+       (MoreTransitions (foreignRetireEdge (swappedRetire pair)) newSuffix))))
+nativeRetireSquareFrame ne ke root owner comp {source} {mid} {oldBorn} {oldSuffix}
+  pre crossed oldCheck pair {newSuffix} oldTrail newTrail suffixWords suffixExternal =
+  (MkNativeRootPassage root comp (ORetire (retiredChild crossed)) source mid oldBorn
+    (earlyRootState pair) (swappedLocalEnd pair) pre (foreignRetireEdge crossed) oldRoot newRoot
+    (foreignRetireEdge (swappedRetire pair)) oldSuffix newSuffix oldTrail newTrail
+    Refl (cong ORetire (swappedChildExact pair)) Refl Refl Refl Refl suffixWords,
+   sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne pre)
+    (SkipLeftInternal (foreignRetireEdge crossed) (MoreTransitions oldRoot oldSuffix) (retireNonExternal crossed)
+      (MatchExternalInput (OInsert root Root comp) oldRoot oldSuffix (RootInsertStep Refl)
+        newRoot (MoreTransitions (foreignRetireEdge (swappedRetire pair)) newSuffix) (RootInsertStep Refl) Refl Refl
+        (SkipRightInternal (foreignRetireEdge (swappedRetire pair)) newSuffix (retireNonExternal (swappedRetire pair)) suffixExternal))))
+  where
+    0 oldRoot : Transition mid oldBorn
+    oldRoot = Fired ne ke (OInsert root Root comp) OInsertTag oldCheck
+    0 newRoot : Transition source (earlyRootState pair)
+    newRoot = Fired ne ke (OInsert root Root comp) OInsertTag (swappedRootCheck pair)
