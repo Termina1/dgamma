@@ -97,3 +97,24 @@ admitOwnedReleaseHop {name} {key} {world} {error} {value} {ne} {ke} {owner} {see
       ForcedOnTrace ne ke oldTrail (catalogOrdinal entry)
     each entry appears = fst (arbitraryGroupPhases {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp}
       base ready seedCheck (observeStableSchedule from) entry appears)
+
+||| Original finite iteration on the literal vertices of the generated owned path.
+export
+0 ownedDistanceIteration : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner, seed : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} ->
+  {initial, boundary, first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  {from : StableSchedule ne ke owner eligible base n left} -> {to : StableSchedule ne ke owner eligible base n right} ->
+  OwnedMotion from to -> DistanceIteration ne ke
+    (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck from)
+    (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck to)
+ownedDistanceIteration {ne} {ke} {seed} {seedComp} base ready seedCheck (OwnedIdle run) =
+  IterationDone (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck run)
+ownedDistanceIteration {ne} {ke} {owner} {seed} {seedComp} base ready seedCheck {from}
+  (OwnedHop through cuts local external endpoint one more) = IterationMove
+    (admitOwnedReleaseHop {ne} {ke} {owner} {seed} {seedComp} base ready seedCheck from through cuts local endpoint one)
+    (ownedDistanceIteration {ne} {ke} {owner} {seed} {seedComp} base ready seedCheck more)
