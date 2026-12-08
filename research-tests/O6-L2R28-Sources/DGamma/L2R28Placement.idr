@@ -69,3 +69,14 @@ regroupedPlacedCatalog = trans (cong (filter sameGroup) (fst regroupedProfile))
         [MkRootCatalogEntry 11 5 (anchorComponent False)] True (cong (\n => n == Just 10) at4))
         (cong (MkRootCatalogEntry 10 4 (anchorComponent True) ::)
           (filterHead sameGroup (MkRootCatalogEntry 11 5 (anchorComponent False)) [] True (cong (\n => n == Just 10) at5))))
+
+||| The first physically located member of the native episode's tail.
+public export
+0 regroupedRepresentative : DGamma.L2R3AttachedGap.AttachedBundleOccurrence Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) (controlScheduleRun True) (OInsert 4 Root (anchorComponent True)) 10
+regroupedRepresentative = pairedEpisodeMember {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+  {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries} {actor = 0} {seed = 4} {later = 5}
+  {firstComp = anchorComponent True} {nextComp = anchorComponent False}
+  {initial = registeredState 0} {boundary = controlScheduleState True 3}
+  {afterFirst = controlScheduleState True 4} {afterSecond = controlScheduleState True 5}
+  {last = controlScheduleState True 5} regroupedReleaseEpisode Refl Refl NoTransitions NoLifecycleByEnd Refl
