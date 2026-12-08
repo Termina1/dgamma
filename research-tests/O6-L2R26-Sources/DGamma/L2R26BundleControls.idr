@@ -347,3 +347,22 @@ coverOwnBundleControls {name} {key} {world} {error} {value} {ne} {ke} {root} {co
     whole = appendTransitions (episodePrefixTrace episode) (appendTransitions births (bundleRootControlTrace ne ke root retireCheck removeCheck))
     0 positions : BundleControlLocations name key world error value root births (bundleRootControlTrace ne ke root retireCheck removeCheck) comp
     positions = locateControlsAfterBirths births (selectedBirth ownedBirth) retireCheck removeCheck
+
+||| Transport original host activity through the actual foreign root
+||| control pair, with no supplied activity of the appended endpoint.
+export
+0 activeOwnerAfterOwnBundleControls : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, root : name} ->
+  {end, mid, last : SystemState name key value world error} ->
+  (0 foreign : Not (actor = root)) ->
+  (fiber : Fiber name key value world error) -> (0 found : lookupFiber @{ne} actor (registry end) = Just fiber) ->
+  (0 active : isActive (fiberLifecycle fiber) = True) ->
+  (0 retireCheck : checkedApplyAction @{ne} @{ke} (ORetire root) end = Just (ORetireTag, mid)) ->
+  (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) ->
+  supportedActiveAt @{ne} actor last = True
+activeOwnerAfterOwnBundleControls {ne} {ke} {actor} {root} {end} {mid} {last} foreign fiber found active retireCheck removeCheck =
+  activityFromObservedBinding ne actor last fiber
+    (followForeignLabel ne actor fiber (Fired {before = mid} {afterState = last} ne ke (ORemove root) ORemoveTag removeCheck)
+      (ORemove root) Refl foreign
+      (followForeignLabel ne actor fiber (Fired {before = end} {afterState = mid} ne ke (ORetire root) ORetireTag retireCheck)
+        (ORetire root) Refl foreign found)) active
