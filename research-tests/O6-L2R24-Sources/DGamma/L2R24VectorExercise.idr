@@ -56,3 +56,31 @@ record FourMeasuredVectors (source, first, second, third : List Nat) where
   0 firstVector : first = [0,0,2]
   0 secondVector : second = [0,0,1]
   0 thirdVector : third = [0,0,0]
+
+||| Numeric specialization of A26 at its four intrinsically indexed gap
+||| triples. No closed run, registry value, or dictionary unfolds here.
+export
+0 recordFourMeasuredVectors : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, second, third, owner : name} ->
+  {a, b, d : Component key value world error} ->
+  {initial, boundary, first : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root a) boundary = Just (OInsertTag, first)} ->
+  {0 skipSecond : (s : Nat) -> scanReleaseOrdinals ne ke b 0 s base = []} ->
+  {0 skipThird : (s : Nat) -> scanReleaseOrdinals ne ke d 0 s base = []} ->
+  (source : TwoBirthRun name key world error value ne ke second third owner b d 1 1 0 first) ->
+  (reach : MeasuredTwoDelayReach name key world error value ne ke seed second third owner a b d
+    base seedCheck skipSecond skipThird source) ->
+  FourMeasuredVectors
+    (measuredRootVector ne ke (measuredCursorTrail {ne} {ke} {seed} {seedComp = a} base seedCheck skipSecond skipThird source))
+    (measuredRootVector ne ke (measuredCursorTrail {ne} {ke} {seed} {seedComp = a} base seedCheck skipSecond skipThird
+      (nextRun (moveSecond (nativeMeasuredPath reach)))))
+    (measuredRootVector ne ke (measuredCursorTrail {ne} {ke} {seed} {seedComp = a} base seedCheck skipSecond skipThird
+      (nextRun (moveThirdOnce (nativeMeasuredPath reach)))))
+    (measuredRootVector ne ke (measuredCursorTrail {ne} {ke} {seed} {seedComp = a} base seedCheck skipSecond skipThird
+      (nextRun (moveThirdAgain (nativeMeasuredPath reach)))))
+recordFourMeasuredVectors source reach = MkFourMeasuredVectors
+  (fst (eachCursorObservation reach source))
+  (fst (eachCursorObservation reach (nextRun (moveSecond (nativeMeasuredPath reach)))))
+  (fst (eachCursorObservation reach (nextRun (moveThirdOnce (nativeMeasuredPath reach)))))
+  (fst (eachCursorObservation reach (nextRun (moveThirdAgain (nativeMeasuredPath reach)))))
