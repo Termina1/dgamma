@@ -1,0 +1,64 @@
+module DGamma.L2R30ReachedPhases
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5Extensional
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R26WordBirth
+import DGamma.L2R27Program
+import DGamma.L2R27Native
+import DGamma.L2R27License
+import DGamma.L2R6Iteration
+import DGamma.L2R27Source
+import DGamma.L2R28InternalSchedules
+import DGamma.L2R30ReachedBA
+import DGamma.L2R3AttachedGap
+import DGamma.L2R21Episode
+import DGamma.L2R7PlacedCoverage
+import DGamma.L2R21GroupTerminal
+import DGamma.L2R28InternalObservations
+import DGamma.L2R18NativePassage
+import DGamma.L2R19PrefixPhases
+import DGamma.L2R10PhaseScan
+import DGamma.L2R9OrdinalScan
+import DGamma.L2R6FrontNormal
+import DGamma.L2R6Anchors
+import DGamma.L2R5RootCatalog
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Phase
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R16AnchorNative
+import DGamma.L2R19PrefixFixtures
+import DGamma.L2R11WordInventory
+import Data.Bool
+import Data.DPair
+import Data.List.Quantifiers
+import Decidable.Decidable
+import Decidable.Equality.Core
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Inspect the actual reached trace, with neither root target fixed in advance.
+public export
+0 baTrail : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\k => Unit) (baRun early late birth4 birth5)
+baTrail early late birth4 birth5 = nativeTrailOfChain (baRun early late birth4 birth5)
