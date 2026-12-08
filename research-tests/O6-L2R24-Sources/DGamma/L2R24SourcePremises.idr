@@ -73,3 +73,20 @@ export
   (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) (catalogOrdinal entry)) ->
   ForcedRootPhase Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) entry
 frontierAllPhases = snd root5AllPhasesFromPrefix
+
+||| Every real insertion shown by the native trace has its unique absolute
+||| slot. The four names preinstalled in the registry are not trace births.
+export
+0 frontierBirthPosition : (selected, slot : Nat) ->
+  (0 observed : rawInsertionNameAt Nat Bool Unit String (\key => Unit) slot (fst root5Advanced) = Just selected) ->
+  slot = (if selected == 4 then 6 else 7)
+frontierBirthPosition selected Z observed = case observed of Refl impossible
+frontierBirthPosition selected (S Z) observed = case observed of Refl impossible
+frontierBirthPosition selected (S (S Z)) observed = case observed of Refl impossible
+frontierBirthPosition selected (S (S (S Z))) observed = case observed of Refl impossible
+frontierBirthPosition selected (S (S (S (S Z)))) observed = case observed of Refl impossible
+frontierBirthPosition selected (S (S (S (S (S Z))))) observed = case observed of Refl impossible
+frontierBirthPosition selected (S (S (S (S (S (S Z)))))) observed = case observed of Refl => Refl
+frontierBirthPosition selected (S (S (S (S (S (S (S Z))))))) observed = case observed of Refl => Refl
+frontierBirthPosition selected (S (S (S (S (S (S (S (S Z)))))))) observed = case observed of Refl impossible
+frontierBirthPosition selected (S (S (S (S (S (S (S (S (S later))))))))) observed = case observed of Refl impossible
