@@ -91,3 +91,18 @@ earlierChildSources n parent fiber found declared =
     pick [] [] present eq = absurd present
     pick (_ :: rest) (here :: _) Here eq = here eq
     pick (_ :: rest) (_ :: later) (There present) eq = pick rest later present eq
+
+||| This earlier branch really has an own-lifecycle occurrence for Child1.
+||| Every real lifecycle is accounted for, including older parent actions.
+export
+0 earlierLifeSites : (ordinal : Nat) -> (act : Action Nat Bool (\k => Unit) Unit String) ->
+  (0 seen : wordSlot ordinal (chainWord earlierChildBranch) = Just act) -> (0 life : isLifecycleAction act = True) ->
+  Either (actionOwner act = 0) (actionOwner act = 1, ordinal = 6)
+earlierLifeSites Z act seen life = case seen of Refl => void (absurd life)
+earlierLifeSites (S Z) act seen life = case seen of Refl => Left Refl
+earlierLifeSites (S (S Z)) act seen life = case seen of Refl => void (absurd life)
+earlierLifeSites (S (S (S Z))) act seen life = case seen of Refl => Left Refl
+earlierLifeSites (S (S (S (S Z)))) act seen life = case seen of Refl => void (absurd life)
+earlierLifeSites (S (S (S (S (S Z))))) act seen life = case seen of Refl => Left Refl
+earlierLifeSites (S (S (S (S (S (S Z)))))) act seen life = case seen of Refl => Right (Refl, Refl)
+earlierLifeSites (S (S (S (S (S (S (S later))))))) act seen life = case seen of Refl impossible
