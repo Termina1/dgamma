@@ -124,3 +124,22 @@ placeReleasedRootRoute {name} {key} {world} {error} {value} ne ke owner seed com
         (rootRouteTrace tail) Refl Refl)
       cut (episodePhysicalCut episode) (sym (plusZeroRightNeutral cut)) reflexive
       (gapHeadPositive cut (transitionCount (rootRouteTrace tail)))
+
+||| Every real tail member gets its own frozen CP3 located occurrence,
+||| not the representative's ordinal reused for another birth.
+export
+0 releasedRouteProductionCoverage : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (0 active : supportedActiveAt @{ne} owner final = True) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (rootSpecCatalog (transitionCount (episodePrefixTrace episode)) ((seed, comp) :: roots))) ->
+  DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke
+    (appendTransitions (episodePrefixTrace episode) (rootRouteTrace route))
+    (OInsert (catalogRoot entry) Root (catalogComponent entry)) (catalogOrdinal entry)
+releasedRouteProductionCoverage ne ke owner seed comp episode route active entry member =
+  productionBundleMember (placedCatalogCoverage (placeReleasedRootRoute ne ke owner seed comp episode route active) entry
+    (replace {p = Elem entry} (sym (routedEpisodeFiber ne ke owner seed comp episode route)) member))
