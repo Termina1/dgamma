@@ -53,3 +53,34 @@ public export
 selectStableDelay foreign separate delay = MkForeignRetire (childName delay) (childBefore delay)
   (childLookup delay) (childOwned delay) foreign (separate (childName delay) (childEligible delay))
   (delayValid delay) (delayChecked delay)
+
+||| The source grammar contains no target check, phase, or move oracle.
+||| The birth index counts actual insertions; delays are individually native.
+public export
+data StableSchedule : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (eligible : name -> Type) ->
+  {initial, boundary : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history -> Nat ->
+  {first, last : SystemState name key value world error} -> Transitions first last -> Type where
+  StableEnd : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+    {initial, boundary : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+    (state : SystemState name key value world error) -> StableSchedule ne ke owner eligible base 0 (NoTransitions {state})
+  StableWait : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+    {initial, boundary, first, mid, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {rest : Transitions mid last} ->
+    (edge : StableDelay name key world error value ne ke owner eligible first mid) ->
+    StableSchedule ne ke owner eligible base n rest ->
+    StableSchedule ne ke owner eligible base n (MoreTransitions (delayEdge edge) rest)
+  StableBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+    {initial, boundary, first, mid, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+    {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {rest : Transitions mid last} ->
+    (root : name) -> (comp : Component key value world error) ->
+    (0 checked : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) first = Just (OInsertTag, mid)) ->
+    (0 noRelease : (b : Nat) -> scanReleaseOrdinals ne ke comp 0 b base = []) ->
+    (0 foreign : Not (owner = root)) -> (0 separate : (child : name) -> eligible child -> Not (child = root)) ->
+    StableSchedule ne ke owner eligible base n rest ->
+    StableSchedule ne ke owner eligible base (S n) (MoreTransitions (Fired {before = first} {afterState = mid} ne ke (OInsert root Root comp) OInsertTag checked) rest)
