@@ -17,6 +17,7 @@ import DGamma.CP5O19StableCrossTraceSpike
 import DGamma.CP5O19StableMappedOrderSpike
 import DGamma.CP5O19RootInputSeparationSpike
 import DGamma.CP5O19CartesianLengthSpike
+import DGamma.CP5O19ReachedBlocksSpike
 import Data.List
 import Data.List.Elem
 import Data.Nat
@@ -248,3 +249,16 @@ anchoredReleaseRange {block} anchor =
           (replace {p = LTE (transitionCount (anchorCore anchor))}
             (trans (sym (o19TransitionCountAppend (anchorCore anchor) (anchorTail anchor))) (cong transitionCount (anchorSplit anchor)))
             (lteAddRight (transitionCount (anchorCore anchor))))))))
+
+||| Any authentic hits within ordered disjoint blocks have strict order.
+||| No condition on the later block's root tape is required.
+export
+0 releaseRangesFollowBlocks :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} -> {a, b : name} ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  (left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq a trace) ->
+  (right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq b trace) ->
+  BlockBefore name key world error value nameEq keyEq trace a b left right ->
+  (i, j : Nat) -> LT i (transitionCount (prefixThroughBlock left)) -> LTE (transitionCount (traceBeforeBlock right)) j -> LT i j
+releaseRangesFollowBlocks trace left right order i j below above =
+  transitive below (transitive (o19OrderedBoundaryLTE trace left right order) above)
