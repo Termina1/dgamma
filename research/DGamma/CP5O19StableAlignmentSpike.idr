@@ -148,3 +148,12 @@ bubbleStable marked x (y :: ys) (There pos) (DistinctActor absent unique) (Right
       (AlignmentNext (ExchangeFree [] y x (dropElem ys pos) (Left free)) AlignmentDone)
     Right bearing => void (absent (replace {p = \n => Elem n ys}
       (sym (fst (consInjective (trans (sym (bearingConsMarked marked y ys bearing)) firstBearing)))) pos))
+
+0 dropCommonBearingHead : {a : Type} -> (marked : a -> Bool) -> (x : a) -> (xs, ys : List a) ->
+  bearingOrder marked (x :: xs) = bearingOrder marked (x :: ys) ->
+  bearingOrder marked xs = bearingOrder marked ys
+dropCommonBearingHead marked x xs ys eq = case markCases (marked x) of
+  Left free => trans (sym (bearingConsFree marked x xs free))
+    (trans eq (bearingConsFree marked x ys free))
+  Right bearing => snd (consInjective (trans (sym (bearingConsMarked marked x xs bearing))
+    (trans eq (bearingConsMarked marked x ys bearing))))
