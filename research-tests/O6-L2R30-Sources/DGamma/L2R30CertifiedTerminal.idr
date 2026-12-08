@@ -125,3 +125,17 @@ certifyReachedLicensedRoute {final} route braid =
     0 active : supportedActiveAt @{fst fixtureDictionaries} 0 final = True
     active = trans (sym (activeByExtensional {first = controlScheduleState False 5} {last = final} (fst fixtureDictionaries) 0
       (snapshotIntoExtensional (fst fixtureDictionaries) (controlScheduleState False 5) final (braidSnapshot braid)))) Refl
+
+||| CLOSED jointly certified application: the result of the finite
+||| scheduler, not of a second B-then-A trace constructor. No equality of
+||| proof-carrying endpoints or discipline casts are used.
+export
+0 certifiedLicensedTerminal : (destination : SystemState Nat Bool (\k => Unit) Unit String **
+  run : Transitions (registeredState 0) destination **
+  (ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 1 (controlScheduleRun False) run,
+   PlacedLicensedTerminal destination run))
+certifiedLicensedTerminal = case deferredLicensed of
+  (destination ** route ** braid) =>
+    (destination ** appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route) **
+      (braid, certifyReachedLicensedRoute route braid))
