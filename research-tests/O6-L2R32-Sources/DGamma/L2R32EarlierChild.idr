@@ -106,3 +106,42 @@ earlierLifeSites (S (S (S (S Z)))) act seen life = case seen of Refl => void (ab
 earlierLifeSites (S (S (S (S (S Z))))) act seen life = case seen of Refl => Left Refl
 earlierLifeSites (S (S (S (S (S (S Z)))))) act seen life = case seen of Refl => Right (Refl, Refl)
 earlierLifeSites (S (S (S (S (S (S (S later))))))) act seen life = case seen of Refl impossible
+
+||| The full shape of the frozen child field on the earlier branch.
+||| Independence from order is not vacuity: current lookup here really can
+||| find a generated supported child, and Child1 has its own actual Begin.
+export
+0 earlierChildPlacementClause : (order : List Nat) -> (n, parent : Nat) -> Elem n order ->
+  (fiber : Fiber Nat Bool (\k => Unit) Unit String) ->
+  lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    @{fst fixtureDictionaries} n (registry earlierChildBranchEnd) = Just fiber ->
+  fiberParent fiber = ChildOf parent ->
+  (comp : Component Bool (\k => Unit) Unit String ** birth : LocatedGeneratedRegistration n parent comp earlierChildBranch **
+    (lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+      @{fst fixtureDictionaries} n (registry (registrationBefore birth)) = Nothing,
+     (act : Action Nat Bool (\k => Unit) Unit String) -> (life : LocatedActionOccurrence act earlierChildBranch) ->
+     isLifecycleAction act = True -> actionOwner act = n -> LT (registrationOrdinal birth) (locatedActionOrdinal life)))
+earlierChildPlacementClause order n parent inOrder fiber found declared = case earlierChildSources n parent fiber found declared of
+  Left (nameExact, parentExact) => replace {p = \x => childClaim x parent} (sym nameExact)
+    (replace {p = childClaim 1} (sym parentExact) (anchorComponent True ** fst earlierLocatedChildren ** (Refl, childOneLife)))
+  Right (nameExact, parentExact) => replace {p = \x => childClaim x parent} (sym nameExact)
+    (replace {p = childClaim 2} (sym parentExact) (anchorComponent False ** snd earlierLocatedChildren ** (Refl, childTwoLife)))
+  where
+    0 childClaim : Nat -> Nat -> Type
+    childClaim wanted ancestor =
+      (comp : Component Bool (\k => Unit) Unit String ** birth : LocatedGeneratedRegistration wanted ancestor comp earlierChildBranch **
+        (lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+          @{fst fixtureDictionaries} wanted (registry (registrationBefore birth)) = Nothing,
+         (act : Action Nat Bool (\k => Unit) Unit String) -> (life : LocatedActionOccurrence act earlierChildBranch) ->
+         isLifecycleAction act = True -> actionOwner act = wanted -> LT (registrationOrdinal birth) (locatedActionOrdinal life)))
+    0 childOneLife : (act : Action Nat Bool (\k => Unit) Unit String) -> (life : LocatedActionOccurrence act earlierChildBranch) ->
+      isLifecycleAction act = True -> actionOwner act = 1 -> LT (registrationOrdinal (fst earlierLocatedChildren)) (locatedActionOrdinal life)
+    childOneLife act life active owner = case earlierLifeSites (locatedActionOrdinal life) act (locatedWordSlot life) active of
+      Left zero => absurd (trans (sym zero) owner)
+      Right (_, atSix) => replace {p = LT (registrationOrdinal (fst earlierLocatedChildren))} (sym atSix)
+        (LTESucc (LTESucc (LTESucc LTEZero)))
+    0 childTwoLife : (act : Action Nat Bool (\k => Unit) Unit String) -> (life : LocatedActionOccurrence act earlierChildBranch) ->
+      isLifecycleAction act = True -> actionOwner act = 2 -> LT (registrationOrdinal (snd earlierLocatedChildren)) (locatedActionOrdinal life)
+    childTwoLife act life active owner = case earlierLifeSites (locatedActionOrdinal life) act (locatedWordSlot life) active of
+      Left zero => absurd (trans (sym zero) owner)
+      Right (one, _) => absurd (trans (sym one) owner)
