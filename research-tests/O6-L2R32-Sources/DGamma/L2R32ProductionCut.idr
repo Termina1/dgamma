@@ -109,3 +109,18 @@ productionBarrierExcludesEarlier ne ke comp (AfterProductionBarrier beforeLast e
     transitionCountAppendOrdinary NoTransitions right = sym (plusZeroRightNeutral (transitionCount right))
     transitionCountAppendOrdinary (MoreTransitions step rest) right =
       trans (cong S (transitionCountAppendOrdinary rest right)) (plusSuccRightSucc (transitionCount right) (transitionCount rest))
+
+||| Assemble the frozen CP3 clause for this very located birth. The prefix
+||| index includes the original before states, action and source transition.
+export
+0 earliestByImmediateBarrier : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {root : name} -> {comp : Component key value world error} ->
+  {first, final : SystemState name key value world error} -> {run : Transitions first final} ->
+  (birth : LocatedActionOccurrence (OInsert root Root comp) run) ->
+  (0 openHere : DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp (actionBeforeState birth) = True) ->
+  (0 barrier : ProductionBirthBarrier ne ke comp (beforeActionOccurrence birth)) ->
+  DGamma.CP3.EarliestAvailableRootBirth name key world error value ne ke run root comp birth
+earliestByImmediateBarrier ne ke {comp} birth openHere barrier =
+  DGamma.CP3.MkEarliestAvailableRootBirth (productionTape (beforeActionOccurrence birth))
+    (trans (productionCutAtEnd ne ke comp (beforeActionOccurrence birth)) openHere)
+    (\ earlier, bounded => productionBarrierExcludesEarlier ne ke comp barrier earlier bounded)
