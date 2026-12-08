@@ -44,3 +44,8 @@ continueAlignment : {a : Type} -> {marked : a -> Bool} -> {source, middle, goal 
   StablePath marked source middle -> StablePath marked middle goal -> StablePath marked source goal
 continueAlignment AlignmentDone next = next
 continueAlignment (AlignmentNext step rest) next = AlignmentNext step (continueAlignment rest next)
+
+export
+0 bearingConsFree : {a : Type} -> (marked : a -> Bool) -> (x : a) -> (xs : List a) ->
+  marked x = False -> bearingOrder marked (x :: xs) = bearingOrder marked xs
+bearingConsFree marked x xs eq = rewrite eq in Refl
