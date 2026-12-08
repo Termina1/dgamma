@@ -71,3 +71,8 @@ retainedSubsequenceBounds (DeleteGenerationAction step tail omitted rest) j orig
   case sourceSuccessorOrdinal (generationSubsequenceSourceOrdinal rest j) origin exact of
     (prior ** (observed, out)) => case retainedSubsequenceBounds rest j prior observed of
       (targetLT, sourceLT) => (targetLT, replace {p = \n => LT n (S (transitionCount tail))} (sym out) (LTESucc sourceLT))
+
+0 sameOffsetStrict : (base, a, b : Nat) -> (LT a b -> LT (base + a) (base + b), LT (base + a) (base + b) -> LT a b)
+sameOffsetStrict Z a b = (id, id)
+sameOffsetStrict (S p) a b = (\earlier => LTESucc (fst (sameOffsetStrict p a b) earlier),
+  \earlier => case earlier of LTESucc smaller => snd (sameOffsetStrict p a b) smaller)
