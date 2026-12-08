@@ -91,3 +91,17 @@ rosterAfterDelete ne owner removed source apart LeafRosterEnd = LeafRosterEnd
 rosterAfterDelete ne owner removed source apart (LeafRosterMore {child} {rest = tailNames} leaf fresh rest) =
   LeafRosterMore (readyLeafAfterDelete ne owner child removed source (\eq => apart (replace {p = \n => Elem n (child :: tailNames) } eq Here)) leaf)
     fresh (rosterAfterDelete ne owner removed source (\later => apart (There later)) rest)
+
+||| Native, checked deletion at the observed source. Actual source validity
+||| is necessary; the proof of target validity is supplied by Preservation.
+export
+0 checkReadyLeaf : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, child : name) -> (ambient : world) ->
+  (source : Registry name key value world error) ->
+  ReadyLeaf name key world error value ne owner child source ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (ORemove child) (MkSystemState ambient source) =
+    Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} child source))
+checkReadyLeaf ne ke owner child ambient source (MkReadyLeaf fiber found parent retired inactive empty) valid =
+  checkedFromRaw ne ke (ORemove child) _ _ ORemoveTag valid
+    (removeAtPresent ne ke child ambient source fiber found (rewrite retired in rewrite inactive in rewrite empty in Refl))
