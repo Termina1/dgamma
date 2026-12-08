@@ -212,3 +212,9 @@ uniqueActorMember (DistinctActor absent unique) Here (There later) = void (absen
 uniqueActorMember (DistinctActor absent unique) (There later) Here = void (absent later)
 uniqueActorMember (DistinctActor absent unique) (There first) (There second) =
   cong There (uniqueActorMember unique first second)
+
+public export
+alignmentLength : {a : Type} -> {marked : a -> Bool} -> {source, goal : List a} ->
+  StablePath marked source goal -> Nat
+alignmentLength AlignmentDone = Z
+alignmentLength (AlignmentNext step tail) = S (alignmentLength tail)
