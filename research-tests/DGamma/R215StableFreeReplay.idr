@@ -50,3 +50,15 @@ export
 r215FreeExchangePermit = case r215FreeExchange of
   ExchangeFree [] _ _ _ allowed => allowed
   ExchangeFree (_ :: _) _ _ _ _ impossible
+
+||| Actual whole and reached reassembly come from R211's existing native
+||| producer on the same sanction and source, not from list interleaving.
+export
+0 r215StableR211Operational :
+  (O19AtMostOneExternalBlock r23NameEq (actorBlockTrace r211Block1) (actorBlockTrace r211Block2),
+   OperationalAdjacentBlockSwap Nat R23Key Unit Unit R23Value r23Protocol r23NameEq r23KeyEq
+     r211Swap r211Trace r211Decomposition r211Bundle r211Safety)
+r215StableR211Operational =
+  (nativeSelectedBlocksPermit r23NameEq r23KeyEq r23Protocol r211Trace r211Decomposition
+    r215ThreeUnique (MkStableActorSwap r211Swap r215FreeExchangePermit) r211Bundle r211Safety,
+   r211Operational)
