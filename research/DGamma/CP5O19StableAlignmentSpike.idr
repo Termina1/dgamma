@@ -157,3 +157,10 @@ dropCommonBearingHead marked x xs ys eq = case markCases (marked x) of
     (trans eq (bearingConsFree marked x ys free))
   Right bearing => snd (consInjective (trans (sym (bearingConsMarked marked x xs bearing))
     (trans eq (bearingConsMarked marked x ys bearing))))
+
+chooseStableHead : {a : Type} -> (marked : a -> Bool) -> (x : a) -> (source, goalTail : List a) ->
+  (0 same : bearingOrder marked source = bearingOrder marked (x :: goalTail)) ->
+  Either (marked x = False) (bearingOrder marked source = x :: bearingOrder marked goalTail)
+chooseStableHead marked x source goalTail same = case markCases (marked x) of
+  Left free => Left free
+  Right bearing => Right (trans same (bearingConsMarked marked x goalTail bearing))
