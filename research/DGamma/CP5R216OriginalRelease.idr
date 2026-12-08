@@ -43,3 +43,15 @@ locatedRemoveSource {name} {key} {world} {error} {value} nameEq keyEq trace alig
       applyAction @{nameEq} @{keyEq} (ORemove child) state = Just (tag, after) ->
       RemoveSourceView name key world error value nameEq child (registry state)
     observe (MkSystemState ambient cells) tag after raw = removeSourceView nameEq keyEq child ambient cells tag after raw
+
+export
+0 alignedBeforePhysicalHit :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {action : Action name key value world error} -> (hit : LocatedActionOccurrence action trace) ->
+  AlignedTransitions name key world error value nameEq keyEq trace ->
+  AlignedTransitions name key world error value nameEq keyEq (beforeActionOccurrence hit)
+alignedBeforePhysicalHit {name} {key} {world} {error} {value} {nameEq} {keyEq} hit aligned =
+  fst (alignedAppendSplit (beforeActionOccurrence hit) (MoreTransitions (locatedTransition hit) (afterActionOccurrence hit))
+    (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym (actionOccurrenceDecomposition hit)) aligned))
