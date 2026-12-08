@@ -42,3 +42,15 @@ noChildOccurrence {name} {key} {world} {error} {value} {child} {parent} {compone
     checkedSlot slot [] [] equation = case equation of Refl impossible
     checkedSlot 0 (item :: rest) (yes :: later) equation = case equation of Refl => yes
     checkedSlot (S slot) (item :: rest) (yes :: later) equation = checkedSlot slot rest later equation
+
+||| Inclusion through an actual native head, retaining the located edge.
+export
+prependRegistration : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, middle, final : SystemState name key value world error} ->
+  {0 child, parent : name} -> {0 component : Component key value world error} ->
+  {0 run : Transitions middle final} -> (edge : Transition first middle) ->
+  LocatedGeneratedRegistration child parent component run ->
+  LocatedGeneratedRegistration child parent component (MoreTransitions edge run)
+prependRegistration edge (MkLocatedGeneratedRegistration before after earlier birth later label split) =
+  MkLocatedGeneratedRegistration before after (MoreTransitions edge earlier) birth later label
+    (cong (MoreTransitions edge) split)
