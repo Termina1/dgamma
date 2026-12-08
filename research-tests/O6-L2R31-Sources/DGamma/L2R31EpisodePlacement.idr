@@ -59,3 +59,33 @@ releasedSeedOrdersRoute ne ke owner seed comp episode (RootStep _ _ checked tail
   DGamma.L2R3Attached.ForcedBundleStep seed comp (Fired ne ke (OInsert seed Root comp) OInsertTag checked) (rootRouteTrace tail) Refl
     (DGamma.L2R3Attached.KeyReleased (episodeLocalRelease episode))
     (priorSeedOrdersRoute ne ke owner seed (releaseCore episode) Here tail)
+
+||| Old birth-only attachment on the literal terminal tape. There is no
+||| trailing native step, only a count-neutral empty continuation.
+export
+0 locatedEpisodeRootTail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (0 active : supportedActiveAt @{ne} owner final = True) ->
+  LocatedOpenEpisodeBlockAttached name key world error value ne ke owner
+    (appendTransitions (episodePrefixTrace episode) (rootRouteTrace route))
+locatedEpisodeRootTail ne ke owner seed comp {final} episode route active =
+  MkLocatedOpenEpisodeBlockAttached (beforeBegin episode) (afterBegin episode) final
+    (priorToBegin episode) (checkedBegin episode) (appendTransitions (releaseCore episode) (rootRouteTrace route))
+    (appendInstalledTrace (releaseCore episode) (rootRouteTrace route) (episodeInstalledCore episode)
+      (installedOverRootRoute ne ke owner route (installedAtTraceEnd (episodeInstalledCore episode))))
+    (AttachedWithRoots (releaseCore episode) (episodeOwnedCore episode) (rootRouteTrace route)
+      (releasedSeedOrdersRoute ne ke owner seed comp episode route))
+    NoTransitions (noPriorLife episode) NoLifecycleByEnd active
+    (trans (cong (\body => appendTransitions (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode)) body))
+      (identity (appendTransitions (releaseCore episode) (rootRouteTrace route))))
+      (sym (appendTransitionsAssociative (priorToBegin episode)
+        (MoreTransitions (beginTransition (checkedBegin episode)) (releaseCore episode)) (rootRouteTrace route))))
+  where
+    0 identity : {source, end : SystemState name key value world error} ->
+      (run : Transitions source end) -> appendTransitions run NoTransitions = run
+    identity NoTransitions = Refl
+    identity (MoreTransitions step rest) = cong (MoreTransitions step) (identity rest)
