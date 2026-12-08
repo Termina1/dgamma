@@ -1,0 +1,43 @@
+module DGamma.L2R23TailReplay
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.L2R5Extensional
+import DGamma.L2R5ExtensionalRetire
+import DGamma.L2R8NativeWords
+import DGamma.L2R13InsertExtensional
+import DGamma.L2R20RetireSquare
+import DGamma.L2R20RetireSpine
+import DGamma.L2R22ArbitraryGroup
+import DGamma.L2R23GuardFrame
+import Data.List
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Replay the original checked root insertion at a related valid cursor.
+||| Name freshness comes from lookup; scanned declaration clearance comes
+||| from actual unique entries. No replay guard is part of the hypothesis.
+export
+0 replayRootBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root : name) ->
+  (component : Component key value world error) ->
+  (source, born, reached : SystemState name key value world error) ->
+  (0 original : checkedApplyAction @{ne} @{ke} (OInsert root Root component) source = Just (OInsertTag, born)) ->
+  (0 entry : RegistryExtensional name key world error value ne source reached) ->
+  (0 valid : registryWellFormed @{ne} @{ke} reached = True) ->
+  CheckedExtensionalStep name key world error value ne ke (OInsert root Root component) reached OInsertTag born
+replayRootBirth {name} {key} {world} {error} {value} ne ke root component source born reached original entry valid =
+  checkedRootAcrossExtensional ne ke root component source born reached OInsertTag original entry valid
+    (provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} (componentProvisions component) (bindings (registry source)))
+    Refl (sym (provisionGuardExtensional ne ke (componentProvisions component) source reached entry))
