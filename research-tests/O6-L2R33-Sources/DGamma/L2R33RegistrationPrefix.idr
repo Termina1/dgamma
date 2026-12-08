@@ -14,6 +14,8 @@ import Data.Maybe
 
 import Data.DPair
 
+import DGamma.Metatheory
+
 %default total
 %unbound_implicits off
 
@@ -78,3 +80,15 @@ record PrefixRegistrationCopy {name, key, world, error : Type} {value : key -> T
     (Transition first mid, Transitions mid final))
 nativeFront NoTransitions = Nothing
 nativeFront (MoreTransitions {middle} step rest) = Just (middle ** (step, rest))
+
+||| One typed projection law on native front views. Head and tail consumers
+||| choose their own dependent package; neither compares proof fields.
+0 projectEqualFront : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, leftMid, rightMid, final : SystemState name key value world error} ->
+  {0 left : Transition first leftMid} -> {0 lrest : Transitions leftMid final} ->
+  {0 right : Transition first rightMid} -> {0 rrest : Transitions rightMid final} ->
+  {0 a : Type} ->
+  (0 project : (mid : SystemState name key value world error ** (Transition first mid, Transitions mid final)) -> a) ->
+  (0 actual : MoreTransitions left lrest = MoreTransitions right rrest) ->
+  project (leftMid ** (left, lrest)) = project (rightMid ** (right, rrest))
+projectEqualFront project actual = cong project (justInjective (cong nativeFront actual))
