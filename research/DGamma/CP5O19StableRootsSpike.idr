@@ -76,3 +76,15 @@ forcedRootTape (ForcedBundleRetire root fiber step rest prior found parent exact
 forcedRootTape (ForcedBundleRemove root fiber step rest prior found parent exact tail) =
   case forcedRootTape tail of
     (word ** tape) => (transitionAction step :: word ** TapeExternal step rest (RootRemoveStep fiber found parent exact) tape)
+
+||| Core-only is not guessed from a tag: the checked Core grammar excludes
+||| roots, including own-child Retire/Remove at their real lookup states.
+export
+0 grammarRootTape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} -> {first, last : SystemState name key value world error} ->
+  {body : Transitions first last} -> ActorLifecycleOnly nameEq actor body ->
+  (word : List (Action name key value world error) ** StableRootTape nameEq body word)
+grammarRootTape (ActorWithoutForcedRoots core grammar) = ([] ** freeTape (o19ExpandedCoreNoRoot grammar))
+grammarRootTape (ActorWithForcedRoots core grammar bundle forced) =
+  case forcedRootTape forced of
+    (word ** tape) => (word ** appendRootTape bundle (freeTape (o19ExpandedCoreNoRoot grammar)) tape)
