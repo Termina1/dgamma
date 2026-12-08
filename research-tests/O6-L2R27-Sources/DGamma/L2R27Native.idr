@@ -120,3 +120,19 @@ registeredRule 8 = ORetireTag
 registeredRule 9 = ORemoveTag
 registeredRule 10 = OInsertTag
 registeredRule 11 = OInsertTag
+
+||| Each branch independently checks the actual evaluator and monitor.
+public export
+0 registeredEdge : (slot : Fin 12) -> Transition (registeredState (finToNat slot)) (registeredState (S (finToNat slot)))
+registeredEdge 0 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 0) (registeredRule 0) Refl
+registeredEdge 1 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 1) (registeredRule 1) Refl
+registeredEdge 2 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 2) (registeredRule 2) Refl
+registeredEdge 3 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 3) (registeredRule 3) Refl
+registeredEdge 4 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 4) (registeredRule 4) Refl
+registeredEdge 5 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 5) (registeredRule 5) Refl
+registeredEdge 6 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 6) (registeredRule 6) Refl
+registeredEdge 7 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 7) (registeredRule 7) Refl
+registeredEdge 8 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 8) (registeredRule 8) Refl
+registeredEdge 9 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 9) (registeredRule 9) Refl
+registeredEdge 10 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 10) (registeredRule 10) Refl
+registeredEdge 11 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) (registeredRule 11) Refl
