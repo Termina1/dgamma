@@ -61,3 +61,18 @@ placedCatalogAllAt ne ke cut trail each = keepAll (scanRootCatalog 0 trail) each
     keepAll [] atCut = Refl
     keepAll (item :: rest) atCut = rewrite atCut item Here in rewrite cutReflexive cut in
       cong (item ::) (keepAll rest (\next, appears => atCut next (There appears)))
+
+||| The actual compact interval, its birth-only attached member and every
+||| member of its native catalog. No independently evaluated compact run.
+public export
+record CompactBirthBody (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (actor, seed, second, third : name)
+  (seedComp, secondComp, thirdComp : Component key value world error)
+  {initial, last : SystemState name key value world error}
+  (trace : Transitions initial last) (cut : Nat) where
+  constructor MkCompactBirthBody
+  compactMember : DGamma.L2R3AttachedGap.AttachedBundleOccurrence name key world error value ne ke trace (OInsert seed Root seedComp) cut
+  compactBirthTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (memberBundle compactMember)
+  0 compactBundleStarts : bundleOffset compactMember = cut
+  0 compactBundleCatalog : scanRootCatalog (bundleOffset compactMember) compactBirthTrail =
+    [MkRootCatalogEntry cut seed seedComp, MkRootCatalogEntry (S cut) second secondComp, MkRootCatalogEntry (S (S cut)) third thirdComp]
