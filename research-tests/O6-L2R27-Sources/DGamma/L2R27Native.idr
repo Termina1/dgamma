@@ -104,3 +104,19 @@ registeredAction 8 = ORetire 2
 registeredAction 9 = ORemove 2
 registeredAction 10 = OInsert 4 Root (anchorComponent True)
 registeredAction 11 = OInsert 5 Root (anchorComponent False)
+
+||| Enabled rule tags (especially the real LIter and LFinish).
+public export
+registeredRule : Fin 12 -> RuleTag
+registeredRule 0 = OInsertTag
+registeredRule 1 = LBeginTag
+registeredRule 2 = OInsertTag
+registeredRule 3 = LIterTag
+registeredRule 4 = OInsertTag
+registeredRule 5 = LFinishTag
+registeredRule 6 = ORetireTag
+registeredRule 7 = ORemoveTag
+registeredRule 8 = ORetireTag
+registeredRule 9 = ORemoveTag
+registeredRule 10 = OInsertTag
+registeredRule 11 = OInsertTag
