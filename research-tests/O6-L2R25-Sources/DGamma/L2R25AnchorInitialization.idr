@@ -100,3 +100,11 @@ firstLiteralChildUnlicensed protocol yield = disallow (parentFiberAtYield yield)
         (componentProvisions (fiberComponent fiber))) ->
       (0 sourceItem : Elem step (componentProgram (fiberComponent fiber))) -> Void
     disallow _ Refl step sourceItem = absurd sourceItem
+
+||| The deficiency is at the literal Child3 allocation, before any cut
+||| of the old frontier. Thus raw reachability cannot imply discipline.
+export
+0 rawInitializerNotDisciplined : (protocol : RegistrationProtocol Bool (\key => Unit) Unit String) ->
+  Not (RegistrationDiscipline protocol (fst fixtureDictionaries) rawAnchorInitializer)
+rawInitializerNotDisciplined protocol
+  (RegistrationDisciplineStep _ _ _ (RegistrationDisciplineStep _ _ (license, _) _)) = firstLiteralChildUnlicensed protocol license
