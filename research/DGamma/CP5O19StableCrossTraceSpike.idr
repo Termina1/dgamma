@@ -139,3 +139,25 @@ export
   left = right -> (pos : Elem action left) ->
   (matched : Elem action right ** elemToNat matched = elemToNat pos)
 transportRootRank Refl pos = (pos ** Refl)
+
+||| The matched rank is physically located and Root at the same indexed state.
+export
+0 rootTapeLocatedAtRank : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> {word : List (Action name key value world error)} ->
+  {action : Action name key value world error} -> (tape : StableRootTape nameEq trace word) -> (pos : Elem action word) ->
+  (point : LocatedActionOccurrence action trace **
+    (RootOrchestrationStep nameEq (locatedTransition point), locatedActionOrdinal point = rootTapeOrdinal tape pos))
+rootTapeLocatedAtRank TapeEnd pos = absurd pos
+rootTapeLocatedAtRank (TapeInternal head rest excluded tail) pos =
+  case rootTapeLocatedAtRank tail pos of
+    (MkLocatedActionOccurrence source target earlier step later exact split ** (root, ordinal)) =>
+      (MkLocatedActionOccurrence source target (MoreTransitions head earlier) step later exact
+        (cong (MoreTransitions head) split) ** (root, cong S ordinal))
+rootTapeLocatedAtRank (TapeExternal {before} {middle} step rest root tail) Here =
+  (MkLocatedActionOccurrence before middle NoTransitions step rest Refl Refl ** (root, Refl))
+rootTapeLocatedAtRank (TapeExternal head rest external tail) (There pos) =
+  case rootTapeLocatedAtRank tail pos of
+    (MkLocatedActionOccurrence source target earlier step later exact split ** (root, ordinal)) =>
+      (MkLocatedActionOccurrence source target (MoreTransitions head earlier) step later exact
+        (cong (MoreTransitions head) split) ** (root, cong S ordinal))
