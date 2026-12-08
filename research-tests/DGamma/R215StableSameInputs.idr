@@ -133,3 +133,17 @@ r215PairGenerationTree = MkRegistrationCorrespondenceByGeneration _ _
         (MatchRightWithPendingLeft step rest exact (MkSurvivingRegistration activation present noUnload)
           [] (registrationEventAt @{(the (DecEq Nat) %search)} ordinal index child parent component) []
           (MkRegistrationEventMatch Refl activation activation present present Refl Refl Refl) tail)
+
+||| Full original same-input relation, not just reflexive equality of root
+||| lists: exact historical root ordinals, both native generated generations,
+||| and the live endpoint name/generation identities all inhabit real fields.
+export
+0 r215SameInputsOnLicensedPair : SameOrchestrationModuloGenerated (the (DecEq Nat) %search)
+  (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan) (licensedTrace r213PairPlan)
+r215SameInputsOnLicensedPair = MkSameOrchestrationModuloGenerated identityRegistrationGenerationBijection
+  (sameExternalOrchestrationReflexiveSpike (the (DecEq Nat) %search) (licensedTrace r213PairPlan))
+  (stableRootBirthsIdentity 0 (licensedTrace r213PairPlan)) r215PairGenerationTree
+  (MkCurrentEndpointRenaming identityNameBijection
+    (\actor, fiber, found, root => Refl) (\actor, fiber, found, root => Refl)
+    (\actor, generation, found => Right (generation ** (Refl, found)))
+    (\actor, generation, found => Right (generation ** (Refl, found))))
