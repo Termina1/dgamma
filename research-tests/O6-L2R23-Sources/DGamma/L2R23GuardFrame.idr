@@ -44,3 +44,17 @@ clearAtLookup {name} {key} {world} {error} {value}
     consume (No different) obs look = clearAtLookup {name} {key} {world} {error} {value} ne ke ask rest wanted payload
       (replace {p = \r => r = Just payload} (rewrite obs in Refl) look)
       (boolAndRight _ _ free)
+
+||| Rebuild the finite executable guard from per-entry checks. The fold
+||| asks about the actual target entries, not a purported list ordering.
+export
+0 guardFromEntries : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ke : DecEq key) -> (ask : CoeffectSpec key) ->
+  (entries : List (Binding name (FiberAt name key value world error))) ->
+  (0 each : (n : name) -> (f : Fiber name key value world error) ->
+    Elem (Bind n f) entries -> not (provisionOverlap @{ke} ask (componentProvisions (fiberComponent f))) = True) ->
+  provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} ask entries = True
+guardFromEntries ke ask [] each = Refl
+guardFromEntries {name} {key} {world} {error} {value} ke ask (Bind n f :: rest) each =
+  rewrite each n f Here in
+    guardFromEntries {name} {key} {world} {error} {value} ke ask rest (\later, payload, member => each later payload (There member))
