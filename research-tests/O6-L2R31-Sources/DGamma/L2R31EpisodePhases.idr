@@ -78,3 +78,16 @@ episodeEndsOnAttachedRelease episode =
   trans (releaseAppendCount (beforeRelease episode) (MoreTransitions (releaseEdge episode) NoTransitions))
     (trans (sym (plusSuccRightSucc (transitionCount (beforeRelease episode)) 0))
       (cong S (plusZeroRightNeutral (transitionCount (beforeRelease episode)))))
+
+||| Raw split at the actual core boundaries, with the original suffix.
+export
+0 episodeCoreSplit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {comp : Component key value world error} ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor comp initial boundary) -> (tail : Transitions boundary final) ->
+  appendTransitions (openedEpisodePrefix episode) (appendTransitions (releaseCore episode) tail) =
+    appendTransitions (episodePrefixTrace episode) tail
+episodeCoreSplit episode tail =
+  trans (appendTransitionsAssociative (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode)) NoTransitions)
+      (appendTransitions (releaseCore episode) tail))
+    (sym (appendTransitionsAssociative (priorToBegin episode) (MoreTransitions (beginTransition (checkedBegin episode)) (releaseCore episode)) tail))
