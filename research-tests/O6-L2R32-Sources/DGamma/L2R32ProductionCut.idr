@@ -9,6 +9,8 @@ import DGamma.CP3
 import Data.Nat
 import Decidable.Equality
 
+import Data.Bool
+
 %default total
 %unbound_implicits off
 
@@ -30,3 +32,26 @@ export
   DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp final
 productionCutAtEnd ne ke comp NoTransitions = Refl
 productionCutAtEnd ne ke comp (MoreTransitions step rest) = productionCutAtEnd ne ke comp rest
+
+||| A false check on the whole suffix blocks every cut at or before that
+||| suffix starts. In particular there is no need to test snapshots earlier
+||| than the immediate barrier one by one.
+export
+0 productionCutInheritsFailure : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  {first, middle, final : SystemState name key value world error} ->
+  (pre : Transitions first middle) -> (tail : Transitions middle final) ->
+  (0 failure : DGamma.CP3.rootCutCompatible name key world error value ne ke comp 0 (productionTape tail) = False) ->
+  (earlier : Nat) -> (0 bounded : LTE earlier (transitionCount pre)) ->
+  DGamma.CP3.rootCutCompatible name key world error value ne ke comp earlier
+    (productionTape (appendTransitions pre tail)) = False
+productionCutInheritsFailure ne ke comp NoTransitions tail failure Z bounded = failure
+productionCutInheritsFailure ne ke comp NoTransitions tail failure (S k) bounded = absurd bounded
+productionCutInheritsFailure {name} {key} {world} {error} {value} {first} ne ke comp
+  (MoreTransitions (Fired sourceNe sourceKe action tag checked) rest) tail failure Z bounded =
+  rewrite productionCutInheritsFailure ne ke comp rest tail failure 0 LTEZero in
+    rewrite andFalseFalse (not (DGamma.CP3.rootInputAtSource name key world error value ne action first)) in
+
+    andFalseFalse (DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp first)
+productionCutInheritsFailure ne ke comp (MoreTransitions step rest) tail failure (S k) (LTESucc bounded) =
+  productionCutInheritsFailure ne ke comp rest tail failure k bounded
