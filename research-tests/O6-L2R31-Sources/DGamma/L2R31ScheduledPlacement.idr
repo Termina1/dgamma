@@ -54,3 +54,23 @@ record ScannedTerminalGroup (name, key, world, error : Type) (value : key -> Typ
     (0 member : Elem entry (rootSpecCatalog terminalAnchor roots)) ->
     DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke run
       (OInsert (catalogRoot entry) Root (catalogComponent entry)) (catalogOrdinal entry)
+
+||| Compose the exact group, attached block, and phase family at the source
+||| of an actual episode and its checked nonempty root-only continuation.
+export
+0 scanEpisodeTerminalGroup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (0 active : supportedActiveAt @{ne} owner final = True) ->
+  ScannedTerminalGroup name key world error value ne ke owner ((seed, comp) :: roots)
+    (appendTransitions (episodePrefixTrace episode) (rootRouteTrace route))
+scanEpisodeTerminalGroup ne ke owner seed comp episode route active =
+  MkScannedTerminalGroup (routedEpisodeTrail ne ke owner comp episode route) (transitionCount (episodePrefixTrace episode))
+    (routedEpisodeFiber ne ke owner seed comp episode route)
+    (productionAttachedBlock (locatedEpisodeRootTail ne ke owner seed comp episode route active))
+    (placeReleasedRootRoute ne ke owner seed comp episode route active)
+    (releasedRoutePhase ne ke owner seed comp episode route)
+    (releasedRouteProductionCoverage ne ke owner seed comp episode route active)
