@@ -33,3 +33,10 @@ export
 0 r215FreeSecond : nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition) 2 = False
 r215FreeSecond = ownedFreeBodyMarksFree [1,2,3] r215ThreeUnique r211Decomposition 2 (There Here)
   (o19ExpandedCoreNoRoot (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd))
+
+export
+0 r215FreeExchange : StableExchange (nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition)) [1,2,3] [2,1,3]
+r215FreeExchange = singleStableExchange
+  (bubbleStable (nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition)) 2 [1,2,3]
+    (There Here) r215ThreeUnique {laterBearing = []} (Left r215FreeSecond))
+  (bubbleSecondFreeIsOne (nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition)) 1 2 [3] r215ThreeUnique r215FreeSecond)
