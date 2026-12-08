@@ -47,3 +47,8 @@ export
 0 rawInitChild3 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
   (OInsert 3 (ChildOf 0) (smallComponent False)) (initializerState 1) = Just (OInsertTag, initializerState 2)
 rawInitChild3 = Refl
+
+export
+0 rawInitChild2 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+  (OInsert 2 (ChildOf 0) (anchorComponent False)) (initializerState 2) = Just (OInsertTag, initializerState 3)
+rawInitChild2 = Refl
