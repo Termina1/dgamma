@@ -36,3 +36,10 @@ data StableRootTape :
     (step : Transition before middle) -> (rest : Transitions middle last) ->
     (0 root : RootOrchestrationStep nameEq step) -> StableRootTape nameEq rest word ->
     StableRootTape nameEq (MoreTransitions step rest) (transitionAction step :: word)
+
+export
+0 freeTape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> NoRootOrchestration nameEq trace -> StableRootTape nameEq trace []
+freeTape NoRootOrchestrationEnd = TapeEnd
+freeTape (NoRootOrchestrationStep step rest excluded tail) = TapeInternal step rest excluded (freeTape tail)
