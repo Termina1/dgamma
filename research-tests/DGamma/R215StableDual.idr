@@ -55,3 +55,24 @@ export
 0 r215PairActorsUnique : UniqueActors [the Nat 4,0]
 r215PairActorsUnique = DistinctActor (\member => case member of Here impossible; There rest => absurd rest)
   (DistinctActor absurd EmptyActors)
+
+||| The harmful reversal is unreachable by the stable scheduler, including
+||| when the pre-existing R214b bundle and applicable safety are available.
+export
+0 r215NoHarmfulAlignment : Not (StablePath (nativeBlockMarked [4,0] (decomposedBlock r213PairDecomposition)) [4,0] [0,4])
+r215NoHarmfulAlignment plan = disjoint (trans (sym original) (trans (pathBearingOrder plan) reversed))
+  where
+    bearing : Nat -> Bool
+    bearing = nativeBlockMarked [4,0] (decomposedBlock r213PairDecomposition)
+    0 leftMark : bearing 4 = True
+    leftMark = trans (nativeBlockMarkCorrect [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 4 Here)
+      (cong hasExternalWord (fst r215DualNativeWords))
+    0 rightMark : bearing 0 = True
+    rightMark = trans (nativeBlockMarkCorrect [4,0] r215PairActorsUnique (decomposedBlock r213PairDecomposition) 0 (There Here))
+      (cong hasExternalWord (snd r215DualNativeWords))
+    0 original : bearingOrder bearing [4,0] = [4,0]
+    original = trans (bearingConsMarked bearing 4 [0] leftMark) (cong (4 ::) (bearingConsMarked bearing 0 [] rightMark))
+    0 reversed : bearingOrder bearing [0,4] = [0,4]
+    reversed = trans (bearingConsMarked bearing 0 [4] rightMark) (cong (0 ::) (bearingConsMarked bearing 4 [] leftMark))
+    0 disjoint : Not ([the Nat 4,0] = [0,4])
+    disjoint same = case same of Refl impossible
