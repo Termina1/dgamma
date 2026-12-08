@@ -62,3 +62,43 @@ r215StableR211Operational =
   (nativeSelectedBlocksPermit r23NameEq r23KeyEq r23Protocol r211Trace r211Decomposition
     r215ThreeUnique (MkStableActorSwap r211Swap r215FreeExchangePermit) r211Bundle r211Safety,
    r211Operational)
+
+||| Exercise the complete alignment (not just one bubble) with the actual
+||| three native marks. This is purely the list plan for this longer order;
+||| r215StableR211Operational above proves only its different one-swap case.
+export
+0 r215FullNativeMarkedAlignment : StablePath
+  (nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition)) [1,2,3] [3,1,2]
+r215FullNativeMarkedAlignment = alignStable r23NameEq marked [1,2,3] [3,1,2]
+  r215ThreeUnique goalUnique forward backward (trans original (sym target))
+  where
+    marked : Nat -> Bool
+    marked = nativeBlockMarked [1,2,3] (decomposedBlock r211Decomposition)
+    0 oneFree : marked 1 = False
+    oneFree = ownedFreeBodyMarksFree [1,2,3] r215ThreeUnique r211Decomposition 1 Here
+      (o19ExpandedCoreNoRoot (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd))
+    0 threeFree : marked 3 = False
+    threeFree = ownedFreeBodyMarksFree [1,2,3] r215ThreeUnique r211Decomposition 3 (There (There Here))
+      (o19ExpandedCoreNoRoot (CoreLifecycleStep _ _ Refl Refl CoreLifecycleEnd))
+    0 original : bearingOrder marked [1,2,3] = []
+    original = trans (bearingConsFree marked 1 [2,3] oneFree)
+      (trans (bearingConsFree marked 2 [3] r215FreeSecond) (bearingConsFree marked 3 [] threeFree))
+    0 target : bearingOrder marked [3,1,2] = []
+    target = trans (bearingConsFree marked 3 [1,2] threeFree)
+      (trans (bearingConsFree marked 1 [2] oneFree) (bearingConsFree marked 2 [] r215FreeSecond))
+    0 goalUnique : UniqueActors [the Nat 3,1,2]
+    goalUnique = DistinctActor (\member => case member of
+      Here impossible
+      There later => case later of Here impossible; There absent => absurd absent)
+      (DistinctActor (\member => case member of Here impossible; There absent => absurd absent)
+        (DistinctActor absurd EmptyActors))
+    0 forward : (actor : Nat) -> Elem actor [1,2,3] -> Elem actor [3,1,2]
+    forward _ Here = There Here
+    forward _ (There later) = case later of
+      Here => There (There Here)
+      There last => case last of Here => Here; There absent => absurd absent
+    0 backward : (actor : Nat) -> Elem actor [3,1,2] -> Elem actor [1,2,3]
+    backward _ Here = There (There Here)
+    backward _ (There later) = case later of
+      Here => Here
+      There last => case last of Here => There Here; There absent => absurd absent
