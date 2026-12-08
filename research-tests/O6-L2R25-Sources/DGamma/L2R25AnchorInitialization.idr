@@ -57,3 +57,16 @@ export
 0 rawInitChild1 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries}
   (OInsert 1 (ChildOf 0) (anchorComponent True)) (initializerState 3) = Just (OInsertTag, anchorState 0)
 rawInitChild1 = Refl
+
+||| The exact literal four native edges, ending at the *same* anchorState
+||| 0 used by the sealed old frontier. No runtime snapshot equality cast.
+export
+0 rawAnchorInitializer : Transitions (initializerState 0) (anchorState 0)
+rawAnchorInitializer = MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (OInsert 0 Root (smallComponent False)) OInsertTag rawInitRoot)
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (OInsert 3 (ChildOf 0) (smallComponent False)) OInsertTag rawInitChild3)
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (OInsert 2 (ChildOf 0) (anchorComponent False)) OInsertTag rawInitChild2)
+      (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (OInsert 1 (ChildOf 0) (anchorComponent True)) OInsertTag rawInitChild1) NoTransitions)))
