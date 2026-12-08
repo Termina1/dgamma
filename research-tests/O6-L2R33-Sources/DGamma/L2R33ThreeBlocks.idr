@@ -45,3 +45,47 @@ blockFromOrder {run} blocks n pos = choose [0,4,5] (locatedParent0 blocks :: loc
     choose [] [] p = void (absurd p)
     choose (_ :: rest) (here :: later) Here = here
     choose (_ :: rest) (_ :: later) (There p) = choose rest later p
+
+||| Every possible selected membership proof is handled by its actual list
+||| path. Equalities of these concrete paths follow from disjoint Nat tags,
+||| not from any general principle about equality of proofs.
+export
+0 blockOrderFromSupport : {0 first, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 run : Transitions first end} -> (blocks : ThreeBlocks run) ->
+  (0 unique : UniqueKeys (the (List Nat) [0,4,5])) ->
+  (lo, hi : Nat) -> (loIn : Elem lo [0,4,5]) -> (hiIn : Elem hi [0,4,5]) -> BeforeIn lo hi [0,4,5] ->
+  BlockBefore Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) run lo hi
+    (blockFromOrder blocks lo loIn) (blockFromOrder blocks hi hiIn)
+blockOrderFromSupport {run} blocks unique lo hi loIn hiIn ordered = select ordered loIn hiIn
+  where
+    0 samePosition : {0 n : Nat} -> {0 order : List Nat} -> UniqueKeys order ->
+      (p, q : Elem n order) -> p = q
+    samePosition UniqueNil p q = void (absurd p)
+    samePosition (UniqueCons apart rest) Here Here = Refl
+    samePosition (UniqueCons apart rest) Here (There q) = void (apart q)
+    samePosition (UniqueCons apart rest) (There p) Here = void (apart p)
+    samePosition (UniqueCons apart rest) (There p) (There q) = cong There (samePosition rest p q)
+    0 result : {l, h : Nat} -> Elem l [0,4,5] -> Elem h [0,4,5] -> Type
+    result {l} {h} lp hp = BlockBefore Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) run l h
+      (blockFromOrder blocks l lp) (blockFromOrder blocks h hp)
+    0 zeroToFinal : {h : Nat} -> Elem h [5] -> (lp : Elem 0 [0,4,5]) -> (hp : Elem h [0,4,5]) -> result lp hp
+    zeroToFinal Here lp hp = rewrite samePosition unique lp Here in
+      rewrite samePosition unique hp (There (There Here)) in parentBefore5 blocks
+    zeroToFinal (There absent) lp hp = void (absurd absent)
+    0 zeroTo : {h : Nat} -> Elem h [4,5] -> (lp : Elem 0 [0,4,5]) -> (hp : Elem h [0,4,5]) -> result lp hp
+    zeroTo Here lp hp = rewrite samePosition unique lp Here in
+      rewrite samePosition unique hp (There Here) in parentBefore4 blocks
+    zeroTo (There later) lp hp = zeroToFinal later lp hp
+    0 fourTo : {h : Nat} -> Elem h [5] -> (lp : Elem 4 [0,4,5]) -> (hp : Elem h [0,4,5]) -> result lp hp
+    fourTo Here lp hp = rewrite samePosition unique lp (There Here) in
+      rewrite samePosition unique hp (There (There Here)) in leaf4Before5 blocks
+    fourTo (There absent) lp hp = void (absurd absent)
+    0 noOrder : {l, h : Nat} -> BeforeIn l h [5] -> Void
+    noOrder (BeforeHere absent) = absurd absent
+    noOrder (BeforeThere absent) = case absent of BeforeHere _ impossible; BeforeThere _ impossible
+    0 fromSecond : {l, h : Nat} -> BeforeIn l h [4,5] -> (lp : Elem l [0,4,5]) -> (hp : Elem h [0,4,5]) -> result lp hp
+    fromSecond (BeforeHere member) lp hp = fourTo member lp hp
+    fromSecond (BeforeThere absent) lp hp = void (noOrder absent)
+    0 select : {l, h : Nat} -> BeforeIn l h [0,4,5] -> (lp : Elem l [0,4,5]) -> (hp : Elem h [0,4,5]) -> result lp hp
+    select (BeforeHere member) lp hp = zeroTo member lp hp
+    select (BeforeThere later) lp hp = fromSecond later lp hp
