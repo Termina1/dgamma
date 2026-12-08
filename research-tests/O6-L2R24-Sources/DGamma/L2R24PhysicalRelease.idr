@@ -39,3 +39,20 @@ locatePhysicalLabel {first} {last} (S slot) (MoreTransitions step tail) label ac
     (MkLocatedActionOccurrence source target pre head suffix labelExact split ** width) =>
       (MkLocatedActionOccurrence source target (MoreTransitions step pre) head suffix labelExact
         (cong (MoreTransitions step) split) ** cong S width)
+
+||| The physical prefix's labels are exactly the first `ordinal` labels of
+||| the real chain. No independently checked native prefix is compared.
+export
+0 physicalPrefixLabels : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  {trace : Transitions first last} -> {label : Action name key value world error} ->
+  (loc : LocatedActionOccurrence label trace) ->
+  chainWord (beforeActionOccurrence loc) = take (locatedActionOrdinal loc) (chainWord trace)
+physicalPrefixLabels loc = trans (prefixAt (beforeActionOccurrence loc) (MoreTransitions (locatedTransition loc) (afterActionOccurrence loc)))
+  (cong (\whole => take (locatedActionOrdinal loc) (chainWord whole)) (actionOccurrenceDecomposition loc))
+  where
+    0 prefixAt : {a, b, c : SystemState name key value world error} ->
+      (pre : Transitions a b) -> (rest : Transitions b c) ->
+      chainWord pre = take (transitionCount pre) (chainWord (appendTransitions pre rest))
+    prefixAt NoTransitions rest = Refl
+    prefixAt (MoreTransitions (Fired ne ke action tag checked) tail) rest = cong (action ::) (prefixAt tail rest)
