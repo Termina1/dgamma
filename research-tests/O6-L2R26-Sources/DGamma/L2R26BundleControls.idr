@@ -99,3 +99,16 @@ freshLookupAtBundleBirth {first} {next} ne root comp (Fired writer ke action tag
   Refl => trans (lookupFiberDecEqCoherent ne writer root (registry next))
     (oInsertResultLookup writer ke root Root comp first next tag
       (checkedActionProjects writer ke (OInsert root Root comp) first next tag checked))
+
+||| Preserve the exact birth generation's fiber along later checked
+||| births at different names. The guard reads each physical label.
+export
+0 exactBindingThroughForeign : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} ->
+  (ne : DecEq name) -> (root : name) -> (run : Transitions first end) ->
+  (0 foreign : All (\action => Not (root = actionOwner action)) (chainWord run)) ->
+  lookupFiber {name} {key} {world} {error} {value} @{ne} root (registry end) = lookupFiber {name} {key} {world} {error} {value} @{ne} root (registry first)
+exactBindingThroughForeign ne root NoTransitions [] = Refl
+exactBindingThroughForeign ne root (MoreTransitions (Fired writer ke action tag checked) tail) (distinct :: later) =
+  trans (exactBindingThroughForeign ne root tail later)
+    (foreignLookupSeenAcrossNative ne root (Fired writer ke action tag checked) distinct)
