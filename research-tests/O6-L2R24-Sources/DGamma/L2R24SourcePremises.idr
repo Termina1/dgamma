@@ -134,3 +134,27 @@ frontierBirthChoices selected (S (S (S (S (S (S Z)))))) observed = case observed
 frontierBirthChoices selected (S (S (S (S (S (S (S Z))))))) observed = case observed of Refl => Right (Refl, Refl)
 frontierBirthChoices selected (S (S (S (S (S (S (S (S Z)))))))) observed = case observed of Refl impossible
 frontierBirthChoices selected (S (S (S (S (S (S (S (S (S later))))))))) observed = case observed of Refl impossible
+
+||| L2R10 uniqueness follows by disjoint actual name cases, not by
+||| equating two eliminations of proofs or two functions on registrations.
+export
+0 frontierUnique : UniqueRawNameInsertions Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) (fst root5Advanced)
+frontierUnique = MkUniqueRawNameInsertions
+  {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+  {nameEq = fst fixtureDictionaries} {keyEq = snd fixtureDictionaries}
+  {initial = anchorState 0} {finalState = root5EarlyState True} {trace = fst root5Advanced}
+  (\selected, leftParent, rightParent, leftComponent, rightComponent, left, right =>
+    uniqueSlots selected (locatedActionOrdinal left) (locatedActionOrdinal right)
+      (frontierBirthChoices selected (locatedActionOrdinal left)
+        (rawInsertionNameAtLocated Nat Bool Unit String (\key => Unit) (fst root5Advanced) selected leftParent leftComponent left))
+      (frontierBirthChoices selected (locatedActionOrdinal right)
+        (rawInsertionNameAtLocated Nat Bool Unit String (\key => Unit) (fst root5Advanced) selected rightParent rightComponent right)))
+  where
+    0 uniqueSlots : (selected, x, y : Nat) ->
+      (0 opt1 : Either (x = 6, selected = 4) (x = 7, selected = 5)) ->
+      (0 opt2 : Either (y = 6, selected = 4) (y = 7, selected = 5)) -> x = y
+    uniqueSlots _ _ _ (Left (a, _)) (Left (b, _)) = trans a (sym b)
+    uniqueSlots _ _ _ (Right (a, _)) (Right (b, _)) = trans a (sym b)
+    uniqueSlots _ _ _ (Left (_, a)) (Right (_, b)) = absurd (trans (sym a) b)
+    uniqueSlots _ _ _ (Right (_, a)) (Left (_, b)) = absurd (trans (sym a) b)
