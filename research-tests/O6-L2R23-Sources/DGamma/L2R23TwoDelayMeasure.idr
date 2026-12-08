@@ -70,3 +70,21 @@ export
 chainRetireGap {ne} {ke} comp offset run =
   case retireSpineScans ne ke comp offset 0 run of
     (count, catalog, _) => (count, trans (sym (catalogFromExactChain offset (retireSpineTrail run))) catalog)
+
+||| Positional rule for a native delayed birth, with the original component
+||| and the live native continuation. Only the exact checked gap can supply n.
+export
+0 chainGapThenRoot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} -> {n : Nat} ->
+  {first, cut, born, last : SystemState name key value world error} -> {gapTrace : Transitions first cut} ->
+  (comp : Component key value world error) -> (offset : Nat) -> (gap : RetireSpine ne ke root owner n gapTrace) ->
+  (0 checked : checkedApplyAction @{ne} @{ke} (OInsert root Root comp) cut = Just (OInsertTag, born)) ->
+  (rest : Transitions born last) ->
+  checkedChainCatalog offset (appendTransitions gapTrace (MoreTransitions
+    (Fired ne ke (OInsert root Root comp) OInsertTag checked) rest)) =
+  MkRootCatalogEntry (n + offset) root comp :: checkedChainCatalog (S (n + offset)) rest
+chainGapThenRoot {ne} {ke} {root} {gapTrace} comp offset gap checked rest =
+  case chainRetireGap comp offset gap of
+    (count, empty) => trans (chainCatalogAppend offset gapTrace (MoreTransitions
+      (Fired ne ke (OInsert root Root comp) OInsertTag checked) rest))
+      (rewrite empty in rewrite count in Refl)
