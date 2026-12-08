@@ -124,3 +124,18 @@ headAtTarget {name} {key} {world} {error} {value} {final} {child} {parent} {comp
     0 result : (mid : SystemState name key value world error ** Transition before mid) -> Type
     result (mid ** step) = (remaining : Transitions mid final) ->
       (occ : LocatedGeneratedRegistration child parent component (MoreTransitions step remaining) ** registrationOrdinal occ = 0)
+
+||| Reindex only along the equality of the exact native residual trace.
+||| The runtime prefix, action, occurrence endpoints and tail are preserved.
+occurrenceAtResidual : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 from, to, end : SystemState name key value world error} ->
+  {0 child, parent : name} -> {0 component : Component key value world error} ->
+  {0 source : Transitions from end} -> {0 residual : Transitions to end} ->
+  (old : LocatedGeneratedRegistration child parent component source) ->
+  (0 sameTrace : (the (mid : SystemState name key value world error ** Transitions mid end) (from ** source)) = (to ** residual)) ->
+  (occ : LocatedGeneratedRegistration child parent component residual ** registrationOrdinal occ = registrationOrdinal old)
+occurrenceAtResidual {name} {key} {world} {error} {value} {end} {child} {parent} {component} old sameTrace =
+  replace {p = result} sameTrace (old ** Refl)
+  where
+    0 result : (mid : SystemState name key value world error ** Transitions mid end) -> Type
+    result (_ ** trace) = (occ : LocatedGeneratedRegistration child parent component trace ** registrationOrdinal occ = registrationOrdinal old)
