@@ -128,3 +128,22 @@ export
   ForcedRootPhase Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5) entry
 baTerminalPhaseFamily early late birth4 birth5 = prefixTestsProduceForcedFamily (fst fixtureDictionaries) (snd fixtureDictionaries)
   (nativeTrailOfChain (baStem early late)) (baStitchedTrail early late birth4 birth5) (baBirthTail birth4 birth5) Refl Refl
+
+||| Exercise both actual phases. The first is a key seed; the second is
+||| forced by order from the first and inherits that later physical release.
+export
+0 baBothPhases : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  (ForcedRootPhase Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5)
+    (MkRootCatalogEntry 10 4 (anchorComponent True)),
+   ForcedRootPhase Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (baStitchedTrail early late birth4 birth5)
+    (MkRootCatalogEntry 11 5 (anchorComponent False)))
+baBothPhases early late birth4 birth5 =
+  (baTerminalPhaseFamily early late birth4 birth5 (MkRootCatalogEntry 10 4 (anchorComponent True))
+    (There Here) (KeyForces {ordinal = 10} (There Here) Refl),
+   baTerminalPhaseFamily early late birth4 birth5 (MkRootCatalogEntry 11 5 (anchorComponent False))
+    (There (There Here)) (OrderForces {earlier = 10} {later = 11}
+      (KeyForces {ordinal = 10} (There Here) Refl) (There (There Here)) reflexive))
