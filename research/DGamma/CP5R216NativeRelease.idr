@@ -72,3 +72,20 @@ frameReleaseHit prior core later outer
         (trans (sym (appendTransitionsAssociative inside (MoreTransitions step tail) later))
           (cong (\segment => appendTransitions segment later) inner))) outer)) **
     (Refl, o19TransitionCountAppend prior inside))
+
+||| Frame an actual body occurrence through the block's own checked opening
+||| and decomposition. The opening itself is counted as a physical step.
+export
+0 releaseHitThroughBlock :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace) ->
+  {action : Action name key value world error} -> (local : LocatedActionOccurrence action (blockBody block)) ->
+  (global : LocatedActionOccurrence action trace **
+    (actionBeforeState global = actionBeforeState local,
+     locatedActionOrdinal global = transitionCount (prefixToBlockOpening block) + locatedActionOrdinal local))
+releaseHitThroughBlock block local = frameReleaseHit (prefixToBlockOpening block) (blockBody block) (traceAfterBlock block)
+  (trans (appendTransitionsAssociative (traceBeforeBlock block)
+    (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)
+    (appendTransitions (blockBody block) (traceAfterBlock block))) (blockDecomposition block)) local
