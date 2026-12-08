@@ -31,6 +31,10 @@ import Decidable.Equality
 
 import DGamma.L2R7ObservedAny
 
+import DGamma.L2R7PlacedCoverage
+
+import DGamma.L2R14PhaseRelease
+
 %default total
 %unbound_implicits off
 
@@ -224,3 +228,21 @@ nativePrefixKeyForce {name} {key} {world} {error} {value} {past} {suffix} ne ke 
         scan start [] agree = Refl
         scan start (entry :: xs) agree = rewrite agree entry Here in
           scan (start || inBase entry) xs (\each, found => agree each (There found))
+
+||| A root's own ordinal is always retained by its <= ordinal filter.
+export
+0 ordinalInEligibleCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (query : Nat) -> (entries : List (RootCatalogEntry name key world error value)) ->
+  (Elem query (map catalogOrdinal entries) -> Elem query (map catalogOrdinal (filter (\e => catalogOrdinal e <= query) entries)),
+   Elem query (map catalogOrdinal (filter (\e => catalogOrdinal e <= query) entries)) -> Elem query (map catalogOrdinal entries))
+ordinalInEligibleCatalog {name} {key} {world} {error} {value} query entries = (include, forget)
+  where
+    0 include : Elem query (map catalogOrdinal entries) -> Elem query (map catalogOrdinal (filter (\e => catalogOrdinal e <= query) entries))
+    include member = case phaseMapMember catalogOrdinal entries query member of
+      (entry ** (found, equal)) => replace {p = \n => Elem n (map catalogOrdinal (filter (\e => catalogOrdinal e <= query) entries))} equal
+        (elemMap catalogOrdinal (filterMemberObserved (\e => catalogOrdinal e <= query) entry found True
+          (lteToLeTrue (replace {p = \n => LTE n query} (sym equal) reflexive)) Refl))
+    0 forget : Elem query (map catalogOrdinal (filter (\e => catalogOrdinal e <= query) entries)) -> Elem query (map catalogOrdinal entries)
+    forget member = case phaseMapMember catalogOrdinal (filter (\e => catalogOrdinal e <= query) entries) query member of
+      (entry ** (found, equal)) => replace {p = \n => Elem n (map catalogOrdinal entries)} equal
+        (elemMap catalogOrdinal (phaseFilterMember (\e => catalogOrdinal e <= query) entry entries found))
