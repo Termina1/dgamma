@@ -51,3 +51,13 @@ export
 selectedCatalogRank (CatalogBegin allItems) found = (found ** Refl)
 selectedCatalogRank (CatalogStep {rank} headItem before) found = case selectedCatalogRank before (There {y = headItem} found) of
   (full ** rankExact) => (full ** trans rankExact (sym (plusSuccRightSucc rank (length (earlierInCatalog found)))))
+
+||| Each computed coordinate is the number of earlier delay labels, not
+||| including any trailing delays after the last birth.
+public export
+0 nativeDelayVector : {name, key, world, error : Type} -> {value : key -> Type} ->
+  Nat -> List (Action name key value world error) -> List Nat
+nativeDelayVector d [] = []
+nativeDelayVector d (ORetire _ :: tail) = nativeDelayVector (S d) tail
+nativeDelayVector d (OInsert _ Root _ :: tail) = d :: nativeDelayVector d tail
+nativeDelayVector d (_ :: tail) = nativeDelayVector d tail
