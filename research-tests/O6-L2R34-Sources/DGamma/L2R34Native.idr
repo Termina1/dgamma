@@ -132,3 +132,17 @@ siblingRule 6 = OInsertTag
 siblingRule 7 = LFinishTag
 siblingRule 8 = ORetireTag
 siblingRule 9 = ORetireTag
+
+||| Each edge is checked by the real evaluator plus the registry monitor.
+public export
+0 siblingEdge : (slot : Fin 10) -> Transition (siblingState (finToNat slot)) (siblingState (S (finToNat slot)))
+siblingEdge 0 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 0) (siblingRule 0) Refl
+siblingEdge 1 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 1) (siblingRule 1) Refl
+siblingEdge 2 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 2) (siblingRule 2) Refl
+siblingEdge 3 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 3) (siblingRule 3) Refl
+siblingEdge 4 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 4) (siblingRule 4) Refl
+siblingEdge 5 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 5) (siblingRule 5) Refl
+siblingEdge 6 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 6) (siblingRule 6) Refl
+siblingEdge 7 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 7) (siblingRule 7) Refl
+siblingEdge 8 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 8) (siblingRule 8) Refl
+siblingEdge 9 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (siblingAction 9) (siblingRule 9) Refl
