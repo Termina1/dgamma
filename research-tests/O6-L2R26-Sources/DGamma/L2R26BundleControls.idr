@@ -73,3 +73,16 @@ record BundleOwnedBirth (name, key, world, error : Type) (value : key -> Type)
   selectedBirth : LocatedActionOccurrence (OInsert root Root comp) births
   0 retainedBundleMember : Elem root (bundleBirthHistory ordered)
   0 currentRootFromBirth : lookupFiber @{ne} root (registry end) = Just (freshFiber comp Root)
+
+||| Every member of the incoming history remains when traversing genuine
+||| later ordered births; no history is reconstructed from numeric rank.
+export
+0 orderedBirthHistoryKeeps : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner, root : name} -> {older : List name} ->
+  {coreStart, cut, start, end : SystemState name key value world error} ->
+  {core : Transitions coreStart cut} -> {births : Transitions start end} ->
+  (ordered : DGamma.L2R3Attached.OrderedForcedRootBundle ne owner core older births) ->
+  (0 before : Elem root older) -> Elem root (bundleBirthHistory ordered)
+orderedBirthHistoryKeeps DGamma.L2R3Attached.ForcedBundleEnd before = before
+orderedBirthHistoryKeeps (DGamma.L2R3Attached.ForcedBundleStep root comp edge rest label why more) before =
+  orderedBirthHistoryKeeps more (There before)
