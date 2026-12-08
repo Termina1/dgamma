@@ -81,3 +81,18 @@ tripleOriginal = ReleaseStep 1 Refl (ReleaseStep 2 Refl (ReleaseStep 3 Refl (Rel
 public export
 0 tripleAReady : ReadyLeaf Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) 0 1 (registry (tripleCut 2))
 tripleAReady = MkReadyLeaf (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Refl Refl Refl Refl
+
+public export
+0 tripleOtherLeaves : LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  (fst fixtureDictionaries) 0 (registry (tripleCut 2)) [2,3]
+tripleOtherLeaves = LeafRosterMore
+  (MkReadyLeaf (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))) Refl Refl Refl Refl Refl) different
+  (LeafRosterMore (MkReadyLeaf (retireFiber (freshFiber (smallComponent False) (ChildOf 0))) Refl Refl Refl Refl Refl) noFurther LeafRosterEnd)
+  where
+    0 different : Not (Elem (the Nat 2) [3])
+    different Here impossible
+    different (There Here) impossible
+    different (There (There _)) impossible
+    0 noFurther : Not (Elem (the Nat 3) [])
+    noFurther Here impossible
+    noFurther (There _) impossible
