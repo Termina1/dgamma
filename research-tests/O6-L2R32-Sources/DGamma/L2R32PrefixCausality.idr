@@ -29,6 +29,8 @@ import Data.Maybe
 import Data.Nat
 import Decidable.Equality
 
+import DGamma.L2R7ObservedAny
+
 %default total
 %unbound_implicits off
 
@@ -158,3 +160,18 @@ nativePrefixAnchor {name} {key} {world} {error} {value} {past} {suffix} ne ke co
       (transitive (lteReflectsLTE (catalogOrdinal entry) query
         (trans (sym (leToLte (catalogOrdinal entry) query))
           (witnessedFilterTest (\e => catalogOrdinal e <= query) (scanRootCatalog 0 base) entry present))) (lteSuccLeft early))
+
+||| An ordered eligibility filter cannot remove a successful key seed.
+export
+0 anyThroughFilter : {item : Type} -> (test, keep : item -> Bool) -> (items : List item) ->
+  (0 whenever : (e : item) -> test e = True -> keep e = True) -> any test items = any test (filter keep items)
+anyThroughFilter test keep [] whenever = Refl
+anyThroughFilter test keep (first :: rest) whenever = check (test first) (keep first) Refl Refl
+  where
+    0 check : (hit, retain : Bool) -> (0 tested : test first = hit) -> (0 retained : keep first = retain) ->
+      any test (first :: rest) = any test (filter keep (first :: rest))
+    check False False tested retained = rewrite tested in rewrite retained in anyThroughFilter test keep rest whenever
+    check False True tested retained = rewrite retained in rewrite tested in anyThroughFilter test keep rest whenever
+    check True True tested retained = rewrite retained in rewrite tested in
+      trans (anyFoldTrue test rest) (sym (anyFoldTrue test (filter keep rest)))
+    check True False tested retained = void (absurd (trans (sym retained) (whenever first tested)))
