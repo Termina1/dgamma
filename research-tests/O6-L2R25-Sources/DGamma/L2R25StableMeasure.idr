@@ -91,3 +91,35 @@ weightNativeDelays {first} d (StableBirth {n} {mid} {rest} root comp checked noR
     (trans (cong (d +) (weightNativeDelays d later))
       (trans (plusAssociative d (n * d) (stableDelaySum later))
         (cong ((d + n * d) +) (sym (birthSum {first} {mid} root comp checked noRelease foreign separate later)))))
+
+||| Follow the real suffix. A waiting cell increments the physical slot and
+||| delay but leaves rank alone. A birth increments slot and rank and leaves
+||| delay alone. This is the positional invariant, not supplied arithmetic.
+0 readStableCoordinates : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} -> {trace : Transitions first last} ->
+  (full : List (RootCatalogEntry name key world error value)) -> (measure : Nat -> Nat) -> (cut, d, rank : Nat) ->
+  (0 atRank : (entry : RootCatalogEntry name key world error value) -> (0 found : Elem entry full) ->
+    measure (catalogOrdinal entry) = minus (catalogOrdinal entry) (cut + length (earlierInCatalog found))) ->
+  (run : StableSchedule ne ke owner eligible base n trace) ->
+  CatalogRankCursor full rank (labelCatalog (d + (cut + rank)) (chainWord trace)) ->
+  map (\entry => measure (catalogOrdinal entry)) (labelCatalog (d + (cut + rank)) (chainWord trace)) = nativeDelayVector d (chainWord trace)
+readStableCoordinates full measure cut d rank atRank (StableEnd state) cursor = Refl
+readStableCoordinates full measure cut d rank atRank (StableWait edge later) cursor =
+  readStableCoordinates full measure cut (S d) rank atRank later cursor
+readStableCoordinates {name} {key} {world} {error} {value} full measure cut d rank atRank
+  (StableBirth {rest} root comp checked noRelease foreign separate later) cursor =
+  cong2 (::) thisBirth (trans (cong (\slot => map (\entry => measure (catalogOrdinal entry)) (labelCatalog slot (chainWord rest))) nextSlot)
+    (readStableCoordinates full measure cut d (S rank) atRank later nextCursor))
+  where
+    0 this : RootCatalogEntry name key world error value
+    this = MkRootCatalogEntry (d + (cut + rank)) root comp
+    0 thisBirth : measure (d + (cut + rank)) = d
+    thisBirth = case selectedCatalogRank cursor Here of
+      (found ** actualRank) => trans (atRank this found)
+        (trans (cong (minus (d + (cut + rank))) (cong (cut +) (trans actualRank (plusZeroRightNeutral rank)))) (removeCutKeepDelay d (cut + rank)))
+    0 nextSlot : S (d + (cut + rank)) = d + (cut + S rank)
+    nextSlot = trans (plusSuccRightSucc d (cut + rank)) (cong (d +) (plusSuccRightSucc cut rank))
+    0 nextCursor : CatalogRankCursor full (S rank) (labelCatalog (d + (cut + S rank)) (chainWord rest))
+    nextCursor = replace {p = \slot => CatalogRankCursor full (S rank) (labelCatalog slot (chainWord rest))} nextSlot (CatalogStep this cursor)
