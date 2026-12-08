@@ -1,0 +1,75 @@
+module DGamma.L2R27Profile
+
+import Builtin
+import Prelude.Basics
+import Prelude.EqOrd
+import Prelude.Interfaces
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.L2R27Program
+import DGamma.L2R27Native
+import DGamma.L2R27Source
+import DGamma.L2R26RawValidity
+import DGamma.CP4RuntimeBindings
+import DGamma.Effects
+import DGamma.L2R7Classifier
+import DGamma.L2R24CompactFront
+import DGamma.L2R26WordBirth
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.L2R2SmallStates
+import DGamma.L2R3ForcedClosure
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6FrontNormal
+import DGamma.L2R6Iteration
+import DGamma.L2R6Phase
+import DGamma.L2R10OrdinalData
+import DGamma.L2R11WordInventory
+import DGamma.L2R16AnchorStates
+import DGamma.L2R16AnchorTrace
+import DGamma.L2R16AnchorNative
+import DGamma.L2R16AnchorTrail
+import DGamma.L2R19PrefixFixtures
+import DGamma.L2R22SelectedObservations
+import DGamma.L2R23SelectedPhase
+import DGamma.L2R8NativeWords
+import DGamma.L2R13TerminalMove
+import DGamma.L2R16AnchorSegments
+import DGamma.L2R18AnchorPassage
+import DGamma.L2R18NativePassage
+import DGamma.L2R11ClassifierSquare
+import DGamma.L2R16AnchorSquare
+import DGamma.L2R16ProductionBridge
+import Prelude.Num
+import Decidable.Equality.Core
+import DGamma.L2R19PrefixPhases
+import DGamma.L2R10PhaseScan
+import DGamma.L2R9OrdinalScan
+import Data.Fin
+import Data.List.Quantifiers
+import Data.Bool
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Decidable
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Complete source catalog and physical anchors: Root4 is delayed two
+||| slots beyond A's release cut 8; Root5 is already placed at 11 since
+||| B's release cut is 10 and earlier Root4 occupies 10.
+export
+0 registeredAnchorProfile :
+  (map catalogOrdinal (scanRootCatalog 0 registeredTrail) = [0, 10, 11],
+   map (anchorOf (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail) [0, 10, 11] = [Nothing, Just 8, Just 10],
+   map (rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail) [0, 10, 11] = [0, 2, 0])
+registeredAnchorProfile = (Refl, Refl, Refl)
