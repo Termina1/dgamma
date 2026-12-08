@@ -45,3 +45,10 @@ moveUpdatesPhysicalWord step cut atCut = trans (newWordExact step)
   (trans (sym (swapAtActualPrefix (prefixWord step) (crossedAction step)
     (OInsert (movedRoot step) Root (movedComponent step)) (suffixWord step)))
     (cong2 swapAdjacentAt atCut (sym (oldWordExact step))))
+
+||| The two labels are read from the true native word, not from its mask.
+export
+0 pairAfterPrefix : {a : Type} -> (pre : List a) -> (one, two : a) -> (post : List a) ->
+  take 2 (drop (length pre) (pre ++ one :: two :: post)) = [one, two]
+pairAfterPrefix [] one two post = Refl
+pairAfterPrefix (_ :: pre) one two post = pairAfterPrefix pre one two post
