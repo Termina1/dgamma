@@ -204,3 +204,15 @@ stableScalarExact {ne} {ke} {seed} {seedComp} {n} {rest} base ready seedCheck ru
   {rest : Transitions first last} -> (run : StableSchedule ne ke owner eligible base 0 rest) -> stableDelaySum run = 0
 noBirthsNoPotential (StableEnd state) = Refl
 noBirthsNoPotential (StableWait edge later) = trans (waitSum edge later) (noBirthsNoPotential later)
+
+||| Compactness is the structural input, not a conclusion guessed from
+||| saturating distance. All native trailing delays have no later births.
+export
+0 compactPotentialZero : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {rest : Transitions first last} -> {run : StableSchedule ne ke owner eligible base n rest} -> CompactStable run -> stableDelaySum run = 0
+compactPotentialZero (CompactDelayTail tail) = noBirthsNoPotential tail
+compactPotentialZero {first} (CompactKeepBirth {mid} root comp checked noRelease foreign separate tail shape) =
+  trans (birthSum {first} {mid} root comp checked noRelease foreign separate tail) (compactPotentialZero shape)
