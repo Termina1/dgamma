@@ -81,3 +81,19 @@ record PlacedLicensedTerminal (final : SystemState Nat Bool (\k => Unit) Unit St
   0 terminalPlaced : PlacedBundle Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) terminalTrail 10
   0 terminalRoot4 : DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) run (OInsert 4 Root (anchorComponent True)) 10
   0 terminalRoot5 : DGamma.CP3.AttachedBundleOccurrence Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) run (OInsert 5 Root (anchorComponent False)) 11
+
+||| Joint assembly from the same four replayed native equations. This is a
+||| consumer, not a way to coerce certificates between traces.
+export
+0 baTerminalWithActive : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  (0 active : supportedActiveAt @{fst fixtureDictionaries} 0 final = True) ->
+  PlacedLicensedTerminal final (baRun early late birth4 birth5)
+baTerminalWithActive early late birth4 birth5 active =
+  MkPlacedLicensedTerminal (baStitchedTrail early late birth4 birth5) (baDiscipline early late birth4 birth5) active
+    (fst (baBothPhases early late birth4 birth5)) (snd (baBothPhases early late birth4 birth5))
+    (baPlaced early late birth4 birth5 active)
+    (fst (baProductionCoverage early late birth4 birth5 active)) (snd (baProductionCoverage early late birth4 birth5 active))
