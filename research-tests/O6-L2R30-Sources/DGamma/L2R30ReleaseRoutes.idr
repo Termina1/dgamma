@@ -106,3 +106,12 @@ export
   transitionCount (rootRouteTrace route) = length roots
 rootRouteLength RootsDone = Refl
 rootRouteLength (RootStep _ _ _ rest) = cong S (rootRouteLength rest)
+
+export
+0 releaseRouteLength : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {ambient : world} -> {source : Registry name key value world error} ->
+  {children : List name} -> {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+  (run : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots final) ->
+  transitionCount (releaseRouteTrace run) = length children + length roots
+releaseRouteLength (ReleasesDone roots) = rootRouteLength roots
+releaseRouteLength (ReleaseStep _ _ tail) = cong S (releaseRouteLength tail)
