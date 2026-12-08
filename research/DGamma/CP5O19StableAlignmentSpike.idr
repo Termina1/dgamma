@@ -100,3 +100,9 @@ export
   StablePath marked source goal -> bearingOrder marked source = bearingOrder marked goal
 pathBearingOrder AlignmentDone = Refl
 pathBearingOrder (AlignmentNext step rest) = trans (exchangeBearingOrder step) (pathBearingOrder rest)
+
+public export
+data UniqueActors : {a : Type} -> List a -> Type where
+  EmptyActors : {a : Type} -> UniqueActors {a} []
+  DistinctActor : {a : Type} -> {x : a} -> {xs : List a} ->
+    (0 absent : Not (Elem x xs)) -> (0 remaining : UniqueActors xs) -> UniqueActors (x :: xs)
