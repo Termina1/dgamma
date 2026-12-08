@@ -45,6 +45,10 @@ import DGamma.L2R16ProductionBridge
 import Prelude.Num
 import Decidable.Equality.Core
 import DGamma.L2R19PrefixPhases
+import DGamma.L2R10PhaseScan
+import DGamma.L2R9OrdinalScan
+import Data.Fin
+import Data.List.Quantifiers
 import DGamma.L2R25AnchorInitialization
 import Data.Bool
 import Data.DPair
@@ -90,3 +94,9 @@ checkedWholeRawTrail = nativeTrailOfChain checkedWholeRawTrace
 export
 0 rawSourceBits : scanFrontDisposition (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail 0 False checkedWholeRawTrail = (True, True)
 rawSourceBits = Refl
+
+||| Direct side test at the actual thirteen-edge source prefix, not at a
+||| shifted seed-only scan. The unanchored Root0 does not require a phase.
+export
+0 wholeRawPhaseAdmission : prefixPhasesCheck (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail checkedWholeRawTrail = True
+wholeRawPhaseAdmission = Refl
