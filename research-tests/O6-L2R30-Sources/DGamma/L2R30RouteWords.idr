@@ -44,3 +44,13 @@ export
     map ORemove children ++ map (\item => OInsert (fst item) Root (snd item)) roots
 releaseRouteWord (ReleasesDone roots) = rootRouteWord roots
 releaseRouteWord (ReleaseStep child _ later) = cong (ORemove child ::) (releaseRouteWord later)
+
+||| Return the frozen pointwise end observation in addition to the braid's
+||| stronger ordered runtime equality, without equating proof states.
+export
+0 braidExtensional : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {hops : Nat} -> {start, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions start leftEnd} -> {right : Transitions start rightEnd} ->
+  ReleaseBraid {name} {key} {world} {error} {value} ne hops left right ->
+  RegistryExtensional name key world error value ne leftEnd rightEnd
+braidExtensional ne path = snapshotIntoExtensional ne _ _ (braidSnapshot path)
