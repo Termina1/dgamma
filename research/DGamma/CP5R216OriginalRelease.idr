@@ -438,3 +438,12 @@ matchedSupportedReleaseOwner {name} {key} {world} {error} {value} nameEq keyEq {
       (originalLeftReleaseParent retained) supported) of
     (_, _, parentRenamed) => trans (cong (renameForward (currentNameBijection (endpointRenaming inputs))) (originalLeftReleaseParent retained))
       (trans parentRenamed (sym (originalRightReleaseParent retained)))
+
+0 noParentUnloadAfterHit :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {owner : name} ->
+  {first, lo, hi, last : SystemState name key value world error} ->
+  (prior : Transitions first lo) -> (step : Transition lo hi) -> (later : Transitions hi last) ->
+  NoParentUnload owner (appendTransitions prior (MoreTransitions step later)) -> NoParentUnload owner later
+noParentUnloadAfterHit NoTransitions _ _ (NoParentUnloadStep _ _ _ safe) = safe
+noParentUnloadAfterHit (MoreTransitions head tail) step later (NoParentUnloadStep _ _ _ safe) =
+  noParentUnloadAfterHit tail step later safe
