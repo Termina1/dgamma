@@ -69,3 +69,38 @@ nativePreservesObservedDeclaration {name} {key} {world} {error} {value} {before}
       (0 excluded : NoSameNameBirth subject action) -> Void
     cannotBirth owner p comp isBirth same excluded =
       (replace {p = NoSameNameBirth subject} isBirth excluded) (sym same)
+
+||| An arbitrary nonempty *or empty* native prefix may precede the observed
+||| birth. An arbitrary interval of checked steps follows it. All that is
+||| needed in that interval is no new birth for this name and final presence.
+export
+0 immutableAfterLabelBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {run : Transitions first last} ->
+  (reader : DecEq name) -> (subject : name) -> (parent : Parent name) -> (component : Component key value world error) ->
+  (pre, middle : List (Action name key value world error)) ->
+  {labels : List (Action name key value world error)} -> (spine : NativeLabelSpine run labels) ->
+  (0 exact : labels = pre ++ OInsert subject parent component :: middle) ->
+  (0 safe : All (NoSameNameBirth subject) middle) ->
+  (fiber : Fiber name key value world error) ->
+  (0 found : lookupFiber @{reader} subject (registry last) = Just fiber) ->
+  (fiberParent fiber, fiberComponent fiber) = (parent, component)
+immutableAfterLabelBirth reader subject parent component [] middle (ReadNothing state) exact safe fiber found = absurd exact
+immutableAfterLabelBirth reader subject parent component (_ :: pre) middle (ReadNothing state) exact safe fiber found = absurd exact
+immutableAfterLabelBirth {name} {key} {world} {error} {value} reader subject parent component [] middle (ReadOne {mid} _ edge label later) exact safe fiber found =
+  case consInjective exact of
+    (birth, remaining) => carry later (replace {p = All (NoSameNameBirth subject)} (sym remaining) safe)
+      (\seen, present => justInjective (trans (sym (cong declarationView present))
+        (declarationAtNativeBirth reader subject parent component edge (trans label birth)))) fiber found
+  where
+    0 carry : {source, end : SystemState name key value world error} -> {tail : Transitions source end} ->
+      {word : List (Action name key value world error)} -> NativeLabelSpine tail word -> (0 safe : All (NoSameNameBirth subject) word) ->
+      (0 previous : (seen : Fiber name key value world error) -> lookupFiber @{reader} subject (registry source) = Just seen ->
+        (fiberParent seen, fiberComponent seen) = (parent, component)) ->
+      (seen : Fiber name key value world error) -> (0 present : lookupFiber @{reader} subject (registry end) = Just seen) ->
+      (fiberParent seen, fiberComponent seen) = (parent, component)
+    carry (ReadNothing _) [] previous seen present = previous seen present
+    carry (ReadOne _ step actual rest) (allowed :: remaining) previous seen present = carry rest remaining
+      (\next, observed => nativePreservesObservedDeclaration reader subject parent component step
+        (replace {p = NoSameNameBirth subject} (sym actual) allowed) previous next observed) seen present
+immutableAfterLabelBirth reader subject parent component (_ :: pre) middle (ReadOne _ edge label later) exact safe fiber found =
+  immutableAfterLabelBirth reader subject parent component pre middle later (snd (consInjective exact)) safe fiber found
