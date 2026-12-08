@@ -55,3 +55,25 @@ record StableCompaction (name, key, world, error : Type) (value : key -> Type)
   compactSchedule : StableSchedule ne ke owner eligible base n compactTrace
   compactShape : CompactStable compactSchedule
   compactMotion : StableMotion source compactSchedule
+
+||| Stable compaction, left to right. At S n, expose the first actual birth,
+||| then hold it fixed while recursing on precisely the n later births.
+||| The inner recursion follows the source Wait spine; the outer recursion
+||| consumes one birth. There is no caller-supplied fuel or decrease oracle.
+export
+0 compactStable : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, oldEnd : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {old : Transitions first oldEnd} ->
+  (n : Nat) -> (source : StableSchedule ne ke owner eligible base n old) ->
+  StableCompaction name key world error value ne ke owner eligible base n source
+compactStable ne ke {oldEnd} {old} Z source = MkStableCompaction oldEnd old source (CompactDelayTail source) (StableIdle source)
+compactStable ne ke {first} (S n) source = case exposeStableBirth ne ke source of
+  MkExposedGroupBirth root comp born end checked noRelease foreign separate rest residual expose =>
+    case compactStable ne ke n residual of
+      MkStableCompaction terminal lastTrace lastRun shape path => MkStableCompaction terminal
+        (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag checked) lastTrace)
+        (StableBirth {first} {mid = born} root comp checked noRelease foreign separate lastRun)
+        (CompactKeepBirth {first} {mid = born} root comp checked noRelease foreign separate lastRun shape)
+        (appendStableMotion expose (underStableHead (BirthHead {first} {mid = born} root comp checked noRelease foreign separate) path))
