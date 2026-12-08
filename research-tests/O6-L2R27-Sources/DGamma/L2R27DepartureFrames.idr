@@ -39,3 +39,8 @@ priorAReleaseCore =
             (MoreTransitions (registeredEdge 6)
               (MoreTransitions (registeredEdge 7)
                 NoTransitions))))))
+
+||| The earlier actual attached birth (Root4) is immediately after A.
+public export
+0 priorABirthBundle : Transitions (registeredState 8) (departureCut 0)
+priorABirthBundle = MoreTransitions departureEdge0 NoTransitions
