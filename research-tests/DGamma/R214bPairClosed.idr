@@ -43,3 +43,24 @@ public export
     (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
     (licensedTrace r213PairPlan) r213PairDecomposition r214bPairBundle r214bPairSafety)
 r214bPairDeniesOperational = r214PairDeniesOperationalGivenIndependent r214PairIndependent
+
+||| Refutes the old polymorphic producer type, not Theorem 73.
+public export
+0 r214bOldProducerDenied :
+  Not ({name, key, world, error : Type} -> {value : key -> Type} ->
+    (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+    (protocol : RegistrationProtocol key value world error) ->
+    {sourceOrder, targetOrder : List name} ->
+    (orderSwap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+    {initial, sourceFinal : SystemState name key value world error} ->
+    (sourceTrace : Transitions initial sourceFinal) ->
+    (sourceBlocks : ActorBlockDecomposition name key world error value nameEq keyEq
+      sourceOrder sourceTrace) ->
+    (sourcePremises : ReplayInvariantBundle name key world error value protocol
+      nameEq keyEq sourceTrace) ->
+    (0 sourceUnique : UniqueRawNameInsertions name key world error value nameEq keyEq sourceTrace) ->
+    (applicableSafety : AdjacentActorSwapSafety name key world error value protocol nameEq
+      keyEq orderSwap sourceTrace sourceBlocks sourcePremises) ->
+    OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq
+      orderSwap sourceTrace sourceBlocks sourcePremises applicableSafety)
+r214bOldProducerDenied = r214OldProducerDeniedGivenIndependent r214PairIndependent
