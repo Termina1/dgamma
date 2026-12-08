@@ -98,3 +98,16 @@ activatedOriginalLinearizes = MkLinearizesSupport (orderUnique registeredLineari
     0 noPath : {from, to : Nat} -> SupportPath (fst fixtureDictionaries) (activationCut 4) from to -> Void
     noPath (SupportPathOne edge) = noEdge edge
     noPath (SupportPathMore edge _) = noEdge edge
+
+||| Four separately checked observations on the actual original and replay
+||| endpoints. The replay's final state is not an assumed future state.
+export
+0 bothActivatedQuiet : {0 source : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (replayed : LeafActivationReplay source) ->
+  (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (activationCut 4) = True,
+   noFailedFibers (activationCut 4) = True,
+   quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (afterFinish5 (leafReplay replayed)) = True,
+   noFailedFibers (afterFinish5 (leafReplay replayed)) = True)
+bothActivatedQuiet replayed =
+  (fst originalActivationQuiet, snd originalActivationQuiet,
+   reachedActivationQuiet (afterFinish5 (leafReplay replayed)) (finish5Snapshot replayed))
