@@ -1,0 +1,48 @@
+module DGamma.L2R27NativeCrossing
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5AvailabilityAwarePlacement
+import DGamma.L2R5Extensional
+import DGamma.L2R5RootCatalog
+import DGamma.L2R6Anchors
+import DGamma.L2R6ForcedScan
+import DGamma.L2R6Iteration
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R18NativePassage
+import DGamma.L2R26WordBirth
+import DGamma.L2R27Program
+import DGamma.L2R27Native
+import DGamma.L2R27Source
+import DGamma.L2R27Candidate
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Snapshots of the separately checked *actual move*, after the shared
+||| prefix. Disjoint key A is taken while retired B is still present.
+public export
+crossedBState : Nat -> SystemState Nat Bool (\key => Unit) Unit String
+crossedBState = cuts
+  where
+    withA : Registry Nat Bool (\key => Unit) Unit String
+    withA = insertBinding @{fst fixtureDictionaries} 4 (freshFiber (anchorComponent True) Root)
+      (registry (registeredState 9)) Refl
+    afterB : Registry Nat Bool (\key => Unit) Unit String
+    afterB = deleteBinding @{fst fixtureDictionaries} 2 withA
+    cuts : Nat -> SystemState Nat Bool (\key => Unit) Unit String
+    cuts 0 = MkSystemState () withA
+    cuts 1 = MkSystemState () afterB
+    cuts _ = MkSystemState () (insertBinding @{fst fixtureDictionaries} 5 (freshFiber (anchorComponent False) Root) afterB Refl)
