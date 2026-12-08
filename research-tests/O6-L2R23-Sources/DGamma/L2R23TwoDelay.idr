@@ -200,3 +200,14 @@ replayLastBirth ne ke root owner comp {oldCut} {oldBorn} {before} {afterTrace} c
           (trans (cong (\actions => chainWord newDelay ++ (OInsert root Root comp :: actions))
             (trans (sym (trailChainWord (retireSpineTrail tail))) (trans afterWord (trailChainWord (retireSpineTrail newTail)))))
             (sym (chainWordAppend newDelay (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag bornCheck) newAfter)))))
+
+||| Change only native concatenation parentheses around an already checked
+||| crossing. This aligns both outputs, not just their external words.
+export
+0 alignNativeMotion : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {initial, oldEnd, newEnd : SystemState name key value world error} ->
+  {left, left' : Transitions initial oldEnd} -> {right, right' : Transitions initial newEnd} ->
+  (0 before : left = left') -> (0 afterMotion : right = right') ->
+  (NativeRootPassage name key world error value left right, SameExternalOrchestration ne left right) ->
+  (NativeRootPassage name key world error value left' right', SameExternalOrchestration ne left' right')
+alignNativeMotion Refl Refl motion = motion
