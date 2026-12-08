@@ -69,3 +69,17 @@ export
 nativeResearchTapeExact (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
 nativeResearchTapeExact (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep state edge tail later) =
   cong (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep state edge tail) (nativeResearchTapeExact later)
+
+||| Extension appends exactly the suffix catalog with the native offset.
+export
+0 catalogOnNativeAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, final : SystemState name key value world error} -> {past : Transitions first cut} -> {suffix : Transitions cut final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value past) ->
+  (tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value suffix) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions past suffix)) ->
+  scanRootCatalog 0 full = scanRootCatalog 0 base ++ scanRootCatalog (transitionCount past) tail
+catalogOnNativeAppend {past} ne ke comp base tail full =
+  trans (cong (scanRootCatalog 0) (trans (nativeResearchTapeExact full) (sym (nativeResearchTapeExact (appendAvailability base tail)))))
+    (trans (fst (retireNativeScanAppend ne ke comp 0 0 base tail))
+      (cong (\off => scanRootCatalog 0 base ++ scanRootCatalog off tail) (plusZeroRightNeutral (transitionCount past))))
