@@ -61,3 +61,31 @@ export
    nativeActionWord (controlScheduleTrail True) = [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3,
     registeredAction 4, registeredAction 5, registeredAction 6, registeredAction 8, registeredAction 9, registeredAction 7, registeredAction 10, registeredAction 11])
 controlScheduleWords = (Refl, Refl)
+
+||| Both reorders preserve ambient and every exact current actor lookup.
+||| No equality of registry constructors or freshness evidence is used.
+export
+0 controlScheduleEndpoint : (order : Bool) -> RegistryExtensional Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (registeredState 12) (controlScheduleState order 5)
+controlScheduleEndpoint False = MkRegistryExtensional Refl matchAB
+  where
+    0 matchAB : (wanted : Nat) -> lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} @{fst fixtureDictionaries} wanted (registry (registeredState 12)) =
+      lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} @{fst fixtureDictionaries} wanted (registry (controlScheduleState False 5))
+    matchAB 0 = Refl
+    matchAB 1 = Refl
+    matchAB 2 = Refl
+    matchAB 3 = Refl
+    matchAB 4 = Refl
+    matchAB 5 = Refl
+    matchAB (S (S (S (S (S (S later)))))) = Refl
+controlScheduleEndpoint True = MkRegistryExtensional Refl matchBA
+  where
+    0 matchBA : (wanted : Nat) -> lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} @{fst fixtureDictionaries} wanted (registry (registeredState 12)) =
+      lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String} @{fst fixtureDictionaries} wanted (registry (controlScheduleState True 5))
+    matchBA 0 = Refl
+    matchBA 1 = Refl
+    matchBA 2 = Refl
+    matchBA 3 = Refl
+    matchBA 4 = Refl
+    matchBA 5 = Refl
+    matchBA (S (S (S (S (S (S later)))))) = Refl
