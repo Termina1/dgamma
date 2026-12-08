@@ -37,3 +37,27 @@ oppositeClassSwapKeepsFilter {a} test pre one two post bit first next =
     localEqual True l r = trans (filterObservedHead test one (two :: post) True l)
       (trans (cong (one ::) (filterObservedHead test two post False r)) (sym (trans (filterObservedHead test two (one :: post) False r)
         (filterObservedHead test one post True l))))
+
+||| Both ordered projections survive every old move: neither the relative
+||| order of root births nor the relative order of all other labels changes.
+export
+0 oldMovePreservesBothOrders : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, oldLast, newLast : SystemState name key value world error} ->
+  {old : Transitions initial oldLast} -> {new : Transitions initial newLast} ->
+  {oldTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old} ->
+  {newTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  (step : AdmittedDistanceMove name key world error value ne ke oldTrail newTrail) ->
+  (filter (not . isNativeRootBirth) (nativeActionWord oldTrail) = filter (not . isNativeRootBirth) (nativeActionWord newTrail),
+   filter isNativeRootBirth (nativeActionWord oldTrail) = filter isNativeRootBirth (nativeActionWord newTrail))
+oldMovePreservesBothOrders step =
+  (trans (cong (filter (not . isNativeRootBirth)) (oldWordExact step))
+    (trans (oppositeClassSwapKeepsFilter (not . isNativeRootBirth) (prefixWord step) (crossedAction step)
+      (OInsert (movedRoot step) Root (movedComponent step)) (suffixWord step) True
+      (cong not (crossingNotRoot (crossingAdmitted step))) Refl)
+      (sym (cong (filter (not . isNativeRootBirth)) (newWordExact step)))),
+   trans (cong (filter isNativeRootBirth) (oldWordExact step))
+    (trans (oppositeClassSwapKeepsFilter isNativeRootBirth (prefixWord step) (crossedAction step)
+      (OInsert (movedRoot step) Root (movedComponent step)) (suffixWord step) False
+      (crossingNotRoot (crossingAdmitted step)) Refl)
+      (sym (cong (filter isNativeRootBirth) (newWordExact step)))))
