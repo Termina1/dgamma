@@ -88,3 +88,48 @@ nativeFlattenHit f items item member n hit = carry item [] items member hit
       (0 inRest : Elem wanted rest) -> (0 known : Elem n (f wanted)) -> Elem n (foldl (\prior, e => prior ++ f e) acc rest)
     carry wanted acc (_ :: rest) Here known = retains (acc ++ f wanted) rest (appendR acc (f wanted) known)
     carry wanted acc (head :: rest) (There later) known = carry wanted (acc ++ f head) rest later known
+
+||| An authentic root's own hit immediately before its birth reaches the
+||| true maximum across ALL eligible catalog scans, not just its own scan.
+export
+0 adjacentHitForcesAndAttains : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {run : Transitions first last} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value run) ->
+  (release : Nat) -> (root : name) -> (comp : Component key value world error) ->
+  (0 member : Elem (MkRootCatalogEntry (S release) root comp) (scanRootCatalog 0 trail)) ->
+  (0 hit : Elem release (scanReleaseOrdinals ne ke comp 0 (S release) trail)) ->
+  (anchorOf ne ke trail (S release) = Just (S release), ForcedOnTrace ne ke trail (S release))
+adjacentHitForcesAndAttains ne ke trail release root comp member hit =
+  (attainedReleaseMaximum release (concatMap scan (filter keep (scanRootCatalog 0 trail)))
+    (nativeFlattenBound scan (\n => LTE n release) (filter keep (scanRootCatalog 0 trail)) each)
+    (nativeFlattenHit scan (filter keep (scanRootCatalog 0 trail)) (MkRootCatalogEntry (S release) root comp)
+      (filterMemberObserved keep (MkRootCatalogEntry (S release) root comp) member True sameBound Refl) release hit),
+   KeyForces (elemMap catalogOrdinal member)
+     (anyMappedMember id seeded (scanRootCatalog 0 trail) (MkRootCatalogEntry (S release) root comp)
+       (elemMap id member) (rewrite natSelf (S release) in nonempty _ hit)))
+  where
+    keep : RootCatalogEntry name key world error value -> Bool
+    keep entry = catalogOrdinal entry <= S release
+    scan : RootCatalogEntry name key world error value -> List Nat
+    scan entry = scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry) trail
+    seeded : RootCatalogEntry name key world error value -> Bool
+    seeded entry = catalogOrdinal entry == S release && not (null (scan entry))
+    0 natSelf : (n : Nat) -> (n == n) = True
+    natSelf Z = Refl
+    natSelf (S n) = natSelf n
+    0 nonempty : (items : List Nat) -> (0 present : Elem release items) -> not (null items) = True
+    nonempty [] present = absurd present
+    nonempty (_ :: _) present = Refl
+    0 sameBound : (S release <= S release) = True
+    sameBound = lteToLeTrue (reflexive {x = S release})
+    0 each : (source : RootCatalogEntry name key world error value) ->
+      (0 included : Elem source (filter keep (scanRootCatalog 0 trail))) -> (n : Nat) -> (0 reached : Elem n (scan source)) -> LTE n release
+    each source included n reached = peel (transitive
+      (releaseMemberStrictlyBefore ne ke (catalogComponent source) 0 (catalogOrdinal source) trail n reached)
+      (lteReflectsLTE (catalogOrdinal source) (S release)
+        (trans (sym (leToLte (catalogOrdinal source) (S release)))
+          (witnessedFilterTest keep (scanRootCatalog 0 trail) source included))))
+      where
+        0 peel : LT n (S release) -> LTE n release
+        peel (LTESucc earlier) = earlier
