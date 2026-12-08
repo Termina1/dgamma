@@ -129,3 +129,19 @@ observeRawBirthRelease {run} ne child parent comp trail labels exact before afte
           (trans (physicalPrefixLabels release)
             (trans (cong (\slot => take slot (chainWord run)) releaseSlot)
               (trans (cong (take releaseAt) (trans (sym (trailChainWord trail)) exact)) prefixShape))) safe)
+
+||| First attained raw release: Child1 was actually born at 3 and still
+||| has parent0 and its [True] declaration at physical Remove1 at 7.
+export
+0 candidateChild1BirthRelease : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (initializerState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = rawAlternativeWord) ->
+  RawBirthRelease Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) 1 0 (anchorComponent True) run 3 7
+candidateChild1BirthRelease trail labels = observeRawBirthRelease (fst fixtureDictionaries) 1 0 (anchorComponent True)
+  trail rawAlternativeWord labels
+  [OInsert 0 Root (smallComponent False), OInsert 3 (ChildOf 0) (smallComponent False), OInsert 2 (ChildOf 0) (anchorComponent False)]
+  [LBegin 0, LAdvance 0, ORetire 1] 7 Refl Refl Refl [Left apart, Left apart, Right Refl]
+  where
+    0 apart : Not (the Nat 1 = 0)
+    apart Refl impossible
