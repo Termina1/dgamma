@@ -375,3 +375,20 @@ shiftThirdAcrossRetire {name} {key} {world} {error} {value} ne ke second third o
           TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p q (S r) pre
             (appendTransitions pre (twoRunTrace sourceRun))
         packReached at (motion, external) end = MkTwoRunStep at motion external end
+
+||| Three consecutive native passages of the genuinely two-delay source.
+||| The shared cursors are precisely the preceding packet's reached run.
+public export
+record TwoDelayPath (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (second, third, owner : name)
+  (secondComp, thirdComp : Component key value world error)
+  {initial, first : SystemState name key value world error}
+  (pre : Transitions initial first)
+  (source : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp 1 1 0 first) where
+  constructor MkTwoDelayPath
+  moveSecond : TwoRunStep name key world error value ne ke second third owner secondComp thirdComp 0 2 0 pre
+    (appendTransitions pre (twoRunTrace source))
+  moveThirdOnce : TwoRunStep name key world error value ne ke second third owner secondComp thirdComp 0 1 1 pre
+    (appendTransitions pre (twoRunTrace (nextRun moveSecond)))
+  moveThirdAgain : TwoRunStep name key world error value ne ke second third owner secondComp thirdComp 0 0 2 pre
+    (appendTransitions pre (twoRunTrace (nextRun moveThirdOnce)))
