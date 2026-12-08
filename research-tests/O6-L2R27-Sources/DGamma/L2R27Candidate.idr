@@ -16,6 +16,7 @@ import DGamma.L2R10OrdinalData
 import DGamma.L2R16AnchorStates
 import DGamma.L2R23CandidateWord
 import DGamma.L2R23SelectedPhase
+import DGamma.L2R26WordBirth
 import DGamma.L2R27Native
 import DGamma.L2R27Program
 import DGamma.L2R27Source
@@ -36,3 +37,18 @@ registeredAlternative : List (Action Nat Bool (\key => Unit) Unit String)
 registeredAlternative = [registeredAction 0, registeredAction 1, registeredAction 2,
   registeredAction 3, registeredAction 4, registeredAction 5, registeredAction 6,
   registeredAction 7, registeredAction 8, registeredAction 10, registeredAction 9, registeredAction 11]
+
+||| The old selected-move record fixes the whole alternative word. No
+||| premise identifies candidate and source states or dictionaries.
+export
+0 registeredMoveWord : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (registeredState 0) last} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run} ->
+  (step : AdmittedDistanceMove Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail trail) ->
+  (0 atSelected : S (length (prefixWord step)) = 10) ->
+  nativeActionWord trail = registeredAlternative
+registeredMoveWord step atSelected = oldMoveWordReframed step
+  [registeredAction 0, registeredAction 1, registeredAction 2, registeredAction 3, registeredAction 4,
+   registeredAction 5, registeredAction 6, registeredAction 7, registeredAction 8]
+  [registeredAction 11] (ORemove 2) (OInsert 4 Root (anchorComponent True))
+  (cong pred atSelected) Refl
