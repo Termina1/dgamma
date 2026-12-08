@@ -80,3 +80,9 @@ r215LeftOnlySelected = singleStableExchange
     r215PairActorsUnique {laterBearing = []} (Left r215LeftOnlyFreeRight))
   (bubbleSecondFreeIsOne (nativeBlockMarked [4,0] r215LeftOnlyLocated) 4 0 []
     r215PairActorsUnique r215LeftOnlyFreeRight)
+
+export
+0 r215LeftOriginalBoundary : Transitions (r213PairCut 9) (r213PairCut 11)
+r215LeftOriginalBoundary = MoreTransitions
+  (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 6) ORemoveTag Refl)
+  (MoreTransitions (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (LBegin 0) LBeginTag Refl) NoTransitions)
