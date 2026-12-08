@@ -12,6 +12,7 @@ import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R5RootCatalog
 import DGamma.L2R6ForcedScan
+import DGamma.L2R6Phase
 import DGamma.L2R7Classifier
 import DGamma.L2R7ObservedAny
 import DGamma.L2R13ForcedAnchor
@@ -21,8 +22,12 @@ import DGamma.L2R22SelectedObservations
 import DGamma.L2R23ChainWord
 import DGamma.L2R23SelectedPhase
 import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30RootRouteEvidence
 import DGamma.L2R30SourceReleaseTail
 import DGamma.L2R31EpisodeScan
+import DGamma.L2R31CausalAnchor
+import DGamma.L2R31TerminalCatalog
+import DGamma.L2R31EpisodePhases
 import Data.List
 import Data.List.Elem
 import Data.List.Quantifiers
@@ -156,3 +161,42 @@ releasedEpisodeNoEarlierForce {name} {key} {world} {error} {value} ne ke owner c
       (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value seen) ->
       (0 same : appendTransitions pre suffix = seen) -> Not (ForcedOnTrace ne ke trail ordinal)
     reject trail Refl = noForcedThroughQuietCut ne ke pre suffix trail silent ordinal before
+
+||| Whole forced-phase family on the narrower single-final-release class:
+||| a scanned member is actually in the earlier or terminal list. The
+||| former case contradicts real forcing, the latter constructs the phase.
+export
+0 quietEpisodeForcedFamily : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (0 silent : All (\a => nonRemoveLabel a = True) (chainWord (beforeEpisodeRelease episode))) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (scanRootCatalog 0 (routedEpisodeTrail ne ke owner comp episode route))) ->
+  (0 forced : ForcedOnTrace ne ke (routedEpisodeTrail ne ke owner comp episode route) (catalogOrdinal entry)) ->
+  ForcedRootPhase name key world error value ne ke (routedEpisodeTrail ne ke owner comp episode route) entry
+quietEpisodeForcedFamily {name} {key} {world} {error} {value} ne ke owner seed comp episode {roots} route silent entry member forced =
+  case divide before afterCut (replace {p = Elem entry} exact member) of
+    Left inside => void (releasedEpisodeNoEarlierForce ne ke owner comp episode route silent (catalogOrdinal entry)
+      (catalogBirthBeforeEnd base entry inside) forced)
+    Right inside => releasedRoutePhase ne ke owner seed comp episode route entry inside
+  where
+    0 base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace episode)
+    base = stemTrail (scanReleasedEpisode ne ke owner comp episode)
+    0 before : List (RootCatalogEntry name key world error value)
+    before = scanRootCatalog 0 base
+    0 afterCut : List (RootCatalogEntry name key world error value)
+    afterCut = rootSpecCatalog (transitionCount (episodePrefixTrace episode)) ((seed, comp) :: roots)
+    0 exact : scanRootCatalog 0 (routedEpisodeTrail ne ke owner comp episode route) = before ++ afterCut
+    exact = trans (cong (scanRootCatalog 0) (routedEpisodeTrailEquation ne ke owner comp episode route))
+      (rootRouteCatalogSplit ne ke comp base route)
+    0 divide : (xs, ys : List (RootCatalogEntry name key world error value)) -> (0 joined : Elem entry (xs ++ ys)) ->
+      Either (Elem entry xs) (Elem entry ys)
+    divide [] ys joined = Right joined
+    divide (_ :: xs) ys Here = Left Here
+    divide (head :: xs) ys (There later) =
+      case divide xs ys later of
+        Left left => Left (There left)
+        Right right => Right right
