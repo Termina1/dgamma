@@ -65,3 +65,19 @@ selectedRetireLookup {name} {key} {world} {error} {value} {before = MkSystemStat
           (trans (lookupReplaceEntries @{ne} selected old (retireFiber old) entries found)
             (cong (Just . retireFiber) (justInjective (trans (sym found)
               (trans (lookupFiberDecEqCoherent ne reader selected (MkCoeffectContext entries unique)) beforeFound)))))
+
+||| Match a complete word against the actual native trace one edge at a
+||| time. Each label is read from its native edge without transporting
+||| registry equality or comparing the contained proof and dictionaries.
+public export
+data NativeLabelSpine : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  Transitions first last -> List (Action name key value world error) -> Type where
+  ReadNothing : {name, key, world, error : Type} -> {value : key -> Type} ->
+    (at : SystemState name key value world error) -> NativeLabelSpine (NoTransitions {state = at}) []
+  ReadOne : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {first, mid, last : SystemState name key value world error} ->
+    {tail : Transitions mid last} -> {steps : List (Action name key value world error)} ->
+    (event : Action name key value world error) -> (edge : Transition first mid) ->
+    (0 exact : transitionAction edge = event) ->
+    NativeLabelSpine tail steps -> NativeLabelSpine (MoreTransitions edge tail) (event :: steps)
