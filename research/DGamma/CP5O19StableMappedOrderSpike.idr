@@ -126,3 +126,31 @@ leftMarkedOrderFromAnchors idEq marked anchor xs ys to from earlierLeft earlierR
     (\item, pos => bearingMemberProjects marked ys (bearingMembershipTrue marked xs pos) (to item (bearingMemberSource marked xs pos)))
     (\item, pos => bearingMemberProjects marked xs (bearingMembershipTrue marked ys pos) (from item (bearingMemberSource marked ys pos)))
     earlierLeft earlierRight
+
+||| Restricted direction with the actual capital+rename telescope. The
+||| right test orders the LEFT-marked IDs, not the right block tags. Neither
+||| of these anchor-order proof inputs has been derived in full from X04.
+export
+0 canonicalLeftBearingOrderUnderAnchors : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, leftLast, rightLast : SystemState name key value world error} ->
+  {left : Transitions first leftLast} -> {right : Transitions first rightLast} ->
+  (same : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (lhs : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (rhs : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  MappedCanonicalSupportOrders name key world error value protocol nameEq keyEq left right
+    (currentNameBijection (endpointRenaming same)) (canonicalSchedule lhs) (canonicalSchedule rhs) ->
+  (anchor : name -> Nat) ->
+  ((a, b : name) -> BeforeIn a b (bearingOrder (nativeBlockMarked (supportOrder (canonicalSchedule lhs))
+    (decomposedBlock (canonicalActorBlockDecomposition lhs))) (supportOrder (canonicalSchedule lhs))) -> LT (anchor a) (anchor b)) ->
+  ((a, b : name) -> BeforeIn a b (bearingOrder (nativeBlockMarked (supportOrder (canonicalSchedule lhs))
+    (decomposedBlock (canonicalActorBlockDecomposition lhs)))
+    (map (renameBackward (currentNameBijection (endpointRenaming same))) (supportOrder (canonicalSchedule rhs)))) -> LT (anchor a) (anchor b)) ->
+  LeftBearingTargetOrder same lhs rhs
+canonicalLeftBearingOrderUnderAnchors {nameEq} same lhs rhs matching anchor leftOrdered rightOrdered =
+  case stableMappedCarriers (currentNameBijection (endpointRenaming same)) (canonicalSchedule lhs) (canonicalSchedule rhs) matching of
+    (to, from) => leftMarkedOrderFromAnchors nameEq
+      (nativeBlockMarked (supportOrder (canonicalSchedule lhs)) (decomposedBlock (canonicalActorBlockDecomposition lhs)))
+      anchor (supportOrder (canonicalSchedule lhs))
+      (map (renameBackward (currentNameBijection (endpointRenaming same))) (supportOrder (canonicalSchedule rhs)))
+      to from leftOrdered rightOrdered
