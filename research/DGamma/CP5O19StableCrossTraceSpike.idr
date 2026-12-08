@@ -64,3 +64,18 @@ stableCanonicalExternalRelation {nameEq} same lhs rhs =
     (stableExternalSym (placementExternalInputsSame (inputPlacement lhs)))
     (sameExternalOrchestrationTransitiveSpike nameEq (sameExternalInputs same)
       (placementExternalInputsSame (inputPlacement rhs)))
+
+export
+0 stableCanonicalWordSame : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  (first : SystemState name key value world error) -> {leftLast, rightLast : SystemState name key value world error} ->
+  {left : Transitions first leftLast} -> {right : Transitions first rightLast} ->
+  (same : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (lhs : CanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (rhs : CanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  fst (nativeStableRootTape nameEq first (canonicalTrace lhs)) =
+    fst (nativeStableRootTape nameEq first (canonicalTrace rhs))
+stableCanonicalWordSame {nameEq} first same lhs rhs =
+  sameNativeRootWord (stableCanonicalExternalRelation same lhs rhs)
+    (snd (nativeStableRootTape nameEq first (canonicalTrace lhs)))
+    (snd (nativeStableRootTape nameEq first (canonicalTrace rhs)))
