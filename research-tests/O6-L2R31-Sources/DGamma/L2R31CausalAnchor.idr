@@ -17,6 +17,7 @@ import DGamma.L2R7CatalogBirth
 import DGamma.L2R7Classifier
 import DGamma.L2R13PhaseEntry
 import DGamma.L2R13ForcedAnchor
+import DGamma.L2R22GroupMeasure
 import DGamma.L2R23SelectedMaximum
 import DGamma.L2R27ReleaseMaximum
 import Data.List
@@ -93,3 +94,22 @@ earlierOrdinalRejectsAnchor ne ke trail ordinal cut early = observe (anchorOf ne
         branch False equal = Refl
         branch True equal = void (succNotLTEpred (transitive early
           (anchorDoesNotSeeFuture ne ke trail ordinal cut (trans actual (cong Just (phaseNatEqual seen cut equal))))))
+
+||| Retain the entire ordered right half, and exactly that half. This
+||| finite lemma compares lists, not sets or membership modulo permutation.
+export
+0 filterOrderedSplit : {a : Type} -> (test : a -> Bool) -> (prior, suffix : List a) ->
+  (0 before : (x : a) -> (0 member : Elem x prior) -> test x = False) ->
+  (0 afterCut : (x : a) -> (0 member : Elem x suffix) -> test x = True) ->
+  filter test (prior ++ suffix) = suffix
+filterOrderedSplit test prior suffix before afterCut =
+  trans (filterAppend test prior suffix) (cong2 (++) (discard prior before) (retain suffix afterCut))
+  where
+    0 discard : (xs : List a) -> (0 each : (x : a) -> (0 present : Elem x xs) -> test x = False) -> filter test xs = []
+    discard [] each = Refl
+    discard (x :: xs) each = trans (filterObservedHead test x xs False (each x Here))
+      (discard xs (\item, found => each item (There found)))
+    0 retain : (xs : List a) -> (0 each : (x : a) -> (0 present : Elem x xs) -> test x = True) -> filter test xs = xs
+    retain [] each = Refl
+    retain (x :: xs) each = trans (filterObservedHead test x xs True (each x Here))
+      (cong (x ::) (retain xs (\item, found => each item (There found))))
