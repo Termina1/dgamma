@@ -145,3 +145,29 @@ earlierChildPlacementClause order n parent inOrder fiber found declared = case e
     childTwoLife act life active owner = case earlierLifeSites (locatedActionOrdinal life) act (locatedWordSlot life) active of
       Left zero => absurd (trans (sym zero) owner)
       Right (one, _) => absurd (trans (sym one) owner)
+
+||| Exercise the real child-field premise and real own lifecycle on the
+||| earlier branch. In contrast with the main A-last certificate, this
+||| lookup is present, generated AND supported (and not merely seeded).
+export
+0 earlierChildNonvacuous : (fiber : Fiber Nat Bool (\key => Unit) Unit String **
+  (lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} @{fst fixtureDictionaries}
+     1 (registry earlierChildBranchEnd) = Just fiber,
+   fiberParent fiber = ChildOf 0,
+   isSupported {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+     @{fst fixtureDictionaries} @{snd fixtureDictionaries} 1 earlierChildBranchEnd = True,
+   (comp : Component Bool (\key => Unit) Unit String ** birth : LocatedGeneratedRegistration 1 0 comp earlierChildBranch **
+    own : LocatedActionOccurrence (LBegin 1) earlierChildBranch **
+     (lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} @{fst fixtureDictionaries}
+        1 (registry (registrationBefore birth)) = Nothing,
+      LT (registrationOrdinal birth) (locatedActionOrdinal own)))))
+earlierChildNonvacuous = case earlierChildPlacementClause [1,2] 1 0 Here current Refl Refl of
+  (comp ** birth ** (fresh, owns)) => (current ** (Refl, Refl, Refl, (comp ** birth ** life ** (fresh, owns (LBegin 1) life Refl Refl))))
+  where
+    current : Fiber Nat Bool (\key => Unit) Unit String
+    current = setFiberLifecycle (freshFiber (anchorComponent True) (ChildOf 0)) (Reloading [] id EmptyView)
+    0 life : LocatedActionOccurrence (LBegin 1) earlierChildBranch
+    life = MkLocatedActionOccurrence (registeredState 6) earlierChildBranchEnd
+      (MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1) (MoreTransitions (registeredEdge 2)
+        (MoreTransitions (registeredEdge 3) (MoreTransitions (registeredEdge 4) (MoreTransitions (registeredEdge 5) NoTransitions))))))
+      earlierChildBegins NoTransitions Refl Refl
