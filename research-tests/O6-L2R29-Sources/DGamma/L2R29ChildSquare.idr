@@ -51,3 +51,28 @@ export
   applyAction {name} {key} {world} {error} {value} @{ne} @{ke} (ORetire actor) (MkSystemState ambient source) =
     Just (ORetireTag, MkSystemState ambient (replaceBinding @{ne} actor (retireFiber fiber) source))
 retireAtPresent ne ke actor ambient source fiber found = rewrite found in Refl
+
+||| Evidence about each of four actual edge sources makes a local pair
+||| external-input-free on both sides, independent of endpoint agreement.
+export
+0 internalPairsExternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {source, middleL, endL, middleR, endR : SystemState name key value world error} ->
+  (ne : DecEq name) -> (parent : name) ->
+  (left1 : Transition source middleL) -> (left2 : Transition middleL endL) ->
+  (right1 : Transition source middleR) -> (right2 : Transition middleR endR) ->
+  (0 l1 : phaseActionOwner ne source (transitionAction left1) = Just parent) ->
+  (0 l2 : phaseActionOwner ne middleL (transitionAction left2) = Just parent) ->
+  (0 r1 : phaseActionOwner ne source (transitionAction right1) = Just parent) ->
+  (0 r2 : phaseActionOwner ne middleR (transitionAction right2) = Just parent) ->
+  SameExternalOrchestration ne (MoreTransitions left1 (MoreTransitions left2 NoTransitions))
+    (MoreTransitions right1 (MoreTransitions right2 NoTransitions))
+internalPairsExternal ne parent left1 left2 right1 right2 l1 l2 r1 r2 =
+  SkipLeftInternal left1 (MoreTransitions left2 NoTransitions)
+    (\root => absurd (trans (sym (rootInputHasNoPhaseOwner ne left1 root)) l1))
+    (SkipLeftInternal left2 NoTransitions
+      (\root => absurd (trans (sym (rootInputHasNoPhaseOwner ne left2 root)) l2))
+      (SkipRightInternal right1 (MoreTransitions right2 NoTransitions)
+        (\root => absurd (trans (sym (rootInputHasNoPhaseOwner ne right1 root)) r1))
+        (SkipRightInternal right2 NoTransitions
+          (\root => absurd (trans (sym (rootInputHasNoPhaseOwner ne right2 root)) r2))
+          SameExternalOrchestrationEnd)))
