@@ -1,0 +1,34 @@
+module DGamma.L2R33ReachedRegistration
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R23ChainWord
+import DGamma.L2R27Native
+import DGamma.L2R27Program
+import DGamma.L2R28InternalSchedules
+import DGamma.L2R29LinkedSiblingRun
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R33RegistrationPrefix
+import Data.DPair
+import Data.Fin
+import Data.List
+import Data.List.Quantifiers
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+export
+0 rootRouteChildFree : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {roots : List (name, Component key value world error)} ->
+  {0 source, final : SystemState name key value world error} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots source final) ->
+  All (\action => nonChildInsert action = True) (chainWord (rootRouteTrace route))
+rootRouteChildFree RootsDone = []
+rootRouteChildFree (RootStep _ _ _ further) = Refl :: rootRouteChildFree further
