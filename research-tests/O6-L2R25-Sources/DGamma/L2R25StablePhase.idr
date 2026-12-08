@@ -11,6 +11,7 @@ import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.L2R5Extensional
+import DGamma.L2R5ExtensionalRetire
 import DGamma.L2R5RootCatalog
 import DGamma.L2R6Phase
 import DGamma.L2R18NativePassage
@@ -73,3 +74,20 @@ stableOnReleaseFrame {name} {key} {world} {error} {value} {ne} {ke} {owner} {see
   where
     0 seedOnly : Transitions boundary first
     seedOnly = MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) NoTransitions
+
+||| Whole-trace order and final lookup/world equality between the actual
+||| first and last framed vertices. The same relation ropes the real hops.
+export
+0 framedPathAgreement : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {n : Nat} ->
+  {first, oldEnd, newEnd : SystemState name key value world error} ->
+  {old : Transitions first oldEnd} -> {new : Transitions first newEnd} ->
+  {source : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value old} ->
+  {terminal : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value new} ->
+  RetirePhasePath ne ke n source terminal ->
+  (SameExternalOrchestration ne old new, RegistryExtensional name key world error value ne oldEnd newEnd)
+framedPathAgreement {ne} {old} (RetirePathAtCut trail phases) =
+  (sameExternalOrchestrationReflexiveSpike ne old, MkRegistryExtensional Refl (\_ => Refl))
+framedPathAgreement {ne} (RetirePathAdvance passage external endpoint phases later) = case framedPathAgreement later of
+  (laterExternal, laterEndpoint) => (sameExternalOrchestrationTransitiveSpike ne external laterExternal,
+    extensionalTransitive endpoint laterEndpoint)
