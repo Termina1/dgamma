@@ -130,3 +130,31 @@ record BlockReleaseAnchor
   0 anchorFiber : generatedFiber anchorPacket = releasedFiber anchorSharedRelease
   0 anchorAt : locatedActionOrdinal (generatedOccurrence anchorPacket) =
     transitionCount (prefixToBlockOpening block) + locatedActionOrdinal (releaseOccurrence anchorSharedRelease)
+
+0 locateForcedRelease :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {owner : name} ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  AlignedTransitions name key world error value nameEq keyEq trace -> bindings (registry first) = [] ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace) ->
+  {cut, following : SystemState name key value world error} ->
+  (core : Transitions (blockStart block) cut) -> ActorLifecycleCore nameEq owner core ->
+  (entry : Transition cut following) -> (remaining : Transitions following (blockEnd block)) ->
+  (bodyExact : appendTransitions core (MoreTransitions entry remaining) = blockBody block) ->
+  OrderedForcedRootBundle nameEq owner core [] (MoreTransitions entry remaining) ->
+  BlockReleaseAnchor name key world error value nameEq keyEq owner block
+locateForcedRelease {name} {key} {world} {error} {value} nameEq keyEq trace aligned empty block {cut} {following} core owned entry remaining bodyExact bundle =
+  case firstForcedHeadOwnedRelease bundle of
+    (root ** component ** (inserted, release)) =>
+      case frameReleaseHit NoTransitions core (MoreTransitions entry remaining) bodyExact (releaseOccurrence release) of
+        (bodyHit ** (sameBodySource, bodyAt)) =>
+          case releaseHitThroughBlock block bodyHit of
+            (wholeHit ** (sameGlobalSource, wholeAt)) =>
+              case releasePacketFromSource nameEq keyEq trace aligned empty (releasedChild release) _ (releasedFiber release) wholeHit
+                (replace {p = \state => lookupFiber {name} {key} {value} {world} {error} @{nameEq} (releasedChild release) (registry state) = Just (releasedFiber release)}
+                  (sym (trans sameGlobalSource sameBodySource)) (releaseFound release)) (releaseParent release) of
+                (packet ** (removal, child, ownerExact, fiber, packetAt)) =>
+                  case releaseHitThroughBlock block (MkLocatedActionOccurrence cut following core entry remaining inserted bodyExact) of
+                    (headHit ** (_, headAt)) =>
+                      MkBlockReleaseAnchor cut core (MoreTransitions entry remaining) bodyExact owned root component release headHit headAt
+                        packet removal child ownerExact fiber (trans packetAt (trans wholeAt (cong (transitionCount (prefixToBlockOpening block) +) bodyAt)))
