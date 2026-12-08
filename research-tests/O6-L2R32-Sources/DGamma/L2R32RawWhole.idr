@@ -92,3 +92,14 @@ rawThreeWholePhaseAndZero run = quietReachedSummary (fst fixtureDictionaries) (s
     apart Here impossible
     apart (There Here) impossible
     apart (There (There later)) = absurd later
+
+||| Closed application on the actually produced R30 raw two-hop route.
+export
+0 rawThreeReachedWithWholeCertificates : (final : SystemState Nat Bool (\key => Unit) Unit String **
+  run : Transitions (registeredState 0) final **
+  QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    [(4, anchorComponent True), (5, anchorComponent False)] run 13)
+rawThreeReachedWithWholeCertificates = case tripleReleaseBraid of
+  (destination ** route ** connected) =>
+    (destination ** appendTransitions (appendTransitions prefixThroughSiblingRetirements tripleBootstrap) (releaseRouteTrace route) **
+      rawThreeWholePhaseAndZero route)
