@@ -447,3 +447,36 @@ matchedSupportedReleaseOwner {name} {key} {world} {error} {value} nameEq keyEq {
 noParentUnloadAfterHit NoTransitions _ _ (NoParentUnloadStep _ _ _ safe) = safe
 noParentUnloadAfterHit (MoreTransitions head tail) step later (NoParentUnloadStep _ _ _ safe) =
   noParentUnloadAfterHit tail step later safe
+
+||| Restricted producer: the genuine original owner's no-recovery word rules
+||| out discard. This is a sufficient research class, not a new paper premise.
+export
+0 matchOriginalReleaseWithNoRecovery :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, leftLast, rightLast : SystemState name key value world error} ->
+  (left : Transitions first leftLast) -> (right : Transitions first rightLast) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (a9 : GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection inputs)) ->
+  AlignedTransitions name key world error value nameEq keyEq left ->
+  AlignedTransitions name key world error value nameEq keyEq right -> bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left -> UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq left) -> NoParentUnload (generatedParent packet) left ->
+  OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet)
+matchOriginalReleaseWithNoRecovery {name} {key} {world} {error} {value}
+  nameEq keyEq left right inputs a9 alignedLeft alignedRight empty uniqueLeft uniqueRight packet noRecovery =
+    case matchOriginalReleaseOrClosing nameEq keyEq left right inputs a9 alignedLeft alignedRight empty uniqueLeft uniqueRight packet of
+      Right paired => paired
+      Left (MkClassifiedGeneratedBirth event child scanned classification ** closing) =>
+        case packetEventMetadata nameEq keyEq left alignedLeft empty uniqueLeft packet event scanned (sym child) of
+          (parent, component, stamp) => void (noUnloadOccurs
+            (noParentUnloadAfterHit (beforeActionOccurrence (scannedLocatedBirth scanned)) (locatedTransition (scannedLocatedBirth scanned))
+              (afterActionOccurrence (scannedLocatedBirth scanned))
+              (replace {p = NoParentUnload (eventParent event)} (sym (actionOccurrenceDecomposition (scannedLocatedBirth scanned)))
+                (replace {p = \actor => NoParentUnload actor left} parent noRecovery))) (deletedParentEpisodeCloses closing))
+  where
+    0 noUnloadOccurs : {owner : name} -> {p, q : SystemState name key value world error} -> {suffix : Transitions p q} ->
+      NoParentUnload owner suffix -> ActionOccurs (LUnload owner) suffix -> Void
+    noUnloadOccurs NoParentUnloadEnd seen impossible
+    noUnloadOccurs (NoParentUnloadStep _ _ distinct later) (ActionOccursHere _ _ exact) = distinct exact
+    noUnloadOccurs (NoParentUnloadStep _ _ distinct later) (ActionOccursLater _ _ seen) = noUnloadOccurs later seen
