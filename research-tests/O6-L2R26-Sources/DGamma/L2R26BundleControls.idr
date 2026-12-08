@@ -86,3 +86,16 @@ export
 orderedBirthHistoryKeeps DGamma.L2R3Attached.ForcedBundleEnd before = before
 orderedBirthHistoryKeeps (DGamma.L2R3Attached.ForcedBundleStep root comp edge rest label why more) before =
   orderedBirthHistoryKeeps more (There before)
+
+||| Read a fresh binding from the actual checked root insertion, across
+||| independent lawful reading and writing dictionaries.
+export
+0 freshLookupAtBundleBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, next : SystemState name key value world error} ->
+  (ne : DecEq name) -> (root : name) -> (comp : Component key value world error) ->
+  (edge : Transition first next) -> (0 label : transitionAction edge = OInsert root Root comp) ->
+  lookupFiber @{ne} root (registry next) = Just (freshFiber comp Root)
+freshLookupAtBundleBirth {first} {next} ne root comp (Fired writer ke action tag checked) label = case label of
+  Refl => trans (lookupFiberDecEqCoherent ne writer root (registry next))
+    (oInsertResultLookup writer ke root Root comp first next tag
+      (checkedActionProjects writer ke (OInsert root Root comp) first next tag checked))
