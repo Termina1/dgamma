@@ -79,3 +79,7 @@ sameOffsetStrict (S p) a b = (\earlier => LTESucc (fst (sameOffsetStrict p a b) 
 
 0 beforeLaterSegment : (i, start, j : Nat) -> LT i start -> LT i (start + j)
 beforeLaterSegment i start j above = Control.Relation.transitive above (lteAddRight {m = j} start)
+
+0 beforeAfterOffset : (base, i, size, j : Nat) -> LT i size -> LT (base + i) ((base + size) + j)
+beforeAfterOffset base i size j earlier = replace {p = LT (base + i)} (plusAssociative base size j)
+  (fst (sameOffsetStrict base i (size + j)) (beforeLaterSegment i size j earlier))
