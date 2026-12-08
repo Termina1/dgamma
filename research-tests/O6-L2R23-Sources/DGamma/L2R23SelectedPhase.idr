@@ -19,7 +19,9 @@ import DGamma.L2R6Iteration
 import DGamma.L2R6Phase
 import DGamma.L2R8NativeWords
 import DGamma.L2R10OrdinalData
+import DGamma.L2R11ClassifierSquare
 import DGamma.L2R11WordInventory
+import DGamma.L2R13TerminalMove
 import DGamma.L2R16AnchorNative
 import DGamma.L2R16AnchorSegments
 import DGamma.L2R16AnchorStates
@@ -141,3 +143,57 @@ export
 catalogFromNativeLabels offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state) = Refl
 catalogFromNativeLabels offset (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep source (Fired ne ke a tag check) rest tail) =
   cong (rootCatalogStep offset a) (catalogFromNativeLabels (S offset) tail)
+
+||| Every indexed native passage selected at Root4 has the same alternate
+||| label word; both ends come from its supplied exact native splits. No
+||| comparison of target states or pairs of Fired dictionaries is needed.
+export
+0 selectedRoot4NativeWord : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {new : Transitions (anchorState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) new) ->
+  (passage : NativeRootPassage Nat Bool Unit String (\key => Unit) (fst root5Advanced) new) ->
+  (0 atSelectedBirth : S (transitionCount (passagePrefix passage)) = 6) ->
+  (0 selectedRoot : passageRoot passage = 4) -> (0 selectedComponent : passageComponent passage = anchorComponent True) ->
+  nativeActionWord trail = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
+    OInsert 4 Root (anchorComponent True), ORemove 2, OInsert 5 Root (anchorComponent False), ORetire 3]
+selectedRoot4NativeWord {last} {new} trail passage atSelectedBirth selectedRoot selectedComponent =
+  trans destination (cong2 (++) beforeExactly (cong (\remaining => OInsert 4 Root (anchorComponent True) :: ORemove 2 :: remaining) afterExactly))
+  where
+    0 before : List (Action Nat Bool (\key => Unit) Unit String)
+    before = replayActionWord (passagePrefix passage)
+    0 suffix : List (Action Nat Bool (\key => Unit) Unit String)
+    suffix = replayActionWord (passageOldTail passage)
+    0 crossedAction : passageCrossed passage = ORemove 2
+    crossedAction = fst (advancedRoot4Crossing passage atSelectedBirth selectedRoot selectedComponent)
+    0 rootAction : OInsert (passageRoot passage) Root (passageComponent passage) = OInsert 4 Root (anchorComponent True)
+    rootAction = trans (cong (\r => OInsert r Root (passageComponent passage)) selectedRoot) (cong (OInsert 4 Root) selectedComponent)
+    0 source : nativeActionWord (snd root5Advanced) = before ++ ORemove 2 :: OInsert 4 Root (anchorComponent True) :: suffix
+    source = trans (wordFromNativeSplit (snd root5Advanced) (passagePrefix passage) (passageOldCross passage)
+      (passageOldRoot passage) (passageOldTail passage) (passageOldSplit passage))
+      (cong2 (\a, b => before ++ a :: b :: suffix) (trans (passageOldCrossAction passage) crossedAction)
+        (trans (passageOldRootAction passage) rootAction))
+    0 suffixSame : suffix = replayActionWord (passageNewTail passage)
+    suffixSame = trans (sym (trailObservesIndexedWord (passageOldTailTrail passage)))
+      (trans (passageTailWord passage) (trailObservesIndexedWord (passageNewTailTrail passage)))
+    0 destination : nativeActionWord trail = before ++ OInsert 4 Root (anchorComponent True) :: ORemove 2 :: suffix
+    destination = trans (wordFromNativeSplit trail (passagePrefix passage) (passageNewRoot passage)
+      (passageNewCross passage) (passageNewTail passage) (passageNewSplit passage))
+      (trans (cong2 (\a, b => before ++ a :: b :: replayActionWord (passageNewTail passage))
+        (trans (passageNewRootAction passage) rootAction) (trans (passageNewCrossAction passage) crossedAction))
+        (cong (\remaining => before ++ OInsert 4 Root (anchorComponent True) :: ORemove 2 :: remaining) (sym suffixSame)))
+    0 lengthBefore : length before = 5
+    lengthBefore = trans (indexedWordCount (passagePrefix passage)) (cong pred atSelectedBirth)
+    0 takeOwn : {a : Type} -> (l, r : List a) -> take (length l) (l ++ r) = l
+    takeOwn [] r = Refl
+    takeOwn (a :: l) r = cong (a ::) (takeOwn l r)
+    0 dropPair : {a : Type} -> (l : List a) -> (x, y : a) -> (r : List a) -> drop (S (S (length l))) (l ++ x :: y :: r) = r
+    dropPair [] x y r = Refl
+    dropPair (a :: l) x y r = dropPair l x y r
+    0 beforeExactly : before = [LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2]
+    beforeExactly = trans (sym (takeOwn before (ORemove 2 :: OInsert 4 Root (anchorComponent True) :: suffix)))
+      (trans (cong (take (length before)) (sym source))
+        (trans (cong (\count => take count (nativeActionWord (snd root5Advanced))) lengthBefore) Refl))
+    0 afterExactly : suffix = [OInsert 5 Root (anchorComponent False), ORetire 3]
+    afterExactly = trans (sym (dropPair before (ORemove 2) (OInsert 4 Root (anchorComponent True)) suffix))
+      (trans (cong (drop (S (S (length before)))) (sym source))
+        (trans (cong (\count => drop (S (S count)) (nativeActionWord (snd root5Advanced))) lengthBefore) Refl))
