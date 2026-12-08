@@ -171,3 +171,33 @@ dropExcludesSelected (_ :: _) Here (DistinctActor absent unique) member = absent
 dropExcludesSelected (_ :: _) (There pos) (DistinctActor absent unique) Here = absent pos
 dropExcludesSelected (_ :: tail) (There pos) (DistinctActor absent unique) (There later) =
   dropExcludesSelected tail pos unique later
+
+||| Stable alignment of any two unique permutations. `DecEq` locates the
+||| next target head, not an arbitrary ordering on identifiers. Recursion
+||| decreases the target spine; bubbling decreases the selected position.
+export
+alignStable : {a : Type} -> (idEq : DecEq a) -> (marked : a -> Bool) ->
+  (source, goal : List a) -> (0 sourceUnique : UniqueActors source) ->
+  (0 goalUnique : UniqueActors goal) ->
+  (0 toGoal : (x : a) -> Elem x source -> Elem x goal) ->
+  (0 fromGoal : (x : a) -> Elem x goal -> Elem x source) ->
+  (0 sameProjection : bearingOrder marked source = bearingOrder marked goal) ->
+  StablePath marked source goal
+alignStable idEq marked [] [] sourceUnique goalUnique toGoal fromGoal sameProjection = AlignmentDone
+alignStable idEq marked (y :: ys) [] sourceUnique goalUnique toGoal fromGoal sameProjection =
+  void (absurd (toGoal y Here))
+alignStable idEq marked source (x :: xs) sourceUnique (DistinctActor absent goalUnique) toGoal fromGoal sameProjection =
+  case isElem @{idEq} x source of
+    No missing => void (missing (fromGoal x Here))
+    Yes pos => continueAlignment
+      (bubbleStable marked x source pos sourceUnique (chooseStableHead marked x source xs sameProjection))
+      (underFixedHead x (alignStable idEq marked (dropElem source pos) xs
+        (dropKeepsUnique source pos sourceUnique) goalUnique
+        (\y, stillIn => case toGoal y (dropExposesMember source pos stillIn) of
+          Here => void (dropExcludesSelected source pos sourceUnique stillIn)
+          There later => later)
+        (\y, inGoal => otherActorSurvives source pos
+          (\same => absent (replace {p = \n => Elem n xs} same inGoal)) (fromGoal y (There inGoal)))
+        (dropCommonBearingHead marked x (dropElem source pos) xs
+          (trans (sym (pathBearingOrder (bubbleStable marked x source pos sourceUnique
+            (chooseStableHead marked x source xs sameProjection)))) sameProjection))))
