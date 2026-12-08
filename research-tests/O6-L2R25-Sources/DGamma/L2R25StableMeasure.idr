@@ -216,3 +216,17 @@ export
 compactPotentialZero (CompactDelayTail tail) = noBirthsNoPotential tail
 compactPotentialZero {first} (CompactKeepBirth {mid} root comp checked noRelease foreign separate tail shape) =
   trans (birthSum {first} {mid} root comp checked noRelease foreign separate tail) (compactPotentialZero shape)
+
+||| Counts the real linked constructors of the path. Since every single
+||| generated adjacent hop costs exactly one, finishing at potential zero
+||| yields an exact, not upper-bound, normalization move count.
+export
+0 stablePathCost : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, oldEnd, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {old : Transitions first oldEnd} -> {rest : Transitions first last} ->
+  {source : StableSchedule ne ke owner eligible base n old} -> {terminal : StableSchedule ne ke owner eligible base n rest} ->
+  (moves : StableMotion source terminal) -> stableDelaySum source = stableMotionLength moves + stableDelaySum terminal
+stablePathCost (StableIdle run) = Refl
+stablePathCost (StableHop via local external endpoint one more) = trans one (cong S (stablePathCost more))
