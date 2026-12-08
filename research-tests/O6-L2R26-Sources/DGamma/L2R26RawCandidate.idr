@@ -64,3 +64,19 @@ rawAlternativeWord = [OInsert 0 Root (smallComponent False), OInsert 3 (ChildOf 
   OInsert 2 (ChildOf 0) (anchorComponent False), OInsert 1 (ChildOf 0) (anchorComponent True),
   LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
   OInsert 4 Root (anchorComponent True), ORemove 2, OInsert 5 Root (anchorComponent False), ORetire 3]
+
+||| Derive necessarily selected word from exact old split, now on the real
+||| empty-origin 13-edge source; no equality with any independently run state.
+export
+0 rawOldMoveDeterminesWord : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (initializerState 0) last} ->
+  {trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run} ->
+  (step : AdmittedDistanceMove Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) checkedWholeRawTrail trail) ->
+  (0 atSelected : S (length (prefixWord step)) = 10) ->
+  nativeActionWord trail = rawAlternativeWord
+rawOldMoveDeterminesWord step atSelected = oldMoveWordReframed step
+  [OInsert 0 Root (smallComponent False), OInsert 3 (ChildOf 0) (smallComponent False),
+   OInsert 2 (ChildOf 0) (anchorComponent False), OInsert 1 (ChildOf 0) (anchorComponent True),
+   LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2]
+  [OInsert 5 Root (anchorComponent False), ORetire 3] (ORemove 2) (OInsert 4 Root (anchorComponent True))
+  (cong pred atSelected) Refl
