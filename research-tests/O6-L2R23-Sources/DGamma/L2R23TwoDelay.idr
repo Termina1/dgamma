@@ -308,3 +308,70 @@ shiftSecondAcrossRetire {name} {key} {world} {error} {value} ne ke second third 
     replay pair = finish pair (replayLastBirth ne ke third owner thirdComp (swappedLocalEnd pair) thirdGap oldThirdCheck endGap
       (swappedLocalEndpoint pair) (checkedActionTargetValid ne ke (ORetire (retiredChild (swappedRetire pair)))
         (earlyRootState pair) (swappedLocalEnd pair) ORetireTag (retireChecked (swappedRetire pair))))
+
+||| Move the last root across the final cell of its own live delay. The
+||| earlier birth is untouched and the suffix is replayed, not replaced by
+||| an endpoint from a separately checked compact trace.
+export
+0 shiftThirdAcrossRetire : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (second, third, owner : name) ->
+  (secondComp, thirdComp : Component key value world error) -> {p, q, r : Nat} ->
+  {initial, first : SystemState name key value world error} ->
+  (pre : Transitions initial first) ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p (S q) r first) ->
+  TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p q (S r) pre
+    (appendTransitions pre (twoRunTrace run))
+shiftThirdAcrossRetire {name} {key} {world} {error} {value} ne ke second third owner secondComp thirdComp
+  {p} {q} {r} {initial} {first} pre
+  (MkTwoBirthRun before2 after2 oldCut oldBorn oldEnd beforeTrace firstGap checked2 _
+    (RetireSnoc {cut} {pre = earlierTrace} earlier crossed) oldRoot trailing tail) =
+  finish (constructRetirePassageKernel ne ke third owner thirdComp crossed oldRoot tail)
+  where
+    0 sourceRun : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p (S q) r first
+    sourceRun = MkTwoBirthRun before2 after2 oldCut oldBorn oldEnd beforeTrace firstGap checked2
+      (appendTransitions earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions))
+      (RetireSnoc earlier crossed) oldRoot trailing tail
+    0 priorBirth : Transition before2 after2
+    priorBirth = Fired ne ke (OInsert second Root secondComp) OInsertTag checked2
+    0 shared : Transitions initial cut
+    shared = appendTransitions pre (appendTransitions beforeTrace (MoreTransitions priorBirth earlierTrace))
+    0 restBefore : Transitions cut oldEnd
+    restBefore = MoreTransitions (foreignRetireEdge crossed)
+      (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag oldRoot) trailing)
+    0 beforeSame : appendTransitions shared restBefore = appendTransitions pre (twoRunTrace sourceRun)
+    beforeSame = trans (appendTransitionsAssociative pre (appendTransitions beforeTrace (MoreTransitions priorBirth earlierTrace)) restBefore)
+      (cong (appendTransitions pre) (trans (appendTransitionsAssociative beforeTrace (MoreTransitions priorBirth earlierTrace) restBefore)
+        (cong (\segment => appendTransitions beforeTrace (MoreTransitions priorBirth segment))
+          (sym (appendTransitionsAssociative earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions)
+            (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag oldRoot) trailing))))))
+    0 finish : RetirePassageKernel name key world error value ne ke third owner thirdComp r {oldLocalEnd = oldBorn} crossed tail ->
+      TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p q (S r) pre
+        (appendTransitions pre (twoRunTrace sourceRun))
+    finish (MkRetirePassageKernel pair replayed) = packReached reached aligned (replayedRetireEndpoint replayed)
+      where
+        0 reached : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q (S r) first
+        reached = MkTwoBirthRun before2 after2 cut (earlyRootState pair) (replayedRetireEnd replayed) beforeTrace firstGap checked2
+          earlierTrace earlier (swappedRootCheck pair)
+          (MoreTransitions (foreignRetireEdge (swappedRetire pair)) (replayedRetireTrace replayed))
+          (prependRetireSpine (swappedRetire pair) (replayedRetireRun replayed))
+        0 restAfter : Transitions cut (replayedRetireEnd replayed)
+        restAfter = MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag (swappedRootCheck pair))
+          (MoreTransitions (foreignRetireEdge (swappedRetire pair)) (replayedRetireTrace replayed))
+        0 afterSame : appendTransitions shared restAfter = appendTransitions pre (twoRunTrace reached)
+        afterSame = trans (appendTransitionsAssociative pre (appendTransitions beforeTrace (MoreTransitions priorBirth earlierTrace)) restAfter)
+          (cong (appendTransitions pre) (appendTransitionsAssociative beforeTrace (MoreTransitions priorBirth earlierTrace) restAfter))
+        0 aligned : (NativeRootPassage name key world error value (appendTransitions pre (twoRunTrace sourceRun))
+            (appendTransitions pre (twoRunTrace reached)),
+          SameExternalOrchestration ne (appendTransitions pre (twoRunTrace sourceRun)) (appendTransitions pre (twoRunTrace reached)))
+        aligned = alignNativeMotion beforeSame afterSame
+          (nativeRetireSquareFrame ne ke third owner thirdComp shared crossed oldRoot pair
+            (retireSpineTrail tail) (retireSpineTrail (replayedRetireRun replayed)) (replayedRetireWord replayed)
+            (ownedSuffixesExternal ne owner (retireSpineTrail tail) (retireSpineTrail (replayedRetireRun replayed))
+              (retireSpineOwned tail) (retireSpineOwned (replayedRetireRun replayed))))
+        0 packReached : (at : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q (S r) first) ->
+          (NativeRootPassage name key world error value (appendTransitions pre (twoRunTrace sourceRun)) (appendTransitions pre (twoRunTrace at)),
+          SameExternalOrchestration ne (appendTransitions pre (twoRunTrace sourceRun)) (appendTransitions pre (twoRunTrace at))) ->
+          (0 end : RegistryExtensional name key world error value ne oldEnd (runEnd at)) ->
+          TwoRunStep name key world error value ne ke second third owner secondComp thirdComp p q (S r) pre
+            (appendTransitions pre (twoRunTrace sourceRun))
+        packReached at (motion, external) end = MkTwoRunStep at motion external end
