@@ -100,3 +100,8 @@ frontierRoot4Member = Here
 export
 0 frontierRoot4Forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) 6
 frontierRoot4Forced = KeyForces {ordinal = 6} Here Refl
+
+||| The positive input measures the actual A8-derived physical distance.
+export
+0 frontierRoot4Positive : LT 0 (rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced) 6)
+frontierRoot4Positive = LTESucc LTEZero
