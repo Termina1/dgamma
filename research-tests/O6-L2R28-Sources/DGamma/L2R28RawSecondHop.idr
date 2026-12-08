@@ -44,3 +44,9 @@ secondHopState = cuts
     cuts False = MkSystemState () removed
     cuts True = MkSystemState () (insertBinding @{fst fixtureDictionaries} 5
       (freshFiber (anchorComponent False) Root) removed Refl)
+
+public export
+0 secondHopEndEdges : (Transition (departureCut 1) (secondHopState False), Transition (secondHopState False) (secondHopState True))
+secondHopEndEdges =
+  (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 9) ORemoveTag Refl,
+   Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) OInsertTag Refl)
