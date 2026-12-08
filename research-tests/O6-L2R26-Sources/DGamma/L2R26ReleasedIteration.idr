@@ -89,3 +89,49 @@ record PlacedStableIteration (name, key, world, error : Type) (value : key -> Ty
     (0 appears : Elem item (scanRootCatalog 0 (iterationTrail stablePhaseResult))) ->
     DGamma.CP3.AttachedBundleOccurrence name key world error value ne ke (iterationTrace stablePhaseResult)
       (OInsert (catalogRoot item) Root (catalogComponent item)) (catalogOrdinal item)
+
+||| Place the already produced owned compact cursor. The only endpoint
+||| premise is ORIGINAL activity; it is transported by native extensionality.
+export
+0 placeOwnedCompaction : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, seed : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {seedComp : Component key value world error} ->
+  {initial, boundary, first, oldEnd : SystemState name key value world error} -> {old : Transitions first oldEnd} ->
+  (episode : ReleaseEpisode name key world error value ne ke actor seedComp initial boundary) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (episodePrefixTrace episode)) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke actor seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  {source : StableSchedule ne ke actor eligible base n old} ->
+  (produced : OwnedCompaction name key world error value ne ke actor eligible base n source) ->
+  (0 originalActive : supportedActiveAt @{ne} actor oldEnd = True) ->
+  PlacedStableIteration name key world error value ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck source)
+    (transitionCount (episodePrefixTrace episode))
+placeOwnedCompaction {name} {key} {world} {error} {value} {ne} {ke} {actor} {seed} {eligible} {n} {seedComp} {oldEnd} {old}
+  episode base ready seedCheck {source} produced originalActive = case framedPathAgreement path of
+    (external, endpoint) => certify external endpoint
+  where
+    0 result : StableCompaction name key world error value ne ke actor eligible base n source
+    result = MkStableCompaction (ownedEnd produced) (ownedTrace produced) (ownedSchedule produced) (ownedShape produced)
+      (forgetOwnership (ownedPath produced))
+    0 path : RetirePhasePath ne ke (stableMotionLength (compactMotion result))
+      (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck source)
+      (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck (compactSchedule result))
+    path = stableOnReleaseFrame {ne} {ke} {owner = actor} {seed} {seedComp} base ready seedCheck (compactMotion result)
+    0 certify : (0 external : SameExternalOrchestration ne
+        (appendTransitions (episodePrefixTrace episode) (MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) old))
+        (appendTransitions (episodePrefixTrace episode) (MoreTransitions (Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck) (compactTrace result)))) ->
+      (0 endpoint : RegistryExtensional name key world error value ne oldEnd (compactEnd result)) ->
+      PlacedStableIteration name key world error value ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck source)
+        (transitionCount (episodePrefixTrace episode))
+    certify external endpoint = certifyPlaced (placedStableOnCompact {ne} {ke} {actor} {seed} {seedComp} episode base ready seedCheck
+      (compactSchedule result) (compactShape result) (trans (sym (activeByExtensional ne actor endpoint)) originalActive))
+      where
+        0 certifyPlaced : (placement : PlacedBundle name key world error value ne ke
+          (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck (compactSchedule result)) (transitionCount (episodePrefixTrace episode))) ->
+          PlacedStableIteration name key world error value ne ke (wholeStableTrail {ne} {ke} {seed} {seedComp} base seedCheck source)
+            (transitionCount (episodePrefixTrace episode))
+        certifyPlaced placement = MkPlacedStableIteration
+          (phaseFromOwnedCompaction {ne} {ke} {owner = actor} {seed} {seedComp} base ready seedCheck produced)
+          (stableMotionLength (compactMotion result)) path external placement
+          (releasedProductionCoverage {ne} {ke} {actor} {seed} {seedComp} episode base ready seedCheck
+            (MkReleasedGroupCompaction result path external endpoint placement (productionBundleMember (placedMember placement))))
