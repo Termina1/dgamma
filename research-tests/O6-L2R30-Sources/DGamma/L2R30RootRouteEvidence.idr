@@ -72,3 +72,18 @@ installedOverRootRoute ne ke owner RootsDone ready = InstalledEnd ready
 installedOverRootRoute ne ke owner {source} (RootStep {middle} root comp checked tail) ready =
   InstalledStep (OInsert root Root comp) OInsertTag checked (rootRouteTrace tail) ready
     (installedOverRootRoute ne ke owner tail (installedAfterNonLife ne ke owner (OInsert root Root comp) OInsertTag source middle Refl checked ready))
+
+||| Once a genuinely consumed seed is in the local history, any remaining
+||| checked root-only route can use the production EarlierForcedRoot reason.
+export
+0 orderedBarrierRootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor, seed : name) ->
+  {first, boundary, source, final : SystemState name key value world error} ->
+  (core : Transitions first boundary) -> {seen : List name} -> (0 present : Elem seed seen) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke roots source final) ->
+  DGamma.CP3.OrderedForcedRootBundle ne actor core seen (rootRouteTrace route)
+orderedBarrierRootRoute ne ke actor seed core present RootsDone = DGamma.CP3.ForcedBundleEnd
+orderedBarrierRootRoute ne ke actor seed core present (RootStep root comp checked tail) =
+  DGamma.CP3.ForcedBundleInsert root comp (Fired ne ke (OInsert root Root comp) OInsertTag checked) (rootRouteTrace tail) Refl
+    (DGamma.CP3.EarlierForcedRoot {earlier = seed} present) (orderedBarrierRootRoute ne ke actor seed core (There present) tail)
