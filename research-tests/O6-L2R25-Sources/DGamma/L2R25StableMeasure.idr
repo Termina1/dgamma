@@ -41,3 +41,13 @@ data CatalogRankCursor : {item : Type} -> List item -> Nat -> List item -> Type 
   CatalogBegin : {item : Type} -> (allItems : List item) -> CatalogRankCursor allItems 0 allItems
   CatalogStep : {item : Type} -> {allItems, remaining : List item} -> {rank : Nat} ->
     (headItem : item) -> CatalogRankCursor allItems rank (headItem :: remaining) -> CatalogRankCursor allItems (S rank) remaining
+
+||| Embed actual suffix membership into the exact earlier catalog rank.
+||| No equality between alternative proofs of Elem is used.
+export
+0 selectedCatalogRank : {item : Type} -> {allItems, remaining : List item} -> {rank : Nat} -> {entry : item} ->
+  CatalogRankCursor allItems rank remaining -> (found : Elem entry remaining) ->
+  (full : Elem entry allItems ** length (earlierInCatalog full) = rank + length (earlierInCatalog found))
+selectedCatalogRank (CatalogBegin allItems) found = (found ** Refl)
+selectedCatalogRank (CatalogStep {rank} headItem before) found = case selectedCatalogRank before (There {y = headItem} found) of
+  (full ** rankExact) => (full ** trans rankExact (sym (plusSuccRightSucc rank (length (earlierInCatalog found)))))
