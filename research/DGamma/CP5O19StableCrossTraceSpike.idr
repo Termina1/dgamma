@@ -131,3 +131,11 @@ rootTapeOrdinalsIncrease (TapeExternal step rest root tail) Here (There upper) e
 rootTapeOrdinalsIncrease (TapeExternal step rest root tail) (There lower) Here earlier = void (case earlier of LTESucc contra impossible)
 rootTapeOrdinalsIncrease (TapeExternal step rest root tail) (There lower) (There upper) (LTESucc earlier) =
   LTESucc (rootTapeOrdinalsIncrease tail lower upper earlier)
+
+||| Map a root occurrence's *position* across the equal exact native words.
+||| No arbitrary selection of another occurrence of the same repeated action.
+export
+0 transportRootRank : {a : Type} -> {action : a} -> {left, right : List a} ->
+  left = right -> (pos : Elem action left) ->
+  (matched : Elem action right ** elemToNat matched = elemToNat pos)
+transportRootRank Refl pos = (pos ** Refl)
