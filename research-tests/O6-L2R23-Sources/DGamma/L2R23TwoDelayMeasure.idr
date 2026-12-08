@@ -88,3 +88,54 @@ chainGapThenRoot {ne} {ke} {root} {gapTrace} comp offset gap checked rest =
     (count, empty) => trans (chainCatalogAppend offset gapTrace (MoreTransitions
       (Fired ne ke (OInsert root Root comp) OInsertTag checked) rest))
       (rewrite empty in rewrite count in Refl)
+
+||| Physical catalog of the native two-delay cursor: third absolute slot
+||| includes both preceding gaps. Each trailing Retire is still in the
+||| checked chain but contributes no catalog element.
+export
+0 twoDelayCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {seed, second, third, owner : name} ->
+  {seedComp, secondComp, thirdComp : Component key value world error} -> {p, q, r : Nat} ->
+  {initial, boundary, first : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke owner seedComp base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root seedComp) boundary = Just (OInsertTag, first)) ->
+  (0 skipSecond : (b : Nat) -> scanReleaseOrdinals ne ke secondComp 0 b base = []) ->
+  (0 skipThird : (b : Nat) -> scanReleaseOrdinals ne ke thirdComp 0 b base = []) ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp p q r first) ->
+  scanRootCatalog 0 (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck
+    (twoRunObservation base skipSecond skipThird run)) =
+  [MkRootCatalogEntry (S (soleReleaseSlot ready)) seed seedComp,
+   MkRootCatalogEntry (p + S (S (soleReleaseSlot ready))) second secondComp,
+   MkRootCatalogEntry (q + S (p + S (S (soleReleaseSlot ready)))) third thirdComp]
+twoDelayCatalog {name} {key} {world} {error} {value} {ne} {ke} {seed} {second} {third} {owner}
+  {seedComp} {secondComp} {thirdComp} {p} {q} {r} {boundary} {first} {history} base ready seedCheck skipSecond skipThird run =
+  trans (catalogFromExactChain 0 (orderedWholeTrail {nameEq = ne} {keyEq = ke} {seed} {firstComp = seedComp} base seedCheck
+    (twoRunObservation base skipSecond skipThird run)))
+    (trans (chainCatalogAppend 0 history (MoreTransitions seedEdge (twoRunTrace run)))
+      (trans (cong (\c => c ++ checkedChainCatalog (transitionCount history + 0) (MoreTransitions seedEdge (twoRunTrace run)))
+        (trans (sym (catalogFromExactChain 0 base)) (releasePrefixCatalog ready)))
+        (trans (cong (\x => checkedChainCatalog x (MoreTransitions seedEdge (twoRunTrace run)))
+          (trans (plusZeroRightNeutral (transitionCount history)) (releaseCompletesPrefix ready)))
+          (cong (MkRootCatalogEntry (S (soleReleaseSlot ready)) seed seedComp ::) laterExact))))
+  where
+    0 seedEdge : Transition boundary first
+    seedEdge = Fired ne ke (OInsert seed Root seedComp) OInsertTag seedCheck
+    0 laterStart : Nat
+    laterStart = S (S (soleReleaseSlot ready))
+    0 secondSlot : Nat
+    secondSlot = p + laterStart
+    0 thirdSlot : Nat
+    thirdSlot = q + S secondSlot
+    0 thirdTail : Transitions (afterSecond run) (runEnd run)
+    thirdTail = appendTransitions (beforeThirdTrace run) (MoreTransitions
+      (Fired ne ke (OInsert third Root thirdComp) OInsertTag (thirdCheck run)) (afterThirdTrace run))
+    0 laterExact : checkedChainCatalog laterStart (twoRunTrace run) =
+      [MkRootCatalogEntry secondSlot second secondComp, MkRootCatalogEntry thirdSlot third thirdComp]
+    laterExact = trans (chainGapThenRoot {ne} {ke} {root = second} {owner} secondComp laterStart
+      (beforeSecondRun run) (secondCheck run) thirdTail)
+      (cong (MkRootCatalogEntry secondSlot second secondComp ::)
+        (trans (chainGapThenRoot {ne} {ke} {root = third} {owner} thirdComp (S secondSlot)
+          (beforeThirdRun run) (thirdCheck run) (afterThirdTrace run))
+          (cong (MkRootCatalogEntry thirdSlot third thirdComp ::)
+            (snd (chainRetireGap thirdComp (S thirdSlot) (afterThirdRun run))))))
