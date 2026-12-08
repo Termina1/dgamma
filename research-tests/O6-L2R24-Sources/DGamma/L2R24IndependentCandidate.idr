@@ -156,3 +156,17 @@ independentRoot5Obstruction trail labels =
     (anchor, member, forced) => (member, forced, \phase => phasePenultimateRootContradiction phase
       5 4 (anchorComponent True) anchor (trans (nativeActionAtWord trail 5)
         (trans (cong (\word => head' (drop 5 word)) labels) Refl)))
+
+||| Negation of the exact old L2R10 lane obligation, on its stated domain
+||| (including a valid, nonempty initial registry). This is not a paper or
+||| frozen production counterexample. Every antecedent is a checked input.
+export
+0 frontierDeniesOldUniqueMove : Not (GeneralAdmittedMoveExistenceUnique (fst fixtureDictionaries) (snd fixtureDictionaries) (snd root5Advanced))
+frontierDeniesOldUniqueMove producer =
+  case producer frontierUnique frontierInitialValid frontierFront frontierNeverRetired
+    (\entry, member, forced => frontierAllPhases entry member forced)
+    (MkRootCatalogEntry 6 4 (anchorComponent True)) frontierRoot4Member frontierRoot4Forced
+    (\entry, member, earlier, forced => frontierEarlierPlaced entry member earlier forced) frontierRoot4Positive of
+    (nextFinal ** nextRun ** nextTrail ** step ** (selected, atSelected, front, never, phases)) =>
+      case independentRoot5Obstruction nextTrail (oldFrontierTargetWord step atSelected) of
+        (member, forced, noPhase) => noPhase (phases (MkRootCatalogEntry 7 5 (anchorComponent False)) member forced)
