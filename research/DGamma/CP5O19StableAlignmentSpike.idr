@@ -120,3 +120,9 @@ otherActorSurvives (_ :: _) Here distinct (There later) = later
 otherActorSurvives (_ :: _) (There _) distinct Here = Here
 otherActorSurvives (_ :: tail) (There pos) distinct (There later) =
   There (otherActorSurvives tail pos distinct later)
+
+0 dropKeepsUnique : {a : Type} -> {x : a} -> (source : List a) ->
+  (pos : Elem x source) -> UniqueActors source -> UniqueActors (dropElem source pos)
+dropKeepsUnique (_ :: _) Here (DistinctActor absent unique) = unique
+dropKeepsUnique (_ :: tail) (There pos) (DistinctActor absent unique) =
+  DistinctActor (\member => absent (dropExposesMember tail pos member)) (dropKeepsUnique tail pos unique)
