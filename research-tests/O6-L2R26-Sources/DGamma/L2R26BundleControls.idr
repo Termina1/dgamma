@@ -10,6 +10,7 @@ import DGamma.CP3
 import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R3Attached
 import DGamma.L2R7CatalogBirth
+import DGamma.L2R18ReleaseInterval
 import DGamma.L2R20RetireScans
 import DGamma.L2R21Episode
 import DGamma.L2R21Grammar
@@ -201,3 +202,26 @@ record BundleControlLocations (name, key, world, error : Type) (value : key -> T
   0 retireControlAt : locatedActionOrdinal nativeRetireControl = transitionCount births
   0 removeControlAt : locatedActionOrdinal nativeRemoveControl = S (transitionCount births)
   0 birthStrictlyBeforeRetire : LT (locatedActionOrdinal ownedBirthBeforeControls) (locatedActionOrdinal nativeRetireControl)
+
+||| Locate both checked controls after the actual ordered birth trace.
+export
+0 locateControlsAfterBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root : name} -> {comp : Component key value world error} ->
+  {start, end, mid, last : SystemState name key value world error} ->
+  (births : Transitions start end) -> (birth : LocatedActionOccurrence (OInsert root Root comp) births) ->
+  (0 retireCheck : checkedApplyAction @{ne} @{ke} (ORetire root) end = Just (ORetireTag, mid)) ->
+  (0 removeCheck : checkedApplyAction @{ne} @{ke} (ORemove root) mid = Just (ORemoveTag, last)) ->
+  BundleControlLocations name key world error value root births (bundleRootControlTrace ne ke root retireCheck removeCheck) comp
+locateControlsAfterBirths {ne} {ke} {root} {end} {mid} {last} births birth retireCheck removeCheck =
+  MkBundleControlLocations birth
+    (MkLocatedActionOccurrence end mid births retiredEdge (MoreTransitions removedEdge NoTransitions) Refl Refl)
+    (MkLocatedActionOccurrence mid last (appendTransitions births (MoreTransitions retiredEdge NoTransitions)) removedEdge NoTransitions Refl
+      (appendTransitionsAssociative births (MoreTransitions retiredEdge NoTransitions) (MoreTransitions removedEdge NoTransitions)))
+    Refl (trans (releaseAppendCount births (MoreTransitions retiredEdge NoTransitions))
+      (trans (sym (plusSuccRightSucc (transitionCount births) 0)) (cong S (plusZeroRightNeutral (transitionCount births)))))
+    (locatedBirthBound birth)
+  where
+    0 retiredEdge : Transition end mid
+    retiredEdge = Fired ne ke (ORetire root) ORetireTag retireCheck
+    0 removedEdge : Transition mid last
+    removedEdge = Fired ne ke (ORemove root) ORemoveTag removeCheck
