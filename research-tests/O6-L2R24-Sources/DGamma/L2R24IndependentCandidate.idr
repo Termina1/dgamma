@@ -99,3 +99,9 @@ independentPrefixKeepsChild2 {run} trail labels loc atSix =
         (trans (cong (take 6) (trans (sym (trailChainWord trail)) labels)) Refl))))
     [Left (\eq => uninhabited eq), Left (\eq => uninhabited eq), Left (\eq => uninhabited eq),
      Left (\eq => uninhabited eq), Right Refl, Left (\eq => uninhabited eq)]
+
+||| At the common initial state Child2 really is declared as ChildOf 0
+||| with provision [False]; this is an observation, not a birth assumption.
+export
+0 initialChild2Declaration : declarationAt (fst fixtureDictionaries) 2 (anchorState 0) = Just (ChildOf 0, anchorComponent False)
+initialChild2Declaration = Refl
