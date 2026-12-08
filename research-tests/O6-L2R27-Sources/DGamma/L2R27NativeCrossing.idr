@@ -56,3 +56,18 @@ public export
 realCrossBEdges = (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 10) OInsertTag Refl,
   Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 9) ORemoveTag Refl,
   Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (registeredAction 11) OInsertTag Refl)
+
+||| Literal common prefix at the old selected Remove's source.
+public export
+0 beforeRealCrossB : Transitions (registeredState 0) (registeredState 9)
+beforeRealCrossB =
+  MoreTransitions (registeredEdge 0)
+    (MoreTransitions (registeredEdge 1)
+      (MoreTransitions (registeredEdge 2)
+        (MoreTransitions (registeredEdge 3)
+          (MoreTransitions (registeredEdge 4)
+            (MoreTransitions (registeredEdge 5)
+              (MoreTransitions (registeredEdge 6)
+                (MoreTransitions (registeredEdge 7)
+                  (MoreTransitions (registeredEdge 8)
+                    NoTransitions))))))))
