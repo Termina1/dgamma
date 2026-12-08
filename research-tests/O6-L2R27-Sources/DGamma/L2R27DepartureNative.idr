@@ -94,3 +94,8 @@ departureEdge3 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LLea
 public export
 0 departureEdge4 : Transition (departureCut 3) (departureCut 4)
 departureEdge4 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag Refl
+
+||| Independently checked departure branch edge 5.
+public export
+0 departureEdge5 : Transition (departureCut 4) (departureCut 5)
+departureEdge5 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (LUnload 0) LUnloadTag Refl
