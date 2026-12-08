@@ -138,3 +138,26 @@ export
 packetRemoveOccurrence (MkLocatedGeneratedOrchestration child True hit fiber parent found parentExact ordinal live scan stamp current) Refl =
   (hit ** (Refl, Refl))
 packetRemoveOccurrence (MkLocatedGeneratedOrchestration child False hit fiber parent found parentExact ordinal live scan stamp current) Refl impossible
+
+||| Backwards transport relates real control and birth occurrences, not
+||| final registries. It says nothing about monotonicity of the origin map.
+public export
+record OriginalReleaseTransport
+  (name, key, world, error : Type) (value : key -> Type) (nameEq : DecEq name)
+  {first, sourceLast, replayLast : SystemState name key value world error}
+  {source : Transitions first sourceLast} {replay : Transitions first replayLast}
+  (map : ActionRegistrationReplayCorrespondence name key world error value source replay)
+  (replayed : LocatedGeneratedOrchestration name key world error value nameEq replay) where
+  constructor MkOriginalReleaseTransport
+  0 replayRemoveHit : LocatedActionOccurrence (ORemove (generatedActor replayed)) replay
+  0 replayRemoveAt : locatedActionOrdinal replayRemoveHit = locatedActionOrdinal (generatedOccurrence replayed)
+  0 replayRemoveTag : transitionTag (locatedTransition replayRemoveHit) = transitionTag (locatedTransition (generatedOccurrence replayed))
+  0 replayChildBirth : LocatedGeneratedRegistration (generatedActor replayed) (generatedParent replayed) (fiberComponent (generatedFiber replayed)) replay
+  0 replayBirthCurrent : registrationGeneration replayChildBirth = generatedCurrent replayed
+  0 originalReleasePacket : LocatedGeneratedOrchestration name key world error value nameEq source
+  0 originalReleaseKind : generatedRemoval originalReleasePacket = True
+  0 originalReleaseChild : generatedActor originalReleasePacket = generatedActor replayed
+  0 originalReleaseOwner : generatedParent originalReleasePacket = generatedParent replayed
+  0 originalReleaseComponent : fiberComponent (generatedFiber originalReleasePacket) = fiberComponent (generatedFiber replayed)
+  0 originalReleaseAt : locatedActionOrdinal (generatedOccurrence originalReleasePacket) = locatedActionOrdinal (replayActionOrigin map replayRemoveHit)
+  0 originalBirthCurrent : generatedCurrent originalReleasePacket = registrationGeneration (replayGeneratedRegistrationOrigin map replayChildBirth)
