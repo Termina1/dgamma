@@ -70,3 +70,21 @@ nativeSelectedBodiesPermit nameEq keyEq protocol {sourceOrder} trace blocks uniq
   NoRootOrchestration nameEq (blockBody block) -> NoRootOrchestration nameEq (actorBlockTrace block)
 noRootWithOpening block bodyFree = NoRootOrchestrationStep (beginTransition (blockOpening block))
   (blockBody block) (\root => absurd (o19AttachedRootNonLifecycle root)) bodyFree
+
+export
+0 nativeSelectedBlocksPermit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, goal : List name} -> {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder trace) ->
+  (0 unique : UniqueActors sourceOrder) ->
+  (selection : StableActorSwap name (nativeBlockMarked sourceOrder (decomposedBlock blocks)) sourceOrder goal) ->
+  (bundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq trace) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq (selectedOrderSwap selection) trace blocks bundle) ->
+  O19AtMostOneExternalBlock nameEq
+    (actorBlockTrace (decomposedBlock blocks (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety)))
+    (actorBlockTrace (decomposedBlock blocks (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety)))
+nativeSelectedBlocksPermit nameEq keyEq protocol trace blocks unique selection bundle safety =
+  case nativeSelectedBodiesPermit nameEq keyEq protocol trace blocks unique selection bundle safety of
+    Left free => Left (noRootWithOpening (decomposedBlock blocks (actorLeft (selectedOrderSwap selection)) (safetyLeftInOrder safety)) free)
+    Right free => Right (noRootWithOpening (decomposedBlock blocks (actorRight (selectedOrderSwap selection)) (safetyRightInOrder safety)) free)
