@@ -27,3 +27,15 @@ adjacentFirstComesFromSecond p (AdjacentSuffixOrdinal after) = void (adjacentMov
 adjacentSecondComesFromFirst p (AdjacentPrefixOrdinal before) = void (adjacentPrefixNotMovedLeft before)
 adjacentSecondComesFromFirst p AdjacentMovedLeftOrdinal = Refl
 adjacentSecondComesFromFirst p (AdjacentSuffixOrdinal after) = void (adjacentMovedLeftNotSuffix after)
+
+export
+0 samePhysicalOrdinalAction :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  {a, b : Action name key value world error} ->
+  (firstHit : LocatedActionOccurrence a trace) -> (secondHit : LocatedActionOccurrence b trace) ->
+  locatedActionOrdinal firstHit = locatedActionOrdinal secondHit -> a = b
+samePhysicalOrdinalAction {name} {key} {world} {error} {value} trace {a} {b} firstHit secondHit same =
+  justInjective (trans (sym (rawClosingActionAtLocated name key world error value trace a firstHit))
+    (trans (cong (\n => rawClosingActionAt name key world error value n trace) same)
+      (rawClosingActionAtLocated name key world error value trace b secondHit)))
