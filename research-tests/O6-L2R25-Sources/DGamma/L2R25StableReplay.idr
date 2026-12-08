@@ -39,3 +39,22 @@ stableDelayInternal {ne} {owner} {source} step external =
   case trans (sym (rootInputHasNoPhaseOwner ne (delayEdge step) external))
     (rewrite childLookup step in cong phaseParentOwner (childOwned step)) of
     Refl impossible
+
+||| The value is the rebuilt grammar, not a proof that a separate replayer
+||| returned this trace. The birth count and exact copied word are retained.
+public export
+record StableReplay (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (owner : name) (eligible : name -> Type)
+  {initial, boundary, oldFirst, oldEnd, current : SystemState name key value world error}
+  {history : Transitions initial boundary}
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history)
+  (n : Nat) {original : Transitions oldFirst oldEnd}
+  (0 sourceRun : StableSchedule ne ke owner eligible base n original) where
+  constructor MkStableReplay
+  copiedEnd : SystemState name key value world error
+  copiedTrace : Transitions current copiedEnd
+  copiedStable : StableSchedule ne ke owner eligible base n copiedTrace
+  0 copiedWord : chainWord original = chainWord copiedTrace
+  0 copiedExternal : SameExternalOrchestration ne original copiedTrace
+  0 copiedEndpoint : RegistryExtensional name key world error value ne oldEnd copiedEnd
+  0 copiedStableSum : stableDelaySum sourceRun = stableDelaySum copiedStable
