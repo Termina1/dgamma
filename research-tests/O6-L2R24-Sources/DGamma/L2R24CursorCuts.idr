@@ -179,3 +179,33 @@ prefixCursorCross {ne} {ke} {root} {comp} prior (MkCursorCross source cut born p
         (MoreTransitions (Fired ne ke (OInsert root Root comp) OInsertTag accepted) post)))
       (cong (appendTransitions prior) split))
     (trans (releaseAppendCount prior pre) (cong (transitionCount prior +) atSlot))
+
+||| Derive forcedness at the actual old birth following the source Retire.
+||| The catalog completeness theorem observes that real edge after the
+||| literal checked prefix, not any supplied root member or target phase.
+export
+0 forceCrossBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {root, owner : name} -> {comp : Component key value world error} ->
+  {initial, last : SystemState name key value world error} -> {trace : Transitions initial last} -> {slot : Nat} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (frame : CursorCross name key world error value ne ke root owner comp trace slot) ->
+  (0 each : (entry : RootCatalogEntry name key world error value) -> (0 appears : Elem entry (scanRootCatalog 0 trail)) ->
+    ForcedOnTrace ne ke trail (catalogOrdinal entry)) ->
+  ForcedOnTrace ne ke trail (S (transitionCount (priorCross frame)))
+forceCrossBirth {name} {key} {world} {error} {value} {ne} {ke} {root} {comp} {initial} {last} {trace} trail frame each =
+  case scanRootLookupComplete 0 trail (locatedActionOrdinal occurrence) root comp (occurrenceObserved occurrence) of
+    MkRootCatalogContains entry member ordinal same =>
+      replace {p = ForcedOnTrace ne ke trail} (trans ordinal afterRetire) (each entry member)
+  where
+    0 beforeBirth : Transitions initial (originalCut frame)
+    beforeBirth = appendTransitions (priorCross frame) (MoreTransitions (foreignRetireEdge (originalRetire frame)) NoTransitions)
+    0 birthEdge : Transition (originalCut frame) (originalBorn frame)
+    birthEdge = Fired ne ke (OInsert root Root comp) OInsertTag (originalBirth frame)
+    0 occurrence : LocatedActionOccurrence (OInsert root Root comp) trace
+    occurrence = MkLocatedActionOccurrence (originalCut frame) (originalBorn frame) beforeBirth birthEdge (afterPair frame) Refl
+      (trans (appendTransitionsAssociative (priorCross frame) (MoreTransitions (foreignRetireEdge (originalRetire frame)) NoTransitions)
+        (MoreTransitions birthEdge (afterPair frame))) (crossSplit frame))
+    0 afterRetire : locatedActionOrdinal occurrence = S (transitionCount (priorCross frame))
+    afterRetire = trans (releaseAppendCount (priorCross frame) (MoreTransitions (foreignRetireEdge (originalRetire frame)) NoTransitions))
+      (trans (sym (plusSuccRightSucc (transitionCount (priorCross frame)) 0))
+        (cong S (plusZeroRightNeutral (transitionCount (priorCross frame)))))
