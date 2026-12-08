@@ -39,3 +39,28 @@ witnessedFilterTest {a} test (head :: tail) item kept = consume (test head) Refl
     consume False exact member = witnessedFilterTest test tail item
       (replace {p = Elem item} (rewrite exact in Refl) member)
     consume True exact member = fromCons item exact (replace {p = Elem item} (rewrite exact in Refl) member)
+
+||| Boundedness is closed under the actual concatMap left fold. This is a
+||| universal member bound, not an equality of catalog or scan lists.
+export
+0 nativeFlattenBound : {a, b : Type} -> (f : a -> List b) -> (p : b -> Type) -> (items : List a) ->
+  (0 each : (item : a) -> (0 member : Elem item items) -> (n : b) -> (0 hit : Elem n (f item)) -> p n) ->
+  (n : b) -> (0 member : Elem n (concatMap f items)) -> p n
+nativeFlattenBound f p items each n member = carry [] items (\_, absent => absurd absent) each n member
+  where
+    0 appendBound : (l, r : List b) ->
+      (0 aBound : (v : b) -> (0 inLeft : Elem v l) -> p v) ->
+      (0 bBound : (v : b) -> (0 inRight : Elem v r) -> p v) ->
+      (v : b) -> (0 hit : Elem v (l ++ r)) -> p v
+    appendBound [] r aBound bBound v hit = bBound v hit
+    appendBound (a :: l) r aBound bBound _ Here = aBound a Here
+    appendBound (_ :: l) r aBound bBound v (There later) =
+      appendBound l r (\w, prior => aBound w (There prior)) bBound v later
+    0 carry : (acc : List b) -> (rest : List a) ->
+      (0 fromAcc : (v : b) -> (0 earlier : Elem v acc) -> p v) ->
+      (0 fromRest : (source : a) -> (0 inRest : Elem source rest) -> (v : b) -> (0 later : Elem v (f source)) -> p v) ->
+      (v : b) -> (0 found : Elem v (foldl (\prior, item => prior ++ f item) acc rest)) -> p v
+    carry acc [] fromAcc fromRest v found = fromAcc v found
+    carry acc (source :: rest) fromAcc fromRest v found =
+      carry (acc ++ f source) rest (appendBound acc (f source) fromAcc (fromRest source Here))
+        (\next, there => fromRest next (There there)) v found
