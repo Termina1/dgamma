@@ -94,3 +94,9 @@ exchangeBearingOrder {marked} (ExchangeFree [] left right back (Right free)) =
 exchangeBearingOrder {marked} (ExchangeFree (x :: front) left right back allowed) =
   bearingCongTail marked x {xs = front ++ (left :: right :: back)} {ys = front ++ (right :: left :: back)}
     (exchangeBearingOrder (ExchangeFree front left right back allowed))
+
+export
+0 pathBearingOrder : {a : Type} -> {marked : a -> Bool} -> {source, goal : List a} ->
+  StablePath marked source goal -> bearingOrder marked source = bearingOrder marked goal
+pathBearingOrder AlignmentDone = Refl
+pathBearingOrder (AlignmentNext step rest) = trans (exchangeBearingOrder step) (pathBearingOrder rest)
