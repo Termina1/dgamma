@@ -141,3 +141,66 @@ frontReadsCheckedChain {name} {key} {world} {error} {value} ne ke whole ordinal 
     (not (rootControlAction action && DGamma.CP5AvailabilityAwarePlacement.rootInputAtSource name key world error value ne action source &&
       originForced ne ke whole (rootOriginAt ne (actionOwner action) ordinal (scanRootCatalog 0 whole)))))
     (frontReadsCheckedChain ne ke whole (S ordinal) (seen || isLifecycleAction action) tail)
+
+||| No front-normal or never-retired premise at the target. Actual prefix
+||| and suffix have owned/native labels, and all three births use the
+||| checked compact catalog/anchor observations at the exact same cursor.
+export
+0 compactCursorFrontBits : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor, seed, second, third : name} ->
+  {a, b, d : Component key value world error} -> {r : Nat} ->
+  {initial, boundary, first : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history) ->
+  (ready : ReleaseCompletePrefix name key world error value ne ke actor a base) ->
+  (0 seedCheck : checkedApplyAction @{ne} @{ke} (OInsert seed Root a) boundary = Just (OInsertTag, first)) ->
+  (0 skipSecond : (s : Nat) -> scanReleaseOrdinals ne ke b 0 s base = []) ->
+  (0 skipThird : (s : Nat) -> scanReleaseOrdinals ne ke d 0 s base = []) ->
+  (run : TwoBirthRun name key world error value ne ke second third actor b d 0 0 r first) ->
+  (0 before2 : Not (second = seed)) -> (0 before3a : Not (third = seed)) -> (0 before3b : Not (third = second)) ->
+  scanFrontDisposition ne ke (measuredCursorTrail {seed} {seedComp = a} base seedCheck skipSecond skipThird run) 0 False
+    (measuredCursorTrail {seed} {seedComp = a} base seedCheck skipSecond skipThird run) = (True, True)
+compactCursorFrontBits {name} {key} {world} {error} {value} {ne} {ke} {actor} {seed} {second} {third}
+  {a} {b} {d} {r} {boundary} {history} base ready seedCheck skipSecond skipThird
+  (MkTwoBirthRun _ _ _ a3 ending _ (RetireEmpty old) check2 _ (RetireEmpty next) check3 tail retired) before2 before3a before3b =
+  trans (frontReadsCheckedChain ne ke whole 0 False whole)
+    (trans (sym (frontReadsCheckedChain ne ke whole 0 False (appendAvailability base allBirths)))
+      (frontAcrossOwnedPrefix ne ke actor whole 0 False base allBirths (releasePrefixOwned ready)
+        (\flag => replace {p = \n => scanFrontDisposition ne ke whole n flag allBirths = (True, True)}
+          (sym (plusZeroRightNeutral cut)) (finish flag))))
+  where
+    0 run : TwoBirthRun name key world error value ne ke second third actor b d 0 0 r old
+    run = MkTwoBirthRun old next next a3 ending NoTransitions (RetireEmpty old) check2 NoTransitions (RetireEmpty next) check3 tail retired
+    0 e1 : Transition boundary old
+    e1 = Fired ne ke (OInsert seed Root a) OInsertTag seedCheck
+    0 e2 : Transition old next
+    e2 = Fired ne ke (OInsert second Root b) OInsertTag check2
+    0 e3 : Transition next a3
+    e3 = Fired ne ke (OInsert third Root d) OInsertTag check3
+    0 lastBirth : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (MoreTransitions e3 tail)
+    lastBirth = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep next e3 tail (retireSpineTrail retired)
+    0 twoBirths : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (MoreTransitions e2 (MoreTransitions e3 tail))
+    twoBirths = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep old e2 (MoreTransitions e3 tail) lastBirth
+    0 allBirths : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (MoreTransitions e1 (MoreTransitions e2 (MoreTransitions e3 tail)))
+    allBirths = DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep boundary e1 (MoreTransitions e2 (MoreTransitions e3 tail)) twoBirths
+    0 whole : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value
+      (appendTransitions history (MoreTransitions e1 (twoRunTrace run)))
+    whole = measuredCursorTrail {seed} {seedComp = a} base seedCheck skipSecond skipThird run
+    0 cut : Nat
+    cut = transitionCount history
+    0 catalog : scanRootCatalog 0 whole =
+      [MkRootCatalogEntry cut seed a, MkRootCatalogEntry (S cut) second b, MkRootCatalogEntry (S (S cut)) third d]
+    catalog = trans (twoDelayCatalog {ne} {ke} {seed} {second} {third} {owner = actor} {seedComp = a} {secondComp = b} {thirdComp = d}
+        base ready seedCheck skipSecond skipThird run)
+      (cong (\c => [MkRootCatalogEntry c seed a, MkRootCatalogEntry (S c) second b, MkRootCatalogEntry (S (S c)) third d])
+        (sym (releaseCompletesPrefix ready)))
+    0 each : (item : RootCatalogEntry name key world error value) -> (0 appears : Elem item (scanRootCatalog 0 whole)) ->
+      anchorOf ne ke whole (catalogOrdinal item) = Just cut
+    each item appears = trans (nativeGroupCommonAnchor {ne} {ke} {seed} {owner = actor} {seedComp = a} base ready seedCheck
+        (twoRunObservation base skipSecond skipThird run) item appears) (cong Just (sym (releaseCompletesPrefix ready)))
+    0 finish : (seen : Bool) -> scanFrontDisposition ne ke whole cut seen allBirths = (True, True)
+    finish seen = case compactForcedOrigins ne ke seed second third a b d cut whole before2 before3a before3b catalog each of
+      (one, two, three) => trans (frontForcedBirthStep ne ke seed a whole cut seen seedCheck twoBirths one)
+        (trans (frontForcedBirthStep ne ke second b whole (S cut) seen check2 lastBirth two)
+          (trans (frontForcedBirthStep ne ke third d whole (S (S cut)) seen check3 (retireSpineTrail retired) three)
+            (frontOwnedTail ne ke actor whole (S (S (S cut))) seen (retireSpineTrail retired) (retireSpineOwned retired))))
