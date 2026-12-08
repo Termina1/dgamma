@@ -142,3 +142,21 @@ public export
   StableSchedule ne ke owner eligible base m (MoreTransitions edge tail)
 applyStableHead (WaitHead edge) tail = StableWait edge tail
 applyStableHead (BirthHead root comp checked noRelease foreign separate) tail = StableBirth root comp checked noRelease foreign separate tail
+
+||| Holding the same earlier delay fixed adds the SAME number of later
+||| births on each side. Holding an earlier birth fixed adds no delay.
+export
+0 headPreservesOne : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n, m : Nat} ->
+  {initial, boundary, first, mid, leftEnd, rightEnd : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {edge : Transition first mid} -> {left : Transitions mid leftEnd} -> {right : Transitions mid rightEnd} ->
+  (frame : StableHead ne ke owner eligible base n m edge) ->
+  (before : StableSchedule ne ke owner eligible base n left) -> (afterRun : StableSchedule ne ke owner eligible base n right) ->
+  stableDelaySum before = S (stableDelaySum afterRun) ->
+  stableDelaySum (applyStableHead frame before) = S (stableDelaySum (applyStableHead frame afterRun))
+headPreservesOne {n} (WaitHead edge) before afterRun one = trans (waitSum edge before)
+  (trans (cong (n +) one) (trans (sym (plusSuccRightSucc n (stableDelaySum afterRun))) (cong S (sym (waitSum edge afterRun)))))
+headPreservesOne {first} {mid} (BirthHead root comp checked noRelease foreign separate) before afterRun one =
+  trans (birthSum {first} {mid} root comp checked noRelease foreign separate before)
+    (trans one (cong S (sym (birthSum {first} {mid} root comp checked noRelease foreign separate afterRun))))
