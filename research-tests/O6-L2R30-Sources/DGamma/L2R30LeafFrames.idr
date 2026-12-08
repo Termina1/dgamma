@@ -43,3 +43,26 @@ export
 readyLeafAfterDelete ne owner child removed source apart (MkReadyLeaf fiber found parent retired inactive empty) =
   MkReadyLeaf fiber (trans (lookupDeleteOther @{ne} child removed apart source) found) parent retired inactive
     (hasChildDeleteFalse ne child removed source empty)
+
+||| The original second Remove's observed guard can be pulled back across
+||| a preceding distinct deletion if B was already a leaf at the source.
+export
+0 removeBackAcrossDelete : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (child, foreign : name) -> (ambient : world) ->
+  (source : Registry name key value world error) ->
+  (0 apart : Not (child = foreign)) ->
+  (0 leaf : hasChild {name} {key} {world} {error} {value} @{ne} child source = False) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  {tag : RuleTag} -> {target : SystemState name key value world error} ->
+  (0 original : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (ORemove child)
+    (MkSystemState ambient (deleteBinding @{ne} foreign source)) = Just (tag, target)) ->
+  checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (ORemove child) (MkSystemState ambient source) =
+    Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} child source))
+removeBackAcrossDelete ne ke child foreign ambient source apart leaf valid {tag} {target} original =
+  case removeSuccessView ne ke child ambient (deleteBinding @{ne} foreign source) tag target
+    (checkedActionProjects ne ke (ORemove child) _ target tag original) of
+    MkRemoveSuccessView fiber found guard empty =>
+      checkedFromRaw ne ke (ORemove child) _ _ ORemoveTag valid
+        (removeAtPresent ne ke child ambient source fiber
+          (trans (sym (lookupDeleteOther @{ne} child foreign apart source)) found)
+          (removalGuardWithChildlessness fiber _ _ empty leaf guard))
