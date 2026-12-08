@@ -12,6 +12,7 @@ import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.L2R5Extensional
 import DGamma.L2R5ExtensionalRetire
+import DGamma.L2R6ForcedScan
 import DGamma.L2R6Iteration
 import DGamma.L2R8NativeWords
 import DGamma.L2R13InsertExtensional
@@ -19,6 +20,7 @@ import DGamma.L2R20RetireSquare
 import DGamma.L2R20RetireSpine
 import DGamma.L2R22ArbitraryGroup
 import DGamma.L2R23GuardFrame
+import DGamma.L2R23ChainWord
 import Data.List
 import Data.Maybe
 import Decidable.Equality
@@ -61,3 +63,21 @@ record ReplayedGroupTail (name, key, world, error : Type) (value : key -> Type)
   0 replayedGroupExternal : SameExternalOrchestration ne original replayedGroupTrace
   0 replayedGroupEndpoint : RegistryExtensional name key world error value ne oldEnd replayedGroupEnd
   0 replayedGroupValid : registryWellFormed @{ne} @{ke} replayedGroupEnd = True
+
+||| An armed replay owns every copied birth and every intervening Retire.
+||| Its label equation is on the actual indexed transitions. This avoids
+||| requiring reduction of an independently supplied availability reifier.
+public export
+record NativeGroupReplay (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (owner : name)
+  {initial, boundary, oldFirst, oldEnd, current : SystemState name key value world error}
+  {pre : Transitions initial boundary} (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre)
+  (0 original : Transitions oldFirst oldEnd) where
+  constructor MkNativeGroupReplay
+  copiedGroupEnd : SystemState name key value world error
+  copiedGroupTrace : Transitions current copiedGroupEnd
+  copiedGroupRun : OrderedGroupTail ne ke owner base copiedGroupTrace
+  0 copiedGroupWord : chainWord original = chainWord copiedGroupTrace
+  0 copiedGroupExternal : SameExternalOrchestration ne original copiedGroupTrace
+  0 copiedGroupEndpoint : RegistryExtensional name key world error value ne oldEnd copiedGroupEnd
+  0 copiedGroupValid : registryWellFormed @{ne} @{ke} copiedGroupEnd = True
