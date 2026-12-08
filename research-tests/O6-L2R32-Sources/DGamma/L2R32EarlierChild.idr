@@ -62,3 +62,32 @@ earlierLocatedChildren =
      (MoreTransitions (registeredEdge 0) (MoreTransitions (registeredEdge 1) (MoreTransitions (registeredEdge 2)
        (MoreTransitions (registeredEdge 3) NoTransitions))))
      (registeredEdge 4) (MoreTransitions (registeredEdge 5) (MoreTransitions earlierChildBegins NoTransitions)) Refl Refl)
+
+||| Earlier endpoint inversion by actual lookup membership. A surviving
+||| ChildOf cell is one of the two real registrations, with parent 0.
+export
+0 earlierChildSources : (n, parent : Nat) -> (fiber : Fiber Nat Bool (\k => Unit) Unit String) ->
+  (0 found : lookupFiber @{fst fixtureDictionaries} n (registry earlierChildBranchEnd) = Just fiber) ->
+  (0 declared : fiberParent fiber = ChildOf parent) -> Either (n = 1, parent = 0) (n = 2, parent = 0)
+earlierChildSources n parent fiber found declared =
+  pick (registryFibers {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} (registry earlierChildBranchEnd))
+    allSources (lookupFiberInRegistryEntries (fst fixtureDictionaries) (registry earlierChildBranchEnd) n fiber found) declared
+  where
+    property : Binding Nat (FiberAt Nat Bool (\k => Unit) Unit String) -> Type
+    property (Bind actor localFiber) = fiberParent localFiber = ChildOf parent -> Either (actor = 1, parent = 0) (actor = 2, parent = 0)
+    givenParent : Parent Nat -> Nat
+    givenParent Root = 0
+    givenParent (ChildOf p) = p
+    0 bSource : ChildOf (the Nat 0) = ChildOf parent -> Either (the Nat 2 = 1, parent = 0) (the Nat 2 = 2, parent = 0)
+    bSource eq = Right (Refl, sym (cong givenParent eq))
+    0 aSource : ChildOf (the Nat 0) = ChildOf parent -> Either (the Nat 1 = 1, parent = 0) (the Nat 1 = 2, parent = 0)
+    aSource eq = Left (Refl, sym (cong givenParent eq))
+    0 rootSource : Root {name = Nat} = ChildOf parent -> Either (the Nat 0 = 1, parent = 0) (the Nat 0 = 2, parent = 0)
+    rootSource eq = case eq of Refl impossible
+    0 allSources : All property (registryFibers {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} (registry earlierChildBranchEnd))
+    allSources = (\parentEq => bSource parentEq) :: (\parentEq => aSource parentEq) :: (\parentEq => rootSource parentEq) :: []
+    0 pick : (entries : List (Binding Nat (FiberAt Nat Bool (\k => Unit) Unit String))) -> (0 cases : All property entries) ->
+      (0 present : Elem (Bind n fiber) entries) -> fiberParent fiber = ChildOf parent -> Either (n = 1, parent = 0) (n = 2, parent = 0)
+    pick [] [] present eq = absurd present
+    pick (_ :: rest) (here :: _) Here eq = here eq
+    pick (_ :: rest) (_ :: later) (There present) eq = pick rest later present eq
