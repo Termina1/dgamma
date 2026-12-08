@@ -11,6 +11,12 @@ import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R6ForcedScan
 import DGamma.L2R20RetireSquare
 import DGamma.L2R22ArbitraryGroup
+import Prelude.EqOrd
+import DGamma.L2R5RootCatalog
+import DGamma.L2R20RetireSpine
+import Data.Bool
+import Data.List.Elem
+import Data.Nat
 import Data.List
 import Data.Maybe
 import Decidable.Equality
@@ -84,3 +90,25 @@ data StableSchedule : {name, key, world, error : Type} -> {value : key -> Type} 
     (0 foreign : Not (owner = root)) -> (0 separate : (child : name) -> eligible child -> Not (child = root)) ->
     StableSchedule ne ke owner eligible base n rest ->
     StableSchedule ne ke owner eligible base (S n) (MoreTransitions (Fired {before = first} {afterState = mid} ne ke (OInsert root Root comp) OInsertTag checked) rest)
+
+||| Produce both the exact trail and its scan capital at every cursor. A
+||| delayed Retire has an actual source; it contributes one physical slot
+||| and neither a root catalog entry nor a release ordinal.
+export
+0 observeStableSchedule : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} -> {n : Nat} ->
+  {initial, boundary, first, last : SystemState name key value world error} ->
+  {history : Transitions initial boundary} -> {trace : Transitions first last} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  StableSchedule ne ke owner eligible base n trace -> ObservedGroupTail name key world error value ne ke base trace
+observeStableSchedule (StableEnd state) = MkObservedGroupTail (DGamma.CP5AvailabilityAwarePlacement.AvailabilityEnd state)
+  (\_, _, _ => Refl) (\_, _, member => absurd member)
+observeStableSchedule (StableWait {first} {rest} edge more) = case observeStableSchedule more of
+  MkObservedGroupTail tail silent index => MkObservedGroupTail
+    (DGamma.CP5AvailabilityAwarePlacement.AvailabilityStep first (delayEdge edge) rest tail)
+    (\observing, offset, bound => rewrite andFalseFalse (offset < bound) in silent observing (S offset) bound)
+    (\offset, entry, member => case index (S offset) entry member of
+      (laterBound, absent) => (lteSuccLeft laterBound, absent))
+observeStableSchedule {ne} {ke} {owner} {base} (StableBirth {first} root comp checked noRelease foreign separate more) =
+  observeDelayedBirth {nameEq = ne} {keyEq = ke} {root} {owner} {base} comp (RetireEmpty first) checked noRelease
+    (observeStableSchedule more)
