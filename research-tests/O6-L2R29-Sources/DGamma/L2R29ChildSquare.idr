@@ -40,3 +40,14 @@ record InternalControlSquare (name, key, world, error : Type) (value : key -> Ty
     (MoreTransitions oppositeFirst (MoreTransitions oppositeSecond NoTransitions))
   0 squareObservation : runtimeSnapshot originalEnd = runtimeSnapshot oppositeEnd
   0 squarePreservesEndpoint : RegistryExtensional name key world error value ne originalEnd oppositeEnd
+
+||| A present independently observed sibling can be retired now. No target
+||| equation or target validity is an input.
+export
+0 retireAtPresent : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) -> (ambient : world) ->
+  (source : Registry name key value world error) -> (fiber : Fiber name key value world error) ->
+  (0 found : lookupFiber {name} {key} {world} {error} {value} @{ne} actor source = Just fiber) ->
+  applyAction {name} {key} {world} {error} {value} @{ne} @{ke} (ORetire actor) (MkSystemState ambient source) =
+    Just (ORetireTag, MkSystemState ambient (replaceBinding @{ne} actor (retireFiber fiber) source))
+retireAtPresent ne ke actor ambient source fiber found = rewrite found in Refl
