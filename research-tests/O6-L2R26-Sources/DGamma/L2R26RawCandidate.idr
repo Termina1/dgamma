@@ -145,3 +145,24 @@ candidateChild1BirthRelease trail labels = observeRawBirthRelease (fst fixtureDi
   where
     0 apart : Not (the Nat 1 = 0)
     apart Refl impossible
+
+||| Second attained raw release: Child2 actually allocated at 2; its
+||| immutable parent0 and [False] survive to the independent Remove2 at 10.
+export
+0 candidateChild2BirthRelease : {last : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {run : Transitions (initializerState 0) last} ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace Nat Bool Unit String (\key => Unit) run) ->
+  (0 labels : nativeActionWord trail = rawAlternativeWord) ->
+  RawBirthRelease Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) 2 0 (anchorComponent False) run 2 10
+candidateChild2BirthRelease trail labels = observeRawBirthRelease (fst fixtureDictionaries) 2 0 (anchorComponent False)
+  trail rawAlternativeWord labels [OInsert 0 Root (smallComponent False), OInsert 3 (ChildOf 0) (smallComponent False)]
+  [OInsert 1 (ChildOf 0) (anchorComponent True), LBegin 0, LAdvance 0, ORetire 1, ORemove 1, ORetire 2,
+    OInsert 4 Root (anchorComponent True)] 10 Refl Refl Refl [Left apartOne, Left apartZero, Left apartZero,
+    Left apartOne, Left apartOne, Right Refl, Left apartFour]
+  where
+    0 apartZero : Not (the Nat 2 = 0)
+    apartZero Refl impossible
+    0 apartOne : Not (the Nat 2 = 1)
+    apartOne Refl impossible
+    0 apartFour : Not (the Nat 2 = 4)
+    apartFour Refl impossible
