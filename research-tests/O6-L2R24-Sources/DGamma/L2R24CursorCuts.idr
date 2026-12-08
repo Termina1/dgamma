@@ -101,3 +101,22 @@ thirdCursorBirth {name} {key} {world} {error} {value} {ne} {ke} {second} {third}
     0 count : transitionCount pre = p + S q
     count = trans (releaseAppendCount (beforeSecondTrace run) (MoreTransitions e2 (beforeThirdTrace run)))
       (cong2 (\a,b => a + S b) (fst (chainRetireGap secondComp 0 (beforeSecondRun run))) (fst (chainRetireGap thirdComp 0 (beforeThirdRun run))))
+
+||| The old second-root move crosses the last actual child Retire of the
+||| first gap. Later births remain in the authenticated old suffix.
+export
+0 secondCursorCross : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {second, third, owner : name} ->
+  {secondComp, thirdComp : Component key value world error} -> {p, q, r : Nat} ->
+  {first : SystemState name key value world error} ->
+  (run : TwoBirthRun name key world error value ne ke second third owner secondComp thirdComp (S p) q r first) ->
+  CursorCross name key world error value ne ke second owner secondComp (twoRunTrace run) p
+secondCursorCross {name} {key} {world} {error} {value} {ne} {ke} {second} {third} {secondComp} {thirdComp}
+  (MkTwoBirthRun source2 born2 source3 born3 ending _ (RetireSnoc {cut} {pre = earlierTrace} earlier crossed) late gap _ nextCheck tail retired) =
+  MkCursorCross cut source2 born2 earlierTrace crossed post late
+    (sym (appendTransitionsAssociative earlierTrace (MoreTransitions (foreignRetireEdge crossed) NoTransitions)
+      (MoreTransitions (Fired ne ke (OInsert second Root secondComp) OInsertTag late) post)))
+    (fst (chainRetireGap secondComp 0 earlier))
+  where
+    0 post : Transitions born2 ending
+    post = appendTransitions gap (MoreTransitions (Fired ne ke (OInsert third Root thirdComp) OInsertTag nextCheck) tail)
