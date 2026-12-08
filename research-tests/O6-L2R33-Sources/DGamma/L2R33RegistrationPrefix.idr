@@ -106,3 +106,21 @@ headIndex (mid ** (step, _)) = (mid ** step)
   (mid : SystemState name key value world error ** (Transition first mid, Transitions mid final)) ->
   (mid : SystemState name key value world error ** Transitions mid final)
 tailIndex (mid ** (_, rest)) = (mid ** rest)
+
+headAtTarget : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 middle, final : SystemState name key value world error} ->
+  {0 child, parent : name} -> {0 component : Component key value world error} ->
+  (before, after : SystemState name key value world error) ->
+  (birth : Transition before after) -> {0 head : Transition before middle} ->
+  (tail : Transitions middle final) ->
+  (0 sameHead : (the (mid : SystemState name key value world error ** Transition before mid) (after ** birth)) = (middle ** head)) ->
+  (0 label : transitionAction birth = OInsert child (ChildOf parent) component) ->
+  (occ : LocatedGeneratedRegistration child parent component (MoreTransitions head tail) ** registrationOrdinal occ = 0)
+headAtTarget {name} {key} {world} {error} {value} {final} {child} {parent} {component}
+  before after birth tail sameHead label =
+  (replace {p = result} sameHead (\remaining =>
+    (MkLocatedGeneratedRegistration before after NoTransitions birth remaining label Refl ** Refl))) tail
+  where
+    0 result : (mid : SystemState name key value world error ** Transition before mid) -> Type
+    result (mid ** step) = (remaining : Transitions mid final) ->
+      (occ : LocatedGeneratedRegistration child parent component (MoreTransitions step remaining) ** registrationOrdinal occ = 0)
