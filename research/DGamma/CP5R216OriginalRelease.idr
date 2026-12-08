@@ -55,3 +55,12 @@ export
 alignedBeforePhysicalHit {name} {key} {world} {error} {value} {nameEq} {keyEq} hit aligned =
   fst (alignedAppendSplit (beforeActionOccurrence hit) (MoreTransitions (locatedTransition hit) (afterActionOccurrence hit))
     (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym (actionOccurrenceDecomposition hit)) aligned))
+
+0 asLocatedChildBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  {child, owner : name} -> {component : Component key value world error} ->
+  (located : LocatedActionOccurrence (OInsert child (ChildOf owner) component) trace) ->
+  (birth : LocatedGeneratedRegistration child owner component trace ** registrationOrdinal birth = locatedActionOrdinal located)
+asLocatedChildBirth (MkLocatedActionOccurrence before after prior step later exact split) =
+  (MkLocatedGeneratedRegistration before after prior step later exact split ** Refl)
