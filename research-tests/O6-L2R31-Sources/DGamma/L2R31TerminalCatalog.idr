@@ -45,3 +45,14 @@ rootRouteCatalogSplit ne ke reader {pre} base {roots} route =
     (cong (scanRootCatalog 0 base ++) (trans
       (fst (rootRouteScans ne ke reader (transitionCount pre + 0) 0 route))
       (cong (\off => rootSpecCatalog off roots) (plusZeroRightNeutral (transitionCount pre)))))
+
+||| Every root assigned by the consecutive route catalog is at/after start.
+export
+0 rootSpecAtOrAfter : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (start : Nat) -> (roots : List (name, Component key value world error)) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (rootSpecCatalog start roots)) -> LTE start (catalogOrdinal entry)
+rootSpecAtOrAfter start [] entry member = absurd member
+rootSpecAtOrAfter start ((root, comp) :: tail) _ Here = reflexive
+rootSpecAtOrAfter start ((root, comp) :: tail) entry (There later) =
+  lteSuccLeft (rootSpecAtOrAfter (S start) tail entry later)
