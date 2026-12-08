@@ -21,6 +21,7 @@ import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import DGamma.R213TwoProvisionSanction
 import DGamma.R214bPairClosed
+import DGamma.R216NativeReleaseFixture
 import Data.List
 import Data.List.Elem
 import Data.Nat
@@ -67,3 +68,27 @@ r216NativePassage =
             (MoreTransitions (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORetire 6) ORetireTag Refl) NoTransitions))))
     later : Transitions (r213PairCut 11) (r213PairCut 18)
     later = appendTransitions (licensedTrace r213PairRightCore) (licensedTrace r213PairRightTail)
+
+||| Both actually retained releases on the produced, nonidentity replay.
+||| No target location, generation lookup at end, or ordering is supplied.
+export
+0 r216NativePassageRetainsPair :
+  (finalState : SystemState Nat ToyKey ToyValue ToyRuntime String **
+   reached : Transitions (r213PairCut 0) finalState **
+   path : FiniteAdjacentSwapDerivation Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+     (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan) reached **
+   l : LocatedActionOccurrence (ORemove (the Nat 5)) reached **
+   r : LocatedActionOccurrence (ORemove (the Nat 1)) reached **
+   (locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence path) l) = 6,
+    locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence path) r) = 14,
+    LT (locatedActionOrdinal l) (locatedActionOrdinal r)))
+r216NativePassageRetainsPair =
+  case r216NativePassage of
+    (finalState ** reached ** path ** (admitted, _, _)) => case r216ExactLeftRemove of
+      (leftHit ** leftAt) => case r216ExactRightRemove of
+        (rightHit ** rightAt) => case forwardOrderedRemovePair path admitted leftHit rightHit
+          (replace {p = \n => LT n (locatedActionOrdinal rightHit)} (sym leftAt)
+            (replace {p = LT 6} (sym rightAt) (the (LT 6 14) %search))) of
+          (movedLeft ** movedRight ** (firstOrigin, secondOrigin, ordered)) =>
+            (finalState ** reached ** path ** movedLeft ** movedRight **
+              (trans firstOrigin leftAt, trans secondOrigin rightAt, ordered))
