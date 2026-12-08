@@ -64,3 +64,58 @@ record ActivatedNativeSchedule where
   0 canonicalHealthy : noFailedFibers (canonicalFinal quietSchedule) = True
   0 extendedNoWithdrawnNames : endpointWithdrawnNames (canonicalEndpoint quietSchedule) = []
   0 extendedNoWithdrawnBirths : endpointWithdrawnGenerations (canonicalEndpoint quietSchedule) = []
+
+||| All production fields on the actual original and replayed pair. The
+||| pre-extension research certificates are consumed on this SAME route;
+||| no old auxiliary iteration is inferred from this distinct construction.
+export
+0 makeActivatedNativeSchedule : {0 final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  (0 before : ReachedScheduleCapital final (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route))) ->
+  (next : LeafActivationReplay final) -> ActivatedNativeSchedule
+makeActivatedNativeSchedule {final} route before next =
+  MkActivatedNativeSchedule schedule (fst facts) (fst (snd facts)) (fst (snd (snd facts))) (snd (snd (snd facts)))
+    (fst withdrawals) (snd withdrawals)
+  where
+    0 past : Transitions (registeredState 0) final
+    past = appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace route)
+    0 extra : LeafActivations final
+    extra = leafReplay next
+    0 end : SystemState Nat Bool (\key => Unit) Unit String
+    end = afterFinish5 extra
+    0 full : Transitions (registeredState 0) end
+    full = appendTransitions past (activationTrace extra)
+    0 inputsAndPlacement : DGamma.CP3.CanonicalInputPlacement Nat Bool Unit String (\k => Unit)
+      (fst fixtureDictionaries) (snd fixtureDictionaries) (activationCut 4) [0,4,5] extendedRegisteredRun full
+    inputsAndPlacement = extendedProductionPlacement past (reachedPlacement before) extra
+    0 previouslyCovered : LifecycleActorsCovered [0] past
+    previouslyCovered = reachedBeforeLeafCoverage route
+    0 blocks : ThreeBlocks full
+    blocks = formThreeBlocks past (reachedParentOpening route (terminalActorActive (reachedTerminal before)))
+      previouslyCovered extra (observeReachedLeafBlocks next)
+    0 endpoint : CanonicalEndpointRelation Nat Bool Unit String (\k => Unit)
+      (fst fixtureDictionaries) (snd fixtureDictionaries) (activationCut 4) end
+    endpoint = extensionalCanonicalEndpoint (fst fixtureDictionaries) (snd fixtureDictionaries) (activationCut 4) end (extendedEndpointsObserved next)
+    0 withdrawals : (endpointWithdrawnNames endpoint = [], endpointWithdrawnGenerations endpoint = [])
+    withdrawals = extensionalWithdrawalLists (fst fixtureDictionaries) (snd fixtureDictionaries) (activationCut 4) end (extendedEndpointsObserved next)
+    0 history : CanonicalRegistrationCorrespondence extendedRegisteredRun full (endpointWithdrawnGenerations endpoint)
+    history = replace {p = CanonicalRegistrationCorrespondence extendedRegisteredRun full} (sym (snd withdrawals))
+      (extendedReachedRegistration route (activationTrace nativeOriginalActivation) (activationTrace extra)
+        (noActivationChildBirth nativeOriginalActivation) (noActivationChildBirth extra))
+    0 facts :
+      (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (activationCut 4) = True,
+       noFailedFibers (activationCut 4) = True,
+       quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} end = True, noFailedFibers end = True)
+    facts = bothActivatedQuiet next
+    0 schedule : CanonicalSchedule Nat Bool Unit String (\k => Unit) registeredProtocol
+      (fst fixtureDictionaries) (snd fixtureDictionaries) extendedRegisteredRun
+    schedule = MkCanonicalSchedule end full (placementExternalInputsSame inputsAndPlacement)
+      (appendRecoveryFreeDiscipline (activationTrace nativeOriginalActivation) (activationNoRecovery nativeOriginalActivation)
+        (reachedOriginalDiscipline before) (activationDiscipline registeredProtocol nativeOriginalActivation))
+      (appendRecoveryFreeDiscipline (activationTrace extra) (activationNoRecovery extra)
+        (terminalDiscipline (reachedTerminal before)) (activationDiscipline registeredProtocol extra))
+      [0,4,5] activatedOriginalLinearizes (blockFromOrder blocks)
+      (blockOrderFromSupport blocks (orderUnique activatedOriginalLinearizes))
+      (extendReachedCoverage previouslyCovered extra) inputsAndPlacement endpoint history
