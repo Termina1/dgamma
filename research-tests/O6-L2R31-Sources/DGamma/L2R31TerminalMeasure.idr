@@ -166,3 +166,22 @@ targetOnTerminalRootRoute {name} {key} {world} {error} {value} ne ke seed comp {
       rewrite sym (rootSpecPhysicalRank cut ((seed, comp) :: roots) entry member) in
         maxKeepsLargerLeft ordinal (fromMaybe 0 (lastReleaseCut (map catalogOrdinal (scanRootCatalog 0 base))))
           (transitive (prefixOrdinalMaximum cut (scanRootCatalog 0 base) (catalogBirthBeforeEnd base)) lower)
+
+||| Exact target on the scanned episode tape itself, not just a finite
+||| enumerator's synthetic route or a lower bound from saturated minus.
+export
+0 targetOnReleasedEpisode : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  (entry : RootCatalogEntry name key world error value) ->
+  (0 member : Elem entry (rootSpecCatalog (transitionCount (episodePrefixTrace episode)) ((seed, comp) :: roots))) ->
+  targetPosition ne ke (routedEpisodeTrail ne ke owner comp episode route) (catalogOrdinal entry) = catalogOrdinal entry
+targetOnReleasedEpisode {name} {key} {world} {error} {value} ne ke owner seed comp episode route entry member =
+  trans (cong (\trail => targetPosition ne ke trail (catalogOrdinal entry)) (routedEpisodeTrailEquation ne ke owner comp episode route))
+    (targetOnTerminalRootRoute ne ke seed comp (stemTrail stem) route (stemFinalSlot stem) (stemCutExact stem) (stemReleaseHit stem) entry member)
+  where
+    0 stem : EpisodeNativeStem name key world error value ne ke comp (episodePrefixTrace episode)
+    stem = scanReleasedEpisode ne ke owner comp episode
