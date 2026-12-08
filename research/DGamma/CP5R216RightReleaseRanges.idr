@@ -126,3 +126,16 @@ locateOwnedCoreRemove {name} {key} {world} {error} {value} {nameEq} {child} bloc
                   (sym (plusSuccRightSucc (transitionCount (prefixToBlockOpening block)) (locatedActionOrdinal bodyHit)))
                   (plusLteMonotoneLeft (transitionCount (prefixToBlockOpening block)) _ _ (releaseHitInBounds bodyHit))))) **
             trans globalAt (cong (transitionCount (prefixToBlockOpening block) +) bodyAt))
+
+||| Reclassify the reached native block itself. Do not copy source marks.
+export
+0 classifyReachedNativeBlock :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner trace) ->
+  Either (NoRootOrchestration nameEq (blockBody block))
+    (action : Action name key value world error ** StableFirstRoot name key world error value nameEq (blockBody block) action)
+classifyReachedNativeBlock block =
+  case nativeBlockRootTape block of
+    ([] ** tape) => Left (noRootsFromTape tape)
+    ((head :: tail) ** tape) => Right (head ** firstRootFromTape tape)
