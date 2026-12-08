@@ -33,6 +33,8 @@ import Data.Maybe
 import Data.Nat
 import Decidable.Equality
 
+import DGamma.CP5ConfluenceDeletionChainSpike
+
 %default total
 %unbound_implicits off
 
@@ -93,3 +95,24 @@ licensedALastRootLifetimes run {root} {comp} birth {action} life active owner =
         Left (birthZero, _) => replace {p = \n => LT n (locatedActionOrdinal life)} (sym birthZero) later
         Right (Left (_, rootFour)) => absurd (trans (sym ownerZero) (trans owner rootFour))
         Right (Right (_, rootFive)) => absurd (trans (sym ownerZero) (trans owner rootFive))
+
+||| All FIVE frozen fields discharged on this actual conditioned consumer.
+||| The support state is the genuine R27 endpoint. The produced child
+||| clause holds for any order only because there is no current ChildOf.
+export
+0 licensedALastPlacement : {final : SystemState Nat Bool (\key => Unit) Unit String} -> (order : List Nat) ->
+  (run : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (controlScheduleState False 1))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] final) ->
+  (0 braid : ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 1 (controlScheduleRun False)
+    (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace run))) ->
+  DGamma.CP3.CanonicalInputPlacement Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (registeredState 12) order registeredRun (appendTransitions prefixThroughSiblingRetirements (releaseRouteTrace run))
+licensedALastPlacement order run braid = DGamma.CP3.MkCanonicalInputPlacement
+  (sameExternalOrchestrationTransitiveSpike (fst fixtureDictionaries) (controlScheduleExternal False)
+    (braidExternal (fst fixtureDictionaries) braid))
+  (\birth => fst (licensedALastProductionBirths run birth))
+  (\birth => snd (licensedALastProductionBirths run birth))
+  (\birth, life, lifecycle, owner => licensedALastRootLifetimes run birth life lifecycle owner)
+  (\n, parent, inOrder, fiber, found, declared => case trans (sym (originalEndpointLookupsAreRoots n fiber found)) declared of Refl impossible)
