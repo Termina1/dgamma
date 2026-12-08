@@ -146,3 +146,16 @@ observeStableCell : {name, key, world, error : Type} -> {value : key -> Type} ->
   (slot : Maybe (Fiber name key value world error)) -> StableRootCell slot
 observeStableCell Nothing = SeenNoRootCell (\fiber, found, parent => case found of Refl impossible)
 observeStableCell (Just fiber) = stableCellAtParent fiber (fiberParent fiber) Refl
+
+public export
+data StableRootDecision : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> {before, afterState : SystemState name key value world error} ->
+  Transition before afterState -> Type where
+  NativeRoot : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {before, afterState : SystemState name key value world error} ->
+    {step : Transition before afterState} ->
+    (0 root : RootOrchestrationStep nameEq step) -> StableRootDecision nameEq step
+  NativeInternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {before, afterState : SystemState name key value world error} ->
+    {step : Transition before afterState} ->
+    (0 exclude : Not (RootOrchestrationStep nameEq step)) -> StableRootDecision nameEq step
