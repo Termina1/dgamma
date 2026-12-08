@@ -77,3 +77,34 @@ record NativeSuffixLocation
   between : Transitions pivot (actionBeforeState occ)
   0 prefixSplit : appendTransitions past between = beforeActionOccurrence occ
   0 suffixSplit : appendTransitions between (MoreTransitions (locatedTransition occ) (afterActionOccurrence occ)) = tail
+
+||| Locate an actual native occurrence in the suffix at/after the cut.
+export
+0 nativeLocationInSuffix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, pivot, final : SystemState name key value world error} ->
+  (past : Transitions initial pivot) -> (tail : Transitions pivot final) ->
+  {action : Action name key value world error} ->
+  (occ : LocatedActionOccurrence action (appendTransitions past tail)) ->
+  (0 atOrAfter : LTE (transitionCount past) (locatedActionOrdinal occ)) ->
+  NativeSuffixLocation name key world error value past tail occ
+nativeLocationInSuffix NoTransitions tail occ atOrAfter =
+  MkNativeSuffixLocation (beforeActionOccurrence occ) Refl (actionOccurrenceDecomposition occ)
+nativeLocationInSuffix {name} {key} {world} {error} {value} {initial} {pivot} {final} (MoreTransitions {middle} head rest) tail {action} occ atOrAfter =
+  case one head (appendTransitions rest tail) occ (positive atOrAfter) of
+    MkNativeSuffixLocation between exact readTail =>
+      case nativeLocationInSuffix rest tail (MkLocatedActionOccurrence (actionBeforeState occ) (actionAfterState occ)
+        between (locatedTransition occ) (afterActionOccurrence occ) (locatedAction occ) readTail)
+        (fromLteSucc (replace {p = LTE (S (transitionCount rest))} (sym (cong transitionCount exact)) atOrAfter)) of
+        MkNativeSuffixLocation finalBetween subExact suffixEq =>
+          MkNativeSuffixLocation finalBetween (trans (cong (MoreTransitions head) subExact) exact) suffixEq
+  where
+    0 positive : {a, b : Nat} -> LTE (S a) b -> LTE 1 b
+    positive (LTESucc _) = LTESucc LTEZero
+    0 one : {first, middle, end : SystemState name key value world error} ->
+      (step : Transition first middle) -> (remaining : Transitions middle end) ->
+      (located : LocatedActionOccurrence action (MoreTransitions step remaining)) ->
+      (0 later : LT 0 (locatedActionOrdinal located)) ->
+      NativeSuffixLocation name key world error value (MoreTransitions step NoTransitions) remaining located
+    one step remaining (MkLocatedActionOccurrence before after NoTransitions edge suffix label split) later = absurd later
+    one step remaining (MkLocatedActionOccurrence before after (MoreTransitions prior small) edge suffix label split) later =
+      case split of Refl => MkNativeSuffixLocation small Refl Refl
