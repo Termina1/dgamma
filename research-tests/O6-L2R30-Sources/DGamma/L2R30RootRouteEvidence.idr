@@ -175,3 +175,42 @@ firstRootAfterNativeStem ne ke root comp {pre} prefixTrail {roots} route =
         (earlier ++ (MkRootCatalogEntry (transitionCount pre) root comp :: rootSpecCatalog (S (transitionCount pre)) roots))
     appendHead [] = Here
     appendHead (_ :: tail) = There (appendHead tail)
+
+||| Every root at/after the first post-stem birth inherits the final
+||| physical release maximum, even with multiple independent earlier key
+||| releases and previous catalog roots. The only seed premise is an
+||| actual hit on the original owned stem, at its final edge.
+export
+0 inheritedLastCutForRootRoute : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (root : name) -> (comp : Component key value world error) ->
+  {first, boundary, last : SystemState name key value world error} -> {pre : Transitions first boundary} ->
+  (prefixTrail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value pre) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((root, comp) :: roots) boundary last) ->
+  (release, ordinal : Nat) -> (0 counts : transitionCount pre = S release) ->
+  (0 included : (transitionCount pre <= ordinal) = True) ->
+  (0 hit : Elem release (scanReleaseOrdinals ne ke comp 0 (transitionCount pre) prefixTrail)) ->
+  anchorOf ne ke (appendAvailability prefixTrail (nativeTrailOfChain (rootRouteTrace route))) ordinal = Just (S release)
+inheritedLastCutForRootRoute {name} {key} {world} {error} {value} ne ke root comp {pre} prefixTrail route release ordinal counts included hit =
+  attainedReleaseMaximum release (concatMap scan (filter keep inventory))
+    (nativeFlattenBound scan (\n => LTE n release) (filter keep inventory) bound)
+    (nativeFlattenHit scan (filter keep inventory) (MkRootCatalogEntry (transitionCount pre) root comp)
+      (filterMemberObserved keep (MkRootCatalogEntry (transitionCount pre) root comp)
+        (firstRootAfterNativeStem ne ke root comp prefixTrail route) True included Refl) release
+      (replace {p = Elem release} (sym (releaseScanAcrossRootRoute ne ke comp 0 (transitionCount pre) prefixTrail route)) hit))
+  where
+    keep : RootCatalogEntry name key world error value -> Bool
+    keep entry = catalogOrdinal entry <= ordinal
+    scan : RootCatalogEntry name key world error value -> List Nat
+    scan entry = scanReleaseOrdinals ne ke (catalogComponent entry) 0 (catalogOrdinal entry)
+      (appendAvailability prefixTrail (nativeTrailOfChain (rootRouteTrace route)))
+    0 inventory : List (RootCatalogEntry name key world error value)
+    inventory = scanRootCatalog 0 (appendAvailability prefixTrail (nativeTrailOfChain (rootRouteTrace route)))
+    0 unSucc : {x, y : Nat} -> LT x (S y) -> LTE x y
+    unSucc (LTESucc earlier) = earlier
+    0 bound : (rootEntry : RootCatalogEntry name key world error value) -> (0 kept : Elem rootEntry (filter keep inventory)) ->
+      (n : Nat) -> (0 found : Elem n (scan rootEntry)) -> LTE n release
+    bound rootEntry kept n found = unSucc (replace {p = LT n}
+      (trans (plusZeroRightNeutral (transitionCount pre)) counts)
+      (releaseBeforePhysicalEnd ne ke (catalogComponent rootEntry) 0 (catalogOrdinal rootEntry) prefixTrail n
+        (replace {p = Elem n} (releaseScanAcrossRootRoute ne ke (catalogComponent rootEntry) 0 (catalogOrdinal rootEntry) prefixTrail route) found)))
