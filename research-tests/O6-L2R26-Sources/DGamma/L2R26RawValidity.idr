@@ -25,3 +25,10 @@ data MonitorTargets : {name, key, world, error : Type} -> {value : key -> Type} 
   MonitorNext : {name, key, world, error : Type} -> {value : key -> Type} ->
     {first, mid, last : SystemState name key value world error} -> {later : Transitions mid last} ->
     (edge : Transition first mid) -> (0 valid : TransitionTargetValid edge) -> MonitorTargets later -> MonitorTargets (MoreTransitions edge later)
+
+||| Read each actual evaluator target-admission fact in chronological order.
+export
+0 monitorEveryNativeTarget : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> (run : Transitions first last) -> MonitorTargets run
+monitorEveryNativeTarget NoTransitions = MonitorEmpty
+monitorEveryNativeTarget (MoreTransitions edge later) = MonitorNext edge (checkedTransitionTargetValid edge) (monitorEveryNativeTarget later)
