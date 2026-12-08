@@ -16,6 +16,8 @@ import Data.DPair
 
 import DGamma.Metatheory
 
+import Data.List.Elem
+
 %default total
 %unbound_implicits off
 
@@ -170,3 +172,41 @@ copySharedRegistration {name} {key} {world} {error} {value} (MoreTransitions hea
       (occ : LocatedGeneratedRegistration child parent component run) ->
       registrationOrdinal (prependRegistration edge occ) = S (registrationOrdinal occ)
     prependCount edge (MkLocatedGeneratedRegistration _ _ _ _ _ _ _) = Refl
+
+||| Frozen CP3 tree correspondence for arbitrary exact shared prefixes and
+||| child-birth-free changed suffixes. Its two maps are relevant functions.
+||| Every original generation is accounted for by a same-ordinal twin.
+export
+sharedRegistrationCorrespondence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, cut, originalEnd, canonicalEnd : SystemState name key value world error} ->
+  (shared : Transitions first cut) -> (originalTail : Transitions cut originalEnd) ->
+  (canonicalTail : Transitions cut canonicalEnd) ->
+  (0 originalClean : All (\action => nonChildInsert action = True) (chainWord originalTail)) ->
+  (0 canonicalClean : All (\action => nonChildInsert action = True) (chainWord canonicalTail)) ->
+  CanonicalRegistrationCorrespondence (appendTransitions shared originalTail) (appendTransitions shared canonicalTail) []
+sharedRegistrationCorrespondence {name} {key} {world} {error} {value}
+  shared originalTail canonicalTail originalClean canonicalClean =
+  MkCanonicalRegistrationCorrespondence intoOriginal accounted injective (\_, absent => absurd absent)
+  where
+    intoOriginal : {child, parent : name} -> {component : Component key value world error} ->
+      LocatedGeneratedRegistration child parent component (appendTransitions shared canonicalTail) ->
+      LocatedGeneratedRegistration child parent component (appendTransitions shared originalTail)
+    intoOriginal occ = copiedRegistration (copySharedRegistration shared canonicalTail originalTail canonicalClean occ)
+    0 intoGeneration : {child, parent : name} -> {component : Component key value world error} ->
+      (occ : LocatedGeneratedRegistration child parent component (appendTransitions shared canonicalTail)) ->
+      registrationGeneration (intoOriginal occ) = registrationGeneration occ
+    intoGeneration {child} occ = cong (MkRegistrationGeneration child)
+      (copiedOrdinal (copySharedRegistration shared canonicalTail originalTail canonicalClean occ))
+    accounted : {child, parent : name} -> {component : Component key value world error} ->
+      (occ : LocatedGeneratedRegistration child parent component (appendTransitions shared originalTail)) ->
+      Either (Elem (registrationGeneration occ) [])
+        (copy : LocatedGeneratedRegistration child parent component (appendTransitions shared canonicalTail) **
+         registrationGeneration (intoOriginal copy) = registrationGeneration occ)
+    accounted {child} occ = case copySharedRegistration shared originalTail canonicalTail originalClean occ of
+      MkPrefixRegistrationCopy copy same => Right (copy **
+        trans (intoGeneration copy) (cong (MkRegistrationGeneration child) same))
+    0 injective : {child, parent : name} -> {component : Component key value world error} ->
+      (left, right : LocatedGeneratedRegistration child parent component (appendTransitions shared canonicalTail)) ->
+      registrationGeneration (intoOriginal left) = registrationGeneration (intoOriginal right) ->
+      registrationGeneration left = registrationGeneration right
+    injective left right exact = trans (sym (intoGeneration left)) (trans exact (intoGeneration right))
