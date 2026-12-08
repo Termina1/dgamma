@@ -113,3 +113,16 @@ bearingMemberProjects {x} marked (y :: ys) root (There later) = case markCases (
     (bearingMemberProjects marked ys root later)
   Right bearing => replace {p = Elem x} (sym (bearingConsMarked marked y ys bearing))
     (There (bearingMemberProjects marked ys root later))
+
+export
+0 leftMarkedOrderFromAnchors : {a : Type} -> (idEq : DecEq a) -> (marked : a -> Bool) ->
+  (anchor : a -> Nat) -> (xs, ys : List a) ->
+  ((item : a) -> Elem item xs -> Elem item ys) -> ((item : a) -> Elem item ys -> Elem item xs) ->
+  ((earlier, later : a) -> BeforeIn earlier later (bearingOrder marked xs) -> LT (anchor earlier) (anchor later)) ->
+  ((earlier, later : a) -> BeforeIn earlier later (bearingOrder marked ys) -> LT (anchor earlier) (anchor later)) ->
+  bearingOrder marked xs = bearingOrder marked ys
+leftMarkedOrderFromAnchors idEq marked anchor xs ys to from earlierLeft earlierRight =
+  commonAnchorsDetermineOrder idEq anchor (bearingOrder marked xs) (bearingOrder marked ys)
+    (\item, pos => bearingMemberProjects marked ys (bearingMembershipTrue marked xs pos) (to item (bearingMemberSource marked xs pos)))
+    (\item, pos => bearingMemberProjects marked xs (bearingMembershipTrue marked ys pos) (from item (bearingMemberSource marked ys pos)))
+    earlierLeft earlierRight
