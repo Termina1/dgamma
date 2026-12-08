@@ -9,6 +9,11 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.Effects
+import DGamma.L2R7Classifier
+import DGamma.L2R24CompactFront
+import DGamma.L2R26WordBirth
 import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.L2R2SmallStates
@@ -57,3 +62,14 @@ import Decidable.Equality
 export
 0 rawOriginValid : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} (initializerState 0) = True
 rawOriginValid = Refl
+
+public export
+0 ownRawInitializer : Transitions (initializerState 0) (anchorState 0)
+ownRawInitializer = MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (OInsert 0 Root (smallComponent False)) OInsertTag rawInitRoot)
+  (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (OInsert 3 (ChildOf 0) (smallComponent False)) OInsertTag rawInitChild3)
+    (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (OInsert 2 (ChildOf 0) (anchorComponent False)) OInsertTag rawInitChild2)
+      (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (OInsert 1 (ChildOf 0) (anchorComponent True)) OInsertTag rawInitChild1) NoTransitions)))
