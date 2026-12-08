@@ -55,3 +55,22 @@ productionCutInheritsFailure {name} {key} {world} {error} {value} {first} ne ke 
     andFalseFalse (DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp first)
 productionCutInheritsFailure ne ke comp (MoreTransitions step rest) tail failure (S k) (LTESucc bounded) =
   productionCutInheritsFailure ne ke comp rest tail failure k bounded
+
+||| Evidence about the immediate predecessor, not the current snapshot.
+||| The append index fixes the predecessor's before state and exact edge.
+public export
+data ProductionBirthBarrier : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  {first, current : SystemState name key value world error} -> Transitions first current -> Type where
+  AtProductionOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {comp : Component key value world error} ->
+    {first : SystemState name key value world error} ->
+    ProductionBirthBarrier ne ke comp (NoTransitions {state = first})
+  AfterProductionBarrier : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {comp : Component key value world error} ->
+    {first, before, current : SystemState name key value world error} ->
+    (pre : Transitions first before) -> (edge : Transition before current) ->
+    (0 reason : Either
+      (DGamma.CP3.rootDeclaredProvisionsFree name key world error value ke comp before = False)
+      (DGamma.CP3.rootInputAtSource name key world error value ne (transitionAction edge) before = True)) ->
+    ProductionBirthBarrier ne ke comp (appendTransitions pre (MoreTransitions edge NoTransitions))
