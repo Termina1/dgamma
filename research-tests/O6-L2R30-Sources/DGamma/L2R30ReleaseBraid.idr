@@ -12,6 +12,7 @@ import DGamma.CP4DeletionCommuteCore
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.L2R5Extensional
+import DGamma.L2R10PhaseScan
 import DGamma.L2R29ChildSquare
 import DGamma.L2R30LeafFrames
 import DGamma.L2R30OwnedSquare
@@ -112,3 +113,56 @@ export
     (MkSystemState ambient (deleteBinding @{ne} a (deleteBinding @{ne} b source)))
 exchangedDeletionCut ne ambient source a b apart =
   cong (MkRuntimeSnapshot ambient) (deleteBindingDistinctCommuteBindings ne b a apart source)
+
+||| Cross the actual first pair and replay every later edge at the new
+||| reached cursor. Checks are the producer-owned S9 result. The next
+||| recursive call can keep the *same* first B and operate on its real tail.
+export
+0 frameSiblingCrossing : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (ambient : world) -> (source : Registry name key value world error) ->
+  (a, b : name) -> (0 apart : Not (b = a)) ->
+  {children : List name} -> {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+  (aReady : ReadyLeaf name key world error value ne owner a source) ->
+  (bReady : ReadyLeaf name key world error value ne owner b source) ->
+  (restReady : LeafRoster {name} {key} {world} {error} {value} ne owner source children) ->
+  (0 omitA : Not (Elem a children)) -> (0 omitB : Not (Elem b children)) ->
+  (0 oldA : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke}
+    (ORemove a) (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} a source))) ->
+  (0 oldB : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke}
+    (ORemove b) (MkSystemState ambient (deleteBinding @{ne} a source)) =
+    Just (ORemoveTag, MkSystemState ambient (deleteBinding @{ne} b (deleteBinding @{ne} a source)))) ->
+  (tail : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient
+    (deleteBinding @{ne} b (deleteBinding @{ne} a source)) children roots final) ->
+  (checks : SiblingChecks name key world error value ne ke ambient source a b) ->
+  (destination : SystemState name key value world error **
+    afterFirst : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient (deleteBinding @{ne} b source) (a :: children) roots destination **
+    ReleaseCrossing {name} {key} {world} {error} {value} ne {start = MkSystemState ambient source} {leftEnd = final} {rightEnd = destination}
+      (releaseRouteTrace {name} {key} {world} {error} {value} {ne} {ke} {ambient} {source}
+        (ReleaseStep {source} a oldA (ReleaseStep {source = deleteBinding @{ne} a source} b oldB tail)))
+      (releaseRouteTrace {name} {key} {world} {error} {value} {ne} {ke} {ambient} {source}
+        (ReleaseStep {source} b (checkedEarlyB checks) afterFirst)))
+frameSiblingCrossing {name} {key} {world} {error} {value} ne ke owner ambient source a b apart aReady bReady restReady omitA omitB oldA oldB tail checks =
+  case replayReleaseRoute ne ke owner ambient (deleteBinding @{ne} b (deleteBinding @{ne} a source)) (deleteBinding @{ne} a (deleteBinding @{ne} b source)) tail
+    (rosterAfterDelete ne owner b (deleteBinding @{ne} a source) omitB (rosterAfterDelete ne owner a source omitA restReady))
+    (rosterAfterDelete ne owner a (deleteBinding @{ne} b source) omitA (rosterAfterDelete ne owner b source omitB restReady))
+    localSnapshot
+    (checkedActionTargetValid ne ke (ORemove a) (MkSystemState ambient (deleteBinding @{ne} b source))
+      (MkSystemState ambient (deleteBinding @{ne} a (deleteBinding @{ne} b source))) ORemoveTag (checkedLateA checks)) of
+    (destination ** replay ** (external, output)) =>
+      (destination ** ReleaseStep a (checkedLateA checks) replay **
+        ReleasesCross a b apart (Fired ne ke (ORemove a) ORemoveTag oldA) (Fired ne ke (ORemove b) ORemoveTag oldB) (releaseRouteTrace tail)
+          (Fired ne ke (ORemove b) ORemoveTag (checkedEarlyB checks)) (Fired ne ke (ORemove a) ORemoveTag (checkedLateA checks)) (releaseRouteTrace replay)
+          Refl Refl Refl Refl (internalPairsExternal ne owner
+            (Fired ne ke (ORemove a) ORemoveTag oldA) (Fired ne ke (ORemove b) ORemoveTag oldB)
+            (Fired ne ke (ORemove b) ORemoveTag (checkedEarlyB checks)) (Fired ne ke (ORemove a) ORemoveTag (checkedLateA checks))
+            (readyOwner ne ambient source owner a aReady)
+            (readyOwner ne ambient (deleteBinding @{ne} a source) owner b (readyLeafAfterDelete ne owner b a source apart bReady))
+            (readyOwner ne ambient source owner b bReady)
+            (readyOwner ne ambient (deleteBinding @{ne} b source) owner a (readyLeafAfterDelete ne owner a b source (\eq => apart (sym eq)) aReady)))
+          localSnapshot external output)
+  where
+    0 localSnapshot : runtimeSnapshot {name} {key} {world} {error} {value}
+      (MkSystemState ambient (deleteBinding @{ne} b (deleteBinding @{ne} a source))) =
+      runtimeSnapshot {name} {key} {world} {error} {value}
+        (MkSystemState ambient (deleteBinding @{ne} a (deleteBinding @{ne} b source)))
+    localSnapshot = exchangedDeletionCut ne ambient source a b apart
