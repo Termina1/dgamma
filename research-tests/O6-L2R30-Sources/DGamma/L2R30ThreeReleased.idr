@@ -77,3 +77,7 @@ public export
   [1,2,3] [(4, anchorComponent True), (5, anchorComponent False)] (tripleCut 7)
 tripleOriginal = ReleaseStep 1 Refl (ReleaseStep 2 Refl (ReleaseStep 3 Refl (ReleasesDone
   (RootStep 4 (anchorComponent True) Refl (RootStep 5 (anchorComponent False) Refl RootsDone)))))
+
+public export
+0 tripleAReady : ReadyLeaf Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) 0 1 (registry (tripleCut 2))
+tripleAReady = MkReadyLeaf (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Refl Refl Refl Refl
