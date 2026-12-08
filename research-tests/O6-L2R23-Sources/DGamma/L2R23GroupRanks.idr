@@ -205,3 +205,21 @@ sharedCutFilters {item} pos anchor (entry :: rest) cut chosen chosenCut each =
         (trans (cong (entry ::) sameLater) (sym (filterObservedHead (\e => pos e < chosen) entry rest True actual))),
        trans (filterObservedHead (\e => pos e < chosen && not (anchor (pos e) == anchor chosen)) entry rest False
         (rewrite actual in rewrite same in Refl)) differentLater)
+
+||| The exact target of any root in a compiled strictly ordered same-cut
+||| catalog. The caller supplies only scanner-owned anchors; no rank, lower
+||| bound flag, admitted-motion or destination premise is supplied here.
+export
+0 targetAtNativeRank : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {trace : Transitions initial final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (cut : Nat) ->
+  (trail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value trace) ->
+  (0 allAnchored : (e : RootCatalogEntry name key world error value) -> (0 inCatalog : Elem e (scanRootCatalog 0 trail)) ->
+    anchorOf ne ke trail (catalogOrdinal e) = Just cut) ->
+  (selected : RootCatalogEntry name key world error value) -> (0 member : Elem selected (scanRootCatalog 0 trail)) ->
+  targetPosition ne ke trail (catalogOrdinal selected) = cut + length (earlierInCatalog member)
+targetAtNativeRank ne ke cut trail allAnchored selected member =
+  case sharedCutFilters catalogOrdinal (anchorOf ne ke trail) (scanRootCatalog 0 trail) cut (catalogOrdinal selected)
+    (allAnchored selected member) allAnchored of
+    (sameAnchor, noDifferent) => targetFromObservedRanks ne ke trail (catalogOrdinal selected) cut (earlierInCatalog member)
+      (allAnchored selected member) (trans sameAnchor (filterEarlierRanks selected (nativeSlotOrder 0 trail) member)) noDifferent
