@@ -15,6 +15,9 @@ import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5R216NativeRelease
+import DGamma.CP5O19PhysicalOriginSpike
+import DGamma.CP5RawClosingRankSpike
+import Data.Maybe
 import DGamma.R174O17ProvisionProtocol
 import DGamma.R174O17ProvisionCollisionCandidate
 import DGamma.R213RegistrationSpine
@@ -52,3 +55,20 @@ export
      (locatedActionOrdinal (generatedOccurrence (anchorPacket r216MarkedRight)))
 r216MarkedPairOrdered = anchoredReleasesFollowSupport (licensedTrace r213PairPlan) r213PairDecomposition Here (There Here)
   (BeforeHere Here) r216MarkedLeft r216MarkedRight
+
+||| Select an actual position and authenticate its literal action against the
+||| ordinal evaluator. No value-based search, even on repeated labels.
+export
+0 r216LocatedObserved :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> (trace : Transitions first last) ->
+  (i : Nat) -> LT i (transitionCount trace) -> (action : Action name key value world error) ->
+  rawClosingActionAt name key world error value i trace = Just action ->
+  (hit : LocatedActionOccurrence action trace ** locatedActionOrdinal hit = i)
+r216LocatedObserved {name} {key} {world} {error} {value} trace i bounded action observed =
+  case o19SelectOrdinal trace i bounded of
+    MkO19OccurrenceAt selected (MkLocatedActionOccurrence before after prior step later labelled split) exact =>
+      (MkLocatedActionOccurrence before after prior step later
+        (trans labelled (justInjective (trans (sym (rawClosingActionAtLocated name key world error value trace selected
+          (MkLocatedActionOccurrence before after prior step later labelled split)))
+          (trans (cong (\n => rawClosingActionAt name key world error value n trace) exact) observed)))) split ** exact)
