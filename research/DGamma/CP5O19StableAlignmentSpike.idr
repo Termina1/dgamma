@@ -31,3 +31,10 @@ data StablePath : {a : Type} -> (a -> Bool) -> List a -> List a -> Type where
   AlignmentNext : {a : Type} -> {marked : a -> Bool} -> {source, middle, goal : List a} ->
     StableExchange marked source middle -> StablePath marked middle goal ->
     StablePath marked source goal
+
+export
+underFixedHead : {a : Type} -> {marked : a -> Bool} -> {source, goal : List a} ->
+  (head : a) -> StablePath marked source goal -> StablePath marked (head :: source) (head :: goal)
+underFixedHead head AlignmentDone = AlignmentDone
+underFixedHead head (AlignmentNext (ExchangeFree front left right back allowed) rest) =
+  AlignmentNext (ExchangeFree (head :: front) left right back allowed) (underFixedHead head rest)
