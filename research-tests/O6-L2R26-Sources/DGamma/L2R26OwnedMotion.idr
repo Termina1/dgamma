@@ -241,3 +241,17 @@ exposeOwnedBirth ne ke (StableWait edge more) = case exposeOwnedBirth ne ke more
       MkExposedOwnedBirth movedRoot movedComp early final copyCheck copyRelease copyForeign copySeparate tail suffix outer =>
         MkExposedOwnedBirth movedRoot movedComp early final copyCheck copyRelease copyForeign copySeparate tail suffix
           (appendOwnedMotion (underOwnedHead (WaitHead edge) inner) outer)
+
+||| Constructed compact terminal and the path reaching THAT terminal.
+public export
+record OwnedCompaction (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (owner : name) (eligible : name -> Type)
+  {initial, boundary, first, oldEnd : SystemState name key value world error} {history : Transitions initial boundary}
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history)
+  (n : Nat) {old : Transitions first oldEnd} (source : StableSchedule ne ke owner eligible base n old) where
+  constructor MkOwnedCompaction
+  ownedEnd : SystemState name key value world error
+  ownedTrace : Transitions first ownedEnd
+  ownedSchedule : StableSchedule ne ke owner eligible base n ownedTrace
+  ownedShape : CompactStable ownedSchedule
+  ownedPath : OwnedMotion source ownedSchedule
