@@ -1,0 +1,153 @@
+{
+  "shift": "L2R30",
+  "utc": "2026-12-08T16:26:02.026748+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "fc2377ce345385b21daad288c38c74897f42c9c6",
+  "upstreamAtSeal": "4936a444c92342b78efa2d3467035a873ad31363",
+  "authorityVerbatim": "L2R30 FINAL ACCEPT CHECKED-PARTIAL source fc2377ce. House verified 87 source bindings, 28 receipted rejects, 4 V, 135 fully receipted invocations PLUS one separate rejected S1-1 native start (136 actual starts total; not a PASS, restored, no missing samples invented). Alias preflight gap not a precedent. 15/15 fresh closure of 939 paths/11240 edges, 207 seeds separate, all 2336 archive hashes, protected/census unchanged. Authorize ONE guarded docs/evidence-only seal of exactly ten proposed O6-L2R30-* files/sizes/digests bound by 0e4d0a858fec6ab5cfc62f90e7a8886084cc3c15bb693b57b14c9200f8504d40 plus ONE new research-tests/O6-L2R30-FINAL-GATE.json authority receipt. Scope R17 finite registered-or-raw source-eligible sibling scheduler, G25 jointly certified actual licensed two-child one-hop, S18 two-hop three-child RAW-only, P22 generic proven local attached block and inherited cut, not arbitrary global scanned placement/phase or theorem 73. No source/compile/fetch/push/merge or other changes. Return SHA and stand down.",
+  "proposalSHA256": "0e4d0a858fec6ab5cfc62f90e7a8886084cc3c15bb693b57b14c9200f8504d40",
+  "proposalBytes": 6538,
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R30-CLOSURE-DISPOSITION.json": "200fdf5d7dc6c6106af706684a989218a293b262a86a1fdc2d26fc7fd1557753",
+    "research-tests/O6-L2R30-CLOSURE-PLAN.json": "dc2b5c26cf270867fb2083c7a1652d289b6ab17610786a47855c1d44d3fc006e",
+    "research-tests/O6-L2R30-FINAL-SUMMARY.json": "ded4f23540b80e9c06e3d20e1fed08b9b1825bf6d7c2972aecb6398d0f2554ed",
+    "research-tests/O6-L2R30-GRIND-SHIFT-AUDIT.md": "ba1d268d6a564db212fc11954f1739abace49a47126e6040d328ac20e7212a02",
+    "research-tests/O6-L2R30-PER-MODULE-COSTS.tsv": "e81b793d9546af1c0665bd64c42a33456a27aab4f3943046479232ff49d614a1",
+    "research-tests/O6-L2R30-RAW-EVIDENCE-MANIFEST.json": "c1137656b05c420e4bc27997a67f29088f8ff4e7b24a32306d8729d65b92a834",
+    "research-tests/O6-L2R30-RAW-EVIDENCE.tar.gz": "a98da504f8dc111bd0291e69d77766b3e57d59b0c34a4b635b82c573a7fc6e21",
+    "research-tests/O6-L2R30-SOURCE-RECEIPTS.json": "50cf550f2bd000a61bfabadd3c31313009b69e33e46a677b66cfb357388d8f9c",
+    "research-tests/O6-L2R30-TIER2-STATUS.md": "1453946c47ab1dc0d13938fcafb338a1d9b045f97ed49ea825515cd000081cdb",
+    "research-tests/O6-L2R30-VERIFICATION.json": "efc09875227b8dd3e25815cb9d701f2e985ccbb89b5cf63dddc775200a34ff24"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R30-CLOSURE-DISPOSITION.json": 2162592,
+    "research-tests/O6-L2R30-CLOSURE-PLAN.json": 2250443,
+    "research-tests/O6-L2R30-FINAL-SUMMARY.json": 3531,
+    "research-tests/O6-L2R30-GRIND-SHIFT-AUDIT.md": 12684,
+    "research-tests/O6-L2R30-PER-MODULE-COSTS.tsv": 3993,
+    "research-tests/O6-L2R30-RAW-EVIDENCE-MANIFEST.json": 374857,
+    "research-tests/O6-L2R30-RAW-EVIDENCE.tar.gz": 11315084,
+    "research-tests/O6-L2R30-SOURCE-RECEIPTS.json": 58567,
+    "research-tests/O6-L2R30-TIER2-STATUS.md": 3550,
+    "research-tests/O6-L2R30-VERIFICATION.json": 343610
+  },
+  "selfPath": "research-tests/O6-L2R30-FINAL-GATE.json",
+  "workerMechanicalVerification": "efc09875227b8dd3e25815cb9d701f2e985ccbb89b5cf63dddc775200a34ff24",
+  "houseMechanicalVerification": "Supervisor spot-check and verbatim ruling above; no regular EXT due, no new exact negative",
+  "nativeInvocations": {
+    "fullReceipts": 135,
+    "unreceiptedRejectedStarts": [
+      "S1-1"
+    ],
+    "actualNativeStarts": 136,
+    "sourceBindings": 87,
+    "receiptedRejects": 28,
+    "cacheRefreshes": 4
+  },
+  "reviewQualifications": [
+    "R17 arbitrary finite source-eligible sibling release spine only; each actual native crossing uses regenerated suffix and producer-owned validity.",
+    "G25 one concrete jointly certified native output, same from-empty licensed two-child prefix; no independent True-run cast.",
+    "S18 actual two-hop three-child RAW-only, not an additional protocol yield.",
+    "P22 generic captured local CP3 block and inherited cut under authentic owned core and contiguous checked root-only suffix; not general scanned PlacedBundle, phases, CanonicalInputPlacement or Theorem 73."
+  ],
+  "summary": {
+    "utc": "2026-12-08T16:23:56.346264+00:00",
+    "sourceHead": "fc2377ce345385b21daad288c38c74897f42c9c6",
+    "upstreamAtProposal": "4936a444c92342b78efa2d3467035a873ad31363",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30CertifiedTerminal.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30ConcreteWords.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30LeafFrames.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30LicensedBraid.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30OwnedSquare.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30ReachedBA.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30ReachedPhases.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30ReleaseBraid.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30ReleaseReplay.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30ReleaseRoutes.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30RootRouteEvidence.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30RouteWords.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30RoutedReleaseEpisode.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30SourceReleaseTail.idr",
+      "research-tests/O6-L2R30-Sources/DGamma/L2R30ThreeReleased.idr"
+    ],
+    "proofAccepted": 87,
+    "proofRejected": 28,
+    "cacheRefreshes": 4,
+    "nativeChecks": 135,
+    "archiveSHA256": "a98da504f8dc111bd0291e69d77766b3e57d59b0c34a4b635b82c573a7fc6e21",
+    "archiveMembers": 2336,
+    "closure": 15,
+    "inventory": 939,
+    "edges": 11240,
+    "inheritedPinnedTTCs": 733,
+    "inheritedLatestFullPins": 717,
+    "inheritedExactNegatives": 36,
+    "inheritedBroken": 3,
+    "inheritedBlocked": 139,
+    "retiredDescendants": 34,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "specialReview": "not applicable: no new exact auxiliary negation",
+    "regularReview": "not due after R29; supervisor house spot-check requested at final gate",
+    "predecessorReview": {
+      "full": "R28 accepted house gate",
+      "overlay": "R29 accepted regular ca4f817f and separate K/N special; exact 16-target closure"
+    },
+    "overlayAuthority": "e64ee05359e8e9daa7655f3fc41159961cf851885e10cc4b58f4e7ceedd002c2",
+    "inheritedOverlayPins": 16,
+    "unauthenticatedNativeLaunches": [
+      "S1-1; raw failure, no full sample receipt; no result counted"
+    ],
+    "nativeSampledSeconds": 1517.4645549487323,
+    "maxSampleRSSKiB": 11410096,
+    "minSampledFreeKiB": 13709644,
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    }
+  },
+  "scope": "one exact docs/evidence-only seal, no push/fetch/merge"
+}

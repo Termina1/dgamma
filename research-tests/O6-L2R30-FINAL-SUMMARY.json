@@ -1,0 +1,99 @@
+{
+  "utc": "2026-12-08T16:23:56.346264+00:00",
+  "sourceHead": "fc2377ce345385b21daad288c38c74897f42c9c6",
+  "upstreamAtProposal": "4936a444c92342b78efa2d3467035a873ad31363",
+  "proposedDisposition": "CHECKED-PARTIAL",
+  "changedActiveSources": [
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30CertifiedTerminal.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30ConcreteWords.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30LeafFrames.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30LicensedBraid.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30OwnedSquare.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30ReachedBA.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30ReachedPhases.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30ReleaseBraid.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30ReleaseReplay.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30ReleaseRoutes.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30RootRouteEvidence.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30RouteWords.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30RoutedReleaseEpisode.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30SourceReleaseTail.idr",
+    "research-tests/O6-L2R30-Sources/DGamma/L2R30ThreeReleased.idr"
+  ],
+  "proofAccepted": 87,
+  "proofRejected": 28,
+  "cacheRefreshes": 4,
+  "nativeChecks": 135,
+  "archiveSHA256": "a98da504f8dc111bd0291e69d77766b3e57d59b0c34a4b635b82c573a7fc6e21",
+  "archiveMembers": 2336,
+  "closure": 15,
+  "inventory": 939,
+  "edges": 11240,
+  "inheritedPinnedTTCs": 733,
+  "inheritedLatestFullPins": 717,
+  "inheritedExactNegatives": 36,
+  "inheritedBroken": 3,
+  "inheritedBlocked": 139,
+  "retiredDescendants": 34,
+  "productionSeeded": 207,
+  "productionBuilding": 0,
+  "specialReview": "not applicable: no new exact auxiliary negation",
+  "regularReview": "not due after R29; supervisor house spot-check requested at final gate",
+  "predecessorReview": {
+    "full": "R28 accepted house gate",
+    "overlay": "R29 accepted regular ca4f817f and separate K/N special; exact 16-target closure"
+  },
+  "overlayAuthority": "e64ee05359e8e9daa7655f3fc41159961cf851885e10cc4b58f4e7ceedd002c2",
+  "inheritedOverlayPins": 16,
+  "unauthenticatedNativeLaunches": [
+    "S1-1; raw failure, no full sample receipt; no result counted"
+  ],
+  "nativeSampledSeconds": 1517.4645549487323,
+  "maxSampleRSSKiB": 11410096,
+  "minSampledFreeKiB": 13709644,
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "protected": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "namedHoles": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "CP4SupportSolution": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  }
+}
