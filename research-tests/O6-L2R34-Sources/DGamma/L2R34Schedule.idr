@@ -42,3 +42,23 @@ siblingRoster =
   (MkReadyLeaf (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Refl Refl Refl Refl,
    LeafRosterMore (MkReadyLeaf (retireFiber (freshFiber (anchorComponent False) (ChildOf 0))) Refl Refl Refl Refl Refl)
      uninhabited LeafRosterEnd)
+
+||| Run the parametric A-last scheduler once at the authentic source. The
+||| endpoint and native suffix are returned, never provided as hypotheses.
+export
+0 deferredSibling : (destination : SystemState Nat Bool (\k => Unit) Unit String **
+  after : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] destination **
+  ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 1
+    (appendTransitions siblingPrefix (releaseRouteTrace siblingOriginalRoute))
+    (appendTransitions siblingPrefix (releaseRouteTrace after)))
+deferredSibling = case deferRelease (fst fixtureDictionaries) (snd fixtureDictionaries) 0 ()
+  (registry (siblingState 10)) 1 [2] siblingOriginalRoute (fst siblingRoster) (snd siblingRoster) distinct
+  (checkedTransitionTargetValid (siblingEdge 9)) of
+    (destination ** route ** braid) => (destination ** route ** braidWithNativePrefix siblingPrefix braid)
+  where
+    0 distinct : Not (Elem (the Nat 1) [2])
+    distinct Here impossible
+    distinct (There none) = absurd none
