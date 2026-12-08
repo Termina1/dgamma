@@ -233,3 +233,8 @@ nativeStableRootTape nameEq source (MoreTransitions (Fired ownedName ownedKey ac
       (word ** tail) => case classifyStableStep nameEq source (Fired ownedName ownedKey action tag fires) of
         NativeInternal exclude => (word ** TapeInternal (Fired ownedName ownedKey action tag fires) rest exclude tail)
         NativeRoot root => (action :: word ** TapeExternal (Fired ownedName ownedKey action tag fires) rest root tail)
+
+public export
+hasExternalWord : {a : Type} -> List a -> Bool
+hasExternalWord [] = False
+hasExternalWord (_ :: _) = True
