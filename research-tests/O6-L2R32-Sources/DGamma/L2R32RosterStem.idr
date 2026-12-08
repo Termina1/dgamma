@@ -68,3 +68,9 @@ licensedRosterStem = MkOpenBeforeSiblingReleases (registeredState 1) (registered
           (InstalledStep (registeredAction 5) LFinishTag Refl p6 Refl
             (InstalledStep (registeredAction 6) ORetireTag Refl p7 Refl
               (InstalledStep (ORetire 2) ORetireTag Refl NoTransitions Refl (InstalledEnd Refl))))))
+
+||| Native finite scan at the actual licensed roster cut, not the stronger
+||| R31 no-Remove condition on the prefix through just before last A.
+export
+0 licensedBeforeRosterQuiet : All (\a => nonRemoveLabel a = True) (chainWord prefixThroughSiblingRetirements)
+licensedBeforeRosterQuiet = Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: []
