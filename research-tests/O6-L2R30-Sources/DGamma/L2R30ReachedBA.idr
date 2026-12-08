@@ -109,3 +109,37 @@ baEpisode early late = MkReleaseEpisode (registeredState 1) (registeredState 2) 
               (InstalledStep (ORetire 2) ORetireTag Refl p8 Refl
                 (InstalledStep (ORemove 2) ORemoveTag early NoTransitions Refl
                   (InstalledEnd Refl)))))))
+
+||| Rebuild production registration discipline on this very output. The
+||| Retire2 at the end of the literal shared prefix licenses the prior
+||| yield; root ranks come from the original protocol, not the external word.
+export
+0 baDiscipline : {middle, final : SystemState Nat Bool (\k => Unit) Unit String} ->
+  (0 early : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 2) (baCut 0) = Just (ORemoveTag, baCut 1)) ->
+  (0 late : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (ORemove 1) (baCut 1) = Just (ORemoveTag, baCut 2)) ->
+  (0 birth4 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 4 Root (anchorComponent True)) (baCut 2) = Just (OInsertTag, middle)) ->
+  (0 birth5 : checkedApplyAction @{fst fixtureDictionaries} @{snd fixtureDictionaries} (OInsert 5 Root (anchorComponent False)) middle = Just (OInsertTag, final)) ->
+  RegistrationDiscipline registeredProtocol (fst fixtureDictionaries) (baRun early late birth4 birth5)
+baDiscipline {middle} {final} early late birth4 birth5 =
+  licenseThroughRetireA (MoreTransitions (controlScheduleEdge False 0) fromCut)
+    (RegistrationDisciplineStep (controlScheduleEdge False 0) fromCut ()
+      (RegistrationDisciplineStep rb afterB () (RegistrationDisciplineStep ra afterA ()
+        (RegistrationDisciplineStep f4 after4 (1 ** Refl) (RegistrationDisciplineStep f5 NoTransitions (1 ** Refl) RegistrationDisciplineEnd)))))
+    (ChildRetiresNow (controlScheduleEdge False 0) fromCut Refl)
+  where
+    0 rb : Transition (baCut 0) (baCut 1)
+    rb = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 2) ORemoveTag early
+    0 ra : Transition (baCut 1) (baCut 2)
+    ra = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORemove 1) ORemoveTag late
+    0 f4 : Transition (baCut 2) middle
+    f4 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 4 Root (anchorComponent True)) OInsertTag birth4
+    0 f5 : Transition middle final
+    f5 = Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 5 Root (anchorComponent False)) OInsertTag birth5
+    0 after4 : Transitions middle final
+    after4 = MoreTransitions f5 NoTransitions
+    0 afterA : Transitions (baCut 2) final
+    afterA = MoreTransitions f4 after4
+    0 afterB : Transitions (baCut 1) final
+    afterB = MoreTransitions ra afterA
+    0 fromCut : Transitions (baCut 0) final
+    fromCut = MoreTransitions rb afterB
