@@ -90,3 +90,20 @@ export
     (appendTransitions (episodePrefixTrace episode) (rootRouteTrace route))
 routedEpisodeTrail ne ke owner comp episode route =
   appendAvailability (stemTrail (scanReleasedEpisode ne ke owner comp episode)) (nativeTrailOfChain (rootRouteTrace route))
+
+||| Exact fiber enumeration from the original authenticated episode and
+||| its real nonempty root-only route. No external scan premise.
+export
+0 routedEpisodeFiber : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, seed : name) -> (comp : Component key value world error) ->
+  {initial, boundary, final : SystemState name key value world error} ->
+  (episode : ReleaseEpisode name key world error value ne ke owner comp initial boundary) ->
+  {roots : List (name, Component key value world error)} ->
+  (route : RootRoute {name} {key} {world} {error} {value} ne ke ((seed, comp) :: roots) boundary final) ->
+  placedRootsAt ne ke (routedEpisodeTrail ne ke owner comp episode route) (transitionCount (episodePrefixTrace episode)) =
+    rootSpecCatalog (transitionCount (episodePrefixTrace episode)) ((seed, comp) :: roots)
+routedEpisodeFiber {name} {key} {world} {error} {value} ne ke owner seed comp {initial} {boundary} episode route =
+  exactTerminalAnchorFiber ne ke seed comp (stemTrail stem) route (stemFinalSlot stem) (stemCutExact stem) (stemReleaseHit stem)
+  where
+    0 stem : EpisodeNativeStem name key world error value ne ke comp (episodePrefixTrace episode)
+    stem = scanReleasedEpisode ne ke owner comp episode
