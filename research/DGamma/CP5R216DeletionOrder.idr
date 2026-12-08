@@ -83,3 +83,62 @@ beforeLaterSegment i start j above = Control.Relation.transitive above (lteAddRi
 0 beforeAfterOffset : (base, i, size, j : Nat) -> LT i size -> LT (base + i) ((base + size) + j)
 beforeAfterOffset base i size j earlier = replace {p = LT (base + i)} (plusAssociative base size j)
   (fst (sameOffsetStrict base i (size + j)) (beforeLaterSegment i size j earlier))
+
+||| The authentic D72 three-segment embedding preserves strict survivor
+||| order. Deleted events have no required target occurrence here.
+export
+0 deletionEmbeddingStrict :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, finalState : SystemState name key value world error} ->
+  {original : Transitions initial finalState} -> {selected : name} ->
+  {episode : LocatedClosedEpisode name key world error value nameEq keyEq selected original} ->
+  {registered : List (RegistrationGeneration name)} -> {start : Nat} -> {live : GenerationEnvironment name} ->
+  (result : DeletionResult name key world error value nameEq keyEq original selected episode registered start live) ->
+  (i, j, oi, oj : Nat) -> DeletionSurvivingOrdinalEmbedding result i oi -> DeletionSurvivingOrdinalEmbedding result j oj ->
+  LT i j -> LT oi oj
+deletionEmbeddingStrict result i j oi oj (DeletionBeforeEmbedding l) (DeletionBeforeEmbedding r) earlier =
+  retainedSubsequenceStrict (beforeDeletion result) i j oi oj l r earlier
+deletionEmbeddingStrict result _ _ _ _
+  (DeletionBeforeEmbedding {survivingOrdinal = li} {originalOrdinal = lo} l)
+  (DeletionEpisodeEmbedding {originalOrdinal = ro} r) earlier =
+  beforeLaterSegment lo (deletionOriginalBeforeCount result) ro (snd (retainedSubsequenceBounds (beforeDeletion result) li lo l))
+deletionEmbeddingStrict result _ _ _ _
+  (DeletionBeforeEmbedding {survivingOrdinal = li} {originalOrdinal = lo} l)
+  (DeletionAfterEmbedding {originalOrdinal = ro} r) earlier =
+  replace {p = LT lo} (plusAssociative (deletionOriginalBeforeCount result) (deletionOriginalEpisodeCount result) ro)
+    (beforeLaterSegment lo (deletionOriginalBeforeCount result) (deletionOriginalEpisodeCount result + ro)
+      (snd (retainedSubsequenceBounds (beforeDeletion result) li lo l)))
+deletionEmbeddingStrict result _ _ _ _
+  (DeletionEpisodeEmbedding {survivingOrdinal = li} l)
+  (DeletionBeforeEmbedding {survivingOrdinal = ri} {originalOrdinal = ro} r) earlier =
+  void (LTImpliesNotGTE earlier (lteSuccLeft (beforeLaterSegment ri (deletionSurvivingBeforeCount result) li
+    (fst (retainedSubsequenceBounds (beforeDeletion result) ri ro r)))))
+deletionEmbeddingStrict result _ _ _ _
+  (DeletionEpisodeEmbedding {survivingOrdinal = li} {originalOrdinal = lo} l)
+  (DeletionEpisodeEmbedding {survivingOrdinal = ri} {originalOrdinal = ro} r) earlier =
+  fst (sameOffsetStrict (deletionOriginalBeforeCount result) lo ro)
+    (retainedSubsequenceStrict (episodeDeletion result) li ri lo ro l r (snd (sameOffsetStrict (deletionSurvivingBeforeCount result) li ri) earlier))
+deletionEmbeddingStrict result _ _ _ _
+  (DeletionEpisodeEmbedding {survivingOrdinal = li} {originalOrdinal = lo} l)
+  (DeletionAfterEmbedding {originalOrdinal = ro} r) earlier =
+  beforeAfterOffset (deletionOriginalBeforeCount result) lo (deletionOriginalEpisodeCount result) ro
+    (snd (retainedSubsequenceBounds (episodeDeletion result) li lo l))
+deletionEmbeddingStrict result _ _ _ _
+  (DeletionAfterEmbedding {survivingOrdinal = li} l)
+  (DeletionBeforeEmbedding {survivingOrdinal = ri} {originalOrdinal = ro} r) earlier =
+  void (LTImpliesNotGTE earlier (lteSuccLeft (replace {p = LT ri}
+    (plusAssociative (deletionSurvivingBeforeCount result) (deletionSurvivingEpisodeCount result) li)
+    (beforeLaterSegment ri (deletionSurvivingBeforeCount result) (deletionSurvivingEpisodeCount result + li)
+      (fst (retainedSubsequenceBounds (beforeDeletion result) ri ro r))))))
+deletionEmbeddingStrict result _ _ _ _
+  (DeletionAfterEmbedding {survivingOrdinal = li} l)
+  (DeletionEpisodeEmbedding {survivingOrdinal = ri} {originalOrdinal = ro} r) earlier =
+  void (LTImpliesNotGTE earlier (lteSuccLeft (beforeAfterOffset (deletionSurvivingBeforeCount result) ri
+    (deletionSurvivingEpisodeCount result) li (fst (retainedSubsequenceBounds (episodeDeletion result) ri ro r)))))
+deletionEmbeddingStrict result _ _ _ _
+  (DeletionAfterEmbedding {survivingOrdinal = li} {originalOrdinal = lo} l)
+  (DeletionAfterEmbedding {survivingOrdinal = ri} {originalOrdinal = ro} r) earlier =
+  fst (sameOffsetStrict (deletionOriginalBeforeCount result + deletionOriginalEpisodeCount result) lo ro)
+    (retainedSubsequenceStrict (afterDeletion result) li ri lo ro l r
+      (snd (sameOffsetStrict (deletionSurvivingBeforeCount result + deletionSurvivingEpisodeCount result) li ri) earlier))
