@@ -16,6 +16,8 @@ import DGamma.L2R18ReleaseInterval
 import DGamma.L2R21Episode
 import DGamma.L2R30LeafFrames
 import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30ReleaseBraid
+import DGamma.L2R30RouteWords
 import DGamma.L2R30SourceReleaseTail
 import Data.List
 import Data.List.Elem
@@ -162,3 +164,39 @@ attachRoutedLastLeaf {name} {key} {world} {error} {value} ne ke owner a seed com
                 (cong (appendTransitions (ownerBody stem)) exact))))
             (sym (appendTransitionsAssociative (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem))
               (releaseRouteTrace run))))
+
+||| A finite source-only scheduling/attachment theorem. The native route
+||| starts A-first; the scheduler outputs A-last, an actual indexed braid,
+||| and the local frozen attached block plus inherited release maximum.
+||| No target run, phase, or bundle is given. General global placement and
+||| commutation with other control/lifecycle shapes are deliberately absent.
+export
+0 deferAndAttachOwnedRoots : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner, a, seed : name) -> (comp : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) -> (siblings : List name) ->
+  {roots : List (name, Component key value world error)} -> {initial, final : SystemState name key value world error} ->
+  (stem : OpenBeforeSiblingReleases name key world error value ne ke owner initial (MkSystemState ambient source)) ->
+  (aReady : ReadyLeaf name key world error value ne owner a source) ->
+  (roster : LeafRoster {name} {key} {world} {error} {value} ne owner source siblings) -> (0 uniqueA : Not (Elem a siblings)) ->
+  (shared : key) -> (0 fromA : Elem shared (dependencies (componentProvisions (fiberComponent (leafFiber aReady))))) ->
+  (0 fromSeed : Elem shared (dependencies (componentProvisions comp))) ->
+  (original : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (a :: siblings) ((seed, comp) :: roots) final) ->
+  (0 originalActive : supportedActiveAt {name} {key} {world} {error} {value} @{ne} owner final = True) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  (destination : SystemState name key value world error **
+    reordered : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source (siblings ++ [a]) ((seed, comp) :: roots) destination **
+    (ReleaseBraid {name} {key} {world} {error} {value} ne (length siblings) {start = initial}
+      (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+        (releaseRouteTrace original))
+      (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+        (releaseRouteTrace reordered)),
+     RootTailAttachment name key world error value ne ke owner
+       (appendTransitions (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem)))
+         (releaseRouteTrace reordered))))
+deferAndAttachOwnedRoots ne ke owner a seed comp ambient source siblings stem aReady roster uniqueA shared fromA fromSeed original originalActive valid =
+  case deferRelease ne ke owner ambient source a siblings original aReady roster uniqueA valid of
+    (destination ** route ** connected) =>
+      (destination ** route **
+        (braidWithNativePrefix (appendTransitions (priorNative stem) (MoreTransitions (beginTransition (openedNative stem)) (ownerBody stem))) connected,
+         attachRoutedLastLeaf ne ke owner a seed comp ambient source siblings stem aReady roster uniqueA shared fromA fromSeed route
+           (trans (sym (activeByExtensional ne owner (braidExtensional ne connected))) originalActive)))
