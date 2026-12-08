@@ -21,6 +21,8 @@ import DGamma.L2R20RetireScans
 import DGamma.L2R21Episode
 import DGamma.L2R21Grammar
 import DGamma.L2R22ArbitraryGroup
+import DGamma.L2R23SelectedPhase
+import DGamma.L2R23ChainWord
 import DGamma.L2R23GroupRanks
 import DGamma.L2R24CompactPlacement
 import DGamma.L2R25StableSchedule
@@ -48,3 +50,19 @@ export
 noLifecycleInStableDelays (StableEnd state) = NoLifecycleByEnd
 noLifecycleInStableDelays (StableWait {rest} edge later) = NoLifecycleByStep (delayEdge edge) rest
   (\isLife => absurd (the (False = True) isLife)) (noLifecycleInStableDelays later)
+
+export
+0 noCatalogInStableDelays : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {eligible : name -> Type} ->
+  {initial, boundary, first, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {trace : Transitions first last} -> (run : StableSchedule ne ke owner eligible base 0 trace) ->
+  (offset : Nat) -> scanRootCatalog offset (observedGroupTrail (observeStableSchedule run)) = []
+noCatalogInStableDelays {name} {key} {world} {error} {value} {ne} {ke} {owner} {eligible} {initial} {boundary} {history} {base} {trace} run offset =
+  trans (catalogFromNativeLabels offset (observedGroupTrail (observeStableSchedule run)))
+    (trans (cong (labelCatalog offset) (trailChainWord (observedGroupTrail (observeStableSchedule run)))) (none run offset))
+  where
+    0 none : {start, end : SystemState name key value world error} -> {tail : Transitions start end} ->
+      StableSchedule ne ke owner eligible base 0 tail -> (slot : Nat) -> labelCatalog slot (chainWord tail) = []
+    none (StableEnd state) slot = Refl
+    none (StableWait edge later) slot = none later (S slot)
