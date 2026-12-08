@@ -69,3 +69,11 @@ public export
 tripleBootstrap = MoreTransitions
   (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (OInsert 3 (ChildOf 0) (smallComponent False)) OInsertTag Refl)
   (MoreTransitions (Fired (fst fixtureDictionaries) (snd fixtureDictionaries) (ORetire 3) ORetireTag Refl) NoTransitions)
+
+||| Actual three-child source spine (1,2,3) and two checked root births.
+public export
+0 tripleOriginal : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (tripleCut 2))
+  [1,2,3] [(4, anchorComponent True), (5, anchorComponent False)] (tripleCut 7)
+tripleOriginal = ReleaseStep 1 Refl (ReleaseStep 2 Refl (ReleaseStep 3 Refl (ReleasesDone
+  (RootStep 4 (anchorComponent True) Refl (RootStep 5 (anchorComponent False) Refl RootsDone)))))
