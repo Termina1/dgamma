@@ -83,3 +83,36 @@ catalogOnNativeAppend {past} ne ke comp base tail full =
   trans (cong (scanRootCatalog 0) (trans (nativeResearchTapeExact full) (sym (nativeResearchTapeExact (appendAvailability base tail)))))
     (trans (fst (retireNativeScanAppend ne ke comp 0 0 base tail))
       (cong (\off => scanRootCatalog 0 base ++ scanRootCatalog off tail) (plusZeroRightNeutral (transitionCount past))))
+
+||| Earlier eligible entries are EXACTLY the same ordered list when the
+||| tape is extended beyond the query. A suffix root can never be eligible.
+export
+0 prefixEligibleCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, final : SystemState name key value world error} -> {past : Transitions first cut} -> {suffix : Transitions cut final} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (comp : Component key value world error) ->
+  (base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value past) ->
+  (tail : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value suffix) ->
+  (full : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value (appendTransitions past suffix)) ->
+  (query : Nat) -> (0 early : LT query (transitionCount past)) ->
+  filter (\e => catalogOrdinal e <= query) (scanRootCatalog 0 full) =
+    filter (\e => catalogOrdinal e <= query) (scanRootCatalog 0 base)
+prefixEligibleCatalog {name} {key} {world} {error} {value} {past} ne ke comp base tail full query early =
+  trans (cong (filter (\e => catalogOrdinal e <= query)) (catalogOnNativeAppend ne ke comp base tail full))
+    (trans (filterAppend (\e => catalogOrdinal e <= query) (scanRootCatalog 0 base) (scanRootCatalog (transitionCount past) tail))
+      (trans (cong (filter (\e => catalogOrdinal e <= query) (scanRootCatalog 0 base) ++) (discard (scanRootCatalog (transitionCount past) tail) reject))
+        (appendNilRightNeutral (filter (\e => catalogOrdinal e <= query) (scanRootCatalog 0 base)))))
+  where
+    0 reject : (e : RootCatalogEntry name key world error value) -> (0 present : Elem e (scanRootCatalog (transitionCount past) tail)) ->
+      (catalogOrdinal e <= query) = False
+    reject e present = seen (catalogOrdinal e <= query) Refl
+      where
+        0 seen : (bit : Bool) -> (0 test : (catalogOrdinal e <= query) = bit) -> bit = False
+        seen False test = Refl
+        seen True test = void (succNotLTEpred (transitive (transitive early (rootCatalogAtOrAfterOffset (transitionCount past) tail e present))
+          (lteReflectsLTE (catalogOrdinal e) query (trans (sym (leToLte (catalogOrdinal e) query)) test))))
+    0 discard : (entries : List (RootCatalogEntry name key world error value)) ->
+      (0 each : (e : RootCatalogEntry name key world error value) -> (0 present : Elem e entries) -> (catalogOrdinal e <= query) = False) ->
+      filter (\e => catalogOrdinal e <= query) entries = []
+    discard [] each = Refl
+    discard (x :: xs) each = trans (filterObservedHead (\e => catalogOrdinal e <= query) x xs False (each x Here))
+      (discard xs (\e, member => each e (There member)))
