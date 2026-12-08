@@ -41,3 +41,22 @@ data StableAlphabet : {name, key, world, error : Type} -> {value : key -> Type} 
 splitAlphabet [] right allItems = ([], allItems)
 splitAlphabet (_ :: rest) right (first :: later) = case splitAlphabet rest right later of
   (before, afterRun) => (first :: before, afterRun)
+
+||| Reuse the actual R22 Retire spine, including lookup and state indices;
+||| the new class contributes only eligibility of the physically named child.
+export
+0 prependEligibleSpine : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner, root : name} -> {eligible : name -> Type} -> {d, n : Nat} ->
+  {initial, boundary, first, mid, last : SystemState name key value world error} -> {history : Transitions initial boundary} ->
+  {base : DGamma.CP5AvailabilityAwarePlacement.AvailabilityTrace name key world error value history} ->
+  {preSegment : Transitions first mid} -> {rest : Transitions mid last} ->
+  RetireSpine ne ke root owner d preSegment -> (0 allowed : All (StableAlphabet owner eligible) (chainWord preSegment)) ->
+  StableSchedule ne ke owner eligible base n rest -> StableSchedule ne ke owner eligible base n (appendTransitions preSegment rest)
+prependEligibleSpine (RetireEmpty state) allowed tail = tail
+prependEligibleSpine {ne} {ke} {owner} {eligible} {base} {root} {n} {rest}
+  (RetireSnoc {pre} earlier latest) allowed tail =
+  case splitAlphabet (chainWord pre) [ORetire (retiredChild latest)]
+    (replace {p = All (StableAlphabet owner eligible)} (chainWordAppend pre (MoreTransitions (foreignRetireEdge latest) NoTransitions)) allowed) of
+    (before, AllowedWait member :: []) => replace {p = StableSchedule ne ke owner eligible base n}
+      (sym (appendTransitionsAssociative pre (MoreTransitions (foreignRetireEdge latest) NoTransitions) rest))
+      (prependEligibleSpine earlier before (StableWait (stabilizeForeign latest member) tail))
