@@ -104,3 +104,14 @@ export
    ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail 10,
    rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail 10 = 2)
 registeredSelected = (There Here, KeyForces {ordinal = 10} (There Here) Refl, Refl)
+
+||| The only earlier catalog item is the parent, with old distance zero.
+export
+0 registeredEarlierPlaced : (entry : RootCatalogEntry Nat Bool Unit String (\key => Unit)) ->
+  (0 member : Elem entry (scanRootCatalog 0 registeredTrail)) -> (0 earlier : LT (catalogOrdinal entry) 10) ->
+  (0 forced : ForcedOnTrace (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail (catalogOrdinal entry)) ->
+  rootDistance (fst fixtureDictionaries) (snd fixtureDictionaries) registeredTrail (catalogOrdinal entry) = 0
+registeredEarlierPlaced _ Here earlier forced = Refl
+registeredEarlierPlaced _ (There Here) earlier forced = absurd (succNotLTEpred earlier)
+registeredEarlierPlaced _ (There (There Here)) earlier forced = absurd (succNotLTEpred (lteSuccLeft earlier))
+registeredEarlierPlaced _ (There (There (There later))) earlier forced = absurd later
