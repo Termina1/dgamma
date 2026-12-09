@@ -139,3 +139,43 @@ actorUniqueUnderRenaming renaming (head :: rest) (DistinctActor absent unique) =
     mapLookup (item :: items) Here = (item ** (Here, Refl))
     mapLookup (item :: items) (There later) = case mapLookup items later of
       (original ** (whereIn, same)) => (original ** (There whereIn, same))
+
+||| Connect the restricted physical owner-order producer to the exact R215
+||| goal. The pairwise callback need only cover the LEFT native marks; its
+||| sufficient origin/range construction is not an external theorem premise.
+export
+0 leftBearingTargetFromRightOwnerOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, lo, ro : SystemState name key value world error} ->
+  {left : Transitions first lo} -> {right : Transitions first ro} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (lhs : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (rhs : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  MappedCanonicalSupportOrders name key world error value protocol nameEq keyEq left right
+    (currentNameBijection (endpointRenaming inputs)) (canonicalSchedule lhs) (canonicalSchedule rhs) ->
+  ((a, b : name) ->
+    nativeBlockMarked (supportOrder (canonicalSchedule lhs)) (decomposedBlock (canonicalActorBlockDecomposition lhs)) a = True ->
+    nativeBlockMarked (supportOrder (canonicalSchedule lhs)) (decomposedBlock (canonicalActorBlockDecomposition lhs)) b = True ->
+    BeforeIn a b (supportOrder (canonicalSchedule lhs)) ->
+    BeforeIn (renameForward (currentNameBijection (endpointRenaming inputs)) a)
+             (renameForward (currentNameBijection (endpointRenaming inputs)) b) (supportOrder (canonicalSchedule rhs))) ->
+  LeftBearingTargetOrder inputs lhs rhs
+leftBearingTargetFromRightOwnerOrder {name} {nameEq} inputs lhs rhs matching paired =
+  case stableMappedCarriers (currentNameBijection (endpointRenaming inputs)) (canonicalSchedule lhs) (canonicalSchedule rhs) matching of
+    (to, from) => bearingProjectionFromOwnerOrder nameEq
+      (nativeBlockMarked (supportOrder (canonicalSchedule lhs)) (decomposedBlock (canonicalActorBlockDecomposition lhs)))
+      (supportOrder (canonicalSchedule lhs))
+      (map (renameBackward (currentNameBijection (endpointRenaming inputs))) (supportOrder (canonicalSchedule rhs)))
+      (actorsFromUniqueKeys (orderUnique (supportLinearization (canonicalSchedule lhs))))
+      (actorUniqueUnderRenaming (currentNameBijection (endpointRenaming inputs)) (supportOrder (canonicalSchedule rhs))
+        (actorsFromUniqueKeys (orderUnique (supportLinearization (canonicalSchedule rhs))))) to from
+      (\a, b, rootA, rootB, before => inverseDirection (currentNameBijection (endpointRenaming inputs)) a b (paired a b rootA rootB before))
+  where
+    0 inverseDirection : (phi : NameBijection name) -> (a, b : name) ->
+      BeforeIn (renameForward phi a) (renameForward phi b) (supportOrder (canonicalSchedule rhs)) ->
+      BeforeIn a b (map (renameBackward phi) (supportOrder (canonicalSchedule rhs)))
+    inverseDirection phi a b before =
+      replace {p = \n => BeforeIn n b (map (renameBackward phi) (supportOrder (canonicalSchedule rhs)))} (renameLeftInverse phi a)
+        (replace {p = \n => BeforeIn (renameBackward phi (renameForward phi a)) n (map (renameBackward phi) (supportOrder (canonicalSchedule rhs)))}
+          (renameLeftInverse phi b) (o20BeforeMap (renameBackward phi) before))
