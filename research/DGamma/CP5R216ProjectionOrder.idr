@@ -80,3 +80,16 @@ beforeBearingImpliesBefore {x} {y} mark (z :: zs) before = case markCases (mark 
       (member, rootY) => (BeforeHere member, root, rootY)
     BeforeThere later => case beforeBearingImpliesBefore mark zs later of
       (inside, rootX, rootY) => (BeforeThere inside, rootX, rootY)
+
+0 beforeIncludesBearing :
+  {a : Type} -> {x, y : a} -> (mark : a -> Bool) -> (xs : List a) ->
+  BeforeIn x y xs -> mark x = True -> mark y = True -> BeforeIn x y (bearingOrder mark xs)
+beforeIncludesBearing {x} {y} mark (_ :: rest) (BeforeHere later) xMarked yMarked =
+  replace {p = BeforeIn x y} (sym (bearingConsMarked mark x rest xMarked))
+    (BeforeHere (snd (bearingMembers mark rest) yMarked later))
+beforeIncludesBearing {x} {y} mark (head :: rest) (BeforeThere inside) xMarked yMarked =
+  case markCases (mark head) of
+    Left free => replace {p = BeforeIn x y} (sym (bearingConsFree mark head rest free))
+      (beforeIncludesBearing mark rest inside xMarked yMarked)
+    Right root => replace {p = BeforeIn x y} (sym (bearingConsMarked mark head rest root))
+      (BeforeThere (beforeIncludesBearing mark rest inside xMarked yMarked))
