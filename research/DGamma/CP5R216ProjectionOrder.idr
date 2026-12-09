@@ -205,3 +205,36 @@ mappedOwnersFromCorePair {a} {b} rightTrace blocks phi memberA memberB distinct 
   orderedReleasesDetermineOwnerOrder rightTrace blocks memberA memberB
     (\same => distinct (trans (sym (renameLeftInverse phi a)) (trans (cong (renameBackward phi) same) (renameLeftInverse phi b))))
     _ _ (ownedReleaseBegin coreA, ownedReleaseEnd coreA) (ownedReleaseBegin coreB, ownedReleaseEnd coreB) order
+
+||| The physical sufficient seam, with no supplied right BeforeIn, right
+||| mark or same segmentation. The core images must really be produced at
+||| the replay/deletion boundary; this function is not itself that producer.
+export
+0 leftBearingTargetFromRightCoreImages :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, lo, ro : SystemState name key value world error} ->
+  {left : Transitions first lo} -> {right : Transitions first ro} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (lhs : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (rhs : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  (matching : MappedCanonicalSupportOrders name key world error value protocol nameEq keyEq left right
+    (currentNameBijection (endpointRenaming inputs)) (canonicalSchedule lhs) (canonicalSchedule rhs)) ->
+  ((a, b : name) ->
+    nativeBlockMarked (supportOrder (canonicalSchedule lhs)) (decomposedBlock (canonicalActorBlockDecomposition lhs)) a = True ->
+    nativeBlockMarked (supportOrder (canonicalSchedule lhs)) (decomposedBlock (canonicalActorBlockDecomposition lhs)) b = True ->
+    (aIn : Elem a (supportOrder (canonicalSchedule lhs))) -> (bIn : Elem b (supportOrder (canonicalSchedule lhs))) ->
+    BeforeIn a b (supportOrder (canonicalSchedule lhs)) ->
+    (childA : name ** childB : name **
+     coreA : OwnedCoreRelease name key world error value nameEq keyEq (renameForward (currentNameBijection (endpointRenaming inputs)) a) childA
+       (decomposedBlock (canonicalActorBlockDecomposition rhs) _ (leftSupportMapped matching a aIn)) **
+     coreB : OwnedCoreRelease name key world error value nameEq keyEq (renameForward (currentNameBijection (endpointRenaming inputs)) b) childB
+       (decomposedBlock (canonicalActorBlockDecomposition rhs) _ (leftSupportMapped matching b bIn)) **
+     LT (locatedActionOrdinal (ownedReleaseOccurrence coreA)) (locatedActionOrdinal (ownedReleaseOccurrence coreB)))) ->
+  LeftBearingTargetOrder inputs lhs rhs
+leftBearingTargetFromRightCoreImages inputs lhs rhs matching produce =
+  leftBearingTargetFromRightOwnerOrder inputs lhs rhs matching
+    (\a, b, markA, markB, earlier => case uniqueBeforeMembers (actorsFromUniqueKeys (orderUnique (supportLinearization (canonicalSchedule lhs)))) earlier of
+      (aIn, bIn, different) => mappedOwnersFromCorePair (canonicalTrace (canonicalSchedule rhs)) (canonicalActorBlockDecomposition rhs)
+        (currentNameBijection (endpointRenaming inputs)) (leftSupportMapped matching a aIn) (leftSupportMapped matching b bIn)
+        different (produce a b markA markB aIn bIn earlier))
