@@ -51,3 +51,19 @@ sameRosterFromForwardOrder idEq (x :: xs) (y :: ys) (DistinctActor xAway xsUniqu
     0 firstIn : {before, after : a} -> {items : List a} -> BeforeIn before after items -> Elem before items
     firstIn (BeforeHere _) = Here
     firstIn (BeforeThere later) = There (firstIn later)
+
+0 bearingMembers : {a : Type} -> {x : a} -> (mark : a -> Bool) -> (xs : List a) ->
+  (Elem x (bearingOrder mark xs) -> (Elem x xs, mark x = True),
+   mark x = True -> Elem x xs -> Elem x (bearingOrder mark xs))
+bearingMembers mark [] = (\inhere => absurd inhere, \marked, inhere => absurd inhere)
+bearingMembers {x} mark (y :: ys) = case markCases (mark y) of
+  Left free => (\inhere => case fst (bearingMembers mark ys) (replace {p = Elem x} (bearingConsFree mark y ys free) inhere) of
+                   (later, marked) => (There later, marked),
+                \marked, inhere => case inhere of
+                  Here => void (case trans (sym free) marked of Refl impossible)
+                  There rest => replace {p = Elem x} (sym (bearingConsFree mark y ys free)) (snd (bearingMembers mark ys) marked rest))
+  Right root => (\inhere => case replace {p = Elem x} (bearingConsMarked mark y ys root) inhere of
+                   Here => (Here, root)
+                   There later => case fst (bearingMembers mark ys) later of (rest, marked) => (There rest, marked),
+                 \marked, inhere => replace {p = Elem x} (sym (bearingConsMarked mark y ys root))
+                   (case inhere of Here => Here; There rest => There (snd (bearingMembers mark ys) marked rest)))
