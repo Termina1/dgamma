@@ -13,6 +13,7 @@ import DGamma.CP5O20SupportedReferenceSpike
 import DGamma.CP5R216RightReleaseRanges
 import Data.List
 import Data.List.Elem
+import Data.Nat
 import Decidable.Equality
 
 %default total
@@ -188,3 +189,19 @@ uniqueBeforeMembers (DistinctActor fresh later) (BeforeHere occurs) =
 uniqueBeforeMembers (DistinctActor fresh later) (BeforeThere ordered) =
   case uniqueBeforeMembers later ordered of
     (firstMember, secondMember, distinct) => (There firstMember, There secondMember, distinct)
+
+0 mappedOwnersFromCorePair :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} -> {keyEq : DecEq key} -> {a, b : name} ->
+  {first, lo : SystemState name key value world error} -> (rightTrace : Transitions first lo) -> {roster : List name} ->
+  (rightBlocks : ActorBlockDecomposition name key world error value nameEq keyEq roster rightTrace) ->
+  (phi : NameBijection name) ->
+  (memberA : Elem (renameForward phi a) roster) -> (memberB : Elem (renameForward phi b) roster) -> Not (a = b) ->
+  (childA : name ** childB : name **
+    coreA : OwnedCoreRelease name key world error value nameEq keyEq (renameForward phi a) childA (decomposedBlock rightBlocks (renameForward phi a) memberA) **
+    coreB : OwnedCoreRelease name key world error value nameEq keyEq (renameForward phi b) childB (decomposedBlock rightBlocks (renameForward phi b) memberB) **
+    LT (locatedActionOrdinal (ownedReleaseOccurrence coreA)) (locatedActionOrdinal (ownedReleaseOccurrence coreB))) ->
+  BeforeIn (renameForward phi a) (renameForward phi b) roster
+mappedOwnersFromCorePair {a} {b} rightTrace blocks phi memberA memberB distinct (_ ** _ ** coreA ** coreB ** order) =
+  orderedReleasesDetermineOwnerOrder rightTrace blocks memberA memberB
+    (\same => distinct (trans (sym (renameLeftInverse phi a)) (trans (cong (renameBackward phi) same) (renameLeftInverse phi b))))
+    _ _ (ownedReleaseBegin coreA, ownedReleaseEnd coreA) (ownedReleaseBegin coreB, ownedReleaseEnd coreB) order
