@@ -121,3 +121,52 @@ originalA9OwnerWithNoRecovery {name} {key} {world} {error} {value} nameEq keyEq 
        renameForward (currentNameBijection (endpointRenaming inputs)) (generatedParent packet) = generatedParent (generatedForward a9 packet))
     pairAndOwner paired = (paired, matchedSupportedReleaseOwner nameEq keyEq left right inputs alignedLeft alignedRight empty uniqueLeft
       packet (generatedForward a9 packet) paired supported)
+
+||| Substantive original-anchored A9 transport. On this restricted producer
+||| class, both selected, physically ordered LEFT anchors yield authentic
+||| ordered RIGHT original removals with independently mapped parents.
+||| No statement about right canonical retention, placement, or Eq62 follows.
+export
+0 markedCanonicalPairMatchedRightOwners :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, lo, ro : SystemState name key value world error} -> (left : Transitions first lo) -> (right : Transitions first ro) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (a9 : GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection inputs)) ->
+  (capital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left -> UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  AlignedTransitions name key world error value nameEq keyEq right ->
+  RemovalOrderReplay (sortingAdjacentDerivation (capitalSorted capital)) ->
+  (a, b : name) -> (aIn : Elem a (supportOrder (canonicalSchedule capital))) -> (bIn : Elem b (supportOrder (canonicalSchedule capital))) ->
+  BeforeIn a b (supportOrder (canonicalSchedule capital)) ->
+  nativeBlockMarked (supportOrder (canonicalSchedule capital)) (decomposedBlock (canonicalActorBlockDecomposition capital)) a = True ->
+  nativeBlockMarked (supportOrder (canonicalSchedule capital)) (decomposedBlock (canonicalActorBlockDecomposition capital)) b = True ->
+  NoParentUnload a left -> NoParentUnload b left ->
+  (early : LocatedGeneratedOrchestration name key world error value nameEq left **
+   late : LocatedGeneratedOrchestration name key world error value nameEq left **
+   (OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs early (generatedForward a9 early),
+    OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs late (generatedForward a9 late),
+    generatedParent (generatedForward a9 early) = renameForward (currentNameBijection (endpointRenaming inputs)) a,
+    generatedParent (generatedForward a9 late) = renameForward (currentNameBijection (endpointRenaming inputs)) b,
+    generatedRemoval (generatedForward a9 early) = True, generatedRemoval (generatedForward a9 late) = True,
+    LT (locatedActionOrdinal (generatedOccurrence (generatedForward a9 early)))
+       (locatedActionOrdinal (generatedOccurrence (generatedForward a9 late)))))
+markedCanonicalPairMatchedRightOwners {name} {key} {world} {error} {value} nameEq keyEq protocol {lo} left right inputs a9 capital uniqueLeft uniqueRight alignedRight admitted a b aIn bIn before markA markB safeA safeB =
+  case markedCanonicalPairToRightOriginal nameEq keyEq protocol left inputs a9 capital uniqueLeft admitted a b aIn bIn before markA markB of
+    (early ** late ** (ownerA, ownerB, _, _, kindA, kindB, positionOrder)) =>
+      case matchOne a aIn early ownerA safeA of
+        (matchedA, mappedA) => case matchOne b bIn late ownerB safeB of
+          (matchedB, mappedB) => (early ** late ** (matchedA, matchedB, mappedA, mappedB, kindA, kindB, positionOrder))
+  where
+    0 matchOne : (selected : name) -> Elem selected (supportOrder (canonicalSchedule capital)) ->
+      (packet : LocatedGeneratedOrchestration name key world error value nameEq left) ->
+      generatedParent packet = selected -> NoParentUnload selected left ->
+      (OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet),
+       generatedParent (generatedForward a9 packet) = renameForward (currentNameBijection (endpointRenaming inputs)) selected)
+    matchOne selected member packet same noRecovery =
+      case originalA9OwnerWithNoRecovery nameEq keyEq left right inputs a9 (replayAligned (chainReplayCapital (capitalPremises capital)))
+        alignedRight (replayInitialEmpty (chainReplayCapital (capitalPremises capital))) uniqueLeft uniqueRight packet
+        (replace {p = \actor => NoParentUnload actor left} (sym same) noRecovery)
+        (replace {p = \actor => isSupported {name} {key} {value} {world} {error} @{nameEq} @{keyEq} actor lo = True}
+          (sym same) (orderSound (supportLinearization (canonicalSchedule capital)) selected member)) of
+        (paired, parent) => (paired, trans (sym parent) (cong (renameForward (currentNameBijection (endpointRenaming inputs))) same))
