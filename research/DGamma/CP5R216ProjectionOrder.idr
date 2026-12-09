@@ -179,3 +179,12 @@ leftBearingTargetFromRightOwnerOrder {name} {nameEq} inputs lhs rhs matching pai
       replace {p = \n => BeforeIn n b (map (renameBackward phi) (supportOrder (canonicalSchedule rhs)))} (renameLeftInverse phi a)
         (replace {p = \n => BeforeIn (renameBackward phi (renameForward phi a)) n (map (renameBackward phi) (supportOrder (canonicalSchedule rhs)))}
           (renameLeftInverse phi b) (o20BeforeMap (renameBackward phi) before))
+
+||| Same real left support order supplies both distinct member identities.
+0 uniqueBeforeMembers : {a : Type} -> {x, y : a} -> {xs : List a} ->
+  UniqueActors xs -> BeforeIn x y xs -> (Elem x xs, Elem y xs, Not (x = y))
+uniqueBeforeMembers (DistinctActor fresh later) (BeforeHere occurs) =
+  (Here, There occurs, \same => case same of Refl => fresh occurs)
+uniqueBeforeMembers (DistinctActor fresh later) (BeforeThere ordered) =
+  case uniqueBeforeMembers later ordered of
+    (firstMember, secondMember, distinct) => (There firstMember, There secondMember, distinct)
