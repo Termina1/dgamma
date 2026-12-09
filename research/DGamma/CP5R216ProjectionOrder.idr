@@ -119,3 +119,7 @@ bearingProjectionFromOwnerOrder idEq mark source target uniqueSource uniqueTarge
       (inTarget, marked) => snd (bearingMembers mark source) marked (from item inTarget))
     (\x, y, before => case beforeBearingImpliesBefore mark source before of
       (inSource, markX, markY) => beforeIncludesBearing mark target (ordered x y markX markY inSource) markX markY)
+
+0 actorsFromUniqueKeys : {a : Type} -> {xs : List a} -> UniqueKeys xs -> UniqueActors xs
+actorsFromUniqueKeys UniqueNil = EmptyActors
+actorsFromUniqueKeys (UniqueCons fresh tail) = DistinctActor fresh (actorsFromUniqueKeys tail)
