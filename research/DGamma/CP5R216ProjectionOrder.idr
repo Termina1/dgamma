@@ -123,3 +123,19 @@ bearingProjectionFromOwnerOrder idEq mark source target uniqueSource uniqueTarge
 0 actorsFromUniqueKeys : {a : Type} -> {xs : List a} -> UniqueKeys xs -> UniqueActors xs
 actorsFromUniqueKeys UniqueNil = EmptyActors
 actorsFromUniqueKeys (UniqueCons fresh tail) = DistinctActor fresh (actorsFromUniqueKeys tail)
+
+0 actorUniqueUnderRenaming : {a : Type} -> (renaming : NameBijection a) -> (xs : List a) ->
+  UniqueActors xs -> UniqueActors (map (renameBackward renaming) xs)
+actorUniqueUnderRenaming renaming [] EmptyActors = EmptyActors
+actorUniqueUnderRenaming renaming (head :: rest) (DistinctActor absent unique) =
+  DistinctActor (\member => case mapLookup rest member of
+    (original ** (whereIn, same)) => absent (replace {p = \n => Elem n rest}
+      (trans (sym (renameRightInverse renaming original)) (trans (cong (renameForward renaming) same) (renameRightInverse renaming head))) whereIn))
+    (actorUniqueUnderRenaming renaming rest unique)
+  where
+    0 mapLookup : {wanted : a} -> (items : List a) -> Elem wanted (map (renameBackward renaming) items) ->
+      (before : a ** (Elem before items, renameBackward renaming before = wanted))
+    mapLookup [] seen = absurd seen
+    mapLookup (item :: items) Here = (item ** (Here, Refl))
+    mapLookup (item :: items) (There later) = case mapLookup items later of
+      (original ** (whereIn, same)) => (original ** (There whereIn, same))
