@@ -100,3 +100,22 @@ bearingRosterUnique mark (head :: tail) (DistinctActor absent unique) = case mar
   Left free => replace {p = UniqueActors} (sym (bearingConsFree mark head tail free)) (bearingRosterUnique mark tail unique)
   Right root => replace {p = UniqueActors} (sym (bearingConsMarked mark head tail root))
     (DistinctActor (\later => absent (bearingMemberSource mark tail later)) (bearingRosterUnique mark tail unique))
+
+||| Weak alignment conclusion: only the LEFT-selected owner order survives
+||| on the inverse-renamed right list. No equality of block tapes or cuts.
+export
+0 bearingProjectionFromOwnerOrder :
+  {a : Type} -> (idEq : DecEq a) -> (mark : a -> Bool) -> (source, target : List a) ->
+  UniqueActors source -> UniqueActors target ->
+  ((item : a) -> Elem item source -> Elem item target) -> ((item : a) -> Elem item target -> Elem item source) ->
+  ((x, y : a) -> mark x = True -> mark y = True -> BeforeIn x y source -> BeforeIn x y target) ->
+  bearingOrder mark source = bearingOrder mark target
+bearingProjectionFromOwnerOrder idEq mark source target uniqueSource uniqueTarget to from ordered =
+  sameRosterFromForwardOrder idEq (bearingOrder mark source) (bearingOrder mark target)
+    (bearingRosterUnique mark source uniqueSource) (bearingRosterUnique mark target uniqueTarget)
+    (\item, member => case fst (bearingMembers mark source) member of
+      (inSource, marked) => snd (bearingMembers mark target) marked (to item inSource))
+    (\item, member => case fst (bearingMembers mark target) member of
+      (inTarget, marked) => snd (bearingMembers mark source) marked (from item inTarget))
+    (\x, y, before => case beforeBearingImpliesBefore mark source before of
+      (inSource, markX, markY) => beforeIncludesBearing mark target (ordered x y markX markY inSource) markX markY)
