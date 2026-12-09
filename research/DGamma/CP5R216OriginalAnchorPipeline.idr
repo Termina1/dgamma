@@ -94,3 +94,30 @@ markedCanonicalPairToRightOriginal {name} {key} {world} {error} {value} nameEq k
           (originalReleasePacket early ** originalReleasePacket late **
             (trans (originalReleaseOwner early) (anchorOwner firstAnchor), trans (originalReleaseOwner late) (anchorOwner secondAnchor),
              originalReleaseKind early, originalReleaseKind late, rightKindA, rightKindB, ordered))
+
+||| Only for the restricted original no-parent-recovery class, derive
+||| retained child/parent pairing before identifying the A9 image's owner.
+export
+0 originalA9OwnerWithNoRecovery :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, lo, ro : SystemState name key value world error} -> (left : Transitions first lo) -> (right : Transitions first ro) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (a9 : GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection inputs)) ->
+  AlignedTransitions name key world error value nameEq keyEq left ->
+  AlignedTransitions name key world error value nameEq keyEq right -> bindings (registry first) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left -> UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq left) ->
+  NoParentUnload (generatedParent packet) left ->
+  isSupported {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (generatedParent packet) lo = True ->
+  (OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet),
+   renameForward (currentNameBijection (endpointRenaming inputs)) (generatedParent packet) = generatedParent (generatedForward a9 packet))
+originalA9OwnerWithNoRecovery {name} {key} {world} {error} {value} nameEq keyEq left right inputs a9 alignedLeft alignedRight empty uniqueLeft uniqueRight packet noRecovery supported =
+  pairAndOwner (matchOriginalReleaseWithNoRecovery nameEq keyEq left right inputs a9 alignedLeft alignedRight empty uniqueLeft uniqueRight packet noRecovery)
+  where
+    0 pairAndOwner :
+      OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet) ->
+      (OriginalReleaseBirthMatch name key world error value nameEq keyEq inputs packet (generatedForward a9 packet),
+       renameForward (currentNameBijection (endpointRenaming inputs)) (generatedParent packet) = generatedParent (generatedForward a9 packet))
+    pairAndOwner paired = (paired, matchedSupportedReleaseOwner nameEq keyEq left right inputs alignedLeft alignedRight empty uniqueLeft
+      packet (generatedForward a9 packet) paired supported)
