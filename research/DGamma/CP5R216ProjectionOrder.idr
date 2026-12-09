@@ -93,3 +93,10 @@ beforeIncludesBearing {x} {y} mark (head :: rest) (BeforeThere inside) xMarked y
       (beforeIncludesBearing mark rest inside xMarked yMarked)
     Right root => replace {p = BeforeIn x y} (sym (bearingConsMarked mark head rest root))
       (BeforeThere (beforeIncludesBearing mark rest inside xMarked yMarked))
+
+0 bearingRosterUnique : {a : Type} -> (mark : a -> Bool) -> (xs : List a) -> UniqueActors xs -> UniqueActors (bearingOrder mark xs)
+bearingRosterUnique mark [] EmptyActors = EmptyActors
+bearingRosterUnique mark (head :: tail) (DistinctActor absent unique) = case markCases (mark head) of
+  Left free => replace {p = UniqueActors} (sym (bearingConsFree mark head tail free)) (bearingRosterUnique mark tail unique)
+  Right root => replace {p = UniqueActors} (sym (bearingConsMarked mark head tail root))
+    (DistinctActor (\later => absent (bearingMemberSource mark tail later)) (bearingRosterUnique mark tail unique))
