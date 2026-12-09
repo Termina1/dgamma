@@ -238,3 +238,26 @@ leftBearingTargetFromRightCoreImages inputs lhs rhs matching produce =
       (aIn, bIn, different) => mappedOwnersFromCorePair (canonicalTrace (canonicalSchedule rhs)) (canonicalActorBlockDecomposition rhs)
         (currentNameBijection (endpointRenaming inputs)) (leftSupportMapped matching a aIn) (leftSupportMapped matching b bIn)
         different (produce a b markA markB aIn bIn earlier))
+
+||| Consume exactly the weak target order. This returns the stable selection
+||| path, not Eq62 applicability or a native WholeBlockSwapDerivation.
+export
+0 alignStableCanonicalUnderReleaseOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, lo, ro : SystemState name key value world error} ->
+  {left : Transitions first lo} -> {right : Transitions first ro} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (lhs : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (rhs : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  MappedCanonicalSupportOrders name key world error value protocol nameEq keyEq left right
+    (currentNameBijection (endpointRenaming inputs)) (canonicalSchedule lhs) (canonicalSchedule rhs) ->
+  LeftBearingTargetOrder inputs lhs rhs ->
+  StablePath (nativeBlockMarked (supportOrder (canonicalSchedule lhs)) (decomposedBlock (canonicalActorBlockDecomposition lhs)))
+    (supportOrder (canonicalSchedule lhs)) (map (renameBackward (currentNameBijection (endpointRenaming inputs))) (supportOrder (canonicalSchedule rhs)))
+alignStableCanonicalUnderReleaseOrder {nameEq} inputs lhs rhs matching projected =
+  case stableMappedCarriers (currentNameBijection (endpointRenaming inputs)) (canonicalSchedule lhs) (canonicalSchedule rhs) matching of
+    (to, from) => alignStable nameEq _ (supportOrder (canonicalSchedule lhs)) _
+      (actorsFromUniqueKeys (orderUnique (supportLinearization (canonicalSchedule lhs))))
+      (actorUniqueUnderRenaming (currentNameBijection (endpointRenaming inputs)) (supportOrder (canonicalSchedule rhs))
+        (actorsFromUniqueKeys (orderUnique (supportLinearization (canonicalSchedule rhs))))) to from projected
