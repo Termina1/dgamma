@@ -67,3 +67,16 @@ bearingMembers {x} mark (y :: ys) = case markCases (mark y) of
                    There later => case fst (bearingMembers mark ys) later of (rest, marked) => (There rest, marked),
                  \marked, inhere => replace {p = Elem x} (sym (bearingConsMarked mark y ys root))
                    (case inhere of Here => Here; There rest => There (snd (bearingMembers mark ys) marked rest)))
+
+0 beforeBearingImpliesBefore :
+  {a : Type} -> {x, y : a} -> (mark : a -> Bool) -> (xs : List a) ->
+  BeforeIn x y (bearingOrder mark xs) -> (BeforeIn x y xs, mark x = True, mark y = True)
+beforeBearingImpliesBefore mark [] before impossible
+beforeBearingImpliesBefore {x} {y} mark (z :: zs) before = case markCases (mark z) of
+  Left free => case beforeBearingImpliesBefore mark zs (replace {p = BeforeIn x y} (bearingConsFree mark z zs free) before) of
+    (inside, rootX, rootY) => (BeforeThere inside, rootX, rootY)
+  Right root => case replace {p = BeforeIn x y} (bearingConsMarked mark z zs root) before of
+    BeforeHere later => case fst (bearingMembers mark zs) later of
+      (member, rootY) => (BeforeHere member, root, rootY)
+    BeforeThere later => case beforeBearingImpliesBefore mark zs later of
+      (inside, rootX, rootY) => (BeforeThere inside, rootX, rootY)
