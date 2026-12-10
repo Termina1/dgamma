@@ -459,3 +459,18 @@ parentBeforeRoot4 run step5 = blockBeforeFromGap (reachedParent0Block run step5)
     (growPhysicalGap (windowThroughCut (reachedParent0Block run step5))
       (appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run)))
       (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)) (parentThroughRelease run step5)))
+
+||| Actor 0 precedes 5 through the actual intervening native segment.
+0 parentBeforeRoot5 : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedBA45 run step5) 0 5
+    (reachedParent0Block run step5) (reachedRoot5Block run step5)
+parentBeforeRoot5 run step5 = blockBeforeFromGap (reachedParent0Block run step5) (reachedRoot5Block run step5)
+  (readBackPhysicalGap {startSeen = windowThroughCut (reachedParent0Block run step5)}
+    {startNative = windowThroughCut (reachedParent0Block run step5)} Refl (fst (root5Cuts run step5))
+    (growPhysicalGap (windowThroughCut (reachedParent0Block run step5)) (priorReturnedBA run)
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run)))
+      (growPhysicalGap (windowThroughCut (reachedParent0Block run step5))
+        (appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run)))
+        (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)) (parentThroughRelease run step5))))
