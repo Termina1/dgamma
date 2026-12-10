@@ -358,3 +358,19 @@ root5Cuts run step5 = singletonWindowReadback (fst fixtureDictionaries) (snd fix
       (trail : Transitions x y) -> appendTransitions trail NoTransitions = trail
     rightIdentity NoTransitions = Refl
     rightIdentity (MoreTransitions edge rest) = cong (MoreTransitions edge) (rightIdentity rest)
+
+||| At the actual routed boundary the missing part of the parent's
+||| prefix-through-body is exactly its old post-window trace.
+0 parentThroughRelease : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) -> TracePrefixGrowth (windowThroughCut (reachedParent0Block run step5))
+    (routeBAPriorCut run ** appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run)))
+parentThroughRelease run step5 = fromDecomposition (parentBlockAtRelease run)
+  where
+    0 fromDecomposition : {0 cut : SystemState Nat Bool (\key => Unit) Unit String} ->
+      {0 stem : Transitions (siblingState 0) cut} ->
+      (block : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 stem) ->
+      TracePrefixGrowth (windowThroughCut block) (cut ** stem)
+    fromDecomposition block = (traceAfterBlock block **
+      trans (sym (blockDecomposition block)) (sym (appendTransitionsAssociative (traceBeforeBlock block)
+        (MoreTransitions (beginTransition (blockOpening block)) (blockBody block)) (traceAfterBlock block))))
