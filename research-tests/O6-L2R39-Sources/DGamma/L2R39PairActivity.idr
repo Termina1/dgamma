@@ -39,3 +39,8 @@ export
 pairedActivity (_ ** _ ** _ ** run ** stage ** _) = \n, member =>
   (root45RosterActivity (afterOriginalLeaf (root5InRoot45 stage)) (originalRoot45Cells run stage) n member,
    root45RosterActivity (afterReachedLeaf (root5InRoot45 stage)) (reachedRoot45Cells run stage) n member)
+
+||| This application uses the actual R38 integrated pair, not a second run.
+export
+0 actualIntegratedEndpointActivity : PairActivity actualIntegratedRoot45
+actualIntegratedEndpointActivity = pairedActivity actualIntegratedRoot45
