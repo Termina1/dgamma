@@ -1,0 +1,34 @@
+module DGamma.CP5R217DeletionImages
+
+import DGamma.Calculus
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP5ConfluenceDeletionChainSpike
+import Data.List
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+
+||| A physical source action erased by this actual generation-aware fold.
+||| At the stopping node the very Delete constructor supplies the reason;
+||| descending past either constructor advances the original clock and live map.
+public export
+0 R217ErasedAt :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last, reached, end : SystemState name key value world error} ->
+  {nameEq : DecEq name} ->
+  {deletable : Nat -> GenerationEnvironment name -> Action name key value world error -> Type} ->
+  {ordinal : Nat} -> {live : GenerationEnvironment name} ->
+  {source : Transitions first last} -> {target : Transitions reached end} ->
+  GenerationActionSubsequence nameEq deletable ordinal live source target ->
+  Nat -> Action name key value world error -> Type
+R217ErasedAt GenerationActionSubsequenceEnd _ _ = Void
+R217ErasedAt (KeepGenerationAction step remaining out suffix outside label rest) Z action = Void
+R217ErasedAt (KeepGenerationAction step remaining out suffix outside label rest) (S at) action =
+  R217ErasedAt rest at action
+R217ErasedAt {deletable} {ordinal} {live} (DeleteGenerationAction step remaining reason rest) Z action =
+  (transitionAction step = action, deletable ordinal live action)
+R217ErasedAt (DeleteGenerationAction step remaining reason rest) (S at) action =
+  R217ErasedAt rest at action
