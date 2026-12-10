@@ -47,3 +47,35 @@ public export
 reachedBA45 run step5 = appendTransitions (appendTransitions (priorReturnedBA run)
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))))
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root5InRoot45 step5)))
+
+||| This is the complete parent0 episode of the reached 20-edge BA run.
+||| Its genuine attached body does not include Child3's own lifecycle.
+export
+0 reachedParent0Block : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (reachedBA45 run step5)
+reachedParent0Block run step5 = extendLocatedWindow (parentBlockAtRelease run)
+  (appendTransitions child (appendTransitions leaf4 leaf5)) exact noParent
+  (fst (root45RosterActivity _ (reachedRoot45Cells run step5) 0 Here))
+  where
+    0 base : Transitions (siblingState 0) (routeBAPriorCut run)
+    base = appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run))
+    0 child : Transitions (routeBAPriorCut run) (childBAEnd run)
+    child = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)
+    0 leaf4 : Transitions (childBAEnd run) (afterReachedLeaf (root4Appended run))
+    leaf4 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))
+    0 leaf5 : Transitions (afterReachedLeaf (root4Appended run)) (afterReachedLeaf (root5InRoot45 step5))
+    leaf5 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root5InRoot45 step5))
+    0 exact : appendTransitions base (appendTransitions child (appendTransitions leaf4 leaf5)) = reachedBA45 run step5
+    exact = sym (trans (appendTransitionsAssociative (appendTransitions base child) leaf4 leaf5)
+      (appendTransitionsAssociative base child (appendTransitions leaf4 leaf5)))
+    0 not0 : (n : Nat) -> (0 different : Not (the Nat 0 = n)) -> Not (Elem (the Nat 0) [n])
+    not0 _ different Here = different Refl
+    not0 n different (There beyond) = absurd beyond
+    0 noParent : NoLifecycleBy 0 (appendTransitions child (appendTransitions leaf4 leaf5))
+    noParent = appendNoActorLife
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (not0 3 (\eq => case eq of Refl impossible)) (childBALife run))
+      (appendNoActorLife
+        (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (not0 4 (\eq => case eq of Refl impossible)) (reachedLeaf (root4Appended run)))
+        (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (not0 5 (\eq => case eq of Refl impossible)) (reachedLeaf (root5InRoot45 step5))))
