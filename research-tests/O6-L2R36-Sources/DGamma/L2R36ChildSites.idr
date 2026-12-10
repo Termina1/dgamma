@@ -27,3 +27,23 @@ export
 singletonLeafOpeningSite ne ke actor {cut} {final} past (LeafLifeThen {opened} _ begins finishes LeafLifeDone) =
   MkLocatedActionOccurrence cut opened past (Fired ne ke (LBegin actor) LBeginTag begins)
     (MoreTransitions (Fired ne ke (LAdvance actor) LFinishTag finishes) NoTransitions) Refl Refl
+
+||| Locate the same lifecycle's actual Finish one checked transition
+||| later. Its prefix is the old native path plus that exact opening.
+export
+0 singletonLeafFinishSite : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {0 start, cut, final : SystemState name key value world error} ->
+  (past : Transitions start cut) ->
+  (life : EmptyLeafLife {name} {key} {world} {error} {value} ne ke [actor] cut final) ->
+  LocatedActionOccurrence (LAdvance actor) (appendTransitions past (leafLifeTrace ne ke life))
+singletonLeafFinishSite {name} {key} {world} {error} {value} ne ke actor {cut} {final} past
+    (LeafLifeThen {opened} _ begins finishes LeafLifeDone) =
+  MkLocatedActionOccurrence opened final (appendTransitions past (MoreTransitions opening NoTransitions))
+    closing NoTransitions Refl
+    (appendTransitionsAssociative past (MoreTransitions opening NoTransitions) (MoreTransitions closing NoTransitions))
+  where
+    0 opening : Transition cut opened
+    opening = Fired ne ke (LBegin actor) LBeginTag begins
+    0 closing : Transition opened final
+    closing = Fired ne ke (LAdvance actor) LFinishTag finishes
