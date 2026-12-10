@@ -38,3 +38,26 @@ export
 siblingBAReadsWord run = trans (chainWordAppend siblingPrefix (releaseRouteTrace run))
   (cong (chainWord siblingPrefix ++) (trans
     (sym (trailChainWord (nativeTrailOfChain (releaseRouteTrace run)))) (releaseRouteWord run)))
+
+||| All root birth sites in the reached native word, including its origin.
+export
+0 siblingBARootSites : (slot, root : Nat) -> (comp : Component Bool (\key => Unit) Unit String) ->
+  (0 actual : wordSlot slot (chainWord siblingPrefix ++
+    [ORemove 2, ORemove 1, OInsert 4 Root (anchorComponent True), OInsert 5 Root (anchorComponent False)]) =
+      Just (OInsert root Root comp)) ->
+  Either (slot = 0, root = 0) (Either (slot = 12, root = 4) (slot = 13, root = 5))
+siblingBARootSites Z root comp actual = case actual of Refl => Left (Refl, Refl)
+siblingBARootSites (S Z) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S Z)) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S Z))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S Z)))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S (S Z))))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S (S (S Z)))))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S (S (S (S Z))))))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S (S (S (S (S Z)))))))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S (S (S (S (S (S Z))))))))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S (S (S (S (S (S (S Z)))))))))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) root comp actual = case actual of Refl impossible
+siblingBARootSites (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))) root comp actual = case actual of Refl => Right (Left (Refl, Refl))
+siblingBARootSites (S (S (S (S (S (S (S (S (S (S (S (S (S Z))))))))))))) root comp actual = case actual of Refl => Right (Right (Refl, Refl))
+siblingBARootSites (S (S (S (S (S (S (S (S (S (S (S (S (S (S later)))))))))))))) root comp actual = case actual of Refl impossible
