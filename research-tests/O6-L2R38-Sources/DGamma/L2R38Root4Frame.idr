@@ -38,3 +38,23 @@ record Root4Frame (0 before, after : SystemState Nat Bool (\key => Unit) Unit St
       @{fst fixtureDictionaries} 4 (registry after) =
         Just (setFiberLifecycle (freshFiber (anchorComponent True) Root) (Active id EmptyView))
   0 root4Monitor : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} after = True
+
+||| The written cell and monitor come from the terminal checked Finish;
+||| the other observations are sourced by the actual two-step footprint.
+export
+0 observeRoot4Life : {0 before, after : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (0 beforeCells : SiblingFinishedCells before) ->
+  (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] before after) ->
+  Root4Frame before after
+observeRoot4Life beforeCells life = MkRoot4Frame beforeCells
+  (\n, other => leafLifeForeignLookup (fst fixtureDictionaries) (snd fixtureDictionaries) n (outside other) life)
+  (singletonLeafFinishedLookup (fst fixtureDictionaries) (snd fixtureDictionaries) 4 Root
+    (componentProvisions (anchorComponent True))
+    (otherFinishedCell beforeCells 4 rootNotChild) life)
+  (singletonLeafValid (fst fixtureDictionaries) (snd fixtureDictionaries) life)
+  where
+    0 rootNotChild : Not (the Nat 4 = 3)
+    rootNotChild Refl impossible
+    0 outside : {0 n : Nat} -> (0 other : Not (n = 4)) -> Elem n [4] -> Void
+    outside other Here = other Refl
+    outside other (There next) = absurd next
