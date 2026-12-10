@@ -425,3 +425,14 @@ child3BeforeRoot4 run step5 = blockBeforeFromGap (reachedChild3Block run step5) 
 child3BeforeRoot5 run step5 = blockBeforeFromGap (reachedChild3Block run step5) (reachedRoot5Block run step5)
   (readBackPhysicalGap (snd (child3Cuts run step5)) (fst (root5Cuts run step5))
     (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run)) ** Refl))
+
+||| Actor 4 precedes 5 through the actual intervening native segment.
+0 root4BeforeRoot5 : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedBA45 run step5) 4 5
+    (reachedRoot4Block run step5) (reachedRoot5Block run step5)
+root4BeforeRoot5 run step5 = blockBeforeFromGap (reachedRoot4Block run step5) (reachedRoot5Block run step5)
+  (readBackPhysicalGap (snd (root4Cuts run step5)) (fst (root5Cuts run step5))
+    (zeroPhysicalGap (afterReachedLeaf (root4Appended run) ** appendTransitions (priorReturnedBA run)
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))))))
