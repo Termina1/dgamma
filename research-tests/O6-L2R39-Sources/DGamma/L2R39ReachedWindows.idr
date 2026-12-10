@@ -188,3 +188,16 @@ reachedRoot5Block run step5 = reframePhysicalBlock
       (trail : Transitions x y) -> appendTransitions trail NoTransitions = trail
     rightIdentity NoTransitions = Refl
     rightIdentity (MoreTransitions edge rest) = cong (MoreTransitions edge) (rightIdentity rest)
+
+||| No lifecycle actor is inferred from a word alone. The prefix edges,
+||| returned release route, Child3 and two actual root lifespines each
+||| provide their own native coverage, combined at their observed cuts.
+export
+0 reachedCoverage45 : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) -> LifecycleActorsCovered [0,3,4,5] (reachedBA45 run step5)
+reachedCoverage45 run step5 = appendNativeCoverage (appendNativeCoverage (appendNativeCoverage
+  (appendNativeCoverage (siblingPrefixCovered Here) (releaseRouteCovered [0,3,4,5] (routeBAPrior run)))
+  (singletonLeafCovered (fst fixtureDictionaries) (snd fixtureDictionaries) (There Here) (childBALife run)))
+  (singletonLeafCovered (fst fixtureDictionaries) (snd fixtureDictionaries) (There (There Here)) (reachedLeaf (root4Appended run))))
+  (singletonLeafCovered (fst fixtureDictionaries) (snd fixtureDictionaries) (There (There (There Here))) (reachedLeaf (root5InRoot45 step5)))
