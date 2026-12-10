@@ -30,3 +30,23 @@ record SharedNoChildFrame {0 start, cut, end : SystemState Nat Bool (\key => Uni
   changedTail : Transitions cut end
   0 sharedSplit : appendTransitions shared changedTail = full
   0 changedTailChildFree : All (\a => nonChildInsert a = True) (chainWord changedTail)
+
+||| Extend the provenance split by a checked lifecycle, not by a
+||| matching word. The old shared prefix is literally unchanged.
+export
+0 appendNoChildFrameLife : {0 start, sharedCut, cut, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 shared : Transitions start sharedCut} -> {0 earlier : Transitions start cut} -> {0 roster : List Nat} ->
+  (frame : SharedNoChildFrame shared earlier) ->
+  (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) roster cut end) ->
+  SharedNoChildFrame shared (appendTransitions earlier (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life))
+appendNoChildFrameLife {shared} frame life = MkSharedNoChildFrame
+  (appendTransitions (changedTail frame) ext)
+  (trans (sym (appendTransitionsAssociative shared (changedTail frame) ext))
+    (cong (\first => appendTransitions first ext) (sharedSplit frame)))
+  (appendChildFree (changedTail frame) ext (changedTailChildFree frame) clean)
+  where
+    0 ext : Transitions cut end
+    ext = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life
+    0 clean : All (\a => nonChildInsert a = True) (chainWord ext)
+    clean = snd (snd (leafLifeDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing])
+      (fst fixtureDictionaries) (snd fixtureDictionaries) life))
