@@ -53,3 +53,24 @@ placedChildAtBothSites past life placed = case childGenerationBeforeOwnLifecycle
        (component ** birth **
         (earlier (LBegin 3) (singletonLeafOpeningSite (fst fixtureDictionaries) (snd fixtureDictionaries) 3 past life) Refl Refl,
          earlier (LAdvance 3) (singletonLeafFinishSite (fst fixtureDictionaries) (snd fixtureDictionaries) 3 past life) Refl Refl)))
+
+||| Placement does not supply the next canonical-block premise. The
+||| reached BA Root4 is supported in the order but still inactive. Thus
+||| the exact placed trace cannot supply the required block family for
+||| this order; no claim is made about a further checked extension.
+export
+0 placedPairMissingRootBlock : {0 aEnd, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aEnd} -> {0 reached : Transitions (siblingState 0) bEnd} ->
+  (0 placed : PlacedSiblingPair original reached) ->
+  Not ((n : Nat) -> Elem n [0,3,4,5] -> LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) n reached)
+placedPairMissingRootBlock {bEnd} placed blocks = absurd
+  (trans (sym inactive) (blockActiveAtFinal (blocks 4 (There (There Here)))))
+  where
+    0 apart : Not (the Nat 4 = 3)
+    apart Refl impossible
+    0 read : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+      @{fst fixtureDictionaries} 4 (registry bEnd) = Just (freshFiber (anchorComponent True) Root)
+    read = otherFinishedCell (actualFinishedRegistry placed) 4 apart
+    0 inactive : supportedActiveAt @{fst fixtureDictionaries} 4 bEnd = False
+    inactive = rewrite read in Refl
