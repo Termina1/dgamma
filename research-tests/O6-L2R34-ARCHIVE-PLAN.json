@@ -1,0 +1,16 @@
+{
+  "sourceHead": "5e644c43a1db84f5da2fe46e9a135f7a62e69ea5",
+  "plan": "ff62db97770b5eb6a3abccee42d28d0602f032658bfbb192595f924bf0525135",
+  "knownScope": "comprehensive native/window/controller/authority-reference archive; compiler-free deduplicated streamed tar.gz only",
+  "logicalFiles": 5058,
+  "payloads": 4262,
+  "uniqueRawBytes": 136593892,
+  "fullTarStreamUpperBound": 141548032,
+  "gzipUpperBound": 142734838,
+  "totalPeakNewWriteBound": 175809354,
+  "plannedTempFiles": [],
+  "oldDocumentaryArchiveReference": {
+    "bytes": 1472478,
+    "sha256": "380ff1d9a2bc78db03d034d7893c305bc9416fb7c30512c270c9c206e8e5c2ec"
+  }
+}
