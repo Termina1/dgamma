@@ -36,3 +36,16 @@ export
 appendRoot5OnFrames step4 before5AB before5BA = appendPhysicalLeaf (appendedExact step4)
   (startRoot5FromFrame (afterOriginalLeaf step4) before5AB)
   (startRoot5FromFrame (afterReachedLeaf step4) before5BA)
+
+||| Specialize exact composition to an observed returned placement; the
+||| input is that pair, not a prescribed target or a substitute fixture.
+export
+0 appendRoot5OnReturned : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  PhysicalLeafAppend 5
+    (appendTransitions original (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (originalLeaf (root4Appended run))))
+    (appendTransitions
+      (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run)))
+        (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))))
+appendRoot5OnReturned run = appendRoot5OnFrames (root4Appended run) (originalRoot4Frame run) (reachedRoot4Frame run)
