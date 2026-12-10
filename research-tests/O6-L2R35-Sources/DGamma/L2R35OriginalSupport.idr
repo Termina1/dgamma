@@ -129,3 +129,10 @@ orderFromSiblingSupport state members edgeShape = MkLinearizesSupport unique sou
         0 align : (from = 0, to = 3) -> BeforeIn from to [0,3,4,5]
         align (lower, upper) = replace {p = \lo => BeforeIn lo to [0,3,4,5]} (sym lower)
           (replace {p = \hi => BeforeIn 0 hi [0,3,4,5]} (sym upper) (BeforeHere Here))
+
+||| Nonvacuous production linearization at the actual original endpoint.
+export
+0 originalSiblingLinearizes :
+  LinearizesSupport Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (siblingState 14) [0,3,4,5]
+originalSiblingLinearizes = orderFromSiblingSupport (siblingState 14) siblingOriginalSupport originalSiblingEdgeOnly
