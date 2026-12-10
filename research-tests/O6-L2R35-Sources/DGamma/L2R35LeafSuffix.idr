@@ -45,3 +45,15 @@ leafLifeTrace ne ke LeafLifeDone = NoTransitions
 leafLifeTrace ne ke (LeafLifeThen actor begins finishes more) =
   MoreTransitions (Fired ne ke (LBegin actor) LBeginTag begins)
     (MoreTransitions (Fired ne ke (LAdvance actor) LFinishTag finishes) (leafLifeTrace ne ke more))
+
+||| The replay itself owns its reached endpoint. The observation only
+||| equates ordered snapshots, never full proof-state equality.
+public export
+record EmptyLeafReplay {name, key, world, error : Type} {value : key -> Type}
+  (ne : DecEq name) (ke : DecEq key) (roster : List name)
+  (start : SystemState name key value world error)
+  (originalFinish : SystemState name key value world error) where
+  constructor MkEmptyLeafReplay
+  leafFinish : SystemState name key value world error
+  checkedLeafReplay : EmptyLeafLife ne ke roster start leafFinish
+  0 leafExact : runtimeSnapshot leafFinish = runtimeSnapshot originalFinish
