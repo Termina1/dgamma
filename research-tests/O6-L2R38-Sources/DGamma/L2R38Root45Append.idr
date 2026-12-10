@@ -49,3 +49,12 @@ export
         (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)))
       (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))))
 appendRoot5OnReturned run = appendRoot5OnFrames (root4Appended run) (originalRoot4Frame run) (reachedRoot4Frame run)
+
+||| Return the earlier BA spine through its actual release and Child3
+||| constructors. Consumers may specialize it without a closed state.
+public export
+0 priorReturnedBA : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  Transitions (siblingState 0) (childBAEnd run)
+priorReturnedBA run = appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run)))
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run))
