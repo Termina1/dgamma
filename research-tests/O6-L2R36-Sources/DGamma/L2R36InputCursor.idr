@@ -94,3 +94,15 @@ extendExactInputByLife ne ke prior leftLife rightLife = MkExactInputCursor
   (extendInputCursorByLife ne ke (inputCursor prior) leftLife rightLife)
   (cong (\earlier => appendTransitions earlier (leafLifeTrace ne ke leftLife)) (exactInputLeft prior))
   (cong (\earlier => appendTransitions earlier (leafLifeTrace ne ke rightLife)) (exactInputRight prior))
+
+||| Eliminate the cursor by its physical path indices. Neither this
+||| proof nor the cursor's extension needs append reassociation.
+export
+0 exactCursorSharedInputs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {0 start, leftEnd, rightEnd : SystemState name key value world error} ->
+  {0 left : Transitions start leftEnd} -> {0 right : Transitions start rightEnd} ->
+  (cursor : ExactInputCursor ne left right) -> SameExternalOrchestration ne left right
+exactCursorSharedInputs {ne} {left} cursor =
+  replace {p = SameExternalOrchestration ne left} (exactInputRight cursor)
+    (replace {p = \first => SameExternalOrchestration ne first (rightInputTrace (inputCursor cursor))}
+      (exactInputLeft cursor) (atSameInputs (inputCursor cursor)))
