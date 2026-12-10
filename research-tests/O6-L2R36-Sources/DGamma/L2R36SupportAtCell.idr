@@ -36,3 +36,14 @@ computedSupportAtCell ne ke n state fiber (ChildOf parent) read actualParent liv
     0 boolAndRightTrue : (present : Bool) -> present && True = present
     boolAndRightTrue False = Refl
     boolAndRightTrue True = Refl
+
+||| The erased lookup equation proves that the computed support predicate
+||| is false at an absent name, irrespective of past physical births.
+export
+0 computedSupportAtAbsent : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (n : name) ->
+  (state : SystemState name key value world error) ->
+  (0 read : lookupFiber {name} {key} {world} {error} {value} @{ne} n (registry state) = Nothing) ->
+  isSupported @{ne} @{ke} n state = False
+computedSupportAtAbsent ne ke n state read =
+  trans (supportSetIsSolution ne ke state n) (rewrite read in Refl)
