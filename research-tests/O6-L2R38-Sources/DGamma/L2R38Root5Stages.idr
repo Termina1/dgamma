@@ -34,3 +34,16 @@ beginRoot5AtFrame start frame =
   o19BeginAtResolvedState (fst fixtureDictionaries) (snd fixtureDictionaries) 5 start
     (anchorComponent False) Root (fiberTable (freshFiber {name = Nat} (anchorComponent False) Root))
     EmptyView (snd (root5AcrossRoot4 frame)) Refl (root4Monitor frame)
+
+||| Check a separate Finish at the *returned* opening state. There is
+||| no asserted successor equality or target registry in the inputs.
+export
+0 finishRoot5AtOpening : {0 prior : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (start : SystemState Nat Bool (\key => Unit) Unit String) -> (0 frame : Root4Frame prior start) ->
+  (opening : CheckedEarlyApplication Nat Bool Unit String (\key => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) start (LBegin 5) LBeginTag) ->
+  CheckedEarlyApplication Nat Bool Unit String (\key => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) (earlyApplicationFinal opening) (LAdvance 5) LFinishTag
+finishRoot5AtOpening start frame opening =
+  finishEmptyLeafFromOpening (fst fixtureDictionaries) (snd fixtureDictionaries) 5 Root
+    (componentProvisions (anchorComponent False)) start (snd (root5AcrossRoot4 frame)) opening
