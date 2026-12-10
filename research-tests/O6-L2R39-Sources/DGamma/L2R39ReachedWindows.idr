@@ -405,3 +405,13 @@ zeroPhysicalGap (_ ** past) = (NoTransitions ** sym (rightId past))
       (run : Transitions a b) -> appendTransitions run NoTransitions = run
     rightId NoTransitions = Refl
     rightId (MoreTransitions edge rest) = cong (MoreTransitions edge) (rightId rest)
+
+||| Actor 3 precedes 4 through the actual intervening native segment.
+0 child3BeforeRoot4 : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedBA45 run step5) 3 4
+    (reachedChild3Block run step5) (reachedRoot4Block run step5)
+child3BeforeRoot4 run step5 = blockBeforeFromGap (reachedChild3Block run step5) (reachedRoot4Block run step5)
+  (readBackPhysicalGap (snd (child3Cuts run step5)) (fst (root4Cuts run step5))
+    (zeroPhysicalGap (childBAEnd run ** priorReturnedBA run)))
