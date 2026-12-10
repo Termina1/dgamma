@@ -16,6 +16,8 @@ import DGamma.L2R34Protocol
 import DGamma.L2R34Native
 import DGamma.L2R34Release
 import DGamma.L2R35AdmittedRoute
+import DGamma.L2R35EmptyLeafRules
+import DGamma.L2R35LeafSuffix
 import Data.Fin
 import Data.List
 import Data.Maybe
@@ -35,3 +37,11 @@ originalNeutralOpening = o19BeginAtResolvedState (fst fixtureDictionaries) (snd 
   (fiberTable (freshFiber (siblingProgram []) (ChildOf 0))) EmptyView Refl Refl
   (releaseCheckCut (fst fixtureDictionaries) (snd fixtureDictionaries) siblingOriginalRoute
     (checkedTransitionTargetValid (siblingEdge 9)))
+
+||| Original Child3 Finish consumes H3's actual checked opening and its
+||| reached registry. No equation to the independently drafted cut is used.
+export
+0 originalNeutralFinish : CheckedEarlyApplication Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) (earlyApplicationFinal originalNeutralOpening) (LAdvance 3) LFinishTag
+originalNeutralFinish = finishEmptyLeafFromOpening (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+  (ChildOf 0) (MkCoeffectSpec [] UniqueNil) (siblingState 14) Refl originalNeutralOpening
