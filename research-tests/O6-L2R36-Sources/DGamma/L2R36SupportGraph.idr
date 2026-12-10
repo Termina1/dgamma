@@ -47,3 +47,14 @@ finishedSiblingCellShape {end} cells n fiber found = dispatch
         (replace {p = \name => lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String}
           {value = \k => Unit} @{fst fixtureDictionaries} name (registry end) = Just fiber} atThree found)))
       (Refl, \parent, eq => (sym (cong readParent eq), atThree))
+
+||| All Equation-62 edges on the actual reached registry are 0 → 3.
+export
+0 finishedSiblingEdgeOnly : {0 end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (0 cells : SiblingFinishedCells end) -> {from, to : Nat} ->
+  SupportEdge (fst fixtureDictionaries) end from to -> (from = 0, to = 3)
+finishedSiblingEdgeOnly cells {to} (SupportPrecedence edge) = absurd
+  (replace {p = Elem (edgeKey edge)}
+    (fst (finishedSiblingCellShape cells to (consumerFiber edge) (consumerFound edge))) (consumerDeclares edge))
+finishedSiblingEdgeOnly cells {to} (SupportParent edge) =
+  snd (finishedSiblingCellShape cells to (childFiber edge) (childFound edge)) _ (childParent edge)
