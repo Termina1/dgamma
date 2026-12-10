@@ -84,3 +84,30 @@ finishedSiblingSupportComplete end cells (S (S (S (S (S (S k)))))) supported = a
   where
     0 distinct : Not (S (S (S (S (S (S k))))) = 3)
     distinct Refl impossible
+
+||| Nonvacuous production linearization *after* the actual Finish. Only
+||| the state-independent uniqueness of the literal order is reused from
+||| R35 L6; soundness, completeness and precedence are all recomputed here.
+export
+0 finishedSiblingLinearizes : (end : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (0 cells : SiblingFinishedCells end) ->
+  LinearizesSupport Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    end [0,3,4,5]
+finishedSiblingLinearizes end cells = MkLinearizesSupport (orderUnique originalSiblingLinearizes)
+  (\n, member => pick [0,3,4,5] (finishedSiblingSupport end cells) member)
+  (finishedSiblingSupportComplete end cells) ordered
+  where
+    0 pick : {n : Nat} -> (order : List Nat) ->
+      (0 supported : All (\k => isSupported @{fst fixtureDictionaries} @{snd fixtureDictionaries} k end = True) order) ->
+      (0 member : Elem n order) -> isSupported @{fst fixtureDictionaries} @{snd fixtureDictionaries} n end = True
+    pick [] [] member = absurd member
+    pick (_ :: rest) (current :: _) Here = current
+    pick (_ :: rest) (_ :: following) (There member) = pick rest following member
+    0 apart : Not (the Nat 3 = 0)
+    apart Refl impossible
+    0 align : {low, high : Nat} -> (low = 0, high = 3) -> BeforeIn low high [0,3,4,5]
+    align {low} {high} (lower, upper) = replace {p = \lo => BeforeIn lo high [0,3,4,5]} (sym lower)
+      (replace {p = \hi => BeforeIn 0 hi [0,3,4,5]} (sym upper) (BeforeHere Here))
+    0 ordered : (low, high : Nat) -> SupportPath (fst fixtureDictionaries) end low high ->
+      Elem low [0,3,4,5] -> Elem high [0,3,4,5] -> BeforeIn low high [0,3,4,5]
+    ordered low high path _ _ = align (singletonSupportPath apart (finishedSiblingEdgeOnly cells) path)
