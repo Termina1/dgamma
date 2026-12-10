@@ -33,3 +33,20 @@ record PhysicalLeafAppend {0 aCut, bCut : SystemState Nat Bool (\key => Unit) Un
   appendedExact : ExactInputCursor (fst fixtureDictionaries)
     (appendTransitions original (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) originalLeaf))
     (appendTransitions reached (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) reachedLeaf))
+
+||| Use the exact-cursor append law, retaining its path equalities, rather
+||| than converting back to a checked cursor with only common inputs.
+export
+0 appendPhysicalLeaf : {0 actor : Nat} ->
+  {0 aCut, bCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} ->
+  {0 reached : Transitions (siblingState 0) bCut} ->
+  (prior : ExactInputCursor (fst fixtureDictionaries) original reached) ->
+  (left : (aEnd : SystemState Nat Bool (\key => Unit) Unit String **
+    EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [actor] aCut aEnd)) ->
+  (right : (bEnd : SystemState Nat Bool (\key => Unit) Unit String **
+    EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [actor] bCut bEnd)) ->
+  PhysicalLeafAppend actor original reached
+appendPhysicalLeaf prior (aEnd ** abLife) (bEnd ** baLife) =
+  MkPhysicalLeafAppend aEnd bEnd abLife baLife
+    (extendExactInputByLife (fst fixtureDictionaries) (snd fixtureDictionaries) prior abLife baLife)
