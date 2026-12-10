@@ -52,3 +52,35 @@ record PlacedSiblingPair {0 aEnd, bEnd : SystemState Nat Bool (\key => Unit) Uni
     (fst fixtureDictionaries) original actual
   0 placedProductionInput : CanonicalInputPlacement Nat Bool Unit String (\key => Unit)
     (fst fixtureDictionaries) (snd fixtureDictionaries) aEnd [0,3,4,5] original actual
+
+||| Assemble from the actual boundary-owned route components without
+||| exposing any root-placement, child-placement or final-history oracle.
+export
+0 placeSiblingAtBoundary : {0 aCut, aEnd, bCut, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (oldRun : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [1,2] [(4, anchorComponent True), (5, anchorComponent False)] aCut) ->
+  (oldLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] aCut aEnd) ->
+  (newRun : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] bCut) ->
+  (newLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] bCut bEnd) ->
+  (0 beforeCells : SiblingFinishedCells aEnd) -> (0 afterCells : SiblingFinishedCells bEnd) ->
+  (cursor : ExactInputCursor (fst fixtureDictionaries)
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace oldRun))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) oldLife))
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace newRun))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) newLife))) ->
+  PlacedSiblingPair
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace oldRun))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) oldLife))
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace newRun))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) newLife))
+placeSiblingAtBoundary {aEnd} {bEnd} oldRun oldLife newRun newLife beforeCells afterCells cursor =
+  MkPlacedSiblingPair cursor beforeCells afterCells
+    (finishedSiblingLinearizes aEnd beforeCells) (finishedSiblingLinearizes bEnd afterCells)
+    (siblingBoundaryHistories oldRun oldLife newRun newLife)
+    (placeExtendedBA
+      (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace oldRun))
+        (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) oldLife))
+      beforeCells newRun newLife cursor)
