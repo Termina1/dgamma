@@ -34,3 +34,13 @@ record Root5OnStage {0 aCut, bCut : SystemState Nat Bool (\key => Unit) Unit Str
       (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (originalLeaf stage4)))
     (appendTransitions reached
       (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf stage4)))
+
+||| The actual AB and independently returned BA execute Root4 and Root5,
+||| without prescribing either successor or using R33's distinct fixture.
+export
+0 actualRoot45Exact :
+  (aCut : SystemState Nat Bool (\key => Unit) Unit String **
+   original : Transitions (siblingState 0) aCut **
+   run : ReturnedRoot4At original ** Root5OnStage (root4Appended run))
+actualRoot45Exact = case actualRoot4Exact of
+  (aCut ** original ** run) => (aCut ** original ** run ** MkRoot5OnStage (appendRoot5OnReturned run))
