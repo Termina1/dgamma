@@ -328,3 +328,33 @@ root4Cuts run step5 = singletonWindowReadback (fst fixtureDictionaries) (snd fix
       (root4CheckedActive (reachedRoot4Frame run)) Refl)
     0 active4 : supportedActiveAt @{fst fixtureDictionaries} 4 (afterReachedLeaf (root5InRoot45 step5)) = True
     active4 = fst (root45RosterActivity _ (reachedRoot45Cells run step5) 4 (There (There Here)))
+
+||| Root5's through-cut is the exact final BA run, following the two
+||| earlier singleton lifecycles at the real opening cut.
+0 root5Cuts : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  (windowStartCut (reachedRoot5Block run step5) = (afterReachedLeaf (root4Appended run) ** appendTransitions (priorReturnedBA run)
+     (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run)))),
+   windowThroughCut (reachedRoot5Block run step5) = (afterReachedLeaf (root5InRoot45 step5) ** reachedBA45 run step5))
+root5Cuts run step5 = singletonWindowReadback (fst fixtureDictionaries) (snd fixtureDictionaries) 5
+  past (reachedLeaf (root5InRoot45 step5)) NoTransitions noEarly NoLifecycleByEnd
+  (snd (root45RosterActivity _ (reachedRoot45Cells run step5) 5 (There (There (There Here)))))
+  (fst (root45RosterActivity _ (reachedRoot45Cells run step5) 5 (There (There (There Here)))))
+  (cong (appendTransitions past) (rightIdentity (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (reachedLeaf (root5InRoot45 step5)))))
+  where
+    0 past : Transitions (siblingState 0) (afterReachedLeaf (root4Appended run))
+    past = appendTransitions (priorReturnedBA run)
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run)))
+    0 noEarly : NoLifecycleBy 5 past
+    noEarly = appendNoActorLife
+      (appendNoActorLife (noEarlyAtRelease run 5 (\eq => case eq of Refl impossible))
+        (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5
+          (outsideOne 5 3 (\eq => case eq of Refl impossible)) (childBALife run)))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5
+        (outsideOne 5 4 (\eq => case eq of Refl impossible)) (reachedLeaf (root4Appended run)))
+    0 rightIdentity : {0 x, y : SystemState Nat Bool (\key => Unit) Unit String} ->
+      (trail : Transitions x y) -> appendTransitions trail NoTransitions = trail
+    rightIdentity NoTransitions = Refl
+    rightIdentity (MoreTransitions edge rest) = cong (MoreTransitions edge) (rightIdentity rest)
