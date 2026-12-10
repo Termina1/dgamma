@@ -48,3 +48,32 @@ record Root45Integration {0 aEnd, bEnd : SystemState Nat Bool (\key => Unit) Uni
   0 full45Placement : CanonicalInputPlacement Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
     (snd fixtureDictionaries) aEnd [0,3,4,5] original reached
   0 extended45Endpoints : RegistryExtensional Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) aEnd bEnd
+
+||| The original stem is consumed on its same actual native path. The
+||| reached shared-generation frame is produced by destructing the actual
+||| BA release route and checked Child3 life, not supplied by a caller.
+export
+0 integrateReturned45 : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} ->
+  (left : SharedNoChildFrame siblingPrefix original) -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  Root45Integration
+    (appendTransitions (appendTransitions original
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (originalLeaf (root4Appended run))))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (originalLeaf (root5InRoot45 step5))))
+    (appendTransitions (appendTransitions (priorReturnedBA run)
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root5InRoot45 step5))))
+integrateReturned45 left run step5 = case pairedDisciplinesAfter45
+    (placedHistories (root4PriorPlacement run)) (root4Appended run) step5 of
+  (abLicense, baLicense) => MkRoot45Integration
+    (root45Linearizes (afterOriginalLeaf (root5InRoot45 step5)) (originalRoot45Cells run step5))
+    (MkRoutedHistoryBox abLicense baLicense
+      (generationHistoryAfter45 siblingPrefix left realBA (root4Appended run) step5))
+    (returnedPairPlacement45 run step5)
+    (root45EndpointRelation (originalRoot45Cells run step5) (reachedRoot45Cells run step5))
+  where
+    0 realBA : SharedNoChildFrame siblingPrefix (priorReturnedBA run)
+    realBA = appendNoChildFrameLife
+      (MkSharedNoChildFrame (releaseRouteTrace (routeBAPrior run)) Refl (releaseRouteChildFree (routeBAPrior run)))
+      (childBALife run)
