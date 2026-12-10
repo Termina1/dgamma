@@ -58,3 +58,13 @@ finishedSiblingEdgeOnly cells {to} (SupportPrecedence edge) = absurd
     (fst (finishedSiblingCellShape cells to (consumerFiber edge) (consumerFound edge))) (consumerDeclares edge))
 finishedSiblingEdgeOnly cells {to} (SupportParent edge) =
   snd (finishedSiblingCellShape cells to (childFiber edge) (childFound edge)) _ (childParent edge)
+
+||| The unique possible edge occurs on the reached state: Child3 is
+||| still present with its original parent and its actual active fiber.
+export
+0 finishedSiblingActualEdge : {0 end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (0 cells : SiblingFinishedCells end) -> SupportEdge (fst fixtureDictionaries) end 0 3
+finishedSiblingActualEdge cells = SupportParent
+  (MkParentSupportEdge
+    (setFiberLifecycle (freshFiber (siblingProgram []) (ChildOf 0)) (Active id EmptyView))
+    (finishedChildCell cells) Refl)
