@@ -50,3 +50,29 @@ rootBirthAfterLeaf past before life birth = keep (rootBeforeLeafTail (fst fixtur
     keep old = case rootGenerationEarliestAvailable before (prefixLocatedAction birth old) of
       MkEarliestAvailableRootBirth tape available earlier =>
         (MkEarliestAvailableRootBirth tape available earlier, rootGenerationFresh before (prefixLocatedAction birth old))
+
+||| Old own life uses the old strict order. A checked new own-life edge
+||| is at or after the append cut, strictly after the actual root birth.
+export
+0 rootBeforeLifeAfterLeaf : {0 aCut, bCut, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> {0 order : List Nat} ->
+  (past : Transitions (siblingState 0) bCut) ->
+  (0 before : CanonicalInputPlacement Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
+    (snd fixtureDictionaries) aCut order original past) -> {0 roster : List Nat} ->
+  (extra : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) roster bCut bEnd) ->
+  {root : Nat} -> {component : Component Bool (\key => Unit) Unit String} ->
+  (birth : LocatedActionOccurrence (OInsert root Root component)
+    (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) extra))) ->
+  {action : Action Nat Bool (\key => Unit) Unit String} ->
+  (life : LocatedActionOccurrence action
+    (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) extra))) ->
+  isLifecycleAction action = True -> actionOwner action = root ->
+  LT (locatedActionOrdinal birth) (locatedActionOrdinal life)
+rootBeforeLifeAfterLeaf past before extra birth life actorLife owner =
+  case classifyNativeAppend past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) extra) life of
+    Left old => rootGenerationBeforeOwnLifecycle before (prefixLocatedAction birth priorBirth)
+      (prefixLocatedAction life old) actorLife owner
+    Right new => transitive (prefixLocationBound birth priorBirth) new
+  where
+    0 priorBirth : NativePrefixLocation past {tail = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) extra} birth
+    priorBirth = rootBeforeLeafTail (fst fixtureDictionaries) (snd fixtureDictionaries) past extra birth
