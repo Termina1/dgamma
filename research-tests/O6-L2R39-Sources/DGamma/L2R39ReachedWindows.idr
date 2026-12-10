@@ -218,3 +218,20 @@ windowStartCut old = (blockPreStart old ** traceBeforeBlock old)
   (endBody : SystemState name key value world error ** Transitions first endBody)
 windowThroughCut old = (blockEnd old ** appendTransitions (traceBeforeBlock old)
   (MoreTransitions (beginTransition (blockOpening old)) (blockBody old)))
+
+||| A physical singleton window reads back its real prefix before Begin
+||| and the same prefix followed by both actual life edges.
+0 singletonWindowReadback : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {0 first, start, finish, end : SystemState name key value world error} ->
+  (past : Transitions first start) ->
+  (life : EmptyLeafLife {name} {key} {world} {error} {value} ne ke [actor] start finish) ->
+  (future : Transitions finish end) ->
+  (0 noEarly : NoLifecycleBy actor past) -> (0 noLate : NoLifecycleBy actor future) ->
+  (0 finishInstalled : installedAt @{ne} actor finish = True) -> (0 finalActive : supportedActiveAt @{ne} actor end = True) ->
+  {0 actual : Transitions first end} ->
+  (0 exact : appendTransitions past (appendTransitions (leafLifeTrace ne ke life) future) = actual) ->
+  (windowStartCut (reframePhysicalBlock (positionSingletonLeaf ne ke actor past life future noEarly noLate finishInstalled finalActive) exact) = (start ** past),
+   windowThroughCut (reframePhysicalBlock (positionSingletonLeaf ne ke actor past life future noEarly noLate finishInstalled finalActive) exact) =
+     (finish ** appendTransitions past (leafLifeTrace ne ke life)))
+singletonWindowReadback ne ke _ past (LeafLifeThen _ _ _ LeafLifeDone) future noEarly noLate finishInstalled finalActive exact = (Refl, Refl)
