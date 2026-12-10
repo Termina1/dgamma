@@ -54,3 +54,33 @@ finishedSiblingSupport end cells = atZero :: child :: atFour :: atFive :: []
     0 atFive : isSupported @{fst fixtureDictionaries} @{snd fixtureDictionaries} 5 end = True
     atFive = computedSupportAtCell (fst fixtureDictionaries) (snd fixtureDictionaries) 5 end
       (freshFiber (anchorComponent False) Root) Root (otherFinishedCell cells 5 fiveApart) Refl Refl Refl
+
+||| Complete coverage of the support order. Removed siblings and every
+||| name beyond the concrete roster are absent on the real endpoint.
+export
+0 finishedSiblingSupportComplete : (end : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (0 cells : SiblingFinishedCells end) -> (n : Nat) ->
+  isSupported @{fst fixtureDictionaries} @{snd fixtureDictionaries} n end = True ->
+  Elem n [0,3,4,5]
+finishedSiblingSupportComplete end cells 0 supported = Here
+finishedSiblingSupportComplete end cells 1 supported = absurd
+  (trans (sym (computedSupportAtAbsent (fst fixtureDictionaries) (snd fixtureDictionaries) 1 end
+    (otherFinishedCell cells 1 distinct))) supported)
+  where
+    0 distinct : Not (the Nat 1 = 3)
+    distinct Refl impossible
+finishedSiblingSupportComplete end cells 2 supported = absurd
+  (trans (sym (computedSupportAtAbsent (fst fixtureDictionaries) (snd fixtureDictionaries) 2 end
+    (otherFinishedCell cells 2 distinct))) supported)
+  where
+    0 distinct : Not (the Nat 2 = 3)
+    distinct Refl impossible
+finishedSiblingSupportComplete end cells 3 supported = There Here
+finishedSiblingSupportComplete end cells 4 supported = There (There Here)
+finishedSiblingSupportComplete end cells 5 supported = There (There (There Here))
+finishedSiblingSupportComplete end cells (S (S (S (S (S (S k)))))) supported = absurd
+  (trans (sym (computedSupportAtAbsent (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (S (S (S (S (S (S k)))))) end (otherFinishedCell cells _ distinct))) supported)
+  where
+    0 distinct : Not (S (S (S (S (S (S k))))) = 3)
+    distinct Refl impossible
