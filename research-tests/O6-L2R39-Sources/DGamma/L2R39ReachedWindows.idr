@@ -394,3 +394,14 @@ growPhysicalGap (_ ** old) past extra (gap ** stem) = (appendTransitions gap ext
   (0 sameStart : startSeen = startNative) -> (0 sameEnd : endSeen = endNative) ->
   (0 gap : TracePrefixGrowth startNative endNative) -> TracePrefixGrowth startSeen endSeen
 readBackPhysicalGap Refl Refl gap = gap
+
+||| At one shared physical cut, zero extra edges is a genuine gap.
+0 zeroPhysicalGap : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first : SystemState name key value world error} ->
+  (observed : (cut : SystemState name key value world error ** Transitions first cut)) -> TracePrefixGrowth observed observed
+zeroPhysicalGap (_ ** past) = (NoTransitions ** sym (rightId past))
+  where
+    0 rightId : {0 a, b : SystemState name key value world error} ->
+      (run : Transitions a b) -> appendTransitions run NoTransitions = run
+    rightId NoTransitions = Refl
+    rightId (MoreTransitions edge rest) = cong (MoreTransitions edge) (rightId rest)
