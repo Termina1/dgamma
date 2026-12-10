@@ -130,3 +130,31 @@ reachedChild3Block run step5 = reframePhysicalBlock
         (outsideOne 3 4 (\eq => case eq of Refl impossible)) (reachedLeaf (root4Appended run)))
       (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3
         (outsideOne 3 5 (\eq => case eq of Refl impossible)) (reachedLeaf (root5InRoot45 step5)))
+
+||| Root4 follows the real Child3 block, without incorporating it into its
+||| own body. The checked Root4 frame gives its installed Finish cell.
+export
+0 reachedRoot4Block : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (reachedBA45 run step5)
+reachedRoot4Block run step5 = reframePhysicalBlock
+  (positionSingletonLeaf (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (priorReturnedBA run)
+    (reachedLeaf (root4Appended run)) leaf5 noEarly noLate
+    (snd (activeInstalledAtFromCell (fst fixtureDictionaries) 4 (afterReachedLeaf (root4Appended run))
+      (setFiberLifecycle (freshFiber (anchorComponent True) Root) (Active id EmptyView))
+      (root4CheckedActive (reachedRoot4Frame run)) Refl))
+    (fst (root45RosterActivity _ (reachedRoot45Cells run step5) 4 (There (There Here)))))
+  (sym (appendTransitionsAssociative (priorReturnedBA run) leaf4 leaf5))
+  where
+    0 leaf4 : Transitions (childBAEnd run) (afterReachedLeaf (root4Appended run))
+    leaf4 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))
+    0 leaf5 : Transitions (afterReachedLeaf (root4Appended run)) (afterReachedLeaf (root5InRoot45 step5))
+    leaf5 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root5InRoot45 step5))
+    0 noEarly : NoLifecycleBy 4 (priorReturnedBA run)
+    noEarly = appendNoActorLife (noEarlyAtRelease run 4 (\eq => case eq of Refl impossible))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4
+        (outsideOne 4 3 (\eq => case eq of Refl impossible)) (childBALife run))
+    0 noLate : NoLifecycleBy 4 leaf5
+    noLate = noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4
+      (outsideOne 4 5 (\eq => case eq of Refl impossible)) (reachedLeaf (root5InRoot45 step5))
