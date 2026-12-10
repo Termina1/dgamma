@@ -79,3 +79,16 @@ reachedParent0Block run step5 = extendLocatedWindow (parentBlockAtRelease run)
       (appendNoActorLife
         (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (not0 4 (\eq => case eq of Refl impossible)) (reachedLeaf (root4Appended run)))
         (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (not0 5 (\eq => case eq of Refl impossible)) (reachedLeaf (root5InRoot45 step5))))
+
+||| At the actual routed release cut only parent0 has lifecycle edges.
+export
+0 noEarlyAtRelease : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (who : Nat) -> (0 distinct : Not (who = 0)) ->
+  NoLifecycleBy who (appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run)))
+noEarlyAtRelease run who distinct = noOutsideActorLife (notParent who distinct)
+  (appendNativeCoverage (siblingPrefixCovered Here) (releaseRouteCovered [0] (routeBAPrior run)))
+  where
+    0 notParent : (a : Nat) -> (0 different : Not (a = 0)) -> Not (Elem a [0])
+    notParent _ different Here = different Refl
+    notParent _ _ (There beyond) = absurd beyond
