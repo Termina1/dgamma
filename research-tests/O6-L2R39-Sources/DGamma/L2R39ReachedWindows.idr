@@ -209,3 +209,12 @@ reachedCoverage45 run step5 = appendNativeCoverage (appendNativeCoverage (append
   (old : LocatedOpenEpisodeBlock name key world error value ne ke actor whole) ->
   (start : SystemState name key value world error ** Transitions first start)
 windowStartCut old = (blockPreStart old ** traceBeforeBlock old)
+
+||| Dependent cut of the physical prefix through Begin and the whole body.
+0 windowThroughCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {0 first, end : SystemState name key value world error} -> {0 whole : Transitions first end} ->
+  (old : LocatedOpenEpisodeBlock name key world error value ne ke actor whole) ->
+  (endBody : SystemState name key value world error ** Transitions first endBody)
+windowThroughCut old = (blockEnd old ** appendTransitions (traceBeforeBlock old)
+  (MoreTransitions (beginTransition (blockOpening old)) (blockBody old)))
