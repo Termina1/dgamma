@@ -17,7 +17,7 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-||| Ordered runtime observation of the two empty lifecycle writes.
+||| Model of expected writes, not an observed successful checked transition.
 public export
 emptyLeafWrites : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> name -> Parent name -> CoeffectSpec key ->
