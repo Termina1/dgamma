@@ -374,3 +374,14 @@ parentThroughRelease run step5 = fromDecomposition (parentBlockAtRelease run)
     fromDecomposition block = (traceAfterBlock block **
       trans (sym (blockDecomposition block)) (sym (appendTransitionsAssociative (traceBeforeBlock block)
         (MoreTransitions (beginTransition (blockOpening block)) (blockBody block)) (traceAfterBlock block))))
+
+||| Extend the chosen physical gap by another checked segment. The proof
+||| retains that very segment even when the actor pair is nonadjacent.
+0 growPhysicalGap : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, cut, end : SystemState name key value world error} ->
+  (old : (oldEnd : SystemState name key value world error ** Transitions first oldEnd)) ->
+  (past : Transitions first cut) -> (extra : Transitions cut end) ->
+  (0 before : TracePrefixGrowth old (cut ** past)) ->
+  TracePrefixGrowth old (end ** appendTransitions past extra)
+growPhysicalGap (_ ** old) past extra (gap ** stem) = (appendTransitions gap extra **
+  trans (cong (\segment => appendTransitions segment extra) stem) (appendTransitionsAssociative old gap extra))
