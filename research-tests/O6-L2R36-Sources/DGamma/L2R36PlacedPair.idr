@@ -84,3 +84,52 @@ placeSiblingAtBoundary {aEnd} {bEnd} oldRun oldLife newRun newLife beforeCells a
       (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace oldRun))
         (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) oldLife))
       beforeCells newRun newLife cursor)
+
+||| Closed positive instance on R34's deferred result and R35's actual
+||| checked lifespines. Both trace values are carried by placedCursor;
+||| the original supportState is its own AB Finish, not the BA Finish.
+export
+0 actualSiblingPlacement : (cut : SystemState Nat Bool (\key => Unit) Unit String **
+  route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] cut **
+  final : SystemState Nat Bool (\key => Unit) Unit String **
+  life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] cut final **
+  PlacedSiblingPair
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace siblingOriginalRoute))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) originalNeutralPair))
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace route))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)))
+actualSiblingPlacement = complete siblingOriginalRoute originalNeutralPair originalFinishedCells actualSiblingInputAdvance
+  where
+    0 complete : {0 aCut, aEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+      (oldRun : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+        (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+        [1,2] [(4, anchorComponent True), (5, anchorComponent False)] aCut) ->
+      (oldLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] aCut aEnd) ->
+      (0 beforeCells : SiblingFinishedCells aEnd) ->
+      (extended : (cut : SystemState Nat Bool (\key => Unit) Unit String **
+        route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+          (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+          [2,1] [(4, anchorComponent True), (5, anchorComponent False)] cut **
+        final : SystemState Nat Bool (\key => Unit) Unit String **
+        life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] cut final **
+        (ExactInputCursor (fst fixtureDictionaries)
+          (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace oldRun))
+            (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) oldLife))
+          (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace route))
+            (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)),
+         SiblingFinishedCells final))) ->
+      (cut : SystemState Nat Bool (\key => Unit) Unit String **
+       route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+         (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+         [2,1] [(4, anchorComponent True), (5, anchorComponent False)] cut **
+       final : SystemState Nat Bool (\key => Unit) Unit String **
+       life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] cut final **
+       PlacedSiblingPair
+         (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace oldRun))
+           (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) oldLife))
+         (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace route))
+           (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)))
+    complete oldRun oldLife beforeCells (cut ** route ** final ** life ** (cursor, afterCells)) =
+      (cut ** route ** final ** life ** placeSiblingAtBoundary oldRun oldLife route life beforeCells afterCells cursor)
