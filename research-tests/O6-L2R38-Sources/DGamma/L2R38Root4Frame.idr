@@ -71,3 +71,22 @@ childAcrossRoot4 frame = trans (root4Foreign frame 3 apart) (finishedChildCell (
   where
     0 apart : Not (the Nat 3 = 4)
     apart Refl impossible
+
+||| Root5's physical fresh keyed cell persists on either actual side.
+||| The post-opening check will read the second proof, not a model cut.
+export
+0 root5AcrossRoot4 : {0 before, after : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (0 frame : Root4Frame before after) ->
+  (lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+     @{fst fixtureDictionaries} 5 (registry before) = Just (freshFiber (anchorComponent False) Root),
+   lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+     @{fst fixtureDictionaries} 5 (registry after) = Just (freshFiber (anchorComponent False) Root))
+root5AcrossRoot4 {before} frame = (readBefore, trans (root4Foreign frame 5 notFour) readBefore)
+  where
+    0 notThree : Not (the Nat 5 = 3)
+    notThree Refl impossible
+    0 notFour : Not (the Nat 5 = 4)
+    notFour Refl impossible
+    0 readBefore : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+      @{fst fixtureDictionaries} 5 (registry before) = Just (freshFiber (anchorComponent False) Root)
+    readBefore = otherFinishedCell (cellsBeforeRoot4 frame) 5 notThree
