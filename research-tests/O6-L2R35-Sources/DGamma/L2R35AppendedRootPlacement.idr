@@ -56,3 +56,27 @@ rootBeforeLeafTail ne ke past life birth = case classifyNativeAppend past (leafL
       (locatedSatisfiesWord (\action => isLifecycleAction action = True) (leafWordLifecycle ne ke life)
         (MkLocatedActionOccurrence (actionBeforeState birth) (actionAfterState birth) between
           (locatedTransition birth) (afterActionOccurrence birth) (locatedAction birth) exact))
+
+||| Earliest availability and freshness are preserved at every root in the
+||| actual route extended by the checked leaf suffix. Births in the suffix
+||| are ruled out by the located occurrence, not stipulated to be absent.
+export
+0 extendedBARootBirthFacts : {cut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 final : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (run : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] cut) ->
+  (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] cut final) ->
+  {root : Nat} -> {comp : Component Bool (\key => Unit) Unit String} ->
+  (birth : LocatedActionOccurrence (OInsert root Root comp)
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace run))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life))) ->
+  (DGamma.CP3.EarliestAvailableRootBirth Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace run))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)) root comp birth,
+   lookupFiber {name = Nat} {key = Bool} {value = \key => Unit} {world = Unit} {error = String}
+     @{fst fixtureDictionaries} root (registry (actionBeforeState birth)) = Nothing)
+extendedBARootBirthFacts run life birth = case siblingBARootBirthFacts run (prefixLocatedAction birth
+  (rootBeforeLeafTail (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendTransitions siblingPrefix (releaseRouteTrace run)) life birth)) of
+      (MkEarliestAvailableRootBirth tape now earlier, fresh) => (MkEarliestAvailableRootBirth tape now earlier, fresh)
