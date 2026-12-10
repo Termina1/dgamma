@@ -242,3 +242,21 @@ singletonWindowReadback ne ke _ past (LeafLifeThen _ _ _ LeafLifeDone) future no
   (old : (cut : SystemState name key value world error ** Transitions first cut)) ->
   (next : (cut : SystemState name key value world error ** Transitions first cut)) -> Type
 TracePrefixGrowth (lo ** short) (hi ** longer) = (gap : Transitions lo hi ** longer = appendTransitions short gap)
+
+||| Order the actual located blocks by a real intervening trace, not
+||| by ordinals attached only to their actor names.
+0 blockBeforeFromGap : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {lo, hi : name} ->
+  {0 first, end : SystemState name key value world error} -> {0 whole : Transitions first end} ->
+  (old : LocatedOpenEpisodeBlock name key world error value ne ke lo whole) ->
+  (next : LocatedOpenEpisodeBlock name key world error value ne ke hi whole) ->
+  (0 path : TracePrefixGrowth (windowThroughCut old) (windowStartCut next)) ->
+  BlockBefore name key world error value ne ke whole lo hi old next
+blockBeforeFromGap old next (gap ** stem) = MkBlockBefore gap
+  (trans (cong (\past => appendTransitions past opening) stem)
+    (appendTransitionsAssociative completedPast gap opening))
+  where
+    0 completedPast : Transitions first (blockEnd old)
+    completedPast = appendTransitions (traceBeforeBlock old) (MoreTransitions (beginTransition (blockOpening old)) (blockBody old))
+    0 opening : Transitions (blockPreStart next) (blockStart next)
+    opening = MoreTransitions (beginTransition (blockOpening next)) NoTransitions
