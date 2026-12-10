@@ -97,3 +97,36 @@ noEarlyAtRelease run who distinct = noOutsideActorLife (notParent who distinct)
 0 outsideOne : {a : Type} -> (x, y : a) -> (0 apart : Not (x = y)) -> Not (Elem x [y])
 outsideOne _ _ apart Here = apart Refl
 outsideOne _ _ _ (There beyond) = absurd beyond
+
+||| This is the non-vacuous generated Child3 at parent0, not a root-shaped
+||| substitute. Its own checked Finish is the source of the installed cell.
+export
+0 reachedChild3Block : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (reachedBA45 run step5)
+reachedChild3Block run step5 = reframePhysicalBlock
+  (positionSingletonLeaf (fst fixtureDictionaries) (snd fixtureDictionaries) 3 base (childBALife run)
+    (appendTransitions leaf4 leaf5) (noEarlyAtRelease run 3 (\eq => case eq of Refl impossible)) noLate
+    (snd (activeInstalledAtFromCell (fst fixtureDictionaries) 3 (childBAEnd run)
+      (setFiberLifecycle (freshFiber (siblingProgram []) (ChildOf 0)) (Active id EmptyView))
+      (finishedChildCell (actualFinishedRegistry (root4PriorPlacement run))) Refl))
+    (fst (root45RosterActivity _ (reachedRoot45Cells run step5) 3 (There Here)))) exact
+  where
+    0 base : Transitions (siblingState 0) (routeBAPriorCut run)
+    base = appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run))
+    0 leaf4 : Transitions (childBAEnd run) (afterReachedLeaf (root4Appended run))
+    leaf4 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))
+    0 leaf5 : Transitions (afterReachedLeaf (root4Appended run)) (afterReachedLeaf (root5InRoot45 step5))
+    leaf5 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root5InRoot45 step5))
+    0 exact : appendTransitions base (appendTransitions
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)) (appendTransitions leaf4 leaf5)) = reachedBA45 run step5
+    exact = sym (trans (appendTransitionsAssociative (priorReturnedBA run) leaf4 leaf5)
+      (appendTransitionsAssociative base
+        (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)) (appendTransitions leaf4 leaf5)))
+    0 noLate : NoLifecycleBy 3 (appendTransitions leaf4 leaf5)
+    noLate = appendNoActorLife
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+        (outsideOne 3 4 (\eq => case eq of Refl impossible)) (reachedLeaf (root4Appended run)))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+        (outsideOne 3 5 (\eq => case eq of Refl impossible)) (reachedLeaf (root5InRoot45 step5)))
