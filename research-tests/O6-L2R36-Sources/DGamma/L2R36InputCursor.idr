@@ -37,3 +37,19 @@ public export
   (0 path : ReleaseBraid {name} {key} {world} {error} {value} ne hops left right) ->
   CheckedInputCursor ne start leftCut rightCut
 inputCursorFromBraid ne left right path = MkCheckedInputCursor left right (braidExternal ne path)
+
+||| At the right boundary of the cursor, append exactly the edges that
+||| checked each supplied lifecycle continuation. The constructible
+||| external input witness is accumulated at this natural association.
+public export
+0 extendInputCursorByLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {0 roster : List name} ->
+  {0 start, leftCut, rightCut, leftEnd, rightEnd : SystemState name key value world error} ->
+  (prior : CheckedInputCursor ne start leftCut rightCut) ->
+  (leftLife : EmptyLeafLife {name} {key} {world} {error} {value} ne ke roster leftCut leftEnd) ->
+  (rightLife : EmptyLeafLife {name} {key} {world} {error} {value} ne ke roster rightCut rightEnd) ->
+  CheckedInputCursor ne start leftEnd rightEnd
+extendInputCursorByLife ne ke prior leftLife rightLife = MkCheckedInputCursor
+  (appendTransitions (leftInputTrace prior) (leafLifeTrace ne ke leftLife))
+  (appendTransitions (rightInputTrace prior) (leafLifeTrace ne ke rightLife))
+  (sameExternalAppendSpike ne (atSameInputs prior) (leafInputsInternal ne ke leftLife rightLife))
