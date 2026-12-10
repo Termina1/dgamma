@@ -75,3 +75,57 @@ export
 0 originalSiblingActualEdge : SupportEdge (fst fixtureDictionaries) (siblingState 14) 0 3
 originalSiblingActualEdge = SupportParent
   (MkParentSupportEdge (freshFiber (siblingProgram []) (ChildOf 0)) Refl Refl)
+
+||| The order does not come from enumerating the support fixed point. Its
+||| membership is reflected from that set, and every path is classified
+||| using the actual edge relation and the distinct endpoints 0 and 3.
+export
+0 orderFromSiblingSupport : (state : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (0 members : supportSet @{fst fixtureDictionaries} @{snd fixtureDictionaries} state = [3,0,4,5]) ->
+  (0 edgeShape : {from, to : Nat} -> SupportEdge (fst fixtureDictionaries) state from to -> (from = 0, to = 3)) ->
+  LinearizesSupport Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) state [0,3,4,5]
+orderFromSiblingSupport state members edgeShape = MkLinearizesSupport unique sound complete ordered
+  where
+    0 absent0 : Not (Elem (the Nat 0) [3,4,5])
+    absent0 Here impossible
+    absent0 (There Here) impossible
+    absent0 (There (There Here)) impossible
+    absent0 (There (There (There beyond))) = absurd beyond
+    0 absent3 : Not (Elem (the Nat 3) [4,5])
+    absent3 Here impossible
+    absent3 (There Here) impossible
+    absent3 (There (There beyond)) = absurd beyond
+    0 absent4 : Not (Elem (the Nat 4) [5])
+    absent4 Here impossible
+    absent4 (There beyond) = absurd beyond
+    0 unique : UniqueKeys (the (List Nat) [0,3,4,5])
+    unique = UniqueCons absent0 (UniqueCons absent3 (UniqueCons absent4 (UniqueCons absurd UniqueNil)))
+    0 sound : (n : Nat) -> Elem n [0,3,4,5] -> isSupported @{fst fixtureDictionaries} @{snd fixtureDictionaries} n state = True
+    sound n occurs = replace {p = \xs => listMember @{fst fixtureDictionaries} n xs = True} (sym members)
+      (pick [0,3,4,5] (Refl :: Refl :: Refl :: Refl :: []) occurs)
+      where
+        0 pick : (xs : List Nat) ->
+          All (\m => listMember @{fst fixtureDictionaries} m [3,0,4,5] = True) xs -> Elem n xs ->
+          listMember @{fst fixtureDictionaries} n [3,0,4,5] = True
+        pick [] [] witness = absurd witness
+        pick (_ :: rest) (yes :: _) Here = yes
+        pick (_ :: rest) (_ :: later) (There witness) = pick rest later witness
+    0 decode : (n : Nat) -> listMember @{fst fixtureDictionaries} n [3,0,4,5] = True -> Elem n [0,3,4,5]
+    decode 0 yes = Here
+    decode 1 yes = absurd yes
+    decode 2 yes = absurd yes
+    decode 3 yes = There Here
+    decode 4 yes = There (There Here)
+    decode 5 yes = There (There (There Here))
+    decode (S (S (S (S (S (S n)))))) yes = absurd yes
+    0 complete : (n : Nat) -> isSupported @{fst fixtureDictionaries} @{snd fixtureDictionaries} n state = True -> Elem n [0,3,4,5]
+    complete n yes = decode n (replace {p = \xs => listMember @{fst fixtureDictionaries} n xs = True} members yes)
+    0 ordered : (from, to : Nat) -> SupportPath (fst fixtureDictionaries) state from to ->
+      Elem from [0,3,4,5] -> Elem to [0,3,4,5] -> BeforeIn from to [0,3,4,5]
+    ordered from to path _ _ = align (singletonSupportPath apart edgeShape path)
+      where
+        0 apart : Not (the Nat 3 = 0)
+        apart Refl impossible
+        0 align : (from = 0, to = 3) -> BeforeIn from to [0,3,4,5]
+        align (lower, upper) = replace {p = \lo => BeforeIn lo to [0,3,4,5]} (sym lower)
+          (replace {p = \hi => BeforeIn 0 hi [0,3,4,5]} (sym upper) (BeforeHere Here))
