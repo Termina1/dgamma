@@ -90,3 +90,35 @@ root5AcrossRoot4 {before} frame = (readBefore, trans (root4Foreign frame 5 notFo
     0 readBefore : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
       @{fst fixtureDictionaries} 5 (registry before) = Just (freshFiber (anchorComponent False) Root)
     readBefore = otherFinishedCell (cellsBeforeRoot4 frame) 5 notThree
+
+||| Both physically removed siblings remain absent pointwise. This is
+||| not an assertion that their historical generations were withdrawn.
+export
+0 removedSiblingsAcrossRoot4 : {0 before, after : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (0 frame : Root4Frame before after) ->
+  (lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+     @{fst fixtureDictionaries} 1 (registry before) = Nothing,
+   lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+     @{fst fixtureDictionaries} 1 (registry after) = Nothing,
+   lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+     @{fst fixtureDictionaries} 2 (registry before) = Nothing,
+   lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+     @{fst fixtureDictionaries} 2 (registry after) = Nothing)
+removedSiblingsAcrossRoot4 {before} frame =
+  (beforeOne, trans (root4Foreign frame 1 oneNotFour) beforeOne,
+   beforeTwo, trans (root4Foreign frame 2 twoNotFour) beforeTwo)
+  where
+    0 oneNotThree : Not (the Nat 1 = 3)
+    oneNotThree Refl impossible
+    0 oneNotFour : Not (the Nat 1 = 4)
+    oneNotFour Refl impossible
+    0 twoNotThree : Not (the Nat 2 = 3)
+    twoNotThree Refl impossible
+    0 twoNotFour : Not (the Nat 2 = 4)
+    twoNotFour Refl impossible
+    0 beforeOne : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+      @{fst fixtureDictionaries} 1 (registry before) = Nothing
+    beforeOne = otherFinishedCell (cellsBeforeRoot4 frame) 1 oneNotThree
+    0 beforeTwo : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+      @{fst fixtureDictionaries} 2 (registry before) = Nothing
+    beforeTwo = otherFinishedCell (cellsBeforeRoot4 frame) 2 twoNotThree
