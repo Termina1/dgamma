@@ -474,3 +474,23 @@ parentBeforeRoot5 run step5 = blockBeforeFromGap (reachedParent0Block run step5)
       (growPhysicalGap (windowThroughCut (reachedParent0Block run step5))
         (appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run)))
         (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)) (parentThroughRelease run step5))))
+
+||| Select a real obtained native block by the position in the actual
+||| support linearization. No search for a different matching actor word.
+export
+0 reachedBlockFromOrder : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) -> (n : Nat) -> Elem n [0,3,4,5] ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) n (reachedBA45 run step5)
+reachedBlockFromOrder run step5 n pos = choose [0,3,4,5]
+  (reachedParent0Block run step5, (reachedChild3Block run step5, (reachedRoot4Block run step5, (reachedRoot5Block run step5, ())))) pos
+  where
+    0 BlockAt : Nat -> Type
+    BlockAt a = LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) a (reachedBA45 run step5)
+    0 BlocksAt : List Nat -> Type
+    BlocksAt [] = Unit
+    BlocksAt (a :: rest) = (BlockAt a, BlocksAt rest)
+    0 choose : (order : List Nat) -> BlocksAt order -> Elem n order -> BlockAt n
+    choose [] _ absent = absurd absent
+    choose (_ :: _) (here, _) Here = here
+    choose (_ :: rest) (_, next) (There later) = choose rest next later
