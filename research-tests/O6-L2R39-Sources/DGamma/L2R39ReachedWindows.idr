@@ -260,3 +260,41 @@ blockBeforeFromGap old next (gap ** stem) = MkBlockBefore gap
     completedPast = appendTransitions (traceBeforeBlock old) (MoreTransitions (beginTransition (blockOpening old)) (blockBody old))
     0 opening : Transitions (blockPreStart next) (blockStart next)
     opening = MoreTransitions (beginTransition (blockOpening next)) NoTransitions
+
+||| Child3's prefix stops at the returned release and its through-cut is
+||| the exact priorReturnedBA, including its real Begin and Finish.
+0 child3Cuts : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  (windowStartCut (reachedChild3Block run step5) = (routeBAPriorCut run ** appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run))),
+   windowThroughCut (reachedChild3Block run step5) = (childBAEnd run ** priorReturnedBA run))
+child3Cuts run step5 = singletonWindowReadback (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+  (appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run))) (childBALife run)
+  (appendTransitions (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run)))
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root5InRoot45 step5)))) noEarly noLate installedChild activeChild exact
+  where
+    0 base : Transitions (siblingState 0) (routeBAPriorCut run)
+    base = appendTransitions siblingPrefix (releaseRouteTrace (routeBAPrior run))
+    0 leaf4 : Transitions (childBAEnd run) (afterReachedLeaf (root4Appended run))
+    leaf4 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root4Appended run))
+    0 leaf5 : Transitions (afterReachedLeaf (root4Appended run)) (afterReachedLeaf (root5InRoot45 step5))
+    leaf5 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root5InRoot45 step5))
+    0 exact : appendTransitions base (appendTransitions
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)) (appendTransitions leaf4 leaf5)) = reachedBA45 run step5
+    exact = sym (trans (appendTransitionsAssociative (priorReturnedBA run) leaf4 leaf5)
+      (appendTransitionsAssociative base
+        (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childBALife run)) (appendTransitions leaf4 leaf5)))
+    0 noLate : NoLifecycleBy 3 (appendTransitions leaf4 leaf5)
+    noLate = appendNoActorLife
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+        (outsideOne 3 4 (\eq => case eq of Refl impossible)) (reachedLeaf (root4Appended run)))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+        (outsideOne 3 5 (\eq => case eq of Refl impossible)) (reachedLeaf (root5InRoot45 step5)))
+    0 noEarly : NoLifecycleBy 3 base
+    noEarly = noEarlyAtRelease run 3 (\eq => case eq of Refl impossible)
+    0 installedChild : installedAt @{fst fixtureDictionaries} 3 (childBAEnd run) = True
+    installedChild = snd (activeInstalledAtFromCell (fst fixtureDictionaries) 3 (childBAEnd run)
+      (setFiberLifecycle (freshFiber (siblingProgram []) (ChildOf 0)) (Active id EmptyView))
+      (finishedChildCell (actualFinishedRegistry (root4PriorPlacement run))) Refl)
+    0 activeChild : supportedActiveAt @{fst fixtureDictionaries} 3 (afterReachedLeaf (root5InRoot45 step5)) = True
+    activeChild = fst (root45RosterActivity _ (reachedRoot45Cells run step5) 3 (There Here))
