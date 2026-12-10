@@ -512,3 +512,33 @@ data PositionalTable : {a : Type} -> (names : List a) ->
     PositionalTable names (Left (\y, p => table x y Here (There p))) ->
     PositionalTable names (Right (\y, z, p, q => table y z (There p) (There q))) ->
     PositionalTable (x :: names) (Right table)
+
+||| Eliminate an arbitrary positional matrix. BeforeIn drives the walk;
+||| code does not enumerate actor literals, choose gaps or compare states.
+export
+0 orderedFromPositionalTable : {a : Type} -> {0 names : List a} ->
+  {0 family : (x,y : a) -> Elem x names -> Elem y names -> Type} ->
+  (0 unique : UniqueKeys names) -> (0 matrix : PositionalTable names (Right family)) ->
+  (x, y : a) -> (p : Elem x names) -> (q : Elem y names) -> BeforeIn x y names -> family x y p q
+orderedFromPositionalTable unique matrix x y p q walk = case ascend matrix walk of
+  (thereP ** thereQ ** selected) => rewrite samePosition unique p thereP in
+    rewrite samePosition unique q thereQ in selected
+  where
+    0 samePosition : {0 n : a} -> {0 roster : List a} -> UniqueKeys roster -> (p, q : Elem n roster) -> p = q
+    samePosition UniqueNil p q = absurd p
+    samePosition (UniqueCons apart rest) Here Here = Refl
+    samePosition (UniqueCons apart rest) Here (There q) = absurd (apart q)
+    samePosition (UniqueCons apart rest) (There p) Here = absurd (apart p)
+    samePosition (UniqueCons apart rest) (There p) (There q) = cong There (samePosition rest p q)
+    0 rowAt : {0 roster : List a} -> {0 cells : (n : a) -> Elem n roster -> Type} ->
+      {0 n : a} -> PositionalTable roster (Left cells) -> (p : Elem n roster) -> cells n p
+    rowAt EmptyPositionRow absent = absurd absent
+    rowAt (ExtendPositionRow top _) Here = top
+    rowAt (ExtendPositionRow _ rest) (There p) = rowAt rest p
+    0 ascend : {0 roster : List a} -> {0 cells : (l,h : a) -> Elem l roster -> Elem h roster -> Type} ->
+      {0 l,h : a} -> PositionalTable roster (Right cells) -> BeforeIn l h roster ->
+      (p : Elem l roster ** q : Elem h roster ** cells l h p q)
+    ascend EmptyPositionMatrix absent impossible
+    ascend (ExtendPositionMatrix row _) (BeforeHere p) = (Here ** There p ** rowAt row p)
+    ascend (ExtendPositionMatrix _ rest) (BeforeThere inner) = case ascend rest inner of
+      (posL ** posR ** found) => (There posL ** There posR ** found)
