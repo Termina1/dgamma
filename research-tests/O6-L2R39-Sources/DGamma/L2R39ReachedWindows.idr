@@ -201,3 +201,11 @@ reachedCoverage45 run step5 = appendNativeCoverage (appendNativeCoverage (append
   (singletonLeafCovered (fst fixtureDictionaries) (snd fixtureDictionaries) (There Here) (childBALife run)))
   (singletonLeafCovered (fst fixtureDictionaries) (snd fixtureDictionaries) (There (There Here)) (reachedLeaf (root4Appended run))))
   (singletonLeafCovered (fst fixtureDictionaries) (snd fixtureDictionaries) (There (There (There Here))) (reachedLeaf (root5InRoot45 step5)))
+
+||| Dependent cut of the physical prefix before the opening.
+0 windowStartCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {0 first, end : SystemState name key value world error} -> {0 whole : Transitions first end} ->
+  (old : LocatedOpenEpisodeBlock name key world error value ne ke actor whole) ->
+  (start : SystemState name key value world error ** Transitions first start)
+windowStartCut old = (blockPreStart old ** traceBeforeBlock old)
