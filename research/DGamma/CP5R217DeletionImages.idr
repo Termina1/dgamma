@@ -32,3 +32,59 @@ R217ErasedAt {deletable} {ordinal} {live} (DeleteGenerationAction step remaining
   (transitionAction step = action, deletable ordinal live action)
 R217ErasedAt (DeleteGenerationAction step remaining reason rest) (S at) action =
   R217ErasedAt rest at action
+
+||| A path to an actual Delete constructor. Unlike a nonimage proposition,
+||| this is inspectable even when the surrounding filter and clock are abstract.
+public export
+data R217DeletionStop :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} ->
+  {deletable : Nat -> GenerationEnvironment name -> Action name key value world error -> Type} ->
+  {ordinal : Nat} -> {live : GenerationEnvironment name} ->
+  {first, last, reached, end : SystemState name key value world error} ->
+  {source : Transitions first last} -> {target : Transitions reached end} ->
+  GenerationActionSubsequence nameEq deletable ordinal live source target ->
+  Nat -> Action name key value world error -> Type where
+  R217StopAtDelete :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} ->
+    {deletable : Nat -> GenerationEnvironment name -> Action name key value world error -> Type} ->
+    {ordinal : Nat} -> {live : GenerationEnvironment name} ->
+    {first, middle, last, reached, end : SystemState name key value world error} ->
+    {step : Transition first middle} -> {remaining : Transitions middle last} ->
+    {target : Transitions reached end} ->
+    {reason : deletable ordinal live (transitionAction step)} ->
+    {rest : GenerationActionSubsequence nameEq deletable (S ordinal)
+      (advanceGenerationEnvironment @{nameEq} ordinal (transitionAction step) live) remaining target} ->
+    {action : Action name key value world error} ->
+    transitionAction step = action ->
+    R217DeletionStop (DeleteGenerationAction step remaining reason rest) Z action
+  R217StopPastDelete :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} ->
+    {deletable : Nat -> GenerationEnvironment name -> Action name key value world error -> Type} ->
+    {ordinal : Nat} -> {live : GenerationEnvironment name} ->
+    {first, middle, last, reached, end : SystemState name key value world error} ->
+    {step : Transition first middle} -> {remaining : Transitions middle last} ->
+    {target : Transitions reached end} ->
+    {reason : deletable ordinal live (transitionAction step)} ->
+    {rest : GenerationActionSubsequence nameEq deletable (S ordinal)
+      (advanceGenerationEnvironment @{nameEq} ordinal (transitionAction step) live) remaining target} ->
+    {at : Nat} -> {action : Action name key value world error} ->
+    R217DeletionStop rest at action ->
+    R217DeletionStop (DeleteGenerationAction step remaining reason rest) (S at) action
+  R217StopPastKeep :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} ->
+    {deletable : Nat -> GenerationEnvironment name -> Action name key value world error -> Type} ->
+    {ordinal : Nat} -> {live : GenerationEnvironment name} ->
+    {first, middle, last, reached, next, end : SystemState name key value world error} ->
+    {step : Transition first middle} -> {remaining : Transitions middle last} ->
+    {out : Transition reached next} -> {suffix : Transitions next end} ->
+    {outside : Not (deletable ordinal live (transitionAction step))} ->
+    {label : transitionAction step = transitionAction out} ->
+    {rest : GenerationActionSubsequence nameEq deletable (S ordinal)
+      (advanceGenerationEnvironment @{nameEq} ordinal (transitionAction step) live) remaining suffix} ->
+    {at : Nat} -> {action : Action name key value world error} ->
+    R217DeletionStop rest at action ->
+    R217DeletionStop (KeepGenerationAction step remaining out suffix outside label rest) (S at) action
