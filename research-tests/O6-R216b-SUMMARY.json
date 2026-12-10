@@ -1,0 +1,130 @@
+{
+  "sourceHead": "85c33a72a0a6e6be7fa68197611d93b952ba9789",
+  "liveRemoteAtValidation": "85c33a72a0a6e6be7fa68197611d93b952ba9789",
+  "lastAcceptedPriorSeal": "4d782efd9a4eca47071d9db4f0ba8e7715aa6122",
+  "documentarySealAuthorized": false,
+  "status": "R216b authenticated incremental D, pending final gate; mathematical claims unchanged",
+  "originalStatus": "HELD, 11/15 fresh; publication not acceptance",
+  "originalGitNativeBindings": 97,
+  "originalNativeReceipts": 130,
+  "originalRejects": 19,
+  "originalV": 2,
+  "originalD": 12,
+  "recoveryNativeLaunched": 9,
+  "recoveryFresh": 9,
+  "recoveryNativeRejects": 0,
+  "recoveryPreflightRejects": 1,
+  "totalNativeReceipts": 139,
+  "recoverySourceWrites": 0,
+  "originalFreshPreserved": 6,
+  "originalFreshDebited": [
+    "V216-04",
+    "V216-09",
+    "V216-10",
+    "V216-14",
+    "V216-15"
+  ],
+  "originalDeferredOrBlocked": 4,
+  "authenticatedFreshClosure": 15,
+  "trackCount": 618,
+  "directEdges": 6368,
+  "inheritedUsablePins": 448,
+  "originalSeeds": 207,
+  "oldNegatives": 39,
+  "oldCrossTraceBroken": 1,
+  "oldBlocked": 102,
+  "sevenCensus": {
+    "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": 1,
+    "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": 2,
+    "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": 0,
+    "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": 0,
+    "research/DGamma/CP5O19SurfaceSpike.idr": 0,
+    "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": 1,
+    "src/DGamma/CP3.idr": 0
+  },
+  "minimumFreeRecoveryBytes": 102329380864,
+  "maxRecoveryRSSKiB": 45223376,
+  "maximumUnexplainedDropWithin120sBytes": 283181056,
+  "peakAdmissionFloorBytes": 9957277696,
+  "recoveryStartedUTC": "2026-12-10T12:10:19.448485+00:00",
+  "recoveryEndedUTC": "2026-12-10T12:31:47.817931+00:00",
+  "deadlineCheckpointUTC": "2026-12-10T15:47:53+00:00",
+  "capacityLatchUTC": "2026-12-10T12:19:54.381040+00:00",
+  "capacityLatchLossBytes": 281260032,
+  "capacityLatchFreeBytes": 102368817152,
+  "retainedAlreadyAdmittedV216B03": true,
+  "compilerFreePressureWindow": {
+    "window": "01",
+    "source": "85c33a72a0a6e6be7fa68197611d93b952ba9789",
+    "noCompiler": true,
+    "noForeignProcessInspection": true,
+    "start": "2026-12-10T12:21:33.475076+00:00",
+    "end": "2026-12-10T12:23:33.486002+00:00",
+    "durationSeconds": 120.010118,
+    "samples": 160,
+    "thresholdBytes": 9957277696,
+    "remaining": [
+      {
+        "unit": "V216B-04",
+        "path": "research/DGamma/CP5R216CanonicalReleaseOrder.idr",
+        "forecastMiB": 256,
+        "minimumFreeBytes": 8053063680
+      },
+      {
+        "unit": "V216B-05",
+        "path": "research/DGamma/CP5R216ForwardRelease.idr",
+        "forecastMiB": 256,
+        "minimumFreeBytes": 8053063680
+      },
+      {
+        "unit": "V216B-06",
+        "path": "research-tests/DGamma/R216NativeAnchorPassage.idr",
+        "forecastMiB": 1760,
+        "minimumFreeBytes": 9957277696
+      },
+      {
+        "unit": "V216B-07",
+        "path": "research-tests/DGamma/R216OriginalReleaseFixture.idr",
+        "forecastMiB": 256,
+        "minimumFreeBytes": 8053063680
+      },
+      {
+        "unit": "V216B-08",
+        "path": "research/DGamma/CP5R216OriginalAnchorPipeline.idr",
+        "forecastMiB": 256,
+        "minimumFreeBytes": 8053063680
+      },
+      {
+        "unit": "V216B-09",
+        "path": "research/DGamma/CP5R216OriginalToReachedRelease.idr",
+        "forecastMiB": 256,
+        "minimumFreeBytes": 8053063680
+      }
+    ],
+    "minimumBytes": 102264946688,
+    "actualFreeAtEndBytes": 102267215872,
+    "maxToLaterMinLossBytes": 49086464,
+    "largestLossSample": {
+      "utc": "2026-12-10T12:23:28.550483+00:00",
+      "seconds": 115.074655,
+      "freeBytes": 102264946688,
+      "lossFromPreviousPeakBytes": 49086464
+    },
+    "samplesSHA256": "3b2995dcd0bbed301da0eaa27c230fff4cc99ec87d0867ce6698de5e75e039c8",
+    "heldDispatchSHA256": "e43650bc6c486b41a86adc4e7cdd4d38de09dbd47bc3263d82a816a70b3ca782",
+    "eligibleForExplicitRuling": true
+  },
+  "runtimeReadmissionSHA256": "38890916e8bc6c8f5ef9b40daf5b6731374762da275301fed47165ae91517e90",
+  "firstWindowNative": 3,
+  "readmittedWindowNative": 6,
+  "protectedSupportTTC": {
+    "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+    "bytes": 2122510,
+    "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340",
+    "mtimeNs": 1788997534601237763
+  },
+  "preflightSHA256": "e100572d280c4c11adcde4477e5d7761cce911f273c9e50b5c14fd69402cffac",
+  "sourceGraphSHA256": "e8792dcfd8fcecb46851dcf232ae5eef31dc359aa42290ac8ecd756e8da93488",
+  "finalUsablePins": 463,
+  "scope": "Only original R216 proof results; no full-tree rerun, no new theorem proof, no R217"
+}
