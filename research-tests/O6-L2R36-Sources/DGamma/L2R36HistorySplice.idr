@@ -45,3 +45,27 @@ historiesAtPhysicalSplices {protocol} {ne} shared left right leftLife rightLife 
     (sym (appendTransitionsAssociative shared right rightLife))
     (replace {p = \run => RoutedHistoryBox protocol ne run (appendTransitions shared (appendTransitions right rightLife))}
       (sym (appendTransitionsAssociative shared left leftLife)) histories)
+
+||| Reuse the checked H21 producers with these very routes and suffixes,
+||| not with a separately constructed alternative trajectory.
+export
+0 siblingBoundaryHistories : {0 aCut, aEnd, bCut, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (oldRun : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [1,2] [(4, anchorComponent True), (5, anchorComponent False)] aCut) ->
+  (oldLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] aCut aEnd) ->
+  (newRun : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] bCut) ->
+  (newLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] bCut bEnd) ->
+  RoutedHistoryBox (finiteSiblingProtocol [Just True, Just False, Nothing]) (fst fixtureDictionaries)
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace oldRun))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) oldLife))
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace newRun))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) newLife))
+siblingBoundaryHistories oldRun oldLife newRun newLife = case neutralHistories oldRun oldLife newRun newLife of
+  (oldDiscipline, newDiscipline, generations) => historiesAtPhysicalSplices siblingPrefix
+    (releaseRouteTrace oldRun) (releaseRouteTrace newRun)
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) oldLife)
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) newLife)
+    (MkRoutedHistoryBox oldDiscipline newDiscipline generations)
