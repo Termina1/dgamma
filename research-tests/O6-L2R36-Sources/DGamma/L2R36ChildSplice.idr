@@ -51,3 +51,24 @@ export
 neutralTimingAtBoundary middle tail = replace {p = SurvivingChildTiming 3 0}
   (sym (appendTransitionsAssociative siblingPrefix middle tail))
   (neutralChildPlacementBody (appendTransitions middle tail))
+
+||| Every occupied ChildOf cell at the given checked terminal is Child3
+||| of parent0. Thus the placement field covers every supported child in
+||| the production order, rather than a single preselected witness.
+export
+0 allFinishedSiblingChildTimings : {0 supportState, cut, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (0 cells : SiblingFinishedCells supportState) ->
+  (middle : Transitions (siblingState 10) cut) -> (tail : Transitions cut end) ->
+  (n, parent : Nat) -> Elem n [0,3,4,5] ->
+  (fiber : Fiber Nat Bool (\key => Unit) Unit String) ->
+  lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    @{fst fixtureDictionaries} n (registry supportState) = Just fiber ->
+  fiberParent fiber = ChildOf parent ->
+  SurvivingChildTiming n parent (appendTransitions (appendTransitions siblingPrefix middle) tail)
+allFinishedSiblingChildTimings cells middle tail n parent _ fiber found childOf =
+  case snd (finishedSiblingCellShape cells n fiber found) parent childOf of
+    (parentAtZero, childAtThree) => replace
+      {p = \selected => SurvivingChildTiming selected parent (appendTransitions (appendTransitions siblingPrefix middle) tail)}
+      (sym childAtThree)
+      (replace {p = \owner => SurvivingChildTiming 3 owner (appendTransitions (appendTransitions siblingPrefix middle) tail)}
+        (sym parentAtZero) (neutralTimingAtBoundary middle tail))
