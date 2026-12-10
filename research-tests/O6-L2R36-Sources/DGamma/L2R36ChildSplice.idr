@@ -39,3 +39,15 @@ SurvivingChildTiming child parent run =
     (life : LocatedActionOccurrence action run) ->
     isLifecycleAction action = True -> actionOwner action = child ->
     LT (registrationOrdinal birth) (locatedActionOrdinal life)))
+
+||| Reassociate the whole dependent child payload to the *actual* right
+||| append used by the cursor. We do not recover an occurrence from a
+||| matching word. Both the birth and all quantified positions move
+||| through this one equality of native transition spines.
+export
+0 neutralTimingAtBoundary : {0 cut, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (middle : Transitions (siblingState 10) cut) -> (tail : Transitions cut end) ->
+  SurvivingChildTiming 3 0 (appendTransitions (appendTransitions siblingPrefix middle) tail)
+neutralTimingAtBoundary middle tail = replace {p = SurvivingChildTiming 3 0}
+  (sym (appendTransitionsAssociative siblingPrefix middle tail))
+  (neutralChildPlacementBody (appendTransitions middle tail))
