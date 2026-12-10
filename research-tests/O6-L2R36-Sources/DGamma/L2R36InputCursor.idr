@@ -26,3 +26,14 @@ record CheckedInputCursor {name, key, world, error : Type} {value : key -> Type}
   leftInputTrace : Transitions origin leftCut
   rightInputTrace : Transitions origin rightCut
   0 atSameInputs : SameExternalOrchestration ne leftInputTrace rightInputTrace
+
+||| Initialize the cursor from the braid that was actually returned, not
+||| from a final input-agreement premise.
+public export
+0 inputCursorFromBraid : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {hops : Nat} ->
+  {0 start, leftCut, rightCut : SystemState name key value world error} ->
+  (left : Transitions start leftCut) -> (right : Transitions start rightCut) ->
+  (0 path : ReleaseBraid {name} {key} {world} {error} {value} ne hops left right) ->
+  CheckedInputCursor ne start leftCut rightCut
+inputCursorFromBraid ne left right path = MkCheckedInputCursor left right (braidExternal ne path)
