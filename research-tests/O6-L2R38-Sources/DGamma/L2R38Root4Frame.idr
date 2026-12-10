@@ -58,3 +58,16 @@ observeRoot4Life beforeCells life = MkRoot4Frame beforeCells
     0 outside : {0 n : Nat} -> (0 other : Not (n = 4)) -> Elem n [4] -> Void
     outside other Here = other Refl
     outside other (There next) = absurd next
+
+||| Child3 stays the actual active child of parent0, not just some
+||| occupant with an equivalent lookup projection.
+export
+0 childAcrossRoot4 : {0 before, after : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (0 frame : Root4Frame before after) ->
+  lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    @{fst fixtureDictionaries} 3 (registry after) =
+      Just (setFiberLifecycle (freshFiber (siblingProgram []) (ChildOf 0)) (Active id EmptyView))
+childAcrossRoot4 frame = trans (root4Foreign frame 3 apart) (finishedChildCell (cellsBeforeRoot4 frame))
+  where
+    0 apart : Not (the Nat 3 = 4)
+    apart Refl impossible
