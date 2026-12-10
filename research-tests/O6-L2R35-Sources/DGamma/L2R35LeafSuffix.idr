@@ -33,3 +33,15 @@ data EmptyLeafLife : {name, key, world, error : Type} -> {value : key -> Type} -
     (0 beginChecked : checkedApplyAction @{ne} @{ke} (LBegin actor) before = Just (LBeginTag, opened)) ->
     (0 finishChecked : checkedApplyAction @{ne} @{ke} (LAdvance actor) opened = Just (LFinishTag, finished)) ->
     EmptyLeafLife ne ke later finished end -> EmptyLeafLife ne ke (actor :: later) before end
+
+||| Erase only the extra certificate wrapper, retaining the actual checked
+||| actions, tags, and state splice. This is the suffix used by consumers.
+public export
+0 leafLifeTrace : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {0 roster : List name} ->
+  {0 start, finish : SystemState name key value world error} ->
+  EmptyLeafLife ne ke roster start finish -> Transitions start finish
+leafLifeTrace ne ke LeafLifeDone = NoTransitions
+leafLifeTrace ne ke (LeafLifeThen actor begins finishes more) =
+  MoreTransitions (Fired ne ke (LBegin actor) LBeginTag begins)
+    (MoreTransitions (Fired ne ke (LAdvance actor) LFinishTag finishes) (leafLifeTrace ne ke more))
