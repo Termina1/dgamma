@@ -62,3 +62,19 @@ positionSingletonLeaf ne ke _ {start} past
     0 openedInstalled : installedAt @{ne} who opened = True
     openedInstalled = lAdvanceStartsInstalled ne ke who opened finished LFinishTag
       (checkedActionProjects ne ke (LAdvance who) opened finished LFinishTag closes)
+
+||| Re-expose the same physical cuts in another association of the same
+||| trace. Only the decomposition equation changes; all data is retained.
+public export
+0 reframePhysicalBlock : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {0 start, end : SystemState name key value world error} ->
+  {0 old, next : Transitions start end} ->
+  (oldBlock : LocatedOpenEpisodeBlock name key world error value ne ke actor old) ->
+  (0 sameTrace : old = next) ->
+  LocatedOpenEpisodeBlock name key world error value ne ke actor next
+reframePhysicalBlock oldBlock sameTrace = MkLocatedOpenEpisodeBlock
+  (blockPreStart oldBlock) (blockStart oldBlock) (blockEnd oldBlock) (traceBeforeBlock oldBlock)
+  (blockOpening oldBlock) (blockBody oldBlock) (blockBodyInstalled oldBlock) (blockActorOnly oldBlock)
+  (traceAfterBlock oldBlock) (noEarlierLifecycle oldBlock) (noLaterLifecycle oldBlock) (blockActiveAtFinal oldBlock)
+  (trans (blockDecomposition oldBlock) sameTrace)
