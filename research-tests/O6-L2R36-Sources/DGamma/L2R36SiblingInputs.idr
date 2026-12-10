@@ -76,3 +76,24 @@ siblingInputAdvance cut final route braid life = atBoundary siblingOriginalRoute
         (exactInputFromBraid (fst fixtureDictionaries) {hops = 1}
           (appendTransitions siblingPrefix (releaseRouteTrace oldRun))
           (appendTransitions siblingPrefix (releaseRouteTrace newRun)) path) oldLife newLife
+
+||| Consume H16 itself. The right cursor is owned by the returned BA
+||| route and its returned Child3 lifespine. Its cell observations are
+||| tied to that same reached index, not to the AB return value.
+export
+0 actualSiblingInputAdvance : (cut : SystemState Nat Bool (\key => Unit) Unit String **
+  route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] cut **
+  final : SystemState Nat Bool (\key => Unit) Unit String **
+  life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] cut final **
+  (ExactInputCursor (fst fixtureDictionaries)
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace siblingOriginalRoute))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) originalNeutralPair))
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace route))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)),
+   SiblingFinishedCells final))
+actualSiblingInputAdvance = case actualDeferredNeutral of
+  (cut ** route ** (braid, MkEmptyLeafReplay final life snapshot)) =>
+    (cut ** route ** final ** life ** (siblingInputAdvance cut final route braid life,
+      reachedFinishedCells braid life))
