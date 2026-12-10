@@ -29,3 +29,11 @@ export
   {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
   (step5 : Root5OnStage (root4Appended run)) -> Root45Cells (afterOriginalLeaf (root5InRoot45 step5))
 originalRoot45Cells run step5 = observeRoot5Life (originalRoot4Frame run) (originalLeaf (root5InRoot45 step5))
+
+||| Independently reached BA endpoint; all cells are obtained from its
+||| own Root4 and Root5 checks.
+export
+0 reachedRoot45Cells : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) -> Root45Cells (afterReachedLeaf (root5InRoot45 step5))
+reachedRoot45Cells run step5 = observeRoot5Life (reachedRoot4Frame run) (reachedLeaf (root5InRoot45 step5))
