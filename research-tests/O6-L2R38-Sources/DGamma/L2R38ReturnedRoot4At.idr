@@ -49,3 +49,24 @@ record ReturnedRoot4At {0 aCut : SystemState Nat Bool (\key => Unit) Unit String
     original
     (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace routeBAPrior))
       (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) childBALife))
+
+||| Independently run Root4 on each prior cut while retaining the exact
+||| old BA route, the checked Child3 life, and all old placement fields.
+export
+0 root4FromR36 : {0 aCut, bCut, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} ->
+  (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] bCut) ->
+  (child : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] bCut bEnd) ->
+  (placed : PlacedSiblingPair original
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace route))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) child))) ->
+  (0 originalValid : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} aCut = True) ->
+  ReturnedRoot4At original
+root4FromR36 {aCut} {bCut} {bEnd} route child placed originalValid =
+  MkReturnedRoot4At bCut route bEnd child placed
+    (appendRoot4AtPlacement placed
+      (startSupportedRoot4 aCut (originalFinishedRegistry placed) originalValid)
+      (startSupportedRoot4 bEnd (actualFinishedRegistry placed)
+        (singletonLeafValid (fst fixtureDictionaries) (snd fixtureDictionaries) child)))
