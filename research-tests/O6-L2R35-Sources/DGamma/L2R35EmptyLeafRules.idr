@@ -53,3 +53,31 @@ emptyLeafOpeningLookup {name} {key} {world} {error} {value}
       (0 found : lookupFiber {name} {key} {world} {error} {value} @{ne} actor cells = Just base) ->
       lookupFiber {name} {key} {world} {error} {value} @{ne} actor (replaceBinding @{ne} actor openingFiber cells) = Just openingFiber
     stored (MkCoeffectContext entries _) found = lookupReplaceEntries @{ne} actor base openingFiber entries found
+
+||| The Finish is derived at the very cut returned by the opening,
+||| because the observed owner is Reloading [] and resolves to its own
+||| EmptyView. The exact same registry monitor admits the new successor.
+export
+0 finishEmptyLeafFromOpening : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  (parent : Parent name) -> (provisions : CoeffectSpec key) ->
+  (before : SystemState name key value world error) ->
+  (0 occupied : lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry before) =
+    Just (freshFiber (MkComponent (MkCoeffectSpec [] UniqueNil) provisions []) parent)) ->
+  (opening : CheckedEarlyApplication name key world error value ne ke before (LBegin actor) LBeginTag) ->
+  CheckedEarlyApplication name key world error value ne ke (earlyApplicationFinal opening) (LAdvance actor) LFinishTag
+finishEmptyLeafFromOpening {name} {key} {world} {error} {value}
+  ne ke actor parent provisions before occupied opening =
+    MkCheckedEarlyApplication finished (checkedFromRaw ne ke (LAdvance actor) (earlyApplicationFinal opening)
+      finished LFinishTag valid rawFinish)
+  where
+    base : Fiber name key value world error
+    base = freshFiber (MkComponent (MkCoeffectSpec [] UniqueNil) provisions []) parent
+    finished : SystemState name key value world error
+    finished = MkSystemState (worldState (earlyApplicationFinal opening))
+      (replaceBinding @{ne} actor (setFiberLifecycle base (Active id EmptyView)) (registry (earlyApplicationFinal opening)))
+    0 valid : registryWellFormed @{ne} @{ke} (earlyApplicationFinal opening) = True
+    valid = checkedActionTargetValid ne ke (LBegin actor) before (earlyApplicationFinal opening) LBeginTag
+      (earlyApplicationChecked opening)
+    0 rawFinish : applyAction @{ne} @{ke} (LAdvance actor) (earlyApplicationFinal opening) = Just (LFinishTag, finished)
+    rawFinish = rewrite emptyLeafOpeningLookup ne ke actor parent provisions before occupied opening in Refl
