@@ -57,3 +57,14 @@ originalCellShape n fiber found = pick
     pick [] [] present = absurd present
     pick (_ :: rest) (here :: _) Here = here
     pick (_ :: rest) (_ :: later) (There present) = pick rest later present
+
+||| Complete inversion of Equation 62 on the original AB endpoint. In
+||| particular, a provision declaration alone does not give a precedence edge.
+export
+0 originalSiblingEdgeOnly : {from, to : Nat} ->
+  SupportEdge (fst fixtureDictionaries) (siblingState 14) from to -> (from = 0, to = 3)
+originalSiblingEdgeOnly {to} (SupportPrecedence edge) = absurd
+  (replace {p = Elem (edgeKey edge)}
+    (fst (originalCellShape to (consumerFiber edge) (consumerFound edge))) (consumerDeclares edge))
+originalSiblingEdgeOnly {to} (SupportParent edge) =
+  snd (originalCellShape to (childFiber edge) (childFound edge)) _ (childParent edge)
