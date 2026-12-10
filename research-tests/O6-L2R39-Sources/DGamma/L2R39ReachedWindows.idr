@@ -235,3 +235,10 @@ windowThroughCut old = (blockEnd old ** appendTransitions (traceBeforeBlock old)
    windowThroughCut (reframePhysicalBlock (positionSingletonLeaf ne ke actor past life future noEarly noLate finishInstalled finalActive) exact) =
      (finish ** appendTransitions past (leafLifeTrace ne ke life)))
 singletonWindowReadback ne ke _ past (LeafLifeThen _ _ _ LeafLifeDone) future noEarly noLate finishInstalled finalActive exact = (Refl, Refl)
+
+||| An actual, chosen extension between two dependent trace prefixes.
+0 TracePrefixGrowth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first : SystemState name key value world error} ->
+  (old : (cut : SystemState name key value world error ** Transitions first cut)) ->
+  (next : (cut : SystemState name key value world error ** Transitions first cut)) -> Type
+TracePrefixGrowth (lo ** short) (hi ** longer) = (gap : Transitions lo hi ** longer = appendTransitions short gap)
