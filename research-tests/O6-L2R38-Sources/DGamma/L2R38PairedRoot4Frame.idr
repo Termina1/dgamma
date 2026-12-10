@@ -30,3 +30,13 @@ export
   Root4Frame aCut (afterOriginalLeaf (root4Appended run))
 originalRoot4Frame run = observeRoot4Life
   (originalFinishedRegistry (root4PriorPlacement run)) (originalLeaf (root4Appended run))
+
+||| Only the returned BA constituent indexes this frame, including the
+||| Child3 cells from its actual prior R36 placement, not the AB cells.
+export
+0 reachedRoot4Frame : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  Root4Frame (childBAEnd run) (afterReachedLeaf (root4Appended run))
+reachedRoot4Frame run = observeRoot4Life
+  {before = childBAEnd run} {after = afterReachedLeaf (root4Appended run)}
+  (actualFinishedRegistry (root4PriorPlacement run)) (reachedLeaf (root4Appended run))
