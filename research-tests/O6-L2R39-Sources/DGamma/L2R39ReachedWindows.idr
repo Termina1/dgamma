@@ -92,3 +92,8 @@ noEarlyAtRelease run who distinct = noOutsideActorLife (notParent who distinct)
     0 notParent : (a : Nat) -> (0 different : Not (a = 0)) -> Not (Elem a [0])
     notParent _ different Here = different Refl
     notParent _ _ (There beyond) = absurd beyond
+
+||| A footprint exclusion supplies the actual singleton roster traversal.
+0 outsideOne : {a : Type} -> (x, y : a) -> (0 apart : Not (x = y)) -> Not (Elem x [y])
+outsideOne _ _ apart Here = apart Refl
+outsideOne _ _ _ (There beyond) = absurd beyond
