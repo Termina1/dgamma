@@ -42,3 +42,16 @@ releaseRouteCovered {name} {key} {world} {error} {value} {ne} {ke} order (Releas
       LifecycleActorsCovered order (rootRouteTrace run)
     rootsOnly RootsDone = LifecycleActorsCoveredEnd
     rootsOnly (RootStep _ _ _ rest) = CoveredOrchestrationStep _ _ Refl (rootsOnly rest)
+
+||| Coproduct of actual execution segments preserves indexed coverage.
+export
+0 appendNativeCoverage : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first, cut, end : SystemState name key value world error} -> {0 order : List name} ->
+  {0 past : Transitions first cut} -> {future : Transitions cut end} ->
+  (0 eachPast : LifecycleActorsCovered order past) -> (0 eachFuture : LifecycleActorsCovered order future) ->
+  LifecycleActorsCovered order (appendTransitions past future)
+appendNativeCoverage LifecycleActorsCoveredEnd eachFuture = eachFuture
+appendNativeCoverage {future} (CoveredLifecycleStep edge rest life supported later) eachFuture =
+  CoveredLifecycleStep edge (appendTransitions rest future) life supported (appendNativeCoverage later eachFuture)
+appendNativeCoverage {future} (CoveredOrchestrationStep edge rest nonLife later) eachFuture =
+  CoveredOrchestrationStep edge (appendTransitions rest future) nonLife (appendNativeCoverage later eachFuture)
