@@ -27,3 +27,17 @@ export
 0 originalFinishedCells : SiblingFinishedCells (earlyApplicationFinal originalNeutralFinish)
 originalFinishedCells = observeSiblingFinish (siblingState 14) (earlyApplicationFinal originalNeutralFinish)
   originalNeutralPair (\_ => Refl)
+
+||| Consume the authentic route braid at the release boundary, then the
+||| native lifecycle suffix indexed by that reached BA cut. The result
+||| says nothing about a named expected endpoint.
+export
+0 reachedFinishedCells : {0 cut, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) (siblingState 14)} ->
+  {0 reached : Transitions (siblingState 0) cut} ->
+  (0 braid : ReleaseBraid {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) 1 original reached) ->
+  EmptyLeafLife {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) [3] cut end -> SiblingFinishedCells end
+reachedFinishedCells {cut} {end} braid replay = observeSiblingFinish cut end replay
+  (\n => sym (extensionalLookup (snapshotIntoExtensional (fst fixtureDictionaries) (siblingState 14) cut (braidSnapshot braid)) n))
