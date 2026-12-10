@@ -78,3 +78,14 @@ reframePhysicalBlock oldBlock sameTrace = MkLocatedOpenEpisodeBlock
   (blockOpening oldBlock) (blockBody oldBlock) (blockBodyInstalled oldBlock) (blockActorOnly oldBlock)
   (traceAfterBlock oldBlock) (noEarlierLifecycle oldBlock) (noLaterLifecycle oldBlock) (blockActiveAtFinal oldBlock)
   (trans (blockDecomposition oldBlock) sameTrace)
+
+||| The two real edges of a singleton packet both cover its own actor.
+export
+0 singletonLeafCovered : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {0 actor : name} -> {0 order : List name} ->
+  {0 start, end : SystemState name key value world error} ->
+  (0 included : Elem actor order) ->
+  (life : EmptyLeafLife {name} {key} {world} {error} {value} ne ke [actor] start end) ->
+  LifecycleActorsCovered order (leafLifeTrace ne ke life)
+singletonLeafCovered ne ke included (LeafLifeThen _ _ _ LeafLifeDone) =
+  CoveredLifecycleStep _ _ Refl included (CoveredLifecycleStep _ _ Refl included LifecycleActorsCoveredEnd)
