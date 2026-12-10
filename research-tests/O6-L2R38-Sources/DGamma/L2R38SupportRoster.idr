@@ -62,3 +62,44 @@ supportAtRoot45Member end cells _ (There (There Here)) = computedSupportAtCell (
 supportAtRoot45Member end cells _ (There (There (There Here))) = computedSupportAtCell (fst fixtureDictionaries) (snd fixtureDictionaries) 5 end
   (setFiberLifecycle (freshFiber (anchorComponent False) Root) (Active id EmptyView)) Root (activeRoot5 cells) Refl Refl Refl
 supportAtRoot45Member end cells _ (There (There (There (There noMember)))) = absurd noMember
+
+||| Actual absence, including the two removed children, excludes every
+||| other supported name on this extended endpoint.
+export
+0 root45SupportComplete : (end : SystemState Nat Bool (\k => Unit) Unit String) ->
+  (0 cells : Root45Cells end) -> (n : Nat) ->
+  isSupported @{fst fixtureDictionaries} @{snd fixtureDictionaries} n end = True -> Elem n [0,3,4,5]
+root45SupportComplete end cells 0 supported = Here
+root45SupportComplete end cells 1 supported = absurd
+  (trans (sym (computedSupportAtAbsent (fst fixtureDictionaries) (snd fixtureDictionaries) 1 end
+    (otherAfter45 cells 1 notThree notFour notFive))) supported)
+  where
+    0 notThree : Not (the Nat 1 = 3)
+    notThree Refl impossible
+    0 notFour : Not (the Nat 1 = 4)
+    notFour Refl impossible
+    0 notFive : Not (the Nat 1 = 5)
+    notFive Refl impossible
+root45SupportComplete end cells 2 supported = absurd
+  (trans (sym (computedSupportAtAbsent (fst fixtureDictionaries) (snd fixtureDictionaries) 2 end
+    (otherAfter45 cells 2 notThree notFour notFive))) supported)
+  where
+    0 notThree : Not (the Nat 2 = 3)
+    notThree Refl impossible
+    0 notFour : Not (the Nat 2 = 4)
+    notFour Refl impossible
+    0 notFive : Not (the Nat 2 = 5)
+    notFive Refl impossible
+root45SupportComplete end cells 3 supported = There Here
+root45SupportComplete end cells 4 supported = There (There Here)
+root45SupportComplete end cells 5 supported = There (There (There Here))
+root45SupportComplete end cells (S (S (S (S (S (S k)))))) supported = absurd
+  (trans (sym (computedSupportAtAbsent (fst fixtureDictionaries) (snd fixtureDictionaries) (S (S (S (S (S (S k)))))) end
+    (otherAfter45 cells (S (S (S (S (S (S k)))))) notThree notFour notFive))) supported)
+  where
+    0 notThree : Not (S (S (S (S (S (S k))))) = 3)
+    notThree Refl impossible
+    0 notFour : Not (S (S (S (S (S (S k))))) = 4)
+    notFour Refl impossible
+    0 notFive : Not (S (S (S (S (S (S k))))) = 5)
+    notFive Refl impossible
