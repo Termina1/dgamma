@@ -50,3 +50,17 @@ appendNoChildFrameLife {shared} frame life = MkSharedNoChildFrame
     0 clean : All (\a => nonChildInsert a = True) (chainWord ext)
     clean = snd (snd (leafLifeDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing])
       (fst fixtureDictionaries) (snd fixtureDictionaries) life))
+
+||| On the two actual new paths, every generated birth is matched at
+||| its physical shared occurrence. No generation is withdrawn; removed
+||| endpoint cells do not erase either original birth.
+export
+0 generationHistoryFromFrames : {0 start, cut, aEnd, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (shared : Transitions start cut) -> {0 original : Transitions start aEnd} -> {0 reached : Transitions start bEnd} ->
+  (left : SharedNoChildFrame shared original) -> (right : SharedNoChildFrame shared reached) ->
+  CanonicalRegistrationCorrespondence original reached []
+generationHistoryFromFrames shared {reached} left right =
+  replace {p = \first => CanonicalRegistrationCorrespondence first reached []} (sharedSplit left)
+    (replace {p = \second => CanonicalRegistrationCorrespondence (appendTransitions shared (changedTail left)) second []} (sharedSplit right)
+      (sharedRegistrationCorrespondence shared (changedTail left) (changedTail right)
+        (changedTailChildFree left) (changedTailChildFree right)))
