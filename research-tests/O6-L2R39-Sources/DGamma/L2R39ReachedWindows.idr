@@ -542,3 +542,20 @@ orderedFromPositionalTable unique matrix x y p q walk = case ascend matrix walk 
     ascend (ExtendPositionMatrix row _) (BeforeHere p) = (Here ** There p ** rowAt row p)
     ascend (ExtendPositionMatrix _ rest) (BeforeThere inner) = case ascend rest inner of
       (posL ** posR ** found) => (There posL ** There posR ** found)
+
+||| Populate every row from this one produced run. In particular the
+||| nonadjacent pairs retain the physically intervening checked packets.
+export
+0 reachedPositionMatrix : {0 aCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> (run : ReturnedRoot4At original) ->
+  (step5 : Root5OnStage (root4Appended run)) ->
+  PositionalTable [0,3,4,5] (Right (\l, h, p, q =>
+    BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (reachedBA45 run step5) l h (reachedBlockFromOrder run step5 l p) (reachedBlockFromOrder run step5 h q)))
+reachedPositionMatrix run step5 = ExtendPositionMatrix
+  (ExtendPositionRow (parentBeforeChild3 run step5) (ExtendPositionRow (parentBeforeRoot4 run step5)
+    (ExtendPositionRow (parentBeforeRoot5 run step5) EmptyPositionRow)))
+  (ExtendPositionMatrix (ExtendPositionRow (child3BeforeRoot4 run step5)
+      (ExtendPositionRow (child3BeforeRoot5 run step5) EmptyPositionRow))
+    (ExtendPositionMatrix (ExtendPositionRow (root4BeforeRoot5 run step5) EmptyPositionRow)
+      (ExtendPositionMatrix EmptyPositionRow EmptyPositionMatrix)))
