@@ -53,3 +53,15 @@ extendInputCursorByLife ne ke prior leftLife rightLife = MkCheckedInputCursor
   (appendTransitions (leftInputTrace prior) (leafLifeTrace ne ke leftLife))
   (appendTransitions (rightInputTrace prior) (leafLifeTrace ne ke rightLife))
   (sameExternalAppendSpike ne (atSameInputs prior) (leafInputsInternal ne ke leftLife rightLife))
+
+||| Indices for consumers that already know the two exact physical
+||| spines. The cursor still carries the actual trace values, with the
+||| erased equalities tying those values to its public positions.
+public export
+record ExactInputCursor {name, key, world, error : Type} {value : key -> Type}
+  (ne : DecEq name) {0 start, leftEnd, rightEnd : SystemState name key value world error}
+  (0 expectedLeft : Transitions start leftEnd) (0 expectedRight : Transitions start rightEnd) where
+  constructor MkExactInputCursor
+  inputCursor : CheckedInputCursor ne start leftEnd rightEnd
+  0 exactInputLeft : leftInputTrace inputCursor = expectedLeft
+  0 exactInputRight : rightInputTrace inputCursor = expectedRight
