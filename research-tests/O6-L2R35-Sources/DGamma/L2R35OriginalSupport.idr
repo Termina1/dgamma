@@ -68,3 +68,10 @@ originalSiblingEdgeOnly {to} (SupportPrecedence edge) = absurd
     (fst (originalCellShape to (consumerFiber edge) (consumerFound edge))) (consumerDeclares edge))
 originalSiblingEdgeOnly {to} (SupportParent edge) =
   snd (originalCellShape to (childFiber edge) (childFound edge)) _ (childParent edge)
+
+||| The one possible edge actually exists, by the occupied neutral cell
+||| of the AB endpoint. This is not an edge inferred from support enumeration.
+export
+0 originalSiblingActualEdge : SupportEdge (fst fixtureDictionaries) (siblingState 14) 0 3
+originalSiblingActualEdge = SupportParent
+  (MkParentSupportEdge (freshFiber (siblingProgram []) (ChildOf 0)) Refl Refl)
