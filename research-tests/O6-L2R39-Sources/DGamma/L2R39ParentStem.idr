@@ -75,3 +75,10 @@ siblingParentStem = MkOpenBeforeSiblingReleases (siblingState 1) (siblingState 2
            (InstalledStep (siblingAction 7) LFinishTag Refl tail8 Refl
             (InstalledStep (siblingAction 8) ORetireTag Refl tail9 Refl
              (InstalledStep (siblingAction 9) ORetireTag Refl tail10 Refl (InstalledEnd Refl))))))))
+
+||| This opened body and its actual Begin are a split of siblingPrefix
+||| itself. The older two-yield R33 run is not used for conversion.
+export
+0 parentStemAsPrefix : appendTransitions (priorNative siblingParentStem)
+  (MoreTransitions (beginTransition (openedNative siblingParentStem)) (ownerBody siblingParentStem)) = siblingPrefix
+parentStemAsPrefix = Refl
