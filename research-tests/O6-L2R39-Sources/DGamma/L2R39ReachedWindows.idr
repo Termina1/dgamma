@@ -385,3 +385,12 @@ parentThroughRelease run step5 = fromDecomposition (parentBlockAtRelease run)
   TracePrefixGrowth old (end ** appendTransitions past extra)
 growPhysicalGap (_ ** old) past extra (gap ** stem) = (appendTransitions gap extra **
   trans (cong (\segment => appendTransitions segment extra) stem) (appendTransitionsAssociative old gap extra))
+
+||| Replace only the propositions identifying dependent prefixes, keeping
+||| the chosen physical path of the original growth proof.
+0 readBackPhysicalGap : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 first : SystemState name key value world error} ->
+  {0 startSeen, endSeen, startNative, endNative : (cut : SystemState name key value world error ** Transitions first cut)} ->
+  (0 sameStart : startSeen = startNative) -> (0 sameEnd : endSeen = endNative) ->
+  (0 gap : TracePrefixGrowth startNative endNative) -> TracePrefixGrowth startSeen endSeen
+readBackPhysicalGap Refl Refl gap = gap
