@@ -55,3 +55,20 @@ appendNativeCoverage {future} (CoveredLifecycleStep edge rest life supported lat
   CoveredLifecycleStep edge (appendTransitions rest future) life supported (appendNativeCoverage later eachFuture)
 appendNativeCoverage {future} (CoveredOrchestrationStep edge rest nonLife later) eachFuture =
   CoveredOrchestrationStep edge (appendTransitions rest future) nonLife (appendNativeCoverage later eachFuture)
+
+||| The R34 prefix contains the parent's own Begin, Iter, Iter and Finish;
+||| neither its three births nor the retiring controls are lifecycle.
+export
+0 siblingPrefixCovered : {0 order : List Nat} -> (0 parent : Elem (the Nat 0) order) ->
+  LifecycleActorsCovered order siblingPrefix
+siblingPrefixCovered parent = CoveredOrchestrationStep _ _ Refl
+  (CoveredLifecycleStep _ _ Refl parent
+   (CoveredOrchestrationStep _ _ Refl
+    (CoveredLifecycleStep _ _ Refl parent
+     (CoveredOrchestrationStep _ _ Refl
+      (CoveredLifecycleStep _ _ Refl parent
+       (CoveredOrchestrationStep _ _ Refl
+        (CoveredLifecycleStep _ _ Refl parent
+         (CoveredOrchestrationStep _ _ Refl
+          (CoveredOrchestrationStep _ _ Refl
+           LifecycleActorsCoveredEnd)))))))))
