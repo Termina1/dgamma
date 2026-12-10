@@ -57,3 +57,28 @@ record EmptyLeafReplay {name, key, world, error : Type} {value : key -> Type}
   leafFinish : SystemState name key value world error
   checkedLeafReplay : EmptyLeafLife ne ke roster start leafFinish
   0 leafExact : runtimeSnapshot leafFinish = runtimeSnapshot originalFinish
+
+||| Replay the finite lifecycle continuation from an already reached checked
+||| state. Each real edge supplies the next well-formedness proof; no target
+||| applying result or final active/quiet fact is available as a premise.
+export
+0 replayEmptyLeafLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {0 roster : List name} ->
+  {0 originalStart, originalFinish : SystemState name key value world error} ->
+  (origin : EmptyLeafLife ne ke roster originalStart originalFinish) ->
+  (start : SystemState name key value world error) ->
+  (0 same : runtimeSnapshot originalStart = runtimeSnapshot start) ->
+  (0 valid : registryWellFormed @{ne} @{ke} start = True) ->
+  EmptyLeafReplay ne ke roster start originalFinish
+replayEmptyLeafLife ne ke LeafLifeDone start same valid = MkEmptyLeafReplay start LeafLifeDone (sym same)
+replayEmptyLeafLife ne ke {originalStart} {originalFinish}
+  (LeafLifeThen {opened} {finished} actor begins finishes later) start same valid =
+  case checkedAcrossSnapshot ne ke (LBegin actor) LBeginTag originalStart opened start begins same valid of
+    MkCheckedSnapshotStep opened' begins' sameOpen =>
+      case checkedAcrossSnapshot ne ke (LAdvance actor) LFinishTag opened finished opened' finishes (sym sameOpen)
+        (checkedActionTargetValid ne ke (LBegin actor) start opened' LBeginTag begins') of
+        MkCheckedSnapshotStep finished' finishes' sameFinish =>
+          case replayEmptyLeafLife ne ke later finished' (sym sameFinish)
+            (checkedActionTargetValid ne ke (LAdvance actor) opened' finished' LFinishTag finishes') of
+            MkEmptyLeafReplay final actualLower exact =>
+              MkEmptyLeafReplay final (LeafLifeThen actor begins' finishes' actualLower) exact
