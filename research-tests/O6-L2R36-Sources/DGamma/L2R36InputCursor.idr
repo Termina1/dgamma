@@ -77,3 +77,20 @@ export
   ExactInputCursor ne left right
 exactInputFromBraid ne left right path = MkExactInputCursor
   (inputCursorFromBraid ne left right path) Refl Refl
+
+||| Preserve the abstract prefix indices through the actual native
+||| append. Only the displayed append is performed, on each side.
+export
+0 extendExactInputByLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {0 roster : List name} ->
+  {0 start, leftCut, rightCut, leftEnd, rightEnd : SystemState name key value world error} ->
+  {0 left : Transitions start leftCut} -> {0 right : Transitions start rightCut} ->
+  (prior : ExactInputCursor ne left right) ->
+  (leftLife : EmptyLeafLife {name} {key} {world} {error} {value} ne ke roster leftCut leftEnd) ->
+  (rightLife : EmptyLeafLife {name} {key} {world} {error} {value} ne ke roster rightCut rightEnd) ->
+  ExactInputCursor ne (appendTransitions left (leafLifeTrace ne ke leftLife))
+    (appendTransitions right (leafLifeTrace ne ke rightLife))
+extendExactInputByLife ne ke prior leftLife rightLife = MkExactInputCursor
+  (extendInputCursorByLife ne ke (inputCursor prior) leftLife rightLife)
+  (cong (\earlier => appendTransitions earlier (leafLifeTrace ne ke leftLife)) (exactInputLeft prior))
+  (cong (\earlier => appendTransitions earlier (leafLifeTrace ne ke rightLife)) (exactInputRight prior))
