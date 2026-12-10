@@ -28,3 +28,18 @@ singletonSupportPath distinct onlyEdge (SupportPathMore edge (SupportPathOne fol
   void (distinct (trans (sym (snd (onlyEdge edge))) (fst (onlyEdge following))))
 singletonSupportPath distinct onlyEdge (SupportPathMore edge (SupportPathMore following rest)) =
   void (distinct (trans (sym (snd (onlyEdge edge))) (fst (onlyEdge following))))
+
+||| Pointwise whole-fiber lookup agreement transports both sorts of actual
+||| support edges. Neither proof-carrying registry is identified with the other.
+export
+0 supportEdgeAcrossLookups :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {left, right : SystemState name key value world error} -> {from, to : name} ->
+  (0 same : (n : name) -> lookupFiber {name} {key} {world} {error} {value} @{ne} n (registry left) = lookupFiber {name} {key} {world} {error} {value} @{ne} n (registry right)) ->
+  SupportEdge ne left from to -> SupportEdge ne right from to
+supportEdgeAcrossLookups {from} {to} same (SupportPrecedence edge) = SupportPrecedence
+  (MkPrecedenceEdge (edgeKey edge) (providerFiber edge) (consumerFiber edge)
+    (trans (sym (same from)) (providerFound edge)) (trans (sym (same to)) (consumerFound edge))
+    (providerDeclares edge) (consumerDeclares edge))
+supportEdgeAcrossLookups {to} same (SupportParent edge) = SupportParent
+  (MkParentSupportEdge (childFiber edge) (trans (sym (same to)) (childFound edge)) (childParent edge))
