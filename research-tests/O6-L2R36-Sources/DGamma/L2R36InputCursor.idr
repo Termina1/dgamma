@@ -65,3 +65,15 @@ record ExactInputCursor {name, key, world, error : Type} {value : key -> Type}
   inputCursor : CheckedInputCursor ne start leftEnd rightEnd
   0 exactInputLeft : leftInputTrace inputCursor = expectedLeft
   0 exactInputRight : rightInputTrace inputCursor = expectedRight
+
+||| Pin the actual returned braid's precise two path values before
+||| extending either of the paths. No final relation is a premise.
+export
+0 exactInputFromBraid : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {hops : Nat} ->
+  {0 start, leftCut, rightCut : SystemState name key value world error} ->
+  (left : Transitions start leftCut) -> (right : Transitions start rightCut) ->
+  (0 path : ReleaseBraid {name} {key} {world} {error} {value} ne hops left right) ->
+  ExactInputCursor ne left right
+exactInputFromBraid ne left right path = MkExactInputCursor
+  (inputCursorFromBraid ne left right path) Refl Refl
