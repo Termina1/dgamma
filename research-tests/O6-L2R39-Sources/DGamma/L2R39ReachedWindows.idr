@@ -494,3 +494,21 @@ reachedBlockFromOrder run step5 n pos = choose [0,3,4,5]
     choose [] _ absent = absurd absent
     choose (_ :: _) (here, _) Here = here
     choose (_ :: rest) (_, next) (There later) = choose rest next later
+
+||| An arbitrary ordered positional table: Left stores one dependent row;
+||| Right stores all rows. Tail inclusions are part of the indexing, so
+||| recursive order lookup never inverts Nat literals or searches names.
+public export
+data PositionalTable : {a : Type} -> (names : List a) ->
+  Either ((x : a) -> Elem x names -> Type)
+    ((x, y : a) -> Elem x names -> Elem y names -> Type) -> Type where
+  EmptyPositionRow : {a : Type} -> {0 row : (x : a) -> Elem x [] -> Type} -> PositionalTable [] (Left row)
+  ExtendPositionRow : {a : Type} -> {0 names : List a} -> {0 x : a} ->
+    {0 row : (y : a) -> Elem y (x :: names) -> Type} ->
+    row x Here -> PositionalTable names (Left (\y, p => row y (There p))) -> PositionalTable (x :: names) (Left row)
+  EmptyPositionMatrix : {a : Type} -> {0 table : (x, y : a) -> Elem x [] -> Elem y [] -> Type} -> PositionalTable [] (Right table)
+  ExtendPositionMatrix : {a : Type} -> {0 names : List a} -> {0 x : a} ->
+    {0 table : (y, z : a) -> Elem y (x :: names) -> Elem z (x :: names) -> Type} ->
+    PositionalTable names (Left (\y, p => table x y Here (There p))) ->
+    PositionalTable names (Right (\y, z, p, q => table y z (There p) (There q))) ->
+    PositionalTable (x :: names) (Right table)
