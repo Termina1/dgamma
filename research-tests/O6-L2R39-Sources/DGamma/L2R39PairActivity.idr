@@ -31,3 +31,11 @@ PairActivity (_ ** _ ** _ ** run ** stage ** _) =
     installedAt @{fst fixtureDictionaries} n (afterOriginalLeaf (root5InRoot45 stage)) = True),
    (supportedActiveAt @{fst fixtureDictionaries} n (afterReachedLeaf (root5InRoot45 stage)) = True,
     installedAt @{fst fixtureDictionaries} n (afterReachedLeaf (root5InRoot45 stage)) = True))
+
+||| Each side's actual observations supply its own checks, not transport
+||| along an equality of registry lists or a target-state oracle.
+export
+0 pairedActivity : (0 evidence : Root45Evidence) -> PairActivity evidence
+pairedActivity (_ ** _ ** _ ** run ** stage ** _) = \n, member =>
+  (root45RosterActivity (afterOriginalLeaf (root5InRoot45 stage)) (originalRoot45Cells run stage) n member,
+   root45RosterActivity (afterReachedLeaf (root5InRoot45 stage)) (reachedRoot45Cells run stage) n member)
