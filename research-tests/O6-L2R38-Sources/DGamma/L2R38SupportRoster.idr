@@ -103,3 +103,28 @@ root45SupportComplete end cells (S (S (S (S (S (S k)))))) supported = absurd
     notFour Refl impossible
     0 notFive : Not (S (S (S (S (S (S k))))) = 5)
     notFive Refl impossible
+
+||| Recompute all state-dependent fields of Eq-62 on the extended cut.
+||| The only reused item from the old order is its list uniqueness.
+export
+0 root45Linearizes : (end : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (0 cells : Root45Cells end) ->
+  LinearizesSupport Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) end [0,3,4,5]
+root45Linearizes end cells = MkLinearizesSupport (orderUnique originalSiblingLinearizes)
+  (\n, member => supportAtRoot45Member end cells n member)
+  (root45SupportComplete end cells) ordered
+  where
+    0 apart : Not (the Nat 3 = 0)
+    apart Refl impossible
+    0 edgeOnly : {from, to : Nat} -> SupportEdge (fst fixtureDictionaries) end from to -> (from = 0, to = 3)
+    edgeOnly {to} (SupportPrecedence edge) = absurd
+      (replace {p = Elem (edgeKey edge)}
+        (fst (root45CellShape cells to (consumerFiber edge) (consumerFound edge))) (consumerDeclares edge))
+    edgeOnly {to} (SupportParent edge) =
+      snd (root45CellShape cells to (childFiber edge) (childFound edge)) _ (childParent edge)
+    0 align : {low, high : Nat} -> (low = 0, high = 3) -> BeforeIn low high [0,3,4,5]
+    align {low} {high} (earlier, later) = replace {p = \first => BeforeIn first high [0,3,4,5]} (sym earlier)
+      (replace {p = \second => BeforeIn 0 second [0,3,4,5]} (sym later) (BeforeHere Here))
+    0 ordered : (low, high : Nat) -> SupportPath (fst fixtureDictionaries) end low high ->
+      Elem low [0,3,4,5] -> Elem high [0,3,4,5] -> BeforeIn low high [0,3,4,5]
+    ordered low high path _ _ = align (singletonSupportPath apart edgeOnly path)
