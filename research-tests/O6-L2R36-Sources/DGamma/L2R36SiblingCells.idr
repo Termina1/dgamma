@@ -30,3 +30,24 @@ record SiblingFinishedCells (0 end : SystemState Nat Bool (\key => Unit) Unit St
   0 otherFinishedCell : (selected : Nat) -> (0 foreign : Not (selected = 3)) ->
     lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} @{fst fixtureDictionaries} selected (registry end) =
     lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} @{fst fixtureDictionaries} selected (registry (siblingState 14))
+
+||| The constructor reads the actual checked singleton suffix. Its input
+||| lookup frame is at the release boundary, before either lifecycle edge.
+export
+0 observeSiblingFinish : (before, end : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (life : EmptyLeafLife {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) [3] before end) ->
+  (0 beforeCells : (n : Nat) ->
+    lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} @{fst fixtureDictionaries} n
+      (registry before) = lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+      @{fst fixtureDictionaries} n (registry (siblingState 14))) ->
+  SiblingFinishedCells end
+observeSiblingFinish before end life beforeCells = MkSiblingFinishedCells
+  (singletonLeafFinishedLookup (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (ChildOf 0)
+     (MkCoeffectSpec [] UniqueNil) (beforeCells 3) life)
+  (\n, distinct => trans (leafLifeForeignLookup (fst fixtureDictionaries) (snd fixtureDictionaries) n
+    (outside n distinct) life) (beforeCells n))
+  where
+    0 outside : (n : Nat) -> (0 distinct : Not (n = 3)) -> Elem n [3] -> Void
+    outside _ distinct Here = distinct Refl
+    outside _ distinct (There later) = absurd later
