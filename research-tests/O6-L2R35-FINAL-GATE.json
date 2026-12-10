@@ -1,0 +1,152 @@
+{
+  "shift": "L2R35",
+  "utc": "2026-12-10T14:45:06.945478+00:00",
+  "source": "bf77b5b1b553c66450fe9ffdd95ea6869014a735",
+  "trackingAtSeal": "0104b3495814baf0fe8e654d95df6a03d768cd8b",
+  "authorityVerbatim": "ACCEPT L2R35/L2R35b CHECKED-PARTIAL source bf77b5b1, incremental 29/29 on 1027/12333 + 207 separate seeded package, 5900 fresh chronological pins, 836 current pairs, 45 bindings/31 native rejects/1 V/3 pre-spawn. D1–7 attribution rests on authenticated owned installed launcher/own cwd, sole native target Building/paired writes and chronology; native-image RSS not captured in short runs, NOT zero measured peak. No ambiguity credit. Source reviewer ACCEPT-WITH-NOTES (P21 wording, no P0/P1). Authorize ONE docs/evidence-only seal of exactly SIX paths as bound by eb1fa313920e2a682066f0b1ecb12326abdea9cbc30445dab0e450f080190382 (house streamed ec42dd50… 990 members/1247 logical) PLUS exactly one research-tests/O6-L2R35-FINAL-GATE.json recording this ruling/proposal, limits and six SHAs. No other changes. Guarded commit then report exact seal/receipt hashes, check index/checkout/no active writer or compiler and end. DO NOT push/merge; house will verify and push after terminal.",
+  "review": {
+    "reviewer": "c6fe29fa",
+    "source": "bf77b5b1b553c66450fe9ffdd95ea6869014a735",
+    "disposition": "ACCEPT-WITH-NOTES",
+    "noP0P1": true,
+    "note": "P2 at research-tests/O6-L2R35-Sources/DGamma/L2R35LeafWrites.idr:20–34: P21 computes a model of expected writes, not an observed successful Begin/Finish snapshot; it consumes neither the checked transition nor an equality to one. P18 remains open. Record wording in audit/handoff; immutable source unchanged, any future comment repair requires recheck.",
+    "checkedScope": "Original L6, genuine H7/H16/H21, P12 placement on H16, conditional L8 and open H23/whole placement as claimed. Source review is separate from D, raw receipt authentication and final gate.",
+    "acceptedClaimLimits": "Original support order; L8 conditional only. Actual Child3 AB and deferred BA lifecycles, both registration disciplines/shared physical histories, Child3 placement and separate root facts. No quiet/noFailed, observed P21 snapshot, fully assembled placement, forced-root bundle, canonical schedule, confluence, Cordis or Thm73. Preserve original R34 TTM scope distinction; 29 fresh D positives only, 207 separate zero-Building seeds."
+  },
+  "proposalSHA256": "eb1fa313920e2a682066f0b1ecb12326abdea9cbc30445dab0e450f080190382",
+  "approvedFiles": {
+    "research-tests/O6-L2R35-GRIND-SHIFT-AUDIT.md": {
+      "sourceFile": "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R35-GRIND-SHIFT-AUDIT.md",
+      "bytes": 15245,
+      "sha256": "32195c904e2c11b38ef0e5ef0191784f07aca238cc341c74190e0712fa2cca8d"
+    },
+    "research-tests/O6-L2R35-STANDSTILL.json": {
+      "sourceFile": "/private/tmp/dgamma-l2r35b/STANDSTILL.json",
+      "bytes": 65669,
+      "sha256": "388422b0cb6b340972628574a0daf566a81415e5682df8fe15cb3654ef990c0f"
+    },
+    "research-tests/O6-L2R35-INCREMENTAL-PLAN.json": {
+      "sourceFile": "/private/tmp/dgamma-l2r35b/D-PLAN.json",
+      "bytes": 10234648,
+      "sha256": "1a9aaa7df4e90c43b8cc87e94edc90da23ec9525ca8d60f18f4a251dc6c2ff62"
+    },
+    "research-tests/O6-L2R35-INCREMENTAL-DISPOSITION.json": {
+      "sourceFile": "/private/tmp/dgamma-l2r35b/D-DISPOSITION.json",
+      "bytes": 7394145,
+      "sha256": "1a44757db2bbf7a0f399102199cf93b957d01119191f42f078d5fae320017195"
+    },
+    "research-tests/O6-L2R35-RAW-EVIDENCE.tar.gz": {
+      "sourceFile": "/private/tmp/dgamma-l2r35b/evidence/O6-L2R35-RAW-EVIDENCE.tar.gz",
+      "bytes": 19516984,
+      "sha256": "ec42dd5044e37a9359cf71e78ae1e1322e49e7e3a2e8a9740d3a40b28fb6bbfd"
+    },
+    "research-tests/O6-L2R35-RAW-EVIDENCE-MANIFEST.json": {
+      "sourceFile": "/private/tmp/dgamma-l2r35b/evidence/O6-L2R35-RAW-EVIDENCE-MANIFEST.json",
+      "bytes": 582021,
+      "sha256": "fa9a10f457863d9bc7322362fdafe477db7fe5f41e358597b5fa3048465b16d4"
+    }
+  },
+  "verification": {
+    "completeD": true,
+    "freshD": 29,
+    "separateSeededPackage": 207,
+    "liveUsable": 836,
+    "importChronology": 5900,
+    "archive": {
+      "sha256": "ec42dd5044e37a9359cf71e78ae1e1322e49e7e3a2e8a9740d3a40b28fb6bbfd",
+      "memberHashes": 990,
+      "logicalLocations": 1247,
+      "logicalIndexSHA256": "eb27c01db09c279989dc43798a74d31b0da7a44f4c78397ac776cc223a74dfaf"
+    },
+    "nativePhases": {
+      "proof": 76,
+      "refresh": 1,
+      "package": 1,
+      "D": 29
+    },
+    "productionProtection": {
+      "regions": {
+        "adjacentSwapSuffixSpike": {
+          "bytes": 1470,
+          "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+        },
+        "O19Body": {
+          "bytes": 1286,
+          "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+        },
+        "LocalDiamond": {
+          "bytes": 1561565,
+          "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+        },
+        "DeletionChain": {
+          "bytes": 1991779,
+          "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+        },
+        "ReplayedCanonicalEndpointBridge": {
+          "bytes": 3243,
+          "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+        }
+      },
+      "protectedModuleHashes": {
+        "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+        "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+        "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+        "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+        "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+        "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+      },
+      "holes": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ]
+      },
+      "census": [
+        1,
+        2,
+        0,
+        0,
+        1
+      ],
+      "holeStatements": {
+        "sortClosingFreeTraceSpike": {
+          "path": "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr",
+          "statementVerbatim": "0 sortClosingFreeTraceSpike :\n  {name, key, world, error : Type} -> {value : key -> Type} ->\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, finalState : SystemState name key value world error} ->\n  (trace : Transitions initial finalState) ->\n  ReplayInvariantBundle name key world error value protocol nameEq keyEq trace ->\n  ClosingFreeTraceShape name key world error value nameEq keyEq trace ->\n  (ordering : SupportOrderingCapital name key world error value nameEq keyEq\n    finalState) ->\n  (0 uniqueInsertions : UniqueRawNameInsertions name key world error value\n    nameEq keyEq trace) ->\n  SortedClosingFreeTrace name key world error value protocol nameEq keyEq trace\n    ordering",
+          "statementSHA256": "4693d7c402a63f68f401d265a87223a09604ab183d691e1e59a3d736dcfb8829",
+          "declarationVerbatim": "0 sortClosingFreeTraceSpike :\n  {name, key, world, error : Type} -> {value : key -> Type} ->\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, finalState : SystemState name key value world error} ->\n  (trace : Transitions initial finalState) ->\n  ReplayInvariantBundle name key world error value protocol nameEq keyEq trace ->\n  ClosingFreeTraceShape name key world error value nameEq keyEq trace ->\n  (ordering : SupportOrderingCapital name key world error value nameEq keyEq\n    finalState) ->\n  (0 uniqueInsertions : UniqueRawNameInsertions name key world error value\n    nameEq keyEq trace) ->\n  SortedClosingFreeTrace name key world error value protocol nameEq keyEq trace\n    ordering\nsortClosingFreeTraceSpike = ?sortClosingFreeTraceSpike_rhs",
+          "declarationSHA256": "1df8d174b9a4f119a5a52e2073a72907bdb890413f877d55886e905e1d0279d1"
+        },
+        "selectOperationalCanonicalPermutationSpike": {
+          "path": "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+          "statementVerbatim": "0 selectOperationalCanonicalPermutationSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  (matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)) ->\n  CertifiedOperationalCanonicalPermutation name key world error value protocol\n    nameEq keyEq leftTrace rightTrace sameInputs leftCapital rightCapital matching",
+          "statementSHA256": "8db1b940921a3c0eb877b2112c25d5325f9058444f7d0a901a66965ffece0540",
+          "declarationVerbatim": "0 selectOperationalCanonicalPermutationSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  (matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)) ->\n  CertifiedOperationalCanonicalPermutation name key world error value protocol\n    nameEq keyEq leftTrace rightTrace sameInputs leftCapital rightCapital matching\nselectOperationalCanonicalPermutationSpike =\n  ?selectOperationalCanonicalPermutationSpike_rhs",
+          "declarationSHA256": "b00063eacf339b58828eac5829cebc66fc7265f3518be459af0602463b6fbae7"
+        },
+        "canonicalSchedulesConvergeSpike": {
+          "path": "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+          "statementVerbatim": "0 canonicalSchedulesConvergeSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  {matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)} ->\n  (operational : CertifiedOperationalCanonicalPermutation name key world error\n    value protocol nameEq keyEq leftTrace rightTrace sameInputs leftCapital\n      rightCapital matching) ->\n  CanonicalConvergenceResult name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital operational",
+          "statementSHA256": "4ed416287b6b068a2cf78208f4718c98f0e1084d4520a74dc8c67097af345f59",
+          "declarationVerbatim": "0 canonicalSchedulesConvergeSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  {matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)} ->\n  (operational : CertifiedOperationalCanonicalPermutation name key world error\n    value protocol nameEq keyEq leftTrace rightTrace sameInputs leftCapital\n      rightCapital matching) ->\n  CanonicalConvergenceResult name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital operational\ncanonicalSchedulesConvergeSpike = ?canonicalSchedulesConvergeSpike_rhs",
+          "declarationSHA256": "0e8a177ea7bb4807cb77680cde29e75f7d37224711cc51cf7bf6636426690dd9"
+        },
+        "replayedCanonicalToOriginalEndpointSpike": {
+          "path": "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr",
+          "statementVerbatim": "0 replayedCanonicalToOriginalEndpointSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal, replayedLeftFinal :\n    SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital ->\n  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->\n  RelationalReplayCorrespondence name key world error value\n    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace ->\n  RelationalReplayEndpoint name key world error value nameEq keyEq\n    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal ->\n  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world\n    error value (canonicalTrace (canonicalSchedule leftCapital))\n      replayedLeftTrace) ->\n  ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace\n      replayedOccurrences rightCapital ->\n  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq\n    keyEq (generatedRegistrationTree sameInputs)\n    (currentNameBijection (endpointRenaming sameInputs))",
+          "statementSHA256": "0b59befaa9dd4b6608ba8538ed53e64f1b3214efeced0fcca698025ab7f11e3a",
+          "declarationVerbatim": "0 replayedCanonicalToOriginalEndpointSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal, replayedLeftFinal :\n    SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital ->\n  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->\n  RelationalReplayCorrespondence name key world error value\n    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace ->\n  RelationalReplayEndpoint name key world error value nameEq keyEq\n    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal ->\n  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world\n    error value (canonicalTrace (canonicalSchedule leftCapital))\n      replayedLeftTrace) ->\n  ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace\n      replayedOccurrences rightCapital ->\n  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq\n    keyEq (generatedRegistrationTree sameInputs)\n    (currentNameBijection (endpointRenaming sameInputs))\nreplayedCanonicalToOriginalEndpointSpike =\n  ?replayedCanonicalToOriginalEndpointSpike_rhs",
+          "declarationSHA256": "377b08ff82e1e4212738bb00a45a088b1f0d8fd8bc8b54bf061c96f2f4891681"
+        }
+      }
+    }
+  },
+  "noPushNoMerge": true
+}
