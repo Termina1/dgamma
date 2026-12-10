@@ -38,3 +38,33 @@ export
 disciplineAfterCheckedLeaf protocol ne ke earlier life =
   case leafLifeDiscipline protocol ne ke life of
     (licensed, safe, _) => appendRecoveryFreeDiscipline (leafLifeTrace ne ke life) safe earlier licensed
+
+||| Both disciplines are indexed by the genuine two-stage pair. The
+||| historical protocol and the left/right roles are unchanged.
+export
+0 pairedDisciplinesAfter45 :
+  {0 aCut, bCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> {0 reached : Transitions (siblingState 0) bCut} ->
+  (0 before : RoutedHistoryBox (finiteSiblingProtocol [Just True, Just False, Nothing])
+    (fst fixtureDictionaries) original reached) ->
+  (stage4 : PhysicalLeafAppend 4 original reached) -> (stage5 : Root5OnStage stage4) ->
+  (RegistrationDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing]) (fst fixtureDictionaries)
+    (appendTransitions
+      (appendTransitions original (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (originalLeaf stage4)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (originalLeaf (root5InRoot45 stage5)))),
+   RegistrationDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing]) (fst fixtureDictionaries)
+    (appendTransitions
+      (appendTransitions reached (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf stage4)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (reachedLeaf (root5InRoot45 stage5)))))
+pairedDisciplinesAfter45 before stage4 stage5 =
+  (advance (advance (originalDiscipline before) (originalLeaf stage4)) (originalLeaf (root5InRoot45 stage5)),
+   advance (advance (actualDiscipline before) (reachedLeaf stage4)) (reachedLeaf (root5InRoot45 stage5)))
+  where
+    0 advance : {0 cut, end : SystemState Nat Bool (\key => Unit) Unit String} -> {0 roster : List Nat} ->
+      {0 past : Transitions (siblingState 0) cut} ->
+      (0 before : RegistrationDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing]) (fst fixtureDictionaries) past) ->
+      (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) roster cut end) ->
+      RegistrationDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing]) (fst fixtureDictionaries)
+        (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life))
+    advance previous life = disciplineAfterCheckedLeaf (finiteSiblingProtocol [Just True, Just False, Nothing])
+      (fst fixtureDictionaries) (snd fixtureDictionaries) previous life
