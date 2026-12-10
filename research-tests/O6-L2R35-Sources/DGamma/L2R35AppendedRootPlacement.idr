@@ -37,3 +37,22 @@ export
   All (\action => isLifecycleAction action = True) (chainWord (leafLifeTrace ne ke life))
 leafWordLifecycle ne ke LeafLifeDone = []
 leafWordLifecycle ne ke (LeafLifeThen actor begins ends more) = Refl :: Refl :: leafWordLifecycle ne ke more
+
+||| A root birth in a native append of any checked empty leaf continuation
+||| must still be a located action in the literal old trace. The supplied
+||| prefix location retains exactly its source, step and ordinal.
+export
+0 rootBeforeLeafTail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {0 roster : List name} ->
+  {0 first, cut, end : SystemState name key value world error} ->
+  (past : Transitions first cut) -> (life : EmptyLeafLife ne ke roster cut end) ->
+  {0 root : name} -> {0 comp : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert root Root comp) (appendTransitions past (leafLifeTrace ne ke life))) ->
+  NativePrefixLocation past {tail = leafLifeTrace ne ke life} birth
+rootBeforeLeafTail ne ke past life birth = case classifyNativeAppend past (leafLifeTrace ne ke life) birth of
+  Left native => native
+  Right outside => case nativeLocationInSuffix past (leafLifeTrace ne ke life) birth outside of
+    MkNativeSuffixLocation between _ exact => absurd
+      (locatedSatisfiesWord (\action => isLifecycleAction action = True) (leafWordLifecycle ne ke life)
+        (MkLocatedActionOccurrence (actionBeforeState birth) (actionAfterState birth) between
+          (locatedTransition birth) (afterActionOccurrence birth) (locatedAction birth) exact))
