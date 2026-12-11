@@ -47,3 +47,31 @@ sourceFirstForcedAt {cut} core _ (ForcedBundleInsert {middle} root component ste
     (firstReasonReleased reason, Refl, Refl))
 sourceFirstForcedAt core _ (ForcedBundleRetire _ _ _ _ prior _ _ _ _) _ = void (uninhabited prior)
 sourceFirstForcedAt core _ (ForcedBundleRemove _ _ _ _ prior _ _ _ _) _ = void (uninhabited prior)
+
+||| Project the actual native root licensing facts from the aligned original
+||| checked edge, not by accepting a successful alternate evaluator result.
+export
+0 sourceRootPlan :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (root : name) -> (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {middle, finish : SystemState name key value world error} ->
+  (step : Transition (MkSystemState ambient source) middle) -> (rest : Transitions middle finish) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions step rest) ->
+  transitionAction step = OInsert root Root component ->
+  (lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing,
+   (provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq}
+      (componentProvisions component) (bindings source) = True,
+    transitionTag step = OInsertTag))
+sourceRootPlan {name} {key} {world} {error} {value} nameEq keyEq root component ambient source {middle} _ _
+  (AlignedStep action tag checked _ _) labelled = case labelled of
+    Refl => consume (foreignInsertPlanView nameEq keyEq root Root component ambient source tag middle
+      (checkedActionProjects nameEq keyEq (OInsert root Root component) (MkSystemState ambient source) middle tag checked))
+      where
+        0 consume : {observedTag : RuleTag} -> {observedTarget : SystemState name key value world error} ->
+          ForeignInsertPlanView name key world error value nameEq keyEq root Root component ambient source observedTag observedTarget ->
+          (lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing,
+           (provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq}
+              (componentProvisions component) (bindings source) = True, observedTag = OInsertTag))
+        consume (MkForeignInsertPlanView absent guard) = (absent, guard, Refl)
