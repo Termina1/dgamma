@@ -132,3 +132,49 @@ r220NameSwap = MkNameBijection swap swap inverse inverse
     inverse 5 = Refl
     inverse 6 = Refl
     inverse (S (S (S (S (S (S (S n))))))) = Refl
+
+||| Same physical permutation in each direction: prefix and infinite suffix
+||| fixed, [2,10) and [10,18) exchanged without reversing either interval.
+public export
+0 r220PositionSwap : NameBijection Nat
+r220PositionSwap = MkNameBijection swap swap inverse inverse
+  where
+    swap : Nat -> Nat
+    swap 2 = 10
+    swap 3 = 11
+    swap 4 = 12
+    swap 5 = 13
+    swap 6 = 14
+    swap 7 = 15
+    swap 8 = 16
+    swap 9 = 17
+    swap 10 = 2
+    swap 11 = 3
+    swap 12 = 4
+    swap 13 = 5
+    swap 14 = 6
+    swap 15 = 7
+    swap 16 = 8
+    swap 17 = 9
+    swap n = n
+
+    0 inverse : (n : Nat) -> swap (swap n) = n
+    inverse 0 = Refl
+    inverse 1 = Refl
+    inverse 2 = Refl
+    inverse 3 = Refl
+    inverse 4 = Refl
+    inverse 5 = Refl
+    inverse 6 = Refl
+    inverse 7 = Refl
+    inverse 8 = Refl
+    inverse 9 = Refl
+    inverse 10 = Refl
+    inverse 11 = Refl
+    inverse 12 = Refl
+    inverse 13 = Refl
+    inverse 14 = Refl
+    inverse 15 = Refl
+    inverse 16 = Refl
+    inverse 17 = Refl
+    inverse (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S n)))))))))))))))))) = Refl
