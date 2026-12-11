@@ -41,3 +41,13 @@ data R221PairReadSpine : {first, last : SystemState Nat ToyKey ToyValue ToyRunti
     (edge : Transition first next) -> (rest : Transitions next last) ->
     (0 observed : R221PairEdgeRead edge) -> R221PairReadSpine rest ->
     R221PairReadSpine (MoreTransitions edge rest)
+
+||| An actual generator supplies the native OccursIn index. Retrieve the
+||| read at that exact transition, without inferring any equality of ordinals.
+export
+0 r221PairReadAt : {first, last, before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> (edge : Transition before afterState) ->
+  R221PairReadSpine trace -> OccursIn edge trace -> R221PairEdgeRead edge
+r221PairReadAt _ (R221ReadHead head rest observed tail) OccursHere = observed
+r221PairReadAt edge (R221ReadHead head rest observed tail) (OccursLater later) =
+  r221PairReadAt edge tail later
