@@ -1,6 +1,7 @@
 module DGamma.R225LegacyColumnBands
 
 import DGamma.Metatheory
+import DGamma.CP3
 import DGamma.CP5O19CartesianSitePlanSpike
 import DGamma.CP5O19CartesianNumericSpike
 import DGamma.CP5O19ExpandedWholeSpike
@@ -74,3 +75,15 @@ export
   (offset : Nat ** first + offset = ordinal)
 legacyLTEOffset first ordinal fit =
   (ordinal `minus` first ** trans (plusCommutative first (ordinal `minus` first)) (plusMinusLte first ordinal fit))
+
+||| Coordinate laws for a single adjacent AB→BA interval, not a purported
+||| single interval for a composite. Widths include the opening edges.
+public export
+record LegacyColumnCoordinates (coordinates : NameBijection Nat) (start, leftWidth, rightWidth : Nat) where
+  constructor MkLegacyColumnCoordinates
+  0 legacyBackPrefix : (k : Nat) -> LT k start -> renameBackward coordinates k = k
+  0 legacyBackSuffix : (k : Nat) -> LTE ((start + leftWidth) + rightWidth) k -> renameBackward coordinates k = k
+  0 legacyBackLeft : (k : Nat) -> LT k leftWidth ->
+    renameBackward coordinates ((start + rightWidth) + k) = start + k
+  0 legacyBackRight : (k : Nat) -> LT k rightWidth ->
+    renameBackward coordinates (start + k) = (start + leftWidth) + k
