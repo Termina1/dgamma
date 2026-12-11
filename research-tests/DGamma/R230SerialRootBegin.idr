@@ -156,3 +156,34 @@ nonemptyAlignedCutValid nameEq keyEq {first} {middle} _ tail
   (AlignedStep action tag checked _ aligned) =
     alignedTraceWellFormedEnd nameEq keyEq tail aligned
       (checkedActionTargetValid nameEq keyEq action first middle tag checked)
+
+||| Match the original full OInsert payload on the actual reordered pair.
+||| Both openings are internal; the owner label is not a trace comparison.
+export
+0 rootBeginCrossingExternal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor : name) ->
+  (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {inserted, originalEnd : SystemState name key value world error} ->
+  (rootEdge : Transition (MkSystemState ambient source) inserted) ->
+  (opening : BeginStep nameEq keyEq actor inserted originalEnd) ->
+  transitionAction rootEdge = OInsert root Root component ->
+  (crossing : SerialRootBeginCrossing name key world error value nameEq keyEq root actor component ambient source
+    inserted originalEnd rootEdge opening) ->
+  SameExternalOrchestration nameEq
+    (MoreTransitions rootEdge (MoreTransitions (beginTransition opening) NoTransitions))
+    (MoreTransitions (beginTransition (crossingEarlyOpening crossing))
+      (MoreTransitions (framedRootNativeEdge nameEq keyEq root component (crossingRootApplication crossing)) NoTransitions))
+rootBeginCrossingExternal nameEq keyEq root actor component ambient source rootEdge opening label crossing =
+  SkipRightInternal (beginTransition (crossingEarlyOpening crossing)) _ (beginInternal (crossingEarlyOpening crossing))
+    (MatchExternalInput (OInsert root Root component) rootEdge _ (RootInsertStep label)
+      (framedRootNativeEdge nameEq keyEq root component (crossingRootApplication crossing)) NoTransitions (RootInsertStep Refl)
+      label Refl (SkipLeftInternal (beginTransition opening) NoTransitions (beginInternal opening) SameExternalOrchestrationEnd))
+  where
+    0 beginInternal : {before, afterState : SystemState name key value world error} ->
+      (native : BeginStep nameEq keyEq actor before afterState) ->
+      RootOrchestrationStep nameEq (beginTransition native) -> Void
+    beginInternal native (RootInsertStep eq) = case eq of Refl impossible
+    beginInternal native (RootRetireStep _ _ _ eq) = case eq of Refl impossible
+    beginInternal native (RootRemoveStep _ _ _ eq) = case eq of Refl impossible
