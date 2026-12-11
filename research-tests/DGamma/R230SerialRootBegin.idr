@@ -141,3 +141,18 @@ record SerialRootBeginCrossing
       (MkFiber {name} {key} {value} {world} {error} crossingReader crossingReaderParent False crossingReaderTable
         (Reloading (componentProgram crossingReader) id crossingSnapshot)) source))
     (OInsert {name} {key} {value} {world} {error} root Root component) OInsertTag
+
+||| The endpoint of an actual nonempty aligned source trace is WF, with no
+||| premise about WF at the old Begin cut (or at the earlier trace start).
+public export
+0 nonemptyAlignedCutValid :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, middle, last : SystemState name key value world error} ->
+  (edge : Transition first middle) -> (tail : Transitions middle last) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions edge tail) ->
+  registryWellFormed {name} {key} {value} {world} {error} @{nameEq} @{keyEq} last = True
+nonemptyAlignedCutValid nameEq keyEq {first} {middle} _ tail
+  (AlignedStep action tag checked _ aligned) =
+    alignedTraceWellFormedEnd nameEq keyEq tail aligned
+      (checkedActionTargetValid nameEq keyEq action first middle tag checked)
