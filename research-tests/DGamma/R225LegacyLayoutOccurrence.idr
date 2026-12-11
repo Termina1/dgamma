@@ -33,3 +33,28 @@ export
 legacyImageAtFixedOrdinal {action} hit image fixed =
   (trans (arrivedLabel image) (macroActionIdentity action),
    trans (arrivedOrdinal image) fixed, arrivedTag image)
+
+||| Read the actual forward image for either outer interval.
+export
+0 legacyForwardOutside :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {leftActor, rightActor : name} ->
+  {first, sourceLast, reachedLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {reached : Transitions first reachedLast} ->
+  {abLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source} ->
+  {abRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source} ->
+  {baRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor reached} ->
+  {baLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor reached} ->
+  {coords : NameBijection Nat} ->
+  (layout : MacroAdjacentLayout name key world error value nameEq keyEq abLeft abRight baRight baLeft coords) ->
+  (kernel : MacroBoundaryKernel name key world error value nameEq keyEq identityNameBijection coords source reached) ->
+  {action : Action name key value world error} -> (hit : LocatedActionOccurrence action source) ->
+  Either (LT (locatedActionOrdinal hit) (transitionCount (traceBeforeBlock abLeft)))
+    (LTE (transitionCount (traceBeforeBlock abRight) + actorBlockTransitionCount abRight) (locatedActionOrdinal hit)) ->
+  (arrivedAction (toMacroRight (macroEdgeOccurrences kernel) hit) = action,
+   locatedActionOrdinal (arrivedOccurrence (toMacroRight (macroEdgeOccurrences kernel) hit)) = locatedActionOrdinal hit,
+   transitionTag (locatedTransition (arrivedOccurrence (toMacroRight (macroEdgeOccurrences kernel) hit))) = transitionTag (locatedTransition hit))
+legacyForwardOutside layout kernel hit side = legacyImageAtFixedOrdinal hit (toMacroRight (macroEdgeOccurrences kernel) hit)
+  (case side of
+    Left inside => forwardPrefixFixed layout (locatedActionOrdinal hit) inside
+    Right outside => forwardSuffixFixed layout (locatedActionOrdinal hit) outside)
