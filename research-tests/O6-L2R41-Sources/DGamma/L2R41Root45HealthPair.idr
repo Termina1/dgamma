@@ -38,3 +38,8 @@ export
 checkRoot45HealthPair (_ ** _ ** _ ** run ** stage ** _) =
   (root45RegistryChecks (afterOriginalLeaf (root5InRoot45 stage)) (originalRoot45Cells run stage),
    root45RegistryChecks (afterReachedLeaf (root5InRoot45 stage)) (reachedRoot45Cells run stage))
+
+||| Closed application to the exact original/returned BA integration.
+export
+0 actualRoot45Healthy : Root45HealthAt actualIntegratedRoot45
+actualRoot45Healthy = checkRoot45HealthPair actualIntegratedRoot45
