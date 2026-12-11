@@ -75,3 +75,21 @@ checkedRootForeignLookup {name} {key} {world} {error} {value} ne ke wanted root 
             rawSuccess = rewrite agrees in rewrite seen in Refl
             0 successor : MkSystemState (worldState before) (coeffectAfter applied) = after
             successor = cong snd (justInjective (trans (sym rawSuccess) rawChecked))
+
+||| Induct over the exact ordered root spine. No target lookup, root
+||| freshness premise, or equation to a separately produced path.
+export
+0 orderedRootsKeepLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (wanted : name) ->
+  {roots : List (name, Component key value world error)} ->
+  {before, after : SystemState name key value world error} ->
+  (0 foreign : Not (Elem wanted (map fst roots))) ->
+  RootRoute {name} {key} {world} {error} {value} ne ke roots before after ->
+  lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry after) =
+  lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry before)
+orderedRootsKeepLookup ne ke wanted foreign RootsDone = Refl
+orderedRootsKeepLookup {name} {key} {world} {error} {value} ne ke wanted foreign
+    (RootStep {roots = laterRoots} {source} {middle} root component checked rest) = trans
+  (orderedRootsKeepLookup ne ke wanted (\member => foreign (There member)) rest)
+  (checkedRootForeignLookup {name} {key} {world} {error} {value} ne ke wanted root component source middle
+    (\same => foreign (replace {p = \actor => Elem actor (map fst ((root, component) :: laterRoots))} (sym same) Here)) checked)
