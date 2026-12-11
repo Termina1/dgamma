@@ -174,3 +174,23 @@ sharedDeclarationOverlap {key} keyEq wanted query existing queryMember existingM
         0 take : (seen : Bool) -> predicate head = seen -> any predicate (head :: rest) = True
         take True actual = rewrite actual in fromTrue predicate rest
         take False actual = rewrite actual in hit predicate rest later member
+
+||| Element witnesses suffice, independent of concrete names or components.
+public export
+0 rootBeginChildSharedKeyImpossible :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor, child, parent : name) ->
+  (rootComponent, childComponent : Component key value world error) ->
+  (shared : key) -> Elem shared (dependencies (componentProvisions rootComponent)) ->
+  Elem shared (dependencies (componentProvisions childComponent)) ->
+  (before, afterRoot, afterBegin, afterChild : SystemState name key value world error) ->
+  (rootTag, beginTag, childTag : RuleTag) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (OInsert root Root rootComponent) before = Just (rootTag, afterRoot) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (LBegin actor) afterRoot = Just (beginTag, afterBegin) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (OInsert child (ChildOf parent) childComponent) afterBegin = Just (childTag, afterChild) -> Void
+rootBeginChildSharedKeyImpossible nameEq keyEq root actor child parent rootComponent childComponent shared inRoot inChild =
+  rootBeginChildChecksImpossible nameEq keyEq root actor child parent rootComponent childComponent
+    (sharedDeclarationOverlap keyEq shared (componentProvisions childComponent) (componentProvisions rootComponent) inChild inRoot)
