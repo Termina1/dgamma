@@ -65,3 +65,11 @@ export
   (fst fixtureDictionaries) originalRootsTape
 originalRootsLicensed = extendActualDiscipline {earlier = originalChildTape} (originalDiscipline canonicalChildHistories)
   (DPair.snd originalRoot4Life) (DPair.snd originalRoot5Life)
+
+||| The actual returned license is extended by the right-hand lives,
+||| not by either of the original-side applications.
+export
+0 returnedRootsLicensed : RegistrationDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing])
+  (fst fixtureDictionaries) canonicalRootsTape
+returnedRootsLicensed = extendActualDiscipline {earlier = canonicalChildTape} (actualDiscipline canonicalChildHistories)
+  (DPair.snd canonicalRoot4Life) (DPair.snd canonicalRoot5Life)
