@@ -58,3 +58,12 @@ locateSingletonWithCuts actor past life future before after installed active sha
       actor past life future before after installed active shape))
     (snd (readSingletonCuts (fst fixtureDictionaries) (snd fixtureDictionaries)
       actor past life future before after installed active shape))
+
+
+||| The terminal window's empty suffix is a trace identity, not a
+||| claim that earlier physical gaps are empty.
+export
+0 appendEmptyFuture : {0 first, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (run : Transitions first end) -> appendTransitions run NoTransitions = run
+appendEmptyFuture NoTransitions = Refl
+appendEmptyFuture (MoreTransitions step rest) = cong (MoreTransitions step) (appendEmptyFuture rest)
