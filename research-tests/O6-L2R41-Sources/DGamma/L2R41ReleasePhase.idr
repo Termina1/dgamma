@@ -59,3 +59,13 @@ chainReleaseObservations ne (BraidBelow edge rest) = case chainReleaseObservatio
     (sameExternalOrchestrationReflexiveSpike ne (MoreTransitions edge NoTransitions)) external, snapshot)
 chainReleaseObservations ne (ChainMoves first next) = case (chainReleaseObservations ne first, chainReleaseObservations ne next) of
   ((leftExternal, a), (rightExternal, b)) => (sameExternalOrchestrationTransitiveSpike ne leftExternal rightExternal, trans a b)
+
+||| Both literal external Root inputs and the full ordered endpoint
+||| snapshot agree, by the linked native chain (not by the word index alone).
+export
+0 actualTripleReleaseObservations :
+  (SameExternalOrchestration (fst fixtureDictionaries) (releaseRouteTrace tripleOriginal)
+    (releaseRouteTrace (reorderedRoute actualTripleReversed)),
+   runtimeSnapshot (tripleCut 7) = runtimeSnapshot (destination actualTripleReversed))
+actualTripleReleaseObservations = chainReleaseObservations (fst fixtureDictionaries)
+  (actualBraidChain actualTripleReversed)
