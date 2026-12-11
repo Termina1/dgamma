@@ -241,3 +241,21 @@ growLocatedThroughDisposal {name} {key} {world} {error} {value} nameEq keyEq own
              (cong (\body => appendTransitions body added) (sym oldBody)))
       (ActorWithForcedRoots core coreGrammar (appendTransitions tape added)
         (appendForcedControls added [] grammar attached))
+
+||| Orchestration controls cannot add a generated actor birth. Preserve
+||| the exact safety exclusion when promoting those two native edges.
+export
+0 noChildThroughControls :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {forbidden, root : name} ->
+  {start, cut, middle, finish : SystemState name key value world error} ->
+  (body : Transitions start cut) -> NoGeneratedChild forbidden body ->
+  (retiring : Transition cut middle) -> transitionAction retiring = ORetire root ->
+  (removing : Transition middle finish) -> transitionAction removing = ORemove root ->
+  NoGeneratedChild forbidden (appendTransitions body (MoreTransitions retiring (MoreTransitions removing NoTransitions)))
+noChildThroughControls _ NoGeneratedChildEnd retiring retiredLabel removing removedLabel =
+  NoGeneratedChildStep retiring _ (\parent, component, candidate =>
+    case trans (sym retiredLabel) candidate of Refl impossible)
+    (NoGeneratedChildStep removing _ (\parent, component, candidate =>
+      case trans (sym removedLabel) candidate of Refl impossible) NoGeneratedChildEnd)
+noChildThroughControls _ (NoGeneratedChildStep edge rest exclude tail) retiring retiredLabel removing removedLabel =
+  NoGeneratedChildStep edge _ exclude (noChildThroughControls rest tail retiring retiredLabel removing removedLabel)
