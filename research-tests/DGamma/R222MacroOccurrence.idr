@@ -91,3 +91,20 @@ record MacroImage
   0 arrivedLabel : arrivedAction = macroRenameAction rename action
   0 arrivedOrdinal : locatedActionOrdinal arrivedOccurrence = coordinate (locatedActionOrdinal hit)
   0 arrivedTag : transitionTag (locatedTransition arrivedOccurrence) = transitionTag (locatedTransition hit)
+
+||| Composition is at the literal common intermediate trace. The second
+||| image consumes exactly the first image's actual physical occurrence.
+export
+0 macroComposeImage : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, l, m, r : SystemState name key value world error} ->
+  {left : Transitions first l} -> {middle : Transitions first m} -> {right : Transitions first r} ->
+  {action : Action name key value world error} -> {hit : LocatedActionOccurrence action left} ->
+  (f, g : name -> name) -> {p, q : Nat -> Nat} ->
+  (toMiddle : MacroImage name key world error value f p {source = left} {target = middle} hit) ->
+  (toRight : MacroImage name key world error value g q {source = middle} {target = right}
+    (arrivedOccurrence toMiddle)) ->
+  MacroImage name key world error value (g . f) (q . p) {source = left} {target = right} hit
+macroComposeImage {action} f g {q} ab bc = MkMacroImage (arrivedAction bc) (arrivedOccurrence bc)
+  (trans (arrivedLabel bc) (trans (cong (macroRenameAction g) (arrivedLabel ab)) (macroActionCompose f g action)))
+  (trans (arrivedOrdinal bc) (cong q (arrivedOrdinal ab)))
+  (trans (arrivedTag bc) (arrivedTag ab))
