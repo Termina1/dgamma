@@ -63,3 +63,24 @@ public export
   lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (replaceBinding @{nameEq} actor next source) = Just next
 emptyNeighborReplacementFound nameEq actor old next (MkCoeffectContext entries unique) found =
   lookupReplaceEntries @{nameEq} actor old next entries found
+
+||| Exact empty-program LFinish branch. A resolved target is necessary:
+||| a stale target would take Divert even on the empty program.
+public export
+0 finishEmptyRawFromSnapshot :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  (ambient : world) -> (opened : Registry name key value world error) ->
+  (reader : Component key value world error) -> (parent : Parent name) ->
+  (table : OwnedTable key value (componentProvisions reader)) ->
+  (view : View name (dependencies (componentDependencies reader))) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor opened =
+    Just (MkFiber reader parent False table (Reloading [] id view)) ->
+  resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (dependencies (componentDependencies reader)) opened = Just view ->
+  applyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor) (MkSystemState ambient opened) =
+    Just (LFinishTag, MkSystemState ambient (replaceBinding @{nameEq} actor
+      (MkFiber reader parent False table (Active id view)) opened))
+finishEmptyRawFromSnapshot nameEq keyEq actor ambient opened reader parent table view found resolved =
+  rewrite found in rewrite resolved in
+    rewrite trans (viewEqSameNameList nameEq view view) (sameNameListReflexive nameEq (DGamma.Calculus.viewProviders view)) in Refl
