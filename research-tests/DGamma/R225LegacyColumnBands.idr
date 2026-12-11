@@ -95,3 +95,22 @@ export
   renameBackward coordinates reached = original -> renameForward coordinates original = reached
 legacyForwardFromPull coordinates original reached pulled =
   trans (cong (renameForward coordinates) (sym pulled)) (renameRightInverse coordinates reached)
+
+||| Assemble all bands from the physical backward fold. The pull equality
+||| is discharged on the authentic cursor/chain in the separate producer.
+export
+0 legacyColumnCoordinatesFromPull : (coordinates : NameBijection Nat) -> (start, width, height : Nat) ->
+  ((k : Nat) -> renameBackward coordinates k = o19SitesPull (o19ColumnSites start width height) k) ->
+  LegacyColumnCoordinates coordinates start width height
+legacyColumnCoordinatesFromPull coordinates start width height exact =
+  MkLegacyColumnCoordinates
+    (\k, bound => trans (exact k) (legacyColumnsBefore start width height k bound))
+    (\k, bound => finishSuffix k (legacyLTEOffset ((start + width) + height) k bound))
+    (\k, bound => trans (exact ((start + height) + k)) (legacyColumnsLeft start width height k bound))
+    (\k, bound => trans (exact (start + k)) (o19ColumnRightPhysicalPull start width height k bound))
+  where
+    0 finishSuffix : (k : Nat) -> (offset : Nat ** ((start + width) + height) + offset = k) ->
+      renameBackward coordinates k = k
+    finishSuffix k (offset ** position) = trans (exact k)
+      (trans (cong (o19SitesPull (o19ColumnSites start width height)) (sym position))
+        (trans (legacyColumnsPast start width height offset) position))
