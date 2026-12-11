@@ -96,3 +96,13 @@ reversedTriplePhases route = quietReachedSummary (fst fixtureDictionaries) (snd 
     apart Here impossible
     apart (There Here) impossible
     apart (There (There later)) = absurd later
+
+||| Checked structural phase family and total distance on the **returned**
+||| route, without a duplicate fixture or a caller-given desired endpoint.
+export
+0 actualReversedTriplePhases :
+  QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    [(4, anchorComponent True), (5, anchorComponent False)]
+    (appendTransitions (appendTransitions prefixThroughSiblingRetirements tripleBootstrap)
+      (releaseRouteTrace (reorderedRoute actualTripleReversed))) 13
+actualReversedTriplePhases = reversedTriplePhases (reorderedRoute actualTripleReversed)
