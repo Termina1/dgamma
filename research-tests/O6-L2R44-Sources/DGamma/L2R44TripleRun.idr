@@ -61,3 +61,20 @@ public export
   {initial = registeredState 0} rawThreeRosterStem [3,2,1] (destination actualTripleReversed)
 r41Presentation = MkReadyReleaseSource (reorderedRoute actualTripleReversed) (reorderedRoster actualTripleReversed)
   tripleReleaseSourceValid rawBeforeRosterQuiet
+
+||| Two actual source-driven Maybe invocations, not two supplied
+||| anchored result records. R30 and reversed R41 share the real cut.
+export
+0 tripleCanonicalCalls : CanonicalAgreement r30Presentation r41Presentation
+tripleCanonicalCalls = canonicalCallsAgree r30Presentation r41Presentation towardReverse towardOriginal 1 Here tripleTrueOverlap
+  where
+    0 towardReverse : (actor : Nat) -> (0 present : Elem actor [1,2,3]) -> Elem actor [3,2,1]
+    towardReverse _ Here = There (There Here)
+    towardReverse _ (There Here) = There Here
+    towardReverse _ (There (There Here)) = Here
+    towardReverse _ (There (There (There absent))) = absurd absent
+    0 towardOriginal : (actor : Nat) -> (0 present : Elem actor [3,2,1]) -> Elem actor [1,2,3]
+    towardOriginal _ Here = There (There Here)
+    towardOriginal _ (There Here) = There Here
+    towardOriginal _ (There (There Here)) = Here
+    towardOriginal _ (There (There (There absent))) = absurd absent
