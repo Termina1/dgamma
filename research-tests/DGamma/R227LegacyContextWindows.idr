@@ -79,3 +79,22 @@ contextSourceFrontGap nameEq keyEq protocol swap source blocks premises safety a
     (contextSourceFrontMember swap member) (safetyLeftInOrder safety)
     (replace {p = BeforeIn actor (actorLeft swap)} (sym (actorBeforeExact swap))
       (o19BeforeAppendedSelected (actorPrefix swap) (actorLeft swap) ((actorRight swap) :: (actorSuffix swap)) member))
+
+||| The native ORIGINAL gap to the adjacent pair, derived from the exact list split.
+public export
+0 contextSourceTailGap :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (actor : name) -> (member : Elem actor (actorSuffix swap)) ->
+  BlockBefore name key world error value nameEq keyEq source (actorRight swap) actor
+    (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) (decomposedBlock blocks actor (contextSourceTailMember swap member))
+contextSourceTailGap nameEq keyEq protocol swap source blocks premises safety actor member =
+  decomposedBlocksFollowOrder blocks (actorRight swap) actor
+    (safetyRightInOrder safety) (contextSourceTailMember swap member)
+    (replace {p = BeforeIn (actorRight swap) actor} (sym (actorBeforeExact swap))
+      (o19BeforeInPrepend (actorPrefix swap) (BeforeThere (BeforeHere member))))
