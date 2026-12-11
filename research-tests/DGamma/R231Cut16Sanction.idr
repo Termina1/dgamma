@@ -81,3 +81,13 @@ cut16NoLeftChild = NoGeneratedChildStep _ _ (\parent, component, exact => case e
       (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
         (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
           NoGeneratedChildEnd))))
+
+||| Rebuild safety at the new selector using the same actual 15-field
+||| replay bundle on the complete run. The old full-cut safety is untouched.
+public export
+0 cut16Safety : AdjacentActorSwapSafety Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
+  (licensedTrace r213PairPlan) cut16NominalDecomposition r214bPairBundle
+cut16Safety = MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here)
+  (cut16SelectedOrder 4 0 Here (There Here) (BeforeHere Here))
+  (fst (snd r213PairSourceSafetyShape)) cut16NoLeftChild (fst r213PairSourceSafetyShape) Refl
