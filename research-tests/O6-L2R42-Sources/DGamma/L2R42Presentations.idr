@@ -98,3 +98,16 @@ reversedTripleNormalSuccess = replace
     rawThreeRosterStem (reorderedRoute actualTripleReversed) (reorderedRoster actualTripleReversed)
     tripleReleaseSourceValid rawBeforeRosterQuiet decision)}
   (sym (anchorPlanOnPick (fst fixtureDictionaries) 1 [3,2,1] [3,2] (PickSkip 3 (PickSkip 2 PickFront)) reversedTripleAnchorPick)) ItIsJust
+
+||| The second normalized value comes from the same executable word
+||| plan/key search applied to the genuine R41 output, not a crafted BA.
+public export
+0 normalizedReversedTriple : AnchoredNativeRelease {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True)
+  {ambient = ()} {source = registry (tripleCut 2)} {before = [3,2,1]} {roots = [(5, anchorComponent False)]}
+  {initial = registeredState 0} {oldEnd = destination actualTripleReversed}
+  (ownerRosterTape rawThreeRosterStem) (reorderedRoute actualTripleReversed)
+normalizedReversedTriple = fromJust (normalizeAnchoredRelease
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True) () (registry (tripleCut 2))
+  rawThreeRosterStem (reorderedRoute actualTripleReversed) (reorderedRoster actualTripleReversed)
+  tripleReleaseSourceValid rawBeforeRosterQuiet) @{reversedTripleNormalSuccess}
