@@ -15,6 +15,7 @@ import DGamma.R174O17ProvisionCollisionCandidate
 import DGamma.R213ProvisionSource
 import DGamma.R220BATrajectory
 import DGamma.R222SerialCheckedReplay
+import DGamma.R222MacroOccurrence
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -62,3 +63,14 @@ r222ReplayAlignedComplete {name} {key} {world} {error} {value} nameEq keyEq _
         (action :: macroNativeWord tail)) = Just finalState
     observe Nothing exact ends = case ends of Refl impossible
     observe (Just (last ** (part ** word))) exact ends = rewrite equation in rewrite exact in ends
+
+||| Only the actual action word is compared here. The certified native BA
+||| gives the evaluator success later, without matching executor proof terms.
+export
+0 r222R214ReplayedWord :
+  macroNativeWord (licensedTrace (snd r220BAPlan)) =
+    (macroNativeWord (traceBeforeBlock r213PairLeftBlock) ++
+     map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (actorBlockTrace r213PairRightBlock)) ++
+     map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (actorBlockTrace r213PairLeftBlock)) ++
+     macroNativeWord (traceAfterBlock r213PairRightBlock))
+r222R214ReplayedWord = Refl
