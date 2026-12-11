@@ -168,3 +168,73 @@ record EmptyNeighborRun
   0 completedNeighborInstalledAtOpen : installedAt {name} {key} {value} {world} {error} @{nameEq} actor (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)) = True
   0 completedNeighborInstalledAtFinish : installedAt {name} {key} {value} {world} {error} @{nameEq} actor (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)) = True
   0 completedNeighborActiveAtFinal : supportedActiveAt @{nameEq} actor (earlyApplicationFinal movedRootAfterFinish) = True
+
+||| Produce checked Finish and re-license the literal root on the actual
+||| finished cut. Both new registrations' guards come from the old root.
+export
+0 emptyNeighborCompleteNative :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor : name) ->
+  (component : Component key value world error) -> (ambient : world) -> (source : Registry name key value world error) ->
+  {inserted, originalEnd, originalFinished : SystemState name key value world error} ->
+  (rootEdge : Transition {name} {key} {value} {world} {error} (MkSystemState {name} {key} {value} {world} {error} ambient source) inserted) ->
+  (opening : BeginStep {name} {key} {value} {world} {error} nameEq keyEq actor inserted originalEnd) ->
+  (crossing : SerialRootBeginCrossing name key world error value nameEq keyEq root actor component ambient source inserted originalEnd rootEdge opening) ->
+  (originalFinish : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor) originalEnd = Just (LFinishTag, originalFinished)) ->
+  Not (actor = root) -> componentProgram (crossingReader crossing) = [] ->
+  EmptyNeighborRun name key world error value nameEq keyEq root actor component ambient source inserted originalEnd originalFinished rootEdge opening crossing originalFinish
+emptyNeighborCompleteNative {name} {key} {world} {error} {value} nameEq keyEq root actor component ambient source
+  rootEdge opening crossing originalFinish foreignRoot empty =
+  pack (license (trans (lookupReplaceOther @{nameEq} root actor (\e => foreignRoot (sym e)) active opened) absentOpened)
+    (beginRootGuardAfterSnapshot nameEq keyEq (componentProvisions component) actor reloading active opened reloadFound Refl guardOpened)
+    (checkedActionTargetValid nameEq keyEq (LAdvance actor) (MkSystemState ambient opened) (MkSystemState ambient finished) LFinishTag finishChecked))
+  where
+    0 old : Fiber name key value world error
+    old = MkFiber (crossingReader crossing) (crossingReaderParent crossing) False (crossingReaderTable crossing) (Inactive Nothing)
+    0 reloading : Fiber name key value world error
+    reloading = MkFiber (crossingReader crossing) (crossingReaderParent crossing) False (crossingReaderTable crossing)
+      (Reloading (componentProgram (crossingReader crossing)) id (crossingSnapshot crossing))
+    0 active : Fiber name key value world error
+    active = MkFiber (crossingReader crossing) (crossingReaderParent crossing) False (crossingReaderTable crossing) (Active id (crossingSnapshot crossing))
+    0 opened : Registry name key value world error
+    opened = (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)
+    0 finished : Registry name key value world error
+    finished = (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)
+    0 reloadFound : lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor opened = Just reloading
+    reloadFound = emptyNeighborReplacementFound nameEq actor old reloading source (crossingOwnerBefore crossing)
+    0 activeFound : lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor finished = Just active
+    activeFound = emptyNeighborReplacementFound nameEq actor reloading active opened reloadFound
+    0 absentOpened : lookupFiber {name} {key} {value} {world} {error} @{nameEq} root opened = Nothing
+    absentOpened = trans (lookupReplaceOther @{nameEq} root actor (\e => foreignRoot (sym e)) reloading source) (crossingRootAbsentBefore crossing)
+    0 guardOpened : provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} (componentProvisions component) (bindings opened) = True
+    guardOpened = beginRootGuardAfterSnapshot nameEq keyEq (componentProvisions component) actor old reloading source
+      (crossingOwnerBefore crossing) Refl (crossingRootGuardBefore crossing)
+    0 finishChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor) (MkSystemState ambient opened) =
+      Just (LFinishTag, MkSystemState ambient finished)
+    finishChecked = finishAfterObservedSnapshot nameEq keyEq actor ambient source
+      (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) empty
+      (crossingOwnerBefore crossing) (crossingResolveBefore crossing) (crossingEarlyOpening crossing)
+    0 license : (absent : lookupFiber {name} {key} {value} {world} {error} @{nameEq} root finished = Nothing) ->
+      (guard : provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} (componentProvisions component) (bindings finished) = True) ->
+      registryWellFormed {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (MkSystemState ambient finished) = True ->
+      CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState ambient finished) (OInsert root Root component) OInsertTag
+    license absent guard valid =
+      case DGamma.CP4DeletionSelectedForeignOrchestration.setFreshFromAbsent nameEq root (freshFiber component Root) finished absent of
+        (applied ** succeeded) => MkCheckedEarlyApplication (MkSystemState ambient (coeffectAfter applied))
+          (checkRawAtExactEndpoint nameEq keyEq (OInsert root Root component) OInsertTag
+            (MkSystemState ambient finished) (MkSystemState ambient (coeffectAfter applied)) valid
+            (rewrite guard in rewrite succeeded in Refl))
+    0 pack : (native : CheckedEarlyApplication name key world error value nameEq keyEq
+      (MkSystemState ambient finished) (OInsert root Root component) OInsertTag) -> EmptyNeighborRun name key world error value nameEq keyEq root actor component ambient source inserted originalEnd originalFinished rootEdge opening crossing originalFinish
+    pack native = MkEmptyNeighborRun finishChecked native
+      (installedAtFound nameEq actor (MkSystemState ambient opened) reloading reloadFound)
+      (installedAtFound nameEq actor (MkSystemState ambient finished) active activeFound)
+      (stillActive (earlyApplicationFinal native) (foreignInsertPlanView nameEq keyEq root Root component ambient finished OInsertTag
+        (earlyApplicationFinal native) (checkedActionProjects nameEq keyEq (OInsert root Root component) (MkSystemState ambient finished)
+          (earlyApplicationFinal native) OInsertTag (earlyApplicationChecked native))))
+      where
+        0 stillActive : (afterState : SystemState name key value world error) ->
+          ForeignInsertPlanView name key world error value nameEq keyEq root Root component ambient finished OInsertTag afterState ->
+          supportedActiveAt @{nameEq} actor afterState = True
+        stillActive _ (MkForeignInsertPlanView absent _) =
+          rewrite trans (lookupInsertOther @{nameEq} actor root foreignRoot (freshFiber component Root) finished absent) activeFound in Refl
