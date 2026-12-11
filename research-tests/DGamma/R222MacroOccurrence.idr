@@ -254,3 +254,23 @@ export
        locatedRegistrationGeneration source))
 macroBackwardBirth names coords edge birth =
   macroTypedBirth (renameBackward names) (renameBackward coords) (toMacroLeft edge birth)
+
+||| Both actually returned physical edges compare to their source site on
+||| their original trace. This is obtained from the two Nat inverse laws.
+export
+0 macroOccurrenceInverseSites : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, l, r : SystemState name key value world error} ->
+  {left : Transitions first l} -> {right : Transitions first r} ->
+  {names : NameBijection name} -> (coords : NameBijection Nat) ->
+  (edge : MacroOccurrenceTransport name key world error value names coords left right) ->
+  ({a : Action name key value world error} -> (hit : LocatedActionOccurrence a left) ->
+    locatedActionOrdinal (arrivedOccurrence (toMacroLeft edge (arrivedOccurrence (toMacroRight edge hit)))) =
+      locatedActionOrdinal hit,
+   {a : Action name key value world error} -> (hit : LocatedActionOccurrence a right) ->
+    locatedActionOrdinal (arrivedOccurrence (toMacroRight edge (arrivedOccurrence (toMacroLeft edge hit)))) =
+      locatedActionOrdinal hit)
+macroOccurrenceInverseSites coords edge =
+  (\hit => fst (macroReturnComparison hit (renameForward coords) (renameBackward coords)
+      (renameLeftInverse coords) (toMacroRight edge hit) (toMacroLeft edge (arrivedOccurrence (toMacroRight edge hit)))),
+   \hit => fst (macroReturnComparison hit (renameBackward coords) (renameForward coords)
+      (renameRightInverse coords) (toMacroLeft edge hit) (toMacroRight edge (arrivedOccurrence (toMacroLeft edge hit)))))
