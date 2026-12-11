@@ -93,3 +93,14 @@ export
   extendReleasePlan chosen (Yes (remaining ** selected)) below =
     map (\move => OrderThen (releasePickOrder chosen selected) (OrderBelow chosen move)) (below remaining)
 selectedReleaseEquation _ _ _ _ = Refl
+
+||| Positive readback at the head, independently of dictionary internals.
+export
+0 pickReleaseAtHead : {name : Type} -> (ne : DecEq name) -> (chosen : name) -> (tail : List name) ->
+  pickRelease ne chosen (chosen :: tail) = Yes (tail ** PickFront)
+pickReleaseAtHead {name} ne chosen tail = onDecision (decEq @{ne} chosen chosen) Refl
+  where
+    0 onDecision : (decision : Dec (chosen = chosen)) -> (0 readback : decEq @{ne} chosen chosen = decision) ->
+      pickRelease ne chosen (chosen :: tail) = Yes (tail ** PickFront)
+    onDecision (Yes Refl) observed = rewrite observed in Refl
+    onDecision (No noEqual) observed = void (noEqual Refl)
