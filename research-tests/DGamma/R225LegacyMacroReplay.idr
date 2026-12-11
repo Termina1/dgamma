@@ -1,0 +1,48 @@
+module DGamma.R225LegacyMacroReplay
+
+import DGamma.Core
+import DGamma.Coeffects
+import DGamma.Calculus
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5ConfluenceRenamingCompositionSpike
+import DGamma.R222MacroOccurrence
+import DGamma.R222MacroEndpoint
+import DGamma.R225LegacyLayoutProducer
+import Data.List
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| A macro consumer replaces the Cartesian-only step carrier with a real
+||| indexed legacy result. The order and intermediate trace are shared
+||| literally, and the coordinate maps compose in native execution order.
+public export
+data LegacyMacroReplay :
+  (name, key, world, error : Type) -> (value : key -> Type) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {before, after : List name} -> CertifiedActorPermutation name before after ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  Transitions initial sourceLast -> Transitions initial targetLast -> NameBijection Nat -> Type where
+  LegacyMacroDone :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+    {order : List name} -> {initial, end : SystemState name key value world error} ->
+    (0 trace : Transitions initial end) ->
+    LegacyMacroReplay name key world error value nameEq keyEq protocol (ActorPermutationDone {order}) trace trace identityNameBijection
+  LegacyMacroNext :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+    {before, between, after : List name} ->
+    {swap : AdjacentActorOrderSwap name before between} -> {rest : CertifiedActorPermutation name between after} ->
+    {initial, sourceLast, middleLast, targetLast : SystemState name key value world error} ->
+    {source : Transitions initial sourceLast} -> {middle : Transitions initial middleLast} -> {target : Transitions initial targetLast} ->
+    {left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source} ->
+    {right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source} ->
+    {local, later : NameBijection Nat} ->
+    (0 step : LegacyCursorLayoutResult name key world error value nameEq keyEq protocol swap source middle left right local) ->
+    (0 restRun : LegacyMacroReplay name key world error value nameEq keyEq protocol rest middle target later) ->
+    LegacyMacroReplay name key world error value nameEq keyEq protocol (ActorPermutationStep swap rest) source target
+      (composeNameBijection local later)
