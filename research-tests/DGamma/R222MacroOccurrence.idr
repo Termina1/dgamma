@@ -18,3 +18,16 @@ public export
 macroRenameParent : {name : Type} -> (name -> name) -> Parent name -> Parent name
 macroRenameParent f Root = Root
 macroRenameParent f (ChildOf n) = ChildOf (f n)
+
+||| Component values are preserved on the actual OInsert label.
+public export
+macroRenameAction : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (name -> name) -> Action name key value world error -> Action name key value world error
+macroRenameAction f (OInsert n p c) = OInsert (f n) (macroRenameParent f p) c
+macroRenameAction f (ORetire n) = ORetire (f n)
+macroRenameAction f (ORemove n) = ORemove (f n)
+macroRenameAction f (LBegin n) = LBegin (f n)
+macroRenameAction f (LAdvance n) = LAdvance (f n)
+macroRenameAction f (LDivert n) = LDivert (f n)
+macroRenameAction f (LLeave n) = LLeave (f n)
+macroRenameAction f (LUnload n) = LUnload (f n)
