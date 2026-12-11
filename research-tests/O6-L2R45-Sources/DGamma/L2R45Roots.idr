@@ -96,3 +96,9 @@ public export
 0 canonicalRoot5Life : (end : SystemState Nat Bool (\key => Unit) Unit String **
   EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] (DPair.fst canonicalRoot4Life) end)
 canonicalRoot5Life = startRoot5FromFrame (DPair.fst canonicalRoot4Life) canonicalRoot4Frame
+
+||| Observe each active surviving cell at this actual Root5 Finish,
+||| including Child3@parent0 and both newly finished roots.
+export
+0 canonicalRoot45Cells : Root45Cells (DPair.fst canonicalRoot5Life)
+canonicalRoot45Cells = observeRoot5Life canonicalRoot4Frame (DPair.snd canonicalRoot5Life)
