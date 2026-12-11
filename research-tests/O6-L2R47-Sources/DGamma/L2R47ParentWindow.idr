@@ -76,3 +76,10 @@ attachParentOnRoute run active = replace {p = \past =>
     0 distinct : Not (Elem (the Nat 1) [2])
     distinct Here impossible
     distinct (There beyond) = absurd beyond
+
+||| The owned release and ordered forced root bundle are produced on
+||| the R44-returned route itself, not reconstructed from a BA equality.
+public export
+0 parentOnReturnedBase : RootTailAttachment Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
+parentOnReturnedBase = attachParentOnRoute siblingBARoute parentActiveOnReturn
