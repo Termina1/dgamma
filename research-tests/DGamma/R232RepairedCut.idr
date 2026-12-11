@@ -132,3 +132,17 @@ repairedCutDecomposition = MkActorBlockDecomposition repairedCutSelect repairedC
   (\a, b, ain, bin, order => o19OrderedBlockRangesDisjoint (licensedTrace r213PairPlan)
     (repairedCutSelect a ain) (repairedCutSelect b bin) (repairedCutOrder a b ain bin order))
   (decomposedLifecycleCoverage cut16NominalDecomposition)
+
+||| Safety at the *new* members. The child exclusion is promoted from cut16
+||| by the two actual control labels, not copied from the old full selection.
+public export
+0 repairedCutSafety : AdjacentActorSwapSafety Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
+  (licensedTrace r213PairPlan) repairedCutDecomposition r214bPairBundle
+repairedCutSafety = MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here)
+  (repairedCutOrder 4 0 Here (There Here) (BeforeHere Here))
+  (fst (snd r213PairSourceSafetyShape))
+  (noChildThroughControls (blockBody cut16RightBlock) cut16NoLeftChild {root = 2}
+    (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORetire 2) ORetireTag Refl) Refl
+    (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 2) ORemoveTag Refl) Refl)
+  (fst r213PairSourceSafetyShape) Refl
