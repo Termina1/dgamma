@@ -50,3 +50,15 @@ legacyFromEmptyWrapperSyntax {actor} (ActorWithForcedRoots core grammar NoTransi
   replace {p = LegacyActorOnly actor} (sym (emptyRootRightIdentity core))
     (legacyCoreFromSyntax grammar marked)
 legacyFromEmptyWrapperSyntax (ActorWithForcedRoots _ _ (MoreTransitions _ _) _) Refl impossible
+
+||| Every passing core has an excluded OLD but accepted NEW original wrapper.
+||| This is strict constructor recognition, not a new operational action.
+export
+0 emptyWrapperIsStrict :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, end : SystemState name key value world error} -> (core : Transitions first end) ->
+  (grammar : ActorLifecycleCore nameEq actor core) -> legacyCoreSyntax grammar = True ->
+  (legacyEmptyWrapperSyntax (ActorWithForcedRoots core grammar NoTransitions ForcedBundleEnd) = True,
+   legacyBodySyntax (ActorWithForcedRoots core grammar NoTransitions ForcedBundleEnd) = False)
+emptyWrapperIsStrict core grammar recognized = (recognized, Refl)
