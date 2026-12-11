@@ -602,3 +602,25 @@ r220BirthLaw (OInsert child parent component ** OInsert moved newParent newCompo
 r220BirthLaw (OInsert child parent component ** _ ** _ ** _ ** _) = Void
 r220BirthLaw (_ ** OInsert child parent component ** _ ** _ ** _) = Void
 r220BirthLaw (_ ** _ ** _ ** _ ** _) = Unit
+
+||| Birth stamp transport between actual located O-Insert edges of AB and BA.
+||| The input is the physical ordinal equation (not a generation equation);
+||| the two stamps are computed from the actual typed edges. Parent/label
+||| correspondence itself is checked by r220PairAt on each physical cell.
+export
+0 r220BirthStamp :
+  {n : Nat} -> {abParent, baParent : Parent Nat} ->
+  {component : Component ToyKey ToyValue ToyRuntime String} ->
+  (source : LocatedActionOccurrence (OInsert n abParent component) (licensedTrace r213PairPlan)) ->
+  (target : LocatedActionOccurrence (OInsert (renameForward r220NameSwap n) baParent component)
+    (licensedTrace (snd r220BAPlan))) ->
+  locatedActionOrdinal target = renameForward r220PositionSwap (locatedActionOrdinal source) ->
+  (generationForward r220GenerationSwap (locatedRegistrationGeneration source) = locatedRegistrationGeneration target,
+   generationBackward r220GenerationSwap (locatedRegistrationGeneration target) = locatedRegistrationGeneration source)
+r220BirthStamp {n} source target exact =
+  (cong (MkRegistrationGeneration (renameForward r220NameSwap n)) (sym exact),
+   trans (cong (\name => MkRegistrationGeneration name (renameBackward r220PositionSwap (locatedActionOrdinal target)))
+            (renameLeftInverse r220NameSwap n))
+     (cong (MkRegistrationGeneration n)
+       (trans (cong (renameBackward r220PositionSwap) exact)
+         (renameLeftInverse r220PositionSwap (locatedActionOrdinal source)))))
