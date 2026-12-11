@@ -23,3 +23,15 @@ public export
 emptyRootRightIdentity NoTransitions = Refl
 emptyRootRightIdentity (MoreTransitions step rest) =
   cong (MoreTransitions step) (emptyRootRightIdentity rest)
+
+||| Recognize legacy cores also under an actual empty forced-root wrapper.
+||| No nonempty root/control or owned child control is accepted here.
+public export
+0 legacyEmptyWrapperSyntax :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, end : SystemState name key value world error} -> {body : Transitions first end} ->
+  ActorLifecycleOnly nameEq actor body -> Bool
+legacyEmptyWrapperSyntax (ActorWithoutForcedRoots _ grammar) = legacyCoreSyntax grammar
+legacyEmptyWrapperSyntax (ActorWithForcedRoots _ grammar NoTransitions _) = legacyCoreSyntax grammar
+legacyEmptyWrapperSyntax (ActorWithForcedRoots _ _ (MoreTransitions _ _) _) = False
