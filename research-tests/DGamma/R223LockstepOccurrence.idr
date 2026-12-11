@@ -90,3 +90,13 @@ export
   MacroOccurrenceTransport name key world error value identityNameBijection identityNameBijection left right
 lockstepOccurrenceTransport paired = MkMacroOccurrenceTransport
   (lockstepOccurrenceImage paired) (lockstepOccurrenceImage (lockstepSym paired))
+
+||| The endpoint is the last of the equal actual cut states.
+export
+0 lockstepEndpoint :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  NativeLockstep left right -> leftEnd = rightEnd
+lockstepEndpoint NativeTogetherEnd = Refl
+lockstepEndpoint (NativeTogether l r ls rs a t tails) = lockstepEndpoint tails
