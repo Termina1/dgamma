@@ -151,3 +151,33 @@ r223R214ReferenceBoundary = MkMacroBoundaryKernel
         {source = licensedTrace (snd r220BAPlan)} {target = licensedTrace r213PairPlan} hit
     backward {a} hit = case r221BackwardOccurrence hit of
       (arrived ** (ordinal, tag)) => MkMacroImage (r220RenameAction a) arrived (labelAgrees a) ordinal tag
+
+||| Physical birth maps on both traces of the same kernel. The stamp is
+||| formed from the returned typed occurrence, not assigned by a free field.
+public export
+record MacroBoundaryBirths
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  (names : NameBijection name) (coords : NameBijection Nat)
+  {first, leftEnd, rightEnd : SystemState name key value world error}
+  (left : Transitions first leftEnd) (right : Transitions first rightEnd) where
+  constructor MkMacroBoundaryBirths
+  0 physicalKernel : MacroBoundaryKernel name key world error value nameEq keyEq names coords left right
+  0 typedBirthRight : {n : name} -> {parent : Parent name} -> {c : Component key value world error} ->
+    (born : LocatedActionOccurrence (OInsert n parent c) left) ->
+    (arrived : LocatedActionOccurrence (OInsert (renameForward names n)
+      (macroRenameParent (renameForward names) parent) c) right **
+      (locatedActionOrdinal arrived = locatedActionOrdinal
+        (arrivedOccurrence (toMacroRight (macroEdgeOccurrences physicalKernel) born)),
+       transitionTag (locatedTransition arrived) = transitionTag (locatedTransition born),
+       generationForward (macroGenerationMap names coords) (locatedRegistrationGeneration born) =
+         locatedRegistrationGeneration arrived))
+  0 typedBirthLeft : {n : name} -> {parent : Parent name} -> {c : Component key value world error} ->
+    (born : LocatedActionOccurrence (OInsert n parent c) right) ->
+    (arrived : LocatedActionOccurrence (OInsert (renameBackward names n)
+      (macroRenameParent (renameBackward names) parent) c) left **
+      (locatedActionOrdinal arrived = locatedActionOrdinal
+        (arrivedOccurrence (toMacroLeft (macroEdgeOccurrences physicalKernel) born)),
+       transitionTag (locatedTransition arrived) = transitionTag (locatedTransition born),
+       generationBackward (macroGenerationMap names coords) (locatedRegistrationGeneration born) =
+         locatedRegistrationGeneration arrived))
