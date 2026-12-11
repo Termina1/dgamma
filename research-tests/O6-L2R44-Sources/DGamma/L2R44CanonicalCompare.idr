@@ -162,3 +162,19 @@ canonicalCallsAgree {ne} {ke} {source} {comp} {leftWord} {rightWord} left right 
         0 witnessed : (0 same : fst resultL = fst resultR) -> CanonicalAgreement left right
         witnessed same = case observeAlignedCanonicals left right resultL resultR same intoRight intoLeft of
           (word, snapshots, external) => MkCanonicalAgreement resultL resultR callL callR same word snapshots external
+
+||| The actual interpreter's output is a new presentation over the same
+||| physical source, not a new lifetime or reached-registry assumption.
+public export
+0 returnedPresentation : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} ->
+  {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) ->
+  (result : CanonicalReleaseReturn input) ->
+  ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem
+    (canonicalWord input result) (canonicalDestination input result)
+returnedPresentation input (actor ** result) = MkReadyReleaseSource (reorderedRoute (nativeReturn result))
+  (reorderedRoster (nativeReturn result)) (sourceValid input) (noEarlierRemove input)
