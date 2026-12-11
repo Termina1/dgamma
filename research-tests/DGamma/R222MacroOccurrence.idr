@@ -200,3 +200,23 @@ export
    generationBackward (macroGenerationMap (composeNameBijection n m) (composeNameBijection p q)) gen =
     generationBackward (composeGenerationBijection (macroGenerationMap n p) (macroGenerationMap m q)) gen)
 macroGenerationComposition n m p q (MkRegistrationGeneration x k) = (Refl, Refl)
+
+||| Given one authentic native birth and a directional occurrence image,
+||| recover the actual typed OInsert at the returned physical coordinate.
+||| Use the earlier checked label-index retargeting lemma rather than erasing
+||| the component or treating the claimed coordinate as the actual birth.
+export
+0 macroTypedBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, l, r : SystemState name key value world error} ->
+  {left : Transitions first l} -> {right : Transitions first r} ->
+  {n : name} -> {parent : Parent name} -> {c : Component key value world error} ->
+  (f : name -> name) -> (p : Nat -> Nat) ->
+  {birth : LocatedActionOccurrence (OInsert n parent c) left} ->
+  (image : MacroImage name key world error value f p {source = left} {target = right} birth) ->
+  (target : LocatedActionOccurrence (OInsert (f n) (macroRenameParent f parent) c) right **
+    (locatedActionOrdinal target = locatedActionOrdinal (arrivedOccurrence image),
+     transitionTag (locatedTransition target) = transitionTag (locatedTransition birth),
+     MkRegistrationGeneration (f n) (p (locatedActionOrdinal birth)) = locatedRegistrationGeneration target))
+macroTypedBirth {right} {n} f p image = case r221RelabelLocation right (arrivedOccurrence image) (arrivedLabel image) of
+  (target ** (same, tag)) => (target ** (same, trans tag (arrivedTag image),
+    cong (MkRegistrationGeneration (f n)) (sym (trans same (arrivedOrdinal image)))))
