@@ -155,3 +155,51 @@ macroNativeFarCut abLeft abRight baRight baLeft ab ba abGap baGap pre lSize rSiz
     0 swapOffsets : (p, l, r : Nat) -> (p + l) + r = (p + r) + l
     swapOffsets p l r = trans (sym (plusAssociative p l r))
       (trans (cong (p +) (plusCommutative l r)) (plusAssociative p r l))
+
+||| Build an actual two-window layout from both native decompositions,
+||| common prefix, widths and the forward equations. All backward fields
+||| are derived from inverse laws, not requested separately. This does not
+||| construct a reached trace or assert that a composite is one interval swap.
+export
+0 macroBuildAdjacentLayout :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {leftActor, rightActor : name} ->
+  {first, sourceFinal, reachedFinal : SystemState name key value world error} ->
+  {source : Transitions first sourceFinal} -> {reached : Transitions first reachedFinal} ->
+  (abLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source) ->
+  (abRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source) ->
+  (baRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor reached) ->
+  (baLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor reached) ->
+  (p : NameBijection Nat) ->
+  (ab : BlockBefore name key world error value nameEq keyEq source leftActor rightActor abLeft abRight) ->
+  (ba : BlockBefore name key world error value nameEq keyEq reached rightActor leftActor baRight baLeft) ->
+  (abGap : transitionCount (betweenBlocks ab) = 0) -> (baGap : transitionCount (betweenBlocks ba) = 0) ->
+  (shared : the (cut : SystemState name key value world error ** Transitions first cut)
+      (blockPreStart abLeft ** traceBeforeBlock abLeft) = (blockPreStart baRight ** traceBeforeBlock baRight)) ->
+  (lSize : actorBlockTransitionCount abLeft = actorBlockTransitionCount baLeft) ->
+  (rSize : actorBlockTransitionCount abRight = actorBlockTransitionCount baRight) ->
+  (suffix : transitionCount (traceAfterBlock abRight) = transitionCount (traceAfterBlock baLeft)) ->
+  ((k : Nat) -> LT k (transitionCount (traceBeforeBlock abLeft)) -> renameForward p k = k) ->
+  ((k : Nat) -> LTE (transitionCount (traceBeforeBlock abRight) + actorBlockTransitionCount abRight) k -> renameForward p k = k) ->
+  ((k : Nat) -> LT k (actorBlockTransitionCount abLeft) ->
+    renameForward p (transitionCount (traceBeforeBlock abLeft) + k) = transitionCount (traceBeforeBlock baLeft) + k) ->
+  ((k : Nat) -> LT k (actorBlockTransitionCount abRight) ->
+    renameForward p (transitionCount (traceBeforeBlock abRight) + k) = transitionCount (traceBeforeBlock baRight) + k) ->
+  MacroAdjacentLayout name key world error value nameEq keyEq abLeft abRight baRight baLeft p
+macroBuildAdjacentLayout abLeft abRight baRight baLeft p ab ba abGap baGap shared lSize rSize suffix pre post leftMove rightMove =
+  MkMacroAdjacentLayout ab ba abGap baGap shared prefixLength lSize rSize suffix pre post
+    (\k, fits => fixBackward k (pre k (replace {p = LT k} (sym prefixLength) fits)))
+    (\k, fits => fixBackward k (post k (replace {p = \n => LTE n k} (sym farCut) fits)))
+    leftMove rightMove
+    (macroInvertNativeBlockOffset abLeft baLeft p lSize leftMove)
+    (macroInvertNativeBlockOffset abRight baRight p rSize rightMove)
+  where
+    0 prefixLength : transitionCount (traceBeforeBlock abLeft) = transitionCount (traceBeforeBlock baRight)
+    prefixLength = cong (\frame => transitionCount (snd frame)) shared
+
+    0 farCut : transitionCount (traceBeforeBlock abRight) + actorBlockTransitionCount abRight =
+      transitionCount (traceBeforeBlock baLeft) + actorBlockTransitionCount baLeft
+    farCut = macroNativeFarCut abLeft abRight baRight baLeft ab ba abGap baGap prefixLength lSize rSize
+
+    0 fixBackward : (k : Nat) -> renameForward p k = k -> renameBackward p k = k
+    fixBackward k stays = trans (cong (renameBackward p) (sym stays)) (renameLeftInverse p k)
