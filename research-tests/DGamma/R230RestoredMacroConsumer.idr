@@ -36,3 +36,13 @@ restoredMacroRecognition (S (S later)) member = case member of
   Here impossible
   There Here impossible
   There (There absent) => case absent of Here impossible; There rest impossible
+
+||| The original restored R189 source now calls the nominal macro twin.
+export
+0 restoredRenamedMacro :
+  legacyNominalMacroResult r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
+    (restoredIndependentTrace False) restoredIndependentDecomposition
+    restoredIndependentBundle restoredIndependentSafety
+restoredRenamedMacro = legacyRenamedMacroSourceProducer r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
+  (restoredIndependentTrace False) restoredIndependentDecomposition restoredIndependentBundle
+  restoredIndependentUnique restoredIndependentSafety restoredMacroRecognition
