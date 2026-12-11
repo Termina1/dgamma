@@ -85,3 +85,36 @@ removeRootCut {name} {key} {world} {error} {value} nameEq keyEq request root act
         (\same => presentAbsentDistinct @{nameEq} actor root source old found absent (sym same)) source) absent,
        removeRootGuard nameEq keyEq request actor source guarded,
        checkedActionTargetValid nameEq keyEq (ORemove actor) (MkSystemState ambient source) _ _ checked)
+
+||| A heterogeneous word of actual, checked owner-disjoint control edges.
+||| No endpoint frame, second evaluator, or provision premise is stored.
+public export
+data RootControlWord :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner : name) ->
+  {first, finish : SystemState name key value world error} -> Transitions first finish -> Type where
+  RootControlEnd :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+    {state : SystemState name key value world error} ->
+    RootControlWord nameEq keyEq owner {first = state} {finish = state} (NoTransitions {state})
+  RootControlRetire :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+    (actor : name) -> Not (actor = owner) ->
+    (ambient : world) -> (source : Registry name key value world error) ->
+    (middle : SystemState name key value world error) -> {finish : SystemState name key value world error} ->
+    (0 checked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+      (ORetire actor) (MkSystemState ambient source) = Just (ORetireTag, middle)) ->
+    (rest : Transitions middle finish) -> RootControlWord nameEq keyEq owner {first = middle} {finish} rest ->
+    RootControlWord nameEq keyEq owner {first = MkSystemState ambient source} {finish} (MoreTransitions (Fired {before = MkSystemState ambient source} {afterState = middle} nameEq keyEq (ORetire actor) ORetireTag checked) rest)
+  RootControlRemove :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+    (actor : name) -> Not (actor = owner) ->
+    (ambient : world) -> (source : Registry name key value world error) ->
+    (middle : SystemState name key value world error) -> {finish : SystemState name key value world error} ->
+    (0 checked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+      (ORemove actor) (MkSystemState ambient source) = Just (ORemoveTag, middle)) ->
+    (rest : Transitions middle finish) -> RootControlWord nameEq keyEq owner {first = middle} {finish} rest ->
+    RootControlWord nameEq keyEq owner {first = MkSystemState ambient source} {finish} (MoreTransitions (Fired {before = MkSystemState ambient source} {afterState = middle} nameEq keyEq (ORemove actor) ORemoveTag checked) rest)
