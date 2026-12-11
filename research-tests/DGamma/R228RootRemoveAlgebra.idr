@@ -10,6 +10,7 @@ import DGamma.CP4DeletionChildlessInvariant
 import DGamma.CP4DeletionSelectedForeignOrchestration
 import DGamma.R228RootControlLicense
 import Data.List
+import Data.List.Elem
 import Data.Maybe
 import Decidable.Equality
 
@@ -72,3 +73,32 @@ public export
     (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{nameEq} removed source))
 removeRawAtFound nameEq keyEq removed ambient source old found guarded =
   rewrite found in rewrite guarded in Refl
+
+||| Build the native insertion from transferred guards; expose its actual
+||| ordered binding projection instead of equating two freshness proofs.
+public export
+0 rootRawAtAbsent :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root : name) ->
+  (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  (absent : lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing) ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} (componentProvisions component) (bindings source) = True ->
+  (reached : Registry name key value world error **
+    (applyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (OInsert root Root component)
+       (MkSystemState ambient source) = Just (OInsertTag, MkSystemState ambient reached),
+     bindings reached = Bind root (freshFiber component Root) :: bindings source))
+rootRawAtAbsent nameEq keyEq root component ambient source absent guarded =
+  consume (setFreshFromAbsent nameEq root (freshFiber component Root) source absent)
+  where
+    0 consume : (observed : CoeffectApplied source **
+      setFresh @{nameEq} root (freshFiber component Root) source = Just observed) ->
+      (reached : Registry name key value world error **
+        (applyAction @{nameEq} @{keyEq} (OInsert root Root component)
+           (MkSystemState ambient source) = Just (OInsertTag, MkSystemState ambient reached),
+         bindings reached = Bind root (freshFiber component Root) :: bindings source))
+    consume (observed ** created) = (coeffectAfter observed **
+      (rewrite guarded in rewrite created in Refl,
+       trans (cong bindings (setFreshAfter nameEq root (freshFiber component Root) source observed created))
+         (insertBindingRuntimeBindings nameEq root (freshFiber component Root) source
+           (setFreshAbsent nameEq root (freshFiber component Root) source observed created))))
