@@ -56,3 +56,11 @@ export
 root4FinishInstalled = snd (activeInstalledAtFromCell (fst fixtureDictionaries) 4 (DPair.fst canonicalRoot4Life)
   (setFiberLifecycle (freshFiber (anchorComponent True) Root) (Active id EmptyView))
   (root4CheckedActive canonicalRoot4Frame) Refl)
+
+||| A roster member selects a full actual final cell, not a purported
+||| consequence of roster membership alone.
+export
+0 finalRosterActivity : (n : Nat) -> (0 member : Elem n [0,3,4,5]) ->
+  (supportedActiveAt @{fst fixtureDictionaries} n (DPair.fst canonicalRoot5Life) = True,
+   installedAt @{fst fixtureDictionaries} n (DPair.fst canonicalRoot5Life) = True)
+finalRosterActivity n member = root45RosterActivity (DPair.fst canonicalRoot5Life) canonicalRoot45Cells n member
