@@ -102,3 +102,30 @@ legacyCursorLayoutResult {name} {key} {world} {error} {value} nameEq keyEq proto
     atSite O19SiteLeft = o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks
     atSite {n} (O19SiteBefore member) = o19ActualTargetBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks n (legacySiteInTarget swap (O19SiteBefore member))
     atSite {n} (O19SiteAfter member) = o19ActualTargetBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks n (legacySiteInTarget swap (O19SiteAfter member))
+
+||| Construct the joint restricted result from source data only. This is
+||| not the unrestricted attached-grammar producer and not an equality
+||| with the selector in the opaque older decomposition.
+export
+0 sourceLegacyCursorLayout :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (syntax : (actor : name) -> (member : Elem actor sourceOrder) ->
+    legacyBodySyntax (blockActorOnly (decomposedBlock blocks actor member)) = True) ->
+  LegacyCursorLayoutResult name key world error value nameEq keyEq protocol swap source
+    (cursorTrace (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      ((\actor, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks actor member)) (syntax actor member)) (actorLeft swap) (safetyLeftInOrder safety))
+      ((\actor, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks actor member)) (syntax actor member)) (actorRight swap) (safetyRightInOrder safety)))))
+    (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+    (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))
+    (legacyChainCoordinates (cursorDerivation (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      ((\actor, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks actor member)) (syntax actor member)) (actorLeft swap) (safetyLeftInOrder safety))
+      ((\actor, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks actor member)) (syntax actor member)) (actorRight swap) (safetyRightInOrder safety))))))
+sourceLegacyCursorLayout nameEq keyEq protocol swap source blocks premises safety unique syntax =
+  legacyCursorLayoutResult nameEq keyEq protocol swap source blocks premises safety unique (\actor, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks actor member)) (syntax actor member))
