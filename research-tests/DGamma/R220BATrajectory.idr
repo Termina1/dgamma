@@ -346,3 +346,25 @@ r220ExternalCells (MoreTransitions l ls) (MoreTransitions r rs) =
            transitionAction l = transitionAction r),
    r220ExternalCells ls rs)
 r220ExternalCells _ _ = Void
+
+||| Consume the whole native indexed paths. The two skip constructors still
+||| require each separately proved nonroot edge at its own before-state.
+public export
+0 r220ExternalFold : {l0, l1, r0, r1 : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (left : Transitions l0 l1) -> (right : Transitions r0 r1) ->
+  r220ExternalCells left right -> SameExternalOrchestration (the (DecEq Nat) %search) left right
+r220ExternalFold NoTransitions NoTransitions () = SameExternalOrchestrationEnd
+r220ExternalFold NoTransitions (MoreTransitions _ _) cells = absurd cells
+r220ExternalFold (MoreTransitions _ _) NoTransitions cells = absurd cells
+r220ExternalFold (MoreTransitions l ls) (MoreTransitions r rs) cells =
+  case the (Either ((RootOrchestrationStep (the (DecEq Nat) %search) l -> Void),
+                    (RootOrchestrationStep (the (DecEq Nat) %search) r -> Void))
+                   (RootOrchestrationStep (the (DecEq Nat) %search) l,
+                    RootOrchestrationStep (the (DecEq Nat) %search) r,
+                    transitionAction l = transitionAction r),
+            r220ExternalCells ls rs) cells of
+    (Left (noL, noR), tail) =>
+      SkipLeftInternal l ls noL (SkipRightInternal r rs noR (r220ExternalFold ls rs tail))
+    (Right (isL, isR, same), tail) =>
+      MatchExternalInput (transitionAction l) l ls isL r rs isR Refl (sym same)
+        (r220ExternalFold ls rs tail)
