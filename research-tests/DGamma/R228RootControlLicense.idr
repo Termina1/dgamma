@@ -27,3 +27,17 @@ public export
 retireRootGuard {name} {key} {world} {error} {value} nameEq keyEq request actor old
   (MkCoeffectContext entries unique) found =
     provisionsDisjointRetireEntries {name} {key} {world} {error} {value} nameEq keyEq request entries actor old found
+
+||| Removing the actual row cannot create an overlapping provider.
+public export
+0 removeRootGuard :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (request : CoeffectSpec key) ->
+  (actor : name) -> (source : Registry name key value world error) ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} request (bindings source) = True ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} request
+    (bindings (deleteBinding @{nameEq} {value = FiberAt name key value world error} actor source)) = True
+removeRootGuard {name} {key} {world} {error} {value} nameEq keyEq request actor source guarded =
+  replace {p = \entries => provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} request entries = True}
+    (sym (deleteBindingRuntimeBindings nameEq actor source))
+    (provisionsDisjointDelete {name} {key} {world} {error} {value} nameEq keyEq request (bindings source) actor guarded)
