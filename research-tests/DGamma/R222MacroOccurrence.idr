@@ -74,3 +74,20 @@ macroActionCompose f g (LAdvance n) = Refl
 macroActionCompose f g (LDivert n) = Refl
 macroActionCompose f g (LLeave n) = Refl
 macroActionCompose f g (LUnload n) = Refl
+
+||| A directional image carries its actual located edge. The separately
+||| observed label permits composition without changing any trace index.
+public export
+record MacroImage
+  (name, key, world, error : Type) (value : key -> Type)
+  (rename : name -> name) (coordinate : Nat -> Nat)
+  {first, sourceFinal, targetFinal : SystemState name key value world error}
+  {source : Transitions first sourceFinal} {target : Transitions first targetFinal}
+  {action : Action name key value world error}
+  (hit : LocatedActionOccurrence action source) where
+  constructor MkMacroImage
+  arrivedAction : Action name key value world error
+  arrivedOccurrence : LocatedActionOccurrence arrivedAction target
+  0 arrivedLabel : arrivedAction = macroRenameAction rename action
+  0 arrivedOrdinal : locatedActionOrdinal arrivedOccurrence = coordinate (locatedActionOrdinal hit)
+  0 arrivedTag : transitionTag (locatedTransition arrivedOccurrence) = transitionTag (locatedTransition hit)
