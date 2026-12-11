@@ -54,3 +54,32 @@ serialRemovedNotRoot {name} {key} {world} {error} {value} nameEq root removed pa
     (trans (sym (replace {p = \named => lookupFiber {name} {key} {value} {world} {error} @{nameEq} named
       (insertBinding @{nameEq} root (freshFiber component Root) source absent) = Just old} same found))
       (lookupInserted @{nameEq} root (freshFiber component Root) source absent)))) of Refl impossible
+
+||| Recover the same child and its entire removal guard at the earlier cut.
+||| The late leaf observation is reflected, not assumed at the earlier cut.
+public export
+0 serialChildRemovalGuard :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (root, removed, parent : name) ->
+  (component : Component key value world error) ->
+  (source : Registry name key value world error) ->
+  (absent : lookupFiber @{nameEq} root source = Nothing) ->
+  (old : Fiber name key value world error) ->
+  (lateFound : lookupFiber @{nameEq} removed (insertBinding @{nameEq} root (freshFiber component Root) source absent) = Just old) ->
+  (attached : fiberParent old = ChildOf parent) ->
+  (retired old && isInactive (fiberLifecycle old) &&
+    not (hasChild {name} {key} {value} {world} {error} @{nameEq} removed
+      (insertBinding @{nameEq} root (freshFiber component Root) source absent))) = True ->
+  hasChild {name} {key} {value} {world} {error} @{nameEq} removed
+    (insertBinding @{nameEq} root (freshFiber component Root) source absent) = False ->
+  (lookupFiber @{nameEq} removed source = Just old,
+   (retired old && isInactive (fiberLifecycle old) &&
+     not (hasChild {name} {key} {value} {world} {error} @{nameEq} removed source)) = True,
+   hasChild {name} {key} {value} {world} {error} @{nameEq} removed source = False)
+serialChildRemovalGuard {name} {key} {world} {error} {value} nameEq root removed parent component source absent old lateFound attached lateGuard lateLeaf =
+  (trans (sym (lookupInsertOther @{nameEq} removed root
+    (serialRemovedNotRoot nameEq root removed parent component source absent old lateFound attached)
+    (freshFiber component Root) source absent)) lateFound,
+   replace {p = \children => (retired old && isInactive (fiberLifecycle old) && not children) = True}
+     (serialRootChildScan nameEq root removed component source absent) lateGuard,
+   trans (sym (serialRootChildScan nameEq root removed component source absent)) lateLeaf)
