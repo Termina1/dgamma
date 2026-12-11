@@ -35,3 +35,18 @@ public export
 legacyEmptyWrapperSyntax (ActorWithoutForcedRoots _ grammar) = legacyCoreSyntax grammar
 legacyEmptyWrapperSyntax (ActorWithForcedRoots _ grammar NoTransitions _) = legacyCoreSyntax grammar
 legacyEmptyWrapperSyntax (ActorWithForcedRoots _ _ (MoreTransitions _ _) _) = False
+
+||| Interpret the newly accepted source wrapper on its own dependent body.
+public export
+0 legacyFromEmptyWrapperSyntax :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, end : SystemState name key value world error} -> {body : Transitions first end} ->
+  (grammar : ActorLifecycleOnly nameEq actor body) ->
+  legacyEmptyWrapperSyntax grammar = True -> LegacyActorOnly actor body
+legacyFromEmptyWrapperSyntax (ActorWithoutForcedRoots _ grammar) marked =
+  legacyCoreFromSyntax grammar marked
+legacyFromEmptyWrapperSyntax {actor} (ActorWithForcedRoots core grammar NoTransitions _) marked =
+  replace {p = LegacyActorOnly actor} (sym (emptyRootRightIdentity core))
+    (legacyCoreFromSyntax grammar marked)
+legacyFromEmptyWrapperSyntax (ActorWithForcedRoots _ _ (MoreTransitions _ _) _) Refl impossible
