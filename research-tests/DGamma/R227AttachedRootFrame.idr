@@ -40,3 +40,15 @@ rootGuardAtEntry {name} {key} {world} {error} {value} keyEq provision (Bind n fi
   rootGuardAtEntry {name} {key} {world} {error} {value} keyEq provision rest entry member
     (boolAndRight (not (provisionOverlap @{keyEq} provision (componentProvisions (fiberComponent fiber))))
       (provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} provision rest) observed)
+
+||| Prove the exact native guard from individual entry laws on the actual local registry.
+export
+0 rootGuardForEntries :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (keyEq : DecEq key) -> (provision : CoeffectSpec key) -> (target : List (Binding name (FiberAt name key value world error))) ->
+  ((entry : Binding name (FiberAt name key value world error)) -> Elem entry target -> not (provisionOverlap @{keyEq} provision (rootEntryProvision {name} {key} {world} {error} {value} entry)) = True) ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} provision target = True
+rootGuardForEntries {name} {key} {world} {error} {value} keyEq provision [] _ = Refl
+rootGuardForEntries {name} {key} {world} {error} {value} keyEq provision (Bind n fiber :: rest) each =
+  boolAndCong (each (Bind n fiber) Here)
+    (rootGuardForEntries {name} {key} {world} {error} {value} keyEq provision rest (\entry, later => each entry (There later)))
