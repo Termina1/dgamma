@@ -86,3 +86,50 @@ legacySuffixCount oldLast newLast widthEqual sameEnd =
     (transitionCount (traceAfterBlock oldLast)) (transitionCount (traceAfterBlock newLast))
     (trans (sym (legacyBlockCount oldLast)) (trans widthEqual (trans (legacyBlockCount newLast)
       (cong (+ transitionCount (traceAfterBlock newLast)) (sym sameEnd)))))
+
+||| Assemble the native layout from observed cuts and backward column
+||| laws. Forward laws use the inverse of precisely the same bijection.
+export
+0 legacyLayoutFromBackwardBands :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {leftActor, rightActor : name} ->
+  {first, sourceLast, reachedLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {reached : Transitions first reachedLast} ->
+  (abLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source) ->
+  (abRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source) ->
+  (baRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor reached) ->
+  (baLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor reached) ->
+  (coordinates : NameBijection Nat) ->
+  (ab : BlockBefore name key world error value nameEq keyEq source leftActor rightActor abLeft abRight) ->
+  (ba : BlockBefore name key world error value nameEq keyEq reached rightActor leftActor baRight baLeft) ->
+  transitionCount (betweenBlocks ab) = 0 ->
+  (the (cut : SystemState name key value world error ** Transitions first cut)
+    (blockPreStart abLeft ** traceBeforeBlock abLeft) = (blockPreStart baRight ** traceBeforeBlock baRight)) ->
+  actorBlockTransitionCount abLeft = actorBlockTransitionCount baLeft ->
+  actorBlockTransitionCount abRight = actorBlockTransitionCount baRight ->
+  transitionCount (traceBeforeBlock baRight) = transitionCount (traceBeforeBlock abLeft) ->
+  transitionCount (traceBeforeBlock baLeft) = transitionCount (traceBeforeBlock abLeft) + actorBlockTransitionCount abRight ->
+  transitionCount (traceBeforeBlock abRight) + actorBlockTransitionCount abRight =
+    transitionCount (traceBeforeBlock baLeft) + actorBlockTransitionCount baLeft ->
+  transitionCount source = transitionCount reached ->
+  LegacyColumnCoordinates coordinates (transitionCount (traceBeforeBlock abLeft))
+    (actorBlockTransitionCount abLeft) (actorBlockTransitionCount abRight) ->
+  MacroAdjacentLayout name key world error value nameEq keyEq abLeft abRight baRight baLeft coordinates
+legacyLayoutFromBackwardBands abLeft abRight baRight baLeft coordinates ab ba emptyAB shared leftWidth rightWidth rightStart leftStart far widthEqual bands =
+  macroBuildAdjacentLayout abLeft abRight baRight baLeft coordinates ab ba emptyAB
+    (legacyGapFromStart baRight baLeft ba adjacentBA) shared leftWidth rightWidth
+    (legacySuffixCount abRight baLeft widthEqual far)
+    (\k, bound => legacyForwardFromPull coordinates k k (legacyBackPrefix bands k bound))
+    (\k, bound => legacyForwardFromPull coordinates k k
+      (legacyBackSuffix bands k (replace {p = \n => LTE n k} (cong (+ actorBlockTransitionCount abRight) adjacentAB) bound)))
+    (\k, bound => trans (legacyForwardFromPull coordinates (transitionCount (traceBeforeBlock abLeft) + k)
+      ((transitionCount (traceBeforeBlock abLeft) + actorBlockTransitionCount abRight) + k) (legacyBackLeft bands k bound))
+      (cong (+ k) (sym leftStart)))
+    (\k, bound => trans (cong (renameForward coordinates) (cong (+ k) adjacentAB))
+      (trans (legacyForwardFromPull coordinates ((transitionCount (traceBeforeBlock abLeft) + actorBlockTransitionCount abLeft) + k)
+        (transitionCount (traceBeforeBlock abLeft) + k) (legacyBackRight bands k bound)) (cong (+ k) (sym rightStart))))
+  where
+    0 adjacentAB : transitionCount (traceBeforeBlock abRight) = transitionCount (traceBeforeBlock abLeft) + actorBlockTransitionCount abLeft
+    adjacentAB = macroNativeAdjacentCut abLeft abRight ab emptyAB
+    0 adjacentBA : transitionCount (traceBeforeBlock baLeft) = transitionCount (traceBeforeBlock baRight) + actorBlockTransitionCount baRight
+    adjacentBA = trans leftStart (cong2 (+) (sym rightStart) rightWidth)
