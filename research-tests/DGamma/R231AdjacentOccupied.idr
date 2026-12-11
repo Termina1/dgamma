@@ -87,3 +87,41 @@ rootBeginChildLocatedImpossible {name} {key} {world} {error} {value}
     readAt {a} hit located =
       trans (cong (\point => rawClosingActionAt name key world error value point trace) (sym located))
         (rawClosingActionAtLocated name key world error value trace a hit)
+
+||| An arbitrary rename of three actual images still has these provision
+||| payloads and parent constructors. The coordinate equations are essential.
+public export
+0 macroImagesRootBeginChildImpossible :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor, child, parent : name) ->
+  (rootComponent, childComponent : Component key value world error) ->
+  provisionOverlap @{keyEq} (componentProvisions childComponent) (componentProvisions rootComponent) = True ->
+  {initial, sourceFinal, reachedFinal : SystemState name key value world error} ->
+  (source : Transitions initial sourceFinal) -> (reached : Transitions initial reachedFinal) ->
+  AlignedTransitions name key world error value nameEq keyEq reached ->
+  (names : NameBijection name) -> (positions : NameBijection Nat) ->
+  (transport : MacroOccurrenceTransport name key world error value names positions source reached) ->
+  (bornRoot : LocatedActionOccurrence (OInsert root Root rootComponent) source) ->
+  (opening : LocatedActionOccurrence (LBegin actor) source) ->
+  (bornChild : LocatedActionOccurrence (OInsert child (ChildOf parent) childComponent) source) ->
+  (ordinal : Nat) ->
+  renameForward positions (locatedActionOrdinal bornRoot) = ordinal ->
+  renameForward positions (locatedActionOrdinal opening) = S ordinal ->
+  renameForward positions (locatedActionOrdinal bornChild) = S (S ordinal) -> Void
+macroImagesRootBeginChildImpossible {name} {key} {world} {error} {value}
+  nameEq keyEq root actor child parent rootComponent childComponent overlaps source reached aligned names positions transport
+  bornRoot opening bornChild ordinal atRoot atBegin atChild =
+  rootBeginChildObservedImpossible nameEq keyEq (renameForward names root) (renameForward names actor)
+    (renameForward names child) (renameForward names parent) rootComponent childComponent overlaps reached aligned ordinal
+    (readImage (toMacroRight transport bornRoot) atRoot) (readImage (toMacroRight transport opening) atBegin)
+    (readImage (toMacroRight transport bornChild) atChild)
+  where
+    0 readImage : {a : Action name key value world error} -> {point : Nat} ->
+      {origin : LocatedActionOccurrence a source} ->
+      (image : MacroImage name key world error value (renameForward names) (renameForward positions)
+        {source} {target = reached} origin) -> renameForward positions (locatedActionOrdinal origin) = point ->
+      rawClosingActionAt name key world error value point reached = Just (macroRenameAction (renameForward names) a)
+    readImage image atPoint = trans (cong (\n => rawClosingActionAt name key world error value n reached)
+      (sym (trans (arrivedOrdinal image) atPoint)))
+      (trans (rawClosingActionAtLocated name key world error value reached (arrivedAction image) (arrivedOccurrence image))
+        (cong Just (arrivedLabel image)))
