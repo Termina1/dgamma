@@ -39,3 +39,11 @@ import DGamma.L2R10OrdinalData
 export
 0 tripleTrueOverlap : SourceOverlap (fst fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) 1
 tripleTrueOverlap = MkSourceOverlap True (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Here Here
+
+||| There is only one supported sibling for the actual first root:
+||| child 2 offers False; child 3 is the raw keyless sibling.
+export
+0 noOtherTripleOverlap :
+  (sourceOverlapAt (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) 2 = Nothing,
+   sourceOverlapAt (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) 3 = Nothing)
+noOtherTripleOverlap = (Refl, Refl)
