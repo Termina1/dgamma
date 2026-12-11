@@ -86,3 +86,19 @@ restoredCommuteAt left right leftRespects rightRespects origin leftResult rightR
           leftRuns (leftRespects (restoredEmptyWorldRelated origin afterRight)))
         (replace {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (right afterLeft)}
           rightRuns (rightRespects (restoredEmptyWorldRelated origin afterLeft)))
+
+||| Original generator/iterator respect is retained on arbitrary trace-native transformations.
+public export
+0 restoredTransformationRespects :
+  {first, last : SystemState Nat R45Key R45Value Unit String} ->
+  {trace : Transitions first last} -> (actor : Nat) ->
+  (transformation : TraceEffectTransformation Nat R45Key Unit String R45Value actor trace) ->
+  PartialMapsRelated (EffectStateEquivalence r45KeyEq)
+    (runTraceEffectTransformation transformation) (runTraceEffectTransformation transformation)
+restoredTransformationRespects actor TraceIdentity related = PartialDefined related
+restoredTransformationRespects actor (TraceGenerator generator) related =
+  replayTraceGeneratorMapRespects r45KeyEq generator related
+restoredTransformationRespects actor (TraceCompose after before) {x} {y} related =
+  r39PartialMapsRelatedCompose {keyEq = r45KeyEq}
+    (restoredTransformationRespects actor after)
+    (restoredTransformationRespects actor before) related
