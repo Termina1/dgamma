@@ -225,3 +225,38 @@ contextFrontOrder nameEq keyEq protocol swap source blocks premises safety uniqu
             (replace {p = BeforeIn early late} (sym (actorBeforeExact swap))
               (o19BeforeChangeSuffix (actorPrefix swap) ((actorRight swap) :: (actorLeft swap) :: (actorSuffix swap)) ((actorLeft swap) :: (actorRight swap) :: (actorSuffix swap))
                 (replace {p = UniqueKeys} (actorAfterExact swap) (o19ActualTargetUnique nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) last ordered)))))
+
+||| The original same-band gap transports through independently proved native boundary laws.
+export
+0 contextTailOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  (early, late : name) -> (first : Elem early (actorSuffix swap)) -> (last : Elem late (actorSuffix swap)) ->
+  BeforeIn early late ((actorPrefix swap) ++ ((actorRight swap) :: (actorLeft swap) :: (actorSuffix swap))) ->
+  BlockBefore name key world error value nameEq keyEq (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) early late
+    (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first)) (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last))
+contextTailOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late first last ordered =
+  o19BlockBeforeByCount (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+    (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first))
+    (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last))
+    (contextRewriteBounds (snd (snd (snd (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first))))
+      (fst (snd (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last)))
+      (o19OrderedBoundaryLTE source (decomposedBlock blocks early (contextSourceTailMember swap first)) (decomposedBlock blocks late (contextSourceTailMember swap last))
+        (decomposedBlocksFollowOrder blocks early late (contextSourceTailMember swap first)
+          (contextSourceTailMember swap last)
+            (replace {p = BeforeIn early late}
+              (sym (trans (actorBeforeExact swap) (appendAssociative (actorPrefix swap) [(actorLeft swap), (actorRight swap)] (actorSuffix swap))))
+              (o19BeforeChangePrefix ((actorPrefix swap) ++ [(actorRight swap), (actorLeft swap)])
+                ((actorPrefix swap) ++ [(actorLeft swap), (actorRight swap)]) (actorSuffix swap)
+                (replace {p = UniqueKeys}
+                  (trans (actorAfterExact swap) (appendAssociative (actorPrefix swap) [(actorRight swap), (actorLeft swap)] (actorSuffix swap))) (o19ActualTargetUnique nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+                first (replace {p = BeforeIn early late}
+                  (appendAssociative (actorPrefix swap) [(actorRight swap), (actorLeft swap)] (actorSuffix swap)) ordered))))))
