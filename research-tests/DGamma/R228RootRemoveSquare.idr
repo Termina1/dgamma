@@ -62,3 +62,25 @@ record RootRemoveSquare
     (MoreTransitions removeFirst (MoreTransitions rootSecond NoTransitions))
   0 squareAmbient : worldState insertRemoveEnd = worldState removeInsertEnd
   0 squareBindings : bindings (registry insertRemoveEnd) = bindings (registry removeInsertEnd)
+
+||| Classify the actual child removals on both cuts; match the full original
+||| root action, including its Component payload, without a name quotient.
+public export
+0 rootRemovalExternal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (root : name) -> (component : Component key value world error) ->
+  {first, inserted, deleted, leftEnd, rightEnd : SystemState name key value world error} ->
+  (rootFirst : Transition first inserted) -> (removeFirst : Transition first deleted) ->
+  (removeLater : Transition inserted leftEnd) -> (rootLater : Transition deleted rightEnd) ->
+  transitionAction rootFirst = OInsert root Root component ->
+  transitionAction rootLater = OInsert root Root component ->
+  (RootOrchestrationStep nameEq removeFirst -> Void) ->
+  (RootOrchestrationStep nameEq removeLater -> Void) ->
+  SameExternalOrchestration nameEq
+    (MoreTransitions rootFirst (MoreTransitions removeLater NoTransitions))
+    (MoreTransitions removeFirst (MoreTransitions rootLater NoTransitions))
+rootRemovalExternal nameEq root component rootFirst removeFirst removeLater rootLater rootFirstIs rootLaterIs firstInternal laterInternal =
+  SkipRightInternal removeFirst (MoreTransitions rootLater NoTransitions) firstInternal
+    (MatchExternalInput (OInsert root Root component) rootFirst (MoreTransitions removeLater NoTransitions)
+      (RootInsertStep rootFirstIs) rootLater NoTransitions (RootInsertStep rootLaterIs) rootFirstIs rootLaterIs
+      (SkipLeftInternal removeLater NoTransitions laterInternal SameExternalOrchestrationEnd))
