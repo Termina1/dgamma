@@ -63,3 +63,14 @@ originalTripleNormalSuccess = replace
     rawThreeRosterStem tripleOriginal originalTripleRoster tripleReleaseSourceValid rawBeforeRosterQuiet decision)}
   (sym (anchorPlanOnPick (fst fixtureDictionaries) 1 [1,2,3] [2,3] PickFront
     (pickReleaseAtHead (fst fixtureDictionaries) 1 [2,3]))) ItIsJust
+
+||| The actual value returned by the restricted normalizer; its route,
+||| phases and observations are not separately chosen for this exercise.
+public export
+0 normalizedOriginalTriple : AnchoredNativeRelease {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True)
+  {ambient = ()} {source = registry (tripleCut 2)} {before = [1,2,3]} {roots = [(5, anchorComponent False)]}
+  {initial = registeredState 0} {oldEnd = tripleCut 7} (ownerRosterTape rawThreeRosterStem) tripleOriginal
+normalizedOriginalTriple = fromJust (normalizeAnchoredRelease
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True) () (registry (tripleCut 2))
+  rawThreeRosterStem tripleOriginal originalTripleRoster tripleReleaseSourceValid rawBeforeRosterQuiet) @{originalTripleNormalSuccess}
