@@ -108,3 +108,17 @@ repairedCutSelect (S (S (S Z))) member = case member of
 repairedCutSelect (S (S (S (S (S another))))) member = case member of
   Here impossible
   There later => case later of Here impossible; There absent => void (uninhabited absent)
+
+||| Zero native gap still holds at the same opening, and no selected block
+||| follows actor 0 on this original roster.
+public export
+0 repairedCutOrder : (earlier, later : Nat) -> (earlierIn : Elem earlier [4,0]) ->
+  (laterIn : Elem later [4,0]) -> BeforeIn earlier later [4,0] ->
+  BlockBefore Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (licensedTrace r213PairPlan) earlier later (repairedCutSelect earlier earlierIn) (repairedCutSelect later laterIn)
+repairedCutOrder _ _ earlierIn laterIn (BeforeHere following) = case following of
+  Here => MkBlockBefore NoTransitions Refl
+  There absent => void (uninhabited absent)
+repairedCutOrder _ _ earlierIn laterIn (BeforeThere following) = case following of
+  BeforeHere absent => void (uninhabited absent)
+  BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
