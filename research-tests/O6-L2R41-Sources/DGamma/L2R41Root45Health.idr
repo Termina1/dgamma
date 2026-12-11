@@ -75,3 +75,12 @@ liveCellChecks _ Host0 = (Refl, Refl)
 liveCellChecks _ Child3 = (Refl, Refl)
 liveCellChecks _ Root4 = (Refl, Refl)
 liveCellChecks _ Root5 = (Refl, Refl)
+
+||| These folds range over all actual binding entries, not over a guessed
+||| list order or only the positive roster observations.
+export
+0 root45RegistryChecks : (0 end : SystemState Nat Bool (\key => Unit) Unit String) ->
+  (0 cells : Root45Cells end) ->
+  (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} end = True, noFailedFibers end = True)
+root45RegistryChecks end cells = closeRegistryHealth (fst fixtureDictionaries) (snd fixtureDictionaries) end
+  (\n, fiber, found => liveCellChecks (registry end) (classifyRoot45Lookup cells n fiber found))
