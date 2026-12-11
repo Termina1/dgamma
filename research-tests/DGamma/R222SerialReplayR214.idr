@@ -200,3 +200,27 @@ macroAlignedAgreesWithBareReplay nameEq keyEq {first} reached =
   trans (cong (\script => map (\(end ** _) => end) (macroReplayRequests nameEq keyEq first script))
     (sym (alignedReplayExactWord reached)))
     (r222ReplayAlignedComplete nameEq keyEq (alignedReplayTrace reached) (alignedReplayDictionaries reached))
+
+||| Replay the word of an independently aligned native trace with the same
+||| dictionaries. Observation of the actual result settles its reached state.
+export
+0 r222AlignedInterpreterReaches :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  AlignedTransitions name key world error value nameEq keyEq trace ->
+  map alignedReplayEnd (macroReplayRequestsAligned nameEq keyEq first (macroNativeWord trace)) = Just end
+r222AlignedInterpreterReaches nameEq keyEq NoTransitions AlignedEnd = Refl
+r222AlignedInterpreterReaches {name} {key} {world} {error} {value} nameEq keyEq _
+  (AlignedStep {first} {middle} {finalState} action tag equation tail aligned) =
+  observe (macroReplayRequestsAligned nameEq keyEq middle (macroNativeWord tail)) Refl
+    (r222AlignedInterpreterReaches nameEq keyEq tail aligned)
+  where
+    0 observe :
+      (observed : Maybe (MacroAlignedReplay name key world error value nameEq keyEq middle (macroNativeWord tail))) ->
+      (exact : macroReplayRequestsAligned nameEq keyEq middle (macroNativeWord tail) = observed) ->
+      map alignedReplayEnd observed = Just finalState ->
+      map alignedReplayEnd (macroReplayRequestsAligned nameEq keyEq first (action :: macroNativeWord tail)) = Just finalState
+    observe Nothing exact success = case success of Refl impossible
+    observe (Just (MkMacroAlignedReplay last trace dictionaries word)) exact success =
+      rewrite equation in rewrite exact in success
