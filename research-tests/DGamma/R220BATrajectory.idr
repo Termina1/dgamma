@@ -448,3 +448,15 @@ public export
   (licensedTrace r213PairPlan) (licensedTrace (snd r220BAPlan))
 r220LiteralSameInputs = r220ExternalFold
   (licensedTrace r213PairPlan) (licensedTrace (snd r220BAPlan)) r220LiteralRootCells
+
+||| Alignment and future child-retirement discipline are produced by the
+||| actual returned BA spine, not borrowed from the original AB schedule.
+public export
+0 r220ReachedDiscipline :
+  (AlignedTransitions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (licensedTrace (snd r220BAPlan)),
+   RegistrationDiscipline r174ProvisionProtocol (the (DecEq Nat) %search) (licensedTrace (snd r220BAPlan)),
+   RegistrationProvenance r174ProvisionProtocol (the (DecEq Nat) %search) (licensedTrace (snd r220BAPlan)))
+r220ReachedDiscipline = (licensedAlignment (snd r220BAPlan),
+  checkedLicensedDiscipline (snd r220BAPlan) Refl,
+  licensedProvenance (snd r220BAPlan))
