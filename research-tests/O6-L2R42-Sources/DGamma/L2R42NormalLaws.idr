@@ -106,3 +106,43 @@ readyReleaseInputsMatch ne ke owner ambient source left right readyL readyR =
     ((_ ** rootsL ** derivedL), (_ ** rootsR ** derivedR)) =>
       sameExternalOrchestrationTransitiveSpike ne derivedL
         (sameExternalOrchestrationTransitiveSpike ne (fixedRootInputsMatch ne ke rootsL rootsR) (reverseExternalMatching derivedR))
+
+||| Common observational normal form on the fixed-anchor, equal distinct
+||| ready-sibling class. No word program or exterior relation is assumed.
+||| Hypotheses keep the same physical source and ordered root declarations.
+export
+0 sharedAnchoredResults : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (owner, anchor, seed : Nat) ->
+  (comp : Component key value world error) -> (ambient : world) -> (source : Registry Nat key value world error) ->
+  (leftWord, rightWord : List Nat) -> {roots : List (Nat, Component key value world error)} ->
+  {initial, leftEnd, rightEnd : SystemState Nat key value world error} ->
+  (common : Transitions initial (MkSystemState ambient source)) ->
+  (left : ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source leftWord ((seed, comp) :: roots) leftEnd) ->
+  (right : ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source rightWord ((seed, comp) :: roots) rightEnd) ->
+  (leftReady : LeafRoster {name = Nat} {key} {world} {error} {value} ne owner source leftWord) ->
+  (rightReady : LeafRoster {name = Nat} {key} {world} {error} {value} ne owner source rightWord) ->
+  (0 intoRight : (item : Nat) -> (0 present : Elem item leftWord) -> Elem item rightWord) ->
+  (0 intoLeft : (item : Nat) -> (0 present : Elem item rightWord) -> Elem item leftWord) ->
+  (0 valid : registryWellFormed {name = Nat} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  (leftResult : AnchoredNativeRelease {key} {world} {error} {value} ne ke owner anchor seed comp
+    {ambient} {source} {before = leftWord} {roots} {initial} {oldEnd = leftEnd} common left) ->
+  (rightResult : AnchoredNativeRelease {key} {world} {error} {value} ne ke owner anchor seed comp
+    {ambient} {source} {before = rightWord} {roots} {initial} {oldEnd = rightEnd} common right) ->
+  (rankedActors (rankedPeers (computedWord leftResult)) ++ [anchor] = rankedActors (rankedPeers (computedWord rightResult)) ++ [anchor],
+   rootSuffixSnapshots (releaseRootSuffix (reorderedRoute (nativeReturn leftResult))) =
+   rootSuffixSnapshots (releaseRootSuffix (reorderedRoute (nativeReturn rightResult))),
+   SameExternalOrchestration ne (appendTransitions common (releaseRouteTrace (reorderedRoute (nativeReturn leftResult))))
+     (appendTransitions common (releaseRouteTrace (reorderedRoute (nativeReturn rightResult)))))
+sharedAnchoredResults ne ke owner anchor seed comp ambient source leftWord rightWord common left right leftReady rightReady
+    intoRight intoLeft valid leftResult rightResult =
+  case planReleaseComplete ne leftWord rightWord (rosterDistinctWord leftReady) (rosterDistinctWord rightReady) intoRight intoLeft of
+    (move ** _) =>
+      (anchoredPlansSameWord anchor (computedWord leftResult) (computedWord rightResult)
+         (rosterDistinctWord leftReady) (rosterDistinctWord rightReady) intoRight intoLeft,
+       trans (sym (normalizedRootSnapshots leftResult))
+         (trans (reorderedRootPhase ne ke owner ambient source move left right leftReady valid) (normalizedRootSnapshots rightResult)),
+       sameExternalOrchestrationTransitiveSpike ne (reverseExternalMatching (fst (normalizedObservations leftResult)))
+         (sameExternalOrchestrationTransitiveSpike ne
+           (sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne common)
+             (readyReleaseInputsMatch ne ke owner ambient source left right leftReady rightReady))
+           (fst (normalizedObservations rightResult))))
