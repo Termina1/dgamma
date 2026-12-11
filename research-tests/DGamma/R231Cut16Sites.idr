@@ -33,3 +33,8 @@ public export
 0 cut16SourceBegin : (hit : LocatedActionOccurrence (LBegin 4) (licensedTrace r213PairPlan) **
   locatedActionOrdinal hit = 2)
 cut16SourceBegin = r221LocateRead (licensedTrace r213PairPlan) 2 (LBegin 4) Refl
+
+public export
+0 cut16SourceChild : (hit : LocatedActionOccurrence (OInsert 5 (ChildOf 4) providerComponent) (licensedTrace r213PairPlan) **
+  locatedActionOrdinal hit = 3)
+cut16SourceChild = r221LocateRead (licensedTrace r213PairPlan) 3 (OInsert 5 (ChildOf 4) providerComponent) Refl
