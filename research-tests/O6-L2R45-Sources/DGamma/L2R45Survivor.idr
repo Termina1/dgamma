@@ -140,3 +140,19 @@ public export
 canonicalNeutralLife = LeafLifeThen 3
   (earlyApplicationChecked canonicalNeutralOpening)
   (earlyApplicationChecked canonicalNeutralFinish) LeafLifeDone
+
+||| Pointwise full lookup agreement with the genuine AB root-suffix
+||| cut, obtained from the two actual snapshots (not BA proof equality).
+export
+0 canonicalSiblingCutCells : (n : Nat) ->
+  lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} @{fst fixtureDictionaries}
+    n (registry (canonicalDestination siblingReadySource siblingReturned)) =
+  lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit} @{fst fixtureDictionaries}
+    n (registry (siblingState 14))
+canonicalSiblingCutCells n = sym (extensionalLookup
+  (DGamma.L2R5Extensional.snapshotIntoExtensional (fst fixtureDictionaries) (siblingState 14)
+    (canonicalDestination siblingReadySource siblingReturned) (observed siblingReturned)) n)
+  where
+    0 observed : (result : CanonicalReleaseReturn siblingReadySource) ->
+      runtimeSnapshot (siblingState 14) = runtimeSnapshot (canonicalDestination siblingReadySource result)
+    observed (_ ** native) = snd (normalizedObservations native)
