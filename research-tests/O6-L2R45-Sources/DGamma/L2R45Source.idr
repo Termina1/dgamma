@@ -67,3 +67,12 @@ export
   (chainWord (ownerRosterTape siblingParentStem))
 siblingStemBeforeRemoval = rewrite parentStemAsPrefix in
   (Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: [])
+
+||| The source-driven normalizer's sole input is the authentic [1,2]
+||| R34 trajectory, live readiness and common physical owner stem.
+public export
+0 siblingReadySource : ReadyReleaseSource (fst fixtureDictionaries) (snd fixtureDictionaries) 0 4 (anchorComponent True)
+  {ambient = ()} {source = registry (siblingState 10)} {roots = [(5, anchorComponent False)]}
+  {initial = siblingState 0} siblingParentStem [1,2] (siblingState 14)
+siblingReadySource = MkReadyReleaseSource siblingOriginalRoute siblingReadyRoster
+  (checkedTransitionTargetValid (siblingEdge 9)) siblingStemBeforeRemoval
