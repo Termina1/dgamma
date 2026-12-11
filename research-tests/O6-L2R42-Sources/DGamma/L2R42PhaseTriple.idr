@@ -82,3 +82,33 @@ rankedDistinctUnique (a :: leftRest) (b :: rightRest) (RankFirst belowA rankedA)
         (\item, present => case intoLeft item (There present) of
           Here => void (bFresh (replace {p = \n => Elem n rightRest} sameHead present))
           There later => later)))
+
+||| Canonical peer word for the same verified anchor and distinct actor
+||| set. This uses the actual retained-occurrence proofs and rankedness,
+||| not equality of scripts, proof terms or interpreter outputs.
+export
+0 anchoredPlansSameWord : (anchor : Nat) -> {left, right : List Nat} ->
+  (planL : AnchoredReleaseWord left anchor) -> (planR : AnchoredReleaseWord right anchor) ->
+  (0 uniqueL : DistinctReleaseWord left) -> (0 uniqueR : DistinctReleaseWord right) ->
+  (0 intoRight : (item : Nat) -> (0 present : Elem item left) -> Elem item right) ->
+  (0 intoLeft : (item : Nat) -> (0 present : Elem item right) -> Elem item left) ->
+  rankedActors (rankedPeers planL) ++ [anchor] = rankedActors (rankedPeers planR) ++ [anchor]
+anchoredPlansSameWord anchor planL planR uniqueL uniqueR intoRight intoLeft = cong (++ [anchor])
+  (rankedDistinctUnique (rankedActors (rankedPeers planL)) (rankedActors (rankedPeers planR))
+    (rankedWitness (rankedPeers planL)) (rankedWitness (rankedPeers planR))
+    (orderPreservesDistinct (rankProgram (rankedPeers planL)) (pickedDistinct (anchorOccurrence planL) uniqueL))
+    (orderPreservesDistinct (rankProgram (rankedPeers planR)) (pickedDistinct (anchorOccurrence planR) uniqueR))
+    (\item, present => retainedAcross planL planR uniqueL intoRight item present)
+    (\item, present => retainedAcross planR planL uniqueR intoLeft item present))
+  where
+    0 retainedAcross : {fromWord, toWord : List Nat} ->
+      (fromPlan : AnchoredReleaseWord fromWord anchor) -> (toPlan : AnchoredReleaseWord toWord anchor) ->
+      (0 unique : DistinctReleaseWord fromWord) ->
+      (0 forward : (item : Nat) -> (0 member : Elem item fromWord) -> Elem item toWord) ->
+      (item : Nat) -> (0 present : Elem item (rankedActors (rankedPeers fromPlan))) ->
+      Elem item (rankedActors (rankedPeers toPlan))
+    retainedAcross fromPlan toPlan unique forward item present = returnedOrderMember (rankProgram (rankedPeers toPlan))
+      (otherMemberAfterPick (anchorOccurrence toPlan)
+        (\same => pickedMissingChosen (anchorOccurrence fromPlan) unique
+          (replace {p = \n => Elem n (unrankedPeers fromPlan)} same (originalOrderMember (rankProgram (rankedPeers fromPlan)) present)))
+        (forward item (pickedRetainedMember (anchorOccurrence fromPlan) (originalOrderMember (rankProgram (rankedPeers fromPlan)) present))))
