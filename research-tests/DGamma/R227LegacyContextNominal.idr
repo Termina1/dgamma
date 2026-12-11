@@ -70,3 +70,39 @@ contextLeftBeforeTail nameEq keyEq protocol swap source blocks premises safety u
     (contextRewriteBounds (snd (snd (snd (o19ActualMovedAbsoluteCounts nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)))) (fst (snd (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member)))
       (o19OrderedBoundaryLTE source (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) (decomposedBlock blocks actor (contextSourceTailMember swap member))
         (contextSourceTailGap nameEq keyEq protocol swap source blocks premises safety actor member)))
+
+||| Eliminate the positional proof into actual BlockBefore on the same selected windows.
+export
+0 contextNativeSiteOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  (early, late : name) -> (first : O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) early) -> (last : O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) late) ->
+  ContextForwardSites first last ->
+  BlockBefore name key world error value nameEq keyEq (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) early late
+    (contextWindowAt nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks first) (contextWindowAt nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks last)
+contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late (O19SiteBefore first) (O19SiteBefore last) (ContextFrontFront _ _ ordered) =
+  contextFrontOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late first last ordered
+contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early _ (O19SiteBefore first) O19SiteRight _ =
+  contextFrontBeforeRight nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first
+contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early _ (O19SiteBefore first) O19SiteLeft _ =
+  (contextJoinBlockOrder (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+      (fst (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first)) (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (contextFrontBeforeRight nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first) (o19ActualMovedBlocksOrdered nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late (O19SiteBefore first) (O19SiteAfter last) _ =
+  (contextJoinBlockOrder (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+      (fst (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first)) (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last)) (contextFrontBeforeRight nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first) (contextJoinBlockOrder (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+      (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last)) (o19ActualMovedBlocksOrdered nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (contextLeftBeforeTail nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last)))
+contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks _ _ O19SiteRight O19SiteLeft _ = o19ActualMovedBlocksOrdered nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks
+contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks _ late O19SiteRight (O19SiteAfter last) _ =
+  (contextJoinBlockOrder (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+      (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last)) (o19ActualMovedBlocksOrdered nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (contextLeftBeforeTail nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last))
+contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks _ late O19SiteLeft (O19SiteAfter last) _ = contextLeftBeforeTail nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last
+contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late (O19SiteAfter first) (O19SiteAfter last) (ContextTailTail _ _ ordered) =
+  contextTailOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late first last ordered
