@@ -67,3 +67,10 @@ legacyColumnsPast start width (S height) offset =
     rowEnd = trans (sym liftEnd)
       (trans (cong (\p => (p + height) + offset) (plusSuccRightSucc start width))
         (sym (plusAssociative (start + S width) height offset)))
+
+||| Turn an outside bound into the actual suffix offset used by the fold.
+export
+0 legacyLTEOffset : (first, ordinal : Nat) -> LTE first ordinal ->
+  (offset : Nat ** first + offset = ordinal)
+legacyLTEOffset first ordinal fit =
+  (ordinal `minus` first ** trans (plusCommutative first (ordinal `minus` first)) (plusMinusLte first ordinal fit))
