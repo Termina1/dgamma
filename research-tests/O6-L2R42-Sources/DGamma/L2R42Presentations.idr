@@ -148,3 +148,15 @@ reversedNormalizedPhasesAt13 = replace
   (trans (cong (transitionCount (ownerRosterTape rawThreeRosterStem) +)
     (sym (releaseOrderLength (anchoredReleaseScript 1 (computedWord normalizedReversedTriple))))) Refl)
   (normalizedPhases normalizedReversedTriple)
+
+||| Evaluate both independent word-layer normalizations. This reads the
+||| actually computed Maybe values, without unfolding native replays.
+export
+0 computedTriplePlannerWords :
+  (map (\word => rankedActors (rankedPeers word) ++ [the Nat 1]) (planAnchoredRelease (fst fixtureDictionaries) 1 [1,2,3]) = Just [2,3,1],
+   map (\word => rankedActors (rankedPeers word) ++ [the Nat 1]) (planAnchoredRelease (fst fixtureDictionaries) 1 [3,2,1]) = Just [2,3,1])
+computedTriplePlannerWords =
+  (trans (cong (map (\word => rankedActors (rankedPeers word) ++ [the Nat 1]))
+    (anchorPlanOnPick (fst fixtureDictionaries) 1 [1,2,3] [2,3] PickFront (pickReleaseAtHead (fst fixtureDictionaries) 1 [2,3]))) Refl,
+   trans (cong (map (\word => rankedActors (rankedPeers word) ++ [the Nat 1]))
+    (anchorPlanOnPick (fst fixtureDictionaries) 1 [3,2,1] [3,2] (PickSkip 3 (PickSkip 2 PickFront)) reversedTripleAnchorPick)) Refl)
