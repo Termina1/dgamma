@@ -48,3 +48,25 @@ contextFrontBeforeRight nameEq keyEq protocol swap source blocks premises safety
     (contextRewriteBounds (snd (snd (snd (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member)))) (fst (o19ActualMovedAbsoluteCounts nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
       (o19OrderedBoundaryLTE source (decomposedBlock blocks actor (contextSourceFrontMember swap member)) (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
         (contextSourceFrontGap nameEq keyEq protocol swap source blocks premises safety actor member)))
+
+||| Every original suffix window remains after the last moved window by actual end/start laws.
+export
+0 contextLeftBeforeTail :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  (actor : name) -> (member : Elem actor (actorSuffix swap)) ->
+  BlockBefore name key world error value nameEq keyEq (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) (actorLeft swap) actor
+    (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member))
+contextLeftBeforeTail nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member =
+  o19BlockBeforeByCount (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member))
+    (contextRewriteBounds (snd (snd (snd (o19ActualMovedAbsoluteCounts nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)))) (fst (snd (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member)))
+      (o19OrderedBoundaryLTE source (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) (decomposedBlock blocks actor (contextSourceTailMember swap member))
+        (contextSourceTailGap nameEq keyEq protocol swap source blocks premises safety actor member)))
