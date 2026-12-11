@@ -61,3 +61,13 @@ cut16SelectedOrder _ _ earlierIn laterIn (BeforeHere following) = case following
 cut16SelectedOrder _ _ earlierIn laterIn (BeforeThere following) = case following of
   BeforeHere absent => void (uninhabited absent)
   BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
+
+||| Disjointness uses the newly selected native order. Coverage is indexed
+||| only by the unchanged [4,0] and full licensed run, so it is shared exactly.
+public export
+0 cut16NominalDecomposition : ActorBlockDecomposition Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) [4,0] (licensedTrace r213PairPlan)
+cut16NominalDecomposition = MkActorBlockDecomposition cut16Select cut16SelectedOrder
+  (\a, b, ain, bin, order => o19OrderedBlockRangesDisjoint (licensedTrace r213PairPlan)
+    (cut16Select a ain) (cut16Select b bin) (cut16SelectedOrder a b ain bin order))
+  (decomposedLifecycleCoverage r213PairDecomposition)
