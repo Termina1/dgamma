@@ -55,3 +55,15 @@ tripleReleaseSourceValid = proofAtTail tripleBootstrap
     proofAtTail NoTransitions = ()
     proofAtTail (MoreTransitions step NoTransitions) = checkedTransitionTargetValid step
     proofAtTail (MoreTransitions _ rest@(MoreTransitions _ _)) = proofAtTail rest
+
+||| [1,2,3] -> [2,3,1] -> [3,1,2] -> [3,2,1].  The last move
+||| reuses the actual common checked Remove3 before swapping the tail.
+||| The interpreter must use each returned route before executing the next move.
+export
+0 actualTripleReversed : ReleaseReordering {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 [3,2,1] tripleOriginal
+actualTripleReversed = interpretReleaseOrder (fst fixtureDictionaries) (snd fixtureDictionaries) 0 ()
+  (registry (tripleCut 2))
+  (OrderThen (OrderRotate 1 [2,3]) (OrderThen (OrderRotate 2 [3,1]) (OrderBelow 3 (OrderRotate 1 [2]))))
+  tripleOriginal originalTripleRoster
+  tripleReleaseSourceValid
