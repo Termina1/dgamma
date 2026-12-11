@@ -53,3 +53,18 @@ lockstepNoRecovery NativeTogetherEnd NoParentRecoveryEnd = NoParentRecoveryEnd
 lockstepNoRecovery (NativeTogether l r ls rs a t tails) (NoParentRecoveryStep _ _ none later) =
   NoParentRecoveryStep r rs (\found => none (lockstepRecoveryStep {l = r} {r = l} (sym a) (sym t) found))
     (lockstepNoRecovery tails later)
+
+||| Preserve the authentic child-retire position and absence of an earlier
+||| parent recovery on its entire intervening suffix, not just at the end.
+export
+0 lockstepChildRetires :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {parent, child : name} -> {initial, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions initial leftEnd} -> {right : Transitions initial rightEnd} ->
+  NativeLockstep left right -> ChildRetiresBeforeRecovery parent child left ->
+  ChildRetiresBeforeRecovery parent child right
+lockstepChildRetires (NativeTogether l r ls rs a t tails) (ChildRetiresNow _ _ retire) =
+  ChildRetiresNow r rs (trans (sym a) retire)
+lockstepChildRetires (NativeTogether l r ls rs a t tails) (ChildRetiresLater _ _ none later) =
+  ChildRetiresLater r rs (\found => none (lockstepRecoveryStep {l = r} {r = l} (sym a) (sym t) found))
+    (lockstepChildRetires tails later)
