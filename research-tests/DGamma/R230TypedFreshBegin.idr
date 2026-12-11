@@ -102,3 +102,49 @@ beginBeforeTypedFreshRoot {name} {key} {world} {error} {value} nameEq keyEq root
             (MkFiber reader parent False table (Reloading (componentProgram reader) id snapshot)) source))
           (nonemptyAlignedCutValid nameEq keyEq coreHead coreTail coreAligned)
           (beginRawFromSnapshot nameEq keyEq actor ambient source reader parent table snapshot earlyOwner earlyResolved)
+
+||| Genuinely attached singleton from the original core. Its old checker
+||| supplies the original root declaration guard; the returned Begin and
+||| later root are independently licensed on the earlier branch.
+export
+0 typedSingletonForcedRootAcrossBegin :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  Not (actor = owner) -> Not (actor = root) -> (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {first, next, originalEnd : SystemState name key value world error} ->
+  (coreHead : Transition first next) -> (coreTail : Transitions next (MkSystemState ambient source)) ->
+  (coreAligned : AlignedTransitions name key world error value nameEq keyEq (MoreTransitions coreHead coreTail)) ->
+  (absent : lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing) ->
+  (rootChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (OInsert root Root component) (MkSystemState ambient source) = Just (OInsertTag,
+      MkSystemState ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent))) ->
+  OrderedForcedRootBundle nameEq owner (MoreTransitions coreHead coreTail) []
+    (MoreTransitions (Fired {before = MkSystemState {name} {key} {value} {world} {error} ambient source}
+      {afterState = MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)} nameEq keyEq (OInsert root Root component) OInsertTag rootChecked) NoTransitions) ->
+  (opening : BeginStep nameEq keyEq actor
+    (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)) originalEnd) ->
+  (AttachedRelease name key world error value nameEq owner (MoreTransitions coreHead coreTail) component,
+   SerialRootBeginCrossing name key world error value nameEq keyEq root actor component ambient source
+    (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)) originalEnd
+    (Fired {before = MkSystemState {name} {key} {value} {world} {error} ambient source}
+      {afterState = MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)} nameEq keyEq (OInsert root Root component) OInsertTag rootChecked) opening)
+typedSingletonForcedRootAcrossBegin {name} {key} {world} {error} {value} nameEq keyEq owner actor root foreignOwner distinct component ambient source
+  coreHead coreTail coreAligned absent rootChecked forced opening =
+  (released forced,
+   beginBeforeTypedFreshRoot nameEq keyEq root actor distinct component ambient source
+     coreHead coreTail coreAligned absent
+     (fst (snd (sourceRootPlan nameEq keyEq root component ambient source
+       (Fired {before = MkSystemState {name} {key} {value} {world} {error} ambient source}
+      {afterState = MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)} nameEq keyEq (OInsert root Root component) OInsertTag rootChecked) NoTransitions
+       (AlignedStep (OInsert root Root component) OInsertTag rootChecked NoTransitions AlignedEnd) Refl)))
+     rootChecked opening)
+  where
+    0 released : OrderedForcedRootBundle nameEq owner (MoreTransitions coreHead coreTail) []
+      (MoreTransitions (Fired {before = MkSystemState {name} {key} {value} {world} {error} ambient source}
+      {afterState = MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)} nameEq keyEq (OInsert root Root component) OInsertTag rootChecked) NoTransitions) ->
+      AttachedRelease name key world error value nameEq owner (MoreTransitions coreHead coreTail) component
+    released (ForcedBundleInsert selected payload _ _ label reason _) =
+      case label of Refl => firstReasonReleased reason
+    released (ForcedBundleRetire _ _ _ _ prior _ _ _ _) = void (uninhabited prior)
+    released (ForcedBundleRemove _ _ _ _ prior _ _ _ _) = void (uninhabited prior)
