@@ -46,3 +46,20 @@ data LegacyMacroReplay :
     (0 restRun : LegacyMacroReplay name key world error value nameEq keyEq protocol rest middle target later) ->
     LegacyMacroReplay name key world error value nameEq keyEq protocol (ActorPermutationStep swap rest) source target
       (composeNameBijection local later)
+
+||| Fold at the literal intermediate trace. No Cartesian certificates or
+||| equality of end states are synthesized from the actor order alone.
+export
+0 legacyMacroReplayKernel :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coordinates : NameBijection Nat} ->
+  (run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coordinates) ->
+  MacroBoundaryKernel name key world error value nameEq keyEq identityNameBijection coordinates source target
+legacyMacroReplayKernel nameEq keyEq (LegacyMacroDone trace) = macroBoundaryIdentity nameEq keyEq trace
+legacyMacroReplayKernel nameEq keyEq (LegacyMacroNext {local} {later} step rest) =
+  macroBoundaryCompose nameEq keyEq identityNameBijection identityNameBijection local later
+    (cursorLegacyKernel step) (legacyMacroReplayKernel nameEq keyEq rest)
