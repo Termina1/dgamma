@@ -83,3 +83,54 @@ serialChildRemovalGuard {name} {key} {world} {error} {value} nameEq root removed
    replace {p = \children => (retired old && isInactive (fiberLifecycle old) && not children) = True}
      (serialRootChildScan nameEq root removed component source absent) lateGuard,
    trans (sym (serialRootChildScan nameEq root removed component source absent)) lateLeaf)
+
+||| Pull a real late child removal back over the already checked root
+||| insertion. The earlier checked edge ends at the original registry;
+||| it gives original WF without furnishing any removal premise there.
+public export
+0 serialRemovalAtCoinitialCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, removed, parent : name) ->
+  (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  (prior : SystemState name key value world error) ->
+  (priorAction : Action name key value world error) -> (priorTag : RuleTag) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} priorAction prior = Just (priorTag, MkSystemState ambient source) ->
+  (inserted, end : SystemState name key value world error) -> (rootTag, removeTag : RuleTag) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (OInsert root Root component) (MkSystemState ambient source) = Just (rootTag, inserted) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORemove removed) inserted = Just (removeTag, end) ->
+  ((old : Fiber name key value world error) -> lookupFiber {name} {key} {value} {world} {error} @{nameEq} removed (registry inserted) = Just old ->
+    fiberParent old = ChildOf parent) ->
+  (earlyChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORemove removed) (MkSystemState ambient source) =
+    Just (ORemoveTag, MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)) **
+    (RootOrchestrationStep nameEq (Fired {before = MkSystemState ambient source}
+      {afterState = MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)}
+      nameEq keyEq (ORemove removed) ORemoveTag earlyChecked) -> Void))
+serialRemovalAtCoinitialCut {name} {key} {world} {error} {value} nameEq keyEq root removed parent component ambient source
+  prior priorAction priorTag earlier inserted end rootTag removeTag rootChecked lateChecked actualChild =
+  case foreignInsertPlanView nameEq keyEq root Root component ambient source rootTag inserted
+    (checkedActionProjects nameEq keyEq (OInsert root Root component) (MkSystemState ambient source) inserted rootTag rootChecked) of
+    MkForeignInsertPlanView absent insertGuard =>
+      case removeSuccessView nameEq keyEq removed ambient
+        (insertBinding @{nameEq} root (freshFiber component Root) source absent) removeTag end
+        (checkedActionProjects nameEq keyEq (ORemove removed) _ end removeTag lateChecked) of
+        MkRemoveSuccessView old lateFound lateGuard lateLeaf =>
+          case serialChildRemovalGuard nameEq root removed parent component source absent old lateFound
+            (actualChild old lateFound) lateGuard lateLeaf of
+            (found, guard, leaf) =>
+              certify old found (actualChild old lateFound)
+                (checkRawAtExactEndpoint nameEq keyEq (ORemove removed) ORemoveTag _ _
+                  (checkedActionTargetValid nameEq keyEq priorAction prior _ priorTag earlier)
+                  (removeRawAtFound nameEq keyEq removed ambient source old found guard))
+  where
+    0 certify : (old : Fiber name key value world error) -> lookupFiber {name} {key} {value} {world} {error} @{nameEq} removed source = Just old ->
+      fiberParent old = ChildOf parent ->
+      (checked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORemove removed) (MkSystemState ambient source) =
+        Just (ORemoveTag, MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source))) ->
+      (earlyChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORemove removed) (MkSystemState ambient source) =
+        Just (ORemoveTag, MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)) **
+        (RootOrchestrationStep nameEq (Fired {before = MkSystemState ambient source}
+      {afterState = MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)}
+      nameEq keyEq (ORemove removed) ORemoveTag earlyChecked) -> Void))
+    certify old found attached checked =
+      (checked ** childRemoveNotRootInput nameEq removed parent _ Refl old found attached)
