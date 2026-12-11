@@ -37,3 +37,8 @@ cut16RightSuffix = MoreTransitions
     (ORetire 2) ORetireTag Refl)
   (MoreTransitions
     (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 2) ORemoveTag Refl) NoTransitions)
+
+||| A literal split of the old tail, including its native dictionaries and tags.
+public export
+0 cut16TailSplit : appendTransitions cut16RightFirst cut16RightSuffix = licensedTrace r213PairRightTail
+cut16TailSplit = Refl
