@@ -40,3 +40,20 @@ cut16Root2ControlAlignment = snd (alignedAppendSplit cut16RightFirst cut16RightS
   (replace {p = AlignedTransitions Nat ToyKey ToyRuntime String ToyValue
       (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)}
     (sym cut16TailSplit) (licensedAlignment r213PairRightTail)))
+
+||| Actual cut-16 right block, its historical forced birth 2, and the very
+||| next two licensed suffix controls. Return the new block and native reads.
+public export
+0 cut16LocatedDisposal :
+  (LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+     (the (DecEq ToyKey) %search) 0 (licensedTrace r213PairPlan),
+   lookupFiber @{the (DecEq Nat) %search} 2 (registry (r213PairCut 17)) = Just (retireFiber (freshFiber providerComponent Root)),
+   lookupFiber {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String}
+     @{the (DecEq Nat) %search} 2 (registry (r213PairCut 18)) = Nothing)
+cut16LocatedDisposal =
+  growLocatedThroughDisposal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    0 2 (\equal => case equal of Refl impossible)
+    {middle = r213PairCut 17} {end = r213PairCut 18} cut16RightBlock
+    (licensedTrace r213PairRightCore) (fst r213PairRightGrammar) cut16RightFirst cut16RightGrammar
+    Refl Here (freshFiber providerComponent Root) (snd (snd (snd (snd cut16RightBoundary)))) Refl
+    ORetireTag ORemoveTag Refl Refl NoTransitions Refl
