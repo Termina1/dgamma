@@ -101,3 +101,25 @@ observeAlignedCanonicals {ne} {ke} {owner} {seed} {comp} {ambient} {source} {lef
   sharedAnchoredResults ne ke owner actor seed comp ambient source leftWord rightWord (ownerRosterTape stem)
     (sourceRoute left) (sourceRoute right) (sourceRoster left) (sourceRoster right) intoRight intoLeft
     (sourceValid left) actualL actualR
+
+||| Agreement of *two calls*: the exact native returns and their readback
+||| equations coexist with the cross-run observations. No derivation or
+||| proof-carrying state equality is part of this relation.
+public export
+record CanonicalAgreement {key, world, error : Type} {value : key -> Type}
+  {ne : DecEq Nat} {ke : DecEq key} {owner, seed : Nat} {comp : Component key value world error}
+  {ambient : world} {source : Registry Nat key value world error} {roots : List (Nat, Component key value world error)}
+  {initial : SystemState Nat key value world error} {leftWord, rightWord : List Nat}
+  {leftEnd, rightEnd : SystemState Nat key value world error}
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)}
+  (left : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem leftWord leftEnd)
+  (right : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem rightWord rightEnd) where
+  constructor MkCanonicalAgreement
+  returnedLeft : CanonicalReleaseReturn left
+  returnedRight : CanonicalReleaseReturn right
+  0 exactLeftCall : normalizeCanonicalRelease left = Just returnedLeft
+  0 exactRightCall : normalizeCanonicalRelease right = Just returnedRight
+  0 sameChosenActor : fst returnedLeft = fst returnedRight
+  0 sameCanonicalWord : canonicalWord left returnedLeft = canonicalWord right returnedRight
+  0 sameOrderedSnapshots : canonicalSnapshots left returnedLeft = canonicalSnapshots right returnedRight
+  0 sameLiteralInputs : SameExternalOrchestration ne (canonicalWhole left returnedLeft) (canonicalWhole right returnedRight)
