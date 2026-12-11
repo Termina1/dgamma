@@ -76,3 +76,32 @@ pickFromMember (head :: tail) (There later) = case pickFromMember tail later of
 export
 0 observeReleaseValue : {a : Type} -> (value : a) -> (observed : a ** value = observed)
 observeReleaseValue value = (value ** Refl)
+
+||| Completeness of the actual planner for equal distinct member sets.
+||| Both inclusions are required, and the result certifies that `planRelease`
+||| itself succeeded, rather than producing a separate existence proof.
+export
+0 planReleaseComplete : {name : Type} -> (ne : DecEq name) -> (before, after : List name) ->
+  (0 beforeDistinct : DistinctReleaseWord before) -> (0 afterDistinct : DistinctReleaseWord after) ->
+  (0 intoAfter : (item : name) -> (0 present : Elem item before) -> Elem item after) ->
+  (0 intoBefore : (item : name) -> (0 present : Elem item after) -> Elem item before) ->
+  (move : ReleaseOrder before after ** planRelease ne before after = Just move)
+planReleaseComplete ne [] [] _ _ _ _ = (OrderIdentity [] ** planReleaseEquation ne [] [])
+planReleaseComplete ne (head :: _) [] _ _ intoAfter _ = absurd (intoAfter head Here)
+planReleaseComplete ne before (head :: tail) uniqueBefore (DistinctCons headFresh uniqueTail) intoAfter intoBefore =
+  case observeReleaseValue (pickRelease ne head before) of
+    (No absent ** _) => void (absent (pickFromMember before (intoBefore head Here)))
+    (Yes (remaining ** selected) ** observed) =>
+      case planReleaseComplete ne remaining tail (pickedDistinct selected uniqueBefore) uniqueTail
+        (\item, present => case intoAfter item (pickedRetainedMember selected present) of
+          Here => void (pickedMissingChosen selected uniqueBefore present)
+          There inTail => inTail)
+        (\item, present => case decEq @{ne} item head of
+          Yes Refl => void (headFresh present)
+          No different => otherMemberAfterPick selected different (intoBefore item (There present))) of
+        (next ** found) =>
+          (OrderThen (releasePickOrder head selected) (OrderBelow head next) **
+            trans (planReleaseEquation ne before (head :: tail))
+              (trans (cong (\pick => extendReleasePlan head pick (\rest => planRelease ne rest tail)) observed)
+                (trans (selectedReleaseEquation head remaining selected (\rest => planRelease ne rest tail))
+                  (cong (map (\move => OrderThen (releasePickOrder head selected) (OrderBelow head move))) found))))
