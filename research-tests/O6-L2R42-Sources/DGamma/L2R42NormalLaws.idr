@@ -156,3 +156,26 @@ anchorPlanWhenPresent ne anchor before present = case observeReleaseValue (pickR
   (No absent ** _) => void (absent (pickFromMember before present))
   (Yes (remaining ** selected) ** observed) =>
     replace {p = IsJust} (sym (anchorPlanOnPick ne anchor before remaining selected observed)) ItIsJust
+
+||| The finite intersection succeeds on any actual common provision;
+||| it may return the earlier suitable key, not the proof's chosen key.
+export
+0 sharedProvisionWhenPresent : {key : Type} -> (ke : DecEq key) -> (held, root : List key) -> (shared : key) ->
+  (0 inHeld : Elem shared held) -> (0 inRoot : Elem shared root) -> IsJust (findSharedProvision ke held root)
+sharedProvisionWhenPresent ke [] root shared inHeld _ = absurd inHeld
+sharedProvisionWhenPresent {key} ke (first :: tail) root shared inHeld inRoot =
+  checkedHead (isElem @{ke} first root) Refl shared inHeld inRoot
+  where
+    0 checkedTail : (observed : Maybe (Subset key (\item => (Elem item tail, Elem item root)))) ->
+      (0 found : findSharedProvision ke tail root = observed) ->
+      (0 firstNo : Not (Elem first root)) -> (0 headResult : isElem @{ke} first root = No firstNo) ->
+      (0 have : IsJust observed) -> IsJust (findSharedProvision ke (first :: tail) root)
+    checkedTail Nothing _ _ _ have = absurd have
+    checkedTail (Just (Element _ _)) found _ headResult _ = rewrite headResult in rewrite found in ItIsJust
+    0 checkedHead : (observed : Dec (Elem first root)) -> (0 found : isElem @{ke} first root = observed) ->
+      (item : key) -> (0 inHeld : Elem item (first :: tail)) -> (0 inRoot : Elem item root) ->
+      IsJust (findSharedProvision ke (first :: tail) root)
+    checkedHead (Yes _) found _ _ _ = rewrite found in ItIsJust
+    checkedHead (No absent) _ _ Here inRoot = void (absent inRoot)
+    checkedHead (No absent) found item (There earlier) inRoot =
+      checkedTail (findSharedProvision ke tail root) Refl absent found (sharedProvisionWhenPresent ke tail root item earlier inRoot)
