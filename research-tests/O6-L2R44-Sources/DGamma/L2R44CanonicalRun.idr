@@ -143,3 +143,13 @@ canonicalWord {key} {world} {error} {value} {ne} {ke} {seed} {comp} {ambient} {s
     0 wordOf : {word : List Nat} -> {end : SystemState Nat key value world error} ->
       ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source word ((seed, comp) :: roots) end -> List Nat
     wordOf {word} _ = word
+
+||| The actual final state used as the full trace's dependent endpoint.
+public export
+0 canonicalDestination : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) -> CanonicalReleaseReturn input -> SystemState Nat key value world error
+canonicalDestination input (actor ** result) = destination (nativeReturn result)
