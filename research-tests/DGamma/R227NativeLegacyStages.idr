@@ -116,3 +116,22 @@ runStageWithCompensation :
   {trace : Transitions initial finalState} ->
   IteratorStage name key world error value actor trace -> EffectState name key value world -> Maybe (Either error (IteratorContinuation key value world error, Maybe (EffectState name key value world)))
 runStageWithCompensation stage input = compensateStageObservation (iteratorStageOutcome stage input)
+
+||| Compare actual inverse execution, not just continuation shape or identity of names.
+export
+0 readNativeLegacyCompensation :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coords : NameBijection Nat} ->
+  {run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coords} ->
+  (supported : NativeLegacyStages run) ->
+  (actor : name) -> (stage : IteratorStage name key world error value actor target) ->
+  (origin : IteratorStage name key world error value actor source ** (input : EffectState name key value world) ->
+    (iteratorStageOutcome stage input = iteratorStageOutcome origin input,
+     runStageWithCompensation stage input = runStageWithCompensation origin input))
+readNativeLegacyCompensation supported actor stage =
+  case readNativeLegacyStage supported actor stage of
+    (origin ** exactly) => (origin ** \input => (exactly input, cong compensateStageObservation (exactly input)))
