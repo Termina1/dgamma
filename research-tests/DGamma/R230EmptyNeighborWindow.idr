@@ -74,3 +74,26 @@ emptyNeighborExternal {name} {key} {world} {error} {value} nameEq keyEq root act
     internal edge life (RootInsertStep label) = case trans (sym (cong isLifecycleAction label)) life of Refl impossible
     internal edge life (RootRetireStep _ _ _ label) = case trans (sym (cong isLifecycleAction label)) life of Refl impossible
     internal edge life (RootRemoveStep _ _ _ label) = case trans (sym (cong isLifecycleAction label)) life of Refl impossible
+
+||| Local physical order: returned root two, and the
+||| actual returned production window starts at zero and consumes two edges.
+export
+0 emptyNeighborWindowCoordinates :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor : name) ->
+  (component : Component key value world error) -> (ambient : world) -> (source : Registry name key value world error) ->
+  {inserted, originalEnd, originalFinished : SystemState name key value world error} ->
+  (rootEdge : Transition {name} {key} {value} {world} {error} (MkSystemState {name} {key} {value} {world} {error} ambient source) inserted) ->
+  (opening : BeginStep {name} {key} {value} {world} {error} nameEq keyEq actor inserted originalEnd) ->
+  (crossing : SerialRootBeginCrossing name key world error value nameEq keyEq root actor component ambient source inserted originalEnd rootEdge opening) ->
+  (originalFinish : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor) originalEnd = Just (LFinishTag, originalFinished)) ->
+  (run : EmptyNeighborRun name key world error value nameEq keyEq root actor component ambient source inserted originalEnd originalFinished rootEdge opening crossing originalFinish) ->
+  (placed : LocatedActionOccurrence (OInsert root Root component) (MoreTransitions (beginTransition (crossingEarlyOpening crossing)) (MoreTransitions (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} nameEq keyEq (LAdvance actor) LFinishTag (completedFinish run)) (MoreTransitions (framedRootNativeEdge nameEq keyEq root component (movedRootAfterFinish run)) NoTransitions))) **
+    (locatedActionOrdinal placed = 2,
+     transitionCount (traceBeforeBlock (emptyNeighborWindow nameEq keyEq root actor component ambient source rootEdge opening crossing originalFinish run)) = 0,
+     S (transitionCount (blockBody (emptyNeighborWindow nameEq keyEq root actor component ambient source rootEdge opening crossing originalFinish run))) = 2))
+emptyNeighborWindowCoordinates {name} {key} {world} {error} {value} nameEq keyEq root actor component ambient source
+  rootEdge opening crossing originalFinish run =
+  (MkLocatedActionOccurrence (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)) (earlyApplicationFinal (movedRootAfterFinish run))
+    (MoreTransitions (beginTransition (crossingEarlyOpening crossing)) (MoreTransitions (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} nameEq keyEq (LAdvance actor) LFinishTag (completedFinish run)) NoTransitions))
+    (framedRootNativeEdge nameEq keyEq root component (movedRootAfterFinish run)) NoTransitions Refl Refl ** (Refl, Refl, Refl))
