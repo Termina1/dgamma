@@ -200,3 +200,29 @@ releaseRootBoundaryValid ne ke ambient source (ReleaseStep n checked rest) valid
   releaseRootBoundaryValid ne ke ambient (deleteBinding @{ne} n source) rest
     (checkedActionTargetValid ne ke (ORemove n) (MkSystemState ambient source)
       (MkSystemState ambient (deleteBinding @{ne} n source)) ORemoveTag checked)
+
+||| Lockstep equality of the actual root handover snapshots. Replaying a
+||| checked edge at an aligned valid snapshot determines the observed
+||| target, so the independently stored right edge cannot choose another.
+export
+0 rootSuffixSnapshotsAgree : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {roots : List (name, Component key value world error)} ->
+  {leftStart, rightStart, leftEnd, rightEnd : SystemState name key value world error} ->
+  (left : RootRoute {name} {key} {world} {error} {value} ne ke roots leftStart leftEnd) ->
+  (right : RootRoute {name} {key} {world} {error} {value} ne ke roots rightStart rightEnd) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} rightStart = True) ->
+  (0 same : runtimeSnapshot leftStart = runtimeSnapshot rightStart) ->
+  rootSuffixSnapshots left = rootSuffixSnapshots right
+rootSuffixSnapshotsAgree ne ke RootsDone RootsDone valid same = cong (\s => [s]) same
+rootSuffixSnapshotsAgree {name} {key} {world} {error} {value} ne ke {leftStart} {rightStart}
+    (RootStep {middle = nextL} root comp checkedL tailL) (RootStep {middle = nextR} _ _ checkedR tailR) valid same =
+  case checkedAcrossSnapshot ne ke (OInsert root Root comp) OInsertTag leftStart nextL rightStart checkedL same valid of
+    MkCheckedSnapshotStep observed checked exact =>
+      consSame same (rootSuffixSnapshotsAgree ne ke tailL tailR
+        (checkedActionTargetValid ne ke (OInsert root Root comp) rightStart nextR OInsertTag checkedR)
+        (trans (sym exact) (cong runtimeSnapshot (cong snd (justInjective (trans (sym checked) checkedR))))))
+  where
+    0 consSame : {0 x, y : RuntimeSnapshot name key world error value} ->
+      {0 l, r : List (RuntimeSnapshot name key world error value)} ->
+      (0 heads : x = y) -> (0 tails : l = r) -> x :: l = y :: r
+    consSame Refl Refl = Refl
