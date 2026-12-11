@@ -44,3 +44,26 @@ legacyColumnsLeft start width (S height) offset fits =
       (trans (cong (o19SitesPull (o19RowSites start width))
         (trans (legacyColumnsLeft (S start) width height offset fits) (plusSuccRightSucc start offset)))
         (trans (o19RowSitesPull start width (start + S offset)) (o19RowPullInside start width offset fits))))
+
+||| Every coordinate at or past the final end is fixed, even off-trace.
+export
+0 legacyColumnsPast : (start, width, height, offset : Nat) ->
+  o19SitesPull (o19ColumnSites start width height) (((start + width) + height) + offset) =
+    ((start + width) + height) + offset
+legacyColumnsPast start width Z offset = Refl
+legacyColumnsPast start width (S height) offset =
+  trans (o19SitesPullAppend (o19RowSites start width) (o19ColumnSites (S start) width height)
+    (((start + width) + S height) + offset))
+    (trans (cong (o19SitesPull (o19RowSites start width))
+      (trans (cong (o19SitesPull (o19ColumnSites (S start) width height)) (sym liftEnd))
+        (trans (legacyColumnsPast (S start) width height offset) liftEnd)))
+      (trans (o19RowSitesPull start width (((start + width) + S height) + offset))
+        (trans (cong (o19RowPull start width) rowEnd)
+          (trans (o19RowPullBeyond start width (height + offset)) (sym rowEnd)))))
+  where
+    0 liftEnd : (((S start + width) + height) + offset) = (((start + width) + S height) + offset)
+    liftEnd = cong (+ offset) (plusSuccRightSucc (start + width) height)
+    0 rowEnd : (((start + width) + S height) + offset) = ((start + S width) + (height + offset))
+    rowEnd = trans (sym liftEnd)
+      (trans (cong (\p => (p + height) + offset) (plusSuccRightSucc start width))
+        (sym (plusAssociative (start + S width) height offset)))
