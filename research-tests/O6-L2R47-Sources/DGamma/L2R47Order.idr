@@ -60,3 +60,14 @@ public export
   (old : LocatedOpenEpisodeBlock name key world error value ne ke actor whole) ->
   (cut : SystemState name key value world error ** Transitions first cut)
 windowStartCut old = (blockPreStart old ** traceBeforeBlock old)
+
+||| Expose the prefix through Begin and the whole located body, so the
+||| next window can use the actual intervening checked segment.
+public export
+0 windowThroughCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {0 first, end : SystemState name key value world error} -> {0 whole : Transitions first end} ->
+  (old : LocatedOpenEpisodeBlock name key world error value ne ke actor whole) ->
+  (cut : SystemState name key value world error ** Transitions first cut)
+windowThroughCut old = (blockEnd old ** appendTransitions (traceBeforeBlock old)
+  (MoreTransitions (beginTransition (blockOpening old)) (blockBody old)))
