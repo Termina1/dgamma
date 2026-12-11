@@ -178,3 +178,16 @@ public export
     (canonicalWord input result) (canonicalDestination input result)
 returnedPresentation input (actor ** result) = MkReadyReleaseSource (reorderedRoute (nativeReturn result))
   (reorderedRoster (nativeReturn result)) (sourceValid input) (noEarlierRemove input)
+
+||| Use the actual word program that generated the interpreter call; both
+||| membership maps are then available for comparing a true second pass.
+export
+0 canonicalResultOrder : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} ->
+  {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) ->
+  (result : CanonicalReleaseReturn input) -> ReleaseOrder before (canonicalWord input result)
+canonicalResultOrder input (actor ** result) = anchoredReleaseScript actor (computedWord result)
