@@ -87,3 +87,11 @@ record LegacyColumnCoordinates (coordinates : NameBijection Nat) (start, leftWid
     renameBackward coordinates ((start + rightWidth) + k) = start + k
   0 legacyBackRight : (k : Nat) -> LT k rightWidth ->
     renameBackward coordinates (start + k) = (start + leftWidth) + k
+
+||| Forward is the checked inverse of the native backward coordinate, not
+||| a separately stipulated permutation table.
+export
+0 legacyForwardFromPull : (coordinates : NameBijection Nat) -> (original, reached : Nat) ->
+  renameBackward coordinates reached = original -> renameForward coordinates original = reached
+legacyForwardFromPull coordinates original reached pulled =
+  trans (cong (renameForward coordinates) (sym pulled)) (renameRightInverse coordinates reached)
