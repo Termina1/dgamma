@@ -188,3 +188,21 @@ export
 0 canonicalChildHistories : RoutedHistoryBox (finiteSiblingProtocol [Just True, Just False, Nothing])
   (fst fixtureDictionaries) originalChildTape canonicalChildTape
 canonicalChildHistories = siblingBoundaryHistories siblingOriginalRoute originalNeutralPair siblingBARoute canonicalNeutralLife
+
+||| Parent0's full active frame also survives on this physical R44
+||| branch. The frame comes from its source binding, not a destination
+||| lookup or a historically expected BA endpoint.
+export
+0 parentZeroAtReturn : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  @{fst fixtureDictionaries} 0 (registry (canonicalDestination siblingReadySource siblingReturned)) = Just (siblingFrame 3)
+parentZeroAtReturn = trans (releasesAndRootsKeepLookup (fst fixtureDictionaries) (snd fixtureDictionaries) 0
+  outsideRemoved outsideRoots siblingBARoute) Refl
+  where
+    0 outsideRemoved : Not (Elem (the Nat 0) [2,1])
+    outsideRemoved Here impossible
+    outsideRemoved (There Here) impossible
+    outsideRemoved (There (There empty)) = absurd empty
+    0 outsideRoots : Not (Elem (the Nat 0) [4,5])
+    outsideRoots Here impossible
+    outsideRoots (There Here) impossible
+    outsideRoots (There (There empty)) = absurd empty
