@@ -177,3 +177,15 @@ export
 appendPrefixAlignment AlignedEnd next = next
 appendPrefixAlignment {right} (AlignedStep action tag checked rest tail) next =
   AlignedStep action tag checked (appendTransitions rest right) (appendPrefixAlignment tail next)
+
+export
+0 prefixReplayAlignment :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut : SystemState name key value world error} ->
+  (anchor : Transitions initial cut) -> {firstWord, secondWord, suffixWord : List (Action name key value world error)} ->
+  AlignedTransitions name key world error value nameEq keyEq anchor ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor firstWord secondWord suffixWord) ->
+  AlignedTransitions name key world error value nameEq keyEq (literalPrefixReached anchor reached)
+prefixReplayAlignment anchor old reached = appendPrefixAlignment old
+  (appendPrefixAlignment (alignedReplayDictionaries (replayFirst reached))
+    (appendPrefixAlignment (alignedReplayDictionaries (replaySecond reached)) (alignedReplayDictionaries (replaySuffix reached))))
