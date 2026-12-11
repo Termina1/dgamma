@@ -88,3 +88,16 @@ restoredIndependentDecomposition = MkActorBlockDecomposition restoredIndependent
         (CoveredLifecycleStep _ _ Refl Here
           (CoveredLifecycleStep _ _ Refl (There Here)
             (CoveredLifecycleStep _ _ Refl (There Here) LifecycleActorsCoveredEnd))))))
+
+||| Exact old safety package, including its genuine accepted right-first begin.
+public export
+0 restoredIndependentSafety : AdjacentActorSwapSafety Nat R45Key Unit String R45Value
+  r45Protocol r45NameEq r45KeyEq restoredSwapZeroOne (restoredIndependentTrace False)
+  restoredIndependentDecomposition restoredIndependentBundle
+restoredIndependentSafety = MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here)
+  (restoredIndependentBlockOrder 0 1 Here (There Here) (BeforeHere Here))
+  (NoGeneratedChildStep _ _ (\parent, component, same => case same of Refl impossible)
+    NoGeneratedChildEnd)
+  (NoGeneratedChildStep _ _ (\parent, component, same => case same of Refl impossible)
+    NoGeneratedChildEnd)
+  (MkCheckedEarlyApplication (restoredIndependentState 7) Refl) Refl
