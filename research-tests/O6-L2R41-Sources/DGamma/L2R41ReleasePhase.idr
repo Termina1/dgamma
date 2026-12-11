@@ -140,3 +140,18 @@ releaseWordRespectsSnapshot ne ambient left right [] same = same
 releaseWordRespectsSnapshot ne ambient left right (n :: later) same =
   releaseWordRespectsSnapshot ne ambient (deleteBinding @{ne} n left) (deleteBinding @{ne} n right) later
     (deleteCutCoherent ne n ambient left right same)
+
+||| The root boundary's snapshot across a structural rotation; this is
+||| order-sensitive deletion commutation, not an unordered registry quotient.
+export
+0 rotateReleaseCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ambient : world) -> (source : Registry name key value world error) ->
+  (a : name) -> (rest : List name) -> (0 fresh : Not (Elem a rest)) ->
+  runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne source (a :: rest))) =
+    runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne source (rest ++ [a])))
+rotateReleaseCut ne ambient source a [] fresh = Refl
+rotateReleaseCut ne ambient source a (b :: later) fresh = trans
+  (releaseWordRespectsSnapshot ne ambient (deleteBinding @{ne} b (deleteBinding @{ne} a source))
+    (deleteBinding @{ne} a (deleteBinding @{ne} b source)) later
+    (exchangedDeletionCut ne ambient source a b (\same => fresh (replace {p = \n => Elem n (b :: later)} same Here))))
+  (rotateReleaseCut ne ambient (deleteBinding @{ne} b source) a later (\seen => fresh (There seen)))
