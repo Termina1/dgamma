@@ -64,3 +64,14 @@ public export
   0 (licensedTrace r213PairRightCore) [] cut16RightFirst
 cut16RightGrammar = ForcedBundleInsert 2 providerComponent _ _ Refl
   (KeyReleased cut16RightRelease) ForcedBundleEnd
+
+export
+0 cut16RightInstalled : InstalledTrace Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0
+  (appendTransitions (licensedTrace r213PairRightCore) cut16RightFirst)
+cut16RightInstalled = InstalledStep (OInsert 1 (ChildOf 0) providerComponent) OInsertTag Refl _ Refl
+  (InstalledStep (ORetire 1) ORetireTag Refl _ Refl
+    (InstalledStep (LAdvance 0) LFinishTag Refl _ Refl
+      (InstalledStep (ORemove 1) ORemoveTag Refl _ Refl
+        (InstalledStep (OInsert 2 Root providerComponent) OInsertTag Refl _ Refl
+          (InstalledEnd Refl)))))
