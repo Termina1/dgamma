@@ -81,3 +81,15 @@ interpretCanonicalChoice {ne} {ke} {owner} {seed} {comp} {ambient} {source} {ste
     @{supportedNormalizerReturns ne ke owner actor seed comp ambient source stem
       (sourceRoute input) (sourceRoster input) (sourceValid input) (noEarlierRemove input)
       present (sourceFiber hit) (lookupFound hit) (sharedKey hit) (provisionOfActor hit) (provisionOfRoot hit)})
+
+||| No supported sibling means no call to the native producer. Otherwise
+||| the checked interpreted path is returned, not a separately built route.
+public export
+0 normalizeCanonicalRelease : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) -> Maybe (CanonicalReleaseReturn input)
+normalizeCanonicalRelease {ne} {ke} {comp} {source} {before} input =
+  map (interpretCanonicalChoice input) (chooseReleaseAnchor ne ke source comp before)
