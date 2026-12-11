@@ -165,3 +165,24 @@ record MacroAlignedReplay
   alignedReplayTrace : Transitions first alignedReplayEnd
   0 alignedReplayDictionaries : AlignedTransitions name key world error value nameEq keyEq alignedReplayTrace
   0 alignedReplayExactWord : macroNativeWord alignedReplayTrace = requests
+
+||| Build the checked spine and its alignment simultaneously. Recursion
+||| consumes the requested head and uses the actual checked next state.
+export
+macroReplayRequestsAligned : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (first : SystemState name key value world error) ->
+  (requests : List (Action name key value world error)) ->
+  Maybe (MacroAlignedReplay name key world error value nameEq keyEq first requests)
+macroReplayRequestsAligned nameEq keyEq first [] = Just (MkMacroAlignedReplay first NoTransitions AlignedEnd Refl)
+macroReplayRequestsAligned {name} {key} {world} {error} {value} nameEq keyEq first (action :: rest) =
+  observe (checkedApplyAction @{nameEq} @{keyEq} action first) Refl
+  where
+    observe : (observed : Maybe (RuleTag, SystemState name key value world error)) ->
+      checkedApplyAction @{nameEq} @{keyEq} action first = observed ->
+      Maybe (MacroAlignedReplay name key world error value nameEq keyEq first (action :: rest))
+    observe Nothing _ = Nothing
+    observe (Just (tag, middle)) evaluated = case macroReplayRequestsAligned nameEq keyEq middle rest of
+      Nothing => Nothing
+      Just (MkMacroAlignedReplay last trace dictionaries word) =>
+        Just (MkMacroAlignedReplay last (MoreTransitions (Fired nameEq keyEq action tag evaluated) trace)
+          (AlignedStep action tag evaluated trace dictionaries) (cong (action ::) word))
