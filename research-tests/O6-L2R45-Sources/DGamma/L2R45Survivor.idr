@@ -76,3 +76,10 @@ public export
   (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
   [2,1] [(4, anchorComponent True), (5, anchorComponent False)] (canonicalDestination siblingReadySource siblingReturned)
 siblingBARoute = DPair.fst returnedNativeBA
+
+||| Child3's source cell really belongs to parent0 and is the neutral,
+||| not retired, fresh inactive leaf. This is before both removals.
+export
+0 neutralChildAtSource : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  @{fst fixtureDictionaries} 3 (registry (siblingState 10)) = Just (freshFiber (siblingProgram []) (ChildOf 0))
+neutralChildAtSource = Refl
