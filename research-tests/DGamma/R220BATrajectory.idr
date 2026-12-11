@@ -470,3 +470,20 @@ public export
 r220ProjectedEdge NoTransitions pos = absurd pos
 r220ProjectedEdge (MoreTransitions head tail) FZ = (transitionAction head, transitionTag head)
 r220ProjectedEdge (MoreTransitions head tail) (FS pos) = r220ProjectedEdge tail pos
+
+||| Package the actual physical occurrence and the fast scalar read of that
+||| same finite slot. The payload witness is producer-owned along the spine.
+public export
+0 r220LocatePayload : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (trace : Transitions first last) -> (pos : Fin (transitionCount trace)) ->
+  (label : Action Nat ToyKey ToyValue ToyRuntime String **
+    occurrence : LocatedActionOccurrence label trace **
+    (locatedActionOrdinal occurrence = finToNat pos,
+     (label, transitionTag (locatedTransition occurrence)) = r220ProjectedEdge trace pos))
+r220LocatePayload NoTransitions pos = absurd pos
+r220LocatePayload (MoreTransitions head tail) FZ =
+  (transitionAction head ** MkLocatedActionOccurrence _ _ NoTransitions head tail Refl Refl ** (Refl, Refl))
+r220LocatePayload (MoreTransitions head tail) (FS pos) = case r220LocatePayload tail pos of
+  (label ** MkLocatedActionOccurrence before after front selected back same decomposition ** (offset, payload)) =>
+    (label ** MkLocatedActionOccurrence before after (MoreTransitions head front) selected back same
+      (cong (MoreTransitions head) decomposition) ** (cong S offset, payload))
