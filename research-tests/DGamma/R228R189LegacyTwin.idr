@@ -115,3 +115,34 @@ restoredR189Supported = restoredLegacyPublicTwin r45NameEq r45KeyEq r45Protocol 
       Here impossible
       There Here impossible
       There (There absent) => case absent of Here impossible; There rest impossible
+
+||| Read the actual legacy public twin output: both selected reached blocks
+||| and the physical original generation for any authentic reached root birth.
+||| No equality between the two call results or minted target stamp is used.
+export
+0 restoredR189Readback :
+  (LocatedOpenEpisodeBlock Nat R45Key Unit String R45Value r45NameEq r45KeyEq 1 (blockSwapTrace restoredR189Supported),
+   LocatedOpenEpisodeBlock Nat R45Key Unit String R45Value r45NameEq r45KeyEq 0 (blockSwapTrace restoredR189Supported),
+   (root : Nat) -> (component : Component R45Key R45Value Unit String) ->
+   (birth : LocatedActionOccurrence (OInsert root Root component) (blockSwapTrace restoredR189Supported)) ->
+   (origin : LocatedActionOccurrence (OInsert root Root component) (restoredIndependentTrace False) **
+     (locatedRegistrationGeneration origin = MkRegistrationGeneration root root,
+      transitionTag (locatedTransition origin) = transitionTag (locatedTransition birth))))
+restoredR189Readback =
+  (decomposedBlock (blockSwapBlocks restoredR189Supported) 1 Here,
+   decomposedBlock (blockSwapBlocks restoredR189Supported) 0 (There Here),
+   \root, component, birth => observe root component birth
+     (replayActionOrigin (blockSwapOccurrenceCorrespondence restoredR189Supported) birth)
+     (replayActionTagPreserved (blockSwapOccurrenceCorrespondence restoredR189Supported) birth))
+  where
+    0 observe : (root : Nat) -> (component : Component R45Key R45Value Unit String) ->
+      (birth : LocatedActionOccurrence (OInsert root Root component) (blockSwapTrace restoredR189Supported)) ->
+      (origin : LocatedActionOccurrence (OInsert root Root component) (restoredIndependentTrace False)) ->
+      transitionTag (locatedTransition origin) = transitionTag (locatedTransition birth) ->
+      (origin : LocatedActionOccurrence (OInsert root Root component) (restoredIndependentTrace False) **
+        (locatedRegistrationGeneration origin = MkRegistrationGeneration root root,
+         transitionTag (locatedTransition origin) = transitionTag (locatedTransition birth)))
+    observe root component birth origin sameTag = (origin **
+      (cong (MkRegistrationGeneration root) (restoredBirthPosition root (locatedActionOrdinal origin)
+        (rawInsertionNameAtLocated Nat R45Key Unit String R45Value (restoredIndependentTrace False)
+          root Root component origin)), sameTag))
