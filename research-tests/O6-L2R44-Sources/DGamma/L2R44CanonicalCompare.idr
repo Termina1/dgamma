@@ -191,3 +191,29 @@ export
   (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) ->
   (result : CanonicalReleaseReturn input) -> ReleaseOrder before (canonicalWord input result)
 canonicalResultOrder input (actor ** result) = anchoredReleaseScript actor (computedWord result)
+
+||| Run normalization again on the actual first result and its rebuilt
+||| roster. Observations are stable, not the physical proof objects.
+export
+0 canonicalSecondPass : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} ->
+  {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) ->
+  (first : CanonicalReleaseReturn input) -> (0 realFirst : normalizeCanonicalRelease input = Just first) ->
+  (actor : Nat) -> (0 member : Elem actor before) -> (0 overlap : SourceOverlap ne source comp actor) ->
+  (again : CanonicalReleaseReturn (returnedPresentation input first) **
+    (normalizeCanonicalRelease (returnedPresentation input first) = Just again,
+     fst first = fst again,
+     canonicalWord input first = canonicalWord (returnedPresentation input first) again,
+     canonicalSnapshots input first = canonicalSnapshots (returnedPresentation input first) again,
+     SameExternalOrchestration ne (canonicalWhole input first) (canonicalWhole (returnedPresentation input first) again)))
+canonicalSecondPass input first realFirst actor member overlap =
+  case canonicalCallsAgree input (returnedPresentation input first)
+    (\_, present => returnedOrderMember (canonicalResultOrder input first) present)
+    (\_, present => originalOrderMember (canonicalResultOrder input first) present) actor member overlap of
+      MkCanonicalAgreement recovered again computedFirst computedAgain same word snapshots external =>
+        case justInjective (trans (sym computedFirst) realFirst) of
+          Refl => (again ** (computedAgain, same, word, snapshots, external))
