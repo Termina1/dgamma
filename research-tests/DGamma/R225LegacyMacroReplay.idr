@@ -63,3 +63,16 @@ legacyMacroReplayKernel nameEq keyEq (LegacyMacroDone trace) = macroBoundaryIden
 legacyMacroReplayKernel nameEq keyEq (LegacyMacroNext {local} {later} step rest) =
   macroBoundaryCompose nameEq keyEq identityNameBijection identityNameBijection local later
     (cursorLegacyKernel step) (legacyMacroReplayKernel nameEq keyEq rest)
+
+||| The separate literal external relation, not the physical origin map.
+export
+0 legacyMacroLiteralInputs :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coordinates : NameBijection Nat} ->
+  (run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coordinates) ->
+  SameExternalOrchestration nameEq source target
+legacyMacroLiteralInputs nameEq keyEq run = macroEdgeLiteralInputs (legacyMacroReplayKernel nameEq keyEq run)
