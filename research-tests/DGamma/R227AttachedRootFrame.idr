@@ -117,3 +117,13 @@ sourceRootAtFramedCut {name} {key} {world} {error} {value} nameEq keyEq root com
       o19InsertFromAbsentGuards nameEq keyEq root Root component targetWorld target
         (rootCutAbsent nameEq root source target absent coversKeys)
         (rootCutDisjoint {name} {key} {world} {error} {value} keyEq (componentProvisions component) source target originalGuard coversProvisions) wellFormed
+
+||| The edge is exactly the checked early evaluator result; no replacement endpoint is accepted.
+public export
+0 framedRootNativeEdge :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root : name) -> (component : Component key value world error) ->
+  {before : SystemState name key value world error} -> (native : CheckedEarlyApplication name key world error value nameEq keyEq before (OInsert root Root component) OInsertTag) ->
+  Transition before (earlyApplicationFinal native)
+framedRootNativeEdge nameEq keyEq root component native =
+  Fired nameEq keyEq (OInsert root Root component) OInsertTag (earlyApplicationChecked native)
