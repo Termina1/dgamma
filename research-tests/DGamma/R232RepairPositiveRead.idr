@@ -67,3 +67,22 @@ repairedLayout =
       \offset, fit => trans (cong (\start => renameForward r220PositionSwap (start + offset)) abStart)
         (trans (Builtin.snd (Builtin.fst r220PositionLaw offset (replace {p = LT offset} abWidth fit)))
                (cong (+ offset) (sym baStart))))
+
+||| Read the right interval *backwards* at the same width, at its exact
+||| newly selected AB member. The scalar inverse here is not a trace cast.
+export
+0 repairedReachedRead :
+  (offset : Nat) -> LT offset (actorBlockTransitionCount r221BABlock0) ->
+  renameBackward r220PositionSwap (transitionCount (traceBeforeBlock r221BABlock0) + offset) =
+  transitionCount (traceBeforeBlock (decomposedBlock repairedCutDecomposition 0 (There Here))) + offset
+repairedReachedRead = invert r220PositionSwap (transitionCount (traceBeforeBlock repairedRightBlock))
+  (transitionCount (traceBeforeBlock r221BABlock0)) (actorBlockTransitionCount repairedRightBlock)
+  (actorBlockTransitionCount r221BABlock0) repairedLayout
+  where
+    0 invert : (permutation : NameBijection Nat) -> (source, target, oldWidth, newWidth : Nat) ->
+      (oldWidth = newWidth,
+       (offset : Nat) -> LT offset oldWidth -> renameForward permutation (source + offset) = target + offset) ->
+      (offset : Nat) -> LT offset newWidth -> renameBackward permutation (target + offset) = source + offset
+    invert permutation source target oldWidth newWidth (width, forward) offset fits =
+      trans (cong (renameBackward permutation) (sym (forward offset (replace {p = LT offset} (sym width) fits))))
+        (renameLeftInverse permutation (source + offset))
