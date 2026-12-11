@@ -89,3 +89,11 @@ planAnchoredRelease : (ne : DecEq Nat) -> (anchor : Nat) -> (before : List Nat) 
 planAnchoredRelease ne anchor before = case pickRelease ne anchor before of
   No _ => Nothing
   Yes (actualRest ** selected) => Just (MkAnchoredReleaseWord actualRest selected (rankReleaseWord actualRest))
+
+||| Compile the actual selected occurrence, rank the peers behind that
+||| actor, then defer it to the last physical sibling release.
+public export
+anchoredReleaseScript : {before : List Nat} -> (anchor : Nat) -> (word : AnchoredReleaseWord before anchor) ->
+  ReleaseOrder before (rankedActors (rankedPeers word) ++ [anchor])
+anchoredReleaseScript anchor word = OrderThen (releasePickOrder anchor (anchorOccurrence word))
+  (OrderThen (OrderBelow anchor (rankProgram (rankedPeers word))) (OrderRotate anchor (rankedActors (rankedPeers word))))
