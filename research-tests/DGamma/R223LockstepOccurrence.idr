@@ -2,6 +2,7 @@ module DGamma.R223LockstepOccurrence
 
 import DGamma.Calculus
 import DGamma.CP3
+import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.R223Lockstep
 import DGamma.R221PhysicalOccurrence
@@ -100,3 +101,17 @@ export
   NativeLockstep left right -> leftEnd = rightEnd
 lockstepEndpoint NativeTogetherEnd = Refl
 lockstepEndpoint (NativeTogether l r ls rs a t tails) = lockstepEndpoint tails
+
+||| Root-role matches are about a literal input and its actual pre-state.
+||| No renaming is applied here, even if the outer macro renames births.
+export
+0 lockstepRootStep :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {first, next : SystemState name key value world error} ->
+  {l, r : Transition first next} -> transitionAction l = transitionAction r ->
+  RootOrchestrationStep nameEq l -> RootOrchestrationStep nameEq r
+lockstepRootStep a (RootInsertStep isInsert) = RootInsertStep (trans (sym a) isInsert)
+lockstepRootStep {nameEq} {r} a (RootRetireStep {n} f found root isRetire) =
+  RootRetireStep {nameEq} {transition = r} {n} f found root (trans (sym a) isRetire)
+lockstepRootStep {nameEq} {r} a (RootRemoveStep {n} f found root isRemove) =
+  RootRemoveStep {nameEq} {transition = r} {n} f found root (trans (sym a) isRemove)
