@@ -61,3 +61,15 @@ r221ForwardOccurrence source =
         (moved ** trans movedAt
           (trans (sym (snd (fst r220PositionLaw (finToNat offset) (under offset))))
             (sym (cong (renameForward r220PositionSwap) originalAt))))
+
+||| The inverse slot is selected from the supplied BA occurrence. Its origin
+||| comes from the same existing pair, with the original component unchanged.
+export
+0 r221BackwardOccurrence : {action : Action Nat ToyKey ToyValue ToyRuntime String} ->
+  (target : LocatedActionOccurrence action (licensedTrace (snd r220BAPlan))) ->
+  (source : LocatedActionOccurrence (r220RenameAction action) (licensedTrace r213PairPlan) **
+    (locatedActionOrdinal source = renameBackward r220PositionSwap (locatedActionOrdinal target),
+     transitionTag (locatedTransition source) = transitionTag (locatedTransition target)))
+r221BackwardOccurrence target =
+  r221TransportBackward {size = 18} (licensedTrace r213PairPlan) (licensedTrace (snd r220BAPlan))
+    r220RenameAction r220PositionSwap Refl r220TargetOrigin target
