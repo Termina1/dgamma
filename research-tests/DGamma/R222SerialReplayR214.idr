@@ -99,3 +99,55 @@ export
 r222NativeTaggedWord NoTransitions = []
 r222NativeTaggedWord (MoreTransitions (Fired _ _ action tag _) rest) =
   (action, tag) :: r222NativeTaggedWord rest
+
+||| From a literal common initial state and equal actual request words,
+||| same evaluator dictionaries force equal native tags and exact endpoints.
+||| Proof terms and unrelated registry quotients are not identified.
+export
+0 r222AlignedSameWordObservations :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  AlignedTransitions name key world error value nameEq keyEq left ->
+  AlignedTransitions name key world error value nameEq keyEq right ->
+  macroNativeWord left = macroNativeWord right ->
+  (leftEnd = rightEnd, r222NativeTaggedWord left = r222NativeTaggedWord right)
+r222AlignedSameWordObservations nameEq keyEq AlignedEnd AlignedEnd _ = (Refl, Refl)
+r222AlignedSameWordObservations nameEq keyEq AlignedEnd (AlignedStep _ _ _ _ _) exact =
+  case exact of Refl impossible
+r222AlignedSameWordObservations nameEq keyEq (AlignedStep _ _ _ _ _) AlignedEnd exact =
+  case exact of Refl impossible
+r222AlignedSameWordObservations {name} {key} {world} {error} {value} nameEq keyEq
+  (AlignedStep {first} {middle = leftMiddle} {finalState = leftEnd} action tag le leftTail leftAligned)
+  (AlignedStep {middle = rightMiddle} {finalState = rightEnd} other otherTag re rightTail rightAligned) exact =
+    startWith (split exact)
+  where
+    0 split : {a, b : Action name key value world error} ->
+      {xs, ys : List (Action name key value world error)} ->
+      a :: xs = b :: ys -> (a = b, xs = ys)
+    split Refl = (Refl, Refl)
+
+    0 atCommonMiddle :
+      {next : SystemState name key value world error} ->
+      (remaining : Transitions next rightEnd) ->
+      (remainingAligned : AlignedTransitions name key world error value nameEq keyEq remaining) ->
+      (sameState : leftMiddle = next) ->
+      macroNativeWord leftTail = macroNativeWord remaining ->
+      (leftEnd = rightEnd, r222NativeTaggedWord leftTail = r222NativeTaggedWord remaining)
+    atCommonMiddle remaining remainingAligned Refl words =
+      r222AlignedSameWordObservations nameEq keyEq leftAligned remainingAligned words
+
+    0 startWith : (action = other, macroNativeWord leftTail = macroNativeWord rightTail) ->
+      (leftEnd = rightEnd, (action, tag) :: r222NativeTaggedWord leftTail =
+        (other, otherTag) :: r222NativeTaggedWord rightTail)
+    startWith (sameAction, tailWord) = compareWith sameAction tailWord
+      (justInjective (trans (sym le)
+        (trans (cong (\a => checkedApplyAction @{nameEq} @{keyEq} a first) sameAction) re)))
+      where
+        0 compareWith : action = other -> macroNativeWord leftTail = macroNativeWord rightTail ->
+          (tag, leftMiddle) = (otherTag, rightMiddle) ->
+          (leftEnd = rightEnd, (action, tag) :: r222NativeTaggedWord leftTail =
+            (other, otherTag) :: r222NativeTaggedWord rightTail)
+        compareWith sameAction tailWord step = case atCommonMiddle rightTail rightAligned (cong Builtin.snd step) tailWord of
+          (end, tags) => (end, cong2 (::) (cong2 (,) sameAction (cong Builtin.fst step)) tags)
