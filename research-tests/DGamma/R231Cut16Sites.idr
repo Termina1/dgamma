@@ -38,3 +38,10 @@ public export
 0 cut16SourceChild : (hit : LocatedActionOccurrence (OInsert 5 (ChildOf 4) providerComponent) (licensedTrace r213PairPlan) **
   locatedActionOrdinal hit = 3)
 cut16SourceChild = r221LocateRead (licensedTrace r213PairPlan) 3 (OInsert 5 (ChildOf 4) providerComponent) Refl
+
+||| The two original payloads share the same actual ServiceA declaration.
+public export
+0 cut16ProviderOverlap : provisionOverlap @{the (DecEq ToyKey) %search}
+  (componentProvisions providerComponent) (componentProvisions providerComponent) = True
+cut16ProviderOverlap = sharedDeclarationOverlap (the (DecEq ToyKey) %search) ServiceA
+  (componentProvisions providerComponent) (componentProvisions providerComponent) Here Here
