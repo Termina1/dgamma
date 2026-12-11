@@ -591,3 +591,14 @@ r220GenerationSwap = MkRegistrationGenerationBijection forward backward leftInve
     rightInverse (MkRegistrationGeneration n p) =
       rewrite renameRightInverse r220NameSwap n in
       rewrite renameRightInverse r220PositionSwap p in Refl
+
+||| Births use the *actual* O-Insert location on each side. A source birth
+||| paired with a nonbirth is rejected by this family, never ignored.
+public export
+0 r220BirthLaw : {p : Nat} -> r220PhysicalPair p -> Type
+r220BirthLaw (OInsert child parent component ** OInsert moved newParent newComponent ** source ** target ** _) =
+  (generationForward r220GenerationSwap (locatedRegistrationGeneration source) = locatedRegistrationGeneration target,
+   generationBackward r220GenerationSwap (locatedRegistrationGeneration target) = locatedRegistrationGeneration source)
+r220BirthLaw (OInsert child parent component ** _ ** _ ** _ ** _) = Void
+r220BirthLaw (_ ** OInsert child parent component ** _ ** _ ** _) = Void
+r220BirthLaw (_ ** _ ** _ ** _ ** _) = Unit
