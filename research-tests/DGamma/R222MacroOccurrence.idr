@@ -126,3 +126,13 @@ record MacroOccurrenceTransport
     (hit : LocatedActionOccurrence a right) ->
     MacroImage name key world error value (renameBackward names) (renameBackward coords)
       {source = right} {target = left} hit
+
+export
+0 macroOccurrenceIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  MacroOccurrenceTransport name key world error value identityNameBijection identityNameBijection trace trace
+macroOccurrenceIdentity {name} {key} {world} {error} {value} trace = MkMacroOccurrenceTransport same same
+  where
+    0 same : {a : Action name key value world error} -> (hit : LocatedActionOccurrence a trace) ->
+      MacroImage name key world error value id id {source = trace} {target = trace} hit
+    same {a} hit = MkMacroImage a hit (sym (macroActionIdentity a)) Refl Refl
