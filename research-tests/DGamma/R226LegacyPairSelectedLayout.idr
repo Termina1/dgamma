@@ -49,3 +49,29 @@ pairActualSelectedLayout nameEq keyEq protocol {left} {right} source input =
   legacyActualCursorLayout nameEq keyEq protocol (swapOnlyPair left right (pairDistinct input)) source
     (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
     (pairLegacyBodies nameEq keyEq protocol source input)
+
+||| The full restricted proof package on the exact computed cursor. The
+||| layout depends on the nominal reached selector itself. The rest of the
+||| trace premises and physical outside laws live on the very same trace.
+public export
+record CoherentLegacyPair
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  (protocol : RegistrationProtocol key value world error)
+  {left, right : name} {initial, sourceLast : SystemState name key value world error}
+  (source : Transitions initial sourceLast)
+  (input : LegacyPairSource name key world error value nameEq keyEq protocol left right source) where
+  constructor MkCoherentLegacyPair
+  0 coherentPairBlocks : ActorBlockDecomposition name key world error value nameEq keyEq [right, left] (cursorTrace (pairActualCursor nameEq keyEq protocol source input))
+  0 coherentPairPremises : ReplayInvariantBundle name key world error value protocol nameEq keyEq (cursorTrace (pairActualCursor nameEq keyEq protocol source input))
+  0 coherentPairLayout : MacroAdjacentLayout name key world error value nameEq keyEq
+    (decomposedBlock (pairSourceBlocks input) left (safetyLeftInOrder (pairSourceSafety input)))
+    (decomposedBlock (pairSourceBlocks input) right (safetyRightInOrder (pairSourceSafety input)))
+    (decomposedBlock coherentPairBlocks right Here)
+    (decomposedBlock coherentPairBlocks left (There Here))
+    (legacyChainCoordinates (cursorDerivation (pairActualCursor nameEq keyEq protocol source input)))
+  0 coherentPairKernel : MacroBoundaryKernel name key world error value nameEq keyEq identityNameBijection
+    (legacyChainCoordinates (cursorDerivation (pairActualCursor nameEq keyEq protocol source input))) source (cursorTrace (pairActualCursor nameEq keyEq protocol source input))
+  0 coherentPairInitialFixed : (actor : name) -> (fiber : Fiber name key value world error) ->
+    lookupFiber @{nameEq} actor (registry initial) = Just fiber -> renameForward identityNameBijection actor = actor
+  0 coherentPairNoSupport : (actor : name) -> Not (renameForward identityNameBijection actor = actor) -> Void
