@@ -59,3 +59,31 @@ rootBeginChildObservedImpossible {name} {key} {world} {error} {value}
           case justInjective atChild of
             Refl => rootBeginChildChecksImpossible nameEq keyEq root actor child parent rootComponent childComponent
               overlaps first one two three tagRoot tagBegin tagChild rootCheck beginCheck checkedChild
+
+||| Three authenticated cuts on one trace, not just three matching labels.
+public export
+0 rootBeginChildLocatedImpossible :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor, child, parent : name) ->
+  (rootComponent, childComponent : Component key value world error) ->
+  provisionOverlap @{keyEq} (componentProvisions childComponent) (componentProvisions rootComponent) = True ->
+  {initial, finalState : SystemState name key value world error} ->
+  (trace : Transitions initial finalState) ->
+  AlignedTransitions name key world error value nameEq keyEq trace -> (ordinal : Nat) ->
+  (bornRoot : LocatedActionOccurrence (OInsert root Root rootComponent) trace) ->
+  (opening : LocatedActionOccurrence (LBegin actor) trace) ->
+  (bornChild : LocatedActionOccurrence (OInsert child (ChildOf parent) childComponent) trace) ->
+  locatedActionOrdinal bornRoot = ordinal -> locatedActionOrdinal opening = S ordinal ->
+  locatedActionOrdinal bornChild = S (S ordinal) -> Void
+rootBeginChildLocatedImpossible {name} {key} {world} {error} {value}
+  nameEq keyEq root actor child parent rootComponent childComponent overlaps trace aligned ordinal
+  bornRoot opening bornChild rootAt beginAt childAt =
+  rootBeginChildObservedImpossible nameEq keyEq root actor child parent rootComponent childComponent overlaps trace aligned ordinal
+    (readAt bornRoot rootAt) (readAt opening beginAt) (readAt bornChild childAt)
+  where
+    0 readAt : {a : Action name key value world error} -> {at : Nat} ->
+      (hit : LocatedActionOccurrence a trace) -> locatedActionOrdinal hit = at ->
+      rawClosingActionAt name key world error value at trace = Just a
+    readAt {a} hit located =
+      trans (cong (\point => rawClosingActionAt name key world error value point trace) (sym located))
+        (rawClosingActionAtLocated name key world error value trace a hit)
