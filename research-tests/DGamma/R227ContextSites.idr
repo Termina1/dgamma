@@ -102,3 +102,32 @@ data ContextForwardSites : {name : Type} -> {front, back : List name} ->
   ContextTailTail : {name : Type} -> {front, back : List name} -> {left, right : name} ->
     {early, late : name} -> (first : Elem early back) -> (last : Elem late back) -> (ordered : BeforeIn early late (front ++ (right :: left :: back))) ->
     ContextForwardSites {front} {back} {left} {right} (O19SiteAfter first) (O19SiteAfter last)
+
+||| Use true enumeration uniqueness only to reject reversed/equal positions.
+export
+0 contextForwardSites : {name : Type} -> (front : List name) -> (left, right : name) ->
+  (back : List name) -> {early, late : name} -> UniqueKeys (front ++ (right :: left :: back)) ->
+  (earlier : O19SwapSite front left right back early) -> (later : O19SwapSite front left right back late) ->
+  BeforeIn early late (front ++ (right :: left :: back)) -> ContextForwardSites earlier later
+contextForwardSites _ _ _ _ _ (O19SiteBefore first) (O19SiteBefore last) ordered = ContextFrontFront first last ordered
+contextForwardSites _ _ _ _ _ (O19SiteBefore first) O19SiteRight _ = ContextFrontRight first
+contextForwardSites _ _ _ _ _ (O19SiteBefore first) O19SiteLeft _ = ContextFrontLeft first
+contextForwardSites _ _ _ _ _ (O19SiteBefore first) (O19SiteAfter last) _ = ContextFrontTail first last
+contextForwardSites front left right back unique O19SiteRight (O19SiteBefore last) ordered =
+  void (o19BeforeAsymmetric unique ordered (o19BeforeAcrossAppend front (right :: left :: back) last Here))
+contextForwardSites _ _ _ _ unique O19SiteRight O19SiteRight ordered = void (o19BeforeAsymmetric unique ordered ordered)
+contextForwardSites _ _ _ _ _ O19SiteRight O19SiteLeft _ = ContextRightLeft
+contextForwardSites _ _ _ _ _ O19SiteRight (O19SiteAfter last) _ = ContextRightTail last
+contextForwardSites front left right back unique O19SiteLeft (O19SiteBefore last) ordered =
+  void (o19BeforeAsymmetric unique ordered (o19BeforeAcrossAppend front (right :: left :: back) last (There Here)))
+contextForwardSites front _ _ _ unique O19SiteLeft O19SiteRight ordered =
+  void (o19BeforeAsymmetric unique ordered (o19BeforeInPrepend front (BeforeHere Here)))
+contextForwardSites _ _ _ _ unique O19SiteLeft O19SiteLeft ordered = void (o19BeforeAsymmetric unique ordered ordered)
+contextForwardSites _ _ _ _ _ O19SiteLeft (O19SiteAfter last) _ = ContextLeftTail last
+contextForwardSites front left right back unique (O19SiteAfter first) (O19SiteBefore last) ordered =
+  void (o19BeforeAsymmetric unique ordered (o19BeforeAcrossAppend front (right :: left :: back) last (There (There first))))
+contextForwardSites front _ _ _ unique (O19SiteAfter first) O19SiteRight ordered =
+  void (o19BeforeAsymmetric unique ordered (o19BeforeInPrepend front (BeforeHere (There first))))
+contextForwardSites front _ _ _ unique (O19SiteAfter first) O19SiteLeft ordered =
+  void (o19BeforeAsymmetric unique ordered (o19BeforeInPrepend front (BeforeThere (BeforeHere first))))
+contextForwardSites _ _ _ _ _ (O19SiteAfter first) (O19SiteAfter last) ordered = ContextTailTail first last ordered
