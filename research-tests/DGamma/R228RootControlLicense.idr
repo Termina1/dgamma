@@ -63,3 +63,25 @@ retireRootCut {name} {key} {world} {error} {value} nameEq keyEq request root act
         (\same => presentAbsentDistinct @{nameEq} actor root source old found absent (sym same)) (retireFiber old) source) absent,
        trans (retireRootGuard nameEq keyEq request actor old source found) guarded,
        checkedActionTargetValid nameEq keyEq (ORetire actor) (MkSystemState ambient source) _ _ checked)
+
+||| Project the exact native Remove and derive the next root's licenses.
+public export
+0 removeRootCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (request : CoeffectSpec key) ->
+  (root, actor : name) -> (ambient : world) -> (source : Registry name key value world error) ->
+  {tag : RuleTag} -> (target : SystemState name key value world error) ->
+  (checked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORemove actor) (MkSystemState ambient source) = Just (tag, target)) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} request (bindings source) = True ->
+  (lookupFiber {name} {key} {value} {world} {error} @{nameEq} root (registry target) = Nothing,
+   provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} request (bindings (registry target)) = True,
+   registryWellFormed {name} {key} {value} {world} {error} @{nameEq} @{keyEq} target = True)
+removeRootCut {name} {key} {world} {error} {value} nameEq keyEq request root actor ambient source {tag} target checked absent guarded =
+  case removeSuccessView nameEq keyEq actor ambient source tag target
+    (checkedActionProjects nameEq keyEq (ORemove actor) (MkSystemState ambient source) target tag checked) of
+    MkRemoveSuccessView old found removable leaf =>
+      (trans (lookupDeleteOther @{nameEq} root actor
+        (\same => presentAbsentDistinct @{nameEq} actor root source old found absent (sym same)) source) absent,
+       removeRootGuard nameEq keyEq request actor source guarded,
+       checkedActionTargetValid nameEq keyEq (ORemove actor) (MkSystemState ambient source) _ _ checked)
