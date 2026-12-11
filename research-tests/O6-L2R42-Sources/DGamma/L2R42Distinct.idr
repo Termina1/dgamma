@@ -22,3 +22,11 @@ data DistinctReleaseWord : {name : Type} -> List name -> Type where
   DistinctNil : {name : Type} -> DistinctReleaseWord {name} []
   DistinctCons : {name : Type} -> {head : name} -> {tail : List name} ->
     (0 absent : Not (Elem head tail)) -> DistinctReleaseWord tail -> DistinctReleaseWord (head :: tail)
+
+||| Every retained occurrence is from the actual source word.
+export
+0 pickedRetainedMember : {name : Type} -> {0 chosen, item : name} -> {before, rest : List name} ->
+  ReleasePick chosen before rest -> (0 member : Elem item rest) -> Elem item before
+pickedRetainedMember PickFront member = There member
+pickedRetainedMember (PickSkip _ _) Here = Here
+pickedRetainedMember (PickSkip _ inner) (There later) = There (pickedRetainedMember inner later)
