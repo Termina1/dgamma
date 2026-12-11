@@ -27,3 +27,17 @@ lockstepRegistrationProvenance protocol nameEq (NativeTogether {first} l r ls rs
     RegistrationProvenanceStep r rs
       (replace {p = \action => RegistrationStepProvenance protocol nameEq action first} a current)
       (lockstepRegistrationProvenance protocol nameEq tails future)
+
+||| Recovery can arise from L-Advance only at its actual Divert/Raise tag.
+||| The source and target proofs need not be the same transition witness.
+export
+0 lockstepRecoveryStep :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {parent : name} -> {first, next : SystemState name key value world error} ->
+  {l, r : Transition first next} ->
+  transitionAction l = transitionAction r -> transitionTag l = transitionTag r ->
+  ParentRecoveryStep parent l -> ParentRecoveryStep parent r
+lockstepRecoveryStep a t (ParentLeaves occurs) = ParentLeaves (trans (sym a) occurs)
+lockstepRecoveryStep a t (ParentDivertsBefore occurs) = ParentDivertsBefore (trans (sym a) occurs)
+lockstepRecoveryStep a t (ParentDivertsAfter occurs tag) = ParentDivertsAfter (trans (sym a) occurs) (trans (sym t) tag)
+lockstepRecoveryStep a t (ParentRaises occurs tag) = ParentRaises (trans (sym a) occurs) (trans (sym t) tag)
