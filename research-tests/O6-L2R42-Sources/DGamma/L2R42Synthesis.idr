@@ -47,3 +47,14 @@ releasePickOrder : {name : Type} -> (chosen : name) -> {before, rest : List name
 releasePickOrder chosen {rest} PickFront = OrderIdentity (chosen :: rest)
 releasePickOrder chosen (PickSkip {rest = tail} kept selected) =
   OrderThen (OrderBelow kept (releasePickOrder chosen selected)) (swapReleaseHeads kept chosen tail)
+
+||| Consume only the observed selection, then plan the actual retained
+||| word under its new head. This factored shape permits exact readback.
+export
+extendReleasePlan : {name : Type} -> {before, tail : List name} -> (chosen : name) ->
+  Dec (rest : List name ** ReleasePick chosen before rest) ->
+  ((rest : List name) -> Maybe (ReleaseOrder rest tail)) ->
+  Maybe (ReleaseOrder before (chosen :: tail))
+extendReleasePlan chosen (No _) below = Nothing
+extendReleasePlan chosen (Yes (rest ** picked)) below =
+  map (\move => OrderThen (releasePickOrder chosen picked) (OrderBelow chosen move)) (below rest)
