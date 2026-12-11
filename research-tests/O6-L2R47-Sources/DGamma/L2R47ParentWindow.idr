@@ -99,3 +99,26 @@ nativeParentExtension {past} old tail3 tail4 tail5 absent active =
   extendLocatedWindow old (appendTransitions tail3 (appendTransitions tail4 tail5))
     (sym (trans (appendTransitionsAssociative (appendTransitions past tail3) tail4 tail5)
       (appendTransitionsAssociative past tail3 (appendTransitions tail4 tail5)))) absent active
+
+||| The owned parent body stays separate from the independent Child3
+||| life; all three foreign lifetimes are in its post-window.
+public export
+0 returnedParentWindow : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 canonicalRootsTape
+returnedParentWindow = nativeParentExtension (productionTailBlock parentOnReturnedBase)
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) canonicalNeutralLife)
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life))
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot5Life))
+  (appendNoActorLife
+    (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (noActorInOnly apart3) canonicalNeutralLife)
+    (appendNoActorLife
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (noActorInOnly apart4) (DPair.snd canonicalRoot4Life))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (noActorInOnly apart5) (DPair.snd canonicalRoot5Life))))
+  (fst (root45RosterActivity (DPair.fst canonicalRoot5Life) canonicalRoot45Cells 0 Here))
+  where
+    0 apart3 : Not (the Nat 0 = 3)
+    apart3 Refl impossible
+    0 apart4 : Not (the Nat 0 = 4)
+    apart4 Refl impossible
+    0 apart5 : Not (the Nat 0 = 5)
+    apart5 Refl impossible
