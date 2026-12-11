@@ -86,3 +86,15 @@ chooseReleaseAnchor : {key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq Nat) -> (ke : DecEq key) -> (source : Registry Nat key value world error) ->
   (root : Component key value world error) -> (roster : List Nat) -> Maybe (ReleaseAnchorChoice ne source root roster)
 chooseReleaseAnchor ne ke source root roster = rankedFirstSupported (sourceOverlapAt ne ke source root) roster
+
+||| Completeness from an actor actually present in the input roster and
+||| any of its physical shared provisions, not a supplied decision result.
+export
+0 sourceChoiceComplete : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (source : Registry Nat key value world error) ->
+  (root : Component key value world error) -> (roster : List Nat) -> (actor : Nat) ->
+  (0 present : Elem actor roster) -> (0 witness : SourceOverlap ne source root actor) ->
+  IsJust (chooseReleaseAnchor ne ke source root roster)
+sourceChoiceComplete ne ke source root roster actor present witness =
+  rankedSupportComplete (sourceOverlapAt ne ke source root) roster actor present
+    (sourceProbeComplete ne ke source root actor witness)
