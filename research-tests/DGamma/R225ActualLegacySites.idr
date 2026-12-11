@@ -91,3 +91,32 @@ legacyActualCursorCoordinates nameEq keyEq protocol swap source blocks premises 
     (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
     (actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
     (legacyActualCursorPull nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
+
+||| On this very cursor, retain the two-way physical/typed occurrence map,
+||| literal external inputs and the actual quotient endpoint, separately.
+||| This does not identify the cursor with an opaque nominal return.
+export
+0 legacyActualCursorKernel :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  MacroBoundaryKernel name key world error value nameEq keyEq identityNameBijection
+    (legacyChainCoordinates (cursorDerivation (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+      (legacyBlocks (actorRight swap) (safetyRightInOrder safety)))))) source (cursorTrace (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+      (legacyBlocks (actorRight swap) (safetyRightInOrder safety)))))
+legacyActualCursorKernel nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks =
+  MkMacroBoundaryKernel
+    (legacyChainTransport (cursorDerivation (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+      (legacyBlocks (actorRight swap) (safetyRightInOrder safety))))))
+    (o19ActualTargetSameExternalInputs nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
+    (legacyIdentityEndpoint nameEq keyEq (o19ActualTargetEndpoint nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
