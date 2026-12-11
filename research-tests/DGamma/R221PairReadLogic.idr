@@ -51,3 +51,21 @@ export
 r221PairReadAt _ (R221ReadHead head rest observed tail) OccursHere = observed
 r221PairReadAt edge (R221ReadHead head rest observed tail) (OccursLater later) =
   r221PairReadAt edge tail later
+
+||| Supply each genuine exact before-Finish read to the public provision
+||| stage inverter. Other supported native actions do not need a local read.
+export
+0 r221ProvisionReads : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> R221PairReadSpine trace -> ProvisionRowReads trace
+r221ProvisionReads R221ReadEnd = ProvisionRowsEnd
+r221ProvisionReads (R221ReadHead edge rest observed tail) =
+  ProvisionRowsStep edge rest (forgetRead edge observed) (r221ProvisionReads tail)
+  where
+    0 forgetRead : {before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (edge : Transition before afterState) -> R221PairEdgeRead edge -> ProvisionEdgeRead edge
+    forgetRead (Fired nameEq keyEq action tag checked) found = case found of
+      PairInsert => ()
+      PairRemove => ()
+      PairRetire => ()
+      PairBegin => ()
+      PairFinish exact => (Refl, Right exact)
