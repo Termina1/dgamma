@@ -76,3 +76,30 @@ pairActualCursor nameEq keyEq protocol {left} {right} source input =
     (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
     (pairLegacyBodies nameEq keyEq protocol source input left (safetyLeftInOrder (pairSourceSafety input)))
     (pairLegacyBodies nameEq keyEq protocol source input right (safetyRightInOrder (pairSourceSafety input))))
+
+||| The NEW nominal result really selects the right and left windows of the
+||| computed run. Coverage is independent of which records are selected.
+public export
+0 pairActualNominal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {left, right : name} -> {initial, sourceLast : SystemState name key value world error} ->
+  (source : Transitions initial sourceLast) ->
+  (input : LegacyPairSource name key world error value nameEq keyEq protocol left right source) ->
+  ActorBlockDecomposition name key world error value nameEq keyEq [right, left]
+    (cursorTrace (pairActualCursor nameEq keyEq protocol source input))
+pairActualNominal nameEq keyEq protocol {left} {right} source input =
+  twoWindowNominal
+    (o19ActualRightLocatedBlock nameEq keyEq protocol (swapOnlyPair left right (pairDistinct input)) source
+    (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
+    (pairLegacyBodies nameEq keyEq protocol source input))
+    (o19ActualLeftLocatedBlock nameEq keyEq protocol (swapOnlyPair left right (pairDistinct input)) source
+    (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
+    (pairLegacyBodies nameEq keyEq protocol source input))
+    (\equal => pairDistinct input (sym equal))
+    (o19ActualMovedBlocksOrdered nameEq keyEq protocol (swapOnlyPair left right (pairDistinct input)) source
+    (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
+    (pairLegacyBodies nameEq keyEq protocol source input))
+    (o19ActualTargetLifecycleCoverage nameEq keyEq protocol (swapOnlyPair left right (pairDistinct input)) source
+    (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
+    (pairLegacyBodies nameEq keyEq protocol source input))
