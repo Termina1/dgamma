@@ -58,3 +58,14 @@ extendReleasePlan : {name : Type} -> {before, tail : List name} -> (chosen : nam
 extendReleasePlan chosen (No _) below = Nothing
 extendReleasePlan chosen (Yes (rest ** picked)) below =
   map (\move => OrderThen (releasePickOrder chosen picked) (OrderBelow chosen move)) (below rest)
+
+||| Synthesize an indexed script from two ordinary finite words. Every
+||| successful result has exactly these input and output indices. A missing
+||| actor or a leftover occurrence is returned as Nothing, never skipped.
+export
+planRelease : {name : Type} -> (ne : DecEq name) -> (before, after : List name) ->
+  Maybe (ReleaseOrder before after)
+planRelease ne [] [] = Just (OrderIdentity [])
+planRelease ne (_ :: _) [] = Nothing
+planRelease ne before (head :: tail) = extendReleasePlan head (pickRelease ne head before)
+  (\remaining => planRelease ne remaining tail)
