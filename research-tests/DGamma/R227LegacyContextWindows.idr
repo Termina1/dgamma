@@ -166,3 +166,10 @@ contextWindowAt nameEq keyEq protocol swap source blocks premises safety unique 
   contextWindowForSite {window = \actor => LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))}
     (\actor, member => (fst (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member))) (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
     (\actor, member => (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member))) selected
+
+||| Transport only the scalar bounds on the selected native ranges.
+export
+0 contextRewriteBounds :
+  {newEnd, oldEnd, newStart, oldStart : Nat} ->
+  newEnd = oldEnd -> newStart = oldStart -> LTE oldEnd oldStart -> LTE newEnd newStart
+contextRewriteBounds Refl Refl ordered = ordered
