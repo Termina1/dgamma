@@ -144,3 +144,23 @@ returnedRoot4Window = nativeRoot4Window canonicalChildTape (DPair.snd canonicalR
       (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (noActorInOnly distinct3) canonicalNeutralLife)
     0 later : NoLifecycleBy 4 (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot5Life))
     later = noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (noActorInOnly distinct5) (DPair.snd canonicalRoot5Life)
+
+||| Position Child3 with two independent native suffixes to its right.
+||| Reassociation only changes the physical decomposition equation.
+public export
+0 nativeChild3Window : {0 first, cut, finished, middle, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first cut) ->
+  (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] cut finished) ->
+  (firstTail : Transitions finished middle) -> (lastTail : Transitions middle end) ->
+  (0 before : NoLifecycleBy 3 past) -> (0 after : NoLifecycleBy 3 (appendTransitions firstTail lastTail)) ->
+  (0 installed3 : installedAt @{fst fixtureDictionaries} 3 finished = True) ->
+  (0 active3 : supportedActiveAt @{fst fixtureDictionaries} 3 end = True) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+    (appendTransitions (appendTransitions (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)) firstTail) lastTail)
+nativeChild3Window past life firstTail lastTail before after installed3 active3 = reframePhysicalBlock
+  (positionSingletonLeaf (fst fixtureDictionaries) (snd fixtureDictionaries) 3 past life
+    (appendTransitions firstTail lastTail) before after installed3 active3)
+  (sym (trans (appendTransitionsAssociative (appendTransitions past
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)) firstTail lastTail)
+    (appendTransitionsAssociative past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)
+      (appendTransitions firstTail lastTail))))
