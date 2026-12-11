@@ -25,3 +25,25 @@ export
   AttachedRelease name key world error value nameEq actor core component
 firstReasonReleased (KeyReleased actualRelease) = actualRelease
 firstReasonReleased (EarlierForcedRoot prior) = void (uninhabited prior)
+
+||| Read the first forced root from the true original bundle. Its public
+||| occurrence owns the supplied core as actual prefix, not a word search.
+export
+0 sourceFirstForcedAt :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, cut, end : SystemState name key value world error} ->
+  (core : Transitions first cut) -> (bundle : Transitions cut end) ->
+  OrderedForcedRootBundle nameEq actor core [] bundle ->
+  {restWidth : Nat} -> transitionCount bundle = S restWidth ->
+  (root : name ** component : Component key value world error **
+    occurrence : LocatedActionOccurrence (OInsert root Root component) (appendTransitions core bundle) **
+    (AttachedRelease name key world error value nameEq actor core component,
+     actionBeforeState occurrence = cut,
+     locatedActionOrdinal occurrence = transitionCount core))
+sourceFirstForcedAt core NoTransitions ForcedBundleEnd Refl impossible
+sourceFirstForcedAt {cut} core _ (ForcedBundleInsert {middle} root component step rest labelled reason tail) _ =
+  (root ** component ** MkLocatedActionOccurrence cut middle core step rest labelled Refl **
+    (firstReasonReleased reason, Refl, Refl))
+sourceFirstForcedAt core _ (ForcedBundleRetire _ _ _ _ prior _ _ _ _) _ = void (uninhabited prior)
+sourceFirstForcedAt core _ (ForcedBundleRemove _ _ _ _ prior _ _ _ _) _ = void (uninhabited prior)
