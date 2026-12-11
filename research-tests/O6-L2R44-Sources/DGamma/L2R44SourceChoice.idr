@@ -71,3 +71,10 @@ sourceProbeComplete {key} ne ke source root actor (MkSourceOverlap shared cell f
       (0 some : IsJust observed) -> IsJust (sourceOverlapAt ne ke source root actor)
     inspectKey Nothing tested some = absurd some
     inspectKey (Just (Element _ _)) tested _ = rewrite found in rewrite tested in ItIsJust
+
+||| A successful search authenticates the selected actor against the
+||| original enumeration and its key against the real cut and first root.
+public export
+ReleaseAnchorChoice : {key, world, error : Type} -> {value : key -> Type} ->
+  DecEq Nat -> Registry Nat key value world error -> Component key value world error -> List Nat -> Type
+ReleaseAnchorChoice ne source root roster = Subset (DPair Nat (SourceOverlap ne source root)) (\hit => Elem (fst hit) roster)
