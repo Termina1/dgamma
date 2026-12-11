@@ -98,3 +98,27 @@ contextSourceTailGap nameEq keyEq protocol swap source blocks premises safety ac
     (safetyRightInOrder safety) (contextSourceTailMember swap member)
     (replace {p = BeforeIn (actorRight swap) actor} (sym (actorBeforeExact swap))
       (o19BeforeInPrepend (actorPrefix swap) (BeforeThere (BeforeHere member))))
+
+||| Return the actual untouched reached window with its own start, width and end laws.
+public export
+0 contextFrontWindow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  (actor : name) -> (member : Elem actor (actorPrefix swap)) ->
+  (window : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) **
+    (transitionCount (traceBeforeBlock window) = transitionCount (traceBeforeBlock (decomposedBlock blocks actor (contextSourceFrontMember swap member))),
+     (transitionCount (actorBlockTrace window) = transitionCount (actorBlockTrace (decomposedBlock blocks actor (contextSourceFrontMember swap member))),
+      transitionCount (prefixThroughBlock window) = transitionCount (prefixThroughBlock (decomposedBlock blocks actor (contextSourceFrontMember swap member))))))
+contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member =
+  (o19ActualUntouchedBeforeBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor (decomposedBlock blocks actor (contextSourceFrontMember swap member))
+      (legacyBlocks actor (contextSourceFrontMember swap member)) (contextSourceFrontGap nameEq keyEq protocol swap source blocks premises safety actor member) **
+   o19ActualUntouchedBeforeCounts nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor (decomposedBlock blocks actor (contextSourceFrontMember swap member))
+      (legacyBlocks actor (contextSourceFrontMember swap member)) (contextSourceFrontGap nameEq keyEq protocol swap source blocks premises safety actor member))
