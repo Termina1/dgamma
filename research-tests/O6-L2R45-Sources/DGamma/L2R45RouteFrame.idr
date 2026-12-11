@@ -1,0 +1,77 @@
+module DGamma.L2R45RouteFrame
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import Data.Bool
+import Data.Nat
+import Data.Fin
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP4RuntimeBindings
+import DGamma.CP4DeletionFrameInsert
+import DGamma.L2R30ReleaseRoutes
+
+%default total
+%unbound_implicits off
+
+||| A genuinely checked root birth writes only its own binding. Inspect
+||| the real provision guard and setFresh decision to retain the observed
+||| successor and the full foreign cell, including exact lookup failure.
+export
+0 checkedRootForeignLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (wanted, root : name) ->
+  (component : Component key value world error) ->
+  (before, after : SystemState name key value world error) ->
+  (0 foreign : Not (wanted = root)) ->
+  (0 checked : checkedApplyAction @{ne} @{ke} (OInsert root Root component) before = Just (OInsertTag, after)) ->
+  lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry after) =
+  lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry before)
+checkedRootForeignLookup {name} {key} {world} {error} {value} ne ke wanted root component before after foreign checked =
+  guardObserved (provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} (componentProvisions component)
+    (registryFibers {name} {key} {world} {error} {value} (registry before))) Refl
+  where
+    base : Fiber name key value world error
+    base = freshFiber component Root
+    0 rawChecked : applyAction @{ne} @{ke} (OInsert root Root component) before = Just (OInsertTag, after)
+    rawChecked = checkedActionProjects ne ke (OInsert root Root component) before after OInsertTag checked
+    0 guardObserved : (guard : Bool) ->
+      (0 agrees : (provisionsDisjointFrom {name} {key} {world} {error} {value} @{ke} (componentProvisions component)
+        (registryFibers {name} {key} {world} {error} {value} (registry before))) = guard) ->
+      lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry after) =
+      lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry before)
+    guardObserved False agrees = void (nothingIsNotJust (trans (sym absent) rawChecked))
+      where
+        0 absent : applyAction @{ne} @{ke} (OInsert root Root component) before = Nothing
+        absent = rewrite agrees in Refl
+    guardObserved True agrees = freshObserved (setFresh {key = name} {value = FiberAt name key value world error} @{ne} root base (registry before)) Refl
+      where
+        0 freshObserved : (answer : Maybe (CoeffectApplied {key = name} {value = FiberAt name key value world error} (registry before))) ->
+          (0 seen : setFresh {key = name} {value = FiberAt name key value world error} @{ne} root base (registry before) = answer) ->
+          lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry after) =
+          lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry before)
+        freshObserved Nothing seen = void (nothingIsNotJust (trans (sym absent) rawChecked))
+          where
+            0 absent : applyAction @{ne} @{ke} (OInsert root Root component) before = Nothing
+            absent = rewrite agrees in rewrite seen in Refl
+        freshObserved (Just applied) seen = trans
+          (cong (\state => lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry state)) (sym successor))
+          (trans (cong (lookupFiber {name} {key} {world} {error} {value} @{ne} wanted)
+            (setFreshAfter {name} {key} {world} {error} {value} ne root base (registry before) applied seen))
+            (lookupInsertOther {key = name} {value = FiberAt name key value world error} @{ne} wanted root foreign base
+              (registry before) (setFreshAbsent {name} {key} {world} {error} {value} ne root base (registry before) applied seen)))
+          where
+            0 rawSuccess : applyAction @{ne} @{ke} (OInsert root Root component) before =
+              Just (OInsertTag, MkSystemState (worldState before) (coeffectAfter applied))
+            rawSuccess = rewrite agrees in rewrite seen in Refl
+            0 successor : MkSystemState (worldState before) (coeffectAfter applied) = after
+            successor = cong snd (justInjective (trans (sym rawSuccess) rawChecked))
