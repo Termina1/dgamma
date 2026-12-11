@@ -78,3 +78,26 @@ sameReadbackActor {ne} {ke} {source} {comp} {leftWord} {rightWord} left right in
       (trans (sourceChoicesAgree ne ke source comp leftWord rightWord
         (rosterDistinctWord (sourceRoster left)) (rosterDistinctWord (sourceRoster right)) intoRight intoLeft)
         (cong (map (\(Element hit _) => hit)) readR))))
+
+||| Lift the existing fixed-anchor result law only after the actual
+||| observed actor indices have been aligned. This is a consumer lemma.
+export
+0 observeAlignedCanonicals : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} ->
+  {leftWord, rightWord : List Nat} -> {leftEnd, rightEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (left : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem leftWord leftEnd) ->
+  (right : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem rightWord rightEnd) ->
+  (resultL : CanonicalReleaseReturn left) -> (resultR : CanonicalReleaseReturn right) ->
+  (0 aligned : fst resultL = fst resultR) -> (0 intoRight : (actor : Nat) -> (0 present : Elem actor leftWord) -> Elem actor rightWord) ->
+  (0 intoLeft : (actor : Nat) -> (0 present : Elem actor rightWord) -> Elem actor leftWord) ->
+  (canonicalWord left resultL = canonicalWord right resultR,
+   canonicalSnapshots left resultL = canonicalSnapshots right resultR,
+   SameExternalOrchestration ne (canonicalWhole left resultL) (canonicalWhole right resultR))
+observeAlignedCanonicals {ne} {ke} {owner} {seed} {comp} {ambient} {source} {leftWord} {rightWord} {stem}
+    left right (actor ** actualL) (_ ** actualR) Refl intoRight intoLeft =
+  sharedAnchoredResults ne ke owner actor seed comp ambient source leftWord rightWord (ownerRosterTape stem)
+    (sourceRoute left) (sourceRoute right) (sourceRoster left) (sourceRoster right) intoRight intoLeft
+    (sourceValid left) actualL actualR
