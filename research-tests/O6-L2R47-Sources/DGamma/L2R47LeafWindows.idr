@@ -123,3 +123,24 @@ public export
 nativeRoot4Window past life later before after installed4 active4 = reframePhysicalBlock
   (positionSingletonLeaf (fst fixtureDictionaries) (snd fixtureDictionaries) 4 past life later before after installed4 active4)
   (sym (appendTransitionsAssociative past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life) later))
+
+||| On the real return, Root4's own Finish supplies installedness; the
+||| checked future contains only Root5's life.
+public export
+0 returnedRoot4Window : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 4 canonicalRootsTape
+returnedRoot4Window = nativeRoot4Window canonicalChildTape (DPair.snd canonicalRoot4Life)
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot5Life))
+  prior later root4FinishInstalled (fst (finalRosterActivity 4 (There (There Here))))
+  where
+    0 distinct0 : Not (the Nat 4 = 0)
+    distinct0 Refl impossible
+    0 distinct3 : Not (the Nat 4 = 3)
+    distinct3 Refl impossible
+    0 distinct5 : Not (the Nat 4 = 5)
+    distinct5 Refl impossible
+    0 prior : NoLifecycleBy 4 canonicalChildTape
+    prior = appendNoActorLife (noEarlyOnReturnedRoute 4 distinct0)
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (noActorInOnly distinct3) canonicalNeutralLife)
+    0 later : NoLifecycleBy 4 (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot5Life))
+    later = noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (noActorInOnly distinct5) (DPair.snd canonicalRoot5Life)
