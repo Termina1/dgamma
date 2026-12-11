@@ -17,6 +17,8 @@ import Data.Maybe
 import Decidable.Decidable
 import Decidable.Equality
 import Data.Fin
+import DGamma.R213TwoProvisionBlocks
+import DGamma.R214PairRuntime
 
 %default total
 %unbound_implicits off
@@ -195,3 +197,19 @@ r220Locate (MoreTransitions step tail) (FS pos) =
     (label ** MkLocatedActionOccurrence before after front selected back same decomposition ** at) =>
       (label ** MkLocatedActionOccurrence before after (MoreTransitions step front) selected back same
         (cong (MoreTransitions step) decomposition) ** cong S at)
+
+||| Keep the two originally selected, genuinely attached R214 episodes on
+||| the exact AB trace. Here the block gap is actually empty, and independence
+||| is the sealed original-pair witness (freshly eligible in R220b).
+public export
+0 r220OriginalSelected :
+  (BlockBefore Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (licensedTrace r213PairPlan) 4 0 r213PairLeftBlock r213PairRightBlock,
+   TraceIndependent Nat ToyKey ToyRuntime String ToyValue (the (DecEq ToyKey) %search)
+     (licensedTrace r213PairPlan),
+   (transitionCount (traceBeforeBlock r213PairLeftBlock) = 2,
+    transitionCount (traceBeforeBlock r213PairRightBlock) = 10,
+    transitionCount (licensedTrace r213PairPrefix) = 2,
+    transitionCount (blockBody r213PairLeftBlock) = 7,
+    transitionCount (blockBody r213PairRightBlock) = 7))
+r220OriginalSelected = (MkBlockBefore NoTransitions Refl, r214PairIndependent, (Refl, Refl, Refl, Refl, Refl))
