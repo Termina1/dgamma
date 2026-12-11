@@ -88,3 +88,23 @@ public export
    actorBlockTransitionCount repairedRightBlock = 8,
    transitionCount (traceAfterBlock repairedRightBlock) = 0)
 repairedRightNativeRead = (Refl, Refl, Refl, Refl, Refl, Refl)
+
+||| Keep the real left selection; use only the newly grown block on the right.
+public export
+0 repairedCutSelect : (owner : Nat) -> Elem owner [4,0] ->
+  LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) owner (licensedTrace r213PairPlan)
+repairedCutSelect 4 member = r213PairLeftBlock
+repairedCutSelect 0 member = repairedRightBlock
+repairedCutSelect (S Z) member = case member of
+  Here impossible
+  There later => case later of Here impossible; There absent => void (uninhabited absent)
+repairedCutSelect (S (S Z)) member = case member of
+  Here impossible
+  There later => case later of Here impossible; There absent => void (uninhabited absent)
+repairedCutSelect (S (S (S Z))) member = case member of
+  Here impossible
+  There later => case later of Here impossible; There absent => void (uninhabited absent)
+repairedCutSelect (S (S (S (S (S another))))) member = case member of
+  Here impossible
+  There later => case later of Here impossible; There absent => void (uninhabited absent)
