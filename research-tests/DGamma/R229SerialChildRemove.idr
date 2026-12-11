@@ -36,3 +36,21 @@ public export
 serialRootChildScan {name} {key} {world} {error} {value} nameEq root removed component source absent =
   cong (hasChildIn {name} {key} {value} {world} {error} @{nameEq} removed)
     (insertBindingRuntimeBindings nameEq root (freshFiber component Root) source absent)
+
+||| The row about to be removed really has a parent. It therefore is not
+||| the newly inserted root, even before an old lookup has been recovered.
+public export
+0 serialRemovedNotRoot :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (root, removed, parent : name) ->
+  (component : Component key value world error) ->
+  (source : Registry name key value world error) ->
+  (absent : lookupFiber @{nameEq} root source = Nothing) ->
+  (old : Fiber name key value world error) ->
+  lookupFiber @{nameEq} removed (insertBinding @{nameEq} root (freshFiber component Root) source absent) = Just old ->
+  fiberParent old = ChildOf parent -> Not (removed = root)
+serialRemovedNotRoot {name} {key} {world} {error} {value} nameEq root removed parent component source absent old found attached same =
+  case trans (sym attached) (cong fiberParent (justInjective
+    (trans (sym (replace {p = \named => lookupFiber {name} {key} {value} {world} {error} @{nameEq} named
+      (insertBinding @{nameEq} root (freshFiber component Root) source absent) = Just old} same found))
+      (lookupInserted @{nameEq} root (freshFiber component Root) source absent)))) of Refl impossible
