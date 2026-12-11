@@ -45,3 +45,12 @@ export
     locatedActionOrdinal birth = 15)
 r221ActualSixToTwo = r221ApplyLocatedAt locatedActionOrdinal locatedActionOrdinal
   (renameForward r220PositionSwap) 7 r221ForwardBirth r221ActualSourceSix
+
+||| Starting with the BA birth produced above, the reverse query genuinely
+||| returns an AB insertion of the same original component at native slot 7.
+export
+0 r221ActualTwoReturnsSix :
+  (birth : LocatedActionOccurrence (OInsert 6 Root providerComponent) (licensedTrace r213PairPlan) **
+    locatedActionOrdinal birth = 7)
+r221ActualTwoReturnsSix = r221ApplyLocatedAt locatedActionOrdinal locatedActionOrdinal
+  (renameBackward r220PositionSwap) 15 r221BackwardBirth r221ActualSixToTwo
