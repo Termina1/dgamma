@@ -1,0 +1,38 @@
+module DGamma.R230RestoredMacroConsumer
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5O19SurfaceSpike
+import DGamma.R222MacroAdjacentLayout
+import DGamma.R222MacroEndpoint
+import DGamma.R222MacroOccurrence
+import DGamma.R224LegacySyntax
+import DGamma.R227EmptyRootSyntax
+import DGamma.R228R182State
+import DGamma.R228R182Capital
+import DGamma.R228R182Blocks
+import DGamma.R228R189LegacyTwin
+import DGamma.R45BareDiamondDisciplineCounterexamplePositive
+import DGamma.R230LegacyNominalProducer
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Recognize the original two source blocks, not the reached windows.
+export
+0 restoredMacroRecognition : (actor : Nat) -> (member : Elem actor [0, 1]) ->
+  legacyEmptyWrapperSyntax (blockActorOnly (decomposedBlock restoredIndependentDecomposition actor member)) = True
+restoredMacroRecognition Z member = Refl
+restoredMacroRecognition (S Z) member = Refl
+restoredMacroRecognition (S (S later)) member = case member of
+  Here impossible
+  There Here impossible
+  There (There absent) => case absent of Here impossible; There rest impossible
