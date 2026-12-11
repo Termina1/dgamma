@@ -82,3 +82,57 @@ actualBeginPreservesDeclarationGuard {name} {key} {world} {error} {value}
       guardAt afterState = guardAt (MkSystemState ambient source)
     consumeOwner (owner ** found) = consumeView found
       (foreignBeginPlanView nameEq keyEq actor ambient source owner found tag afterState raw)
+
+||| Three consecutive successful checks on common cuts cannot insert the
+||| overlapping child. None of the four names is constrained.
+public export
+0 rootBeginChildChecksImpossible :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor, child, parent : name) ->
+  (rootComponent, childComponent : Component key value world error) ->
+  provisionOverlap @{keyEq} (componentProvisions childComponent) (componentProvisions rootComponent) = True ->
+  (before, afterRoot, afterBegin, afterChild : SystemState name key value world error) ->
+  (rootTag, beginTag, childTag : RuleTag) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (OInsert root Root rootComponent) before = Just (rootTag, afterRoot) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (LBegin actor) afterRoot = Just (beginTag, afterBegin) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (OInsert child (ChildOf parent) childComponent) afterBegin = Just (childTag, afterChild) -> Void
+rootBeginChildChecksImpossible {name} {key} {world} {error} {value}
+  nameEq keyEq root actor child parent rootComponent childComponent overlaps
+  (MkSystemState rootWorld unoccupied) afterRoot (MkSystemState childWorld occupied) afterChild
+  rootTag beginTag childTag rootChecked beginChecked childChecked =
+  denyChildView (foreignInsertPlanView nameEq keyEq child (ChildOf parent) childComponent
+    childWorld occupied childTag afterChild (checkedActionProjects nameEq keyEq
+      (OInsert child (ChildOf parent) childComponent) (MkSystemState childWorld occupied) afterChild childTag childChecked))
+  where
+    0 guardAt : SystemState name key value world error -> Bool
+    guardAt state = provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq}
+      (componentProvisions childComponent) (bindings (registry state))
+
+    0 guardAfterRoot : {actualTag : RuleTag} -> {out : SystemState name key value world error} ->
+      ForeignInsertPlanView name key world error value nameEq keyEq root Root rootComponent
+        rootWorld unoccupied actualTag out -> guardAt out = False
+    guardAfterRoot (MkForeignInsertPlanView absent _) =
+      insertedOverlapDisjointFalse nameEq keyEq root rootComponent (componentProvisions childComponent) unoccupied absent overlaps
+
+    0 guardAfterBegin : guardAt (MkSystemState childWorld occupied) = False
+    guardAfterBegin = trans
+      (actualBeginPreservesDeclarationGuard nameEq keyEq actor (componentProvisions childComponent)
+        afterRoot (MkSystemState childWorld occupied) beginTag beginChecked)
+      (guardAfterRoot (foreignInsertPlanView nameEq keyEq root Root rootComponent rootWorld unoccupied
+        rootTag afterRoot (checkedActionProjects nameEq keyEq (OInsert root Root rootComponent)
+          (MkSystemState rootWorld unoccupied) afterRoot rootTag rootChecked)))
+
+    0 andFalseImpossible : (flag : Bool) -> flag && False = True -> Void
+    andFalseImpossible False Refl impossible
+    andFalseImpossible True Refl impossible
+
+    0 denyChildView : {actualTag : RuleTag} -> {out : SystemState name key value world error} ->
+      ForeignInsertPlanView name key world error value nameEq keyEq child (ChildOf parent) childComponent
+        childWorld occupied actualTag out -> Void
+    denyChildView (MkForeignInsertPlanView _ guards) =
+      andFalseImpossible (parentPresent {name} {key} {value} {world} {error} @{nameEq} (ChildOf parent) occupied)
+        (trans (sym (cong (parentPresent {name} {key} {value} {world} {error} @{nameEq}
+          (ChildOf parent) occupied &&) guardAfterBegin)) guards)
