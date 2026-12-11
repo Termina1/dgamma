@@ -48,3 +48,8 @@ closeRoot45Endpoint (_ ** _ ** _ ** _ ** _ ** integration) = finish integration
       EndpointHistory (fst fixtureDictionaries) (snd fixtureDictionaries) left right
     finish pair = closeEndpointHistory (fst fixtureDictionaries) (snd fixtureDictionaries)
       (extended45Endpoints pair) (actualGenerations (extended45History pair))
+
+||| Closed application: the original AB and the actual returned BA of R38.
+export
+0 actualRoot45Endpoint : Root45EndpointAt actualIntegratedRoot45
+actualRoot45Endpoint = closeRoot45Endpoint actualIntegratedRoot45
