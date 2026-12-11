@@ -47,3 +47,11 @@ export
   ReleasePick chosen before rest -> Elem chosen before
 pickedSourceMember PickFront = Here
 pickedSourceMember (PickSkip _ inner) = There (pickedSourceMember inner)
+
+||| Picking one occurrence preserves distinctness of the remaining word.
+export
+0 pickedDistinct : {name : Type} -> {0 chosen : name} -> {before, rest : List name} ->
+  ReleasePick chosen before rest -> (0 distinct : DistinctReleaseWord before) -> DistinctReleaseWord rest
+pickedDistinct PickFront (DistinctCons _ others) = others
+pickedDistinct (PickSkip _ inner) (DistinctCons fresh others) =
+  DistinctCons (\seen => fresh (pickedRetainedMember inner seen)) (pickedDistinct inner others)
