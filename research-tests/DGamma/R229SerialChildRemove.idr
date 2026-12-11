@@ -165,3 +165,37 @@ serialAlignedChildRemoval nameEq keyEq root removed parent component ambient sou
       Refl => case removeIs of
         Refl => serialRemovalAtCoinitialCut nameEq keyEq root removed parent component ambient source
           prior previous previousTag earlier inserted end birthTag removalTag born removedLater actualChild
+
+||| Replay the same full root action after the independently computed early
+||| removal. Both pieces come from the original serial native spine.
+public export
+0 serialRootAfterDerivedRemove :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, removed, parent : name) ->
+  (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {prior, inserted, end : SystemState name key value world error} ->
+  (priorStep : Transition prior (MkSystemState ambient source)) ->
+  (rootStep : Transition (MkSystemState ambient source) inserted) ->
+  (removeStep : Transition inserted end) ->
+  AlignedTransitions name key world error value nameEq keyEq
+    (MoreTransitions priorStep (MoreTransitions rootStep (MoreTransitions removeStep NoTransitions))) ->
+  transitionAction rootStep = OInsert root Root component -> transitionAction removeStep = ORemove removed ->
+  ((old : Fiber name key value world error) -> lookupFiber {name} {key} {value} {world} {error} @{nameEq} removed (registry inserted) = Just old ->
+    fiberParent old = ChildOf parent) ->
+  (earlyChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (ORemove removed) (MkSystemState ambient source) =
+      Just (ORemoveTag, MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)) **
+    (RootOrchestrationStep nameEq (Fired {before = MkSystemState ambient source}
+      {afterState = MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)}
+      nameEq keyEq (ORemove removed) ORemoveTag earlyChecked) -> Void,
+     CheckedEarlyApplication name key world error value nameEq keyEq
+       (MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source))
+       (OInsert root Root component) OInsertTag))
+serialRootAfterDerivedRemove nameEq keyEq root removed parent component ambient source priorStep rootStep removeStep aligned born removedLater actualChild =
+  case serialAlignedChildRemoval nameEq keyEq root removed parent component ambient source priorStep rootStep removeStep aligned born removedLater actualChild of
+    (checked ** internal) =>
+      (checked ** (internal, rootAtControlCut nameEq keyEq root removed component ambient source
+        rootStep (MoreTransitions removeStep NoTransitions)
+        (snd (alignedAppendSplit (MoreTransitions priorStep NoTransitions) (MoreTransitions rootStep (MoreTransitions removeStep NoTransitions)) aligned))
+        born ambient (deleteBinding @{nameEq} removed source) checked))
