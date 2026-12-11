@@ -93,3 +93,18 @@ export
   (covered : LifecycleActorsCovered [first, second] trace) ->
   decomposedBlock (twoWindowNominal firstWindow secondWindow distinct ordered covered) first Here = firstWindow
 twoWindowSelectHead _ _ _ _ _ = Refl
+
+||| Canonical second membership reduces to its native window by construction.
+export
+0 twoWindowSelectSecond :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {first, second : name} ->
+  {initial, finalState : SystemState name key value world error} ->
+  {trace : Transitions initial finalState} ->
+  (firstWindow : LocatedOpenEpisodeBlock name key world error value nameEq keyEq first trace) ->
+  (secondWindow : LocatedOpenEpisodeBlock name key world error value nameEq keyEq second trace) ->
+  (distinct : Not (first = second)) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq trace first second firstWindow secondWindow) ->
+  (covered : LifecycleActorsCovered [first, second] trace) ->
+  decomposedBlock (twoWindowNominal firstWindow secondWindow distinct ordered covered) second (There Here) = secondWindow
+twoWindowSelectSecond _ _ _ _ _ = Refl
