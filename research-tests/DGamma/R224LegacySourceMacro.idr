@@ -73,3 +73,45 @@ sourceLegacyMacro {name} {key} {world} {error} {value}
         MacroBoundaryKernel name key world error value nameEq keyEq identityNameBijection
           (legacyChainCoordinates (wholeBlockFiniteDerivation (blockSwapWholeDerivation reached))) source (blockSwapTrace reached))
     pack step = (step ** legacyStepBoundary nameEq keyEq step)
+
+||| Migrate the old local-origin consumer: if a reached hit is at the
+||| transported coordinate of an original segment hit, its old all-action
+||| origin lies in that very segment. No old O19ForwardLocalHit is needed.
+export
+0 legacyOriginOrdinalFold :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {sourceOrder, targetOrder : List name} -> {swap : AdjacentActorOrderSwap name sourceOrder targetOrder} ->
+  {first, end, enter, exit : SystemState name key value world error} -> {source : Transitions first end} ->
+  {blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source} ->
+  {premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source} ->
+  {safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises} ->
+  (step : OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks premises safety) ->
+  {segment : Transitions enter exit} -> {a, b : Action name key value world error} ->
+  (original : LocatedActionOccurrence a source) -> (reached : LocatedActionOccurrence b (blockSwapTrace step)) ->
+  OccursIn (locatedTransition original) segment ->
+  locatedActionOrdinal reached = locatedActionOrdinal (arrivedOccurrence (toMacroRight
+    (macroEdgeOccurrences (legacyStepBoundary nameEq keyEq step)) original)) ->
+  OccursIn (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence
+    (wholeBlockFiniteDerivation (blockSwapWholeDerivation step))) reached)) segment
+legacyOriginOrdinalFold {name} {key} {world} {error} {value} {nameEq} {keyEq} {source} step original reached member exact =
+  finish (wholeBlockFiniteDerivation (blockSwapWholeDerivation step)) original reached member
+    (trans exact (arrivedOrdinal (toMacroRight (macroEdgeOccurrences (legacyStepBoundary nameEq keyEq step)) original)))
+  where
+    0 finish :
+      (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source (blockSwapTrace step)) ->
+      (original : LocatedActionOccurrence a source) -> (reached : LocatedActionOccurrence b (blockSwapTrace step)) ->
+      OccursIn (locatedTransition original) segment ->
+      locatedActionOrdinal reached = renameForward (legacyChainCoordinates chain) (locatedActionOrdinal original) ->
+      OccursIn (locatedTransition (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) reached)) segment
+    finish chain original reached member mapped = compareAt
+      (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) reached)
+      (trans (legacyChainOriginOrdinal chain reached)
+        (trans (cong (renameBackward (legacyChainCoordinates chain)) mapped)
+          (renameLeftInverse (legacyChainCoordinates chain) (locatedActionOrdinal original))))
+      where
+        0 compareAt : (origin : LocatedActionOccurrence b source) ->
+          locatedActionOrdinal origin = locatedActionOrdinal original -> OccursIn (locatedTransition origin) segment
+        compareAt origin site = o19SamePhysicalMember
+          (replace {p = \n => O19PhysicalAt (locatedTransition origin) n source} site (o19LocatedPhysical origin))
+          (o19LocatedPhysical original) member
