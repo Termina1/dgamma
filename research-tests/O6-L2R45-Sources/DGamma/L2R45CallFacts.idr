@@ -122,3 +122,31 @@ siblingPhasesAt12 = replace
   where
     0 cutExact : transitionCount (ownerRosterTape siblingParentStem) + length (the (List Nat) [1,2]) = 12
     cutExact = rewrite parentStemAsPrefix in Refl
+
+||| Expose the operational return at its computed concrete word, with
+||| an exact trace equality from index substitution on this one value.
+||| The common tape is the literal R39 split of the R34 prefix.
+public export
+0 returnedNativeBA : (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+  [2,1] [(4, anchorComponent True), (5, anchorComponent False)] (canonicalDestination siblingReadySource siblingReturned) **
+  appendTransitions siblingPrefix (releaseRouteTrace route) = canonicalWhole siblingReadySource siblingReturned)
+returnedNativeBA = expose siblingReturned siblingReturnedWord
+  where
+    0 reindex : {word : List Nat} -> {end : SystemState Nat Bool (\key => Unit) Unit String} -> (0 same : word = [2,1]) ->
+      (old : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+        (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+        word [(4, anchorComponent True), (5, anchorComponent False)] end) ->
+      (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+        (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+        [2,1] [(4, anchorComponent True), (5, anchorComponent False)] end **
+        releaseRouteTrace route = releaseRouteTrace old)
+    reindex Refl old = (old ** Refl)
+    0 expose : (result : CanonicalReleaseReturn siblingReadySource) -> (0 same : canonicalWord siblingReadySource result = [2,1]) ->
+      (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+        (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+        [2,1] [(4, anchorComponent True), (5, anchorComponent False)] (canonicalDestination siblingReadySource result) **
+        appendTransitions siblingPrefix (releaseRouteTrace route) = canonicalWhole siblingReadySource result)
+    expose (_ ** native) same = case reindex same (reorderedRoute (nativeReturn native)) of
+      (route ** exact) => (route ** trans (cong (appendTransitions siblingPrefix) exact)
+        (sym (cong (\common => appendTransitions common (releaseRouteTrace (reorderedRoute (nativeReturn native)))) parentStemAsPrefix)))
