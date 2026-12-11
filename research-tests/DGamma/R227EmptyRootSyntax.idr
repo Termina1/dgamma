@@ -62,3 +62,17 @@ export
   (legacyEmptyWrapperSyntax (ActorWithForcedRoots core grammar NoTransitions ForcedBundleEnd) = True,
    legacyBodySyntax (ActorWithForcedRoots core grammar NoTransitions ForcedBundleEnd) = False)
 emptyWrapperIsStrict core grammar recognized = (recognized, Refl)
+
+||| Compute the legacy-capital eliminator from original nominal grammar.
+public export
+0 emptyWrapperLegacyBodies :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {order : List name} ->
+  {initial, finalState : SystemState name key value world error} -> {source : Transitions initial finalState} ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq order source) ->
+  (accepted : (actor : name) -> (member : Elem actor order) ->
+    legacyEmptyWrapperSyntax (blockActorOnly (decomposedBlock blocks actor member)) = True) ->
+  (actor : name) -> (member : Elem actor order) ->
+  LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))
+emptyWrapperLegacyBodies blocks accepted actor member =
+  legacyFromEmptyWrapperSyntax (blockActorOnly (decomposedBlock blocks actor member)) (accepted actor member)
