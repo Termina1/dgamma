@@ -122,3 +122,11 @@ orderByPhysicalGap {lower} {upper} old next from upto readsOld readsNew gap phys
         completePast = appendTransitions (traceBeforeBlock old) (MoreTransitions (beginTransition (blockOpening old)) (blockBody old))
         0 opening : Transitions (blockPreStart next) (blockStart next)
         opening = MoreTransitions (beginTransition (blockOpening next)) NoTransitions
+
+||| Read the actual located singleton 3's start and full-body cut on
+||| the R44 return after the real preceding checked segments.
+export
+0 returnedChildCuts :
+  (windowStartCut returnedChild3Window = ((canonicalDestination siblingReadySource siblingReturned) ** (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))),
+   windowThroughCut returnedChild3Window = ((earlyApplicationFinal canonicalNeutralFinish) ** canonicalChildTape))
+returnedChildCuts = (Refl, Refl)
