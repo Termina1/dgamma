@@ -106,3 +106,38 @@ rootRemovalTypedBirths {first} {inserted} {deleted} {rightEnd} root component ro
   (MkLocatedActionOccurrence first inserted NoTransitions rootFirst (MoreTransitions removeLater NoTransitions) firstIs Refl **
    MkLocatedActionOccurrence deleted rightEnd (MoreTransitions removeFirst NoTransitions) rootLater NoTransitions laterIs Refl **
    (Refl, Refl))
+
+||| Derive just the late child removal from two original checked coinitial
+||| inputs. The parent test constrains the original row, not the new cut.
+public export
+0 squareFromNativeFork :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, removed, parent : name) ->
+  (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  (inserted, deleted : SystemState name key value world error) ->
+  (rootChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (OInsert root Root component) (MkSystemState ambient source) = Just (OInsertTag, inserted)) ->
+  (removeChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (ORemove removed) (MkSystemState ambient source) = Just (ORemoveTag, deleted)) ->
+  ((old : Fiber name key value world error) ->
+    lookupFiber {name} {key} {value} {world} {error} @{nameEq} removed source = Just old ->
+    fiberParent old = ChildOf parent) ->
+  (late : CheckedEarlyApplication name key world error value nameEq keyEq inserted (ORemove removed) ORemoveTag **
+    (RootOrchestrationStep nameEq (Fired {before = inserted} {afterState = earlyApplicationFinal late}
+       nameEq keyEq (ORemove removed) ORemoveTag (earlyApplicationChecked late)) -> Void))
+squareFromNativeFork {name} {key} {world} {error} {value} nameEq keyEq root removed parent component ambient source
+  inserted deleted rootChecked removeChecked originalChild =
+  case foreignInsertPlanView nameEq keyEq root Root component ambient source OInsertTag inserted
+    (checkedActionProjects nameEq keyEq (OInsert root Root component) (MkSystemState ambient source) inserted OInsertTag rootChecked) of
+    MkForeignInsertPlanView absent guard =>
+      case removeSuccessView nameEq keyEq removed ambient source ORemoveTag deleted
+        (checkedActionProjects nameEq keyEq (ORemove removed) (MkSystemState ambient source) deleted ORemoveTag removeChecked) of
+        MkRemoveSuccessView old found removable leaf =>
+          case removeGuardUnderFreshRoot nameEq root removed component source absent old found removable leaf of
+            (lateFound, lateGuard) =>
+              (MkCheckedEarlyApplication _
+                (checkRawAtExactEndpoint nameEq keyEq (ORemove removed) ORemoveTag _ _
+                  (checkedActionTargetValid nameEq keyEq (OInsert root Root component) (MkSystemState ambient source) _ OInsertTag rootChecked)
+                  (removeRawAtFound nameEq keyEq removed ambient _ old lateFound lateGuard)) **
+               childRemoveNotRootInput nameEq removed parent _ Refl old lateFound (originalChild old found))
