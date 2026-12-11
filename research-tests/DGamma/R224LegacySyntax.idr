@@ -28,3 +28,20 @@ legacyCoreSyntax (CoreLifecycleStep _ _ _ _ tail) = legacyCoreSyntax tail
 legacyCoreSyntax (CoreYieldedRegistrationStep _ _ _ tail) = legacyCoreSyntax tail
 legacyCoreSyntax (CoreChildRetireStep _ _ _ _ _ _ _ _) = False
 legacyCoreSyntax (CoreChildRemoveStep _ _ _ _ _ _ _ _) = False
+
+||| Interpret successful source syntax as old native block capital. The
+||| recursive success proof describes only the original block's grammar.
+export
+0 legacyCoreFromSyntax :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, end : SystemState name key value world error} -> {body : Transitions first end} ->
+  (grammar : ActorLifecycleCore nameEq actor body) ->
+  legacyCoreSyntax grammar = True -> LegacyActorOnly actor body
+legacyCoreFromSyntax CoreLifecycleEnd _ = LegacyActorEnd
+legacyCoreFromSyntax (CoreLifecycleStep step rest native owned tail) marked =
+  LegacyActorStep step rest native owned (legacyCoreFromSyntax tail marked)
+legacyCoreFromSyntax (CoreYieldedRegistrationStep step rest inserted tail) marked =
+  LegacyActorYield step rest inserted (legacyCoreFromSyntax tail marked)
+legacyCoreFromSyntax (CoreChildRetireStep _ _ _ _ _ _ _ _) Refl impossible
+legacyCoreFromSyntax (CoreChildRemoveStep _ _ _ _ _ _ _ _) Refl impossible
