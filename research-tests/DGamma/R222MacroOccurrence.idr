@@ -151,3 +151,28 @@ macroOccurrenceCompose ab bc pq qr xy yz = MkMacroOccurrenceTransport
     (toMacroRight yz (arrivedOccurrence (toMacroRight xy hit))))
   (\hit => macroComposeImage (renameBackward bc) (renameBackward ab) (toMacroLeft yz hit)
     (toMacroLeft xy (arrivedOccurrence (toMacroLeft yz hit))))
+
+||| Given one image in either direction and the actual image of it on the
+||| way back, this proves physical/action/tag inverse coherence. It does NOT
+||| identify two dependent prefix proofs intensionally.
+export
+0 macroReturnComparison : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, l, r : SystemState name key value world error} ->
+  {left : Transitions first l} -> {right : Transitions first r} ->
+  {action : Action name key value world error} -> (hit : LocatedActionOccurrence action left) ->
+  {f, g : name -> name} -> (p, q : Nat -> Nat) ->
+  (inverse : (n : Nat) -> q (p n) = n) ->
+  (out : MacroImage name key world error value f p {source = left} {target = right} hit) ->
+  (back : MacroImage name key world error value g q {source = right} {target = left}
+    (arrivedOccurrence out)) ->
+  (locatedActionOrdinal (arrivedOccurrence back) = locatedActionOrdinal hit,
+    (arrivedAction back, transitionTag (locatedTransition (arrivedOccurrence back))) =
+      (action, transitionTag (locatedTransition hit)))
+macroReturnComparison {left} {action} hit p q inverse out back = proveAt
+  (trans (arrivedOrdinal back) (trans (cong q (arrivedOrdinal out)) (inverse (locatedActionOrdinal hit))))
+  where
+    0 proveAt : (eq : locatedActionOrdinal (arrivedOccurrence back) = locatedActionOrdinal hit) ->
+      (locatedActionOrdinal (arrivedOccurrence back) = locatedActionOrdinal hit,
+        (arrivedAction back, transitionTag (locatedTransition (arrivedOccurrence back))) =
+          (action, transitionTag (locatedTransition hit)))
+    proveAt eq = (eq, r221SameSlotPayload left (arrivedOccurrence back) hit eq)
