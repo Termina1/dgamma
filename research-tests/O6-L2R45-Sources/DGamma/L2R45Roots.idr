@@ -102,3 +102,11 @@ canonicalRoot5Life = startRoot5FromFrame (DPair.fst canonicalRoot4Life) canonica
 export
 0 canonicalRoot45Cells : Root45Cells (DPair.fst canonicalRoot5Life)
 canonicalRoot45Cells = observeRoot5Life canonicalRoot4Frame (DPair.snd canonicalRoot5Life)
+
+||| Quiet and nonfailed range over every binding of the actual final
+||| registry after Child3, Root4, then Root5 finish.
+export
+0 canonicalRoot45Health :
+  (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (DPair.fst canonicalRoot5Life) = True,
+   noFailedFibers (DPair.fst canonicalRoot5Life) = True)
+canonicalRoot45Health = root45RegistryChecks (DPair.fst canonicalRoot5Life) canonicalRoot45Cells
