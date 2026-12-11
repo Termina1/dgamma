@@ -487,3 +487,50 @@ r220LocatePayload (MoreTransitions head tail) (FS pos) = case r220LocatePayload 
   (label ** MkLocatedActionOccurrence before after front selected back same decomposition ** (offset, payload)) =>
     (label ** MkLocatedActionOccurrence before after (MoreTransitions head front) selected back same
       (cong (MoreTransitions head) decomposition) ** (cong S offset, payload))
+
+
+||| Select actual native occurrences on both sides. Producer-owned payload
+||| observations separate the scalar checks from indexed proof conversion.
+public export
+0 r220PairAt : (p : Fin 18) -> r220PhysicalPair (finToNat p)
+r220PairAt = select
+  where
+    0 fuse : (p, q : Fin 18) ->
+      finToNat q = renameForward r220PositionSwap (finToNat p) ->
+      r220RenameAction (fst (r220ProjectedEdge (licensedTrace r213PairPlan) p)) =
+        fst (r220ProjectedEdge (licensedTrace (snd r220BAPlan)) q) ->
+      r220RenameAction (fst (r220ProjectedEdge (licensedTrace (snd r220BAPlan)) q)) =
+        fst (r220ProjectedEdge (licensedTrace r213PairPlan) p) ->
+      snd (r220ProjectedEdge (licensedTrace r213PairPlan) p) =
+        snd (r220ProjectedEdge (licensedTrace (snd r220BAPlan)) q) ->
+      r220PhysicalPair (finToNat p)
+    fuse p q mapped act back tags = case r220LocatePayload (licensedTrace r213PairPlan) p of
+      (a ** source ** (sourceAt, srcRead)) => case r220LocatePayload (licensedTrace (snd r220BAPlan)) q of
+        (b ** target ** (targetAt, dstRead)) =>
+          (a ** b ** source ** target **
+            (sourceAt, trans targetAt mapped,
+             trans (cong (renameBackward r220PositionSwap) (trans targetAt mapped))
+               (trans (renameLeftInverse r220PositionSwap (finToNat p)) (sym sourceAt)),
+             trans (cong (r220RenameAction . fst) srcRead) (trans act (sym (cong fst dstRead))),
+             trans (cong (r220RenameAction . fst) dstRead) (trans back (sym (cong fst srcRead))),
+             trans (cong snd srcRead) (trans tags (sym (cong snd dstRead)))))
+
+    0 select : (p : Fin 18) -> r220PhysicalPair (finToNat p)
+    select FZ = fuse FZ FZ Refl Refl Refl Refl
+    select (FS FZ) = fuse (FS FZ) (FS FZ) Refl Refl Refl Refl
+    select (FS (FS FZ)) = fuse (FS (FS FZ)) (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) Refl Refl Refl Refl
+    select (FS (FS (FS FZ))) = fuse (FS (FS (FS FZ))) (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS FZ)))) = fuse (FS (FS (FS (FS FZ)))) (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS FZ))))) = fuse (FS (FS (FS (FS (FS FZ))))) (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS FZ)))))) = fuse (FS (FS (FS (FS (FS (FS FZ)))))) (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS FZ))))))) = fuse (FS (FS (FS (FS (FS (FS (FS FZ))))))) (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) (FS (FS FZ)) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) (FS (FS (FS FZ))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) (FS (FS (FS (FS FZ)))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))) (FS (FS (FS (FS (FS FZ))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))) (FS (FS (FS (FS (FS (FS FZ)))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))) (FS (FS (FS (FS (FS (FS (FS FZ))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))))) (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) Refl Refl Refl Refl
+    select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))))) (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) Refl Refl Refl Refl
