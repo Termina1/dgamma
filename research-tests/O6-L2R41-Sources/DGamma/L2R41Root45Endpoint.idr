@@ -35,3 +35,16 @@ Root45EndpointAt (_ ** _ ** _ ** _ ** _ ** integration) = at integration
       {0 right : Transitions (siblingState 0) bEnd} ->
       (0 pair : Root45Integration left right) -> Type
     at {left} {right} _ = EndpointHistory (fst fixtureDictionaries) (snd fixtureDictionaries) left right
+
+||| Reuse only the endpoint observation and history of this one integration.
+export
+0 closeRoot45Endpoint : (0 evidence : Root45Evidence) -> Root45EndpointAt evidence
+closeRoot45Endpoint (_ ** _ ** _ ** _ ** _ ** integration) = finish integration
+  where
+    0 finish : {0 aEnd, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+      {0 left : Transitions (siblingState 0) aEnd} ->
+      {0 right : Transitions (siblingState 0) bEnd} ->
+      (0 pair : Root45Integration left right) ->
+      EndpointHistory (fst fixtureDictionaries) (snd fixtureDictionaries) left right
+    finish pair = closeEndpointHistory (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (extended45Endpoints pair) (actualGenerations (extended45History pair))
