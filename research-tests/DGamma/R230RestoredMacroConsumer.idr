@@ -105,3 +105,45 @@ restoredMacroRootRoundTrip = consume restoredMacroRootZero restoredRenamedMacro
                   (returned ** (_, returnedTag, backwardStamp)) =>
                     (finalState ** reached ** rho ** pi ** arrived ** returned **
                       (forwardStamp, backwardStamp, arrivedTag, returnedTag))
+
+||| Read the right Begin from the selected reached window, where the layout
+||| puts it at cut two; the original window opens at cut four. Its occurrence
+||| is built from the returned dependent decomposition, not an action search.
+export
+0 restoredMacroNativeRightOpening :
+  (finalState : SystemState Nat R45Key R45Value Unit String **
+    reached : Transitions (restoredIndependentState 0) finalState **
+    opening : LocatedActionOccurrence (LBegin 1) reached **
+    (locatedActionOrdinal opening = 2,
+     transitionTag (locatedTransition opening) = LBeginTag,
+     transitionCount (traceBeforeBlock (restoredIndependentBlocks 1 (There Here))) = 4))
+restoredMacroNativeRightOpening = consume restoredRenamedMacro
+  where
+    0 consume : legacyNominalMacroResult r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
+      (restoredIndependentTrace False) restoredIndependentDecomposition
+      restoredIndependentBundle restoredIndependentSafety ->
+      (finalState : SystemState Nat R45Key R45Value Unit String **
+        reached : Transitions (restoredIndependentState 0) finalState **
+        opening : LocatedActionOccurrence (LBegin 1) reached **
+        (locatedActionOrdinal opening = 2,
+         transitionTag (locatedTransition opening) = LBeginTag,
+         transitionCount (traceBeforeBlock (restoredIndependentBlocks 1 (There Here))) = 4))
+    consume (finalState ** reached ** windows ** rightMember ** leftMember ** rho ** pi **
+      (_, _, layout, _, _, _, _)) =
+        attach reached (decomposedBlock windows 1 rightMember) (sym (equalPrefixLength layout))
+      where
+        0 attach : {end : SystemState Nat R45Key R45Value Unit String} ->
+          (actual : Transitions (restoredIndependentState 0) end) ->
+          (window : LocatedOpenEpisodeBlock Nat R45Key Unit String R45Value r45NameEq r45KeyEq 1 actual) ->
+          transitionCount (traceBeforeBlock window) = 2 ->
+          (finalState : SystemState Nat R45Key R45Value Unit String **
+            reached : Transitions (restoredIndependentState 0) finalState **
+            opening : LocatedActionOccurrence (LBegin 1) reached **
+            (locatedActionOrdinal opening = 2,
+             transitionTag (locatedTransition opening) = LBeginTag,
+             transitionCount (traceBeforeBlock (restoredIndependentBlocks 1 (There Here))) = 4))
+        attach {end} actual window exact =
+          (end ** actual ** MkLocatedActionOccurrence (blockPreStart window) (blockStart window)
+            (traceBeforeBlock window) (beginTransition (blockOpening window))
+            (appendTransitions (blockBody window) (traceAfterBlock window)) Refl (blockDecomposition window) **
+            (exact, Refl, Refl))
