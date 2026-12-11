@@ -19,3 +19,15 @@ contextRaiseSite head (O19SiteBefore member) = O19SiteBefore (There member)
 contextRaiseSite head O19SiteRight = O19SiteRight
 contextRaiseSite head O19SiteLeft = O19SiteLeft
 contextRaiseSite head (O19SiteAfter member) = O19SiteAfter member
+
+||| Position alone selects the native band. Equal labels are not conflated.
+public export
+0 contextSite : {name : Type} -> (front : List name) -> (left, right : name) ->
+  (back : List name) -> {actor : name} -> Elem actor (front ++ (right :: left :: back)) ->
+  O19SwapSite front left right back actor
+contextSite [] left right back Here = O19SiteRight
+contextSite [] left right back (There Here) = O19SiteLeft
+contextSite [] left right back (There (There member)) = O19SiteAfter member
+contextSite (head :: rest) left right back Here = O19SiteBefore Here
+contextSite (head :: rest) left right back (There member) =
+  contextRaiseSite head (contextSite rest left right back member)
