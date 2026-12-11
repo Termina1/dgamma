@@ -52,3 +52,21 @@ rootGuardForEntries {name} {key} {world} {error} {value} keyEq provision [] _ = 
 rootGuardForEntries {name} {key} {world} {error} {value} keyEq provision (Bind n fiber :: rest) each =
   boolAndCong (each (Bind n fiber) Here)
     (rootGuardForEntries {name} {key} {world} {error} {value} keyEq provision rest (\entry, later => each entry (There later)))
+
+||| Transport actual fresh-name absence along explicit coverage of target keys by original keys.
+export
+0 rootCutAbsent :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (root : name) -> (source, target : Registry name key value world error) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing ->
+  ((n : name) -> Elem n (bindingKeys (bindings target)) -> Elem n (bindingKeys (bindings source))) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} root target = Nothing
+rootCutAbsent {name} {key} {world} {error} {value} nameEq root
+  (MkCoeffectContext source uniqueSource) (MkCoeffectContext target uniqueTarget) absent covers =
+  consume (lookupEntries @{nameEq} {value = FiberAt name key value world error} root target) Refl
+  where
+    0 consume : (observed : Maybe (Fiber name key value world error)) ->
+      lookupEntries @{nameEq} {value = FiberAt name key value world error} root target = observed -> observed = Nothing
+    consume Nothing _ = Refl
+    consume (Just fiber) checked = void (lookupNothingNotElem @{nameEq} root source absent
+      (covers root (lookupJustElem @{nameEq} root target fiber checked)))
