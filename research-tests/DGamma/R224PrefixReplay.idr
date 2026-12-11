@@ -48,3 +48,16 @@ replayAfterLiteralPrefix nameEq keyEq cut anchor firstWord secondWord suffixWord
       Just second => case macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd second) suffixWord of
         Nothing => Nothing
         Just suffix => Just (MkLiteralPrefixReplay first second suffix)
+
+||| Reattach the exact anchor. All remaining transitions belong to the
+||| three observed successful evaluator calls, in order.
+public export
+literalPrefixReached :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut : SystemState name key value world error} ->
+  (anchor : Transitions initial cut) -> {firstWord, secondWord, suffixWord : List (Action name key value world error)} ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor firstWord secondWord suffixWord) ->
+  Transitions initial (alignedReplayEnd (replaySuffix reached))
+literalPrefixReached anchor reached = appendTransitions anchor
+  (appendTransitions (alignedReplayTrace (replayFirst reached))
+    (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached))))
