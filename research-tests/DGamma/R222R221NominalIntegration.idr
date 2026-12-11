@@ -95,3 +95,38 @@ RenamedMacroSourceProducerObligation =
        LTE (transitionCount (traceBeforeBlock (decomposedBlock reachedBlocks (actorLeft swap) leftMember)) +
             actorBlockTransitionCount (decomposedBlock reachedBlocks (actorLeft swap) leftMember)) (locatedActionOrdinal hit) ->
        macroRenameAction (renameBackward rho) a = a))
+
+||| Eliminate a hypothetical opaque producer at an original input. The
+||| continuation reads the actual selections returned by that application.
+export
+0 elimRenamedMacroSourceProducer :
+  {name, key, world, error, answer : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} ->
+  (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} ->
+  (original : Transitions initial sourceFinal) ->
+  (sourceBlocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder original) ->
+  (sourcePremises : ReplayInvariantBundle name key world error value protocol nameEq keyEq original) ->
+  (0 unique : UniqueRawNameInsertions name key world error value nameEq keyEq original) ->
+  (safe : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap original sourceBlocks sourcePremises) ->
+  (0 producer : RenamedMacroSourceProducerObligation) ->
+  (0 consume : (reachedFinal : SystemState name key value world error) ->
+    (reached : Transitions initial reachedFinal) ->
+    (reachedBlocks : ActorBlockDecomposition name key world error value nameEq keyEq targetOrder reached) ->
+    (rightMember : Elem (actorRight swap) targetOrder) -> (leftMember : Elem (actorLeft swap) targetOrder) ->
+    (rho : NameBijection name) -> (pi : NameBijection Nat) ->
+    ReplayInvariantBundle name key world error value protocol nameEq keyEq reached ->
+    MacroBoundaryKernel name key world error value nameEq keyEq rho pi original reached ->
+    MacroAdjacentLayout name key world error value nameEq keyEq
+      (decomposedBlock sourceBlocks (actorLeft swap) (safetyLeftInOrder safe))
+      (decomposedBlock sourceBlocks (actorRight swap) (safetyRightInOrder safe))
+      (decomposedBlock reachedBlocks (actorRight swap) rightMember)
+      (decomposedBlock reachedBlocks (actorLeft swap) leftMember) pi -> answer) ->
+  answer
+elimRenamedMacroSourceProducer nameEq keyEq protocol swap original sourceBlocks sourcePremises unique safe producer consume =
+  case producer nameEq keyEq protocol swap original sourceBlocks sourcePremises unique safe of
+    (reachedFinal ** reached ** reachedBlocks ** rightMember ** leftMember ** rho ** pi **
+      (bundle, kernel, layout, _, _, _, _)) =>
+        consume reachedFinal reached reachedBlocks rightMember leftMember rho pi bundle kernel layout
