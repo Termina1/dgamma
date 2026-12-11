@@ -80,3 +80,21 @@ export
   NativeLegacyStages run
 legacySingletonNativeStages (LegacyMacroNext step (LegacyMacroDone done)) derivation =
   NativeStagesNext derivation (NativeStagesDone done)
+
+||| Return the actual original stage and the exact callback outcome at each arbitrary effect input.
+export
+0 readNativeLegacyStage :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coords : NameBijection Nat} ->
+  {run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coords} ->
+  (supported : NativeLegacyStages run) ->
+  (actor : name) -> (stage : IteratorStage name key world error value actor target) ->
+  (origin : IteratorStage name key world error value actor source ** (input : EffectState name key value world) ->
+    iteratorStageOutcome stage input = iteratorStageOutcome origin input)
+readNativeLegacyStage supported actor stage =
+  (replayIteratorStageOrigin (nativeLegacyStageFold supported) actor stage **
+    replayIteratorOutcomePreserved (nativeLegacyStageFold supported) actor stage)
