@@ -95,3 +95,11 @@ returnedReadyRoster = restoreOrder siblingReturned siblingReturnedWord
       {p = LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
         (fst fixtureDictionaries) 0 (registry (siblingState 10))}
       found (reorderedRoster (nativeReturn normalized))
+
+||| Literal inputs on the two independently reached release paths.
+||| The right index is the projection of R45's native R44 return.
+export
+0 actualBaseExternal : SameExternalOrchestration (fst fixtureDictionaries)
+  (appendTransitions siblingPrefix (releaseRouteTrace siblingOriginalRoute))
+  (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
+actualBaseExternal = literalAtReadyRoutes siblingOriginalRoute siblingBARoute returnedReadyRoster
