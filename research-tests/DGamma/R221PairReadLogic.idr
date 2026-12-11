@@ -98,3 +98,83 @@ r221PairNativeRow before nameEq keyEq (LAdvance actor) LFinishTag (PairFinish ex
       Just (setEffectTable @{nameEq} selected emptyContext origin)
     clearAt selected found (MkEffectState ambient tables) = rewrite found in
       rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables selected)) in Refl
+
+||| Complete row law for every Eq.54 generator justified by native reads:
+||| actual forwards, iterator forwards, and the actual yielded inverses.
+export
+0 r221PairGeneratorRows : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> R221PairReadSpine trace ->
+  (actor : Nat) -> (generator : TraceEffectGenerator Nat ToyKey ToyRuntime String ToyValue actor trace) ->
+  TotalRowMap Nat ToyKey ToyRuntime ToyValue actor (traceGeneratorMap generator)
+r221PairGeneratorRows {trace} reads actor generator = classify actor generator
+  where
+    0 projectsYield : {owner : Nat} ->
+      (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue owner trace) ->
+      (origin, next : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+      (undo : PartialEffectMap Nat ToyKey ToyValue ToyRuntime) ->
+      (continuation : IteratorContinuation ToyKey ToyValue ToyRuntime String) ->
+      iteratorStageOutcome stage origin = Just (IteratorYielded next undo continuation) ->
+      iteratorStageEffect stage origin = Just (next, undo, continuation)
+    projectsYield (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach)
+      origin next undo continuation seen = rewrite seen in Refl
+
+    0 stageRuns : {owner : Nat} ->
+      (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue owner trace) ->
+      (semantics : ProvisionStageSemantics stage) -> (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+      iteratorStageEffect stage origin = Just
+        (setEffectTable @{stageNameEq semantics} owner emptyContext origin,
+         yieldedInverseEffectMap (stageNameEq semantics) (stageKeyEq semantics) owner toyEmptySpec id,
+         MkIteratorContinuation {deps = []} {provision = toyEmptySpec} [])
+    stageRuns stage semantics origin = projectsYield stage origin _ _ _ (stageEvaluates semantics origin)
+
+    0 forwardProject : {owner : Nat} ->
+      (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue owner trace) ->
+      (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+      traceGeneratorMap (IteratorForwardGenerator stage) origin =
+        map (\(next, undo, continuation) => next) (iteratorStageEffect stage origin)
+    forwardProject (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach) origin = Refl
+
+    0 inverseProject : {owner : Nat} ->
+      (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue owner trace) ->
+      (yieldOrigin, probe, next : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+      (undo : PartialEffectMap Nat ToyKey ToyValue ToyRuntime) ->
+      (continuation : IteratorContinuation ToyKey ToyValue ToyRuntime String) ->
+      iteratorStageEffect stage yieldOrigin = Just (next, undo, continuation) ->
+      traceGeneratorMap (IteratorYieldedGenerator stage yieldOrigin) probe = undo probe
+    inverseProject (StageFromAdvance ne ke _ tag checked location fiber found remaining acc view life step rest reach)
+      yieldOrigin probe next undo continuation seen = rewrite seen in Refl
+
+    0 inverseClears : (nameEq : DecEq Nat) -> (keyEq : DecEq ToyKey) -> (owner : Nat) ->
+      (probe : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+      yieldedInverseEffectMap nameEq keyEq owner toyEmptySpec id probe =
+        Just (setEffectTable @{nameEq} owner emptyContext probe)
+    inverseClears nameEq keyEq owner (MkEffectState ambient tables) =
+      rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables owner)) in Refl
+
+    0 forwardRow : {owner : Nat} ->
+      (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue owner trace) ->
+      (semantics : ProvisionStageSemantics stage) ->
+      TotalRowMap Nat ToyKey ToyRuntime ToyValue owner (traceGeneratorMap (IteratorForwardGenerator stage))
+    forwardRow stage semantics = totalRowCongruence
+      (\origin => trans (forwardProject stage origin)
+        (cong (map (\(next, undo, continuation) => next)) (stageRuns stage semantics origin)))
+      (totalRowWrite (stageNameEq semantics) _ (const emptyContext))
+
+    0 inverseRow : {owner : Nat} ->
+      (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue owner trace) ->
+      (semantics : ProvisionStageSemantics stage) ->
+      (yieldOrigin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+      TotalRowMap Nat ToyKey ToyRuntime ToyValue owner (traceGeneratorMap (IteratorYieldedGenerator stage yieldOrigin))
+    inverseRow stage semantics yieldOrigin = totalRowCongruence
+      (\probe => trans (inverseProject stage yieldOrigin probe _ _ _ (stageRuns stage semantics yieldOrigin))
+        (inverseClears (stageNameEq semantics) (stageKeyEq semantics) _ probe))
+      (totalRowWrite (stageNameEq semantics) _ (const emptyContext))
+
+    0 classify : (owner : Nat) -> (which : TraceEffectGenerator Nat ToyKey ToyRuntime String ToyValue owner trace) ->
+      TotalRowMap Nat ToyKey ToyRuntime ToyValue owner (traceGeneratorMap which)
+    classify owner (ActualForwardGenerator before afterState ne ke action tag checked location matches) =
+      case matches of
+        Refl => r221PairNativeRow before ne ke action tag
+          (r221PairReadAt (Fired {before} {afterState} ne ke action tag checked) reads location)
+    classify owner (IteratorForwardGenerator stage) = forwardRow stage (observeProvisionStage (r221ProvisionReads reads) stage)
+    classify owner (IteratorYieldedGenerator stage origin) = inverseRow stage (observeProvisionStage (r221ProvisionReads reads) stage) origin
