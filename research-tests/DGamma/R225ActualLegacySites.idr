@@ -62,3 +62,32 @@ legacyActualCursorPull nameEq keyEq protocol swap source blocks premises safety 
       (o19CartesianActualBlocksSites nameEq keyEq protocol swap source blocks premises safety unique
       (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
       (legacyBlocks (actorRight swap) (safetyRightInOrder safety))))
+
+||| All four proved coordinate bands on the real computed cursor, not
+||| an arbitrary trace or a supplied row word.
+export
+0 legacyActualCursorCoordinates :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  LegacyColumnCoordinates (legacyChainCoordinates (cursorDerivation (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+      (legacyBlocks (actorRight swap) (safetyRightInOrder safety))))))
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
+legacyActualCursorCoordinates nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks =
+  legacyColumnCoordinatesFromPull (legacyChainCoordinates (cursorDerivation (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+      (legacyBlocks (actorRight swap) (safetyRightInOrder safety))))))
+    (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))
+    (actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))
+    (legacyActualCursorPull nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
