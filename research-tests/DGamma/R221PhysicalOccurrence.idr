@@ -135,3 +135,31 @@ r221TransportForward ab ba rename positions count select source = case r221Occur
             (target ** (sameOrdinal, sameTag)) =>
               (target ** (trans sameOrdinal (trans atTarget (cong (renameForward positions) (trans sameIndex atPhysical))),
                 trans sameTag (trans (sym tags) (sym (cong snd payload)))))
+
+||| The reverse query uses the paired producer's actual inverse cell, and
+||| identifies the supplied target by coordinate on the native target spine.
+export
+0 r221TransportBackward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {size : Nat} -> (ab : Transitions first leftEnd) -> (ba : Transitions first rightEnd) ->
+  (rename : Action name key value world error -> Action name key value world error) ->
+  (positions : NameBijection Nat) -> transitionCount ba = size ->
+  ((slot : Fin size) ->
+    (R221PhysicalCell ab ba rename positions (renameBackward positions (finToNat slot)),
+     renameForward positions (renameBackward positions (finToNat slot)) = finToNat slot)) ->
+  {action : Action name key value world error} -> (target : LocatedActionOccurrence action ba) ->
+  (source : LocatedActionOccurrence (rename action) ab **
+    (locatedActionOrdinal source = renameBackward positions (locatedActionOrdinal target),
+     transitionTag (locatedTransition source) = transitionTag (locatedTransition target)))
+r221TransportBackward ab ba rename positions count select target = case r221OccurrenceFin ba target of
+  (physical ** atPhysical) => case r221FinAtCount count physical of
+    (slot ** sameIndex) => case select slot of
+      ((left ** right ** origin ** representative ** (atSource, atTarget, _, _, actionBackward, tags)), returns) =>
+        case r221SameSlotPayload ba target representative
+          (sym (trans atTarget (trans returns (trans sameIndex atPhysical)))) of
+          payload => case r221RelabelLocation ab origin
+            (sym (trans (cong (rename . fst) payload) actionBackward)) of
+            (source ** (sameOrdinal, sameTag)) =>
+              (source ** (trans sameOrdinal (trans atSource (cong (renameBackward positions) (trans sameIndex atPhysical))),
+                trans sameTag (trans tags (sym (cong snd payload)))))
