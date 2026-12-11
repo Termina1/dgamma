@@ -111,3 +111,24 @@ r220BAPlan = (cut 18 ** licensedAppend r213PairPrefix (licensedAppend first seco
         (LicensedHead {next = cut 16} (OInsert 2 Root providerComponent) OInsertTag Refl (1 ** Refl)
           (LicensedHead {next = cut 17} (ORetire 2) ORetireTag Refl ()
             (LicensedHead {next = cut 18} (ORemove 2) ORemoveTag Refl () LicensedEnd))))
+
+||| Keep the initial actors, their children, and every other name fixed.
+||| The two forced provision roots alone exchange raw names in BA origin order.
+public export
+0 r220NameSwap : NameBijection Nat
+r220NameSwap = MkNameBijection swap swap inverse inverse
+  where
+    swap : Nat -> Nat
+    swap 2 = 6
+    swap 6 = 2
+    swap n = n
+
+    0 inverse : (n : Nat) -> swap (swap n) = n
+    inverse 0 = Refl
+    inverse 1 = Refl
+    inverse 2 = Refl
+    inverse 3 = Refl
+    inverse 4 = Refl
+    inverse 5 = Refl
+    inverse 6 = Refl
+    inverse (S (S (S (S (S (S (S n))))))) = Refl
