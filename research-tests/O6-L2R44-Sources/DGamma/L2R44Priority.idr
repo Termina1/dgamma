@@ -125,3 +125,19 @@ rankedSupportAgrees probe left right uniqueL uniqueR intoRight intoLeft =
   trans (rankedSupportValue probe left)
     (trans (cong (firstSupported probe) (rankedSourceWordsAgree left right uniqueL uniqueR intoRight intoLeft))
       (sym (rankedSupportValue probe right)))
+
+||| Completeness of the returned option with original membership attached.
+export
+0 rankedSupportComplete : {payload : Nat -> Type} ->
+  (probe : (actor : Nat) -> Maybe (payload actor)) -> (word : List Nat) -> (actor : Nat) ->
+  (0 present : Elem actor word) -> (0 supported : IsJust (probe actor)) -> IsJust (rankedFirstSupported probe word)
+rankedSupportComplete {payload} probe word actor present supported =
+  keep (rankedFirstSupported probe word) Refl
+  where
+    0 keep : (seen : Maybe (Subset (DPair Nat payload) (\hit => Elem (fst hit) word))) ->
+      (0 found : rankedFirstSupported probe word = seen) -> IsJust (rankedFirstSupported probe word)
+    keep Nothing found = absurd (replace {p = IsJust}
+      (trans (sym (rankedSupportValue probe word)) (cong (map (\(Element hit _) => hit)) found))
+      (firstSupportedComplete probe (rankedActors (rankReleaseWord word)) actor
+        (returnedOrderMember (rankProgram (rankReleaseWord word)) present) supported))
+    keep (Just _) found = replace {p = IsJust} (sym found) ItIsJust
