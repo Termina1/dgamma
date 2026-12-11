@@ -220,3 +220,20 @@ export
 macroTypedBirth {right} {n} f p image = case r221RelabelLocation right (arrivedOccurrence image) (arrivedLabel image) of
   (target ** (same, tag)) => (target ** (same, trans tag (arrivedTag image),
     cong (MkRegistrationGeneration (f n)) (sym (trans same (arrivedOrdinal image)))))
+
+export
+0 macroForwardBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, l, r : SystemState name key value world error} ->
+  {left : Transitions first l} -> {right : Transitions first r} ->
+  (names : NameBijection name) -> (coords : NameBijection Nat) ->
+  (edge : MacroOccurrenceTransport name key world error value names coords left right) ->
+  {n : name} -> {parent : Parent name} -> {c : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert n parent c) left) ->
+  (target : LocatedActionOccurrence (OInsert (renameForward names n)
+    (macroRenameParent (renameForward names) parent) c) right **
+    (locatedActionOrdinal target = locatedActionOrdinal (arrivedOccurrence (toMacroRight edge birth)),
+     transitionTag (locatedTransition target) = transitionTag (locatedTransition birth),
+     generationForward (macroGenerationMap names coords) (locatedRegistrationGeneration birth) =
+       locatedRegistrationGeneration target))
+macroForwardBirth names coords edge birth =
+  macroTypedBirth (renameForward names) (renameForward coords) (toMacroRight edge birth)
