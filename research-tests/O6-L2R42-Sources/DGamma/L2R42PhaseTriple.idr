@@ -112,3 +112,25 @@ anchoredPlansSameWord anchor planL planR uniqueL uniqueR intoRight intoLeft = co
         (\same => pickedMissingChosen (anchorOccurrence fromPlan) unique
           (replace {p = \n => Elem n (unrankedPeers fromPlan)} same (originalOrderMember (rankProgram (rankedPeers fromPlan)) present)))
         (forward item (pickedRetainedMember (anchorOccurrence fromPlan) (originalOrderMember (rankProgram (rankedPeers fromPlan)) present))))
+
+||| The raw third child has no provision in common with Root4. Choosing
+||| it really yields Nothing, rather than inventing a forced phase.
+export
+0 keylessTripleAnchorUnsupported : normalizeAnchoredRelease
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 3 4 (anchorComponent True) () (registry (tripleCut 2))
+  rawThreeRosterStem tripleOriginal originalTripleRoster tripleReleaseSourceValid rawBeforeRosterQuiet = Nothing
+keylessTripleAnchorUnsupported = replace
+  {p = \decision => applyAnchoredWordCandidate
+    (fst fixtureDictionaries) (snd fixtureDictionaries) 0 3 4 (anchorComponent True) () (registry (tripleCut 2))
+    rawThreeRosterStem tripleOriginal originalTripleRoster tripleReleaseSourceValid rawBeforeRosterQuiet decision = Nothing}
+  (sym (anchorPlanOnPick (fst fixtureDictionaries) 3 [1,2,3] [1,2] (PickSkip 1 (PickSkip 2 PickFront)) pickedThird)) Refl
+  where
+    0 notTwo : Not (the Nat 3 = 2)
+    notTwo Refl impossible
+    0 notOne : Not (the Nat 3 = 1)
+    notOne Refl impossible
+    0 pickedLast : pickRelease (fst fixtureDictionaries) 3 [2,3] = Yes ([2] ** PickSkip 2 PickFront)
+    pickedLast = pickReleasePastHead (fst fixtureDictionaries) 3 2 [3] [] PickFront notTwo
+      (pickReleaseAtHead (fst fixtureDictionaries) 3 [])
+    0 pickedThird : pickRelease (fst fixtureDictionaries) 3 [1,2,3] = Yes ([1,2] ** PickSkip 1 (PickSkip 2 PickFront))
+    pickedThird = pickReleasePastHead (fst fixtureDictionaries) 3 1 [2,3] [2] (PickSkip 2 PickFront) notOne pickedLast
