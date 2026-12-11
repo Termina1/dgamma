@@ -55,3 +55,35 @@ fixedRootInputsMatch ne ke (RootStep root comp checkedL tailL) (RootStep _ _ che
     (Fired ne ke (OInsert root Root comp) OInsertTag checkedL) (rootRouteTrace tailL) (RootInsertStep Refl)
     (Fired ne ke (OInsert root Root comp) OInsertTag checkedR) (rootRouteTrace tailR) (RootInsertStep Refl)
     Refl Refl (fixedRootInputsMatch ne ke tailL tailR)
+
+||| Read the actual root tail, proving every skipped physical Remove
+||| internal using the very ready leaf at its source registry.
+export
+0 stripReadyReleaseInputs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (ambient : world) ->
+  (source : Registry name key value world error) -> {children : List name} ->
+  {roots : List (name, Component key value world error)} -> {final : SystemState name key value world error} ->
+  (run : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots final) ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source children ->
+  (cut : SystemState name key value world error **
+    rootRun : RootRoute {name} {key} {world} {error} {value} ne ke roots cut final **
+    SameExternalOrchestration {name} {key} {world} {error} {value} ne (releaseRouteTrace run) (rootRouteTrace rootRun))
+stripReadyReleaseInputs ne ke owner ambient source (ReleasesDone reached) LeafRosterEnd =
+  (MkSystemState ambient source ** reached ** sameExternalOrchestrationReflexiveSpike ne (rootRouteTrace reached))
+stripReadyReleaseInputs {name} {key} {world} {error} {value} ne ke owner ambient source
+    (ReleaseStep child checked tail) (LeafRosterMore ready absent others) =
+  case stripReadyReleaseInputs ne ke owner ambient (deleteBinding @{ne} child source) tail
+    (rosterAfterDelete ne owner child source absent others) of
+    (cut ** rootRun ** witness) => (cut ** rootRun ** SkipLeftInternal remove (releaseRouteTrace tail) excluded witness)
+  where
+    0 remove : Transition (MkSystemState {name} {key} {world} {error} {value} ambient source)
+      (MkSystemState ambient (deleteBinding @{ne} child source))
+    remove = Fired ne ke (ORemove child) ORemoveTag checked
+    0 oppositeRole : (0 clash : ChildOf owner = Root) -> Void
+    oppositeRole Refl impossible
+    0 excluded : RootOrchestrationStep ne remove -> Void
+    excluded (RootInsertStep label) = case label of Refl impossible
+    excluded (RootRetireStep _ _ _ label) = case label of Refl impossible
+    excluded (RootRemoveStep fiber physical role label) = case label of
+      Refl => oppositeRole (trans (sym (leafParent ready))
+        (trans (cong fiberParent (justInjective (trans (sym (leafFound ready)) physical))) role))
