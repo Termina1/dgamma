@@ -198,3 +198,34 @@ export
   LocatedGeneratedRegistration child parent component target -> LocatedGeneratedRegistration child parent component source
 legacyMacroOldGeneratedOrigin run occurrence = legacyOldGeneratedFromAction
   (returnedChildBirth (legacyGeneratedBackChain run (generatedRegistrationActionOccurrence occurrence)))
+
+||| R6 node-origin law, migrated to the macro step carrier, on the very
+||| same old nominal generated-registration argument and result types. It
+||| uses the tail origin in its native state before reading the head.
+export
+0 legacyMacroOldStepGeneratedOriginExact :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, between, after : List name} ->
+  {swap : AdjacentActorOrderSwap name before between} -> {restOrder : CertifiedActorPermutation name between after} ->
+  {initial, sourceLast, middleLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {middle : Transitions initial middleLast} -> {target : Transitions initial targetLast} ->
+  {left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source} ->
+  {right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source} ->
+  {local, later : NameBijection Nat} ->
+  (step : LegacyCursorLayoutResult name key world error value nameEq keyEq protocol swap source middle left right local) ->
+  (rest : LegacyMacroReplay name key world error value nameEq keyEq protocol restOrder middle target later) ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  (occurrence : LocatedGeneratedRegistration child parent component target) ->
+  legacyMacroOldGeneratedOrigin (LegacyMacroNext step rest) occurrence =
+    legacyOldGeneratedFromAction (returnedChildBirth (legacyGeneratedBackStep step
+      (generatedRegistrationActionOccurrence (legacyMacroOldGeneratedOrigin rest occurrence))))
+legacyMacroOldStepGeneratedOriginExact {child} {parent} {component} {middle} step rest occurrence =
+  trans (cong legacyOldGeneratedFromAction
+      (legacyMacroStepGeneratedOriginExact step rest (generatedRegistrationActionOccurrence occurrence)))
+    (cong (\tailBirth => legacyOldGeneratedFromAction (returnedChildBirth (legacyGeneratedBackStep step tailBirth)))
+      (sym (viewCoherent (returnedChildBirth (legacyGeneratedBackChain rest (generatedRegistrationActionOccurrence occurrence))))))
+  where
+    0 viewCoherent : (birth : LocatedActionOccurrence (OInsert child (ChildOf parent) component) middle) ->
+      generatedRegistrationActionOccurrence (legacyOldGeneratedFromAction birth) = birth
+    viewCoherent (MkLocatedActionOccurrence before after earlier edge later labelled decomposition) = Refl
