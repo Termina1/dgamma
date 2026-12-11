@@ -92,3 +92,15 @@ cut16RightBlock = MkLocatedOpenEpisodeBlock (r213PairCut 10) (r213PairCut 11) (r
   (ActorWithForcedRoots (licensedTrace r213PairRightCore) (fst r213PairRightGrammar) cut16RightFirst cut16RightGrammar)
   cut16RightSuffix (noEarlierLifecycle r213PairRightBlock) cut16RightNoLater
   (blockActiveAtFinal r213PairRightBlock) Refl
+
+||| At the selected right cut, actual owner 0 remains active and root 2 is
+||| already installed. No claim that this intermediate registry is globally quiet.
+public export
+0 cut16RightBoundary :
+  (transitionCount (traceBeforeBlock cut16RightBlock) = 10,
+   S (transitionCount (blockBody cut16RightBlock)) = 6,
+   transitionCount (traceAfterBlock cut16RightBlock) = 2,
+   supportedActiveAt @{the (DecEq Nat) %search} 0 (blockEnd cut16RightBlock) = True,
+   lookupFiber @{the (DecEq Nat) %search} 2 (registry (blockEnd cut16RightBlock)) =
+     Just (freshFiber providerComponent Root))
+cut16RightBoundary = (Refl, Refl, Refl, Refl, Refl)
