@@ -31,3 +31,10 @@ Root45HealthAt (_ ** _ ** _ ** _ ** stage ** _) =
     noFailedFibers (afterOriginalLeaf (root5InRoot45 stage)) = True),
    (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (afterReachedLeaf (root5InRoot45 stage)) = True,
     noFailedFibers (afterReachedLeaf (root5InRoot45 stage)) = True))
+
+||| The original and returned endpoints each use their OWN Root45Cells.
+export
+0 checkRoot45HealthPair : (0 evidence : Root45Evidence) -> Root45HealthAt evidence
+checkRoot45HealthPair (_ ** _ ** _ ** run ** stage ** _) =
+  (root45RegistryChecks (afterOriginalLeaf (root5InRoot45 stage)) (originalRoot45Cells run stage),
+   root45RegistryChecks (afterReachedLeaf (root5InRoot45 stage)) (reachedRoot45Cells run stage))
