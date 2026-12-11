@@ -37,3 +37,13 @@ r221BALifecycleCoverage = require
       isJust observed = True -> LifecycleActorsCovered [0,4] (licensedTrace (snd r220BAPlan))
     require Nothing positive = case positive of Refl impossible
     require (Just evidence) positive = evidence
+
+||| Both exact owning prefixes and whole attached bodies have the intended
+||| native lengths. The open edge is additional to the seven-edge body.
+export
+0 r221BABlockPositions :
+  (transitionCount (traceBeforeBlock r221BABlock0) = 2,
+   transitionCount (blockBody r221BABlock0) = 7,
+   transitionCount (traceBeforeBlock r221BABlock4) = 10,
+   transitionCount (blockBody r221BABlock4) = 7)
+r221BABlockPositions = (Refl, Refl, Refl, Refl)
