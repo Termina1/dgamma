@@ -52,3 +52,12 @@ public export
   {ambient = ()} {source = registry (tripleCut 2)} {roots = [(5, anchorComponent False)]}
   {initial = registeredState 0} rawThreeRosterStem [1,2,3] (tripleCut 7)
 r30Presentation = MkReadyReleaseSource tripleOriginal originalTripleRoster tripleReleaseSourceValid rawBeforeRosterQuiet
+
+||| R41 already computed the reversed native route and rebuilt roster.
+||| This is its actual return, not a reconstruction from the word [3,2,1].
+public export
+0 r41Presentation : ReadyReleaseSource (fst fixtureDictionaries) (snd fixtureDictionaries) 0 4 (anchorComponent True)
+  {ambient = ()} {source = registry (tripleCut 2)} {roots = [(5, anchorComponent False)]}
+  {initial = registeredState 0} rawThreeRosterStem [3,2,1] (destination actualTripleReversed)
+r41Presentation = MkReadyReleaseSource (reorderedRoute actualTripleReversed) (reorderedRoster actualTripleReversed)
+  tripleReleaseSourceValid rawBeforeRosterQuiet
