@@ -115,3 +115,26 @@ lockstepRootStep {nameEq} {r} a (RootRetireStep {n} f found root isRetire) =
   RootRetireStep {nameEq} {transition = r} {n} f found root (trans (sym a) isRetire)
 lockstepRootStep {nameEq} {r} a (RootRemoveStep {n} f found root isRemove) =
   RootRemoveStep {nameEq} {transition = r} {n} f found root (trans (sym a) isRemove)
+
+||| Retarget just the right side of a literal external match. Internal edges
+||| are skipped on the actual reached trace only if the corresponding edge
+||| is internal at the common prestate. Matched external labels stay literal.
+export
+0 lockstepLiteralRight :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} ->
+  {otherFirst, otherEnd, first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {other : Transitions otherFirst otherEnd} -> {left : Transitions first leftEnd} ->
+  {right : Transitions first rightEnd} ->
+  NativeLockstep left right -> SameExternalOrchestration nameEq other left ->
+  SameExternalOrchestration nameEq other right
+lockstepLiteralRight NativeTogetherEnd SameExternalOrchestrationEnd = SameExternalOrchestrationEnd
+lockstepLiteralRight paired (SkipLeftInternal edge rest internal later) =
+  SkipLeftInternal edge rest internal (lockstepLiteralRight paired later)
+lockstepLiteralRight (NativeTogether l r ls rs a t tails) (SkipRightInternal _ _ internal later) =
+  SkipRightInternal r rs (\found => internal (lockstepRootStep {l = r} {r = l} (sym a) found))
+    (lockstepLiteralRight tails later)
+lockstepLiteralRight (NativeTogether l r ls rs a t tails)
+  (MatchExternalInput label edge rest root _ _ pairedRoot al ar later) =
+    MatchExternalInput label edge rest root r rs (lockstepRootStep a pairedRoot)
+      al (trans (sym a) ar) (lockstepLiteralRight tails later)
