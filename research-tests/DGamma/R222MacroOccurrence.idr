@@ -191,3 +191,12 @@ macroGenerationMap names coords = MkRegistrationGenerationBijection
     (renameLeftInverse names n) (renameLeftInverse coords k))
   (\(MkRegistrationGeneration n k) => cong2 MkRegistrationGeneration
     (renameRightInverse names n) (renameRightInverse coords k))
+
+export
+0 macroGenerationComposition : {name : Type} ->
+  (n, m : NameBijection name) -> (p, q : NameBijection Nat) -> (gen : RegistrationGeneration name) ->
+  (generationForward (macroGenerationMap (composeNameBijection n m) (composeNameBijection p q)) gen =
+    generationForward (composeGenerationBijection (macroGenerationMap n p) (macroGenerationMap m q)) gen,
+   generationBackward (macroGenerationMap (composeNameBijection n m) (composeNameBijection p q)) gen =
+    generationBackward (composeGenerationBijection (macroGenerationMap n p) (macroGenerationMap m q)) gen)
+macroGenerationComposition n m p q (MkRegistrationGeneration x k) = (Refl, Refl)
