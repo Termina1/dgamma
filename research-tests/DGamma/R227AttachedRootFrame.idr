@@ -89,3 +89,31 @@ rootCutDisjoint {name} {key} {world} {error} {value} keyEq provision source targ
       (old ** (oldMember, same)) =>
         replace {p = \declared => not (provisionOverlap @{keyEq} provision declared) = True}
           (sym same) (rootGuardAtEntry {name} {key} {world} {error} {value} keyEq provision (bindings source) old oldMember original)
+
+||| Native licensing at an alternative cut from the actual original root edge and independently specified frames.
+export
+0 sourceRootAtFramedCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root : name) -> (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) -> {middle, finish : SystemState name key value world error} ->
+  (step : Transition (MkSystemState ambient source) middle) -> (rest : Transitions middle finish) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions step rest) ->
+  transitionAction step = OInsert root Root component ->
+  (targetWorld : world) -> (target : Registry name key value world error) ->
+  ((n : name) -> Elem n (bindingKeys (bindings target)) -> Elem n (bindingKeys (bindings source))) ->
+  ((entry : Binding name (FiberAt name key value world error)) -> Elem entry (bindings target) ->
+    (original : Binding name (FiberAt name key value world error) ** (Elem original (bindings source),
+      rootEntryProvision {name} {key} {world} {error} {value} entry = rootEntryProvision {name} {key} {world} {error} {value} original))) ->
+  registryWellFormed {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (MkSystemState targetWorld target) = True ->
+  CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag
+sourceRootAtFramedCut {name} {key} {world} {error} {value} nameEq keyEq root component ambient source
+  step rest aligned labelled targetWorld target coversKeys coversProvisions wellFormed =
+  license (sourceRootPlan nameEq keyEq root component ambient source step rest aligned labelled)
+  where
+    0 license : (lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing,
+        (provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} (componentProvisions component) (bindings source) = True, transitionTag step = OInsertTag)) ->
+      CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag
+    license (absent, originalGuard, _) =
+      o19InsertFromAbsentGuards nameEq keyEq root Root component targetWorld target
+        (rootCutAbsent nameEq root source target absent coversKeys)
+        (rootCutDisjoint {name} {key} {world} {error} {value} keyEq (componentProvisions component) source target originalGuard coversProvisions) wellFormed
