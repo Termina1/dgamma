@@ -27,3 +27,23 @@ public export
 swapOnlyPair : {name : Type} -> (left, right : name) -> Not (left = right) ->
   AdjacentActorOrderSwap name [left, right] [right, left]
 swapOnlyPair left right distinct = MkAdjacentActorOrderSwap [] left right [] Refl Refl distinct
+
+||| Every field belongs to the ORIGINAL trace or list. In particular no
+||| reached window, decomposition, or successful target replay is a premise.
+public export
+record LegacyPairSource
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  (protocol : RegistrationProtocol key value world error)
+  (left, right : name)
+  {initial, sourceLast : SystemState name key value world error}
+  (source : Transitions initial sourceLast) where
+  constructor MkLegacyPairSource
+  0 pairDistinct : Not (left = right)
+  0 pairSourceBlocks : ActorBlockDecomposition name key world error value nameEq keyEq [left, right] source
+  0 pairSourcePremises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source
+  0 pairSourceSafety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq
+    (swapOnlyPair left right pairDistinct) source pairSourceBlocks pairSourcePremises
+  0 pairSourceUnique : UniqueRawNameInsertions name key world error value nameEq keyEq source
+  0 pairSourceLegacySyntax : (actor : name) -> (member : Elem actor [left, right]) ->
+    legacyBodySyntax (blockActorOnly (decomposedBlock pairSourceBlocks actor member)) = True
