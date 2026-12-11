@@ -123,3 +123,22 @@ matrixFromNativeCuts prefix0 life3 life4 life5 z c f g afterZ nextCut =
     gap35 = composePhysicalBlockOrder (placedWindow c) (placedWindow f) (placedWindow g) gap34 gap45
     0 gap05 : BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (appendTransitions (appendTransitions (appendTransitions prefix0 life3) life4) life5) 0 5 z (placedWindow g)
     gap05 = composePhysicalBlockOrder z (placedWindow c) (placedWindow g) gap03 gap35
+
+
+||| Return the unique choice used to construct the matrix, with the
+||| exact table indexed by that same choice rather than a new selector.
+export
+0 nominateByNativeCuts : {0 source, cut0, cut3, cut4, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (prefix0 : Transitions source cut0) -> (life3 : Transitions cut0 cut3) ->
+  (life4 : Transitions cut3 cut4) -> (life5 : Transitions cut4 end) ->
+  (z : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (appendTransitions (appendTransitions (appendTransitions prefix0 life3) life4) life5)) ->
+  (c : WindowAtNativeCuts 3 (appendTransitions (appendTransitions (appendTransitions prefix0 life3) life4) life5) prefix0 (appendTransitions prefix0 life3)) ->
+  (f : WindowAtNativeCuts 4 (appendTransitions (appendTransitions (appendTransitions prefix0 life3) life4) life5) (appendTransitions prefix0 life3) (appendTransitions (appendTransitions prefix0 life3) life4)) ->
+  (g : WindowAtNativeCuts 5 (appendTransitions (appendTransitions (appendTransitions prefix0 life3) life4) life5) (appendTransitions (appendTransitions prefix0 life3) life4) (appendTransitions (appendTransitions (appendTransitions prefix0 life3) life4) life5)) ->
+  (afterZ : Transitions (blockEnd z) cut0) ->
+  (0 nextCut : prefix0 = appendTransitions (DPair.snd (windowThroughCut z)) afterZ) ->
+  (choose : ((n : Nat) -> Elem n [0,3,4,5] -> LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) n (appendTransitions (appendTransitions (appendTransitions prefix0 life3) life4) life5)) **
+    PositionalTable (the (List Nat) [0,3,4,5])
+    (Right (\x, y, p, q => BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (appendTransitions (appendTransitions (appendTransitions prefix0 life3) life4) life5) x y (choose x p) (choose y q))))
+nominateByNativeCuts prefix0 life3 life4 life5 z c f g afterZ nextCut =
+  (selectPhysicalFour z (placedWindow c) (placedWindow f) (placedWindow g) ** matrixFromNativeCuts prefix0 life3 life4 life5 z c f g afterZ nextCut)
