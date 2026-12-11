@@ -31,3 +31,41 @@ r221OccurrenceFin {name} {key} {world} {error} {value} {action} trace occurrence
     boundToSlot Z (LTESucc under) = (FZ ** Refl)
     boundToSlot (S point) (LTESucc under) = case boundToSlot point under of
       (slot ** exact) => (FS slot ** cong S exact)
+
+||| A position on one physical trace has one action/tag pair. Read that pair
+||| on the native spine using each occurrence's own prefix decomposition.
+export
+0 r221SameSlotPayload :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) ->
+  {left, right : Action name key value world error} ->
+  (source : LocatedActionOccurrence left trace) ->
+  (other : LocatedActionOccurrence right trace) ->
+  locatedActionOrdinal source = locatedActionOrdinal other ->
+  (left, transitionTag (locatedTransition source)) =
+  (right, transitionTag (locatedTransition other))
+r221SameSlotPayload {name} {key} {world} {error} {value} trace {left} {right} source other same =
+  justInjective (trans (sym (atOccurrence left source))
+    (trans (cong (\point => observe point trace) same) (atOccurrence right other)))
+  where
+    0 observe : {a, b : SystemState name key value world error} ->
+      Nat -> Transitions a b -> Maybe (Action name key value world error, RuleTag)
+    observe _ NoTransitions = Nothing
+    observe Z (MoreTransitions step rest) = Just (transitionAction step, transitionTag step)
+    observe (S point) (MoreTransitions _ rest) = observe point rest
+
+    0 atSplit : {a, b, c, d : SystemState name key value world error} ->
+      (prior : Transitions a b) -> (step : Transition b c) -> (rest : Transitions c d) ->
+      observe (transitionCount prior) (appendTransitions prior (MoreTransitions step rest)) =
+      Just (transitionAction step, transitionTag step)
+    atSplit NoTransitions step rest = Refl
+    atSplit (MoreTransitions _ tail) step rest = atSplit tail step rest
+
+    0 atOccurrence : (action : Action name key value world error) ->
+      (hit : LocatedActionOccurrence action trace) ->
+      observe (locatedActionOrdinal hit) trace = Just (action, transitionTag (locatedTransition hit))
+    atOccurrence action hit =
+      trans (cong (observe (locatedActionOrdinal hit)) (sym (actionOccurrenceDecomposition hit)))
+        (trans (atSplit (beforeActionOccurrence hit) (locatedTransition hit) (afterActionOccurrence hit))
+          (cong (\label => Just (label, transitionTag (locatedTransition hit))) (locatedAction hit)))
