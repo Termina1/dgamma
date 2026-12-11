@@ -130,3 +130,13 @@ public export
 canonicalNeutralFinish = DGamma.L2R35EmptyLeafRules.finishEmptyLeafFromOpening (fst fixtureDictionaries) (snd fixtureDictionaries) 3
   (ChildOf 0) (MkCoeffectSpec [] UniqueNil) (canonicalDestination siblingReadySource siblingReturned)
   neutralChildAtReturn canonicalNeutralOpening
+
+||| A singleton checked life on the canonical output, not on the
+||| historical deferred sibling state and not just an appended label pair.
+public export
+0 canonicalNeutralLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3]
+  (canonicalDestination siblingReadySource siblingReturned)
+  (earlyApplicationFinal canonicalNeutralFinish)
+canonicalNeutralLife = LeafLifeThen 3
+  (earlyApplicationChecked canonicalNeutralOpening)
+  (earlyApplicationChecked canonicalNeutralFinish) LeafLifeDone
