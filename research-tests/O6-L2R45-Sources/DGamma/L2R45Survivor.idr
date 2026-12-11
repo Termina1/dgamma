@@ -102,3 +102,11 @@ neutralChildAtReturn = trans (releasesAndRootsKeepLookup (fst fixtureDictionarie
     outsideRoots Here impossible
     outsideRoots (There Here) impossible
     outsideRoots (There (There empty)) = absurd empty
+
+||| Validity follows the actual interpreted Remove/Root route, from its
+||| genuine R34 source monitor. It is not inferred from a BA name list.
+export
+0 siblingReturnedValid : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries}
+  (canonicalDestination siblingReadySource siblingReturned) = True
+siblingReturnedValid = DGamma.L2R35AdmittedRoute.releaseCheckCut (fst fixtureDictionaries) (snd fixtureDictionaries)
+  siblingBARoute (sourceValid siblingReadySource)
