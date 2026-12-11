@@ -61,3 +61,14 @@ public export
   (order : a = b) -> (member : Elem actor b) ->
   replace {p = Elem actor} order (replace {p = Elem actor} (sym order) member) = member
 contextRestoreElem Refl member = Refl
+
+||| Interpret the four structural slots in a single typed family of windows.
+public export
+0 contextWindowForSite : {name : Type} -> {front, back : List name} -> {left, right, actor : name} ->
+  {window : name -> Type} ->
+  ((n : name) -> Elem n front -> window n) -> window right -> window left ->
+  ((n : name) -> Elem n back -> window n) -> O19SwapSite front left right back actor -> window actor
+contextWindowForSite {actor} before _ _ _ (O19SiteBefore member) = before actor member
+contextWindowForSite _ right _ _ O19SiteRight = right
+contextWindowForSite _ _ left _ O19SiteLeft = left
+contextWindowForSite {actor} _ _ _ after (O19SiteAfter member) = after actor member
