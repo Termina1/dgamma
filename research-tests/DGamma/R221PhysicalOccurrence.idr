@@ -110,3 +110,28 @@ R221PhysicalCell {name} {key} {world} {error} {value} ab ba rename positions coo
     renameBackward positions (locatedActionOrdinal target) = locatedActionOrdinal source,
     rename left = right, rename right = left,
     transitionTag (locatedTransition source) = transitionTag (locatedTransition target)))
+
+||| Consume any certified pairing at the physical coordinate of an opaque
+||| source occurrence. Tag and label identification comes from its own spine.
+export
+0 r221TransportForward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {size : Nat} -> (ab : Transitions first leftEnd) -> (ba : Transitions first rightEnd) ->
+  (rename : Action name key value world error -> Action name key value world error) ->
+  (positions : NameBijection Nat) -> transitionCount ab = size ->
+  ((slot : Fin size) -> R221PhysicalCell ab ba rename positions (finToNat slot)) ->
+  {action : Action name key value world error} -> (source : LocatedActionOccurrence action ab) ->
+  (target : LocatedActionOccurrence (rename action) ba **
+    (locatedActionOrdinal target = renameForward positions (locatedActionOrdinal source),
+     transitionTag (locatedTransition target) = transitionTag (locatedTransition source)))
+r221TransportForward ab ba rename positions count select source = case r221OccurrenceFin ab source of
+  (physical ** atPhysical) => case r221FinAtCount count physical of
+    (slot ** sameIndex) => case select slot of
+      (left ** right ** representative ** moved ** (atSource, atTarget, _, actionForward, _, tags)) =>
+        case r221SameSlotPayload ab source representative (sym (trans atSource (trans sameIndex atPhysical))) of
+          payload => case r221RelabelLocation ba moved
+            (sym (trans (cong (rename . fst) payload) actionForward)) of
+            (target ** (sameOrdinal, sameTag)) =>
+              (target ** (trans sameOrdinal (trans atTarget (cong (renameForward positions) (trans sameIndex atPhysical))),
+                trans sameTag (trans (sym tags) (sym (cong snd payload)))))
