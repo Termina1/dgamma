@@ -1,0 +1,31 @@
+module DGamma.R221PairReadLogic
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.Section3Example
+import DGamma.Unified
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213LocalRowMaps
+import DGamma.R213ProvisionIndependence
+import DGamma.R214PairRuntime
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| Use the public read class at a Fired edge's own dictionaries, action and
+||| actual before-state. The old AB-specific read fold is not used.
+public export
+0 R221PairEdgeRead : {before, afterState : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  Transition before afterState -> Type
+R221PairEdgeRead {before} (Fired nameEq keyEq action tag checked) =
+  PairActionRead before nameEq keyEq action tag
