@@ -148,3 +148,23 @@ neighborFinishRegistry :
 neighborFinishRegistry nameEq actor reader parent table view source = replaceBinding @{nameEq} actor
   (MkFiber reader parent False table (Active id view))
   (neighborOpenRegistry nameEq actor reader parent table view source)
+
+||| Native earlier whole neighboring block followed by the same root.
+||| The original Begin and actual Finish remain literal indices.
+public export
+record EmptyNeighborRun
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  (root, actor : name) (component : Component key value world error)
+  (ambient : world) (source : Registry name key value world error)
+  (inserted, originalEnd, originalFinished : SystemState name key value world error)
+  (rootEdge : Transition {name} {key} {value} {world} {error} (MkSystemState {name} {key} {value} {world} {error} ambient source) inserted)
+  (opening : BeginStep {name} {key} {value} {world} {error} nameEq keyEq actor inserted originalEnd)
+  (crossing : SerialRootBeginCrossing name key world error value nameEq keyEq root actor component ambient source inserted originalEnd rootEdge opening)
+  (0 originalFinish : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor) originalEnd = Just (LFinishTag, originalFinished)) where
+  constructor MkEmptyNeighborRun
+  completedFinish : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor) (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)) = Just (LFinishTag, (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)))
+  movedRootAfterFinish : CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)) (OInsert {name} {key} {value} {world} {error} root Root component) OInsertTag
+  0 completedNeighborInstalledAtOpen : installedAt {name} {key} {value} {world} {error} @{nameEq} actor (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)) = True
+  0 completedNeighborInstalledAtFinish : installedAt {name} {key} {value} {world} {error} @{nameEq} actor (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)) = True
+  0 completedNeighborActiveAtFinal : supportedActiveAt @{nameEq} actor (earlyApplicationFinal movedRootAfterFinish) = True
