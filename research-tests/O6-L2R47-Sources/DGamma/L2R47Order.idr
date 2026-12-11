@@ -89,3 +89,36 @@ export
    windowThroughCut (reframePhysicalBlock (positionSingletonLeaf ne ke actor past life future noEarly noLate finishInstalled finalActive) exact) =
      (finish ** appendTransitions past (leafLifeTrace ne ke life)))
 readSingletonCuts ne ke _ past (LeafLifeThen _ _ _ LeafLifeDone) future noEarly noLate finishInstalled finalActive exact = (Refl, Refl)
+
+||| Consume readbacks to native cuts and their physical connecting
+||| segment; the resulting BlockBefore stores that actual segment.
+export
+0 orderByPhysicalGap : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {lo, hi : name} ->
+  {0 first, end, lower, upper : SystemState name key value world error} ->
+  {0 whole : Transitions first end} ->
+  (old : LocatedOpenEpisodeBlock name key world error value ne ke lo whole) ->
+  (next : LocatedOpenEpisodeBlock name key world error value ne ke hi whole) ->
+  (from : Transitions first lower) -> (upto : Transitions first upper) ->
+  (0 readsOld : windowThroughCut old = (lower ** from)) ->
+  (0 readsNew : windowStartCut next = (upper ** upto)) ->
+  (gap : Transitions lower upper) -> (0 physical : upto = appendTransitions from gap) ->
+  BlockBefore name key world error value ne ke whole lo hi old next
+orderByPhysicalGap {lower} {upper} old next from upto readsOld readsNew gap physical =
+  fromGrowth (replace {p = \start => growth start (windowStartCut next)} (sym readsOld)
+    (replace {p = growth (lower ** from)} (sym readsNew) (gap ** physical)))
+  where
+    0 growth : ((cut : SystemState name key value world error ** Transitions first cut)) ->
+      ((cut : SystemState name key value world error ** Transitions first cut)) -> Type
+    growth (fromCut ** fromPrefix) (toCut ** toPrefix) =
+      (steps : Transitions fromCut toCut ** toPrefix = appendTransitions fromPrefix steps)
+    0 fromGrowth : growth (windowThroughCut old) (windowStartCut next) ->
+      BlockBefore name key world error value ne ke whole lo hi old next
+    fromGrowth (between ** exact) =
+      MkBlockBefore between (trans (cong (\segment => appendTransitions segment opening) exact)
+        (appendTransitionsAssociative completePast between opening))
+      where
+        0 completePast : Transitions first (blockEnd old)
+        completePast = appendTransitions (traceBeforeBlock old) (MoreTransitions (beginTransition (blockOpening old)) (blockBody old))
+        0 opening : Transitions (blockPreStart next) (blockStart next)
+        opening = MoreTransitions (beginTransition (blockOpening next)) NoTransitions
