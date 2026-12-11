@@ -276,3 +276,13 @@ r220PhysicalPair originalSlot =
     renameBackward r220PositionSwap (locatedActionOrdinal target) = locatedActionOrdinal source,
     r220RenameAction abLabel = baLabel, r220RenameAction baLabel = abLabel,
     transitionTag (locatedTransition source) = transitionTag (locatedTransition target)))
+
+||| The physical prefix of BA before slot two is literally R213's existing
+||| prefix, including its endpoint index and *not* merely its action word.
+public export
+0 r220CommonPrefix :
+  the (cut : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions (r213PairCut 0) cut)
+    (actionBeforeState (fst (snd (r220Locate (licensedTrace (snd r220BAPlan)) (FS (FS FZ))))) **
+     beforeActionOccurrence (fst (snd (r220Locate (licensedTrace (snd r220BAPlan)) (FS (FS FZ)))))) =
+  (r213PairCut 2 ** licensedTrace r213PairPrefix)
+r220CommonPrefix = Refl
