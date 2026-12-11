@@ -57,3 +57,11 @@ macroControlCompose {name} {key} {world} {error} {value} ab bc
     composeLife (RenamedUnloading acc view old) (RenamedUnloading acc' view' new) =
       RenamedUnloading (\s => localStateRuntimeTransitive (acc s) (acc' s))
         (composeViews view view') (trans old new)
+
+export
+0 macroEndpointIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (state : SystemState name key value world error) ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq identityNameBijection state state
+macroEndpointIdentity {name} {key} {world} {error} {value} nameEq keyEq state =
+  MkSystemEquivalentByRenaming Refl (\n, k => Refl)
+    (\n => o20IdentityMaybeFiber (lookupFiber {name} {key} {world} {error} {value} @{nameEq} n (registry state)))
