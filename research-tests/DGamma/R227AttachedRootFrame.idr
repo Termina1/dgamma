@@ -127,3 +127,17 @@ public export
   Transition before (earlyApplicationFinal native)
 framedRootNativeEdge nameEq keyEq root component native =
   Fired nameEq keyEq (OInsert root Root component) OInsertTag (earlyApplicationChecked native)
+
+||| Literal root input equality on the two actual native edges, separate from endpoint and commutation.
+export
+0 singletonFramedExternal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root : name) -> (component : Component key value world error) ->
+  {before, afterState, alternative : SystemState name key value world error} -> (original : Transition before afterState) ->
+  transitionAction original = OInsert root Root component -> (native : CheckedEarlyApplication name key world error value nameEq keyEq alternative (OInsert root Root component) OInsertTag) ->
+  SameExternalOrchestration nameEq (MoreTransitions original NoTransitions)
+    (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions)
+singletonFramedExternal nameEq keyEq root component original labelled native =
+  MatchExternalInput (OInsert root Root component) original NoTransitions (RootInsertStep labelled)
+    (framedRootNativeEdge nameEq keyEq root component native) NoTransitions (RootInsertStep Refl)
+    labelled Refl SameExternalOrchestrationEnd
