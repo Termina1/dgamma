@@ -108,3 +108,21 @@ macroComposeImage {action} f g {q} ab bc = MkMacroImage (arrivedAction bc) (arri
   (trans (arrivedLabel bc) (trans (cong (macroRenameAction g) (arrivedLabel ab)) (macroActionCompose f g action)))
   (trans (arrivedOrdinal bc) (cong q (arrivedOrdinal ab)))
   (trans (arrivedTag bc) (arrivedTag ab))
+
+||| This is common trace transport, not an adjacent-interval swap. Two
+||| certified adjacent intervals may compose to a different permutation.
+public export
+record MacroOccurrenceTransport
+  (name, key, world, error : Type) (value : key -> Type)
+  (names : NameBijection name) (coords : NameBijection Nat)
+  {first, l, r : SystemState name key value world error}
+  (left : Transitions first l) (right : Transitions first r) where
+  constructor MkMacroOccurrenceTransport
+  0 toMacroRight : {a : Action name key value world error} ->
+    (hit : LocatedActionOccurrence a left) ->
+    MacroImage name key world error value (renameForward names) (renameForward coords)
+      {source = left} {target = right} hit
+  0 toMacroLeft : {a : Action name key value world error} ->
+    (hit : LocatedActionOccurrence a right) ->
+    MacroImage name key world error value (renameBackward names) (renameBackward coords)
+      {source = right} {target = left} hit
