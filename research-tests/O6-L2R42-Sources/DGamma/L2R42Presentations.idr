@@ -111,3 +111,25 @@ normalizedReversedTriple = fromJust (normalizeAnchoredRelease
   (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True) () (registry (tripleCut 2))
   rawThreeRosterStem (reorderedRoute actualTripleReversed) (reorderedRoster actualTripleReversed)
   tripleReleaseSourceValid rawBeforeRosterQuiet) @{reversedTripleNormalSuccess}
+
+||| Compare the actual fields of the two returned normal forms using
+||| their distinct source rosters and independently checked inclusions.
+export
+0 normalizedTripleWordAgreement :
+  rankedActors (rankedPeers (computedWord normalizedOriginalTriple)) ++ [1] =
+  rankedActors (rankedPeers (computedWord normalizedReversedTriple)) ++ [1]
+normalizedTripleWordAgreement = anchoredPlansSameWord 1
+  (computedWord normalizedOriginalTriple) (computedWord normalizedReversedTriple)
+  (rosterDistinctWord originalTripleRoster) (rosterDistinctWord (reorderedRoster actualTripleReversed))
+  intoReversal intoOriginal
+  where
+    0 intoReversal : (item : Nat) -> (0 present : Elem item [1,2,3]) -> Elem item [3,2,1]
+    intoReversal _ Here = There (There Here)
+    intoReversal _ (There Here) = There Here
+    intoReversal _ (There (There Here)) = Here
+    intoReversal _ (There (There (There absent))) = absurd absent
+    0 intoOriginal : (item : Nat) -> (0 present : Elem item [3,2,1]) -> Elem item [1,2,3]
+    intoOriginal _ Here = There (There Here)
+    intoOriginal _ (There Here) = There Here
+    intoOriginal _ (There (There Here)) = Here
+    intoOriginal _ (There (There (There absent))) = absurd absent
