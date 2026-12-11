@@ -30,6 +30,10 @@ import DGamma.L2R31QuietPrefix
 import DGamma.L2R32ReleasePhaseFrame
 import DGamma.L2R32QuietReachedCapital
 import DGamma.L2R32RawWhole
+import DGamma.L2R18HistoryCut
+import DGamma.L2R21Episode
+import DGamma.L2R32RosterStem
+import Data.Fin
 import DGamma.L2R41ReleaseScript
 import DGamma.L2R41ReleaseInterpreter
 import DGamma.L2R41ReleaseTriple
@@ -69,3 +73,26 @@ export
    runtimeSnapshot (tripleCut 7) = runtimeSnapshot (destination actualTripleReversed))
 actualTripleReleaseObservations = chainReleaseObservations (fst fixtureDictionaries)
   (actualBraidChain actualTripleReversed)
+
+||| Rebuild structural forced phases on the [3,2,1] result at the same
+||| release cut of the fixed two-root suffix. The final Remove1 genuinely
+||| frees True; no equality of internal anchor ordinals is asserted.
+export
+0 reversedTriplePhases : {end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (route : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (tripleCut 2))
+    [3,2,1] [(4, anchorComponent True), (5, anchorComponent False)] end) ->
+  QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    [(4, anchorComponent True), (5, anchorComponent False)]
+    (appendTransitions (appendTransitions prefixThroughSiblingRetirements tripleBootstrap) (releaseRouteTrace route)) 13
+reversedTriplePhases route = quietReachedSummary (fst fixtureDictionaries) (snd fixtureDictionaries) 0 4 (anchorComponent True)
+  (appendTransitions prefixThroughSiblingRetirements tripleBootstrap) route
+  (frameOnReachedRelease (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True) ()
+    (registry (tripleCut 2)) [3,2] rawThreeRosterStem tripleAReady
+    (reorderReadyRoster (OrderRotate 2 [3]) tripleOtherLeaves) apart True Here Here route)
+  rawBeforeRosterQuiet
+  where
+    0 apart : Not (Elem (the Nat 1) [3,2])
+    apart Here impossible
+    apart (There Here) impossible
+    apart (There (There later)) = absurd later
