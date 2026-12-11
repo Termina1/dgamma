@@ -190,3 +190,16 @@ reverseExternalMatching (SkipRightInternal edge rest internal matching) =
   SkipLeftInternal edge rest internal (reverseExternalMatching matching)
 reverseExternalMatching (MatchExternalInput input left tailL externalL right tailR externalR eqL eqR matching) =
   MatchExternalInput input right tailR externalR left tailL externalL eqR eqL (reverseExternalMatching matching)
+
+||| The whole real returns see the same literal root inputs, including
+||| the common owner stem. No runtime-state/certificate equality is used.
+export
+0 normalizedTripleLiteralInputs : SameExternalOrchestration (fst fixtureDictionaries)
+  (appendTransitions (ownerRosterTape rawThreeRosterStem) (releaseRouteTrace (reorderedRoute (nativeReturn normalizedOriginalTriple))))
+  (appendTransitions (ownerRosterTape rawThreeRosterStem) (releaseRouteTrace (reorderedRoute (nativeReturn normalizedReversedTriple))))
+normalizedTripleLiteralInputs = sameExternalOrchestrationTransitiveSpike (fst fixtureDictionaries)
+  (reverseExternalMatching (fst (normalizedObservations normalizedOriginalTriple)))
+  (sameExternalOrchestrationTransitiveSpike (fst fixtureDictionaries)
+    (sameExternalAppendSpike (fst fixtureDictionaries)
+      (sameExternalOrchestrationReflexiveSpike (fst fixtureDictionaries) (ownerRosterTape rawThreeRosterStem))
+      (fst actualTripleReleaseObservations)) (fst (normalizedObservations normalizedReversedTriple)))
