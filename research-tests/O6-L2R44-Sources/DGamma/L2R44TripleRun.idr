@@ -92,3 +92,18 @@ export
   (fst fixtureDictionaries) (snd fixtureDictionaries) [(4, anchorComponent True), (5, anchorComponent False)]
   (canonicalWhole r41Presentation (returnedRight tripleCanonicalCalls)) 13
 r41CallPhasesAt13 = canonicalPhasesAtOriginalCut r41Presentation (returnedRight tripleCanonicalCalls)
+
+||| A second genuine call on the left returned itinerary and rebuilt
+||| roster agrees by the scoped observational law, not trace equality.
+export
+0 tripleSecondCall : (again : CanonicalReleaseReturn (returnedPresentation r30Presentation (returnedLeft tripleCanonicalCalls)) **
+  (normalizeCanonicalRelease (returnedPresentation r30Presentation (returnedLeft tripleCanonicalCalls)) = Just again,
+   fst (returnedLeft tripleCanonicalCalls) = fst again,
+   canonicalWord r30Presentation (returnedLeft tripleCanonicalCalls) =
+     canonicalWord (returnedPresentation r30Presentation (returnedLeft tripleCanonicalCalls)) again,
+   canonicalSnapshots r30Presentation (returnedLeft tripleCanonicalCalls) =
+     canonicalSnapshots (returnedPresentation r30Presentation (returnedLeft tripleCanonicalCalls)) again,
+   SameExternalOrchestration (fst fixtureDictionaries) (canonicalWhole r30Presentation (returnedLeft tripleCanonicalCalls))
+     (canonicalWhole (returnedPresentation r30Presentation (returnedLeft tripleCanonicalCalls)) again)))
+tripleSecondCall = canonicalSecondPass r30Presentation (returnedLeft tripleCanonicalCalls) (exactLeftCall tripleCanonicalCalls)
+  1 Here tripleTrueOverlap
