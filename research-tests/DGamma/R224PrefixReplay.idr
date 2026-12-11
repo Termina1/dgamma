@@ -139,3 +139,28 @@ selectedReplayWidths {name} {key} {world} {error} {value} left right names reach
       length (macroNativeWord trace) = transitionCount trace
     wordCount NoTransitions = Refl
     wordCount (MoreTransitions (Fired _ _ _ _ _) tail) = cong S (wordCount tail)
+
+||| The suffix is re-evaluated, not reused: it has the same requested
+||| action word by its owned check, not an asserted equality of proof spines.
+export
+0 prefixReplayExactWord :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut : SystemState name key value world error} ->
+  (anchor : Transitions initial cut) -> {firstWord, secondWord, suffixWord : List (Action name key value world error)} ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor firstWord secondWord suffixWord) ->
+  macroNativeWord (literalPrefixReached anchor reached) = macroNativeWord anchor ++ (firstWord ++ (secondWord ++ suffixWord))
+prefixReplayExactWord {name} {key} {world} {error} {value} anchor reached =
+  trans (wordsAppend anchor (appendTransitions (alignedReplayTrace (replayFirst reached))
+    (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached)))))
+    (cong (macroNativeWord anchor ++) (trans
+      (wordsAppend (alignedReplayTrace (replayFirst reached))
+        (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached))))
+      (cong2 (++) (alignedReplayExactWord (replayFirst reached)) (trans
+        (wordsAppend (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached)))
+        (cong2 (++) (alignedReplayExactWord (replaySecond reached)) (alignedReplayExactWord (replaySuffix reached)))))))
+  where
+    0 wordsAppend : {a, b, c : SystemState name key value world error} ->
+      (xs : Transitions a b) -> (ys : Transitions b c) ->
+      macroNativeWord (appendTransitions xs ys) = macroNativeWord xs ++ macroNativeWord ys
+    wordsAppend NoTransitions ys = Refl
+    wordsAppend (MoreTransitions (Fired _ _ action _ _) rest) ys = cong (action ::) (wordsAppend rest ys)
