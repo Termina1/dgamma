@@ -43,3 +43,33 @@ legacyStepBoundary nameEq keyEq step = MkMacroBoundaryKernel
   (legacyChainTransport (wholeBlockFiniteDerivation (blockSwapWholeDerivation step)))
   (blockSwapSameExternalInputs step)
   (legacyIdentityEndpoint nameEq keyEq (blockSwapEndpoint step))
+
+||| Total on the stated source grammar. The actual old assembler provides
+||| the reached trace, its target decomposition and complete replay bundle;
+||| the new kernel is indexed by exactly that returned step. This makes no
+||| claim of success on forced-root or owned-child control grammars.
+export
+0 sourceLegacyMacro :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, end : SystemState name key value world error} -> (source : Transitions first end) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  ((a : name) -> (member : Elem a sourceOrder) -> legacyBodySyntax (blockActorOnly (decomposedBlock blocks a member)) = True) ->
+  (step : OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks premises safety **
+    MacroBoundaryKernel name key world error value nameEq keyEq identityNameBijection
+      (legacyChainCoordinates (wholeBlockFiniteDerivation (blockSwapWholeDerivation step))) source (blockSwapTrace step))
+sourceLegacyMacro {name} {key} {world} {error} {value}
+  nameEq keyEq protocol swap source blocks premises safety unique syntax =
+    pack (o19ActualOperationalBlockSwap nameEq keyEq protocol swap source blocks premises safety unique
+      (\actor, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks actor member)) (syntax actor member)))
+  where
+    0 pack :
+      (step : OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks premises safety) ->
+      (reached : OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks premises safety **
+        MacroBoundaryKernel name key world error value nameEq keyEq identityNameBijection
+          (legacyChainCoordinates (wholeBlockFiniteDerivation (blockSwapWholeDerivation reached))) source (blockSwapTrace reached))
+    pack step = (step ** legacyStepBoundary nameEq keyEq step)
