@@ -85,3 +85,14 @@ restoredLegacyPublicTwin nameEq keyEq protocol swap source blocks premises uniqu
   o19ActualOperationalBlockSwap nameEq keyEq protocol swap source blocks premises safety unique
     (\selected, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks selected member))
       (recognized selected member))
+
+||| Current direct assembler call on the historical R189 input. The final
+||| argument is constructed by inspecting the two actual source body spines.
+export
+0 restoredR189Direct :
+  OperationalAdjacentBlockSwap Nat R45Key Unit String R45Value r45Protocol r45NameEq r45KeyEq
+    restoredSwapZeroOne (restoredIndependentTrace False) restoredIndependentDecomposition
+    restoredIndependentBundle restoredIndependentSafety
+restoredR189Direct = o19ActualOperationalBlockSwap r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
+  (restoredIndependentTrace False) restoredIndependentDecomposition restoredIndependentBundle
+  restoredIndependentSafety restoredIndependentUnique restoredLegacyBodies
