@@ -53,3 +53,47 @@ restoredIndependentState (S (S (S (S (S (S (S (S (S later))))))))) = MkSystemSta
   (MkCoeffectContext [Bind 1 (MkFiber r45Child Root False emptyOwned (Active id EmptyView)), Bind 0 (MkFiber r45Child Root False emptyOwned (Reloading [] id EmptyView))]
     (uniqueBindings (the (Registry Nat R45Key R45Value Unit String) (insertBinding @{r45NameEq} 1 (freshFiber r45Child Root)
       (insertBinding @{r45NameEq} 0 (freshFiber r45Child Root) emptyContext Refl) Refl))))
+
+||| Both literal historical six-transition branches; False is the exact R189 source.
+public export
+0 restoredIndependentTrace : Bool -> Transitions (restoredIndependentState 0) (restoredIndependentState 6)
+restoredIndependentTrace False =
+  MoreTransitions
+   (Fired {before = restoredIndependentState 0} {afterState = restoredIndependentState 1}
+     r45NameEq r45KeyEq (OInsert 0 Root r45Child) OInsertTag Refl)
+   (MoreTransitions
+    (Fired {before = restoredIndependentState 1} {afterState = restoredIndependentState 2}
+      r45NameEq r45KeyEq (OInsert 1 Root r45Child) OInsertTag Refl)
+    (MoreTransitions
+     (Fired {before = restoredIndependentState 2} {afterState = restoredIndependentState 3}
+       r45NameEq r45KeyEq (LBegin 0) LBeginTag Refl)
+     (MoreTransitions
+      (Fired {before = restoredIndependentState 3} {afterState = restoredIndependentState 4}
+        r45NameEq r45KeyEq (LAdvance 0) LFinishTag Refl)
+      (MoreTransitions
+       (Fired {before = restoredIndependentState 4} {afterState = restoredIndependentState 5}
+         r45NameEq r45KeyEq (LBegin 1) LBeginTag Refl)
+       (MoreTransitions
+        (Fired {before = restoredIndependentState 5} {afterState = restoredIndependentState 6}
+          r45NameEq r45KeyEq (LAdvance 1) LFinishTag Refl)
+        NoTransitions)))))
+restoredIndependentTrace True =
+  MoreTransitions
+   (Fired {before = restoredIndependentState 0} {afterState = restoredIndependentState 1}
+     r45NameEq r45KeyEq (OInsert 0 Root r45Child) OInsertTag Refl)
+   (MoreTransitions
+    (Fired {before = restoredIndependentState 1} {afterState = restoredIndependentState 2}
+      r45NameEq r45KeyEq (OInsert 1 Root r45Child) OInsertTag Refl)
+    (MoreTransitions
+     (Fired {before = restoredIndependentState 2} {afterState = restoredIndependentState 7}
+       r45NameEq r45KeyEq (LBegin 1) LBeginTag Refl)
+     (MoreTransitions
+      (Fired {before = restoredIndependentState 7} {afterState = restoredIndependentState 8}
+        r45NameEq r45KeyEq (LAdvance 1) LFinishTag Refl)
+      (MoreTransitions
+       (Fired {before = restoredIndependentState 8} {afterState = restoredIndependentState 9}
+         r45NameEq r45KeyEq (LBegin 0) LBeginTag Refl)
+       (MoreTransitions
+        (Fired {before = restoredIndependentState 9} {afterState = restoredIndependentState 6}
+          r45NameEq r45KeyEq (LAdvance 0) LFinishTag Refl)
+        NoTransitions)))))
