@@ -46,3 +46,15 @@ export
 restoredRenamedMacro = legacyRenamedMacroSourceProducer r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
   (restoredIndependentTrace False) restoredIndependentDecomposition restoredIndependentBundle
   restoredIndependentUnique restoredIndependentSafety restoredMacroRecognition
+
+||| The occurrence is attached to the actual six-edge source by decomposition.
+export
+0 restoredMacroRootZero :
+  LocatedActionOccurrence (OInsert 0 Root r45Child) (restoredIndependentTrace False)
+restoredMacroRootZero = MkLocatedActionOccurrence
+  (restoredIndependentState 0) (restoredIndependentState 1) NoTransitions
+  (Fired r45NameEq r45KeyEq (OInsert 0 Root r45Child) OInsertTag Refl)
+  (MoreTransitions (Fired r45NameEq r45KeyEq (OInsert 1 Root r45Child) OInsertTag Refl)
+    (MoreTransitions (beginTransition (blockOpening (restoredIndependentBlocks 0 Here)))
+      (appendTransitions (blockBody (restoredIndependentBlocks 0 Here))
+        (traceAfterBlock (restoredIndependentBlocks 0 Here))))) Refl Refl
