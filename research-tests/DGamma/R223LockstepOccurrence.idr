@@ -33,3 +33,29 @@ record LockstepSite
   0 sameSiteTag : transitionTag (locatedTransition leftSite) = transitionTag (locatedTransition rightSite)
   0 sameSiteBefore : actionBeforeState leftSite = actionBeforeState rightSite
   0 sameSiteAfter : actionAfterState leftSite = actionAfterState rightSite
+
+||| Follow a bounded physical position through both actual spines. Each
+||| recursion prepends that side's own transition to its dependent prefix.
+export
+0 lockstepReadSite :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  NativeLockstep left right -> (point : Fin (transitionCount left)) ->
+  LockstepSite name key world error value left right (finToNat point)
+lockstepReadSite NativeTogetherEnd FZ impossible
+lockstepReadSite NativeTogetherEnd (FS _) impossible
+lockstepReadSite (NativeTogether l r ls rs a t tails) FZ =
+  MkLockstepSite (transitionAction l) (transitionAction r)
+    (MkLocatedActionOccurrence _ _ NoTransitions l ls Refl Refl)
+    (MkLocatedActionOccurrence _ _ NoTransitions r rs Refl Refl)
+    Refl Refl a t Refl Refl
+lockstepReadSite (NativeTogether l r ls rs a t tails) (FS p) = case lockstepReadSite tails p of
+  MkLockstepSite la ra
+    (MkLocatedActionOccurrence lb le lp lt lr llabel lsplit)
+    (MkLocatedActionOccurrence rb re rp rt rr rlabel rsplit)
+    lo ro labels tags before after =>
+      MkLockstepSite la ra
+        (MkLocatedActionOccurrence lb le (MoreTransitions l lp) lt lr llabel (cong (MoreTransitions l) lsplit))
+        (MkLocatedActionOccurrence rb re (MoreTransitions r rp) rt rr rlabel (cong (MoreTransitions r) rsplit))
+        (cong S lo) (cong S ro) labels tags before after
