@@ -47,3 +47,13 @@ export
   (sourceOverlapAt (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) 2 = Nothing,
    sourceOverlapAt (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) 3 = Nothing)
 noOtherTripleOverlap = (Refl, Refl)
+
+||| The actual source choice reads back actor 1 and True from each
+||| presentation. These are selection observations, not native projections.
+export
+0 tripleChoicesObserved :
+  (map (\(Element (actor ** hit) _) => (actor, sharedKey hit)) (chooseReleaseAnchor
+    (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) [1,2,3]) = Just (the Nat 1, True),
+   map (\(Element (actor ** hit) _) => (actor, sharedKey hit)) (chooseReleaseAnchor
+    (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) [3,2,1]) = Just (the Nat 1, True))
+tripleChoicesObserved = (Refl, Refl)
