@@ -94,3 +94,12 @@ record MacroBoundaryKernel
   0 macroEdgeOccurrences : MacroOccurrenceTransport name key world error value names coords left right
   0 macroEdgeLiteralInputs : SameExternalOrchestration nameEq left right
   0 macroEdgeEndpoint : SystemEquivalentByRenaming name key world error value nameEq keyEq names l r
+
+export
+0 macroBoundaryIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  MacroBoundaryKernel name key world error value nameEq keyEq identityNameBijection identityNameBijection trace trace
+macroBoundaryIdentity {end} nameEq keyEq trace = MkMacroBoundaryKernel
+  (macroOccurrenceIdentity trace) (sameExternalOrchestrationReflexiveSpike nameEq trace)
+  (macroEndpointIdentity nameEq keyEq end)
