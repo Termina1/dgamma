@@ -189,3 +189,24 @@ export
 prefixReplayAlignment anchor old reached = appendPrefixAlignment old
   (appendPrefixAlignment (alignedReplayDictionaries (replayFirst reached))
     (appendPrefixAlignment (alignedReplayDictionaries (replaySecond reached)) (alignedReplayDictionaries (replaySuffix reached))))
+
+||| Old-prefix alignment comes from the actual source decomposition, never
+||| from a second evaluation of that word or a supplied BA reference.
+export
+0 selectedReplayAlignment :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {leftActor, rightActor : name} ->
+  {initial, end : SystemState name key value world error} -> {source : Transitions initial end} ->
+  (left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source) ->
+  (right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source) ->
+  (names : NameBijection name) -> AlignedTransitions name key world error value nameEq keyEq source ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq (traceBeforeBlock left)
+    (map (macroRenameAction (renameForward names)) (macroNativeWord (actorBlockTrace right)))
+    (map (macroRenameAction (renameForward names)) (macroNativeWord (actorBlockTrace left)))
+    (macroNativeWord (traceAfterBlock right))) ->
+  AlignedTransitions name key world error value nameEq keyEq (literalPrefixReached (traceBeforeBlock left) reached)
+selectedReplayAlignment {name} {key} {world} {error} {value} {nameEq} {keyEq} left right names old reached =
+  prefixReplayAlignment (traceBeforeBlock left)
+    (fst (alignedAppendSplit (traceBeforeBlock left)
+      (MoreTransitions (beginTransition (blockOpening left)) (appendTransitions (blockBody left) (traceAfterBlock left)))
+      (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym (blockDecomposition left)) old))) reached
