@@ -7,6 +7,7 @@ import DGamma.Core
 import DGamma.Coeffects
 import DGamma.R222MacroOccurrence
 import DGamma.R222SerialCheckedReplay
+import DGamma.R222SerialReplayR214
 import DGamma.R224PrefixReplay
 import Data.List
 import Data.Nat
@@ -160,3 +161,57 @@ cancelExternalPayloadContext {item} prior left right later equal =
     peel (_ :: _) [] Refl _ impossible
     peel (x :: xs) (y :: ys) same equation = cong2 (::) (fst (consInjective equation))
       (peel xs ys (cong pred same) (snd (consInjective equation)))
+
+||| Necessary order law on actual native slices and the actual reached
+||| replay trace. The common anchor and the suffix word come from the
+||| construction, not from identifying an operational origin with an input.
+export
+0 swappedCutComponentsMustCommute :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut, middle, exit, oldEnd : SystemState name key value world error} ->
+  (anchor : Transitions initial cut) -> (left : Transitions cut middle) -> (right : Transitions middle exit) ->
+  (after : Transitions exit oldEnd) -> (names : NameBijection name) ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor
+    (map (macroRenameAction (renameForward names)) (macroNativeWord right))
+    (map (macroRenameAction (renameForward names)) (macroNativeWord left)) (macroNativeWord after)) ->
+  SameExternalOrchestration nameEq (appendTransitions anchor (appendTransitions left (appendTransitions right after)))
+    (literalPrefixReached anchor reached) ->
+  rootBirthComponents (macroNativeWord left) ++ rootBirthComponents (macroNativeWord right) =
+    rootBirthComponents (macroNativeWord right) ++ rootBirthComponents (macroNativeWord left)
+swappedCutComponentsMustCommute {name} {key} {world} {error} {value} anchor left right after names reached external =
+  cancelExternalPayloadContext (rootBirthComponents (macroNativeWord anchor))
+    (rootBirthComponents (macroNativeWord left) ++ rootBirthComponents (macroNativeWord right))
+    (rootBirthComponents (macroNativeWord right) ++ rootBirthComponents (macroNativeWord left))
+    (rootBirthComponents (macroNativeWord after))
+    (trans (sym oldShape) (trans (externalRootComponents external) newShape))
+  where
+    0 nativeAppend : {a1, a2, a3 : SystemState name key value world error} -> (x : Transitions a1 a2) ->
+      (y : Transitions a2 a3) -> macroNativeWord (appendTransitions x y) = macroNativeWord x ++ macroNativeWord y
+    nativeAppend NoTransitions y = Refl
+    nativeAppend (MoreTransitions (Fired _ _ action _ _) rest) y = cong (action ::) (nativeAppend rest y)
+
+    0 projectWords : (p, x, y, s : List (Action name key value world error)) ->
+      rootBirthComponents (p ++ (x ++ (y ++ s))) = rootBirthComponents p ++
+        ((rootBirthComponents x ++ rootBirthComponents y) ++ rootBirthComponents s)
+    projectWords p x y s = trans (rootBirthComponentsAppend p (x ++ (y ++ s)))
+      (cong (rootBirthComponents p ++) (trans (rootBirthComponentsAppend x (y ++ s))
+        (trans (cong (rootBirthComponents x ++) (rootBirthComponentsAppend y s))
+          (appendAssociative (rootBirthComponents x) (rootBirthComponents y) (rootBirthComponents s)))))
+
+    0 oldShape : rootBirthComponents (macroNativeWord (appendTransitions anchor (appendTransitions left (appendTransitions right after)))) =
+      rootBirthComponents (macroNativeWord anchor) ++ ((rootBirthComponents (macroNativeWord left) ++
+        rootBirthComponents (macroNativeWord right)) ++ rootBirthComponents (macroNativeWord after))
+    oldShape = trans (cong rootBirthComponents (trans (nativeAppend anchor (appendTransitions left (appendTransitions right after)))
+      (cong (macroNativeWord anchor ++) (trans (nativeAppend left (appendTransitions right after))
+        (cong (macroNativeWord left ++) (nativeAppend right after))))))
+      (projectWords (macroNativeWord anchor) (macroNativeWord left) (macroNativeWord right) (macroNativeWord after))
+
+    0 newShape : rootBirthComponents (macroNativeWord (literalPrefixReached anchor reached)) =
+      rootBirthComponents (macroNativeWord anchor) ++ ((rootBirthComponents (macroNativeWord right) ++
+        rootBirthComponents (macroNativeWord left)) ++ rootBirthComponents (macroNativeWord after))
+    newShape = trans (cong rootBirthComponents (prefixReplayExactWord anchor reached))
+      (trans (projectWords (macroNativeWord anchor) (map (macroRenameAction (renameForward names)) (macroNativeWord right))
+        (map (macroRenameAction (renameForward names)) (macroNativeWord left)) (macroNativeWord after))
+        (cong (\pair => rootBirthComponents (macroNativeWord anchor) ++ (pair ++ rootBirthComponents (macroNativeWord after)))
+          (cong2 (++) (renamedRootComponents (renameForward names) (macroNativeWord right))
+            (renamedRootComponents (renameForward names) (macroNativeWord left)))))
