@@ -36,3 +36,29 @@ r222SerialR214Returned = case macroReplaySelectedRequests
   (safetyBlocksAdjacent r214bPairSafety) r220NameSwap of
     Nothing => Nothing
     Just (end ** (trace ** word)) => Just (end ** trace)
+
+||| Replaying a native aligned trace's own word returns its actual endpoint.
+||| We compare observations, not the proof terms inside a Fired transition.
+export
+0 r222ReplayAlignedComplete :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, end : SystemState name key value world error} ->
+  (trace : Transitions first end) ->
+  AlignedTransitions name key world error value nameEq keyEq trace ->
+  map (\(last ** _) => last) (macroReplayRequests nameEq keyEq first (macroNativeWord trace)) = Just end
+r222ReplayAlignedComplete nameEq keyEq NoTransitions AlignedEnd = Refl
+r222ReplayAlignedComplete {name} {key} {world} {error} {value} nameEq keyEq _
+  (AlignedStep {first} {middle} {finalState} action tag equation tail aligned) =
+  observe (macroReplayRequests nameEq keyEq middle (macroNativeWord tail)) Refl
+    (r222ReplayAlignedComplete nameEq keyEq tail aligned)
+  where
+    0 observe :
+      (observed : Maybe (last : SystemState name key value world error **
+        part : Transitions middle last ** macroNativeWord part = macroNativeWord tail)) ->
+      (exact : macroReplayRequests nameEq keyEq middle (macroNativeWord tail) = observed) ->
+      map (\(last ** _) => last) observed = Just finalState ->
+      map (\(last ** _) => last) (macroReplayRequests nameEq keyEq first
+        (action :: macroNativeWord tail)) = Just finalState
+    observe Nothing exact ends = case ends of Refl impossible
+    observe (Just (last ** (part ** word))) exact ends = rewrite equation in rewrite exact in ends
