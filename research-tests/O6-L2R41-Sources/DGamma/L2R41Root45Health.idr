@@ -62,3 +62,16 @@ classifyRoot45Lookup cells n fiber found = case decEq @{fst fixtureDictionaries}
       Yes Refl => replace {p = Root45LiveCell 5} (justInjective (trans (sym (activeRoot5 cells)) found)) Root5
       No notFive => baseOnlyHost n fiber notThree notFour notFive
         (trans (sym (otherAfter45 cells n notThree notFour notFive)) found)
+
+||| The predicates reduce for each exact active cell against ANY actual
+||| registry: targetFiber skips no active cell, resolves the empty
+||| dependency list, and targetMatches compares two EmptyViews.
+export
+0 liveCellChecks : (0 fibers : Registry Nat Bool (\key => Unit) Unit String) ->
+  {0 n : Nat} -> {0 fiber : Fiber Nat Bool (\key => Unit) Unit String} ->
+  (0 cell : Root45LiveCell n fiber) ->
+  (quietFiber @{fst fixtureDictionaries} @{snd fixtureDictionaries} fiber fibers = True, fiberNotFailed fiber = True)
+liveCellChecks _ Host0 = (Refl, Refl)
+liveCellChecks _ Child3 = (Refl, Refl)
+liveCellChecks _ Root4 = (Refl, Refl)
+liveCellChecks _ Root5 = (Refl, Refl)
