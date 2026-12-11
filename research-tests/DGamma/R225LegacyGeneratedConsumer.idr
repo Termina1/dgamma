@@ -92,3 +92,24 @@ legacyGeneratedBackChain {name} {key} {world} {error} {value} {source} {target}
           (trans (returnedChildTag headImage) (returnedChildTag tailImage))
           (trans (cong (MkRegistrationGeneration child) (cong (renameBackward local) (sym (returnedChildPosition tailImage))))
             (returnedChildStamp headImage))
+
+||| The typed per-node origin fold reads the actual tail origin before
+||| the head. Equality concerns returned occurrences, not only ordinals.
+export
+0 legacyMacroStepGeneratedOriginExact :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, between, after : List name} ->
+  {swap : AdjacentActorOrderSwap name before between} -> {restOrder : CertifiedActorPermutation name between after} ->
+  {initial, sourceLast, middleLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {middle : Transitions initial middleLast} -> {target : Transitions initial targetLast} ->
+  {left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source} ->
+  {right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source} ->
+  {local, later : NameBijection Nat} ->
+  (step : LegacyCursorLayoutResult name key world error value nameEq keyEq protocol swap source middle left right local) ->
+  (rest : LegacyMacroReplay name key world error value nameEq keyEq protocol restOrder middle target later) ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert child (ChildOf parent) component) target) ->
+  returnedChildBirth (legacyGeneratedBackChain (LegacyMacroNext step rest) birth) =
+    returnedChildBirth (legacyGeneratedBackStep step (returnedChildBirth (legacyGeneratedBackChain rest birth)))
+legacyMacroStepGeneratedOriginExact step rest birth = Refl
