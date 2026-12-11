@@ -45,3 +45,23 @@ public export
   NativeLegacyStages (fst (sourceLegacyMacroOne nameEq keyEq protocol swap source blocks premises safety unique syntax))
 sourceLegacyStageReady nameEq keyEq protocol swap source blocks premises safety unique syntax =
   legacySingletonNativeStages (fst (sourceLegacyMacroOne nameEq keyEq protocol swap source blocks premises safety unique syntax)) (cursorDerivation (contextCursor nameEq keyEq protocol swap source blocks premises safety unique (\actor, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks actor member)) (syntax actor member))))
+
+||| Compute source-stage and actual compensation agreement on the output of the source-produced legacy singleton.
+export
+0 sourceLegacyStageCompensation :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (syntax : (actor : name) -> (member : Elem actor sourceOrder) ->
+    legacyBodySyntax (blockActorOnly (decomposedBlock blocks actor member)) = True) ->
+  (actor : name) -> (stage : IteratorStage name key world error value actor (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique (\actor, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks actor member)) (syntax actor member))))) ->
+  (origin : IteratorStage name key world error value actor source ** (input : EffectState name key value world) ->
+    (iteratorStageOutcome stage input = iteratorStageOutcome origin input,
+     runStageWithCompensation stage input = runStageWithCompensation origin input))
+sourceLegacyStageCompensation nameEq keyEq protocol swap source blocks premises safety unique syntax actor stage =
+  readNativeLegacyCompensation (sourceLegacyStageReady nameEq keyEq protocol swap source blocks premises safety unique syntax) actor stage
