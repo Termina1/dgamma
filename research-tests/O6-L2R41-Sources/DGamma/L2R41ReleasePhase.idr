@@ -174,8 +174,8 @@ orderReleaseCut ne owner ambient source (OrderThen first next) roster = trans
   (orderReleaseCut ne owner ambient source first roster)
   (orderReleaseCut ne owner ambient source next (reorderReadyRoster first roster))
 
-||| Actual ordered snapshots before the first forced root, at each native
-||| root handover and after the last root.
+||| Ordered snapshots of any checked root route: before the first root
+||| birth, at each native root handover and after the last root.
 public export
 rootSuffixSnapshots : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {roots : List (name, Component key value world error)} ->
@@ -227,8 +227,9 @@ rootSuffixSnapshotsAgree {name} {key} {world} {error} {value} ne ke {leftStart} 
       (0 heads : x = y) -> (0 tails : l = r) -> x :: l = y :: r
     consSame Refl Refl = Refl
 
-||| The actual native output keeps the same ordered root suffix and all
-||| its boundary observations. Earlier release-witness ordinals may move.
+||| Compares the ordered root suffix and boundary observations of the two
+||| supplied checked routes. The right route need not be an interpreter
+||| output. Earlier release-witness ordinals may move.
 export
 0 reorderedRootPhase : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (ambient : world) ->
