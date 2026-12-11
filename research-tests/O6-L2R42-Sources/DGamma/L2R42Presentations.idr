@@ -72,3 +72,15 @@ originalNormalizedPhasesAt13 = replace
   (trans (cong (transitionCount (ownerRosterTape rawThreeRosterStem) +)
     (sym (releaseOrderLength (anchoredReleaseScript 1 (computedWord normalizedOriginalTriple))))) Refl)
   (normalizedPhases normalizedOriginalTriple)
+
+||| Read the actual S picker on the reversed presentation: actor 1
+||| occurs after 3 and 2, which remain in that order before ranking.
+export
+0 reversedTripleAnchorPick : pickRelease (fst fixtureDictionaries) 1 [3,2,1] = Yes ([3,2] ** PickSkip 3 (PickSkip 2 PickFront))
+reversedTripleAnchorPick = pickReleasePastHead (fst fixtureDictionaries) 1 3 [2,1] [2] (PickSkip 2 PickFront) notThree
+  (pickReleasePastHead (fst fixtureDictionaries) 1 2 [1] [] PickFront notTwo (pickReleaseAtHead (fst fixtureDictionaries) 1 []))
+  where
+    0 notThree : Not (the Nat 1 = 3)
+    notThree Refl impossible
+    0 notTwo : Not (the Nat 1 = 2)
+    notTwo Refl impossible
