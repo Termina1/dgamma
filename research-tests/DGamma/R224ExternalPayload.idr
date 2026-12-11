@@ -132,3 +132,31 @@ renamedRootComponents {name} {key} {world} {error} {value} rename (action :: res
     headSame (LDivert _) = Refl
     headSame (LLeave _) = Refl
     headSame (LUnload _) = Refl
+
+||| The unchanged external payload context cancels on both sides, without
+||| a decidable equality assumption on full component payloads.
+export
+0 cancelExternalPayloadContext : {item : Type} -> (prior, left, right, later : List item) ->
+  prior ++ (left ++ later) = prior ++ (right ++ later) -> left = right
+cancelExternalPayloadContext {item} prior left right later equal =
+  peel left right (plusLeftCancel (length later) (length left) (length right)
+    (trans (sym (plusCommutative (length left) (length later))) (trans
+      (sym (appLength left later)) (trans (cong length (front prior equal))
+        (trans (appLength right later) (plusCommutative (length right) (length later)))))))
+    (front prior equal)
+  where
+    0 front : (part : List item) -> part ++ (left ++ later) = part ++ (right ++ later) ->
+      left ++ later = right ++ later
+    front [] eq = eq
+    front (_ :: rest) eq = front rest (snd (consInjective eq))
+
+    0 appLength : (xs, ys : List item) -> length (xs ++ ys) = length xs + length ys
+    appLength [] ys = Refl
+    appLength (_ :: rest) ys = cong S (appLength rest ys)
+
+    0 peel : (xs, ys : List item) -> length xs = length ys -> xs ++ later = ys ++ later -> xs = ys
+    peel [] [] _ _ = Refl
+    peel [] (_ :: _) Refl _ impossible
+    peel (_ :: _) [] Refl _ impossible
+    peel (x :: xs) (y :: ys) same equation = cong2 (::) (fst (consInjective equation))
+      (peel xs ys (cong pred same) (snd (consInjective equation)))
