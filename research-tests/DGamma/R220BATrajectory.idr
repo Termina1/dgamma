@@ -323,3 +323,11 @@ r220EndpointControls 4 = RenamedPresent (RenamedFibers Root Root False False _ _
 r220EndpointControls 5 = RenamedAbsent
 r220EndpointControls 6 = RenamedAbsent
 r220EndpointControls (S (S (S (S (S (S (S n))))))) = RenamedAbsent
+
+||| AB and BA end in equivalent runtime states under the same 6↔2 bijection
+||| as the macro (including all pointwise table and current-control clauses).
+public export
+0 r220RenamedEndpoint : SystemEquivalentByRenaming Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r220NameSwap
+  (r213PairCut 18) (fst r220BAPlan)
+r220RenamedEndpoint = MkSystemEquivalentByRenaming Refl r220EndpointTables r220EndpointControls
