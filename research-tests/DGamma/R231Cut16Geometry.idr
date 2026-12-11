@@ -99,3 +99,47 @@ cut16ReachedCoordinates {finished} {reached} {reachedRight} {reachedLeft} {pi} l
        trans (cong (renameForward pi) (sym (cong (+ 1) leftStart)))
         (trans (forwardLeftInterval layout 1 (replace {p = LT 1} (sym leftWidth) (LTESucc (LTESucc LTEZero))))
           (cong (+ 1) leftAt)))
+
+||| The exact selected cut16 layout cannot coexist with native aligned
+||| transport for ANY reached trace and ANY names/positions bijections.
+||| No endpoint or external word assumption is needed for this implication.
+public export
+0 cut16LayoutKernelImpossible :
+  {finished : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {reached : Transitions (r213PairCut 0) finished} ->
+  {reachedRight : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 reached} ->
+  {reachedLeft : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 4 reached} ->
+  (rho, pi : NameBijection Nat) ->
+  (bundle : ReplayInvariantBundle Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) reached) ->
+  (kernel : MacroBoundaryKernel Nat ToyKey ToyRuntime String ToyValue
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) rho pi (licensedTrace r213PairPlan) reached) ->
+  (layout : MacroAdjacentLayout Nat ToyKey ToyRuntime String ToyValue
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (decomposedBlock cut16NominalDecomposition 4 (safetyLeftInOrder cut16Safety))
+    (decomposedBlock cut16NominalDecomposition 0 (safetyRightInOrder cut16Safety))
+    reachedRight reachedLeft pi) ->
+  Void
+cut16LayoutKernelImpossible {finished} {reached} {reachedRight} {reachedLeft} rho pi bundle kernel layout =
+  fromSites (licensedTrace r213PairPlan) (replayAligned bundle) (macroEdgeOccurrences kernel)
+    cut16SourceRoot cut16SourceBegin cut16SourceChild
+    (cut16ReachedCoordinates {finished} {reached} {reachedRight} {reachedLeft} {pi} layout)
+  where
+    0 fromSites : {sourceEnd : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (source : Transitions (r213PairCut 0) sourceEnd) ->
+      AlignedTransitions Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) reached ->
+      MacroOccurrenceTransport Nat ToyKey ToyRuntime String ToyValue rho pi source reached ->
+      (hit : LocatedActionOccurrence (OInsert 2 Root providerComponent) source ** locatedActionOrdinal hit = 15) ->
+      (hit : LocatedActionOccurrence (LBegin 4) source ** locatedActionOrdinal hit = 2) ->
+      (hit : LocatedActionOccurrence (OInsert 5 (ChildOf 4) providerComponent) source ** locatedActionOrdinal hit = 3) ->
+      (renameForward pi 15 = 7, renameForward pi 2 = 8, renameForward pi 3 = 9) -> Void
+    fromSites source aligned transported (rootHit ** rootIndex) (beginHit ** beginIndex) (childHit ** childIndex)
+        (rootAt, beginAt, childAt) =
+      macroImagesRootBeginChildImpossible (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+        2 4 5 4 providerComponent providerComponent cut16ProviderOverlap
+        source reached aligned rho pi transported rootHit beginHit childHit 7
+        (trans (cong (renameForward pi) rootIndex) rootAt)
+        (trans (cong (renameForward pi) beginIndex) beginAt)
+        (trans (cong (renameForward pi) childIndex) childAt)
