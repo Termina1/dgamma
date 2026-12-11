@@ -49,3 +49,9 @@ r221BAActualReadSpine = R221ReadHead _ _ PairInsert
     (R221ReadHead _ _ PairInsert
     (R221ReadHead _ _ PairRetire
     (R221ReadHead _ _ PairRemove (R221ReadEnd))))))))))))))))))
+
+||| Genuine Eq.54 trace independence of this BA trajectory, from its own
+||| read spine, including iterator continuation and yielded inverse stability.
+export
+0 r221BAIndependent : TraceIndependent Nat ToyKey ToyRuntime String ToyValue (the (DecEq ToyKey) %search) (licensedTrace (snd r220BAPlan))
+r221BAIndependent = r221PairIndependenceFromReads (the (DecEq ToyKey) %search) r221BAActualReadSpine
