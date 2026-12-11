@@ -331,3 +331,18 @@ public export
   (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r220NameSwap
   (r213PairCut 18) (fst r220BAPlan)
 r220RenamedEndpoint = MkSystemEquivalentByRenaming Refl r220EndpointTables r220EndpointControls
+
+||| At each pair of physical positions either BOTH steps are internal, or
+||| both are native root steps with literally equal labels. No name map here.
+public export
+0 r220ExternalCells : {l0, l1, r0, r1 : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (left : Transitions l0 l1) -> (right : Transitions r0 r1) -> Type
+r220ExternalCells NoTransitions NoTransitions = Unit
+r220ExternalCells (MoreTransitions l ls) (MoreTransitions r rs) =
+  (Either ((RootOrchestrationStep (the (DecEq Nat) %search) l -> Void),
+           (RootOrchestrationStep (the (DecEq Nat) %search) r -> Void))
+          (RootOrchestrationStep (the (DecEq Nat) %search) l,
+           RootOrchestrationStep (the (DecEq Nat) %search) r,
+           transitionAction l = transitionAction r),
+   r220ExternalCells ls rs)
+r220ExternalCells _ _ = Void
