@@ -83,3 +83,9 @@ public export
     (earlyApplicationFinal canonicalNeutralFinish) end)
 canonicalRoot4Life = DGamma.L2R37Root4.startSupportedRoot4 (earlyApplicationFinal canonicalNeutralFinish) canonicalFinishedCells
   (singletonLeafValid (fst fixtureDictionaries) (snd fixtureDictionaries) canonicalNeutralLife)
+
+||| The actual Root4 Begin/Finish changes only its own active cell. Child3
+||| and the already inserted Root5 stay available for the next checks.
+export
+0 canonicalRoot4Frame : Root4Frame (earlyApplicationFinal canonicalNeutralFinish) (DPair.fst canonicalRoot4Life)
+canonicalRoot4Frame = observeRoot4Life canonicalFinishedCells (DPair.snd canonicalRoot4Life)
