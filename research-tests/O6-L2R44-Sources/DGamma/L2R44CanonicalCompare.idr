@@ -123,3 +123,42 @@ record CanonicalAgreement {key, world, error : Type} {value : key -> Type}
   0 sameCanonicalWord : canonicalWord left returnedLeft = canonicalWord right returnedRight
   0 sameOrderedSnapshots : canonicalSnapshots left returnedLeft = canonicalSnapshots right returnedRight
   0 sameLiteralInputs : SameExternalOrchestration ne (canonicalWhole left returnedLeft) (canonicalWhole right returnedRight)
+
+||| The source-only two-call theorem. Existence of support in one input
+||| lifts to the other via the actual same-member rosters. Both outputs
+||| are computed; choosing or comparing supplied outputs is not a premise.
+export
+0 canonicalCallsAgree : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} ->
+  {leftWord, rightWord : List Nat} -> {leftEnd, rightEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (left : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem leftWord leftEnd) ->
+  (right : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem rightWord rightEnd) ->
+  (0 intoRight : (actor : Nat) -> (0 present : Elem actor leftWord) -> Elem actor rightWord) ->
+  (0 intoLeft : (actor : Nat) -> (0 present : Elem actor rightWord) -> Elem actor leftWord) ->
+  (actor : Nat) -> (0 member : Elem actor leftWord) -> (0 overlap : SourceOverlap ne source comp actor) ->
+  CanonicalAgreement left right
+canonicalCallsAgree {ne} {ke} {source} {comp} {leftWord} {rightWord} left right intoRight intoLeft actor member overlap =
+  case canonicalCallReturns left actor member overlap of
+    (pickedL ** resultL ** (readL, callL, actorL)) =>
+      case canonicalCallReturns right actor (intoRight actor member) overlap of
+        (pickedR ** resultR ** (readR, callR, actorR)) =>
+          showAgreement pickedL pickedR resultL resultR readL readR callL callR actorL actorR
+  where
+    0 showAgreement : (pickedL : ReleaseAnchorChoice ne source comp leftWord) ->
+      (pickedR : ReleaseAnchorChoice ne source comp rightWord) ->
+      (resultL : CanonicalReleaseReturn left) -> (resultR : CanonicalReleaseReturn right) ->
+      (0 readL : chooseReleaseAnchor ne ke source comp leftWord = Just pickedL) ->
+      (0 readR : chooseReleaseAnchor ne ke source comp rightWord = Just pickedR) ->
+      (0 callL : normalizeCanonicalRelease left = Just resultL) ->
+      (0 callR : normalizeCanonicalRelease right = Just resultR) ->
+      (0 actorL : fst resultL = fst (Subset.fst pickedL)) -> (0 actorR : fst resultR = fst (Subset.fst pickedR)) ->
+      CanonicalAgreement left right
+    showAgreement pickedL pickedR resultL resultR readL readR callL callR actorL actorR =
+      witnessed (trans actorL (trans (sameReadbackActor left right intoRight intoLeft pickedL pickedR readL readR) (sym actorR)))
+      where
+        0 witnessed : (0 same : fst resultL = fst resultR) -> CanonicalAgreement left right
+        witnessed same = case observeAlignedCanonicals left right resultL resultR same intoRight intoLeft of
+          (word, snapshots, external) => MkCanonicalAgreement resultL resultR callL callR same word snapshots external
