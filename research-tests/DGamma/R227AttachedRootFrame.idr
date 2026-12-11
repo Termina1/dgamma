@@ -141,3 +141,49 @@ singletonFramedExternal nameEq keyEq root component original labelled native =
   MatchExternalInput (OInsert root Root component) original NoTransitions (RootInsertStep labelled)
     (framedRootNativeEdge nameEq keyEq root component native) NoTransitions (RootInsertStep Refl)
     labelled Refl SameExternalOrchestrationEnd
+
+||| The first actual forced birth licenses an alternate native step under the stated local frame. Both inputs remain literal.
+export
+0 sourceFirstAttachedReplays :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {actor : name} ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {first, middle, finish : SystemState name key value world error} ->
+  (core : Transitions first (MkSystemState ambient source)) ->
+  (step : Transition (MkSystemState ambient source) middle) -> (rest : Transitions middle finish) ->
+  (forced : OrderedForcedRootBundle nameEq actor core [] (MoreTransitions step rest)) ->
+  (aligned : AlignedTransitions name key world error value nameEq keyEq (appendTransitions core (MoreTransitions step rest))) ->
+  (targetWorld : world) -> (target : Registry name key value world error) ->
+  ((n : name) -> Elem n (bindingKeys (bindings target)) -> Elem n (bindingKeys (bindings source))) ->
+  ((entry : Binding name (FiberAt name key value world error)) -> Elem entry (bindings target) ->
+    (original : Binding name (FiberAt name key value world error) ** (Elem original (bindings source),
+      rootEntryProvision {name} {key} {world} {error} {value} entry = rootEntryProvision {name} {key} {world} {error} {value} original))) ->
+  registryWellFormed {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (MkSystemState targetWorld target) = True ->
+  (root : name ** component : Component key value world error **
+    native : CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag **
+    (sourceOccurrence : LocatedActionOccurrence (OInsert root Root component) (appendTransitions core (MoreTransitions step rest)) **
+      (AttachedRelease name key world error value nameEq actor core component,
+       locatedActionOrdinal sourceOccurrence = transitionCount core,
+       SameExternalOrchestration nameEq (MoreTransitions step NoTransitions)
+      (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions))))
+sourceFirstAttachedReplays {name} {key} {world} {error} {value} {first} {middle} {actor} nameEq keyEq ambient source core step rest
+  (ForcedBundleInsert root component _ _ labelled reason next) aligned targetWorld target keyFrame provisionFrame wellFormed =
+  consume (sourceRootAtFramedCut nameEq keyEq root component ambient source step rest
+    (snd (alignedAppendSplit core (MoreTransitions step rest) aligned)) labelled
+    targetWorld target keyFrame provisionFrame wellFormed)
+  where
+    0 consume : (native : CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag) ->
+      (root : name ** component : Component key value world error **
+        native : CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag **
+        (sourceOccurrence : LocatedActionOccurrence (OInsert root Root component) (appendTransitions core (MoreTransitions step rest)) **
+          (AttachedRelease name key world error value nameEq actor core component,
+           locatedActionOrdinal sourceOccurrence = transitionCount core,
+           SameExternalOrchestration nameEq (MoreTransitions step NoTransitions)
+      (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions))))
+    consume native = (root ** component ** native **
+      MkLocatedActionOccurrence (MkSystemState ambient source) middle core step rest labelled Refl **
+      (firstReasonReleased reason, Refl, singletonFramedExternal nameEq keyEq root component step labelled native))
+sourceFirstAttachedReplays nameEq keyEq ambient source core step rest (ForcedBundleRetire _ _ _ _ prior _ _ _ _) _ _ _ _ _ _ =
+  void (uninhabited prior)
+sourceFirstAttachedReplays nameEq keyEq ambient source core step rest (ForcedBundleRemove _ _ _ _ prior _ _ _ _) _ _ _ _ _ _ =
+  void (uninhabited prior)
