@@ -243,3 +243,15 @@ export
 reorderedRootPhase ne ke owner ambient source move left right roster valid =
   rootSuffixSnapshotsAgree ne ke (releaseRootSuffix left) (releaseRootSuffix right)
     (releaseRootBoundaryValid ne ke ambient source right valid) (orderReleaseCut ne owner ambient source move roster)
+
+||| This is the original R30 root spine against the spine actually
+||| returned after all three composited instructions on [1,2,3].
+export
+0 actualReversedRootPhaseAgrees :
+  rootSuffixSnapshots (releaseRootSuffix tripleOriginal) =
+    rootSuffixSnapshots (releaseRootSuffix (reorderedRoute actualTripleReversed))
+actualReversedRootPhaseAgrees = reorderedRootPhase (fst fixtureDictionaries) (snd fixtureDictionaries) 0 ()
+  (registry (tripleCut 2))
+  (OrderThen (OrderRotate 1 [2,3]) (OrderThen (OrderRotate 2 [3,1]) (OrderBelow 3 (OrderRotate 1 [2]))))
+  tripleOriginal (reorderedRoute actualTripleReversed) originalTripleRoster
+  tripleReleaseSourceValid
