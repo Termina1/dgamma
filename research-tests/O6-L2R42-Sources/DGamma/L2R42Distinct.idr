@@ -63,3 +63,11 @@ export
 pickedMissingChosen PickFront (DistinctCons fresh _) found = fresh found
 pickedMissingChosen (PickSkip _ inner) (DistinctCons fresh _) Here = fresh (pickedSourceMember inner)
 pickedMissingChosen (PickSkip _ inner) (DistinctCons _ others) (There later) = pickedMissingChosen inner others later
+
+||| Completeness of the occurrence relation from actual finite membership.
+export
+0 pickFromMember : {name : Type} -> {0 chosen : name} -> (before : List name) ->
+  (0 member : Elem chosen before) -> (rest : List name ** ReleasePick chosen before rest)
+pickFromMember (_ :: tail) Here = (tail ** PickFront)
+pickFromMember (head :: tail) (There later) = case pickFromMember tail later of
+  (rest ** inner) => (head :: rest ** PickSkip head inner)
