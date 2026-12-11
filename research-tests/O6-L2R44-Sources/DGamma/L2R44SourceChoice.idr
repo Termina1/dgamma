@@ -32,3 +32,20 @@ record SourceOverlap {key, world, error : Type} {value : key -> Type}
   0 lookupFound : lookupFiber @{ne} actor source = Just sourceFiber
   0 provisionOfActor : Elem sharedKey (dependencies (componentProvisions (fiberComponent sourceFiber)))
   0 provisionOfRoot : Elem sharedKey (dependencies (componentProvisions root))
+
+||| One actual lookup followed by the R42 deterministic intersection.
+||| No global key order and no supplied overlap are used by the probe.
+public export
+sourceOverlapAt : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (source : Registry Nat key value world error) ->
+  (root : Component key value world error) -> (actor : Nat) -> Maybe (SourceOverlap ne source root actor)
+sourceOverlapAt {key} {world} {error} {value} ne ke source root actor =
+  readFiber (lookupFiber @{ne} actor source) Refl
+  where
+    readFiber : (observed : Maybe (Fiber Nat key value world error)) ->
+      (0 found : lookupFiber @{ne} actor source = observed) -> Maybe (SourceOverlap ne source root actor)
+    readFiber Nothing found = Nothing
+    readFiber (Just cell) found = case findSharedProvision ke
+      (dependencies (componentProvisions (fiberComponent cell))) (dependencies (componentProvisions root)) of
+        Nothing => Nothing
+        Just (Element shared inBoth) => Just (MkSourceOverlap shared cell found (fst inBoth) (snd inBoth))
