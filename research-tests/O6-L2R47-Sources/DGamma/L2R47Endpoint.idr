@@ -50,3 +50,13 @@ export
 0 actualRootEndpointLookup : RegistryExtensional Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries)
   (DPair.fst originalRoot5Life) (DPair.fst canonicalRoot5Life)
 actualRootEndpointLookup = DGamma.L2R38FinalEndpoint.root45EndpointRelation originalRoot45Cells canonicalRoot45Cells
+
+||| Both actual endpoint registries are quiet and nonfailed. No such
+||| claim is made for all input schedules or all intermediate cuts.
+export
+0 bothFinalHealth :
+  ((quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (DPair.fst originalRoot5Life) = True,
+    noFailedFibers (DPair.fst originalRoot5Life) = True),
+   (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (DPair.fst canonicalRoot5Life) = True,
+    noFailedFibers (DPair.fst canonicalRoot5Life) = True))
+bothFinalHealth = (originalRoot45Health, canonicalRoot45Health)
