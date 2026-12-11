@@ -49,3 +49,20 @@ legacyGapFromStart {name} {key} {world} {error} {value} left right ordered start
         (openingCount (betweenBlocks ordered) (beginTransition (blockOpening right))))
         (sym (plusSuccRightSucc (transitionCount (traceBeforeBlock left) + actorBlockTransitionCount left)
           (transitionCount (betweenBlocks ordered)))))
+
+||| Count the whole actual block decomposition, including its own suffix.
+export
+0 legacyBlockCount :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  {first, last : SystemState name key value world error} -> {trace : Transitions first last} ->
+  (block : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor trace) ->
+  transitionCount trace = (transitionCount (traceBeforeBlock block) + actorBlockTransitionCount block) +
+    transitionCount (traceAfterBlock block)
+legacyBlockCount block = trans (cong transitionCount (sym (blockDecomposition block)))
+  (trans (o19TransitionCountAppend (traceBeforeBlock block)
+    (MoreTransitions (beginTransition (blockOpening block)) (appendTransitions (blockBody block) (traceAfterBlock block))))
+    (trans (cong (transitionCount (traceBeforeBlock block) +)
+      (cong S (o19TransitionCountAppend (blockBody block) (traceAfterBlock block))))
+      (plusAssociative (transitionCount (traceBeforeBlock block)) (actorBlockTransitionCount block)
+        (transitionCount (traceAfterBlock block)))))
