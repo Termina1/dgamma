@@ -55,3 +55,11 @@ export
 pickedDistinct PickFront (DistinctCons _ others) = others
 pickedDistinct (PickSkip _ inner) (DistinctCons fresh others) =
   DistinctCons (\seen => fresh (pickedRetainedMember inner seen)) (pickedDistinct inner others)
+
+||| With distinct input, the selected actor is no longer present.
+export
+0 pickedMissingChosen : {name : Type} -> {0 chosen : name} -> {before, rest : List name} ->
+  ReleasePick chosen before rest -> (0 distinct : DistinctReleaseWord before) -> (0 found : Elem chosen rest) -> Void
+pickedMissingChosen PickFront (DistinctCons fresh _) found = fresh found
+pickedMissingChosen (PickSkip _ inner) (DistinctCons fresh _) Here = fresh (pickedSourceMember inner)
+pickedMissingChosen (PickSkip _ inner) (DistinctCons _ others) (There later) = pickedMissingChosen inner others later
