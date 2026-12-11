@@ -75,3 +75,9 @@ returnedRootsCovered = DGamma.L2R47Route.coverWithThreeLives (fst fixtureDiction
   (coverRoutedPrefix Here siblingBARoute) canonicalNeutralLife
   (DPair.snd canonicalRoot4Life) (DPair.snd canonicalRoot5Life)
   (There Here) (There (There Here)) (There (There (There Here)))
+
+||| A singleton footprint's sole member must be its actual actor.
+export
+0 noActorInOnly : {a : Type} -> {0 actor, other : a} -> (0 different : Not (actor = other)) -> Not (Elem actor [other])
+noActorInOnly different Here = different Refl
+noActorInOnly _ (There after) = absurd after
