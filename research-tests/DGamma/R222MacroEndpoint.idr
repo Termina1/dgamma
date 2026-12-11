@@ -1,0 +1,59 @@
+module DGamma.R222MacroEndpoint
+
+import DGamma.CP3
+import DGamma.Calculus
+import DGamma.Metatheory
+import DGamma.Core
+import DGamma.Coeffects
+import DGamma.CP5ConfluenceRenamingCompositionSpike
+import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5O20EndpointRebaseBoundarySpike
+import DGamma.R222MacroOccurrence
+import Data.List
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+0 macroControlCompose : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ab, bc : NameBijection name) -> {x, y, z : Maybe (Fiber name key value world error)} ->
+  MaybeFiberRelatedBy ab x y -> MaybeFiberRelatedBy bc y z ->
+  MaybeFiberRelatedBy (composeNameBijection ab bc) x z
+macroControlCompose ab bc RenamedAbsent RenamedAbsent = RenamedAbsent
+macroControlCompose {name} {key} {world} {error} {value} ab bc
+  (RenamedPresent (RenamedFibers ap _ ar _ at _ al _ parents retired lifecycle))
+  (RenamedPresent (RenamedFibers _ cp _ cr _ ct _ cl nextParents nextRetired nextLifecycle)) =
+    RenamedPresent (RenamedFibers ap cp ar cr at ct al cl
+      (composeParents parents nextParents) (trans retired nextRetired)
+      (composeLife lifecycle nextLifecycle))
+  where
+    0 composeParents : {x, y, z : Parent name} -> ParentRelatedBy ab x y ->
+      ParentRelatedBy bc y z -> ParentRelatedBy (composeNameBijection ab bc) x z
+    composeParents RootsRelated RootsRelated = RootsRelated
+    composeParents (ChildrenRelated p) (ChildrenRelated later) =
+      ChildrenRelated (trans (cong (renameForward bc) p) later)
+
+    0 composeViews : {deps : List key} -> {u, v, w : View name deps} ->
+      ViewRelatedBy ab u v -> ViewRelatedBy bc v w -> ViewRelatedBy (composeNameBijection ab bc) u w
+    composeViews {u} first second = trans (splitWord (viewProviders u))
+      (trans (cong (map (renameForward bc)) first) second)
+      where
+        0 splitWord : (xs : List name) -> map (renameForward (composeNameBijection ab bc)) xs =
+          map (renameForward bc) (map (renameForward ab) xs)
+        splitWord [] = Refl
+        splitWord (x :: xs) = cong (renameForward bc (renameForward ab x) ::) (splitWord xs)
+
+    0 composeLife : {deps : List key} -> {provision : CoeffectSpec key} ->
+      {x, y, z : Lifecycle key value world error name deps provision} ->
+      LifecycleRelatedBy ab x y -> LifecycleRelatedBy bc y z ->
+      LifecycleRelatedBy (composeNameBijection ab bc) x z
+    composeLife (RenamedInactive old) (RenamedInactive new) = RenamedInactive (trans old new)
+    composeLife (RenamedReloading rem acc view) (RenamedReloading rem' acc' view') =
+      RenamedReloading (trans rem rem') (\s => localStateRuntimeTransitive (acc s) (acc' s))
+        (composeViews view view')
+    composeLife (RenamedActive acc view) (RenamedActive acc' view') =
+      RenamedActive {error} (\s => localStateRuntimeTransitive (acc s) (acc' s)) (composeViews view view')
+    composeLife (RenamedUnloading acc view old) (RenamedUnloading acc' view' new) =
+      RenamedUnloading (\s => localStateRuntimeTransitive (acc s) (acc' s))
+        (composeViews view view') (trans old new)
