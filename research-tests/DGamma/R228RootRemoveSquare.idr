@@ -42,8 +42,9 @@ childRemoveNotRootInput nameEq removed parent step labelled child found attached
     Refl => case justInjective (trans (sym found) other) of
       Refl => case trans (sym attached) parentIsRoot of Refl impossible
 
-||| What the producer returns: actual second native edges, literal external
-||| equality on the two paths, and agreement on observable endpoint data.
+||| Proposed carrier; this module does not construct it. It asks for actual
+||| second native edges, literal external equality and observable endpoints.
+||| The two remove slots are not indexed by a shared ORemove label.
 public export
 record RootRemoveSquare
   {name, key, world, error : Type} {value : key -> Type}
@@ -63,8 +64,8 @@ record RootRemoveSquare
   0 squareAmbient : worldState insertRemoveEnd = worldState removeInsertEnd
   0 squareBindings : bindings (registry insertRemoveEnd) = bindings (registry removeInsertEnd)
 
-||| Classify the actual child removals on both cuts; match the full original
-||| root action, including its Component payload, without a name quotient.
+||| Given both non-root proofs, skip the two internal edges and match the
+||| full root action, including its Component payload, without a name quotient.
 public export
 0 rootRemovalExternal :
   {name, key, world, error : Type} -> {value : key -> Type} ->
