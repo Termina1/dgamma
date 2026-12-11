@@ -99,3 +99,13 @@ externalRootComponents (MatchExternalInput action left leftRest leftRoot right r
   trans (rootBirthComponentStep left leftRest)
     (trans (cong2 (++) (trans (cong rootBirthComponentHead leftExact) (sym (cong rootBirthComponentHead rightExact)))
       (externalRootComponents tail)) (sym (rootBirthComponentStep right rightRest)))
+
+export
+0 rootBirthComponentsAppend :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (left, right : List (Action name key value world error)) ->
+  rootBirthComponents (left ++ right) = rootBirthComponents left ++ rootBirthComponents right
+rootBirthComponentsAppend [] right = Refl
+rootBirthComponentsAppend (action :: rest) right =
+  trans (cong (rootBirthComponentHead action ++) (rootBirthComponentsAppend rest right))
+    (appendAssociative (rootBirthComponentHead action) (rootBirthComponents rest) (rootBirthComponents right))
