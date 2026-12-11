@@ -66,3 +66,39 @@ record MacroAdjacentLayout
   0 backwardRightInterval : (k : Nat) -> LT k (actorBlockTransitionCount reachedRight) ->
     renameBackward coordinates (transitionCount (traceBeforeBlock reachedRight) + k) =
       transitionCount (traceBeforeBlock sourceRight) + k
+
+||| Derive a cut equation from a native BlockBefore, not from its actor
+||| labels or a caller's scalar start. The same theorem applies in BA order.
+export
+0 macroNativeAdjacentCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {leftActor, rightActor : name} ->
+  {initial, finalState : SystemState name key value world error} -> {trace : Transitions initial finalState} ->
+  (left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor trace) ->
+  (right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor trace) ->
+  (order : BlockBefore name key world error value nameEq keyEq trace leftActor rightActor left right) ->
+  transitionCount (betweenBlocks order) = 0 ->
+  transitionCount (traceBeforeBlock right) = transitionCount (traceBeforeBlock left) + actorBlockTransitionCount left
+macroNativeAdjacentCut {name} {key} {world} {error} {value} left right order noGap =
+  successorEqualityInjective
+    (trans (sym (prefixOne (traceBeforeBlock right) (beginTransition (blockOpening right))))
+    (trans (cong transitionCount (blocksOrderedInGlobal order))
+    (trans (countAppend (appendTransitions (traceBeforeBlock left) (actorBlockTrace left))
+      (appendTransitions (betweenBlocks order) (MoreTransitions (beginTransition (blockOpening right)) NoTransitions)))
+    (trans (cong (transitionCount (appendTransitions (traceBeforeBlock left) (actorBlockTrace left)) +)
+      (prefixOne (betweenBlocks order) (beginTransition (blockOpening right))))
+    (trans (cong (\count => transitionCount (appendTransitions (traceBeforeBlock left) (actorBlockTrace left)) + S count) noGap)
+    (trans (plusCommutative (transitionCount (appendTransitions (traceBeforeBlock left) (actorBlockTrace left))) 1)
+      (cong S (countAppend (traceBeforeBlock left) (actorBlockTrace left)))))))))
+  where
+    0 countAppend : {a, b, c : SystemState name key value world error} ->
+      (before : Transitions a b) -> (after : Transitions b c) ->
+      transitionCount (appendTransitions before after) = transitionCount before + transitionCount after
+    countAppend NoTransitions after = Refl
+    countAppend (MoreTransitions step rest) after = cong S (countAppend rest after)
+
+    0 prefixOne : {a, b, c : SystemState name key value world error} ->
+      (before : Transitions a b) -> (openEdge : Transition b c) ->
+      transitionCount (appendTransitions before (MoreTransitions openEdge NoTransitions)) = S (transitionCount before)
+    prefixOne before openEdge = trans (countAppend before (MoreTransitions openEdge NoTransitions))
+      (plusCommutative (transitionCount before) 1)
