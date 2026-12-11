@@ -123,3 +123,13 @@ export
   map (\(Element hit _) => hit) (chooseReleaseAnchor ne ke source root right)
 sourceChoicesAgree ne ke source root left right uniqueL uniqueR intoRight intoLeft =
   rankedSupportAgrees (sourceOverlapAt ne ke source root) left right uniqueL uniqueR intoRight intoLeft
+
+||| Read back the exact ordered search without using a membership proof
+||| in conversion (useful when the source registry is a closed fixture).
+export
+0 sourceChoiceScan : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (source : Registry Nat key value world error) ->
+  (root : Component key value world error) -> (roster : List Nat) ->
+  map (\(Element hit _) => hit) (chooseReleaseAnchor ne ke source root roster) =
+  firstSupported (sourceOverlapAt ne ke source root) (rankedActors (rankReleaseWord roster))
+sourceChoiceScan ne ke source root roster = rankedSupportValue (sourceOverlapAt ne ke source root) roster
