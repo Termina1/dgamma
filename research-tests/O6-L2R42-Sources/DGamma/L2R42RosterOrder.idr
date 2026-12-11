@@ -77,3 +77,11 @@ export
 remainingReadyRoster PickFront (LeafRosterMore _ _ others) = others
 remainingReadyRoster (PickSkip _ selected) (LeafRosterMore ready apart others) =
   LeafRosterMore ready (\member => apart (pickedRetainedMember selected member)) (remainingReadyRoster selected others)
+
+||| Read distinctness from the real ready roster, not from a destination.
+export
+0 rosterDistinctWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner : name} -> {source : Registry name key value world error} ->
+  {word : List name} -> LeafRoster {name} {key} {world} {error} {value} ne owner source word -> DistinctReleaseWord word
+rosterDistinctWord LeafRosterEnd = DistinctNil
+rosterDistinctWord (LeafRosterMore _ absent others) = DistinctCons (\seen => absent seen) (rosterDistinctWord others)
