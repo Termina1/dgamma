@@ -130,3 +130,21 @@ export
   (windowStartCut returnedChild3Window = ((canonicalDestination siblingReadySource siblingReturned) ** (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))),
    windowThroughCut returnedChild3Window = ((earlyApplicationFinal canonicalNeutralFinish) ** canonicalChildTape))
 returnedChildCuts = (Refl, Refl)
+
+||| The suffix after Parent0's complete attached body is the actual
+||| physical gap to the cut at which Child3 begins. It is not replaced
+||| by an empty gap based on the actor order.
+export
+0 parentGrowthToChild :
+  (gap : Transitions (blockEnd returnedParentWindow) (canonicalDestination siblingReadySource siblingReturned) **
+   appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute) =
+     appendTransitions (DPair.snd (windowThroughCut returnedParentWindow)) gap)
+parentGrowthToChild = ownedSuffix (productionTailBlock parentOnReturnedBase)
+  where
+    0 ownedSuffix : {0 cut : SystemState Nat Bool (\key => Unit) Unit String} ->
+      {0 past : Transitions (siblingState 0) cut} ->
+      (old : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 past) ->
+      (gap : Transitions (blockEnd old) cut ** past = appendTransitions (DPair.snd (windowThroughCut old)) gap)
+    ownedSuffix old = (traceAfterBlock old **
+      trans (sym (blockDecomposition old)) (sym (appendTransitionsAssociative (traceBeforeBlock old)
+        (MoreTransitions (beginTransition (blockOpening old)) (blockBody old)) (traceAfterBlock old))))
