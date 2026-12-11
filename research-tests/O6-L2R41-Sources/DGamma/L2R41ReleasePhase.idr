@@ -173,3 +173,14 @@ orderReleaseCut ne owner ambient source (OrderBelow a move) (LeafRosterMore _ fr
 orderReleaseCut ne owner ambient source (OrderThen first next) roster = trans
   (orderReleaseCut ne owner ambient source first roster)
   (orderReleaseCut ne owner ambient source next (reorderReadyRoster first roster))
+
+||| Actual ordered snapshots before the first forced root, at each native
+||| root handover and after the last root.
+public export
+rootSuffixSnapshots : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {roots : List (name, Component key value world error)} ->
+  {source, end : SystemState name key value world error} ->
+  RootRoute {name} {key} {world} {error} {value} ne ke roots source end ->
+  List (RuntimeSnapshot name key world error value)
+rootSuffixSnapshots {source} RootsDone = [runtimeSnapshot source]
+rootSuffixSnapshots {source} (RootStep _ _ _ further) = runtimeSnapshot source :: rootSuffixSnapshots further
