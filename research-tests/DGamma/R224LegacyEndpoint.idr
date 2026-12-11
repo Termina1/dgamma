@@ -61,3 +61,23 @@ legacyIdentityControl
   (SomeControlFibers (FibersControlRelated lp rp lr rr lt rt ll rl parent retired lifecycle)) =
     RenamedPresent (RenamedFibers lp rp lr rr lt rt ll rl (legacyIdentityParent lp rp parent) retired
       (legacyIdentityLifecycle lifecycle))
+
+||| The endpoint needs both old quotient halves. Exact projected binding
+||| lists suffice for lookup, but alone say nothing about lifecycle control.
+export
+0 legacyIdentityEndpoint :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {left, right : SystemState name key value world error} ->
+  RelationalReplayEndpoint name key world error value nameEq keyEq left right ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq identityNameBijection left right
+legacyIdentityEndpoint {key} {value} nameEq keyEq {left} {right} end =
+  MkSystemEquivalentByRenaming
+    (ambientExact (replayedEffects end))
+    (\n, k => atKey k (effectTables (projectEffectState @{nameEq} left) n)
+      (effectTables (projectEffectState @{nameEq} right) n) (tablesExact (replayedEffects end) n))
+    (\n => legacyIdentityControl (controlPointwise (replayedControls end) n))
+  where
+    0 atKey : (k : key) -> (a, b : CoeffectContext key value) -> bindings a = bindings b ->
+      lookupBinding @{keyEq} k a = lookupBinding @{keyEq} k b
+    atKey k (MkCoeffectContext a _) (MkCoeffectContext b _) same = cong (lookupEntries @{keyEq} k) same
