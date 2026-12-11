@@ -34,3 +34,55 @@ restoredEmptyWorldRelated (MkEffectState () leftTables) (MkEffectState () rightT
     0 emptyTableRows : (context : CoeffectContext R45Key R45Value) -> bindings context = []
     emptyTableRows (MkCoeffectContext [] unique) = Refl
     emptyTableRows (MkCoeffectContext (Bind key value :: rest) unique) = case key of _ impossible
+
+||| Pointwise commutation on the empty observation quotient, respecting actual Maybe failure.
+public export
+0 restoredCommuteAt :
+  (left, right : PartialMap (EffectState Nat R45Key R45Value Unit)) ->
+  PartialMapsRelated (EffectStateEquivalence r45KeyEq) left left ->
+  PartialMapsRelated (EffectStateEquivalence r45KeyEq) right right ->
+  (origin : EffectState Nat R45Key R45Value Unit) ->
+  (leftResult, rightResult : Maybe (EffectState Nat R45Key R45Value Unit)) ->
+  left origin = leftResult -> right origin = rightResult ->
+  PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq)
+    (partialCompose left right origin) (partialCompose right left origin)
+restoredCommuteAt left right leftRespects rightRespects origin leftResult rightResult leftRuns rightRuns =
+  observe leftResult rightResult leftRuns rightRuns
+  where
+    0 undefinedRight :
+      {result : Maybe (EffectState Nat R45Key R45Value Unit)} ->
+      PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) Nothing result ->
+      result = Nothing
+    undefinedRight PartialUndefined = Refl
+
+    0 bothDefined :
+      {first, second : EffectState Nat R45Key R45Value Unit} ->
+      {leftResult, rightResult : Maybe (EffectState Nat R45Key R45Value Unit)} ->
+      PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) (Just first) leftResult ->
+      PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) (Just second) rightResult ->
+      PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) leftResult rightResult
+    bothDefined (PartialDefined firstRelated) (PartialDefined secondRelated) =
+      PartialDefined (restoredEmptyWorldRelated _ _)
+
+    0 observe : (leftResult, rightResult : Maybe (EffectState Nat R45Key R45Value Unit)) ->
+      left origin = leftResult -> right origin = rightResult ->
+      PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq)
+        (partialCompose left right origin) (partialCompose right left origin)
+    observe Nothing Nothing leftRuns rightRuns =
+      rewrite rightRuns in rewrite leftRuns in PartialUndefined
+    observe Nothing (Just afterRight) leftRuns rightRuns =
+      rewrite rightRuns in rewrite leftRuns in
+      rewrite undefinedRight (replace
+        {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (left afterRight)}
+        leftRuns (leftRespects (restoredEmptyWorldRelated origin afterRight))) in PartialUndefined
+    observe (Just afterLeft) Nothing leftRuns rightRuns =
+      rewrite rightRuns in rewrite leftRuns in
+      rewrite undefinedRight (replace
+        {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (right afterLeft)}
+        rightRuns (rightRespects (restoredEmptyWorldRelated origin afterLeft))) in PartialUndefined
+    observe (Just afterLeft) (Just afterRight) leftRuns rightRuns =
+      rewrite rightRuns in rewrite leftRuns in bothDefined
+        (replace {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (left afterRight)}
+          leftRuns (leftRespects (restoredEmptyWorldRelated origin afterRight)))
+        (replace {p = \output => PartialRelated (EffectState Nat R45Key R45Value Unit) (EffectStateRelated r45KeyEq) output (right afterLeft)}
+          rightRuns (rightRespects (restoredEmptyWorldRelated origin afterLeft)))
