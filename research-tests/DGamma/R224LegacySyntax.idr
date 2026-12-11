@@ -56,3 +56,13 @@ public export
   ActorLifecycleOnly nameEq actor body -> Bool
 legacyBodySyntax (ActorWithoutForcedRoots _ grammar) = legacyCoreSyntax grammar
 legacyBodySyntax (ActorWithForcedRoots _ _ _ _) = False
+
+export
+0 legacyBodyFromSyntax :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, end : SystemState name key value world error} -> {body : Transitions first end} ->
+  (grammar : ActorLifecycleOnly nameEq actor body) ->
+  legacyBodySyntax grammar = True -> LegacyActorOnly actor body
+legacyBodyFromSyntax (ActorWithoutForcedRoots _ grammar) marked = legacyCoreFromSyntax grammar marked
+legacyBodyFromSyntax (ActorWithForcedRoots _ _ _ _) Refl impossible
