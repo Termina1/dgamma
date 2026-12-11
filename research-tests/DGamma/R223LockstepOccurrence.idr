@@ -59,3 +59,22 @@ lockstepReadSite (NativeTogether l r ls rs a t tails) (FS p) = case lockstepRead
         (MkLocatedActionOccurrence lb le (MoreTransitions l lp) lt lr llabel (cong (MoreTransitions l) lsplit))
         (MkLocatedActionOccurrence rb re (MoreTransitions r rp) rt rr rlabel (cong (MoreTransitions r) rsplit))
         (cong S lo) (cong S ro) labels tags before after
+
+||| Read the right native occurrence at the actual ordinal of an arbitrary
+||| source occurrence. Same-slot payload uniqueness identifies observations,
+||| not either side's transition proof or prefix decomposition.
+export
+0 lockstepOccurrenceImage :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  NativeLockstep left right ->
+  {a : Action name key value world error} -> (hit : LocatedActionOccurrence a left) ->
+  MacroImage name key world error value id id {source = left} {target = right} hit
+lockstepOccurrenceImage {left} {right} paired {a} hit = case r221OccurrenceFin left hit of
+  (point ** exact) => case lockstepReadSite paired point of
+    MkLockstepSite ll rl sampled arrived lAt rAt label tag _ _ =>
+      case r221SameSlotPayload left sampled hit (trans lAt exact) of
+        src => MkMacroImage rl arrived
+          (trans (sym label) (trans (cong Builtin.fst src) (sym (macroActionIdentity a))))
+          (trans rAt exact) (trans (sym tag) (cong Builtin.snd src))
