@@ -82,3 +82,10 @@ siblingReadySource = MkReadyReleaseSource siblingOriginalRoute siblingReadyRoste
 export
 0 siblingTrueOverlap : SourceOverlap (fst fixtureDictionaries) (registry (siblingState 10)) (anchorComponent True) 1
 siblingTrueOverlap = MkSourceOverlap True (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Here Here
+
+||| Read back the executable selector on the actual R34 ready registry.
+export
+0 siblingSelectionObserved : map (\(Element (actor ** hit) _) => (actor, sharedKey hit))
+  (chooseReleaseAnchor (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (registry (siblingState 10)) (anchorComponent True) [1,2]) = Just (the Nat 1, True)
+siblingSelectionObserved = Refl
