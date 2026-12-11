@@ -79,3 +79,18 @@ macroEndpointCompose nameEq keyEq ab bc l r = MkSystemEquivalentByRenaming
   (trans (renamedAmbient l) (renamedAmbient r))
   (\n, k => trans (renamedTables l n k) (renamedTables r (renameForward ab n) k))
   (\n => macroControlCompose ab bc (renamedControls l n) (renamedControls r (renameForward ab n)))
+
+||| Only the reusable compositional boundary kernel: the actual endpoint
+||| relation, literally shared external inputs, and two physical directions.
+||| It says nothing about selected adjacency or success of native replay.
+public export
+record MacroBoundaryKernel
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  (names : NameBijection name) (coords : NameBijection Nat)
+  {first, l, r : SystemState name key value world error}
+  (left : Transitions first l) (right : Transitions first r) where
+  constructor MkMacroBoundaryKernel
+  0 macroEdgeOccurrences : MacroOccurrenceTransport name key world error value names coords left right
+  0 macroEdgeLiteralInputs : SameExternalOrchestration nameEq left right
+  0 macroEdgeEndpoint : SystemEquivalentByRenaming name key world error value nameEq keyEq names l r
