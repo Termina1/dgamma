@@ -136,3 +136,18 @@ macroOccurrenceIdentity {name} {key} {world} {error} {value} trace = MkMacroOccu
     0 same : {a : Action name key value world error} -> (hit : LocatedActionOccurrence a trace) ->
       MacroImage name key world error value id id {source = trace} {target = trace} hit
     same {a} hit = MkMacroImage a hit (sym (macroActionIdentity a)) Refl Refl
+
+export
+0 macroOccurrenceCompose : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, l, m, r : SystemState name key value world error} ->
+  {left : Transitions first l} -> {middle : Transitions first m} -> {right : Transitions first r} ->
+  (ab, bc : NameBijection name) -> (pq, qr : NameBijection Nat) ->
+  (xy : MacroOccurrenceTransport name key world error value ab pq left middle) ->
+  (yz : MacroOccurrenceTransport name key world error value bc qr middle right) ->
+  MacroOccurrenceTransport name key world error value (composeNameBijection ab bc)
+    (composeNameBijection pq qr) left right
+macroOccurrenceCompose ab bc pq qr xy yz = MkMacroOccurrenceTransport
+  (\hit => macroComposeImage (renameForward ab) (renameForward bc) (toMacroRight xy hit)
+    (toMacroRight yz (arrivedOccurrence (toMacroRight xy hit))))
+  (\hit => macroComposeImage (renameBackward bc) (renameBackward ab) (toMacroLeft yz hit)
+    (toMacroLeft xy (arrivedOccurrence (toMacroLeft yz hit))))
