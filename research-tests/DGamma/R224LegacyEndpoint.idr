@@ -22,3 +22,19 @@ legacyIdentityView {name} left right exact = trans (idWord (viewProviders left))
     0 idWord : (xs : List name) -> map id xs = xs
     idWord [] = Refl
     idWord (x :: xs) = cong (x ::) (idWord xs)
+
+||| Transport every old control constructor. No equality of the whole
+||| registry is used, and the accumulator relation stays pointwise.
+export
+0 legacyIdentityLifecycle :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {deps : List key} -> {provision : CoeffectSpec key} ->
+  {left, right : Lifecycle key value world error name deps provision} ->
+  LifecycleControlRelated left right -> LifecycleRelatedBy identityNameBijection left right
+legacyIdentityLifecycle (InactiveControls outcome) = RenamedInactive outcome
+legacyIdentityLifecycle (ReloadingControls {leftView} {rightView} remaining acc view) =
+  RenamedReloading remaining acc (legacyIdentityView leftView rightView view)
+legacyIdentityLifecycle {error} (ActiveControls {leftView} {rightView} acc view) =
+  RenamedActive {error} acc (legacyIdentityView leftView rightView view)
+legacyIdentityLifecycle (UnloadingControls {leftView} {rightView} acc view outcome) =
+  RenamedUnloading acc (legacyIdentityView leftView rightView view) outcome
