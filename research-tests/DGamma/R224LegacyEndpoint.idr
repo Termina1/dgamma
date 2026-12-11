@@ -38,3 +38,15 @@ legacyIdentityLifecycle {error} (ActiveControls {leftView} {rightView} acc view)
   RenamedActive {error} acc (legacyIdentityView leftView rightView view)
 legacyIdentityLifecycle (UnloadingControls {leftView} {rightView} acc view outcome) =
   RenamedUnloading acc (legacyIdentityView leftView rightView view) outcome
+
+export
+0 legacyIdentityParent : {name : Type} ->
+  (left, right : Parent name) -> left = right -> ParentRelatedBy identityNameBijection left right
+legacyIdentityParent Root Root _ = RootsRelated
+legacyIdentityParent Root (ChildOf _) Refl impossible
+legacyIdentityParent (ChildOf _) Root Refl impossible
+legacyIdentityParent {name} (ChildOf x) (ChildOf y) exact = ChildrenRelated (cong (childOr x) exact)
+  where
+    childOr : name -> Parent name -> name
+    childOr fallback Root = fallback
+    childOr fallback (ChildOf child) = child
