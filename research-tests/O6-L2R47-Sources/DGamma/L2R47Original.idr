@@ -86,3 +86,10 @@ public export
 originalRootsTape = appendTransitions (appendTransitions originalChildTape
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd originalRoot4Life)))
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd originalRoot5Life))
+
+||| Production support order must be about the original final state.
+||| Its membership, completeness and precedence use original cells.
+export
+0 originalFinalOrder : LinearizesSupport Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (DPair.fst originalRoot5Life) [0,3,4,5]
+originalFinalOrder = root45Linearizes (DPair.fst originalRoot5Life) originalRoot45Cells
