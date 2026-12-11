@@ -93,3 +93,10 @@ export
 0 originalFinalOrder : LinearizesSupport Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
   (DPair.fst originalRoot5Life) [0,3,4,5]
 originalFinalOrder = root45Linearizes (DPair.fst originalRoot5Life) originalRoot45Cells
+
+||| Quiet and nonfailed inspect the actual original final registry.
+export
+0 originalRoot45Health :
+  (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (DPair.fst originalRoot5Life) = True,
+   noFailedFibers (DPair.fst originalRoot5Life) = True)
+originalRoot45Health = root45RegistryChecks (DPair.fst originalRoot5Life) originalRoot45Cells
