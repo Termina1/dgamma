@@ -103,3 +103,28 @@ export
   (appendTransitions siblingPrefix (releaseRouteTrace siblingOriginalRoute))
   (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
 actualBaseExternal = literalAtReadyRoutes siblingOriginalRoute siblingBARoute returnedReadyRoster
+
+
+||| Appending the three independently checked leaves preserves the
+||| native literal inputs of each ready route. Work at source-mode
+||| spines; no evaluation of a particular returned closure is needed.
+export
+0 literalThroughRoot45Spines : {a0, b0 : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 a3, b3, a4, b4, a5, b5 : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (old : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10)) [1,2]
+    [(4, anchorComponent True), (5, anchorComponent False)] a0) ->
+  (new : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10)) [2,1]
+    [(4, anchorComponent True), (5, anchorComponent False)] b0) ->
+  (0 ready : LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit} (fst fixtureDictionaries) 0 (registry (siblingState 10)) [2,1]) ->
+  (aChild : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] a0 a3) -> (bChild : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] b0 b3) ->
+  (aFour : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] a3 a4) -> (bFour : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] b3 b4) ->
+  (aFive : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] a4 a5) -> (bFive : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] b4 b5) ->
+  SameExternalOrchestration (fst fixtureDictionaries)
+    (appendTransitions (appendTransitions (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace old)) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) aChild)) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) aFour)) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) aFive))
+    (appendTransitions (appendTransitions (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace new)) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) bChild)) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) bFour)) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) bFive))
+literalThroughRoot45Spines old new ready aChild bChild aFour bFour aFive bFive =
+  appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries) (literalAtReadyRoutes old new ready) aChild bChild) aFour bFour) aFive bFive
