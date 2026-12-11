@@ -368,3 +368,75 @@ r220ExternalFold (MoreTransitions l ls) (MoreTransitions r rs) cells =
     (Right (isL, isR, same), tail) =>
       MatchExternalInput (transitionAction l) l ls isL r rs isR Refl (sym same)
         (r220ExternalFold ls rs tail)
+
+
+||| Native pairwise classification of all eighteen actual physical steps.
+||| Retire/remove root status is read at the corresponding actual before cut.
+public export
+0 r220LiteralRootCells : r220ExternalCells
+  (licensedTrace r213PairPlan) (licensedTrace (snd r220BAPlan))
+r220LiteralRootCells =
+  (Right (RootInsertStep Refl, RootInsertStep Refl, Refl),
+  (Right (RootInsertStep Refl, RootInsertStep Refl, Refl),
+  (Left (notLifeRoot _ Refl, notLifeRoot _ Refl),
+  (Left (notChildInsertRoot _ {child = 5} {owner = 4} Refl, notChildInsertRoot _ {child = 1} {owner = 0} Refl),
+  (Left (notRetiringChildRoot _ {child = 5} {owner = 4} Refl Refl, notRetiringChildRoot _ {child = 1} {owner = 0} Refl Refl),
+  (Left (notLifeRoot _ Refl, notLifeRoot _ Refl),
+  (Left (notRemovingChildRoot _ {child = 5} {owner = 4} Refl Refl, notRemovingChildRoot _ {child = 1} {owner = 0} Refl Refl),
+  (Right (RootInsertStep Refl, RootInsertStep Refl, Refl),
+  (Right (RootRetireStep {n = 6} (freshFiber providerComponent Root) Refl Refl Refl, RootRetireStep {n = 6} (freshFiber providerComponent Root) Refl Refl Refl, Refl),
+  (Right (RootRemoveStep {n = 6} (retireFiber (freshFiber providerComponent Root)) Refl Refl Refl, RootRemoveStep {n = 6} (retireFiber (freshFiber providerComponent Root)) Refl Refl Refl, Refl),
+  (Left (notLifeRoot _ Refl, notLifeRoot _ Refl),
+  (Left (notChildInsertRoot _ {child = 1} {owner = 0} Refl, notChildInsertRoot _ {child = 5} {owner = 4} Refl),
+  (Left (notRetiringChildRoot _ {child = 1} {owner = 0} Refl Refl, notRetiringChildRoot _ {child = 5} {owner = 4} Refl Refl),
+  (Left (notLifeRoot _ Refl, notLifeRoot _ Refl),
+  (Left (notRemovingChildRoot _ {child = 1} {owner = 0} Refl Refl, notRemovingChildRoot _ {child = 5} {owner = 4} Refl Refl),
+  (Right (RootInsertStep Refl, RootInsertStep Refl, Refl),
+  (Right (RootRetireStep {n = 2} (freshFiber providerComponent Root) Refl Refl Refl, RootRetireStep {n = 2} (freshFiber providerComponent Root) Refl Refl Refl, Refl),
+  (Right (RootRemoveStep {n = 2} (retireFiber (freshFiber providerComponent Root)) Refl Refl Refl, RootRemoveStep {n = 2} (retireFiber (freshFiber providerComponent Root)) Refl Refl Refl, Refl),
+  ()))))))))))))))))))
+  where
+    0 justSame : {a : Type} -> {x, y : a} -> Just x = Just y -> x = y
+    justSame Refl = Refl
+
+    0 notLifeRoot : {before, after : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (step : Transition before after) -> isLifecycleAction (transitionAction step) = True ->
+      RootOrchestrationStep (the (DecEq Nat) %search) step -> Void
+    notLifeRoot step act (RootInsertStep root) =
+      case trans (sym (cong isLifecycleAction root)) act of Refl impossible
+    notLifeRoot step act (RootRetireStep fiber seen parent root) =
+      case trans (sym (cong isLifecycleAction root)) act of Refl impossible
+    notLifeRoot step act (RootRemoveStep fiber seen parent root) =
+      case trans (sym (cong isLifecycleAction root)) act of Refl impossible
+
+    0 notChildInsertRoot : {before, after : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (step : Transition before after) -> {child, owner : Nat} ->
+      transitionAction step = OInsert child (ChildOf owner) providerComponent ->
+      RootOrchestrationStep (the (DecEq Nat) %search) step -> Void
+    notChildInsertRoot step act (RootInsertStep root) = case trans (sym act) root of Refl impossible
+    notChildInsertRoot step act (RootRetireStep fiber seen parent root) = case trans (sym act) root of Refl impossible
+    notChildInsertRoot step act (RootRemoveStep fiber seen parent root) = case trans (sym act) root of Refl impossible
+
+    0 notRetiringChildRoot : {before, after : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (step : Transition before after) -> {child, owner : Nat} ->
+      transitionAction step = ORetire child ->
+      lookupFiber @{the (DecEq Nat) %search} child (registry before) =
+        Just (freshFiber providerComponent (ChildOf owner)) ->
+      RootOrchestrationStep (the (DecEq Nat) %search) step -> Void
+    notRetiringChildRoot step act childFound (RootInsertStep root) = case trans (sym act) root of Refl impossible
+    notRetiringChildRoot step act childFound (RootRemoveStep fiber seen parent root) = case trans (sym act) root of Refl impossible
+    notRetiringChildRoot step act childFound (RootRetireStep fiber seen parent root) =
+      case trans (sym act) root of
+        Refl => case trans (cong fiberParent (justSame (trans (sym childFound) seen))) parent of Refl impossible
+
+    0 notRemovingChildRoot : {before, after : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (step : Transition before after) -> {child, owner : Nat} ->
+      transitionAction step = ORemove child ->
+      lookupFiber @{the (DecEq Nat) %search} child (registry before) =
+        Just (retireFiber (freshFiber providerComponent (ChildOf owner))) ->
+      RootOrchestrationStep (the (DecEq Nat) %search) step -> Void
+    notRemovingChildRoot step act childFound (RootInsertStep root) = case trans (sym act) root of Refl impossible
+    notRemovingChildRoot step act childFound (RootRetireStep fiber seen parent root) = case trans (sym act) root of Refl impossible
+    notRemovingChildRoot step act childFound (RootRemoveStep fiber seen parent root) =
+      case trans (sym act) root of
+        Refl => case trans (cong fiberParent (justSame (trans (sym childFound) seen))) parent of Refl impossible
