@@ -78,3 +78,15 @@ legacyForwardImage {name} {key} {world} {error} {value} {first} {sourceLast} {ta
         (replayActionTagPreserved (finiteDerivationOccurrenceCorrespondence chain) targetHit)
         (trans (sym (renameRightInverse (legacyChainCoordinates chain) (locatedActionOrdinal targetHit)))
           (cong (renameForward (legacyChainCoordinates chain)) (trans (sym (legacyChainOriginOrdinal chain targetHit)) site)))
+
+||| Both directions are located in the original and the actual reached
+||| dependent traces. The coordinate is a true inverse on all Nat.
+export
+0 legacyChainTransport :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  MacroOccurrenceTransport name key world error value identityNameBijection (legacyChainCoordinates chain) source target
+legacyChainTransport chain = MkMacroOccurrenceTransport (legacyForwardImage chain) (legacyBackwardImage chain)
