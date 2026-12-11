@@ -78,3 +78,15 @@ lockstepOccurrenceImage {left} {right} paired {a} hit = case r221OccurrenceFin l
         src => MkMacroImage rl arrived
           (trans (sym label) (trans (cong Builtin.fst src) (sym (macroActionIdentity a))))
           (trans rAt exact) (trans (sym tag) (cong Builtin.snd src))
+
+||| A zero-displacement, identity-name map between the two native runs;
+||| both images really select an occurrence on the other trace.
+export
+0 lockstepOccurrenceTransport :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  NativeLockstep left right ->
+  MacroOccurrenceTransport name key world error value identityNameBijection identityNameBijection left right
+lockstepOccurrenceTransport paired = MkMacroOccurrenceTransport
+  (lockstepOccurrenceImage paired) (lockstepOccurrenceImage (lockstepSym paired))
