@@ -43,3 +43,31 @@ legacyChainCoordinates :
 legacyChainCoordinates FiniteAdjacentSwapDone = identityNameBijection
 legacyChainCoordinates (FiniteAdjacentSwapStep source earlier left right later orientation diamond result target tail) =
   composeNameBijection (legacyTransposeAt (transitionCount earlier)) (legacyChainCoordinates tail)
+
+||| The old all-action origin fold really lands at the inverse coordinate.
+||| Direction is important: the tail origin is read before this node's cut.
+export
+0 legacyChainOriginOrdinal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  (chain : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target) ->
+  {action : Action name key value world error} -> (hit : LocatedActionOccurrence action target) ->
+  locatedActionOrdinal (replayActionOrigin (finiteDerivationOccurrenceCorrespondence chain) hit) =
+    renameBackward (legacyChainCoordinates chain) (locatedActionOrdinal hit)
+legacyChainOriginOrdinal FiniteAdjacentSwapDone hit = Refl
+legacyChainOriginOrdinal
+  (FiniteAdjacentSwapStep source earlier left right later orientation diamond result target tail) hit =
+    atNode (replayActionOrigin (finiteDerivationOccurrenceCorrespondence tail) hit)
+      (legacyChainOriginOrdinal tail hit)
+  where
+    0 atNode : (middle : LocatedActionOccurrence action (swappedTrace result)) ->
+      locatedActionOrdinal middle = renameBackward (legacyChainCoordinates tail) (locatedActionOrdinal hit) ->
+      locatedActionOrdinal (replayActionOrigin (swappedOccurrenceCorrespondence result) middle) =
+        renameBackward (legacyTransposeAt (transitionCount earlier))
+          (renameBackward (legacyChainCoordinates tail) (locatedActionOrdinal hit))
+    atNode middle ordinal = trans
+      (o19AdjacentSourceOrdinalExact (transitionCount earlier) (locatedActionOrdinal middle) _
+        (operationalOrdinalRelation (swappedOccurrenceFold result) middle))
+      (cong (renameBackward (legacyTransposeAt (transitionCount earlier))) ordinal)
