@@ -24,3 +24,17 @@ data ReleasePick : {name : Type} -> name -> List name -> List name -> Type where
     ReleasePick chosen (chosen :: later) later
   PickSkip : {name : Type} -> {chosen : name} -> {before, rest : List name} ->
     (kept : name) -> ReleasePick chosen before rest -> ReleasePick chosen (kept :: before) (kept :: rest)
+
+||| Select the first matching occurrence, or disprove every selection.
+||| The retained word is the result of the search, not an input index.
+export
+pickRelease : {name : Type} -> (ne : DecEq name) -> (chosen : name) -> (before : List name) ->
+  Dec (rest : List name ** ReleasePick chosen before rest)
+pickRelease ne chosen [] = No (\(_ ** selected) => case selected of _ impossible)
+pickRelease ne chosen (head :: tail) = case decEq @{ne} chosen head of
+  Yes Refl => Yes (tail ** PickFront)
+  No different => case pickRelease ne chosen tail of
+    Yes (rest ** selected) => Yes (head :: rest ** PickSkip head selected)
+    No absent => No (\(_ ** selected) => case selected of
+      PickFront => different Refl
+      PickSkip _ inner => absent (_ ** inner))
