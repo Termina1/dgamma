@@ -1,0 +1,51 @@
+module DGamma.R227NativeLegacyStages
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceRenamingCompositionSpike
+import DGamma.R225LegacyLayoutProducer
+import DGamma.R225LegacyMacroReplay
+import Data.List
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Native effect/stage support for the exact existing legacy macro chain.
+||| A manually assembled macro result need not have this companion.
+public export
+data NativeLegacyStages :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coords : NameBijection Nat} ->
+  LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coords -> Type where
+  NativeStagesDone :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+    {order : List name} -> {initial, finalState : SystemState name key value world error} ->
+    (0 trace : Transitions initial finalState) ->
+    NativeLegacyStages (LegacyMacroDone {nameEq} {keyEq} {protocol} {order} trace)
+  NativeStagesNext :
+    {name, key, world, error : Type} -> {value : key -> Type} ->
+    {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+    {before, between, after : List name} -> {swap : AdjacentActorOrderSwap name before between} ->
+    {restOrder : CertifiedActorPermutation name between after} ->
+    {initial, sourceLast, middleLast, targetLast : SystemState name key value world error} ->
+    {source : Transitions initial sourceLast} -> {middle : Transitions initial middleLast} ->
+    {target : Transitions initial targetLast} ->
+    {left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source} ->
+    {right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source} ->
+    {local, later : NameBijection Nat} ->
+    {step : LegacyCursorLayoutResult name key world error value nameEq keyEq protocol swap source middle left right local} ->
+    {rest : LegacyMacroReplay name key world error value nameEq keyEq protocol restOrder middle target later} ->
+    (0 finiteStep : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source middle) ->
+    (0 finiteRest : NativeLegacyStages rest) -> NativeLegacyStages (LegacyMacroNext step rest)
