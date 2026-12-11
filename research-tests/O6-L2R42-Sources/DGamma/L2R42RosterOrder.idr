@@ -1,0 +1,36 @@
+module DGamma.L2R42RosterOrder
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.L2R30LeafFrames
+import DGamma.L2R41ReleaseRoster
+import DGamma.L2R41ReleaseScript
+import DGamma.L2R42Synthesis
+import DGamma.L2R42Distinct
+import Data.List
+import Data.List.Elem
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| The converse to R41's originalOrderMember: each source occurrence
+||| is mapped to a real member of the returned word.
+export
+0 returnedOrderMember : {name : Type} -> {0 item : name} -> {before, after : List name} ->
+  ReleaseOrder before after -> (0 present : Elem item before) -> Elem item after
+returnedOrderMember (OrderIdentity _) present = present
+returnedOrderMember {name} (OrderRotate head tail) present = throughRotation tail present
+  where
+    0 throughRotation : {0 query : name} -> (word : List name) -> (0 member : Elem query (head :: word)) -> Elem query (word ++ [head])
+    throughRotation [] Here = Here
+    throughRotation [] (There absent) = absurd absent
+    throughRotation (_ :: later) Here = There (throughRotation later Here)
+    throughRotation (_ :: _) (There Here) = Here
+    throughRotation (_ :: later) (There (There further)) = There (throughRotation later (There further))
+returnedOrderMember (OrderBelow _ _) Here = Here
+returnedOrderMember (OrderBelow _ move) (There present) = There (returnedOrderMember move present)
+returnedOrderMember (OrderThen first next) present = returnedOrderMember next (returnedOrderMember first present)
