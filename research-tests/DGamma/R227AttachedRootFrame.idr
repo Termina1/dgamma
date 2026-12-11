@@ -187,3 +187,37 @@ sourceFirstAttachedReplays nameEq keyEq ambient source core step rest (ForcedBun
   void (uninhabited prior)
 sourceFirstAttachedReplays nameEq keyEq ambient source core step rest (ForcedBundleRemove _ _ _ _ prior _ _ _ _) _ _ _ _ _ _ =
   void (uninhabited prior)
+
+||| Append the actually checked root edge to a supplied typed alternative arrivedPrefix. No overall serial replay is inferred.
+export
+0 sourceFirstAttachedAtPrefix :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {actor : name} ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {first, middle, finish : SystemState name key value world error} ->
+  (core : Transitions first (MkSystemState ambient source)) ->
+  (step : Transition (MkSystemState ambient source) middle) -> (rest : Transitions middle finish) ->
+  (forced : OrderedForcedRootBundle nameEq actor core [] (MoreTransitions step rest)) ->
+  (aligned : AlignedTransitions name key world error value nameEq keyEq (appendTransitions core (MoreTransitions step rest))) ->
+  (targetWorld : world) -> (target : Registry name key value world error) ->
+  ((n : name) -> Elem n (bindingKeys (bindings target)) -> Elem n (bindingKeys (bindings source))) ->
+  ((entry : Binding name (FiberAt name key value world error)) -> Elem entry (bindings target) ->
+    (original : Binding name (FiberAt name key value world error) ** (Elem original (bindings source),
+      rootEntryProvision {name} {key} {world} {error} {value} entry = rootEntryProvision {name} {key} {world} {error} {value} original))) ->
+  registryWellFormed {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (MkSystemState targetWorld target) = True ->
+  (arrivedPrefix : Transitions first (MkSystemState targetWorld target)) ->
+  (root : name ** component : Component key value world error **
+    native : CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag **
+    (birth : LocatedActionOccurrence (OInsert root Root component)
+        (appendTransitions arrivedPrefix (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions)) **
+      (AttachedRelease name key world error value nameEq actor core component,
+       locatedActionOrdinal birth = transitionCount arrivedPrefix,
+       SameExternalOrchestration nameEq (MoreTransitions step NoTransitions)
+      (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions))))
+sourceFirstAttachedAtPrefix nameEq keyEq ambient source core step rest forced aligned targetWorld target keyFrame provisionFrame wellFormed arrivedPrefix =
+  case sourceFirstAttachedReplays nameEq keyEq ambient source core step rest forced aligned targetWorld target keyFrame provisionFrame wellFormed of
+    (root ** component ** native ** original ** (reason, originalSlot, literal)) =>
+      (root ** component ** native **
+        MkLocatedActionOccurrence (MkSystemState targetWorld target) (earlyApplicationFinal native) arrivedPrefix
+          (framedRootNativeEdge nameEq keyEq root component native) NoTransitions Refl Refl **
+        (reason, Refl, literal))
