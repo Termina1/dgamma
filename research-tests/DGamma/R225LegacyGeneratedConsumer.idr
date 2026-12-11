@@ -35,3 +35,24 @@ record LegacyGeneratedImage
   0 returnedChildTag : transitionTag (locatedTransition returnedChildBirth) = transitionTag (locatedTransition birth)
   0 returnedChildStamp : MkRegistrationGeneration child (position (locatedActionOrdinal birth)) =
     locatedRegistrationGeneration returnedChildBirth
+
+||| One actual macro image, retyped to the original typed generated label.
+||| Its readout retains the actual ordinal, tag and generation.
+export
+0 legacyGeneratedBackStep :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {swap : AdjacentActorOrderSwap name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source} ->
+  {right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source} ->
+  {coordinates : NameBijection Nat} ->
+  (step : LegacyCursorLayoutResult name key world error value nameEq keyEq protocol swap source target left right coordinates) ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert child (ChildOf parent) component) target) ->
+  LegacyGeneratedImage name key world error value (renameBackward coordinates) {from = target} {to = source} birth
+legacyGeneratedBackStep {coordinates} step birth =
+  case macroBackwardBirth identityNameBijection coordinates (macroEdgeOccurrences (cursorLegacyKernel step)) birth of
+    (arrived ** (same, tag, stamp)) => MkLegacyGeneratedImage arrived
+      (trans same (arrivedOrdinal (toMacroLeft (macroEdgeOccurrences (cursorLegacyKernel step)) birth))) tag stamp
