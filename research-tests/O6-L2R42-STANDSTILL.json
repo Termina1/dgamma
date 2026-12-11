@@ -1,0 +1,1456 @@
+{
+  "utc": "2026-12-11T05:53:11.724504+00:00",
+  "source": "cd459a399bba53d6d555b05fa4f730b4af7638e4",
+  "tree": "0754f9e9c61dc0b4a2c68bcd300c5fba629affeb",
+  "tracking": "a75b04a5be54fbabc7dd68b8a4ef4a42e1ef8216",
+  "prior": "a75b04a5be54fbabc7dd68b8a4ef4a42e1ef8216",
+  "scope": [
+    "research-tests/O6-L2R41-Sources/DGamma/L2R41ReleasePhase.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Anchor.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Normalize.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalizeTriple.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42PhaseTriple.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Select.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr"
+  ],
+  "steps": [
+    {
+      "unit": "P2-1",
+      "path": "research-tests/O6-L2R41-Sources/DGamma/L2R41ReleasePhase.idr",
+      "candidateSHA256": "47e0de9d805c16f31a9b1703d546c4d36ccaf1adcb4203f2bc063f4fc4b7fe24",
+      "decl": "reviewer P2 comments only",
+      "sourcePreviousSHA256": "3f5460c19e8658a33b8c8b0476a4396c648a4a1e2a286c9be419e1d561f454f3",
+      "utc": "2026-12-11T04:54:50.500909+00:00",
+      "binding": true,
+      "commit": "f1ee8b02e7c2fb44875a35a0615dfadc9d9b1afe",
+      "receipt": "c0e8ea9e4c91724e2887ec6eca5d3cd1acf79e889dbfc9d506f85ef2007eab8f",
+      "bindingSHA256": "8c3eda98e2c7b005de613e4ef64ee797dc7ec9502dfa1eaeda49d251432585eb"
+    },
+    {
+      "unit": "S1-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Select.idr",
+      "candidateSHA256": "28b7cb96a056da00665eb5c9d69a289d5dceb1c2d7680fad70882d7b59b8d3cc",
+      "decl": "rotateReleasePrefix",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T04:56:49.698940+00:00",
+      "binding": false,
+      "revertSHA256": "14905eac35ff83e5ee90c5b9ee15b297c05df33f8ef18adbba06d3c0239e2eef",
+      "receipt": "4f832a346f6aec7925845ae762c256dfc631c7065679b54ad280bb8f772c8b65"
+    },
+    {
+      "unit": "S1-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Select.idr",
+      "candidateSHA256": "28b7cb96a056da00665eb5c9d69a289d5dceb1c2d7680fad70882d7b59b8d3cc",
+      "decl": "rotateReleasePrefix",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T04:57:45.150306+00:00",
+      "noSourceEdit": true,
+      "refusal": "duplicate draft bytes rejected before compiler/staging",
+      "dispatchSHA256": "17d8c67a9940214a9782495ca787aa36b2544b1f9cd143e70f9fdc976e0c5f71",
+      "binding": false,
+      "revertSHA256": "df53ffdb79e7a53b477573c8479663f722bed52c96e92468892c07ffd228012c",
+      "receipt": null
+    },
+    {
+      "unit": "S1-3",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Select.idr",
+      "candidateSHA256": "d54a929e964e628aef8ff2a0bd3b42f010ef7346d1c295cd6dcc08f23113571e",
+      "decl": "rotateReleasePrefix",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T04:57:45.577864+00:00",
+      "binding": true,
+      "commit": "9c1250d6d27a94ee64928193ec027af0dc7909c2",
+      "receipt": "7bdd8a859c65c289bf99b6aee005d3f9c0fa3379b24992b434e3b297b2ba0fef",
+      "bindingSHA256": "11ac383d01c37b9c1d5e8b30cb4c94b55421d68899e30cd9c8f862ebe7072ffb"
+    },
+    {
+      "unit": "S2-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Select.idr",
+      "candidateSHA256": "9119a630429cf03e389f174ab4f74777d7fad855ffb4645b2a764236b6791ec4",
+      "decl": "swapReleaseHeads",
+      "sourcePreviousSHA256": "d54a929e964e628aef8ff2a0bd3b42f010ef7346d1c295cd6dcc08f23113571e",
+      "utc": "2026-12-11T04:58:17.296019+00:00",
+      "binding": true,
+      "commit": "845fcb03d4ec6b15472e742a47c0dbf05aa80973",
+      "receipt": "7e71bef2b1105fc34aa9e9bbb2f5149b7003cfd0ade7d818e6708f0a311b0dca",
+      "bindingSHA256": "ff45482c9a0cc88f704e2a85adac02c215902731bf2805547d699ce8da5460b6"
+    },
+    {
+      "unit": "S3-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "1f6f8a966f39a71e30ed3f4f65303ce7c41f718ed946fb6b0c42cd62afcdaf7e",
+      "decl": "ReleasePick",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T04:58:36.246575+00:00",
+      "binding": true,
+      "commit": "3add922506e67f35549cc934a4d4798cfd109168",
+      "receipt": "13e6682fb8c82d83c3a9c156ae28f51cc2afacb257dd56fa0607d4ce3f211bca",
+      "bindingSHA256": "53f093363ec64c377d2bfa2570d289d65cd3997b5df61b767995b9efe6fc5bf2"
+    },
+    {
+      "unit": "S4-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "5059705d4d939d5772f559257883a6d04d9cde837f99a51ea8e06cd5071b5cdc",
+      "decl": "pickRelease",
+      "sourcePreviousSHA256": "1f6f8a966f39a71e30ed3f4f65303ce7c41f718ed946fb6b0c42cd62afcdaf7e",
+      "utc": "2026-12-11T04:58:57.153079+00:00",
+      "binding": true,
+      "commit": "69c8df070e874792588ab9c69dbe4c5a5b5db237",
+      "receipt": "e1673f590735a4a321628ef590c1d1c64be88eb43420ead304fc85ce082b5b02",
+      "bindingSHA256": "310bcbecc8694fcb32892ab803e740d757ec57be09ec9a42be7a746a2a7b2e26"
+    },
+    {
+      "unit": "S5-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "daa4382d497b1668b822e94d0bce423ef33d6885c6357253ba5ae49b6ab3ed48",
+      "decl": "releasePickOrder",
+      "sourcePreviousSHA256": "5059705d4d939d5772f559257883a6d04d9cde837f99a51ea8e06cd5071b5cdc",
+      "utc": "2026-12-11T04:59:16.142457+00:00",
+      "binding": true,
+      "commit": "146ef9145afcf058abebb83df4d10afeea2b4913",
+      "receipt": "329f869b2781f4c86bde8adec8ea00b31f16176de0ece63de1ea31c57246cbc6",
+      "bindingSHA256": "c3cb72d43ac564eb09218f6810c33c270684c77a5e265baeb8b9108d44907175"
+    },
+    {
+      "unit": "S6-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "52885b8c5c8d2a355590882324e7f433524c2dff19f26b650b8b91b3f328e02f",
+      "decl": "extendReleasePlan",
+      "sourcePreviousSHA256": "daa4382d497b1668b822e94d0bce423ef33d6885c6357253ba5ae49b6ab3ed48",
+      "utc": "2026-12-11T04:59:47.299538+00:00",
+      "binding": true,
+      "commit": "45630d318148aba84d87014c6eed366c3a0c0c2c",
+      "receipt": "40396b7defbc255889a9059b63dee32510560adbefc6e724aa4010db4b69e2a1",
+      "bindingSHA256": "486f52e43fefab6833f86eab8e176b76d105cee18044aec41a07e8c2b1bc9bf8"
+    },
+    {
+      "unit": "S7-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "69ccc53e0168021a8ff72e6bb7ab815bc3b3c59ced6bf12a2a70f95e6cd822d4",
+      "decl": "planRelease",
+      "sourcePreviousSHA256": "52885b8c5c8d2a355590882324e7f433524c2dff19f26b650b8b91b3f328e02f",
+      "utc": "2026-12-11T05:00:22.485864+00:00",
+      "binding": true,
+      "commit": "66e2fd3e220d8c897b95090dc8deb3a3405cadf1",
+      "receipt": "3e5dab1207e8bf9106403dd1c5ea42fed913c3edb10699181c524c6eb7735177",
+      "bindingSHA256": "e68b8bf85b03ecbcca504809deae062c571a048bf18242bff443fdce83f4892f"
+    },
+    {
+      "unit": "S8-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "992e9158bf4896370ed9403b7a081ae7bde2859ff73f5ad027ac2e7af9ceb772",
+      "decl": "DistinctReleaseWord",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:00:37.501446+00:00",
+      "binding": true,
+      "commit": "d7bf8a66288bb8599f1451aa1b3e447fd5d2fc85",
+      "receipt": "75f91a28abe4dbcff838cbc8aba3507f73e5c0f57a75c958b5d56a94d90474f9",
+      "bindingSHA256": "f5fc779b880337f7c3c21da7294182713d3af68e4d20d6b6d9adf015388ece0e"
+    },
+    {
+      "unit": "S9-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "78ecc6a61a54fbd760c9da69f2b5e6c8352091dc7f45f2250115a18c9cd15b07",
+      "decl": "pickedRetainedMember",
+      "sourcePreviousSHA256": "992e9158bf4896370ed9403b7a081ae7bde2859ff73f5ad027ac2e7af9ceb772",
+      "utc": "2026-12-11T05:01:03.439411+00:00",
+      "binding": true,
+      "commit": "f4e6ac8ee57e25fc20fd066fed17c55c7b8275f8",
+      "receipt": "43c6a0e8d454a98732ab7c5000cec7d20432d89788521c9dbfb644440aad2538",
+      "bindingSHA256": "f9791121f95ae07b17b6f3f3316fcd1585323fa16c74dae04da2fa8714d62ab5"
+    },
+    {
+      "unit": "S10-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "d22ce3ac12f5058eff0da74924f88e6c58d0fab02af7cdfa8f5f0001733123ca",
+      "decl": "otherMemberAfterPick",
+      "sourcePreviousSHA256": "78ecc6a61a54fbd760c9da69f2b5e6c8352091dc7f45f2250115a18c9cd15b07",
+      "utc": "2026-12-11T05:01:12.643689+00:00",
+      "binding": true,
+      "commit": "f62033dd826cc7aa16c30fc42fc52cb4895d2866",
+      "receipt": "d53e7cbd1a33f92b911038bfde645cbcd203927f8d88d1ce63040699459805b8",
+      "bindingSHA256": "3b23aa272d33ac17501bc3bb4148e93764583274b63d6580786e19bedcaf776f"
+    },
+    {
+      "unit": "S11-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "4dd7b561727fe674af91ccb044f5dd5cfe1de758981cac7f6108ca16f80bef43",
+      "decl": "pickedSourceMember",
+      "sourcePreviousSHA256": "d22ce3ac12f5058eff0da74924f88e6c58d0fab02af7cdfa8f5f0001733123ca",
+      "utc": "2026-12-11T05:01:24.608013+00:00",
+      "binding": true,
+      "commit": "bcca92a25e88ffaf9ecfa962482418325d5f177d",
+      "receipt": "073c5af801b726dcad7ab9243d4f4d8ed7d28eea8ab51a17830a119c989020ee",
+      "bindingSHA256": "fabb4beb2b3007ac3cc1c7ffb3b30ac252da8c01b35b93b35b6184fee6f5117a"
+    },
+    {
+      "unit": "S12-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "c214ab816541224030d53e007033184a0523e10f0178cdfe1444415ccececbe6",
+      "decl": "pickedDistinct",
+      "sourcePreviousSHA256": "4dd7b561727fe674af91ccb044f5dd5cfe1de758981cac7f6108ca16f80bef43",
+      "utc": "2026-12-11T05:01:42.544613+00:00",
+      "binding": true,
+      "commit": "3c912003ee4da48d45eddc87cbb97bdd0212c006",
+      "receipt": "c1322fcf9d6b82e4fc698a3c9fa89a9d6004577f3e3218bf9fcd7b19400ec34c",
+      "bindingSHA256": "b5ffe0f3f049de44e29f1cdb655f88650846e0641f0c24c5f0bd5068064630ce"
+    },
+    {
+      "unit": "S13-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "9f48576bed70480cef9aa18b485702b465926ebb1c9b88c62511528b3873d019",
+      "decl": "pickedMissingChosen",
+      "sourcePreviousSHA256": "c214ab816541224030d53e007033184a0523e10f0178cdfe1444415ccececbe6",
+      "utc": "2026-12-11T05:01:57.365612+00:00",
+      "binding": true,
+      "commit": "7c0e5972fa8c723e8a3de65a6bbb6b6232bdc2e8",
+      "receipt": "e39e030db868f7d2f539fa65b6e3dcaf1931e32a0d6c277f0c5d4b01c9d67cd6",
+      "bindingSHA256": "263c22a46731793830c413b3bf97fd042c736a52aec12d54f5168e19630af101"
+    },
+    {
+      "unit": "S14-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "417cb7155b1f1e30c76235e4764b1e5ea6439b953f85f73cf11fce7667654a26",
+      "decl": "pickFromMember",
+      "sourcePreviousSHA256": "9f48576bed70480cef9aa18b485702b465926ebb1c9b88c62511528b3873d019",
+      "utc": "2026-12-11T05:02:27.041200+00:00",
+      "binding": true,
+      "commit": "053bddd738162a545c5cb7812f42af35609149da",
+      "receipt": "a009c0997b87af7b0e71669e4455809c0d5ef25e60934178fd543f60eed1d707",
+      "bindingSHA256": "f394af30c2710a6603a909e4ebd1659a2ffb2ba46ec2b31526cd0cb3a2518874"
+    },
+    {
+      "unit": "S15-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "161336844e97fe6a999b33107b6f124b6c5df3b081821ad1a7c991f6da73e40e",
+      "decl": "observeReleaseValue",
+      "sourcePreviousSHA256": "417cb7155b1f1e30c76235e4764b1e5ea6439b953f85f73cf11fce7667654a26",
+      "utc": "2026-12-11T05:02:44.567407+00:00",
+      "binding": true,
+      "commit": "6a696df741f25978c4d9615b0bf3040080883b7b",
+      "receipt": "e8d129aaa9b761e7cf4971d2e3b5ba5083a0c7a14dbc363ba6e28c822d7c18c2",
+      "bindingSHA256": "f8303943326603332a549c5737061b5acd430fbc2e8ead9341c4d90a9facdf9e"
+    },
+    {
+      "unit": "S16-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "3cefc8c0cf00295de1209ad9c1e5d2f3fa503f33b699a757382847d1160e97c0",
+      "decl": "planReleaseComplete",
+      "sourcePreviousSHA256": "161336844e97fe6a999b33107b6f124b6c5df3b081821ad1a7c991f6da73e40e",
+      "utc": "2026-12-11T05:03:08.413447+00:00",
+      "binding": false,
+      "revertSHA256": "61c7d3a9ce6d1056ef50059668dec945f9ae2e4055429432a6878259dd060b61",
+      "receipt": "6ca4cfc79091618c36e0fe6b1541dc762e7eb9e754c34a078e94b5ced15a57fd"
+    },
+    {
+      "unit": "S16-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "f8b01cdac086c26114e79b1558a898cbf1b5e0fe480d0367f38688807b9c7bed",
+      "decl": "planReleaseComplete",
+      "sourcePreviousSHA256": "161336844e97fe6a999b33107b6f124b6c5df3b081821ad1a7c991f6da73e40e",
+      "utc": "2026-12-11T05:03:31.363805+00:00",
+      "binding": false,
+      "revertSHA256": "fb628ecfd7bf7e36946216618860861ae240b57bc6accac65f70b8d94d767629",
+      "receipt": "13275ce0d51daa4d8c255ca7b4f7ccece9d0dd701e06e3eb4078d9d1347f781d"
+    },
+    {
+      "unit": "S17-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "f33d6e3cbd8becc5a64c94a3f20922dac37d7887eacd2ed2a384b5bd32e96b8f",
+      "decl": "planReleaseEquation",
+      "sourcePreviousSHA256": "69ccc53e0168021a8ff72e6bb7ab815bc3b3c59ced6bf12a2a70f95e6cd822d4",
+      "utc": "2026-12-11T05:03:59.063273+00:00",
+      "binding": false,
+      "revertSHA256": "d9c16c023aa636139e3a6c8127527f4a5318614a0dd66ac941e46d1f7dd9fd88",
+      "receipt": "d5f745d74377d051ce0256eddd57aa29588f8fe96b1607adaa9f77fa2cf18770"
+    },
+    {
+      "unit": "S17-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "6651cdc8cdab11ae9859dd51a93e43b213ee8edea450acf84ff726a7609a4ca4",
+      "decl": "planReleaseEquation",
+      "sourcePreviousSHA256": "69ccc53e0168021a8ff72e6bb7ab815bc3b3c59ced6bf12a2a70f95e6cd822d4",
+      "utc": "2026-12-11T05:04:27.630645+00:00",
+      "binding": true,
+      "commit": "22c5c2fe89b9206cbd5d2c454e8bbc452f9a0998",
+      "receipt": "016c384958a42c3d7c93091aa6859bd3ed5be62fffba6977c5817f05c4f6845f",
+      "bindingSHA256": "e70f7a12e072fdc14c088c758d549b0222fdd1a15f19442f66db6d8837500832"
+    },
+    {
+      "unit": "S18-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "a4ae1b4bbe329174b46698a7979cdad29fddd6306486e4bb88491fc0af9a7f65",
+      "decl": "selectedReleaseEquation",
+      "sourcePreviousSHA256": "6651cdc8cdab11ae9859dd51a93e43b213ee8edea450acf84ff726a7609a4ca4",
+      "utc": "2026-12-11T05:04:40.712596+00:00",
+      "binding": true,
+      "commit": "332e3a26d9a0ae5f3233410094cd70b89509cb55",
+      "receipt": "daa2893977c56143b51dc52364256ed87f812ed4e0da9eadaed2b28242ffa205",
+      "bindingSHA256": "311d3960c51462b9e374ef7eac0f2b75f040c71e6fe15b4a1b84b2167dd42e8e"
+    },
+    {
+      "unit": "S16-3",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "candidateSHA256": "d9dcdb8f5a2abe5927f2f101204813f7d53e39442ac817be8f4ed9b0eb7b1777",
+      "decl": "planReleaseComplete",
+      "sourcePreviousSHA256": "161336844e97fe6a999b33107b6f124b6c5df3b081821ad1a7c991f6da73e40e",
+      "utc": "2026-12-11T05:04:51.310489+00:00",
+      "binding": true,
+      "commit": "87c0983cb6da17f87a36572ab8f7a87ce6f2e939",
+      "receipt": "9d0b2de36c820b49e9682fc145059ee68da4bd780f4d6a2e6fbec44b89a05583",
+      "bindingSHA256": "f414abf4f56742dcdc22b4fdb2af1961f667fa75e917ab13e6f8f82d72cd4b05"
+    },
+    {
+      "unit": "S19-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+      "candidateSHA256": "9b03f79365cfc0e8a56cde4922af42d12906bfe7eff6feaa5593589035f7570c",
+      "decl": "returnedOrderMember",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:05:22.485621+00:00",
+      "binding": false,
+      "revertSHA256": "4a2d055ef47bc2cfcaabed215ffc09026f78e1e3205805eef7ac5d37f47f1f63",
+      "receipt": "7543302b8598f989beea0fcbaada9ce6372d8ea49085839b066191eb83233400"
+    },
+    {
+      "unit": "S19-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+      "candidateSHA256": "972e898e2cc40bd6cf6d10d4454961436c3eb521d453dc20ed3450b106c1ede0",
+      "decl": "returnedOrderMember",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:05:56.790616+00:00",
+      "binding": true,
+      "commit": "045b374f691325849e5f8aa13004085b429183b3",
+      "receipt": "aa587e4e77e57cff103a1578bdee3a74d2a2d31cb7a60a67b17504287edde52f",
+      "bindingSHA256": "d0ed3daf73f31fcd7b298d4da72085f9032f00acf5d5d10f4934ac7717a0e5b5"
+    },
+    {
+      "unit": "S20-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+      "candidateSHA256": "6c4757bb6aeae40213c89a1e700e7cbaa2572678bbdc41730ce98d7d34c1530c",
+      "decl": "orderPreservesDistinct",
+      "sourcePreviousSHA256": "972e898e2cc40bd6cf6d10d4454961436c3eb521d453dc20ed3450b106c1ede0",
+      "utc": "2026-12-11T05:06:21.779272+00:00",
+      "binding": true,
+      "commit": "450a2edfefa277288060806980974d950c5d62aa",
+      "receipt": "78201a9543159a074ee0bd00a2335e34ef584362571c765186890a02b6a2fcd6",
+      "bindingSHA256": "d4c244b87a142c17be840c009b14d0dece039647fb08565f5687637bb094dca4"
+    },
+    {
+      "unit": "S21-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "dac29b6e935ee889537a57368f5a3c8ae280d159763f6f14a66112243f904a60",
+      "decl": "pickReleaseAtHead",
+      "sourcePreviousSHA256": "a4ae1b4bbe329174b46698a7979cdad29fddd6306486e4bb88491fc0af9a7f65",
+      "utc": "2026-12-11T05:06:29.824983+00:00",
+      "binding": true,
+      "commit": "c70e93c3ded4ffac004d994f15eadac1978e2939",
+      "receipt": "867037eb4c7cdf9d736644d1820dd783d13145831a5bd956f0e1c56de4e57a7c",
+      "bindingSHA256": "2ff9b01f5835f5048a37f4cd3a45ffd4154aabbf0946c58e32bdb070091b755a"
+    },
+    {
+      "unit": "S22-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "candidateSHA256": "8b7ed4fb3e9343bf41638060d13cb72bd092716df84bc2a39a65d913ac2a6ff1",
+      "decl": "pickReleasePastHead",
+      "sourcePreviousSHA256": "dac29b6e935ee889537a57368f5a3c8ae280d159763f6f14a66112243f904a60",
+      "utc": "2026-12-11T05:06:43.817709+00:00",
+      "binding": true,
+      "commit": "d21360caed6b0b716d08fc8519a20eea3c1f82c5",
+      "receipt": "6130c3c5eb5b47b3703d87b48b781287f26a9a31850464a4febdd8a864fe8df2",
+      "bindingSHA256": "5f7e57a154fd5d404919711770c5903d91dc244c0e3b07d4ee458dcf784c3e87"
+    },
+    {
+      "unit": "P1-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "65664ec1e26e62247fe4d9cb4377a93aef973bc0da7a4cda0c9a316017af7a6d",
+      "decl": "RankedReleaseWord",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:07:37.642494+00:00",
+      "binding": true,
+      "commit": "e01e74524483064b30940882cff55b44d66b3dd8",
+      "receipt": "d9470c9f3bfd62cce36645512206d4f136106ad4a70743daf2921cbd23ac0018",
+      "bindingSHA256": "b968ae3bfa54dd8344cb2d10f864591ed26ff75bcbcbb6909568de4c7ae8fb37"
+    },
+    {
+      "unit": "P3-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "b296451b5ac066a42caec948a62333e945dea24829a3c7e38058177fab16fcfb",
+      "decl": "RankedRelease",
+      "sourcePreviousSHA256": "65664ec1e26e62247fe4d9cb4377a93aef973bc0da7a4cda0c9a316017af7a6d",
+      "utc": "2026-12-11T05:07:52.533835+00:00",
+      "binding": true,
+      "commit": "00e93dac02a3918f168158c517c7c1c11f0bd0ec",
+      "receipt": "bb14f1afdf5a7fdb1a35a8ea291c3c0ab757395460b957e65153e61cc641ecee",
+      "bindingSHA256": "c3e260f6e88a249e2f59ba8dbae65ad0aaf6015f7fe0818e6210a8f0c387a958"
+    },
+    {
+      "unit": "P4-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "d0c66c23c380e30a25fc7830edecad9d3e681cceaab1b1db49a6109d9d423aaf",
+      "decl": "insertRankedRelease",
+      "sourcePreviousSHA256": "b296451b5ac066a42caec948a62333e945dea24829a3c7e38058177fab16fcfb",
+      "utc": "2026-12-11T05:08:11.154126+00:00",
+      "binding": false,
+      "revertSHA256": "6eba0baf2f018530cf69346f442d7aeb333150509db278213e1f98164cb1bcb6",
+      "receipt": "7f74f2c11ea7dde0b180cbe7360c8b164857b0041ab1c6a1b4e6547b779ebde5"
+    },
+    {
+      "unit": "P4-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "3d133aaf5dc7a2e50b944a9d372f6d6aeb6a40f3252a400c96b1a49cfe9b5be5",
+      "decl": "insertRankedRelease",
+      "sourcePreviousSHA256": "b296451b5ac066a42caec948a62333e945dea24829a3c7e38058177fab16fcfb",
+      "utc": "2026-12-11T05:08:33.476822+00:00",
+      "binding": true,
+      "commit": "e5a8f197a2b332506fe0a47076693e72a2de9688",
+      "receipt": "0d9ec123b7a0b2ab105989e92ff613e4580e348fc70a28dbabf0521eea4521ce",
+      "bindingSHA256": "57251e5f3bc35ff64fbac0ec898243c665bf63a40cfe44ca07bd91a5398962a5"
+    },
+    {
+      "unit": "P5-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "ad19dd2d93aa81eb6d80d646f743fc13bdbdac33ede60521955d498b47f6e039",
+      "decl": "rankReleaseWord",
+      "sourcePreviousSHA256": "3d133aaf5dc7a2e50b944a9d372f6d6aeb6a40f3252a400c96b1a49cfe9b5be5",
+      "utc": "2026-12-11T05:08:59.470950+00:00",
+      "binding": true,
+      "commit": "d7d68b75ff4f14358934b365a4467a6316cb65c5",
+      "receipt": "94d51154d68b384293495c73a1fb88fb06538035c4d84906dd65730dc5d52bb0",
+      "bindingSHA256": "7bdf4f96608a78aa7bd30710cfca87382eb1dfffd1c9f0be1674a515c706d44d"
+    },
+    {
+      "unit": "P6-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "2f32aa2ee100c9fcb698f891aa90358dec916d3e51bc72acf3f75f34064e7dcf",
+      "decl": "AnchoredReleaseWord",
+      "sourcePreviousSHA256": "ad19dd2d93aa81eb6d80d646f743fc13bdbdac33ede60521955d498b47f6e039",
+      "utc": "2026-12-11T05:09:12.089292+00:00",
+      "binding": true,
+      "commit": "2fefe6267c632eb64477b1158d7688a6f789d01f",
+      "receipt": "5f146c27f9cb57fea02ec14c877181b610f9a45a0444bd3e4e6639d3cd5795c4",
+      "bindingSHA256": "3a37dfd44f75c304312f7dd40827cbe1ab4fc3a4d3d80b83c083aa597bbf7cfe"
+    },
+    {
+      "unit": "P7-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "7f349f02c082b3560cce66409887b7b60a768752f364d5f259e0156ee79423a4",
+      "decl": "planAnchoredRelease",
+      "sourcePreviousSHA256": "2f32aa2ee100c9fcb698f891aa90358dec916d3e51bc72acf3f75f34064e7dcf",
+      "utc": "2026-12-11T05:09:20.741926+00:00",
+      "binding": true,
+      "commit": "bcf0c57a922a61d2176a544cc27c94d0f60899c0",
+      "receipt": "5e3313b103c702af809aa017438967d7f50db82a2e2e6cd0487aecc308d83e1c",
+      "bindingSHA256": "9a8d1558a9e60813fd119826a3f7994893486f9b5c0e3fdb857261127d61dd60"
+    },
+    {
+      "unit": "P8-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "fec94760385e367fc880c55e01a24308bd1b0fc9fc9455be3e3b86d5ecd5bbf9",
+      "decl": "anchoredReleaseScript",
+      "sourcePreviousSHA256": "7f349f02c082b3560cce66409887b7b60a768752f364d5f259e0156ee79423a4",
+      "utc": "2026-12-11T05:09:38.923116+00:00",
+      "binding": true,
+      "commit": "68805fb75c306e97901da90ce95006018ea70dfb",
+      "receipt": "fb9617a9faff0e7d357f1181dffc534f9fffba3b49bbb783be6cb28f9bdf87ee",
+      "bindingSHA256": "141cff46dccb8f75b7b83ee01fd57db6a7006efb654a9c6ee15af0407cfe1266"
+    },
+    {
+      "unit": "P9-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "candidateSHA256": "3cc9534b0c544d5770ed094e1ac3b02753e0a164d160baecf8f2b2c3f4dc8872",
+      "decl": "anchorPlanOnPick",
+      "sourcePreviousSHA256": "fec94760385e367fc880c55e01a24308bd1b0fc9fc9455be3e3b86d5ecd5bbf9",
+      "utc": "2026-12-11T05:09:50.686584+00:00",
+      "binding": true,
+      "commit": "559fa2d079d52263350f3c7ddf13c8aec9e3fdba",
+      "receipt": "319398180c383cb690369494eafd1a797f52a8eac10b9efe9dddd0966cd6898c",
+      "bindingSHA256": "901b1ef2550e97f1c482b7ff12477c4d1e0df3b364394848f6fc480d842582cd"
+    },
+    {
+      "unit": "P10-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+      "candidateSHA256": "ebeab98cd3e9ce1b3137df945082a669b6b040eeabca86db7d895508f4880833",
+      "decl": "readyAtReleasePick",
+      "sourcePreviousSHA256": "6c4757bb6aeae40213c89a1e700e7cbaa2572678bbdc41730ce98d7d34c1530c",
+      "utc": "2026-12-11T05:09:58.688172+00:00",
+      "binding": false,
+      "revertSHA256": "1c2b869d408a8bfad50d823ba61daa110fcd348e01658fc7b2a4e0a8c1dfa8c1",
+      "receipt": "3ab44c0124ef93e3bcd4ce8a0ca028edfc2f70b7b4cfd1f2db9675ab745c39ea"
+    },
+    {
+      "unit": "P10-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+      "candidateSHA256": "48df8db69d1ca622662de32856219b4d8b91cdf050b0eb80e009056b463e0c01",
+      "decl": "readyAtReleasePick",
+      "sourcePreviousSHA256": "6c4757bb6aeae40213c89a1e700e7cbaa2572678bbdc41730ce98d7d34c1530c",
+      "utc": "2026-12-11T05:15:00.847716+00:00",
+      "binding": true,
+      "commit": "ffab4630716f1b8a2bc908180b6d1520b253c2aa",
+      "receipt": "90a6fa3155ab2b4ccdb44c896497d9499e29cf156f10b2b759abe040a6cd713b",
+      "bindingSHA256": "038b58ab1d01b852f17c140b76cce77b245723cc16370c5abcb3a10060e30cbf"
+    },
+    {
+      "unit": "P11-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+      "candidateSHA256": "712e93b93833237dc0f4f2872f01e37e4dac06fecf304a76c79863351bf7aebf",
+      "decl": "remainingReadyRoster",
+      "sourcePreviousSHA256": "48df8db69d1ca622662de32856219b4d8b91cdf050b0eb80e009056b463e0c01",
+      "utc": "2026-12-11T05:15:19.134695+00:00",
+      "binding": true,
+      "commit": "f5fe8cd2aa8084eb70be770d91a9d6351a1d4b77",
+      "receipt": "f42a55e39b632be4cd03acad7df18be8104108cde9818dcab783b3fd9d735876",
+      "bindingSHA256": "78ef2113ef4286699185abf23b195f6621987c72f7c564e837a734c26184d356"
+    },
+    {
+      "unit": "P12-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+      "candidateSHA256": "0679e6390873a967fbf24d3007c3cb6c42d8f14a42129265e09b102b052a84a2",
+      "decl": "rosterDistinctWord",
+      "sourcePreviousSHA256": "712e93b93833237dc0f4f2872f01e37e4dac06fecf304a76c79863351bf7aebf",
+      "utc": "2026-12-11T05:15:29.295774+00:00",
+      "binding": true,
+      "commit": "52af35f8842dd34e805d006c133ce2d5842f6d16",
+      "receipt": "3b0de708281555c716f3b031a6c92ca495e6e3600b253f65e8578b5b4796a57a",
+      "bindingSHA256": "218d4d352e0ec57cfcc9ff2077d3824805f08b0f9109765611877c83fac55820"
+    },
+    {
+      "unit": "P13-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Anchor.idr",
+      "candidateSHA256": "271343ca9673346704cc904c1dd42bfebfccea5982847ba35ed231f59bea0b61",
+      "decl": "findSharedProvision",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:15:39.012715+00:00",
+      "binding": true,
+      "commit": "8622b7f88b1c4087700545f44f21454d12a901f2",
+      "receipt": "7a4c1378bf24c601946de15076669d88bc0ea5d9430f432714039cf624cf5608",
+      "bindingSHA256": "1fc37d4ef341741e371155277af0b3758387390149901916f85b08e32a063c2a"
+    },
+    {
+      "unit": "P14-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Normalize.idr",
+      "candidateSHA256": "f1bce3500d280cb0767213e283dafd0d80cc6e9063fbd03e42710686515454b1",
+      "decl": "ownerRosterTape",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:16:11.448644+00:00",
+      "binding": true,
+      "commit": "e8340d8bfaaf882b496abb6a0d0b6c8a71d91921",
+      "receipt": "e691f6c34007b55c798944edc73243df9280c4e8860c4f4cae4ae603f90fd17f",
+      "bindingSHA256": "9d41326077e8f540c6cdfb90587ef5332f3d52bfb17af414b62c9a6231594a73"
+    },
+    {
+      "unit": "P15-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Normalize.idr",
+      "candidateSHA256": "c34b3f22de25327e8a36b7dd9afd9354990b7af52d634ac35cdbb12dcf2bdd1a",
+      "decl": "AnchoredNativeRelease",
+      "sourcePreviousSHA256": "f1bce3500d280cb0767213e283dafd0d80cc6e9063fbd03e42710686515454b1",
+      "utc": "2026-12-11T05:16:31.698557+00:00",
+      "binding": true,
+      "commit": "482d180ae0c3896ea01d976ee52b4e1de47d187e",
+      "receipt": "5c5362ba7596e9ea8b13d2c699eeeff15183f81bc4786a23b4adf2f686ba5638",
+      "bindingSHA256": "6580b218506095147889f8e856d29541468e9bd8a2791b8343b1bba20fc35482"
+    },
+    {
+      "unit": "P16-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Normalize.idr",
+      "candidateSHA256": "2153e68e7fc8e0a5937b1d38034969bc1459a117d148b7f35c2f0104a1e40a17",
+      "decl": "assembleAnchoredRelease",
+      "sourcePreviousSHA256": "c34b3f22de25327e8a36b7dd9afd9354990b7af52d634ac35cdbb12dcf2bdd1a",
+      "utc": "2026-12-11T05:17:06.437710+00:00",
+      "binding": true,
+      "commit": "2d600c076c9262cda63a830cb0c2058a1870e354",
+      "receipt": "d6d9891b8ac58fecea694ff06ec97e071b9c5e8c7c65624c9ab11631f6293f0d",
+      "bindingSHA256": "0afe972e28180cb67d1c52970958fa13fdafab5541edc62e349744b933fdaba8"
+    },
+    {
+      "unit": "P17-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Normalize.idr",
+      "candidateSHA256": "21052b99d491c40f37da720f94c5c2d869b8612a7575258812e860d418eb9d0d",
+      "decl": "applyAnchoredWordCandidate",
+      "sourcePreviousSHA256": "2153e68e7fc8e0a5937b1d38034969bc1459a117d148b7f35c2f0104a1e40a17",
+      "utc": "2026-12-11T05:17:50.416931+00:00",
+      "binding": true,
+      "commit": "c3ca73d5ad7b6f243c5fe5ee31e449cf3ffa1eed",
+      "receipt": "bd7ab78576d29b960e14776d3b3c9435dd2b750baf8d149c0a917c976a7ad98b",
+      "bindingSHA256": "433539d244a13f676b48ee5114d81a79e8e4494d5144f2972d36c0abf7729497"
+    },
+    {
+      "unit": "P18-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Normalize.idr",
+      "candidateSHA256": "0f0a8f6adec172effc6e77124b00ab45cb1fd0118565e4e7258d049e93721780",
+      "decl": "normalizeAnchoredRelease",
+      "sourcePreviousSHA256": "21052b99d491c40f37da720f94c5c2d869b8612a7575258812e860d418eb9d0d",
+      "utc": "2026-12-11T05:18:12.261216+00:00",
+      "binding": true,
+      "commit": "c449b2b9cb9c18f922d27da35ab9ae64cd4510cd",
+      "receipt": "614f7c7ad15d09c8987c720064ae4dee85e57bc3e86a76ff78dd109ccdab29da",
+      "bindingSHA256": "fccf3e0cafbf82ec7458c55c2bce68f3fbba7eba05383c87a48a7f50d1ae3f5a"
+    },
+    {
+      "unit": "P19-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalizeTriple.idr",
+      "candidateSHA256": "c77df6203d269b3c4bddde1b6f9cc5a5b2f1ddb077bcff015afe957e9b6489bf",
+      "decl": "originalTripleNormalSuccess",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:18:47.242039+00:00",
+      "binding": true,
+      "commit": "f261e484284ce25978a430391f59c6476929ec05",
+      "receipt": "5999b38da43d577130aaa7507668f4bce44da3077207c2010aa7e0e3e3fa6190",
+      "bindingSHA256": "7d37da572aed621afe6b74fee227de70e5ff4855b0c44086a26f327a4a124737"
+    },
+    {
+      "unit": "P20-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalizeTriple.idr",
+      "candidateSHA256": "dc2764930c140fcc8586572225fc2bb6d1de6b9c746de0e56f570037b1830ee7",
+      "decl": "normalizedOriginalTriple",
+      "sourcePreviousSHA256": "c77df6203d269b3c4bddde1b6f9cc5a5b2f1ddb077bcff015afe957e9b6489bf",
+      "utc": "2026-12-11T05:19:20.829033+00:00",
+      "binding": true,
+      "commit": "b0b429b793acbf5cf604089520bc9f21c44f4ca6",
+      "receipt": "77f0a1b26a334eadcdd54642a5c49c8cdb9596cb1d37187de0e84e2083b1163f",
+      "bindingSHA256": "9516fc7018bcfbc8774a6f0079f9e9a352a2eef77ffb65c95ac7ddb2373477e0"
+    },
+    {
+      "unit": "P21-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalizeTriple.idr",
+      "candidateSHA256": "5028fb517e505a1f197e1c5c20c53f0d1c2e57b6a0fcc8e5902aef709c0d570a",
+      "decl": "originalNormalizedWordAndKey",
+      "sourcePreviousSHA256": "dc2764930c140fcc8586572225fc2bb6d1de6b9c746de0e56f570037b1830ee7",
+      "utc": "2026-12-11T05:25:44.761324+00:00",
+      "binding": false,
+      "revertSHA256": "8024b8f396951583600f459b80488157373f8395112a606aa3ef9f316c68806f",
+      "receipt": "feeb23da8f6a5df3b50bcd9c69408c95fa6f33f163926119ad749373c80f6b51"
+    },
+    {
+      "unit": "P21-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalizeTriple.idr",
+      "candidateSHA256": "5c14364e3747b0d89aff9dc9e00e176825b4a146a3906c213dbf0abd280e3a70",
+      "decl": "originalNormalizedWordAndKey",
+      "sourcePreviousSHA256": "dc2764930c140fcc8586572225fc2bb6d1de6b9c746de0e56f570037b1830ee7",
+      "utc": "2026-12-11T05:28:13.823846+00:00",
+      "binding": false,
+      "revertSHA256": "c69976b6526a40b888e250f8a9d97b73b90ac524adb93f23ea7245e910a87d2e",
+      "receipt": "141a9f44c4a87449d162c512b908ce507a9b2c995d093b9be3e3a0afdf0c5c54"
+    },
+    {
+      "unit": "P24-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42PhaseTriple.idr",
+      "candidateSHA256": "90f250f6f5d8481816c39edae83ad12f68252a7daebdc37e4f6f7164acaacd8f",
+      "decl": "rankedDistinctUnique",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:29:47.545133+00:00",
+      "binding": true,
+      "commit": "69a9aa3f7ad66df6b82d12e1b948200b667c97e4",
+      "receipt": "b8b8df8e2e89dfac2192c6ca05bb5c8628ac814da3e7863a898a8cdfe68f0ce5",
+      "bindingSHA256": "c0d9f872911d6880aa2a2382d343a85dfc13a443ae4d806b591c236a6f127bbc"
+    },
+    {
+      "unit": "P25-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42PhaseTriple.idr",
+      "candidateSHA256": "808b30265b5063af86674ca6e56e18b1dd33b50b327235912ca9b4eca8762f95",
+      "decl": "anchoredPlansSameWord",
+      "sourcePreviousSHA256": "90f250f6f5d8481816c39edae83ad12f68252a7daebdc37e4f6f7164acaacd8f",
+      "utc": "2026-12-11T05:30:30.870426+00:00",
+      "binding": true,
+      "commit": "aadaf729684a5fc0d099c56709bd3a5e3ac74f9d",
+      "receipt": "c708f416603952cfbe5e67a683757848c7f433ad6dfe35ff807fa97e9fe02b2d",
+      "bindingSHA256": "1ba16cd03b337292a208f31d891e76943f220048025b53e0d09fada0af41151b"
+    },
+    {
+      "unit": "P21-3",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42PhaseTriple.idr",
+      "candidateSHA256": "8544d0c67628ee2eaaa10e0a1f61baf41cd85e7b2ff26d569bfb8dc491f1d934",
+      "decl": "originalNormalizedWordAndKey",
+      "sourcePreviousSHA256": "808b30265b5063af86674ca6e56e18b1dd33b50b327235912ca9b4eca8762f95",
+      "utc": "2026-12-11T05:31:45.545517+00:00",
+      "binding": false,
+      "revertSHA256": "069185047000edcb164946f695fed9ef85fda91f57693b04700e29a20861e879",
+      "receipt": "049c53eed8453fd0de40feb7c339e932f6744e67d231d03eb39d1a7c4f8be3e9"
+    },
+    {
+      "unit": "P23-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42PhaseTriple.idr",
+      "candidateSHA256": "a2eb228ccd9a381a703e012ad55657f40d5b325e9a05edf6ef7b21e7fc3a1018",
+      "decl": "keylessTripleAnchorUnsupported",
+      "sourcePreviousSHA256": "808b30265b5063af86674ca6e56e18b1dd33b50b327235912ca9b4eca8762f95",
+      "utc": "2026-12-11T05:32:51.426219+00:00",
+      "binding": false,
+      "revertSHA256": "ed6574bee2e1c6ecd32871712be903a9205e3355d12713fa0833391ec0b0dc7f",
+      "receipt": "dfb641cd1b470fbb570c16fb63681c0fea2970e9be69577f8b07fab62e36c564"
+    },
+    {
+      "unit": "P23-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42PhaseTriple.idr",
+      "candidateSHA256": "a402ffd00b03337b6ef91101d55b369f92ca8671571f7fac2c2b906aec5863f3",
+      "decl": "keylessTripleAnchorUnsupported",
+      "sourcePreviousSHA256": "808b30265b5063af86674ca6e56e18b1dd33b50b327235912ca9b4eca8762f95",
+      "utc": "2026-12-11T05:33:49.416581+00:00",
+      "binding": true,
+      "commit": "c1031239f861355bca11682a48cab73bdfeaa559",
+      "receipt": "7f5bc83483f30756d900c8801292a5d5a1c0a4b9e782bc6627b6098803bc3c20",
+      "bindingSHA256": "96050e5deb658ba25d3edf55839323589fd1f57c2a62be3f9002d1e235e96205"
+    },
+    {
+      "unit": "P22-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "e8cf67d0a8fe36a52067597afc2a21d8e93877b6e708151089feafa17915d854",
+      "decl": "originalNormalizedPhasesAt13",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:34:16.582288+00:00",
+      "binding": true,
+      "commit": "606c1586e55d79de366d1c870b4fb741deb9b7ee",
+      "receipt": "92cc03dccbaf14391c2a589d7395ee8436eeffc8379fea0e896f139795f7daef",
+      "bindingSHA256": "8d6a34687192da46e0623936e38dae661303d63da90bb00c085a75761e30a8b4"
+    },
+    {
+      "unit": "C1-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "08696ef153cf99c54cf788d0e0b9bb70a5aa49bcd0e960d0c80d3cc1c8aadfca",
+      "decl": "reversedTripleAnchorPick",
+      "sourcePreviousSHA256": "e8cf67d0a8fe36a52067597afc2a21d8e93877b6e708151089feafa17915d854",
+      "utc": "2026-12-11T05:34:51.742877+00:00",
+      "binding": true,
+      "commit": "62e0e72adba59cd55f6ec00c026a0f58b9145f79",
+      "receipt": "785d04d3bc26a11e82b43926e26b2ac38c606503f73fac8607b2f8faf134c237",
+      "bindingSHA256": "75ff61e1db9623d923ddb30b0648cadf9822aac2759739c7b0802f72cff18a71"
+    },
+    {
+      "unit": "C2-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "dee0fe0eb0c31606e4c0d289b9d18ef116c0445dcd82af63c64d1c9fa2ac57f3",
+      "decl": "reversedTripleNormalSuccess",
+      "sourcePreviousSHA256": "08696ef153cf99c54cf788d0e0b9bb70a5aa49bcd0e960d0c80d3cc1c8aadfca",
+      "utc": "2026-12-11T05:35:22.419434+00:00",
+      "binding": true,
+      "commit": "b585f50d55569f036a62bd8ebfddbae10e16344b",
+      "receipt": "4ae77c0eac267c2c3fcccd988fd5e247b425e2700a738d8b8285c8630545f7c8",
+      "bindingSHA256": "f758f3a0a4d2ff92b318eb0aca3cd10102ad3836240bb4c969f23e8e38f008b8"
+    },
+    {
+      "unit": "C3-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "28ad096018f8ccbbe64a59336a6f5f7f8b41139b655e454e58cebcaa78912933",
+      "decl": "normalizedReversedTriple",
+      "sourcePreviousSHA256": "dee0fe0eb0c31606e4c0d289b9d18ef116c0445dcd82af63c64d1c9fa2ac57f3",
+      "utc": "2026-12-11T05:36:16.899309+00:00",
+      "binding": true,
+      "commit": "fbac286cfd32172db5428c0c1c6e9e4d1ddcf3e4",
+      "receipt": "e8b3a514a643f84e3d528014bdfd8f3659af387dadc4c7d7aadaa65ec9a442ab",
+      "bindingSHA256": "a599ed04ceacdb794be22f7d8f03e5d243be5a0ef34ae2b2779995a37d01606d"
+    },
+    {
+      "unit": "C4-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "66c7ffb528d319fc3866f2448b385859e293b2f5a054222cbf870bf62f2af203",
+      "decl": "normalizedTripleWordAgreement",
+      "sourcePreviousSHA256": "28ad096018f8ccbbe64a59336a6f5f7f8b41139b655e454e58cebcaa78912933",
+      "utc": "2026-12-11T05:37:40.156455+00:00",
+      "binding": true,
+      "commit": "5698fe38a2e94b8926a8a700bb7ea6601f343ecf",
+      "receipt": "47a844d318a346f75a42744f5022835eb73b984e74b2ac8757435b3016e1ffe3",
+      "bindingSHA256": "3fb2bd9f74ddfa13eafa34778b17943dec2d382c660cf472df3bb36ace6c26a9"
+    },
+    {
+      "unit": "C5-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "419f7628a2e2cbdd7fff0b8eddd5d25f716f8b9bb0779c35991f65dd1c482ec5",
+      "decl": "reversedNormalizedPhasesAt13",
+      "sourcePreviousSHA256": "66c7ffb528d319fc3866f2448b385859e293b2f5a054222cbf870bf62f2af203",
+      "utc": "2026-12-11T05:39:26.783041+00:00",
+      "binding": true,
+      "commit": "2ed566f13af2e292cb85fa8f986c68be86bdf175",
+      "receipt": "59f57cbbb35a654241ad436e36e99f53181a924ae2e516c0610eaad7a8dc5b60",
+      "bindingSHA256": "b50395b0bf71cc7bf25192b0204bca9b375c40b237c382cc7ea34a0419283f8b"
+    },
+    {
+      "unit": "C6-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "8fcda03b8ab90040c814a96be26690ba8a0e9ad72c205f8f89c63191aeeefe99",
+      "decl": "computedTriplePlannerWords",
+      "sourcePreviousSHA256": "419f7628a2e2cbdd7fff0b8eddd5d25f716f8b9bb0779c35991f65dd1c482ec5",
+      "utc": "2026-12-11T05:41:24.337877+00:00",
+      "binding": true,
+      "commit": "fd40bffbd74679bff0ada6678444b9afa3aad807",
+      "receipt": "8050e2cc238496d5ac1462219c608ac2d5855a511f1ce5397dabceb23a728ad1",
+      "bindingSHA256": "83d37351a311961102c9f50c2aaa412dee2370b61ce643c020bfa05c74708fad"
+    },
+    {
+      "unit": "C7-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "f14eacebbfd62794e76998da11988449c01dc40af14cd8b9a7bf207e6504cc36",
+      "decl": "normalizedTripleOrderedObservations",
+      "sourcePreviousSHA256": "8fcda03b8ab90040c814a96be26690ba8a0e9ad72c205f8f89c63191aeeefe99",
+      "utc": "2026-12-11T05:43:19.130747+00:00",
+      "binding": true,
+      "commit": "35e1745a2a842fa17bde29be471a5b1b28bc8cf2",
+      "receipt": "bf1ee59c671a1b7b9fb890f87a55fd19c48f159b36eb6628d1ee32f5ce9a0a60",
+      "bindingSHA256": "496a4e0481f2c6286794ad3df9f0230f1e60930a30254204cc5b4cc909261463"
+    },
+    {
+      "unit": "C8-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "2a44d9eee96c49eb121df9eea9938ad08f6ce06e97d742364e0f56e5437ae479",
+      "decl": "reverseExternalMatching",
+      "sourcePreviousSHA256": "f14eacebbfd62794e76998da11988449c01dc40af14cd8b9a7bf207e6504cc36",
+      "utc": "2026-12-11T05:45:15.876401+00:00",
+      "binding": true,
+      "commit": "973de7c98f134e01001a8ef663cf572e1d609327",
+      "receipt": "285c2147aa08c118d0ef95ef5e32d22bc04a82b51bb6b61bff371a83195ba2c4",
+      "bindingSHA256": "0600d3cb007b5db8439e359de294961b044177e78def630aa6006af561995d07"
+    },
+    {
+      "unit": "C9-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "candidateSHA256": "6a744b16d1b4f4299907336a7cb3169d73b36a639e50d04768d4d34b98126969",
+      "decl": "normalizedTripleLiteralInputs",
+      "sourcePreviousSHA256": "2a44d9eee96c49eb121df9eea9938ad08f6ce06e97d742364e0f56e5437ae479",
+      "utc": "2026-12-11T05:47:07.014566+00:00",
+      "binding": true,
+      "commit": "902a2e4454547e606f99ab8e27818961c1634555",
+      "receipt": "1cb7aca69b7ead27e1fe3243a99d6cf1d25ea7c7cd7890199e4bc20ec29cc14d",
+      "bindingSHA256": "1271df0e063d7aaedc0b5af87f598faf013cebeae3f1f03849e11b7d98c63803"
+    },
+    {
+      "unit": "C10-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "69163a4fca4486d4081a634046000880e29ca6677d79b5fe312cef2f1a3c05fc",
+      "decl": "fixedRootInputsMatch",
+      "sourcePreviousSHA256": null,
+      "utc": "2026-12-11T05:49:48.775871+00:00",
+      "binding": true,
+      "commit": "ddc7412038e056695775436143b2605bb85ef74b",
+      "receipt": "e60beef88bc0aed52ce30f6334e3a45b542b191d4c3dd22df5bd7089019a663c",
+      "bindingSHA256": "874465423a842ef0bc419b318474a1769a9c6155c66bc1f5051818266483d1c8"
+    },
+    {
+      "unit": "C11-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "1b12a3b7541d4723a35b45c5b0b0f0a6c785ddb94d7d07d5d6a7e4d5673d0f7b",
+      "decl": "stripReadyReleaseInputs",
+      "sourcePreviousSHA256": "69163a4fca4486d4081a634046000880e29ca6677d79b5fe312cef2f1a3c05fc",
+      "utc": "2026-12-11T05:50:06.307089+00:00",
+      "binding": true,
+      "commit": "2b341b2d9fee49d01033fb2f837c6861b8c6186a",
+      "receipt": "5f5afa06cb7c3029a3893079ca9ce8fb45e43212dfa64a46ff4f995f1c3488bb",
+      "bindingSHA256": "f74d9035de93ea469c2b9d0de1735fff7f9f803ba34792f3b6edb6f0f6ada1a3"
+    },
+    {
+      "unit": "C12-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "d9ee0b90c45f7404e9f09599d8ee75560948c9d40f362a572095669564037995",
+      "decl": "readyReleaseInputsMatch",
+      "sourcePreviousSHA256": "1b12a3b7541d4723a35b45c5b0b0f0a6c785ddb94d7d07d5d6a7e4d5673d0f7b",
+      "utc": "2026-12-11T05:50:19.202045+00:00",
+      "binding": true,
+      "commit": "2e1b9478492291c58162d5c1f30e2fc86fc77d79",
+      "receipt": "6b1fdab9bc5ddad792f444bb775764da48339cb3b330145d2ed87736d8afb797",
+      "bindingSHA256": "bbe5cef0c7bd1398618f51eaec77c99629e3d30b87b44d9a5b29d9150d7a6efb"
+    },
+    {
+      "unit": "C13-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "4b7caee676a970237d553581ea827d94551045832f74a5ed499a90e77d733c71",
+      "decl": "sharedAnchoredResults",
+      "sourcePreviousSHA256": "d9ee0b90c45f7404e9f09599d8ee75560948c9d40f362a572095669564037995",
+      "utc": "2026-12-11T05:50:35.812817+00:00",
+      "binding": true,
+      "commit": "92e131ef8d1207f751b3c590ef3643467b6a9e20",
+      "receipt": "ab986adaa63e5c651931d750bf2e7f86e3343dc51860b139479047b0cccb73bf",
+      "bindingSHA256": "e651bf32fcc8b1d6fa6fddb404863003ca2d9e7e2663d08741e95d84649a8f32"
+    },
+    {
+      "unit": "C14-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "d240e70233d9c5dcfb441bbc6ec0533d442d19ba639fe2638ef1cdc3f399f7f5",
+      "decl": "anchorPlanWhenPresent",
+      "sourcePreviousSHA256": "4b7caee676a970237d553581ea827d94551045832f74a5ed499a90e77d733c71",
+      "utc": "2026-12-11T05:50:50.046423+00:00",
+      "binding": true,
+      "commit": "287ad2baf128bb803218f0500a5ec0768ef5a8a2",
+      "receipt": "2b5559360ad2724d76b2b11312bff791aa12e9ed78b531b7e9ded7eda16149c2",
+      "bindingSHA256": "dd4d790dfda61301a4707811a71ef6afd1acb173670d465fc438671fd76f293c"
+    },
+    {
+      "unit": "C15-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "352ebbbf7e0b3c8930900bab4fa135db29f969c3569ed59f874c73c704ed9773",
+      "decl": "sharedProvisionWhenPresent",
+      "sourcePreviousSHA256": "d240e70233d9c5dcfb441bbc6ec0533d442d19ba639fe2638ef1cdc3f399f7f5",
+      "utc": "2026-12-11T05:51:03.559370+00:00",
+      "binding": false,
+      "revertSHA256": "03b5cbf1c4bfb0a29bc419805b8c635ee54332fc2db41d24920514ca6493ca30",
+      "receipt": "d27ef6dc5a38662c29a471cd3a0c39c23532c72f043f3f5624f9e5f08800fb45"
+    },
+    {
+      "unit": "C15-2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "453253de34ea4de06d53a1a91845279b4b8fcb1e607a682d672210e1bc1ad355",
+      "decl": "sharedProvisionWhenPresent",
+      "sourcePreviousSHA256": "d240e70233d9c5dcfb441bbc6ec0533d442d19ba639fe2638ef1cdc3f399f7f5",
+      "utc": "2026-12-11T05:51:20.136216+00:00",
+      "binding": true,
+      "commit": "907afe3cddc2c73c8c0ab455bd459cc95799c213",
+      "receipt": "429b810b9ddf5083398198af41f457aa5f7453b0d49f467974a21e1fa8e009ff",
+      "bindingSHA256": "4bbb5b7d940899707fe1d1f74a57f84fa279902df2472170d54e15799b56e4df"
+    },
+    {
+      "unit": "C16-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "c59d7f7ecbf13394a9552e6fd7a88f8a096766264ded2e0a6c0b0b2612c75ee3",
+      "decl": "supportedNormalizerReturns",
+      "sourcePreviousSHA256": "453253de34ea4de06d53a1a91845279b4b8fcb1e607a682d672210e1bc1ad355",
+      "utc": "2026-12-11T05:51:28.743358+00:00",
+      "binding": true,
+      "commit": "4833bc030b9ee247d87a3a941c9e2abea23461ac",
+      "receipt": "a41e38f59ef1ad67a1d539678691fad40785717c7aa3512326ae3817ff9733f4",
+      "bindingSHA256": "c65e44e32265527b05a3861e551b09d7b0b2735e4a81ae00c408a3d3f17e54d1"
+    },
+    {
+      "unit": "C17-1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "candidateSHA256": "af673bf20e4cff5ca02a939a1f2666e48642eb22936dcbcd295401b98789653b",
+      "decl": "anchoredWordSecondPass",
+      "sourcePreviousSHA256": "c59d7f7ecbf13394a9552e6fd7a88f8a096766264ded2e0a6c0b0b2612c75ee3",
+      "utc": "2026-12-11T05:51:52.081520+00:00",
+      "binding": true,
+      "commit": "cd459a399bba53d6d555b05fa4f730b4af7638e4",
+      "receipt": "956c55e8b186a4df2e70aa9b877acd7f719117a780bf909d1ca738bf298d084d",
+      "bindingSHA256": "a14652d32f8ccb530da78aeb9f2dc456b4a6bbccd783e02cffb9865be46b52ef"
+    }
+  ],
+  "claims": [
+    [
+      "P2-1",
+      "reviewer P2 comments only",
+      "f1ee8b02e7c2fb44875a35a0615dfadc9d9b1afe"
+    ],
+    [
+      "S1-3",
+      "rotateReleasePrefix",
+      "9c1250d6d27a94ee64928193ec027af0dc7909c2"
+    ],
+    [
+      "S2-1",
+      "swapReleaseHeads",
+      "845fcb03d4ec6b15472e742a47c0dbf05aa80973"
+    ],
+    [
+      "S3-1",
+      "ReleasePick",
+      "3add922506e67f35549cc934a4d4798cfd109168"
+    ],
+    [
+      "S4-1",
+      "pickRelease",
+      "69c8df070e874792588ab9c69dbe4c5a5b5db237"
+    ],
+    [
+      "S5-1",
+      "releasePickOrder",
+      "146ef9145afcf058abebb83df4d10afeea2b4913"
+    ],
+    [
+      "S6-1",
+      "extendReleasePlan",
+      "45630d318148aba84d87014c6eed366c3a0c0c2c"
+    ],
+    [
+      "S7-1",
+      "planRelease",
+      "66e2fd3e220d8c897b95090dc8deb3a3405cadf1"
+    ],
+    [
+      "S8-1",
+      "DistinctReleaseWord",
+      "d7bf8a66288bb8599f1451aa1b3e447fd5d2fc85"
+    ],
+    [
+      "S9-1",
+      "pickedRetainedMember",
+      "f4e6ac8ee57e25fc20fd066fed17c55c7b8275f8"
+    ],
+    [
+      "S10-1",
+      "otherMemberAfterPick",
+      "f62033dd826cc7aa16c30fc42fc52cb4895d2866"
+    ],
+    [
+      "S11-1",
+      "pickedSourceMember",
+      "bcca92a25e88ffaf9ecfa962482418325d5f177d"
+    ],
+    [
+      "S12-1",
+      "pickedDistinct",
+      "3c912003ee4da48d45eddc87cbb97bdd0212c006"
+    ],
+    [
+      "S13-1",
+      "pickedMissingChosen",
+      "7c0e5972fa8c723e8a3de65a6bbb6b6232bdc2e8"
+    ],
+    [
+      "S14-1",
+      "pickFromMember",
+      "053bddd738162a545c5cb7812f42af35609149da"
+    ],
+    [
+      "S15-1",
+      "observeReleaseValue",
+      "6a696df741f25978c4d9615b0bf3040080883b7b"
+    ],
+    [
+      "S17-2",
+      "planReleaseEquation",
+      "22c5c2fe89b9206cbd5d2c454e8bbc452f9a0998"
+    ],
+    [
+      "S18-1",
+      "selectedReleaseEquation",
+      "332e3a26d9a0ae5f3233410094cd70b89509cb55"
+    ],
+    [
+      "S16-3",
+      "planReleaseComplete",
+      "87c0983cb6da17f87a36572ab8f7a87ce6f2e939"
+    ],
+    [
+      "S19-2",
+      "returnedOrderMember",
+      "045b374f691325849e5f8aa13004085b429183b3"
+    ],
+    [
+      "S20-1",
+      "orderPreservesDistinct",
+      "450a2edfefa277288060806980974d950c5d62aa"
+    ],
+    [
+      "S21-1",
+      "pickReleaseAtHead",
+      "c70e93c3ded4ffac004d994f15eadac1978e2939"
+    ],
+    [
+      "S22-1",
+      "pickReleasePastHead",
+      "d21360caed6b0b716d08fc8519a20eea3c1f82c5"
+    ],
+    [
+      "P1-1",
+      "RankedReleaseWord",
+      "e01e74524483064b30940882cff55b44d66b3dd8"
+    ],
+    [
+      "P3-1",
+      "RankedRelease",
+      "00e93dac02a3918f168158c517c7c1c11f0bd0ec"
+    ],
+    [
+      "P4-2",
+      "insertRankedRelease",
+      "e5a8f197a2b332506fe0a47076693e72a2de9688"
+    ],
+    [
+      "P5-1",
+      "rankReleaseWord",
+      "d7d68b75ff4f14358934b365a4467a6316cb65c5"
+    ],
+    [
+      "P6-1",
+      "AnchoredReleaseWord",
+      "2fefe6267c632eb64477b1158d7688a6f789d01f"
+    ],
+    [
+      "P7-1",
+      "planAnchoredRelease",
+      "bcf0c57a922a61d2176a544cc27c94d0f60899c0"
+    ],
+    [
+      "P8-1",
+      "anchoredReleaseScript",
+      "68805fb75c306e97901da90ce95006018ea70dfb"
+    ],
+    [
+      "P9-1",
+      "anchorPlanOnPick",
+      "559fa2d079d52263350f3c7ddf13c8aec9e3fdba"
+    ],
+    [
+      "P10-2",
+      "readyAtReleasePick",
+      "ffab4630716f1b8a2bc908180b6d1520b253c2aa"
+    ],
+    [
+      "P11-1",
+      "remainingReadyRoster",
+      "f5fe8cd2aa8084eb70be770d91a9d6351a1d4b77"
+    ],
+    [
+      "P12-1",
+      "rosterDistinctWord",
+      "52af35f8842dd34e805d006c133ce2d5842f6d16"
+    ],
+    [
+      "P13-1",
+      "findSharedProvision",
+      "8622b7f88b1c4087700545f44f21454d12a901f2"
+    ],
+    [
+      "P14-1",
+      "ownerRosterTape",
+      "e8340d8bfaaf882b496abb6a0d0b6c8a71d91921"
+    ],
+    [
+      "P15-1",
+      "AnchoredNativeRelease",
+      "482d180ae0c3896ea01d976ee52b4e1de47d187e"
+    ],
+    [
+      "P16-1",
+      "assembleAnchoredRelease",
+      "2d600c076c9262cda63a830cb0c2058a1870e354"
+    ],
+    [
+      "P17-1",
+      "applyAnchoredWordCandidate",
+      "c3ca73d5ad7b6f243c5fe5ee31e449cf3ffa1eed"
+    ],
+    [
+      "P18-1",
+      "normalizeAnchoredRelease",
+      "c449b2b9cb9c18f922d27da35ab9ae64cd4510cd"
+    ],
+    [
+      "P19-1",
+      "originalTripleNormalSuccess",
+      "f261e484284ce25978a430391f59c6476929ec05"
+    ],
+    [
+      "P20-1",
+      "normalizedOriginalTriple",
+      "b0b429b793acbf5cf604089520bc9f21c44f4ca6"
+    ],
+    [
+      "P24-1",
+      "rankedDistinctUnique",
+      "69a9aa3f7ad66df6b82d12e1b948200b667c97e4"
+    ],
+    [
+      "P25-1",
+      "anchoredPlansSameWord",
+      "aadaf729684a5fc0d099c56709bd3a5e3ac74f9d"
+    ],
+    [
+      "P23-2",
+      "keylessTripleAnchorUnsupported",
+      "c1031239f861355bca11682a48cab73bdfeaa559"
+    ],
+    [
+      "P22-1",
+      "originalNormalizedPhasesAt13",
+      "606c1586e55d79de366d1c870b4fb741deb9b7ee"
+    ],
+    [
+      "C1-1",
+      "reversedTripleAnchorPick",
+      "62e0e72adba59cd55f6ec00c026a0f58b9145f79"
+    ],
+    [
+      "C2-1",
+      "reversedTripleNormalSuccess",
+      "b585f50d55569f036a62bd8ebfddbae10e16344b"
+    ],
+    [
+      "C3-1",
+      "normalizedReversedTriple",
+      "fbac286cfd32172db5428c0c1c6e9e4d1ddcf3e4"
+    ],
+    [
+      "C4-1",
+      "normalizedTripleWordAgreement",
+      "5698fe38a2e94b8926a8a700bb7ea6601f343ecf"
+    ],
+    [
+      "C5-1",
+      "reversedNormalizedPhasesAt13",
+      "2ed566f13af2e292cb85fa8f986c68be86bdf175"
+    ],
+    [
+      "C6-1",
+      "computedTriplePlannerWords",
+      "fd40bffbd74679bff0ada6678444b9afa3aad807"
+    ],
+    [
+      "C7-1",
+      "normalizedTripleOrderedObservations",
+      "35e1745a2a842fa17bde29be471a5b1b28bc8cf2"
+    ],
+    [
+      "C8-1",
+      "reverseExternalMatching",
+      "973de7c98f134e01001a8ef663cf572e1d609327"
+    ],
+    [
+      "C9-1",
+      "normalizedTripleLiteralInputs",
+      "902a2e4454547e606f99ab8e27818961c1634555"
+    ],
+    [
+      "C10-1",
+      "fixedRootInputsMatch",
+      "ddc7412038e056695775436143b2605bb85ef74b"
+    ],
+    [
+      "C11-1",
+      "stripReadyReleaseInputs",
+      "2b341b2d9fee49d01033fb2f837c6861b8c6186a"
+    ],
+    [
+      "C12-1",
+      "readyReleaseInputsMatch",
+      "2e1b9478492291c58162d5c1f30e2fc86fc77d79"
+    ],
+    [
+      "C13-1",
+      "sharedAnchoredResults",
+      "92e131ef8d1207f751b3c590ef3643467b6a9e20"
+    ],
+    [
+      "C14-1",
+      "anchorPlanWhenPresent",
+      "287ad2baf128bb803218f0500a5ec0768ef5a8a2"
+    ],
+    [
+      "C15-2",
+      "sharedProvisionWhenPresent",
+      "907afe3cddc2c73c8c0ab455bd459cc95799c213"
+    ],
+    [
+      "C16-1",
+      "supportedNormalizerReturns",
+      "4833bc030b9ee247d87a3a941c9e2abea23461ac"
+    ],
+    [
+      "C17-1",
+      "anchoredWordSecondPass",
+      "cd459a399bba53d6d555b05fa4f730b4af7638e4"
+    ]
+  ],
+  "proofCounts": {
+    "proofNative": 75,
+    "proofBindings": 63
+  },
+  "proofNativeRejects": [
+    "S1-1",
+    "S16-1",
+    "S16-2",
+    "S17-1",
+    "S19-1",
+    "P4-1",
+    "P10-1",
+    "P21-1",
+    "P21-2",
+    "P21-3",
+    "P23-1",
+    "C15-1"
+  ],
+  "preNative": [
+    "S1-2"
+  ],
+  "proofDependencyComparisons": 15404,
+  "peakSampledTreeRSSKiB": 2322112,
+  "zeroSampleUnits": [],
+  "freeze": {
+    "regions": {
+      "adjacentSwapSuffixSpike": {
+        "bytes": 1470,
+        "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+      },
+      "O19Body": {
+        "bytes": 1286,
+        "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+      },
+      "LocalDiamond": {
+        "bytes": 1561565,
+        "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+      },
+      "DeletionChain": {
+        "bytes": 1991779,
+        "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+      },
+      "ReplayedCanonicalEndpointBridge": {
+        "bytes": 3243,
+        "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+      }
+    },
+    "protectedModuleHashes": {
+      "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+      "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+      "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+      "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+      "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+    },
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ]
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ],
+    "holeStatements": {
+      "sortClosingFreeTraceSpike": {
+        "path": "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr",
+        "statementVerbatim": "0 sortClosingFreeTraceSpike :\n  {name, key, world, error : Type} -> {value : key -> Type} ->\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, finalState : SystemState name key value world error} ->\n  (trace : Transitions initial finalState) ->\n  ReplayInvariantBundle name key world error value protocol nameEq keyEq trace ->\n  ClosingFreeTraceShape name key world error value nameEq keyEq trace ->\n  (ordering : SupportOrderingCapital name key world error value nameEq keyEq\n    finalState) ->\n  (0 uniqueInsertions : UniqueRawNameInsertions name key world error value\n    nameEq keyEq trace) ->\n  SortedClosingFreeTrace name key world error value protocol nameEq keyEq trace\n    ordering",
+        "statementSHA256": "4693d7c402a63f68f401d265a87223a09604ab183d691e1e59a3d736dcfb8829",
+        "declarationVerbatim": "0 sortClosingFreeTraceSpike :\n  {name, key, world, error : Type} -> {value : key -> Type} ->\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, finalState : SystemState name key value world error} ->\n  (trace : Transitions initial finalState) ->\n  ReplayInvariantBundle name key world error value protocol nameEq keyEq trace ->\n  ClosingFreeTraceShape name key world error value nameEq keyEq trace ->\n  (ordering : SupportOrderingCapital name key world error value nameEq keyEq\n    finalState) ->\n  (0 uniqueInsertions : UniqueRawNameInsertions name key world error value\n    nameEq keyEq trace) ->\n  SortedClosingFreeTrace name key world error value protocol nameEq keyEq trace\n    ordering\nsortClosingFreeTraceSpike = ?sortClosingFreeTraceSpike_rhs",
+        "declarationSHA256": "1df8d174b9a4f119a5a52e2073a72907bdb890413f877d55886e905e1d0279d1"
+      },
+      "selectOperationalCanonicalPermutationSpike": {
+        "path": "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+        "statementVerbatim": "0 selectOperationalCanonicalPermutationSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  (matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)) ->\n  CertifiedOperationalCanonicalPermutation name key world error value protocol\n    nameEq keyEq leftTrace rightTrace sameInputs leftCapital rightCapital matching",
+        "statementSHA256": "8db1b940921a3c0eb877b2112c25d5325f9058444f7d0a901a66965ffece0540",
+        "declarationVerbatim": "0 selectOperationalCanonicalPermutationSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  (matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)) ->\n  CertifiedOperationalCanonicalPermutation name key world error value protocol\n    nameEq keyEq leftTrace rightTrace sameInputs leftCapital rightCapital matching\nselectOperationalCanonicalPermutationSpike =\n  ?selectOperationalCanonicalPermutationSpike_rhs",
+        "declarationSHA256": "b00063eacf339b58828eac5829cebc66fc7265f3518be459af0602463b6fbae7"
+      },
+      "canonicalSchedulesConvergeSpike": {
+        "path": "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+        "statementVerbatim": "0 canonicalSchedulesConvergeSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  {matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)} ->\n  (operational : CertifiedOperationalCanonicalPermutation name key world error\n    value protocol nameEq keyEq leftTrace rightTrace sameInputs leftCapital\n      rightCapital matching) ->\n  CanonicalConvergenceResult name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital operational",
+        "statementSHA256": "4ed416287b6b068a2cf78208f4718c98f0e1084d4520a74dc8c67097af345f59",
+        "declarationVerbatim": "0 canonicalSchedulesConvergeSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  {matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)} ->\n  (operational : CertifiedOperationalCanonicalPermutation name key world error\n    value protocol nameEq keyEq leftTrace rightTrace sameInputs leftCapital\n      rightCapital matching) ->\n  CanonicalConvergenceResult name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital operational\ncanonicalSchedulesConvergeSpike = ?canonicalSchedulesConvergeSpike_rhs",
+        "declarationSHA256": "0e8a177ea7bb4807cb77680cde29e75f7d37224711cc51cf7bf6636426690dd9"
+      },
+      "replayedCanonicalToOriginalEndpointSpike": {
+        "path": "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr",
+        "statementVerbatim": "0 replayedCanonicalToOriginalEndpointSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal, replayedLeftFinal :\n    SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital ->\n  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->\n  RelationalReplayCorrespondence name key world error value\n    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace ->\n  RelationalReplayEndpoint name key world error value nameEq keyEq\n    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal ->\n  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world\n    error value (canonicalTrace (canonicalSchedule leftCapital))\n      replayedLeftTrace) ->\n  ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace\n      replayedOccurrences rightCapital ->\n  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq\n    keyEq (generatedRegistrationTree sameInputs)\n    (currentNameBijection (endpointRenaming sameInputs))",
+        "statementSHA256": "0b59befaa9dd4b6608ba8538ed53e64f1b3214efeced0fcca698025ab7f11e3a",
+        "declarationVerbatim": "0 replayedCanonicalToOriginalEndpointSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal, replayedLeftFinal :\n    SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital ->\n  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->\n  RelationalReplayCorrespondence name key world error value\n    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace ->\n  RelationalReplayEndpoint name key world error value nameEq keyEq\n    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal ->\n  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world\n    error value (canonicalTrace (canonicalSchedule leftCapital))\n      replayedLeftTrace) ->\n  ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace\n      replayedOccurrences rightCapital ->\n  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq\n    keyEq (generatedRegistrationTree sameInputs)\n    (currentNameBijection (endpointRenaming sameInputs))\nreplayedCanonicalToOriginalEndpointSpike =\n  ?replayedCanonicalToOriginalEndpointSpike_rhs",
+        "declarationSHA256": "377b08ff82e1e4212738bb00a45a088b1f0d8fd8bc8b54bf061c96f2f4891681"
+      }
+    }
+  },
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "orphan": "7e6d07e2be61d67034e828edd1e3af22a041e704a07068cb90d72602993a7611",
+  "indexEmpty": true,
+  "cleanTree": true,
+  "ownedNativeWorkTerminal": true,
+  "productionUnchanged": true,
+  "proofAuthority": "f5568f42f4afecccfd7e4f7e59efcedbc5c25b4de86cd53f821f2243da9e312d",
+  "proofContinuationAuthority": "8e199cb0d5fee67c4cbb8edac9c70db2b2eb48995233a11e8b2721d321738e2e",
+  "capacityOnlyContinuationAuthority": "5a798f3dd5b514d8b43c883c750a4eea3207afa9b67e3b59b904716839563dfa",
+  "capacityReadmission": "89240049fc4fbf9915c024af71a4625a7b631d3c842c0fda5ba71168cd0935ce",
+  "isolatedV": {
+    "utc": "2026-12-11T05:12:44.608403+00:00",
+    "source": "559fa2d079d52263350f3c7ddf13c8aec9e3fdba",
+    "tree": "26ffd95619c5c1710e0c3bbb2928e66585f5209a",
+    "authority": "7ad461f79256ba07f17121238bb6bb916d92fedfbe57db33e9ec0b12415a5d69",
+    "plan": "f3f226887b06ce7411f122d5d33b62b80855e7c3c2172408a3c67b9e62760882",
+    "results": [
+      {
+        "unit": "V1",
+        "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+        "passed": true,
+        "receipt": "4a82519a6b4bff5c67cd76a5b0949c2a2a599637d7d208edaceeb09d7fb2aea9",
+        "end": "2026-12-11T05:12:43.555301+00:00"
+      },
+      {
+        "unit": "V2",
+        "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+        "passed": true,
+        "receipt": "81ca5332bd70d67dd1d57b9e2eb6e3d79ea6ebb0784f092ee53cadc20dca87c6",
+        "end": "2026-12-11T05:12:44.486105+00:00"
+      }
+    ],
+    "qualifiedCurrentChanges": {
+      "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr": {
+        "invocation": "V1",
+        "end": "2026-12-11T05:12:43.555301+00:00",
+        "pair": [
+          {
+            "identity": [
+              16777234,
+              148824627,
+              114228,
+              1796965963101094539,
+              1796965963101094539
+            ],
+            "sha256": "263a15a3d0dcc7868effcf3bdc77b27cf576e0ea743561653b6bfb02244b1d08"
+          },
+          {
+            "identity": [
+              16777234,
+              148824628,
+              91021,
+              1796965963103956160,
+              1796965963103956160
+            ],
+            "sha256": "c6188b859fe3a0938934e549ec9aafc8a7024d8ba45233979c11fcb61d0fcfb4"
+          }
+        ],
+        "sourceSHA256": "d9dcdb8f5a2abe5927f2f101204813f7d53e39442ac817be8f4ed9b0eb7b1777"
+      },
+      "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr": {
+        "invocation": "V2",
+        "end": "2026-12-11T05:12:44.486105+00:00",
+        "pair": [
+          {
+            "identity": [
+              16777234,
+              148826743,
+              41726,
+              1796965964001443696,
+              1796965964001443696
+            ],
+            "sha256": "e8246e72628aabd2859b3e7627d2ccf257349b21efc925ba50f471a2bd29d666"
+          },
+          {
+            "identity": [
+              16777234,
+              148826744,
+              50674,
+              1796965964034276691,
+              1796965964034276691
+            ],
+            "sha256": "e1936c5907f38722449d7016e6495de4cee6f5ae66908b82d75b53f7b231a92a"
+          }
+        ],
+        "sourceSHA256": "6c4757bb6aeae40213c89a1e700e7cbaa2572678bbdc41730ce98d7d34c1530c"
+      }
+    },
+    "allPassed": true,
+    "oldFailExcluded": "3ab44c0124ef93e3bcd4ce8a0ca028edfc2f70b7b4cfd1f2db9675ab745c39ea",
+    "noDProofOrPackage": true
+  },
+  "isolatedVResultSHA256": "f0267688acec705be48f68428745ea461cf099dc0ee0e35d665121d1535c58ab",
+  "proofCutoff": "2026-12-11T07:55:21+00:00",
+  "freeBytes": {
+    "evidence": 280024289280,
+    "lane2": 280024289280
+  },
+  "archiveNotAuthorized": true
+}
