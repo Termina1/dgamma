@@ -61,3 +61,25 @@ literalPrefixReached :
 literalPrefixReached anchor reached = appendTransitions anchor
   (appendTransitions (alignedReplayTrace (replayFirst reached))
     (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached))))
+
+||| Read only the original two adjacent source blocks and actual suffix.
+||| Name transport affects the blocks (including the openings) but not the
+||| suffix requests. Success is optional and supplies no semantic bundle.
+export
+replaySelectedCuts :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {leftActor, rightActor : name} ->
+  {initial, end : SystemState name key value world error} -> {source : Transitions initial end} ->
+  (left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source) ->
+  (right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source) ->
+  (0 ordered : BlockBefore name key world error value nameEq keyEq source leftActor rightActor left right) ->
+  (0 adjacent : transitionCount (betweenBlocks ordered) = 0) -> (names : NameBijection name) ->
+  Maybe (LiteralPrefixReplay name key world error value nameEq keyEq (traceBeforeBlock left)
+    (map (macroRenameAction (renameForward names)) (macroNativeWord (actorBlockTrace right)))
+    (map (macroRenameAction (renameForward names)) (macroNativeWord (actorBlockTrace left)))
+    (macroNativeWord (traceAfterBlock right)))
+replaySelectedCuts nameEq keyEq left right ordered adjacent names =
+  replayAfterLiteralPrefix nameEq keyEq (blockPreStart left) (traceBeforeBlock left)
+    (map (macroRenameAction (renameForward names)) (macroNativeWord (MoreTransitions (beginTransition (blockOpening right)) (blockBody right))))
+    (map (macroRenameAction (renameForward names)) (macroNativeWord (MoreTransitions (beginTransition (blockOpening left)) (blockBody left))))
+    (macroNativeWord (traceAfterBlock right))
