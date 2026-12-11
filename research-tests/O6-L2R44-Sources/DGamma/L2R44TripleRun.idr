@@ -78,3 +78,10 @@ tripleCanonicalCalls = canonicalCallsAgree r30Presentation r41Presentation towar
     towardOriginal _ (There Here) = There Here
     towardOriginal _ (There (There Here)) = Here
     towardOriginal _ (There (There (There absent))) = absurd absent
+
+||| The left returned full route has its own reached phase at ordinal 13.
+export
+0 r30CallPhasesAt13 : QuietPrefixReachedPhases Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) [(4, anchorComponent True), (5, anchorComponent False)]
+  (canonicalWhole r30Presentation (returnedLeft tripleCanonicalCalls)) 13
+r30CallPhasesAt13 = canonicalPhasesAtOriginalCut r30Presentation (returnedLeft tripleCanonicalCalls)
