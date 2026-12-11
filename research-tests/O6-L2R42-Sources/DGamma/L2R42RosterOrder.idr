@@ -53,3 +53,15 @@ orderPreservesDistinct {name} (OrderRotate head tail) (DistinctCons absent other
 orderPreservesDistinct (OrderBelow _ move) (DistinctCons absent others) =
   DistinctCons (\seen => absent (originalOrderMember move seen)) (orderPreservesDistinct move others)
 orderPreservesDistinct (OrderThen first next) unique = orderPreservesDistinct next (orderPreservesDistinct first unique)
+
+||| Read the already checked held leaf at the computed occurrence.
+||| Align the observed roster head first, then inspect the selection.
+export
+0 readyAtReleasePick : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner, anchor : name} -> {source : Registry name key value world error} ->
+  {before, remaining : List name} -> ReleasePick anchor before remaining ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source before ->
+  ReadyLeaf name key world error value ne owner anchor source
+readyAtReleasePick selected (LeafRosterMore ready _ others) = case selected of
+  PickFront => ready
+  PickSkip _ inner => readyAtReleasePick inner others
