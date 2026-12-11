@@ -42,3 +42,17 @@ cut16RightSuffix = MoreTransitions
 public export
 0 cut16TailSplit : appendTransitions cut16RightFirst cut16RightSuffix = licensedTrace r213PairRightTail
 cut16TailSplit = Refl
+
+||| Recover the original release, rather than replacing it with a new one.
+public export
+0 cut16RightRelease : AttachedRelease Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+  0 (licensedTrace r213PairRightCore) providerComponent
+cut16RightRelease = use (snd r213PairRightGrammar)
+  where
+    0 use : OrderedForcedRootBundle (the (DecEq Nat) %search) 0 (licensedTrace r213PairRightCore) []
+      (licensedTrace r213PairRightTail) ->
+      AttachedRelease Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+        0 (licensedTrace r213PairRightCore) providerComponent
+    use (ForcedBundleInsert _ _ _ _ label reason _) = case label of Refl => firstReasonReleased reason
+    use (ForcedBundleRetire _ _ _ _ prior _ _ _ _) = void (uninhabited prior)
+    use (ForcedBundleRemove _ _ _ _ prior _ _ _ _) = void (uninhabited prior)
