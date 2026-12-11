@@ -151,3 +151,17 @@ r222AlignedSameWordObservations {name} {key} {world} {error} {value} nameEq keyE
             (other, otherTag) :: r222NativeTaggedWord rightTail)
         compareWith sameAction tailWord step = case atCommonMiddle rightTail rightAligned (cong Builtin.snd step) tailWord of
           (end, tags) => (end, cong2 (::) (cong2 (,) sameAction (cong Builtin.fst step)) tags)
+
+||| Native replay delivers its LTS alignment together with its actual word.
+||| Licensing and the macro's reached block/invariant fields are separate.
+public export
+record MacroAlignedReplay
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  (first : SystemState name key value world error)
+  (requests : List (Action name key value world error)) where
+  constructor MkMacroAlignedReplay
+  alignedReplayEnd : SystemState name key value world error
+  alignedReplayTrace : Transitions first alignedReplayEnd
+  0 alignedReplayDictionaries : AlignedTransitions name key world error value nameEq keyEq alignedReplayTrace
+  0 alignedReplayExactWord : macroNativeWord alignedReplayTrace = requests
