@@ -47,3 +47,16 @@ macroActionPointwise f g eq (LAdvance n) = cong LAdvance (eq n)
 macroActionPointwise f g eq (LDivert n) = cong LDivert (eq n)
 macroActionPointwise f g eq (LLeave n) = cong LLeave (eq n)
 macroActionPointwise f g eq (LUnload n) = cong LUnload (eq n)
+
+export
+0 macroActionIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (a : Action name key value world error) -> macroRenameAction id a = a
+macroActionIdentity (OInsert n Root c) = Refl
+macroActionIdentity (OInsert n (ChildOf p) c) = Refl
+macroActionIdentity (ORetire n) = Refl
+macroActionIdentity (ORemove n) = Refl
+macroActionIdentity (LBegin n) = Refl
+macroActionIdentity (LAdvance n) = Refl
+macroActionIdentity (LDivert n) = Refl
+macroActionIdentity (LLeave n) = Refl
+macroActionIdentity (LUnload n) = Refl
