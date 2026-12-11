@@ -23,3 +23,20 @@ rootEntryProvision :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   Binding name (FiberAt name key value world error) -> CoeffectSpec key
 rootEntryProvision (Bind _ fiber) = componentProvisions (fiberComponent fiber)
+
+||| The original Boolean scan entails the guard for each actual binding occurrence.
+export
+0 rootGuardAtEntry :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (keyEq : DecEq key) -> (provision : CoeffectSpec key) -> (source : List (Binding name (FiberAt name key value world error))) ->
+  (entry : Binding name (FiberAt name key value world error)) -> Elem entry source ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} provision source = True ->
+  not (provisionOverlap @{keyEq} provision (rootEntryProvision {name} {key} {world} {error} {value} entry)) = True
+rootGuardAtEntry {name} {key} {world} {error} {value} keyEq provision [] entry member _ = void (uninhabited member)
+rootGuardAtEntry {name} {key} {world} {error} {value} keyEq provision (Bind n fiber :: rest) _ Here observed =
+  boolAndLeft (not (provisionOverlap @{keyEq} provision (componentProvisions (fiberComponent fiber))))
+    (provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} provision rest) observed
+rootGuardAtEntry {name} {key} {world} {error} {value} keyEq provision (Bind n fiber :: rest) entry (There member) observed =
+  rootGuardAtEntry {name} {key} {world} {error} {value} keyEq provision rest entry member
+    (boolAndRight (not (provisionOverlap @{keyEq} provision (componentProvisions (fiberComponent fiber))))
+      (provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} provision rest) observed)
