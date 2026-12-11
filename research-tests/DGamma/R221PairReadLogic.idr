@@ -178,3 +178,26 @@ r221PairGeneratorRows {trace} reads actor generator = classify actor generator
           (r221PairReadAt (Fired {before} {afterState} ne ke action tag checked) reads location)
     classify owner (IteratorForwardGenerator stage) = forwardRow stage (observeProvisionStage (r221ProvisionReads reads) stage)
     classify owner (IteratorYieldedGenerator stage origin) = inverseRow stage (observeProvisionStage (r221ProvisionReads reads) stage) origin
+
+||| Full generator-monoid independence and native outcome/undo stability
+||| from the actual read spine, using the checked disjoint-row commutator.
+export
+0 r221PairIndependenceFromReads : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  {trace : Transitions first last} -> (keyEq : DecEq ToyKey) ->
+  R221PairReadSpine trace -> TraceIndependent Nat ToyKey ToyRuntime String ToyValue keyEq trace
+r221PairIndependenceFromReads {trace} keyEq reads =
+  traceIndependentFromTotalRows (the (DecEq Nat) %search) keyEq (r221PairGeneratorRows reads)
+    (\left, right, distinct, stage, foreign, origin =>
+      stable stage (observeProvisionStage (r221ProvisionReads reads) stage) (runTraceEffectTransformation foreign) origin)
+  where
+    0 stable : {actor : Nat} -> (stage : IteratorStage Nat ToyKey ToyRuntime String ToyValue actor trace) ->
+      ProvisionStageSemantics stage -> (foreign : PartialEffectMap Nat ToyKey ToyValue ToyRuntime) ->
+      (origin : EffectState Nat ToyKey ToyValue ToyRuntime) -> IteratorOutcomeStableUnder keyEq stage foreign origin
+    stable stage semantics foreign origin = observe (foreign origin) Refl
+      where
+        0 observe : (result : Maybe (EffectState Nat ToyKey ToyValue ToyRuntime)) -> foreign origin = result ->
+          IteratorOutcomeStableUnder keyEq stage foreign origin
+        observe Nothing exact = rewrite exact in ()
+        observe (Just moved) exact = rewrite exact in rewrite stageEvaluates semantics moved in
+          rewrite stageEvaluates semantics origin in
+            IteratorSuccessfulYieldsAgree Refl (\probe => PartialDefined (effectStateReflexive keyEq _))
