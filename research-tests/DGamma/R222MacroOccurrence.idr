@@ -60,3 +60,17 @@ macroActionIdentity (LAdvance n) = Refl
 macroActionIdentity (LDivert n) = Refl
 macroActionIdentity (LLeave n) = Refl
 macroActionIdentity (LUnload n) = Refl
+
+export
+0 macroActionCompose : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (f, g : name -> name) -> (a : Action name key value world error) ->
+  macroRenameAction g (macroRenameAction f a) = macroRenameAction (g . f) a
+macroActionCompose f g (OInsert n Root c) = Refl
+macroActionCompose f g (OInsert n (ChildOf p) c) = Refl
+macroActionCompose f g (ORetire n) = Refl
+macroActionCompose f g (ORemove n) = Refl
+macroActionCompose f g (LBegin n) = Refl
+macroActionCompose f g (LAdvance n) = Refl
+macroActionCompose f g (LDivert n) = Refl
+macroActionCompose f g (LLeave n) = Refl
+macroActionCompose f g (LUnload n) = Refl
