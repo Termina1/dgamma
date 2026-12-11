@@ -72,3 +72,49 @@ record AnchoredNativeRelease {key, world, error : Type} {value : key -> Type}
      runtimeSnapshot oldEnd = runtimeSnapshot (destination nativeReturn))
   0 normalizedRootSnapshots :
     rootSuffixSnapshots (releaseRootSuffix original) = rootSuffixSnapshots (releaseRootSuffix (reorderedRoute nativeReturn))
+
+||| Internal assembly after the algorithm has selected the word and read
+||| a common provision from the physical source binding. The destination
+||| and phase are both produced here, not passed in by the caller.
+0 assembleAnchoredRelease : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (owner, anchor, seed : Nat) ->
+  (comp : Component key value world error) -> (ambient : world) -> (source : Registry Nat key value world error) ->
+  {before : List Nat} -> {roots : List (Nat, Component key value world error)} ->
+  {initial, oldEnd : SystemState Nat key value world error} ->
+  (stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)) ->
+  (original : ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source before ((seed, comp) :: roots) oldEnd) ->
+  (roster : LeafRoster {name = Nat} {key} {world} {error} {value} ne owner source before) ->
+  (0 valid : registryWellFormed {name = Nat} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  (0 quietStem : All (\action => nonRemoveLabel action = True) (chainWord (ownerRosterTape stem))) ->
+  (word : AnchoredReleaseWord before anchor) -> (fiber : Fiber Nat key value world error) ->
+  (0 found : lookupFiber {name = Nat} {key} {world} {error} {value} @{ne} anchor source = Just fiber) ->
+  (shared : key) -> (0 inFiber : Elem shared (dependencies (componentProvisions (fiberComponent fiber)))) ->
+  (0 inRoot : Elem shared (dependencies (componentProvisions comp))) ->
+  AnchoredNativeRelease {key} {world} {error} {value} ne ke owner anchor seed comp
+    {ambient} {source} {before} {roots} {initial} {oldEnd} (ownerRosterTape stem) original
+assembleAnchoredRelease {key} {world} {error} {value} ne ke owner anchor seed comp ambient source
+    {before} {roots} {initial} {oldEnd} stem original roster valid quietStem word fiber found shared inFiber inRoot =
+  MkAnchoredNativeRelease word shared (fiber ** (found, inFiber, inRoot)) returned phases observations
+    (reorderedRootPhase ne ke owner ambient source (anchoredReleaseScript anchor word) original (reorderedRoute returned) roster valid)
+  where
+    0 held : ReadyLeaf Nat key world error value ne owner anchor source
+    held = readyAtReleasePick (anchorOccurrence word) roster
+    0 returned : ReleaseReordering {name = Nat} {key} {world} {error} {value} ne ke owner {ambient} {source} {before}
+      (rankedActors (rankedPeers word) ++ [anchor]) {roots = (seed, comp) :: roots} {oldEnd} original
+    returned = interpretReleaseOrder ne ke owner ambient source (anchoredReleaseScript anchor word) original roster valid
+    0 phases : QuietPrefixReachedPhases Nat key world error value ne ke ((seed, comp) :: roots)
+      (appendTransitions (ownerRosterTape stem) (releaseRouteTrace (reorderedRoute returned)))
+      (transitionCount (ownerRosterTape stem) + length (rankedActors (rankedPeers word) ++ [anchor]))
+    phases = quietReachedSummary ne ke owner seed comp (ownerRosterTape stem) (reorderedRoute returned)
+      (frameOnReachedRelease ne ke owner anchor seed comp ambient source (rankedActors (rankedPeers word)) stem held
+        (reorderReadyRoster (rankProgram (rankedPeers word)) (remainingReadyRoster (anchorOccurrence word) roster))
+        (\seen => pickedMissingChosen (anchorOccurrence word) (rosterDistinctWord roster)
+          (originalOrderMember (rankProgram (rankedPeers word)) seen))
+        shared (replace {p = \cell => Elem shared (dependencies (componentProvisions (fiberComponent cell)))}
+          (justInjective (trans (sym found) (leafFound held))) inFiber) inRoot (reorderedRoute returned)) quietStem
+    0 observations :
+      (SameExternalOrchestration ne (appendTransitions (ownerRosterTape stem) (releaseRouteTrace original))
+        (appendTransitions (ownerRosterTape stem) (releaseRouteTrace (reorderedRoute returned))),
+       runtimeSnapshot oldEnd = runtimeSnapshot (destination returned))
+    observations = case chainReleaseObservations ne (actualBraidChain returned) of
+      (literal, endpoint) => (sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne (ownerRosterTape stem)) literal, endpoint)
