@@ -61,3 +61,8 @@ public export
      normalizeCanonicalRelease siblingReadySource = Just returned,
      DPair.fst returned = DPair.fst (Subset.fst selected)))
 siblingCanonicalCall = canonicalCallReturns siblingReadySource 1 Here siblingTrueOverlap
+
+||| A projection of the proof-bearing value from the actual call above.
+public export
+0 siblingReturned : CanonicalReleaseReturn siblingReadySource
+siblingReturned = DPair.fst (DPair.snd siblingCanonicalCall)
