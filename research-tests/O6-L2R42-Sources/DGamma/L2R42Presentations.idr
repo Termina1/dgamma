@@ -133,3 +133,18 @@ normalizedTripleWordAgreement = anchoredPlansSameWord 1
     intoOriginal _ (There Here) = There Here
     intoOriginal _ (There (There Here)) = Here
     intoOriginal _ (There (There (There absent))) = absurd absent
+
+||| The exact second returned path has its own reached forced family,
+||| terminal phases, and whole distance zero at the same physical cut.
+export
+0 reversedNormalizedPhasesAt13 :
+  QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    [(4, anchorComponent True), (5, anchorComponent False)]
+    (appendTransitions (ownerRosterTape rawThreeRosterStem) (releaseRouteTrace (reorderedRoute (nativeReturn normalizedReversedTriple)))) 13
+reversedNormalizedPhasesAt13 = replace
+  {p = QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    [(4, anchorComponent True), (5, anchorComponent False)]
+    (appendTransitions (ownerRosterTape rawThreeRosterStem) (releaseRouteTrace (reorderedRoute (nativeReturn normalizedReversedTriple))))}
+  (trans (cong (transitionCount (ownerRosterTape rawThreeRosterStem) +)
+    (sym (releaseOrderLength (anchoredReleaseScript 1 (computedWord normalizedReversedTriple))))) Refl)
+  (normalizedPhases normalizedReversedTriple)
