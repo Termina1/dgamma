@@ -138,3 +138,21 @@ lockstepLiteralRight (NativeTogether l r ls rs a t tails)
   (MatchExternalInput label edge rest root _ _ pairedRoot al ar later) =
     MatchExternalInput label edge rest root r rs (lockstepRootStep a pairedRoot)
       al (trans (sym a) ar) (lockstepLiteralRight tails later)
+
+||| The lockstep is a genuine identity-coordinate boundary, distinguishable
+||| from reflexivity on one native trace: its right trace is a different
+||| argument, with its own occurrences and literal external matching.
+export
+0 lockstepMacroBoundary :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  NativeLockstep left right ->
+  MacroBoundaryKernel name key world error value nameEq keyEq
+    identityNameBijection identityNameBijection left right
+lockstepMacroBoundary {name} {key} {world} {error} {value} nameEq keyEq {leftEnd} {left} paired = MkMacroBoundaryKernel
+  (lockstepOccurrenceTransport paired)
+  (lockstepLiteralRight paired (macroEdgeLiteralInputs (macroBoundaryIdentity nameEq keyEq left)))
+  (replace {p = SystemEquivalentByRenaming name key world error value nameEq keyEq identityNameBijection leftEnd}
+    (lockstepEndpoint paired) (macroEndpointIdentity nameEq keyEq leftEnd))
