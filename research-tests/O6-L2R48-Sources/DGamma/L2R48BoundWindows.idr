@@ -83,3 +83,17 @@ export
 locatePenultimateWithCuts actor past life future before after installed active =
   locateSingletonWithCuts actor past life future before after installed active
     (sym (appendTransitionsAssociative past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life) future))
+
+
+||| A terminal checked life carries the same two cut readbacks.
+export
+0 locateTerminalWithCuts : (actor : Nat) ->
+  {0 first, start, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first start) -> (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [actor] start end) ->
+  (0 before : NoLifecycleBy actor past) ->
+  (0 installed : installedAt @{fst fixtureDictionaries} actor end = True) ->
+  (0 active : supportedActiveAt @{fst fixtureDictionaries} actor end = True) ->
+  WindowAtNativeCuts actor (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)) past (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life))
+locateTerminalWithCuts actor past life before installed active =
+  locateSingletonWithCuts actor past life NoTransitions before NoLifecycleByEnd installed active
+    (cong (appendTransitions past) (appendEmptyFuture (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)))
