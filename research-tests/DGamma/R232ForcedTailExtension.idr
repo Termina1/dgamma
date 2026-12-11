@@ -55,3 +55,14 @@ appendForcedControls controls prior (ForcedBundleRetire root fiber edge rest mem
 appendForcedControls controls prior (ForcedBundleRemove root fiber edge rest member found rooted exact more) next =
   ForcedBundleRemove root fiber edge (appendTransitions rest controls) member found rooted exact
     (appendForcedControls controls prior more next)
+
+||| Get installedness at the *current* nominated body end from its tape.
+export
+0 installedAtTraceEnd :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {start, end : SystemState name key value world error} -> {tape : Transitions start end} ->
+  InstalledTrace name key world error value nameEq keyEq owner tape ->
+  installedAt @{nameEq} owner end = True
+installedAtTraceEnd (InstalledEnd final) = final
+installedAtTraceEnd (InstalledStep _ _ _ _ _ next) = installedAtTraceEnd next
