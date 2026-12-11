@@ -70,3 +70,9 @@ export
    provisionsDisjointFrom {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String} @{the (DecEq ToyKey) %search} (componentProvisions providerComponent)
      (bindings (registry (r213PairCut 18))) = True)
 cut17OccupiedCut18Released = (fst (snd cut16LocatedDisposal), snd (snd cut16LocatedDisposal), Refl, Refl)
+
+||| Select the actually enlarged block, not the old full-width witness.
+public export
+0 repairedRightBlock : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 (licensedTrace r213PairPlan)
+repairedRightBlock = fst cut16LocatedDisposal
