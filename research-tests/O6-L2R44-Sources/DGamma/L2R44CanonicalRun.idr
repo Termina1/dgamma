@@ -62,3 +62,22 @@ CanonicalReleaseReturn {key} {world} {error} {value} {ne} {ke} {owner} {seed} {c
     {ambient} {source} {roots} {initial} {before} {oldEnd} {stem} input =
   DPair Nat (\actor => AnchoredNativeRelease {key} {world} {error} {value} ne ke owner actor seed comp
     {ambient} {source} {before} {roots} {initial} {oldEnd} (ownerRosterTape stem) (sourceRoute input))
+
+||| Interpret the anchor actually selected from the source. R42's exact
+||| Maybe-success theorem lets us take the value of the genuine producer.
+public export
+0 interpretCanonicalChoice : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) ->
+  ReleaseAnchorChoice ne source comp before -> CanonicalReleaseReturn input
+interpretCanonicalChoice {ne} {ke} {owner} {seed} {comp} {ambient} {source} {stem} input
+    (Element (actor ** hit) present) =
+  (actor ** fromJust
+    (normalizeAnchoredRelease ne ke owner actor seed comp ambient source stem
+      (sourceRoute input) (sourceRoster input) (sourceValid input) (noEarlierRemove input))
+    @{supportedNormalizerReturns ne ke owner actor seed comp ambient source stem
+      (sourceRoute input) (sourceRoster input) (sourceValid input) (noEarlierRemove input)
+      present (sourceFiber hit) (lookupFound hit) (sharedKey hit) (provisionOfActor hit) (provisionOfRoot hit)})
