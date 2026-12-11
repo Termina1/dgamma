@@ -153,3 +153,15 @@ public export
   {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
   (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) -> CanonicalReleaseReturn input -> SystemState Nat key value world error
 canonicalDestination input (actor ** result) = destination (nativeReturn result)
+
+||| The returned release interpretation appended to the actual quiet stem.
+public export
+0 canonicalWhole : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) ->
+  (result : CanonicalReleaseReturn input) -> Transitions initial (canonicalDestination input result)
+canonicalWhole {stem} input (actor ** result) =
+  appendTransitions (ownerRosterTape stem) (releaseRouteTrace (reorderedRoute (nativeReturn result)))
