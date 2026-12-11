@@ -118,3 +118,15 @@ public export
 canonicalRootsTape = appendTransitions (appendTransitions canonicalChildTape
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life)))
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot5Life))
+
+||| The actual canonical Child3 path and its Root4/Root5 extension
+||| share the same literal generation prefix. The added lives cannot
+||| create child births; historical removals still are not withdrawals.
+export
+0 canonicalRootsHistory : CanonicalRegistrationCorrespondence canonicalChildTape canonicalRootsTape []
+canonicalRootsHistory = generationHistoryFromFrames siblingPrefix sharedChild
+  (appendNoChildFrameLife (appendNoChildFrameLife sharedChild (DPair.snd canonicalRoot4Life)) (DPair.snd canonicalRoot5Life))
+  where
+    0 sharedChild : SharedNoChildFrame siblingPrefix canonicalChildTape
+    sharedChild = appendNoChildFrameLife
+      (MkSharedNoChildFrame (releaseRouteTrace siblingBARoute) Refl (releaseRouteChildFree siblingBARoute)) canonicalNeutralLife
