@@ -41,3 +41,42 @@ public export
         (MkFiber reader parent False table (Reloading (componentProgram reader) id snapshot)) source))
 beginRawFromSnapshot nameEq keyEq actor ambient source reader parent table snapshot owner resolved =
   rewrite owner in rewrite resolved in Refl
+
+||| A runtime replacement of a genuinely present row does not change the
+||| provision envelope when the replacement carries the same declaration.
+public export
+0 beginReplaceProvisionGuard :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (rootSpec : CoeffectSpec key) ->
+  (actor : name) -> (old, next : Fiber name key value world error) ->
+  (entries : List (Binding name (FiberAt name key value world error))) ->
+  lookupEntries @{nameEq} actor entries = Just old ->
+  componentProvisions (fiberComponent next) = componentProvisions (fiberComponent old) ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} rootSpec
+    (replaceEntries @{nameEq} actor next entries) =
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} rootSpec entries
+beginReplaceProvisionGuard nameEq keyEq rootSpec actor old next [] found same =
+  void (nothingIsNotJust found)
+beginReplaceProvisionGuard {name} {key} {world} {error} {value} nameEq keyEq rootSpec actor old next
+  (Bind other current :: rest) found same =
+    consume (decEq @{nameEq} actor other) Refl found
+  where
+    0 consume : (obs : Dec (actor = other)) -> (decEq @{nameEq} actor other = obs) ->
+      lookupEntries @{nameEq} actor (Bind other current :: rest) = Just old ->
+      provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} rootSpec
+        (replaceEntries @{nameEq} actor next (Bind other current :: rest)) =
+      provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} rootSpec (Bind other current :: rest)
+    consume (No different) exact observed = rewrite exact in
+      cong (not (provisionOverlap @{keyEq} rootSpec (componentProvisions (fiberComponent current))) &&)
+        (beginReplaceProvisionGuard nameEq keyEq rootSpec actor old next rest (trans (sym (lookupTail exact)) observed) same)
+      where
+        0 lookupTail : (decEq @{nameEq} actor other = No different) ->
+          lookupEntries @{nameEq} actor (Bind other current :: rest) = lookupEntries @{nameEq} actor rest
+        lookupTail tailEq = rewrite tailEq in Refl
+    consume (Yes match) exact observed = case match of
+      Refl => rewrite exact in rewrite same in
+        case justInjective (trans (sym (lookupHead exact)) observed) of Refl => Refl
+      where
+        0 lookupHead : (decEq @{nameEq} actor actor = Yes Refl) ->
+          lookupEntries @{nameEq} actor (Bind actor current :: rest) = Just current
+        lookupHead headEq = rewrite headEq in Refl
