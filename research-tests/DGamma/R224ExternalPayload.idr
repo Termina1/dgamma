@@ -30,3 +30,9 @@ rootBirthComponentHead (LAdvance _) = []
 rootBirthComponentHead (LDivert _) = []
 rootBirthComponentHead (LLeave _) = []
 rootBirthComponentHead (LUnload _) = []
+
+public export
+rootBirthComponents : {name, key, world, error : Type} -> {value : key -> Type} ->
+  List (Action name key value world error) -> List (Component key value world error)
+rootBirthComponents [] = []
+rootBirthComponents (action :: rest) = rootBirthComponentHead action ++ rootBirthComponents rest
