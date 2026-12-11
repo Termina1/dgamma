@@ -81,3 +81,10 @@ export
 0 noActorInOnly : {a : Type} -> {0 actor, other : a} -> (0 different : Not (actor = other)) -> Not (Elem actor [other])
 noActorInOnly different Here = different Refl
 noActorInOnly _ (There after) = absurd after
+
+||| Before the neutral leaf begins, only Parent0 has lifecycle labels.
+||| Every edge of the release and root insertion route is orchestration.
+export
+0 noEarlyOnReturnedRoute : (n : Nat) -> (0 notParent : Not (n = 0)) ->
+  NoLifecycleBy n (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
+noEarlyOnReturnedRoute n notParent = noOutsideActorLife (noActorInOnly notParent) (coverRoutedPrefix Here siblingBARoute)
