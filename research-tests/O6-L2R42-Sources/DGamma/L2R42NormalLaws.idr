@@ -87,3 +87,22 @@ stripReadyReleaseInputs {name} {key} {world} {error} {value} ne ke owner ambient
     excluded (RootRemoveStep fiber physical role label) = case label of
       Refl => oppositeRole (trans (sym (leafParent ready))
         (trans (cong fiberParent (justInjective (trans (sym (leafFound ready)) physical))) role))
+
+||| Literal external inputs for independently supplied checked release
+||| paths, derived from both source rosters and their fixed same root list.
+export
+0 readyReleaseInputsMatch : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (ambient : world) ->
+  (source : Registry name key value world error) -> {leftWord, rightWord : List name} ->
+  {roots : List (name, Component key value world error)} -> {leftEnd, rightEnd : SystemState name key value world error} ->
+  (left : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source leftWord roots leftEnd) ->
+  (right : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source rightWord roots rightEnd) ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source leftWord ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source rightWord ->
+  SameExternalOrchestration {name} {key} {world} {error} {value} ne (releaseRouteTrace left) (releaseRouteTrace right)
+readyReleaseInputsMatch ne ke owner ambient source left right readyL readyR =
+  case (stripReadyReleaseInputs ne ke owner ambient source left readyL,
+        stripReadyReleaseInputs ne ke owner ambient source right readyR) of
+    ((_ ** rootsL ** derivedL), (_ ** rootsR ** derivedR)) =>
+      sameExternalOrchestrationTransitiveSpike ne derivedL
+        (sameExternalOrchestrationTransitiveSpike ne (fixedRootInputsMatch ne ke rootsL rootsR) (reverseExternalMatching derivedR))
