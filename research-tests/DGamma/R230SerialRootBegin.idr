@@ -80,3 +80,19 @@ beginReplaceProvisionGuard {name} {key} {world} {error} {value} nameEq keyEq roo
         0 lookupHead : (decEq @{nameEq} actor actor = Yes Refl) ->
           lookupEntries @{nameEq} actor (Bind actor current :: rest) = Just current
         lookupHead headEq = rewrite headEq in Refl
+
+||| Transport the actual root guard through a registry runtime update,
+||| without identifying whole proof-carrying registries.
+public export
+0 beginRootGuardAfterSnapshot :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (rootSpec : CoeffectSpec key) ->
+  (actor : name) -> (old, next : Fiber name key value world error) ->
+  (source : Registry name key value world error) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor source = Just old ->
+  componentProvisions (fiberComponent next) = componentProvisions (fiberComponent old) ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} rootSpec (bindings source) = True ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} rootSpec
+    (bindings (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor next source)) = True
+beginRootGuardAfterSnapshot nameEq keyEq rootSpec actor old next (MkCoeffectContext entries unique) found same guards =
+  trans (beginReplaceProvisionGuard nameEq keyEq rootSpec actor old next entries found same) guards
