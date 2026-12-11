@@ -134,3 +134,34 @@ serialRemovalAtCoinitialCut {name} {key} {world} {error} {value} nameEq keyEq ro
       nameEq keyEq (ORemove removed) ORemoveTag earlyChecked) -> Void))
     certify old found attached checked =
       (checked ** childRemoveNotRootInput nameEq removed parent _ Refl old found attached)
+
+||| Use the original three-edge spine, not two evaluator successes at the
+||| original cut. Its first edge gives the WF of the middle, pre-root cut.
+public export
+0 serialAlignedChildRemoval :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, removed, parent : name) ->
+  (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {prior, inserted, end : SystemState name key value world error} ->
+  (priorStep : Transition prior (MkSystemState ambient source)) ->
+  (rootStep : Transition (MkSystemState ambient source) inserted) ->
+  (removeStep : Transition inserted end) ->
+  AlignedTransitions name key world error value nameEq keyEq
+    (MoreTransitions priorStep (MoreTransitions rootStep (MoreTransitions removeStep NoTransitions))) ->
+  transitionAction rootStep = OInsert root Root component -> transitionAction removeStep = ORemove removed ->
+  ((old : Fiber name key value world error) -> lookupFiber {name} {key} {value} {world} {error} @{nameEq} removed (registry inserted) = Just old ->
+    fiberParent old = ChildOf parent) ->
+  (earlyChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (ORemove removed) (MkSystemState ambient source) =
+      Just (ORemoveTag, MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)) **
+    (RootOrchestrationStep nameEq (Fired {before = MkSystemState ambient source}
+      {afterState = MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)}
+      nameEq keyEq (ORemove removed) ORemoveTag earlyChecked) -> Void))
+serialAlignedChildRemoval nameEq keyEq root removed parent component ambient source {prior} {inserted} {end} _ _ _
+  (AlignedStep previous previousTag earlier _ (AlignedStep birth birthTag born _ (AlignedStep removal removalTag removedLater _ AlignedEnd)))
+  birthIs removeIs actualChild =
+    case birthIs of
+      Refl => case removeIs of
+        Refl => serialRemovalAtCoinitialCut nameEq keyEq root removed parent component ambient source
+          prior previous previousTag earlier inserted end birthTag removalTag born removedLater actualChild
