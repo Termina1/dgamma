@@ -49,3 +49,25 @@ sourceOverlapAt {key} {world} {error} {value} ne ke source root actor =
       (dependencies (componentProvisions (fiberComponent cell))) (dependencies (componentProvisions root)) of
         Nothing => Nothing
         Just (Element shared inBoth) => Just (MkSourceOverlap shared cell found (fst inBoth) (snd inBoth))
+
+||| The probe detects any physical source overlap. The returned key
+||| need not be the same as the existential witness's key.
+export
+0 sourceProbeComplete : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (source : Registry Nat key value world error) ->
+  (root : Component key value world error) -> (actor : Nat) ->
+  (0 witness : SourceOverlap ne source root actor) -> IsJust (sourceOverlapAt ne ke source root actor)
+sourceProbeComplete {key} ne ke source root actor (MkSourceOverlap shared cell found held offered) =
+  inspectKey (findSharedProvision ke (dependencies (componentProvisions (fiberComponent cell)))
+    (dependencies (componentProvisions root))) Refl
+    (sharedProvisionWhenPresent ke (dependencies (componentProvisions (fiberComponent cell)))
+      (dependencies (componentProvisions root)) shared held offered)
+  where
+    0 inspectKey : (observed : Maybe (Subset key (\candidate =>
+      (Elem candidate (dependencies (componentProvisions (fiberComponent cell))),
+       Elem candidate (dependencies (componentProvisions root)))))) ->
+      (0 tested : findSharedProvision ke (dependencies (componentProvisions (fiberComponent cell)))
+        (dependencies (componentProvisions root)) = observed) ->
+      (0 some : IsJust observed) -> IsJust (sourceOverlapAt ne ke source root actor)
+    inspectKey Nothing tested some = absurd some
+    inspectKey (Just (Element _ _)) tested _ = rewrite found in rewrite tested in ItIsJust
