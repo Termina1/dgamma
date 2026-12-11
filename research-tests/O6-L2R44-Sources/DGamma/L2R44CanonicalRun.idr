@@ -1,0 +1,50 @@
+module DGamma.L2R44CanonicalRun
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+import Data.List.Quantifiers
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.L2R23ChainWord
+import DGamma.L2R30LeafFrames
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30RoutedReleaseEpisode
+import DGamma.L2R31QuietPrefix
+import DGamma.L2R32QuietReachedCapital
+import DGamma.L2R41ReleaseScript
+import DGamma.L2R41ReleaseInterpreter
+import DGamma.L2R41ReleasePhase
+import DGamma.L2R42Distinct
+import DGamma.L2R42Normalize
+import DGamma.L2R42NormalLaws
+import DGamma.L2R44SourceChoice
+
+%default total
+%unbound_implicits off
+
+||| One concrete presentation with the original physical ready roster.
+||| No anchor, output itinerary, normal result or reached cut is an input.
+public export
+record ReadyReleaseSource {key, world, error : Type} {value : key -> Type}
+  (ne : DecEq Nat) (ke : DecEq key) (owner, seed : Nat)
+  (comp : Component key value world error)
+  {ambient : world} {source : Registry Nat key value world error}
+  {roots : List (Nat, Component key value world error)}
+  {initial : SystemState Nat key value world error}
+  (stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source))
+  (before : List Nat) (oldEnd : SystemState Nat key value world error) where
+  constructor MkReadyReleaseSource
+  sourceRoute : ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source before ((seed, comp) :: roots) oldEnd
+  sourceRoster : LeafRoster {name = Nat} {key} {world} {error} {value} ne owner source before
+  0 sourceValid : registryWellFormed {name = Nat} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True
+  0 noEarlierRemove : All (\action => nonRemoveLabel action = True) (chainWord (ownerRosterTape stem))
