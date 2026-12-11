@@ -102,3 +102,18 @@ restoredTransformationRespects actor (TraceCompose after before) {x} {y} related
   r39PartialMapsRelatedCompose {keyEq = r45KeyEq}
     (restoredTransformationRespects actor after)
     (restoredTransformationRespects actor before) related
+
+||| Original iterator stability on actual observed foreign output, not on rank/list equality.
+public export
+0 restoredIteratorObserved :
+  {first, last : SystemState Nat R45Key R45Value Unit String} ->
+  {trace : Transitions first last} -> (actor : Nat) ->
+  (stage : IteratorStage Nat R45Key Unit String R45Value actor trace) ->
+  (foreign : PartialMap (EffectState Nat R45Key R45Value Unit)) ->
+  (origin : EffectState Nat R45Key R45Value Unit) ->
+  (observed : Maybe (EffectState Nat R45Key R45Value Unit)) ->
+  (foreign origin = observed) -> IteratorOutcomeStableUnder r45KeyEq stage foreign origin
+restoredIteratorObserved actor stage foreign origin Nothing exact = rewrite exact in ()
+restoredIteratorObserved actor stage foreign origin (Just moved) exact =
+  rewrite exact in iteratorStageOutcomeRelated r45KeyEq stage moved origin
+    (restoredEmptyWorldRelated moved origin)
