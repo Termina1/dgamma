@@ -66,3 +66,9 @@ siblingCanonicalCall = canonicalCallReturns siblingReadySource 1 Here siblingTru
 public export
 0 siblingReturned : CanonicalReleaseReturn siblingReadySource
 siblingReturned = DPair.fst (DPair.snd siblingCanonicalCall)
+
+||| The equality identifies this exact candidate, not an arbitrary
+||| route with the same actors or the same root list.
+export
+0 siblingExactReturn : normalizeCanonicalRelease siblingReadySource = Just siblingReturned
+siblingExactReturn = fst (snd (DPair.snd (DPair.snd siblingCanonicalCall)))
