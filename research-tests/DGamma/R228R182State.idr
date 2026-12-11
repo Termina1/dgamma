@@ -97,3 +97,9 @@ restoredIndependentTrace True =
         (Fired {before = restoredIndependentState 9} {afterState = restoredIndependentState 6}
           r45NameEq r45KeyEq (LAdvance 0) LFinishTag Refl)
         NoTransitions)))))
+
+||| Original R182 adjacent swap witness, independent of the blocked negative fixture.
+public export
+restoredSwapZeroOne : AdjacentActorOrderSwap Nat [0, 1] [1, 0]
+restoredSwapZeroOne = MkAdjacentActorOrderSwap [] 0 1 [] Refl Refl
+  (\same => case same of Refl impossible)
