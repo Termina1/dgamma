@@ -175,3 +175,18 @@ normalizedTripleOrderedObservations =
     (trans actualReversedRootPhaseAgrees (normalizedRootSnapshots normalizedReversedTriple)),
    trans (sym (snd (normalizedObservations normalizedOriginalTriple)))
     (trans (snd actualTripleReleaseObservations) (snd (normalizedObservations normalizedReversedTriple))))
+
+||| Reverse a literal external matching without reclassifying any step.
+export
+0 reverseExternalMatching : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {0 lStart, lEnd, rStart, rEnd : SystemState name key value world error} ->
+  {left : Transitions lStart lEnd} -> {right : Transitions rStart rEnd} ->
+  SameExternalOrchestration {name} {key} {world} {error} {value} ne left right ->
+  SameExternalOrchestration {name} {key} {world} {error} {value} ne right left
+reverseExternalMatching SameExternalOrchestrationEnd = SameExternalOrchestrationEnd
+reverseExternalMatching (SkipLeftInternal edge rest internal matching) =
+  SkipRightInternal edge rest internal (reverseExternalMatching matching)
+reverseExternalMatching (SkipRightInternal edge rest internal matching) =
+  SkipLeftInternal edge rest internal (reverseExternalMatching matching)
+reverseExternalMatching (MatchExternalInput input left tailL externalL right tailR externalR eqL eqR matching) =
+  MatchExternalInput input right tailR externalR left tailL externalL eqR eqL (reverseExternalMatching matching)
