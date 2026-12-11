@@ -96,3 +96,48 @@ public export
     (bindings (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor next source)) = True
 beginRootGuardAfterSnapshot nameEq keyEq rootSpec actor old next (MkCoeffectContext entries unique) found same guards =
   trans (beginReplaceProvisionGuard nameEq keyEq rootSpec actor old next entries found same) guards
+
+||| Both source and alternative onsets carry the same full reader row,
+||| dependency view and Reloading payload at their own native endpoints.
+||| The two returned checked edges run on the original pre-insert cut.
+public export
+record SerialRootBeginCrossing
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  (root, actor : name) (component : Component key value world error)
+  (ambient : world) (source : Registry name key value world error)
+  (inserted, originalEnd : SystemState name key value world error)
+  (rootStep : Transition {name} {key} {value} {world} {error} (MkSystemState {name} {key} {value} {world} {error} ambient source) inserted)
+  (originalOpening : BeginStep {name} {key} {value} {world} {error} nameEq keyEq actor inserted originalEnd) where
+  constructor MkSerialRootBeginCrossing
+  0 crossingRootAbsentBefore : lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing
+  0 crossingRootGuardBefore : provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq}
+    (componentProvisions component) (bindings {key = name} {value = FiberAt name key value world error} source) = True
+  crossingReader : Component key value world error
+  crossingReaderParent : Parent name
+  crossingReaderTable : OwnedTable key value (componentProvisions crossingReader)
+  crossingSnapshot : View name (dependencies (componentDependencies crossingReader))
+  0 crossingOwnerBefore : lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor source =
+    Just (MkFiber {name} {key} {value} {world} {error} crossingReader crossingReaderParent False crossingReaderTable (Inactive Nothing))
+  0 crossingOwnerInserted : lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry inserted) =
+    Just (MkFiber {name} {key} {value} {world} {error} crossingReader crossingReaderParent False crossingReaderTable (Inactive Nothing))
+  0 crossingResolveBefore : resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (dependencies (componentDependencies crossingReader)) source = Just crossingSnapshot
+  0 crossingResolveInserted : resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (dependencies (componentDependencies crossingReader)) (registry inserted) = Just crossingSnapshot
+  0 crossingCommittedReads : resolveCommittedValues {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (dependencies (componentDependencies crossingReader)) crossingSnapshot (registry inserted) =
+      resolveCommittedValues {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+        (dependencies (componentDependencies crossingReader)) crossingSnapshot source
+  0 crossingOnsetOriginal : MkSystemState {name} {key} {value} {world} {error} ambient (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor
+    (MkFiber {name} {key} {value} {world} {error} crossingReader crossingReaderParent False crossingReaderTable
+      (Reloading (componentProgram crossingReader) id crossingSnapshot)) (registry inserted)) = originalEnd
+  crossingEarlyOpening : BeginStep {name} {key} {value} {world} {error} nameEq keyEq actor (MkSystemState {name} {key} {value} {world} {error} ambient source)
+    (MkSystemState {name} {key} {value} {world} {error} ambient (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor
+      (MkFiber {name} {key} {value} {world} {error} crossingReader crossingReaderParent False crossingReaderTable
+        (Reloading (componentProgram crossingReader) id crossingSnapshot)) source))
+  crossingRootApplication : CheckedEarlyApplication name key world error value nameEq keyEq
+    (MkSystemState {name} {key} {value} {world} {error} ambient (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor
+      (MkFiber {name} {key} {value} {world} {error} crossingReader crossingReaderParent False crossingReaderTable
+        (Reloading (componentProgram crossingReader) id crossingSnapshot)) source))
+    (OInsert {name} {key} {value} {world} {error} root Root component) OInsertTag
