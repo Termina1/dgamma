@@ -47,3 +47,17 @@ record LegacyPairSource
   0 pairSourceUnique : UniqueRawNameInsertions name key world error value nameEq keyEq source
   0 pairSourceLegacySyntax : (actor : name) -> (member : Elem actor [left, right]) ->
     legacyBodySyntax (blockActorOnly (decomposedBlock pairSourceBlocks actor member)) = True
+
+||| Source syntax is the only restricted-domain premise added to old safety.
+public export
+0 pairLegacyBodies :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {left, right : name} -> {initial, sourceLast : SystemState name key value world error} ->
+  (source : Transitions initial sourceLast) ->
+  (input : LegacyPairSource name key world error value nameEq keyEq protocol left right source) ->
+  (actor : name) -> (member : Elem actor [left, right]) ->
+  LegacyActorOnly actor (blockBody (decomposedBlock (pairSourceBlocks input) actor member))
+pairLegacyBodies _ _ _ _ input actor member =
+  legacyBodyFromSyntax (blockActorOnly (decomposedBlock (pairSourceBlocks input) actor member))
+    (pairSourceLegacySyntax input actor member)
