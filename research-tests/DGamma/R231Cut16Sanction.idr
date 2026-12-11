@@ -71,3 +71,13 @@ cut16NominalDecomposition = MkActorBlockDecomposition cut16Select cut16SelectedO
   (\a, b, ain, bin, order => o19OrderedBlockRangesDisjoint (licensedTrace r213PairPlan)
     (cut16Select a ain) (cut16Select b bin) (cut16SelectedOrder a b ain bin order))
   (decomposedLifecycleCoverage r213PairDecomposition)
+
+||| The actual clipped right body does not generate the other actor 4.
+public export
+0 cut16NoLeftChild : NoGeneratedChild 4 (blockBody cut16RightBlock)
+cut16NoLeftChild = NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+  (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+    (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+      (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+        (NoGeneratedChildStep _ _ (\parent, component, exact => case exact of Refl impossible)
+          NoGeneratedChildEnd))))
