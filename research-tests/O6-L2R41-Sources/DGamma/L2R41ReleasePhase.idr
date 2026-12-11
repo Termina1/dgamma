@@ -106,3 +106,11 @@ export
     (appendTransitions (appendTransitions prefixThroughSiblingRetirements tripleBootstrap)
       (releaseRouteTrace (reorderedRoute actualTripleReversed))) 13
 actualReversedTriplePhases = reversedTriplePhases (reorderedRoute actualTripleReversed)
+
+||| Exact registry index after a finite native Delete spine (the proof
+||| below extracts the root route at this index from the actual route).
+public export
+releasedRegistry : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> Registry name key value world error -> List name -> Registry name key value world error
+releasedRegistry ne source [] = source
+releasedRegistry ne source (n :: later) = releasedRegistry ne (deleteBinding @{ne} n source) later
