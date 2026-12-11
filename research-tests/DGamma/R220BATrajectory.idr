@@ -286,3 +286,22 @@ public export
      beforeActionOccurrence (fst (snd (r220Locate (licensedTrace (snd r220BAPlan)) (FS (FS FZ)))))) =
   (r213PairCut 2 ** licensedTrace r213PairPrefix)
 r220CommonPrefix = Refl
+
+||| Compare every row of the actual AB/BA endpoint projections, not just
+||| the number of registered names. Present roots own empty tables; all other
+||| rows are absent, including both transported forced-root names.
+public export
+0 r220EndpointTables : (n : Nat) -> (k : ToyKey) ->
+  lookupBinding {key = ToyKey} {value = ToyValue} k
+    (effectTables (projectEffectState @{the (DecEq Nat) %search} (r213PairCut 18)) n) =
+  lookupBinding {key = ToyKey} {value = ToyValue} k
+    (effectTables (projectEffectState @{the (DecEq Nat) %search} (fst r220BAPlan))
+      (renameForward r220NameSwap n))
+r220EndpointTables 0 k = Refl
+r220EndpointTables 1 k = Refl
+r220EndpointTables 2 k = Refl
+r220EndpointTables 3 k = Refl
+r220EndpointTables 4 k = Refl
+r220EndpointTables 5 k = Refl
+r220EndpointTables 6 k = Refl
+r220EndpointTables (S (S (S (S (S (S (S n))))))) k = Refl
