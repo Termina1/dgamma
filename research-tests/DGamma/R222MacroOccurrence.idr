@@ -31,3 +31,19 @@ macroRenameAction f (LAdvance n) = LAdvance (f n)
 macroRenameAction f (LDivert n) = LDivert (f n)
 macroRenameAction f (LLeave n) = LLeave (f n)
 macroRenameAction f (LUnload n) = LUnload (f n)
+
+export
+0 macroActionPointwise : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (f, g : name -> name) -> ((n : name) -> f n = g n) ->
+  (a : Action name key value world error) -> macroRenameAction f a = macroRenameAction g a
+macroActionPointwise f g eq (OInsert n Root c) = cong (\x => OInsert x Root c) (eq n)
+macroActionPointwise f g eq (OInsert n (ChildOf p) c) =
+  trans (cong (\x => OInsert x (ChildOf (f p)) c) (eq n))
+    (cong (\x => OInsert (g n) (ChildOf x) c) (eq p))
+macroActionPointwise f g eq (ORetire n) = cong ORetire (eq n)
+macroActionPointwise f g eq (ORemove n) = cong ORemove (eq n)
+macroActionPointwise f g eq (LBegin n) = cong LBegin (eq n)
+macroActionPointwise f g eq (LAdvance n) = cong LAdvance (eq n)
+macroActionPointwise f g eq (LDivert n) = cong LDivert (eq n)
+macroActionPointwise f g eq (LLeave n) = cong LLeave (eq n)
+macroActionPointwise f g eq (LUnload n) = cong LUnload (eq n)
