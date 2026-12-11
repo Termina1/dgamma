@@ -68,3 +68,13 @@ siblingReturnedActor = trans (snd (snd (DPair.snd (DPair.snd siblingCanonicalCal
     0 observedSelection : map payload (chooseReleaseAnchor (fst fixtureDictionaries) (snd fixtureDictionaries)
       (registry (siblingState 10)) (anchorComponent True) [1,2]) = Just (payload (DPair.fst siblingCanonicalCall))
     observedSelection = cong (map payload) (fst (DPair.snd (DPair.snd siblingCanonicalCall)))
+
+||| The actual native packet's independently read blocked key is True.
+||| Membership is in its fixed Root4 declaration, not a held-key input.
+export
+0 siblingReturnedKey : blockedKey (DPair.snd siblingReturned) = True
+siblingReturnedKey = onlyTrue (snd (snd (DPair.snd (sourceBlocker (DPair.snd siblingReturned)))))
+  where
+    0 onlyTrue : {0 key : Bool} -> Elem key [True] -> key = True
+    onlyTrue Here = Refl
+    onlyTrue (There nil) = absurd nil
