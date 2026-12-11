@@ -94,3 +94,44 @@ retireKeepsOwnerAndRoot nameEq keyEq owner root distinct (MkSystemState ambient 
     consume (MkRetireSuccessView old found) =
       trans (lookupReplacedFiber @{nameEq} root old (retireFiber old) source found)
         (cong (\f => Just (retireFiber f)) (justInjective (trans (sym found) known)))
+
+||| Remove has a different native endpoint: only it clears the controlled
+||| binding. The same owner is still installed across this foreign action.
+export
+0 removeKeepsOwner :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, root : name) ->
+  Not (owner = root) -> (before, finish : SystemState name key value world error) ->
+  installedAt @{nameEq} owner before = True -> (tag : RuleTag) ->
+  checkedApplyAction @{nameEq} @{keyEq} (ORemove root) before = Just (tag, finish) ->
+  (installedAt @{nameEq} owner finish = True,
+   lookupFiber {name} {key} {value} {world} {error} @{nameEq} root (registry finish) = Nothing)
+removeKeepsOwner {name} {key} {world} {error} {value}
+  nameEq keyEq owner root distinct (MkSystemState ambient source) finish present tag checked =
+  (trans (sym (foreignInstalledStable nameEq keyEq owner (ORemove root) distinct
+    (MkSystemState ambient source) finish tag raw)) present,
+   consume (removeSuccessView nameEq keyEq root ambient source tag finish raw))
+  where
+    0 raw : applyAction @{nameEq} @{keyEq} (ORemove root) (MkSystemState ambient source) = Just (tag, finish)
+    raw = checkedActionProjects nameEq keyEq (ORemove root) (MkSystemState ambient source) finish tag checked
+
+    0 missing : (entries : List (Binding name (\_ => Fiber name key value world error))) ->
+      Not (Elem root (bindingKeys entries)) -> lookupEntries @{nameEq} root entries = Nothing
+    missing [] absent = Refl
+    missing (Bind current fiber :: rest) absent =
+      observe (decEq @{nameEq} root current) Refl
+      where
+        0 observe : (result : Dec (root = current)) ->
+          decEq @{nameEq} root current = result -> lookupEntries @{nameEq} root (Bind current fiber :: rest) = Nothing
+        observe (Yes same) exact = case same of Refl => void (absent Here)
+        observe (No different) exact = rewrite exact in missing rest (\later => absent (There later))
+
+    0 deletion : (entries : Registry name key value world error) ->
+      lookupFiber {name} {key} {value} {world} {error} @{nameEq} root (deleteBinding @{nameEq} root entries) = Nothing
+    deletion (MkCoeffectContext entries distinctKeys) =
+      missing (deleteEntries @{nameEq} root entries) (deletedKeyNotElem @{nameEq} root entries distinctKeys)
+
+    0 consume : {controlTag : RuleTag} -> {stopped : SystemState name key value world error} ->
+      RemoveSuccessView name key world error value nameEq root ambient source controlTag stopped ->
+      lookupFiber {name} {key} {value} {world} {error} @{nameEq} root (registry stopped) = Nothing
+    consume (MkRemoveSuccessView _ _ _ _) = deletion source
