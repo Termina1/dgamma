@@ -75,3 +75,8 @@ cut16RightInstalled = InstalledStep (OInsert 1 (ChildOf 0) providerComponent) OI
       (InstalledStep (ORemove 1) ORemoveTag Refl _ Refl
         (InstalledStep (OInsert 2 Root providerComponent) OInsertTag Refl _ Refl
           (InstalledEnd Refl)))))
+
+export
+0 cut16RightNoLater : NoLifecycleBy 0 cut16RightSuffix
+cut16RightNoLater = NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+  (NoLifecycleByStep _ _ (\life => case life of Refl impossible) NoLifecycleByEnd)
