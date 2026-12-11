@@ -28,3 +28,12 @@ public export
 cut16RightFirst = MoreTransitions
   (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
     (OInsert 2 Root providerComponent) OInsertTag Refl) NoTransitions
+
+||| These controls remain in the physical outside suffix, not erased.
+public export
+0 cut16RightSuffix : Transitions (r213PairCut 16) (r213PairCut 18)
+cut16RightSuffix = MoreTransitions
+  (Fired {afterState = r213PairCut 17} (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (ORetire 2) ORetireTag Refl)
+  (MoreTransitions
+    (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 2) ORemoveTag Refl) NoTransitions)
