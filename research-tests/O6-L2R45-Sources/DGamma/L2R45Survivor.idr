@@ -121,3 +121,12 @@ canonicalNeutralOpening = DGamma.CP5O19ResolvedOpeningRowSpike.o19BeginAtResolve
   (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (canonicalDestination siblingReadySource siblingReturned)
   (siblingProgram []) (ChildOf 0) (fiberTable (freshFiber (siblingProgram []) (ChildOf 0)))
   EmptyView neutralChildAtReturn Refl siblingReturnedValid
+
+||| Finish the empty program on the cut actually reached by Begin3.
+public export
+0 canonicalNeutralFinish : DGamma.CP5RankedEarlyApplicabilitySpike.CheckedEarlyApplication Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (earlyApplicationFinal canonicalNeutralOpening) (LAdvance 3) LFinishTag
+canonicalNeutralFinish = DGamma.L2R35EmptyLeafRules.finishEmptyLeafFromOpening (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+  (ChildOf 0) (MkCoeffectSpec [] UniqueNil) (canonicalDestination siblingReadySource siblingReturned)
+  neutralChildAtReturn canonicalNeutralOpening
