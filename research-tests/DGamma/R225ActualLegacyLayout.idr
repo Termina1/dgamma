@@ -95,3 +95,23 @@ legacyActualMovedWidths nameEq keyEq protocol swap source blocks premises safety
    trans (sym (o19ActionWordLength (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))))
       (trans (cong length (sym (fst (snd (snd (o19ActualMovedBoundaryWords nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))))))
         (o19ActionWordLength (actorBlockTrace (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)))))
+
+||| The far cut is a measured prefix-through count, then read as
+||| the adjacent layout end using native trace append counts.
+export
+0 legacyActualFarCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  (transitionCount (traceBeforeBlock (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) + actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))) =
+    (transitionCount (traceBeforeBlock (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) + actorBlockTransitionCount (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+legacyActualFarCut nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks =
+  trans (sym (o19PrefixThroughCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))))
+    (trans (sym (snd (snd (snd (o19ActualMovedAbsoluteCounts nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))))) (o19PrefixThroughCount (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)))
