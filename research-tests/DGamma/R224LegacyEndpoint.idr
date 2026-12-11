@@ -50,3 +50,14 @@ legacyIdentityParent {name} (ChildOf x) (ChildOf y) exact = ChildrenRelated (con
     childOr : name -> Parent name -> name
     childOr fallback Root = fallback
     childOr fallback (ChildOf child) = child
+
+export
+0 legacyIdentityControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {left, right : Maybe (Fiber name key value world error)} ->
+  FiberControlMaybeRelated left right -> MaybeFiberRelatedBy identityNameBijection left right
+legacyIdentityControl NoControlFibers = RenamedAbsent
+legacyIdentityControl
+  (SomeControlFibers (FibersControlRelated lp rp lr rr lt rt ll rl parent retired lifecycle)) =
+    RenamedPresent (RenamedFibers lp rp lr rr lt rt ll rl (legacyIdentityParent lp rp parent) retired
+      (legacyIdentityLifecycle lifecycle))
