@@ -24,6 +24,7 @@ import DGamma.L2R30ReleaseRoutes
 import DGamma.L2R35LeafSuffix
 import DGamma.L2R33NativeCoverage
 import DGamma.L2R39ReleaseCoverage
+import DGamma.L2R39ParentStem
 import DGamma.CP5RankedEarlyApplicabilitySpike
 import DGamma.L2R44CanonicalRun
 import DGamma.L2R45Source
@@ -65,3 +66,12 @@ coverWithThreeLives ne ke before firstLife secondLife thirdLife one two three =
   appendNativeCoverage (appendNativeCoverage (appendNativeCoverage before
     (singletonLeafCovered ne ke one firstLife)) (singletonLeafCovered ne ke two secondLife))
     (singletonLeafCovered ne ke three thirdLife)
+
+||| Read coverage on exactly the R45 Root5 finish, using the R44-returned
+||| native route and each of the three checked singleton life spines.
+export
+0 returnedRootsCovered : LifecycleActorsCovered [0,3,4,5] canonicalRootsTape
+returnedRootsCovered = DGamma.L2R47Route.coverWithThreeLives (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (coverRoutedPrefix Here siblingBARoute) canonicalNeutralLife
+  (DPair.snd canonicalRoot4Life) (DPair.snd canonicalRoot5Life)
+  (There Here) (There (There Here)) (There (There (There Here)))
