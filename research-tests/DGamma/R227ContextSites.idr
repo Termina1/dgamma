@@ -72,3 +72,33 @@ contextWindowForSite {actor} before _ _ _ (O19SiteBefore member) = before actor 
 contextWindowForSite _ right _ _ O19SiteRight = right
 contextWindowForSite _ _ left _ O19SiteLeft = left
 contextWindowForSite {actor} _ _ _ after (O19SiteAfter member) = after actor member
+
+||| Feasible relative sites. This classification alone says nothing about
+||| physical disjointness; same-band cases keep the original ordered witness.
+public export
+data ContextForwardSites : {name : Type} -> {front, back : List name} ->
+  {left, right, early, late : name} -> O19SwapSite front left right back early ->
+  O19SwapSite front left right back late -> Type where
+  ContextFrontFront : {name : Type} -> {front, back : List name} -> {left, right : name} ->
+    {early, late : name} -> (first : Elem early front) -> (last : Elem late front) -> (ordered : BeforeIn early late (front ++ (right :: left :: back))) ->
+    ContextForwardSites {front} {back} {left} {right} (O19SiteBefore first) (O19SiteBefore last)
+  ContextFrontRight : {name : Type} -> {front, back : List name} -> {left, right : name} ->
+    {early : name} -> (first : Elem early front) ->
+    ContextForwardSites {front} {back} {left} {right} (O19SiteBefore first) O19SiteRight
+  ContextFrontLeft : {name : Type} -> {front, back : List name} -> {left, right : name} ->
+    {early : name} -> (first : Elem early front) ->
+    ContextForwardSites {front} {back} {left} {right} (O19SiteBefore first) O19SiteLeft
+  ContextFrontTail : {name : Type} -> {front, back : List name} -> {left, right : name} ->
+    {early, late : name} -> (first : Elem early front) -> (last : Elem late back) ->
+    ContextForwardSites {front} {back} {left} {right} (O19SiteBefore first) (O19SiteAfter last)
+  ContextRightLeft : {name : Type} -> {front, back : List name} -> {left, right : name} ->
+    ContextForwardSites {front} {back} {left} {right} O19SiteRight O19SiteLeft
+  ContextRightTail : {name : Type} -> {front, back : List name} -> {left, right : name} ->
+    {late : name} -> (last : Elem late back) ->
+    ContextForwardSites {front} {back} {left} {right} O19SiteRight (O19SiteAfter last)
+  ContextLeftTail : {name : Type} -> {front, back : List name} -> {left, right : name} ->
+    {late : name} -> (last : Elem late back) ->
+    ContextForwardSites {front} {back} {left} {right} O19SiteLeft (O19SiteAfter last)
+  ContextTailTail : {name : Type} -> {front, back : List name} -> {left, right : name} ->
+    {early, late : name} -> (first : Elem early back) -> (last : Elem late back) -> (ordered : BeforeIn early late (front ++ (right :: left :: back))) ->
+    ContextForwardSites {front} {back} {left} {right} (O19SiteAfter first) (O19SiteAfter last)
