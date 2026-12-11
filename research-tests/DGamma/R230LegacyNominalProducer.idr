@@ -73,3 +73,44 @@ legacyNominalMacroResult {name} {key} {world} {error} {value} nameEq keyEq proto
        LTE (transitionCount (traceBeforeBlock (decomposedBlock reachedBlocks (actorLeft swap) leftMember)) +
             actorBlockTransitionCount (decomposedBlock reachedBlocks (actorLeft swap) leftMember)) (locatedActionOrdinal hit) ->
        macroRenameAction (renameBackward rho) a = a))
+
+||| Source-only twin on recognized legacy cores, including an actual empty
+||| forced wrapper. The unrestricted R222 obligation remains uninhabited.
+export
+0 legacyRenamedMacroSourceProducer :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} ->
+  (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} ->
+  (original : Transitions initial sourceFinal) ->
+  (sourceBlocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder original) ->
+  (sourcePremises : ReplayInvariantBundle name key world error value protocol nameEq keyEq original) ->
+  (0 unique : UniqueRawNameInsertions name key world error value nameEq keyEq original) ->
+  (safe : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap original sourceBlocks sourcePremises) ->
+  (recognized : (actor : name) -> (member : Elem actor sourceOrder) ->
+    legacyEmptyWrapperSyntax (blockActorOnly (decomposedBlock sourceBlocks actor member)) = True) ->
+  legacyNominalMacroResult nameEq keyEq protocol swap original sourceBlocks sourcePremises safe
+legacyRenamedMacroSourceProducer {name} {key} {world} {error} {value} nameEq keyEq protocol {sourceOrder} swap original sourceBlocks sourcePremises unique safe recognized =
+  (cursorFinal cursor ** cursorTrace cursor **
+    contextNominal nameEq keyEq protocol swap original sourceBlocks sourcePremises safe unique legacy **
+    replace {p = Elem (actorRight swap)} (sym (actorAfterExact swap))
+      (contextAfterPrefix (actorPrefix swap) {back = actorRight swap :: actorLeft swap :: actorSuffix swap} Here) **
+    replace {p = Elem (actorLeft swap)} (sym (actorAfterExact swap))
+      (contextAfterPrefix (actorPrefix swap) {back = actorRight swap :: actorLeft swap :: actorSuffix swap} (There Here)) **
+    identityNameBijection ** legacyChainCoordinates (cursorDerivation cursor) **
+    (cursorBundle cursor,
+     legacyActualCursorKernel nameEq keyEq protocol swap original sourceBlocks sourcePremises safe unique legacy,
+     contextNominalLayout nameEq keyEq protocol swap original sourceBlocks sourcePremises safe unique legacy,
+     (\selected, fiber, found => Refl),
+     (\selected, moved => void (moved Refl)),
+     (\hit, suffix => macroActionIdentity _),
+     (\hit, suffix => macroActionIdentity _)))
+  where
+    0 legacy : (actor : name) -> (member : Elem actor sourceOrder) ->
+      LegacyActorOnly actor (blockBody (decomposedBlock sourceBlocks actor member))
+    legacy = emptyWrapperLegacyBodies sourceBlocks recognized
+
+    0 cursor : O19ReachedCursor name key world error value protocol nameEq keyEq original
+    cursor = contextCursor nameEq keyEq protocol swap original sourceBlocks sourcePremises safe unique legacy
