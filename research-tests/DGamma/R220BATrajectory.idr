@@ -16,6 +16,7 @@ import Data.List.Elem
 import Data.Maybe
 import Decidable.Decidable
 import Decidable.Equality
+import Data.Fin
 
 %default total
 %unbound_implicits off
@@ -178,3 +179,19 @@ r220PositionSwap = MkNameBijection swap swap inverse inverse
     inverse 16 = Refl
     inverse 17 = Refl
     inverse (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S n)))))))))))))))))) = Refl
+
+||| A finite *physical* slot of a real trace yields its dependent prefix,
+||| edge, and suffix, with the ordinal of that prefix proved equal to the slot.
+public export
+0 r220Locate : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (trace : Transitions first last) -> (pos : Fin (transitionCount trace)) ->
+  (label : Action Nat ToyKey ToyValue ToyRuntime String **
+    occurrence : LocatedActionOccurrence label trace ** locatedActionOrdinal occurrence = finToNat pos)
+r220Locate NoTransitions pos = absurd pos
+r220Locate (MoreTransitions step tail) FZ =
+  (transitionAction step ** MkLocatedActionOccurrence _ _ NoTransitions step tail Refl Refl ** Refl)
+r220Locate (MoreTransitions step tail) (FS pos) =
+  case r220Locate tail pos of
+    (label ** MkLocatedActionOccurrence before after front selected back same decomposition ** at) =>
+      (label ** MkLocatedActionOccurrence before after (MoreTransitions step front) selected back same
+        (cong (MoreTransitions step) decomposition) ** cong S at)
