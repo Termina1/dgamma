@@ -78,3 +78,13 @@ export
    map sharedKey (sourceOverlapAt (fst fixtureDictionaries) (snd fixtureDictionaries)
     (registry (tripleCut 2)) bothKeyRoot 2) = Just False)
 twoEligibleInSelectionControl = (Refl, Refl)
+
+||| The selector chooses the earlier-ranked eligible actor, even when
+||| that actor is last in the independently supplied enumeration.
+export
+0 twoEligibleTieBreak :
+  (map (\(Element (actor ** hit) _) => (actor, sharedKey hit)) (chooseReleaseAnchor
+    (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) bothKeyRoot [1,2,3]) = Just (the Nat 1, True),
+   map (\(Element (actor ** hit) _) => (actor, sharedKey hit)) (chooseReleaseAnchor
+    (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) bothKeyRoot [3,2,1]) = Just (the Nat 1, True))
+twoEligibleTieBreak = (Refl, Refl)
