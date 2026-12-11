@@ -30,3 +30,21 @@ record LiteralPrefixReplay
   replayFirst : MacroAlignedReplay name key world error value nameEq keyEq cut firstWord
   replaySecond : MacroAlignedReplay name key world error value nameEq keyEq (alignedReplayEnd replayFirst) secondWord
   replaySuffix : MacroAlignedReplay name key world error value nameEq keyEq (alignedReplayEnd replaySecond) suffixWord
+
+||| Start *at* the old cut. Each next call gets the actual reached state;
+||| no anchor edge is interpreted or compared by proof equality.
+export
+replayAfterLiteralPrefix :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial : SystemState name key value world error} -> (cut : SystemState name key value world error) ->
+  (anchor : Transitions initial cut) -> (firstWord, secondWord, suffixWord : List (Action name key value world error)) ->
+  Maybe (LiteralPrefixReplay name key world error value nameEq keyEq anchor firstWord secondWord suffixWord)
+replayAfterLiteralPrefix nameEq keyEq cut anchor firstWord secondWord suffixWord =
+  case macroReplayRequestsAligned nameEq keyEq cut firstWord of
+    Nothing => Nothing
+    Just first => case macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd first) secondWord of
+      Nothing => Nothing
+      Just second => case macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd second) suffixWord of
+        Nothing => Nothing
+        Just suffix => Just (MkLiteralPrefixReplay first second suffix)
