@@ -38,3 +38,12 @@ pickRelease ne chosen (head :: tail) = case decEq @{ne} chosen head of
     No absent => No (\(_ ** selected) => case selected of
       PickFront => different Refl
       PickSkip _ inner => absent (_ ** inner))
+
+||| Compile the physical selection into adjacent moves. Other occurrences
+||| keep their relative order; this is not just a membership permutation.
+export
+releasePickOrder : {name : Type} -> (chosen : name) -> {before, rest : List name} ->
+  ReleasePick chosen before rest -> ReleaseOrder before (chosen :: rest)
+releasePickOrder chosen {rest} PickFront = OrderIdentity (chosen :: rest)
+releasePickOrder chosen (PickSkip {rest = tail} kept selected) =
+  OrderThen (OrderBelow kept (releasePickOrder chosen selected)) (swapReleaseHeads kept chosen tail)
