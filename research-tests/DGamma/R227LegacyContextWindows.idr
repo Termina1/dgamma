@@ -1,0 +1,42 @@
+module DGamma.R227LegacyContextWindows
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19OriginalBlockClassSpike
+import DGamma.CP5O19CartesianCursorSpike
+import DGamma.CP5O19CartesianColumnsSpike
+import DGamma.CP5O19ActualCartesianSpike
+import DGamma.CP5O19ReachedBlocksSpike
+import DGamma.CP5O19GridCertificationSpike
+import DGamma.R227ContextSites
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| The exact legacy Cartesian cursor on an arbitrary actor-order context.
+public export
+0 contextCursor :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  O19ReachedCursor name key world error value protocol nameEq keyEq source
+contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks =
+  columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+    (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+    (legacyBlocks (actorRight swap) (safetyRightInOrder safety)))
