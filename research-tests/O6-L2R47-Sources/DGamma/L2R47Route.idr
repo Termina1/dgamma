@@ -47,3 +47,21 @@ export
   LifecycleActorsCovered order (appendTransitions siblingPrefix (releaseRouteTrace run))
 coverRoutedPrefix {order} includesParent run =
   appendNativeCoverage (siblingPrefixCovered includesParent) (releaseRouteCovered order run)
+
+||| Close coverage over three actually checked singleton lives in their
+||| physical order; the shapes are indexed by their successive cuts.
+export
+0 coverWithThreeLives : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {0 first, cut, c3, c4, c5 : SystemState name key value world error} ->
+  {0 roster : List name} -> {0 a, b, c : name} -> {0 past : Transitions first cut} ->
+  (0 before : LifecycleActorsCovered roster past) ->
+  (firstLife : EmptyLeafLife {name} {key} {world} {error} {value} ne ke [a] cut c3) ->
+  (secondLife : EmptyLeafLife {name} {key} {world} {error} {value} ne ke [b] c3 c4) ->
+  (thirdLife : EmptyLeafLife {name} {key} {world} {error} {value} ne ke [c] c4 c5) ->
+  (0 one : Elem a roster) -> (0 two : Elem b roster) -> (0 three : Elem c roster) ->
+  LifecycleActorsCovered roster (appendTransitions (appendTransitions (appendTransitions past
+    (leafLifeTrace ne ke firstLife)) (leafLifeTrace ne ke secondLife)) (leafLifeTrace ne ke thirdLife))
+coverWithThreeLives ne ke before firstLife secondLife thirdLife one two three =
+  appendNativeCoverage (appendNativeCoverage (appendNativeCoverage before
+    (singletonLeafCovered ne ke one firstLife)) (singletonLeafCovered ne ke two secondLife))
+    (singletonLeafCovered ne ke three thirdLife)
