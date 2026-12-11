@@ -76,3 +76,16 @@ export
   (run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coordinates) ->
   SameExternalOrchestration nameEq source target
 legacyMacroLiteralInputs nameEq keyEq run = macroEdgeLiteralInputs (legacyMacroReplayKernel nameEq keyEq run)
+
+||| The checked quotient/control endpoint from the same boundary fold.
+export
+0 legacyMacroEndpoint :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coordinates : NameBijection Nat} ->
+  (run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coordinates) ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq identityNameBijection sourceLast targetLast
+legacyMacroEndpoint nameEq keyEq run = macroEdgeEndpoint (legacyMacroReplayKernel nameEq keyEq run)
