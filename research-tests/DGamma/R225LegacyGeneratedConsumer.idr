@@ -182,3 +182,19 @@ export
   LocatedGeneratedRegistration child parent component trace
 legacyOldGeneratedFromAction (MkLocatedActionOccurrence before after earlier edge later labelled decomposition) =
   MkLocatedGeneratedRegistration before after earlier edge later labelled decomposition
+
+||| The actual migrating old-style consumer accepts a nominal generated
+||| registration on the target and returns a nominal source origin.
+export
+0 legacyMacroOldGeneratedOrigin :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coordinates : NameBijection Nat} ->
+  (run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coordinates) ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  LocatedGeneratedRegistration child parent component target -> LocatedGeneratedRegistration child parent component source
+legacyMacroOldGeneratedOrigin run occurrence = legacyOldGeneratedFromAction
+  (returnedChildBirth (legacyGeneratedBackChain run (generatedRegistrationActionOccurrence occurrence)))
