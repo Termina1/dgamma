@@ -136,3 +136,15 @@ neighborOpenRegistry :
   Registry name key value world error -> Registry name key value world error
 neighborOpenRegistry nameEq actor reader parent table view source = replaceBinding @{nameEq} actor
   (MkFiber reader parent False table (Reloading (componentProgram reader) id view)) source
+
+||| The active endpoint of the empty Finish after that exact native Begin.
+public export
+neighborFinishRegistry :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (reader : Component key value world error) -> (parent : Parent name) ->
+  OwnedTable key value (componentProvisions reader) -> View name (dependencies (componentDependencies reader)) ->
+  Registry name key value world error -> Registry name key value world error
+neighborFinishRegistry nameEq actor reader parent table view source = replaceBinding @{nameEq} actor
+  (MkFiber reader parent False table (Active id view))
+  (neighborOpenRegistry nameEq actor reader parent table view source)
