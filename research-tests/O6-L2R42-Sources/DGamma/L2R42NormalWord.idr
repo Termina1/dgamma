@@ -34,3 +34,30 @@ record RankedRelease (sourceWord : List Nat) where
   rankedActors : List Nat
   rankProgram : ReleaseOrder sourceWord rankedActors
   0 rankedWitness : RankedReleaseWord rankedActors
+
+||| Insert by concrete Nat priority, constructing both the itinerary and
+||| the lower-bound evidence from comparisons and actual retained members.
+public export
+insertRankedRelease : (actor : Nat) -> (word : List Nat) ->
+  (0 ranked : RankedReleaseWord word) -> RankedRelease (actor :: word)
+insertRankedRelease actor [] ranked =
+  MkRankedRelease [actor] (OrderIdentity [actor]) (RankFirst (\none => absurd none) RankEnd)
+insertRankedRelease actor (first :: tail) ranked = case isLTE actor first of
+  Yes before => MkRankedRelease (actor :: first :: tail) (OrderIdentity (actor :: first :: tail))
+    (RankFirst (\present => newMinimum before ranked present) ranked)
+  No beyond => case insertRankedRelease actor tail (rankTail ranked) of
+    MkRankedRelease inside move ok =>
+      MkRankedRelease (first :: inside) (OrderThen (swapReleaseHeads actor first tail) (OrderBelow first move))
+        (RankFirst (\seen => retainMinimum (lteSuccLeft (notLTEImpliesGT beyond)) ranked
+          (originalOrderMember move seen)) ok)
+  where
+    0 rankTail : RankedReleaseWord (first :: tail) -> RankedReleaseWord tail
+    rankTail (RankFirst _ ok) = ok
+    0 newMinimum : {0 item : Nat} -> (0 before : LTE actor first) ->
+      (0 ok : RankedReleaseWord (first :: tail)) -> (0 present : Elem item (first :: tail)) -> LTE actor item
+    newMinimum before _ Here = before
+    newMinimum before (RankFirst lower _) (There later) = transitive before (lower later)
+    0 retainMinimum : {0 item : Nat} -> (0 after : LTE first actor) ->
+      (0 ok : RankedReleaseWord (first :: tail)) -> (0 present : Elem item (actor :: tail)) -> LTE first item
+    retainMinimum after _ Here = after
+    retainMinimum _ (RankFirst lower _) (There later) = lower later
