@@ -84,3 +84,12 @@ planReleaseEquation ne [] [] = Refl
 planReleaseEquation ne (_ :: _) [] = Refl
 planReleaseEquation ne [] (_ :: _) = Refl
 planReleaseEquation ne (_ :: _) (_ :: _) = Refl
+
+||| Readback in the successful consumer-shaped branch.
+export
+0 selectedReleaseEquation : {name : Type} -> {before, tail : List name} -> (chosen : name) ->
+  (remaining : List name) -> (selected : ReleasePick chosen before remaining) ->
+  (below : (rest : List name) -> Maybe (ReleaseOrder rest tail)) ->
+  extendReleasePlan chosen (Yes (remaining ** selected)) below =
+    map (\move => OrderThen (releasePickOrder chosen selected) (OrderBelow chosen move)) (below remaining)
+selectedReleaseEquation _ _ _ _ = Refl
