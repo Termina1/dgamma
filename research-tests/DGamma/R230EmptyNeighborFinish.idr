@@ -125,3 +125,14 @@ finishAfterObservedSnapshot {name} {key} {world} {error} {value} nameEq keyEq ac
   where
     0 opened : Registry name key value world error
     opened = replaceBinding @{nameEq} {value = FiberAt name key value world error} actor (MkFiber {name} {key} {value} {world} {error} reader parent False table (Reloading (componentProgram reader) id view)) source
+
+||| The opened registry is the exact Begin evaluator update used by N.
+public export
+neighborOpenRegistry :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (reader : Component key value world error) -> (parent : Parent name) ->
+  OwnedTable key value (componentProvisions reader) -> View name (dependencies (componentDependencies reader)) ->
+  Registry name key value world error -> Registry name key value world error
+neighborOpenRegistry nameEq actor reader parent table view source = replaceBinding @{nameEq} actor
+  (MkFiber reader parent False table (Reloading (componentProgram reader) id view)) source
