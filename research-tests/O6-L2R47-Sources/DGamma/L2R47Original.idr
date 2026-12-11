@@ -78,3 +78,11 @@ originalRoot5Life = startRoot5FromFrame (DPair.fst originalRoot4Life) originalRo
 export
 0 originalRoot45Cells : Root45Cells (DPair.fst originalRoot5Life)
 originalRoot45Cells = observeRoot5Life originalRoot4Frame (DPair.snd originalRoot5Life)
+
+||| Extend originalChildTape on its own side. Neither canonicalChildTape
+||| nor canonicalRootsTape occurs in this source trajectory.
+public export
+0 originalRootsTape : Transitions (siblingState 0) (DPair.fst originalRoot5Life)
+originalRootsTape = appendTransitions (appendTransitions originalChildTape
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd originalRoot4Life)))
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd originalRoot5Life))
