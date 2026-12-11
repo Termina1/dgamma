@@ -57,3 +57,16 @@ cut16LocatedDisposal =
     (licensedTrace r213PairRightCore) (fst r213PairRightGrammar) cut16RightFirst cut16RightGrammar
     Refl Here (freshFiber providerComponent Root) (snd (snd (snd (snd cut16RightBoundary)))) Refl
     ORetireTag ORemoveTag Refl Refl NoTransitions Refl
+
+||| Retirement leaves ServiceA declared, even though its provider never
+||| became active. Only the original Remove releases the insertion guard.
+export
+0 cut17OccupiedCut18Released :
+  (lookupFiber @{the (DecEq Nat) %search} 2 (registry (r213PairCut 17)) = Just (retireFiber (freshFiber providerComponent Root)),
+   lookupFiber {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String}
+     @{the (DecEq Nat) %search} 2 (registry (r213PairCut 18)) = Nothing,
+   provisionsDisjointFrom {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String} @{the (DecEq ToyKey) %search} (componentProvisions providerComponent)
+     (bindings (registry (r213PairCut 17))) = False,
+   provisionsDisjointFrom {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String} @{the (DecEq ToyKey) %search} (componentProvisions providerComponent)
+     (bindings (registry (r213PairCut 18))) = True)
+cut17OccupiedCut18Released = (fst (snd cut16LocatedDisposal), snd (snd cut16LocatedDisposal), Refl, Refl)
