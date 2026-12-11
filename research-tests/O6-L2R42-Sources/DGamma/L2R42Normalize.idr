@@ -118,3 +118,36 @@ assembleAnchoredRelease {key} {world} {error} {value} ne ke owner anchor seed co
        runtimeSnapshot oldEnd = runtimeSnapshot (destination returned))
     observations = case chainReleaseObservations ne (actualBraidChain returned) of
       (literal, endpoint) => (sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne (ownerRosterTape stem)) literal, endpoint)
+
+||| Consume an observed plan decision by consulting the original registry
+||| and the actual held/root provision lists. No speculative route runs
+||| without a witnessed blocking key.
+public export
+0 applyAnchoredWordCandidate : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (owner, anchor, seed : Nat) ->
+  (comp : Component key value world error) -> (ambient : world) -> (source : Registry Nat key value world error) ->
+  {before : List Nat} -> {roots : List (Nat, Component key value world error)} ->
+  {initial, oldEnd : SystemState Nat key value world error} ->
+  (stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)) ->
+  (original : ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source before ((seed, comp) :: roots) oldEnd) ->
+  (roster : LeafRoster {name = Nat} {key} {world} {error} {value} ne owner source before) ->
+  (0 valid : registryWellFormed {name = Nat} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  (0 quietStem : All (\action => nonRemoveLabel action = True) (chainWord (ownerRosterTape stem))) ->
+  Maybe (AnchoredReleaseWord before anchor) ->
+  Maybe (AnchoredNativeRelease {key} {world} {error} {value} ne ke owner anchor seed comp
+    {ambient} {source} {before} {roots} {initial} {oldEnd} (ownerRosterTape stem) original)
+applyAnchoredWordCandidate ne ke owner anchor seed comp ambient source stem original roster valid quietStem Nothing = Nothing
+applyAnchoredWordCandidate {key} {world} {error} {value} ne ke owner anchor seed comp ambient source
+    {before} {roots} {initial} {oldEnd} stem original roster valid quietStem (Just word) =
+  readHeld (lookupFiber {name = Nat} {key} {world} {error} {value} @{ne} anchor source) Refl
+  where
+    0 readHeld : (observed : Maybe (Fiber Nat key value world error)) ->
+      (0 found : lookupFiber {name = Nat} {key} {world} {error} {value} @{ne} anchor source = observed) ->
+      Maybe (AnchoredNativeRelease {key} {world} {error} {value} ne ke owner anchor seed comp
+        {ambient} {source} {before} {roots} {initial} {oldEnd} (ownerRosterTape stem) original)
+    readHeld Nothing _ = Nothing
+    readHeld (Just fiber) found = case findSharedProvision ke (dependencies (componentProvisions (fiberComponent fiber)))
+      (dependencies (componentProvisions comp)) of
+        Nothing => Nothing
+        Just (Element shared inBoth) => Just (assembleAnchoredRelease ne ke owner anchor seed comp ambient source
+          stem original roster valid quietStem word fiber found shared (fst inBoth) (snd inBoth))
