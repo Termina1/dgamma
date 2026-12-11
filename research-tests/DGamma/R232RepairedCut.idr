@@ -122,3 +122,13 @@ repairedCutOrder _ _ earlierIn laterIn (BeforeHere following) = case following o
 repairedCutOrder _ _ earlierIn laterIn (BeforeThere following) = case following of
   BeforeHere absent => void (uninhabited absent)
   BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
+
+||| Real ordered and disjoint repaired selections, same roster and global
+||| native trace; lifecycle coverage still has exactly those indices.
+public export
+0 repairedCutDecomposition : ActorBlockDecomposition Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) [4,0] (licensedTrace r213PairPlan)
+repairedCutDecomposition = MkActorBlockDecomposition repairedCutSelect repairedCutOrder
+  (\a, b, ain, bin, order => o19OrderedBlockRangesDisjoint (licensedTrace r213PairPlan)
+    (repairedCutSelect a ain) (repairedCutSelect b bin) (repairedCutOrder a b ain bin order))
+  (decomposedLifecycleCoverage cut16NominalDecomposition)
