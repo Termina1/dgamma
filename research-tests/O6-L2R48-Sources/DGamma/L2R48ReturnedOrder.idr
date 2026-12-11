@@ -64,3 +64,23 @@ actualFourthCutWindow = locatePenultimateWithCuts 4 canonicalChildTape (DPair.sn
       (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (noActorInOnly apart3) canonicalNeutralLife)
     0 noLater : NoLifecycleBy 4 (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot5Life))
     noLater = noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (noActorInOnly apart5) (DPair.snd canonicalRoot5Life)
+
+
+||| The terminal Root5 window starts after the actual Root4 Finish.
+||| Its readbacks are stored by the constructor at its own indices.
+export
+0 actualFifthCutWindow : WindowAtNativeCuts 5 canonicalRootsTape (appendTransitions canonicalChildTape (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life))) canonicalRootsTape
+actualFifthCutWindow = locateTerminalWithCuts 5 (appendTransitions canonicalChildTape (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life))) (DPair.snd canonicalRoot5Life)
+  noEarlier (snd (finalRosterActivity 5 (There (There (There Here)))))
+  (fst (finalRosterActivity 5 (There (There (There Here)))))
+  where
+    0 apart0 : Not (the Nat 5 = 0)
+    apart0 Refl impossible
+    0 apart3 : Not (the Nat 5 = 3)
+    apart3 Refl impossible
+    0 apart4 : Not (the Nat 5 = 4)
+    apart4 Refl impossible
+    0 noEarlier : NoLifecycleBy 5 (appendTransitions canonicalChildTape (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life)))
+    noEarlier = appendNoActorLife (appendNoActorLife (noEarlyOnReturnedRoute 5 apart0)
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (noActorInOnly apart3) canonicalNeutralLife))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (noActorInOnly apart4) (DPair.snd canonicalRoot4Life))
