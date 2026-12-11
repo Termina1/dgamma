@@ -184,3 +184,19 @@ rootSuffixSnapshots : {name, key, world, error : Type} -> {value : key -> Type} 
   List (RuntimeSnapshot name key world error value)
 rootSuffixSnapshots {source} RootsDone = [runtimeSnapshot source]
 rootSuffixSnapshots {source} (RootStep _ _ _ further) = runtimeSnapshot source :: rootSuffixSnapshots further
+
+||| The actual checked release path proves validity at its extracted root
+||| boundary. The original source validity covers the empty-spine case.
+export
+0 releaseRootBoundaryValid : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (ambient : world) -> (source : Registry name key value world error) ->
+  {children : List name} -> {roots : List (name, Component key value world error)} ->
+  {end : SystemState name key value world error} ->
+  ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots end ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne source children)) = True
+releaseRootBoundaryValid ne ke ambient source (ReleasesDone _) valid = valid
+releaseRootBoundaryValid ne ke ambient source (ReleaseStep n checked rest) valid =
+  releaseRootBoundaryValid ne ke ambient (deleteBinding @{ne} n source) rest
+    (checkedActionTargetValid ne ke (ORemove n) (MkSystemState ambient source)
+      (MkSystemState ambient (deleteBinding @{ne} n source)) ORemoveTag checked)
