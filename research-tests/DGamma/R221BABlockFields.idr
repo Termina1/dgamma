@@ -47,3 +47,24 @@ export
    transitionCount (traceBeforeBlock r221BABlock4) = 10,
    transitionCount (blockBody r221BABlock4) = 7)
 r221BABlockPositions = (Refl, Refl, Refl, Refl)
+
+||| Constructor-facing block selection for the reached order, not an AB
+||| selector at a renamed index. The impossible cases use membership only.
+export
+0 r221BABlockFor : (actor : Nat) -> Elem actor [0,4] ->
+  LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) actor (licensedTrace (snd r220BAPlan))
+r221BABlockFor 0 member = r221BABlock0
+r221BABlockFor 4 member = r221BABlock4
+r221BABlockFor (S Z) member = case member of
+  Here impossible
+  There following => case following of Here impossible; There absent => void (uninhabited absent)
+r221BABlockFor (S (S Z)) member = case member of
+  Here impossible
+  There following => case following of Here impossible; There absent => void (uninhabited absent)
+r221BABlockFor (S (S (S Z))) member = case member of
+  Here impossible
+  There following => case following of Here impossible; There absent => void (uninhabited absent)
+r221BABlockFor (S (S (S (S (S more))))) member = case member of
+  Here impossible
+  There following => case following of Here impossible; There absent => void (uninhabited absent)
