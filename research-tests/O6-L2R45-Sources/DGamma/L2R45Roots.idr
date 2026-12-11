@@ -1,0 +1,85 @@
+module DGamma.L2R45Roots
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import Data.Bool
+import Data.Nat
+import Data.Fin
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R27Program
+import DGamma.L2R34Protocol
+import DGamma.L2R34Native
+import DGamma.L2R34Release
+import DGamma.L2R23ChainWord
+import DGamma.L2R30LeafFrames
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30RoutedReleaseEpisode
+import DGamma.L2R31QuietPrefix
+import DGamma.L2R32QuietReachedCapital
+import DGamma.L2R41ReleaseScript
+import DGamma.L2R41ReleaseInterpreter
+import DGamma.L2R41ReleasePhase
+import DGamma.L2R42Distinct
+import DGamma.L2R42NormalWord
+import DGamma.L2R42Anchor
+import DGamma.L2R42Normalize
+import DGamma.L2R42NormalLaws
+import DGamma.L2R44Priority
+import DGamma.L2R44SourceChoice
+import DGamma.L2R44CanonicalRun
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.L2R35LeafSuffix
+import DGamma.L2R35HistoryBox
+import DGamma.L2R35ObservedOpening
+import DGamma.L2R36PlacedPair
+import DGamma.L2R36SiblingCells
+import DGamma.L2R37LeafValid
+import DGamma.L2R38ExactAppend
+import DGamma.L2R38ReturnedRoot4At
+import DGamma.L2R38Root5Stages
+import DGamma.L2R38Root45Append
+import DGamma.L2R38SharedHistory
+import DGamma.L2R38IntegrateRoot45
+import DGamma.L2R38FinalEndpoint
+import DGamma.L2R38Root45Cells
+import DGamma.L2R38PairedRoot45Cells
+import DGamma.L2R41Root45Endpoint
+import DGamma.L2R41Root45Health
+import DGamma.L2R45Source
+import DGamma.L2R45Call
+import DGamma.L2R45Survivor
+import DGamma.L2R45Placement
+import DGamma.L2R33ReachedRegistration
+import DGamma.L2R41EndpointBridge
+import DGamma.L2R45CallFacts
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.L2R37Root4
+import DGamma.L2R38Root4Frame
+import DGamma.L2R39ParentStem
+
+%default total
+%unbound_implicits off
+
+||| Advance the existing Root4 at the actual canonical Child3 Finish.
+||| This checked singleton life obtains its own end from the real checks.
+public export
+0 canonicalRoot4Life : (end : SystemState Nat Bool (\key => Unit) Unit String **
+  EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4]
+    (earlyApplicationFinal canonicalNeutralFinish) end)
+canonicalRoot4Life = DGamma.L2R37Root4.startSupportedRoot4 (earlyApplicationFinal canonicalNeutralFinish) canonicalFinishedCells
+  (singletonLeafValid (fst fixtureDictionaries) (snd fixtureDictionaries) canonicalNeutralLife)
