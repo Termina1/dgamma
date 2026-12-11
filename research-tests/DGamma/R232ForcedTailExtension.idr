@@ -31,3 +31,27 @@ forcedHistoryAtEnd prior (ForcedBundleRetire _ _ _ _ _ _ _ _ next) =
   forcedHistoryAtEnd prior next
 forcedHistoryAtEnd prior (ForcedBundleRemove _ _ _ _ _ _ _ _ next) =
   forcedHistoryAtEnd prior next
+
+||| Extend the actual ordered grammar, at its computed boundary history.
+||| The old reasons and control memberships survive constructor by constructor.
+public export
+0 appendForcedControls :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {owner : name} ->
+  {start, coreEnd, before, cut, end : SystemState name key value world error} ->
+  {core : Transitions start coreEnd} ->
+  {tape : Transitions before cut} -> (controls : Transitions cut end) ->
+  (prior : List name) ->
+  (old : OrderedForcedRootBundle nameEq owner core prior tape) ->
+  OrderedForcedRootBundle nameEq owner core (forcedHistoryAtEnd prior old) controls ->
+  OrderedForcedRootBundle nameEq owner core prior (appendTransitions tape controls)
+appendForcedControls controls prior ForcedBundleEnd next = next
+appendForcedControls controls prior (ForcedBundleInsert root component edge rest inserted reason more) next =
+  ForcedBundleInsert root component edge (appendTransitions rest controls) inserted reason
+    (appendForcedControls controls (root :: prior) more next)
+appendForcedControls controls prior (ForcedBundleRetire root fiber edge rest member found rooted exact more) next =
+  ForcedBundleRetire root fiber edge (appendTransitions rest controls) member found rooted exact
+    (appendForcedControls controls prior more next)
+appendForcedControls controls prior (ForcedBundleRemove root fiber edge rest member found rooted exact more) next =
+  ForcedBundleRemove root fiber edge (appendTransitions rest controls) member found rooted exact
+    (appendForcedControls controls prior more next)
