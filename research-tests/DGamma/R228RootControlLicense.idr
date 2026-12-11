@@ -118,3 +118,16 @@ data RootControlWord :
       (ORemove actor) (MkSystemState ambient source) = Just (ORemoveTag, middle)) ->
     (rest : Transitions middle finish) -> RootControlWord nameEq keyEq owner {first = middle} {finish} rest ->
     RootControlWord nameEq keyEq owner {first = MkSystemState ambient source} {finish} (MoreTransitions (Fired {before = MkSystemState ambient source} {afterState = middle} nameEq keyEq (ORemove actor) ORemoveTag checked) rest)
+
+||| Backward freshness needs the reinstated key to differ. The successful
+||| removal made that key absent at the target, but it was present before.
+public export
+0 restoredRootAbsent :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (root, removed : name) ->
+  (source : Registry name key value world error) -> Not (root = removed) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} root
+    (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source) = Nothing ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing
+restoredRootAbsent nameEq root removed source distinct fresh =
+  trans (sym (lookupDeleteOther @{nameEq} root removed distinct source)) fresh
