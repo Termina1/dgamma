@@ -90,3 +90,12 @@ r222R214ReplayEnd =
     (sym r222R214ReplayedWord))
     (r222ReplayAlignedComplete (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
       (licensedTrace (snd r220BAPlan)) (licensedAlignment (snd r220BAPlan)))
+
+||| Native observation: every position contains its actual action and tag.
+export
+0 r222NativeTaggedWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> Transitions first end ->
+  List (Action name key value world error, RuleTag)
+r222NativeTaggedWord NoTransitions = []
+r222NativeTaggedWord (MoreTransitions (Fired _ _ action tag _) rest) =
+  (action, tag) :: r222NativeTaggedWord rest
