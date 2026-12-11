@@ -36,3 +36,12 @@ export
   (birth : LocatedActionOccurrence (OInsert 6 Root providerComponent) (licensedTrace r213PairPlan) **
     locatedActionOrdinal birth = 7)
 r221ActualSourceSix = r221LocateRead (licensedTrace r213PairPlan) 7 (OInsert 6 Root providerComponent) Refl
+
+||| Apply the uniform transport to the genuine 6@7 birth, obtaining native
+||| BA birth 2@15 (not an independently supplied target or a roster cell).
+export
+0 r221ActualSixToTwo :
+  (birth : LocatedActionOccurrence (OInsert 2 Root providerComponent) (licensedTrace (snd r220BAPlan)) **
+    locatedActionOrdinal birth = 15)
+r221ActualSixToTwo = r221ApplyLocatedAt locatedActionOrdinal locatedActionOrdinal
+  (renameForward r220PositionSwap) 7 r221ForwardBirth r221ActualSourceSix
