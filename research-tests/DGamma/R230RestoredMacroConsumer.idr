@@ -58,3 +58,50 @@ restoredMacroRootZero = MkLocatedActionOccurrence
     (MoreTransitions (beginTransition (blockOpening (restoredIndependentBlocks 0 Here)))
       (appendTransitions (blockBody (restoredIndependentBlocks 0 Here))
         (traceAfterBlock (restoredIndependentBlocks 0 Here))))) Refl Refl
+
+||| Both typed birth directions of the exact restored call. Both stamps
+||| and tags refer to the authentic operational occurrences returned here.
+export
+0 restoredMacroRootRoundTrip :
+  (finalState : SystemState Nat R45Key R45Value Unit String **
+    reached : Transitions (restoredIndependentState 0) finalState **
+    rho : NameBijection Nat ** pi : NameBijection Nat **
+    arrived : LocatedActionOccurrence (OInsert (renameForward rho 0) Root r45Child) reached **
+    returned : LocatedActionOccurrence (OInsert (renameBackward rho (renameForward rho 0)) Root r45Child)
+      (restoredIndependentTrace False) **
+    (generationForward (macroGenerationMap rho pi) (locatedRegistrationGeneration restoredMacroRootZero) =
+       locatedRegistrationGeneration arrived,
+     generationBackward (macroGenerationMap rho pi) (locatedRegistrationGeneration arrived) =
+       locatedRegistrationGeneration returned,
+     transitionTag (locatedTransition arrived) = transitionTag (locatedTransition restoredMacroRootZero),
+     transitionTag (locatedTransition returned) = transitionTag (locatedTransition arrived)))
+restoredMacroRootRoundTrip = consume restoredMacroRootZero restoredRenamedMacro
+  where
+    0 consume : (sourceBirth : LocatedActionOccurrence (OInsert 0 Root r45Child) (restoredIndependentTrace False)) ->
+      legacyNominalMacroResult r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
+        (restoredIndependentTrace False) restoredIndependentDecomposition
+        restoredIndependentBundle restoredIndependentSafety ->
+      (finalState : SystemState Nat R45Key R45Value Unit String **
+        reached : Transitions (restoredIndependentState 0) finalState **
+        rho : NameBijection Nat ** pi : NameBijection Nat **
+        arrived : LocatedActionOccurrence (OInsert (renameForward rho 0) Root r45Child) reached **
+        returned : LocatedActionOccurrence (OInsert (renameBackward rho (renameForward rho 0)) Root r45Child)
+          (restoredIndependentTrace False) **
+        (generationForward (macroGenerationMap rho pi) (locatedRegistrationGeneration sourceBirth) =
+           locatedRegistrationGeneration arrived,
+         generationBackward (macroGenerationMap rho pi) (locatedRegistrationGeneration arrived) =
+           locatedRegistrationGeneration returned,
+         transitionTag (locatedTransition arrived) = transitionTag (locatedTransition sourceBirth),
+         transitionTag (locatedTransition returned) = transitionTag (locatedTransition arrived)))
+    consume sourceBirth (finalState ** reached ** windows ** rightMember ** leftMember ** rho ** pi **
+      (premises, kernel, layout, fixedInitial, support, fixSource, fixReached)) =
+        case macroForwardBirth {name = Nat} {key = R45Key} {world = Unit} {error = String} {value = R45Value}
+          {left = restoredIndependentTrace False} {right = reached} rho pi (macroEdgeOccurrences kernel)
+          {n = 0} {parent = Root} {c = r45Child} sourceBirth of
+            (arrived ** (_, arrivedTag, forwardStamp)) =>
+              case macroBackwardBirth {name = Nat} {key = R45Key} {world = Unit} {error = String} {value = R45Value}
+                {left = restoredIndependentTrace False} {right = reached} rho pi (macroEdgeOccurrences kernel)
+                {n = renameForward rho 0} {parent = Root} {c = r45Child} arrived of
+                  (returned ** (_, returnedTag, backwardStamp)) =>
+                    (finalState ** reached ** rho ** pi ** arrived ** returned **
+                      (forwardStamp, backwardStamp, arrivedTag, returnedTag))
