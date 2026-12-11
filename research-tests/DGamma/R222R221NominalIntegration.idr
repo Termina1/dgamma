@@ -30,3 +30,16 @@ export
   (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) [0,4] (licensedTrace (snd r220BAPlan))
 r222ReachedNominalDecomposition = MkActorBlockDecomposition r221BABlockFor
   r221BABlocksOrdered r221BABlockRangesDisjoint r221BALifecycleCoverage
+
+||| Read back the nominal source/target decompositions with exact source
+||| safety and actual target invariants, not a purported macro producer.
+export
+0 r222R221NominalCapital :
+  ( AdjacentActorSwapSafety Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+      (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
+      (licensedTrace r213PairPlan) r213PairDecomposition r214bPairBundle
+  , (reached : ActorBlockDecomposition Nat ToyKey ToyRuntime String ToyValue
+      (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) [0,4] (licensedTrace (snd r220BAPlan)) **
+    ReplayInvariantBundle Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+      (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace (snd r220BAPlan))))
+r222R221NominalCapital = (r214bPairSafety, (r222ReachedNominalDecomposition ** r221BAReplayInvariantBundle))
