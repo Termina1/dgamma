@@ -75,3 +75,26 @@ record CoherentLegacyPair
   0 coherentPairInitialFixed : (actor : name) -> (fiber : Fiber name key value world error) ->
     lookupFiber @{nameEq} actor (registry initial) = Just fiber -> renameForward identityNameBijection actor = actor
   0 coherentPairNoSupport : (actor : name) -> Not (renameForward identityNameBijection actor = actor) -> Void
+
+||| Construct the selector-coherent nominal restricted result from the source
+||| alone. This is not a producer for the rest of the attached grammar.
+public export
+0 sourceCoherentLegacyPair :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {left, right : name} -> {initial, sourceLast : SystemState name key value world error} ->
+  (source : Transitions initial sourceLast) ->
+  (input : LegacyPairSource name key world error value nameEq keyEq protocol left right source) ->
+  CoherentLegacyPair name key world error value nameEq keyEq protocol source input
+sourceCoherentLegacyPair nameEq keyEq protocol {left} {right} source input =
+  MkCoherentLegacyPair
+    (pairActualNominal nameEq keyEq protocol source input)
+    (fst (o19ActualTargetPremises nameEq keyEq protocol (swapOnlyPair left right (pairDistinct input)) source
+    (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
+    (pairLegacyBodies nameEq keyEq protocol source input)))
+    (pairActualSelectedLayout nameEq keyEq protocol source input)
+    (legacyActualCursorKernel nameEq keyEq protocol (swapOnlyPair left right (pairDistinct input)) source
+    (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
+    (pairLegacyBodies nameEq keyEq protocol source input))
+    (\actor, fiber, found => Refl)
+    (\actor, notFixed => notFixed Refl)
