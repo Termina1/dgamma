@@ -1,0 +1,7 @@
+# L2R43 validation — FULL candidate, no archival seal yet
+
+No mathematical or Idris changes. Last Git seal `0deeeada5642af2e495b70bb696542e50064d87e`, tree `9030049e2155d85bdcddd34d59d7005cef48b5b7`, scoped R42 research `cd459a399bba53d6d555b05fa4f730b4af7638e4`. R42 separate review 4ec23344… is not D. R43/R43b latches, pre-native D259/D362, R39 Q3 forensic-only pair, exact R40/R40c and R42 P2/V dispositions preserved. R43b accepted OUTSIDE HOLD `758e86173bb7a087265abdae6c4d33d7fb34e9226c5a2a56d23142ec17d66bc3`, immutable plan `ae01597e5711f04e992496e41862b78b39673fda068a22df7ec54e14b46a8f54`, original clock/handoff `b6dc27b476df00237874f16dcc825e55be4aec6653b4aa5eb4e7175b7d9c26f1`.
+
+Graph 1108 paths / 13338 direct edges. Aggregate 749/749 qualified native research checks, {'fresh own positive PASS': 710, 'fresh expected-negative contract PASS': 36, 'fresh own BROKEN': 3}. Actual starts including the original sole zero-Building package: 750, new R43c 388. No repeat package; 207 immutable original paired seeds. Current usable pair count 917. Remaining 0 in the original ordinals.
+
+Exact authority/clock, diagnostic sources, raw combined streams, sample attempt gaps/unknown peaks, date and process-state journals, live and nonimportable generation pins and exclusions are preserved. No cache payloads. Census 1,2,0,0,0,1,0 on unchanged production 452420c7. No proof, V, forensic adoption, network, merge, or push. No automatic extension.
