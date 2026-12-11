@@ -170,3 +170,15 @@ legacyGeneratedForwardChain {name} {key} {world} {error} {value} {source} {targe
           (trans (returnedChildTag lastImage) (returnedChildTag firstImage))
           (trans (cong (MkRegistrationGeneration child) (cong (renameForward later) (sym (returnedChildPosition firstImage))))
             (returnedChildStamp lastImage))
+
+||| Preserve the dependent prefix, edge and suffix of the typed birth
+||| in the original R6 input/output vocabulary.
+export
+0 legacyOldGeneratedFromAction :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, end : SystemState name key value world error} -> {trace : Transitions initial end} ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  LocatedActionOccurrence (OInsert child (ChildOf parent) component) trace ->
+  LocatedGeneratedRegistration child parent component trace
+legacyOldGeneratedFromAction (MkLocatedActionOccurrence before after earlier edge later labelled decomposition) =
+  MkLocatedGeneratedRegistration before after earlier edge later labelled decomposition
