@@ -199,3 +199,44 @@ serialRootAfterDerivedRemove nameEq keyEq root removed parent component ambient 
         rootStep (MoreTransitions removeStep NoTransitions)
         (snd (alignedAppendSplit (MoreTransitions priorStep NoTransitions) (MoreTransitions rootStep (MoreTransitions removeStep NoTransitions)) aligned))
         born ambient (deleteBinding @{nameEq} removed source) checked))
+
+||| The actual reordered segment keeps its one literal external input. The
+||| two internal classifications refer to the original and produced edges.
+public export
+0 serialExternalAfterMove :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, removed, parent : name) ->
+  (component : Component key value world error) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {prior, inserted, end : SystemState name key value world error} ->
+  (priorStep : Transition prior (MkSystemState ambient source)) ->
+  (rootStep : Transition (MkSystemState ambient source) inserted) ->
+  (removeStep : Transition inserted end) ->
+  AlignedTransitions name key world error value nameEq keyEq
+    (MoreTransitions priorStep (MoreTransitions rootStep (MoreTransitions removeStep NoTransitions))) ->
+  transitionAction rootStep = OInsert root Root component -> transitionAction removeStep = ORemove removed ->
+  ((old : Fiber name key value world error) -> lookupFiber {name} {key} {value} {world} {error} @{nameEq} removed (registry inserted) = Just old ->
+    fiberParent old = ChildOf parent) ->
+  (newEnd : SystemState name key value world error **
+    early : Transition (MkSystemState ambient source)
+      (MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)) **
+    later : Transition (MkSystemState ambient (deleteBinding @{nameEq} {value = FiberAt name key value world error} removed source)) newEnd **
+    (transitionAction early = ORemove removed,
+     transitionAction later = OInsert root Root component,
+     SameExternalOrchestration nameEq
+       (MoreTransitions rootStep (MoreTransitions removeStep NoTransitions))
+       (MoreTransitions early (MoreTransitions later NoTransitions))))
+serialExternalAfterMove {name} {key} {world} {error} {value} nameEq keyEq root removed parent component ambient source
+  {inserted} {end} priorStep rootStep removeStep aligned born removedLater actualChild =
+  case serialRootAfterDerivedRemove nameEq keyEq root removed parent component ambient source priorStep rootStep removeStep aligned born removedLater actualChild of
+    (checked ** (internal, native)) =>
+      (earlyApplicationFinal native **
+       Fired nameEq keyEq (ORemove removed) ORemoveTag checked **
+       Fired nameEq keyEq (OInsert root Root component) OInsertTag (earlyApplicationChecked native) **
+       (Refl, Refl, rootRemovalExternal nameEq root component rootStep _ removeStep _ born Refl internal lateInternal))
+  where
+    0 lateInternal : RootOrchestrationStep nameEq removeStep -> Void
+    lateInternal (RootInsertStep other) = case trans (sym removedLater) other of Refl impossible
+    lateInternal (RootRetireStep old found parentRoot other) = case trans (sym removedLater) other of Refl impossible
+    lateInternal (RootRemoveStep old found parentRoot other) = case trans (sym removedLater) other of
+      Refl => case trans (sym (actualChild old found)) parentRoot of Refl impossible
