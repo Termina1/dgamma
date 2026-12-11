@@ -38,3 +38,11 @@ public export
   {back : List name} -> {actor : name} -> Elem actor back -> Elem actor (front ++ back)
 contextAfterPrefix [] member = member
 contextAfterPrefix (_ :: rest) member = There (contextAfterPrefix rest member)
+
+||| The canonical reached right member selects the moved-right slot.
+public export
+0 contextClassifiesRight : {name : Type} -> (front : List name) -> (left, right : name) ->
+  (back : List name) -> contextSite front left right back (contextAfterPrefix front {back = right :: left :: back} Here) = O19SiteRight
+contextClassifiesRight [] left right back = Refl
+contextClassifiesRight (head :: tail) left right back =
+  cong (contextRaiseSite head) (contextClassifiesRight tail left right back)
