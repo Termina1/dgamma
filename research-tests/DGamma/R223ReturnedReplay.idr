@@ -78,3 +78,23 @@ disciplineComputedReplay protocol nameEq keyEq reference aligned discipline requ
       DisciplinedReplay name key world error value protocol nameEq keyEq reference requests
     finish paired = MkDisciplinedReplay reached computed paired
       (lockstepRegistrationDiscipline protocol nameEq paired discipline)
+
+||| Generic lockstep transfer from an independently supplied, licensed
+||| reference on the same word. Nothing asserts that a source block swap
+||| has such a reference, or produces the reference from source safety.
+export
+0 replayDisciplineFromReference :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, referenceEnd : SystemState name key value world error} ->
+  (reference : Transitions first referenceEnd) ->
+  AlignedTransitions name key world error value nameEq keyEq reference ->
+  RegistrationDiscipline protocol nameEq reference ->
+  (requests : List (Action name key value world error)) -> macroNativeWord reference = requests ->
+  DisciplinedReplay name key world error value protocol nameEq keyEq reference requests
+replayDisciplineFromReference protocol nameEq keyEq {first} reference aligned discipline requests word =
+  disciplineComputedReplay protocol nameEq keyEq reference aligned discipline requests word
+    (macroReplayRequestsAligned nameEq keyEq first requests) Refl
+    (trans (cong (\script => map alignedReplayEnd (macroReplayRequestsAligned nameEq keyEq first script)) (sym word))
+      (r222AlignedInterpreterReaches nameEq keyEq reference aligned))
