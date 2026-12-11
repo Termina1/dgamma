@@ -50,3 +50,17 @@ restoredIndependentUnique = MkUniqueRawNameInsertions
       (sym (restoredBirthPosition selected (locatedActionOrdinal right)
         (rawInsertionNameAtLocated Nat R45Key Unit String R45Value (restoredIndependentTrace False)
           selected rightParent rightComponent right))))
+
+||| Generate the missing legacy argument on the exact two original bodies.
+||| The concrete membership branches only select their actual native spines.
+public export
+0 restoredLegacyBodies : (actor : Nat) -> (member : Elem actor [0, 1]) ->
+  LegacyActorOnly actor (blockBody (decomposedBlock restoredIndependentDecomposition actor member))
+restoredLegacyBodies Z member =
+  legacyBodyFromSyntax (blockActorOnly (restoredIndependentBlocks Z member)) Refl
+restoredLegacyBodies (S Z) member =
+  legacyBodyFromSyntax (blockActorOnly (restoredIndependentBlocks (S Z) member)) Refl
+restoredLegacyBodies (S (S later)) member = case member of
+  Here impossible
+  There Here impossible
+  There (There absent) => case absent of Here impossible; There rest impossible
