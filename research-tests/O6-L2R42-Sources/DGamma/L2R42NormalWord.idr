@@ -71,3 +71,12 @@ rankReleaseWord (actor :: tail) = case rankReleaseWord tail of
   MkRankedRelease inner tailProgram innerRank => case insertRankedRelease actor inner innerRank of
     MkRankedRelease result insertProgram resultRank =>
       MkRankedRelease result (OrderThen (OrderBelow actor tailProgram) insertProgram) resultRank
+
+||| The selected occurrence is removed once; the actual rest word is
+||| ranked independently. There is no root target or replay here.
+public export
+record AnchoredReleaseWord (before : List Nat) (anchor : Nat) where
+  constructor MkAnchoredReleaseWord
+  unrankedPeers : List Nat
+  anchorOccurrence : ReleasePick anchor before unrankedPeers
+  rankedPeers : RankedRelease unrankedPeers
