@@ -110,3 +110,14 @@ export
   (canonicalDestination siblingReadySource siblingReturned) = True
 siblingReturnedValid = DGamma.L2R35AdmittedRoute.releaseCheckCut (fst fixtureDictionaries) (snd fixtureDictionaries)
   siblingBARoute (sourceValid siblingReadySource)
+
+||| Evaluate a real Child3 Begin at the canonical endpoint read from
+||| the interpreter. Both the entire source cell and monitor were proved.
+public export
+0 canonicalNeutralOpening : DGamma.CP5RankedEarlyApplicabilitySpike.CheckedEarlyApplication Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (canonicalDestination siblingReadySource siblingReturned) (LBegin 3) LBeginTag
+canonicalNeutralOpening = DGamma.CP5O19ResolvedOpeningRowSpike.o19BeginAtResolvedState
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (canonicalDestination siblingReadySource siblingReturned)
+  (siblingProgram []) (ChildOf 0) (fiberTable (freshFiber (siblingProgram []) (ChildOf 0)))
+  EmptyView neutralChildAtReturn Refl siblingReturnedValid
