@@ -84,3 +84,25 @@ rootRemovalExternal nameEq root component rootFirst removeFirst removeLater root
     (MatchExternalInput (OInsert root Root component) rootFirst (MoreTransitions removeLater NoTransitions)
       (RootInsertStep rootFirstIs) rootLater NoTransitions (RootInsertStep rootLaterIs) rootFirstIs rootLaterIs
       (SkipLeftInternal removeLater NoTransitions laterInternal SameExternalOrchestrationEnd))
+
+||| Positions and typed birth stamps of the actual two serial arms, relative
+||| to their distinct two-edge paths, independent of final-state comparison.
+public export
+0 rootRemovalTypedBirths :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (root : name) -> (component : Component key value world error) ->
+  {first, inserted, deleted, leftEnd, rightEnd : SystemState name key value world error} ->
+  (rootFirst : Transition first inserted) -> (removeFirst : Transition first deleted) ->
+  (removeLater : Transition inserted leftEnd) -> (rootLater : Transition deleted rightEnd) ->
+  transitionAction rootFirst = OInsert root Root component ->
+  transitionAction rootLater = OInsert root Root component ->
+  (left : LocatedActionOccurrence (OInsert root Root component)
+    (MoreTransitions rootFirst (MoreTransitions removeLater NoTransitions)) **
+    (right : LocatedActionOccurrence (OInsert root Root component)
+      (MoreTransitions removeFirst (MoreTransitions rootLater NoTransitions)) **
+      (locatedRegistrationGeneration left = MkRegistrationGeneration root 0,
+       locatedRegistrationGeneration right = MkRegistrationGeneration root 1)))
+rootRemovalTypedBirths {first} {inserted} {deleted} {rightEnd} root component rootFirst removeFirst removeLater rootLater firstIs laterIs =
+  (MkLocatedActionOccurrence first inserted NoTransitions rootFirst (MoreTransitions removeLater NoTransitions) firstIs Refl **
+   MkLocatedActionOccurrence deleted rightEnd (MoreTransitions removeFirst NoTransitions) rootLater NoTransitions laterIs Refl **
+   (Refl, Refl))
