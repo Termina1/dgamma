@@ -215,3 +215,24 @@ swappedCutComponentsMustCommute {name} {key} {world} {error} {value} anchor left
         (cong (\pair => rootBirthComponents (macroNativeWord anchor) ++ (pair ++ rootBirthComponents (macroNativeWord after)))
           (cong2 (++) (renamedRootComponents (renameForward names) (macroNativeWord right))
             (renamedRootComponents (renameForward names) (macroNativeWord left)))))
+
+||| Conditional obstruction for unequal singleton payloads. This does not
+||| exhibit a sanctioned old replay or a counterexample to its theorem.
+export
+0 unequalSingletonCutComponents :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut, middle, exit, oldEnd : SystemState name key value world error} ->
+  (anchor : Transitions initial cut) -> (left : Transitions cut middle) -> (right : Transitions middle exit) ->
+  (after : Transitions exit oldEnd) -> (names : NameBijection name) ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor
+    (map (macroRenameAction (renameForward names)) (macroNativeWord right))
+    (map (macroRenameAction (renameForward names)) (macroNativeWord left)) (macroNativeWord after)) ->
+  {leftComponent, rightComponent : Component key value world error} ->
+  rootBirthComponents (macroNativeWord left) = [leftComponent] ->
+  rootBirthComponents (macroNativeWord right) = [rightComponent] ->
+  Not (leftComponent = rightComponent) ->
+  Not (SameExternalOrchestration nameEq (appendTransitions anchor (appendTransitions left (appendTransitions right after)))
+    (literalPrefixReached anchor reached))
+unequalSingletonCutComponents anchor left right after names reached leftOne rightOne different external =
+  different (fst (consInjective (trans (sym (cong2 (++) leftOne rightOne))
+    (trans (swappedCutComponentsMustCommute anchor left right after names reached external) (cong2 (++) rightOne leftOne)))))
