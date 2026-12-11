@@ -90,3 +90,23 @@ export
 0 r221FinAtCount : {from, to : Nat} -> from = to -> (point : Fin from) ->
   (transported : Fin to ** finToNat transported = finToNat point)
 r221FinAtCount Refl point = (point ** Refl)
+
+||| The observation interface already furnished by the R220 physical pairing;
+||| this is a cell type, not a purported independent producer of that pair.
+public export
+0 R221PhysicalCell :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  Transitions first leftEnd -> Transitions first rightEnd ->
+  (Action name key value world error -> Action name key value world error) ->
+  NameBijection Nat -> Nat -> Type
+R221PhysicalCell {name} {key} {world} {error} {value} ab ba rename positions coordinate =
+  (left : Action name key value world error **
+   right : Action name key value world error **
+   source : LocatedActionOccurrence left ab **
+   target : LocatedActionOccurrence right ba **
+   (locatedActionOrdinal source = coordinate,
+    locatedActionOrdinal target = renameForward positions coordinate,
+    renameBackward positions (locatedActionOrdinal target) = locatedActionOrdinal source,
+    rename left = right, rename right = left,
+    transitionTag (locatedTransition source) = transitionTag (locatedTransition target)))
