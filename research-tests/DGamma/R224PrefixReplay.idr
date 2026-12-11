@@ -17,8 +17,8 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-||| Three actually evaluated adjacent slices anchored to the literal input
-||| anchor. Neither the cut states nor the suffix trace are borrowed.
+||| Three aligned adjacent slices anchored to the literal input anchor; they
+||| are actual evaluator returns when returned by replayAfterLiteralPrefix.
 public export
 record LiteralPrefixReplay
   (name, key, world, error : Type) (value : key -> Type)
@@ -49,8 +49,8 @@ replayAfterLiteralPrefix nameEq keyEq cut anchor firstWord secondWord suffixWord
         Nothing => Nothing
         Just suffix => Just (MkLiteralPrefixReplay first second suffix)
 
-||| Reattach the exact anchor. All remaining transitions belong to the
-||| three observed successful evaluator calls, in order.
+||| Reattach the exact anchor and the record's three slices, in order. They
+||| come from evaluator calls when returned by replayAfterLiteralPrefix.
 public export
 literalPrefixReached :
   {name, key, world, error : Type} -> {value : key -> Type} ->
