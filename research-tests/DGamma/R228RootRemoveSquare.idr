@@ -41,3 +41,24 @@ childRemoveNotRootInput nameEq removed parent step labelled child found attached
   case trans (sym labelled) action of
     Refl => case justInjective (trans (sym found) other) of
       Refl => case trans (sym attached) parentIsRoot of Refl impossible
+
+||| What the producer returns: actual second native edges, literal external
+||| equality on the two paths, and agreement on observable endpoint data.
+public export
+record RootRemoveSquare
+  {name, key, world, error : Type} {value : key -> Type}
+  (nameEq : DecEq name) (root : name) (component : Component key value world error)
+  {first, inserted, deleted : SystemState name key value world error}
+  (rootFirst : Transition first inserted) (removeFirst : Transition first deleted) where
+  constructor MkRootRemoveSquare
+  insertRemoveEnd : SystemState name key value world error
+  removeInsertEnd : SystemState name key value world error
+  removeSecond : Transition inserted insertRemoveEnd
+  rootSecond : Transition deleted removeInsertEnd
+  0 squareInitialRootIs : transitionAction rootFirst = OInsert root Root component
+  0 squareLaterRootIs : transitionAction rootSecond = OInsert root Root component
+  0 squareExternal : SameExternalOrchestration nameEq
+    (MoreTransitions rootFirst (MoreTransitions removeSecond NoTransitions))
+    (MoreTransitions removeFirst (MoreTransitions rootSecond NoTransitions))
+  0 squareAmbient : worldState insertRemoveEnd = worldState removeInsertEnd
+  0 squareBindings : bindings (registry insertRemoveEnd) = bindings (registry removeInsertEnd)
