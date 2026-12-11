@@ -440,3 +440,11 @@ r220LiteralRootCells =
     notRemovingChildRoot step act childFound (RootRemoveStep fiber seen parent root) =
       case trans (sym act) root of
         Refl => case trans (cong fiberParent (justSame (trans (sym childFound) seen))) parent of Refl impossible
+
+||| The actual AB and BA inputs are literally shared, including both forced
+||| root names at their original external positions (no alpha-renaming here).
+public export
+0 r220LiteralSameInputs : SameExternalOrchestration (the (DecEq Nat) %search)
+  (licensedTrace r213PairPlan) (licensedTrace (snd r220BAPlan))
+r220LiteralSameInputs = r220ExternalFold
+  (licensedTrace r213PairPlan) (licensedTrace (snd r220BAPlan)) r220LiteralRootCells
