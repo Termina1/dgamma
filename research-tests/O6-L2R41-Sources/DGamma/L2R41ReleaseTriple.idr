@@ -38,3 +38,20 @@ originalTripleRoster = LeafRosterMore tripleAReady distinct tripleOtherLeaves
     distinct Here impossible
     distinct (There Here) impossible
     distinct (There (There later)) = absurd later
+
+||| Read the monitor from the last actual edge of the R30 bootstrap.
+||| No re-evaluation of the raw ORetire guard or independent source state.
+export
+0 tripleReleaseSourceValid : registryWellFormed @{fst fixtureDictionaries} @{snd fixtureDictionaries} (tripleCut 2) = True
+tripleReleaseSourceValid = proofAtTail tripleBootstrap
+  where
+    0 checkAtTail : {0 before, after : SystemState Nat Bool (\key => Unit) Unit String} ->
+      (0 trace : Transitions before after) -> Type
+    checkAtTail NoTransitions = Unit
+    checkAtTail (MoreTransitions step NoTransitions) = TransitionTargetValid step
+    checkAtTail (MoreTransitions _ rest@(MoreTransitions _ _)) = checkAtTail rest
+    0 proofAtTail : {0 before, after : SystemState Nat Bool (\key => Unit) Unit String} ->
+      (0 trace : Transitions before after) -> checkAtTail trace
+    proofAtTail NoTransitions = ()
+    proofAtTail (MoreTransitions step NoTransitions) = checkedTransitionTargetValid step
+    proofAtTail (MoreTransitions _ rest@(MoreTransitions _ _)) = proofAtTail rest
