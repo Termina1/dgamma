@@ -224,3 +224,22 @@ r222AlignedInterpreterReaches {name} {key} {world} {error} {value} nameEq keyEq 
     observe Nothing exact success = case success of Refl impossible
     observe (Just (MkMacroAlignedReplay last trace dictionaries word)) exact success =
       rewrite equation in rewrite exact in success
+
+||| The stronger trace-producing interpreter succeeds on requests derived
+||| from the same original physical blocks. The actual result therefore carries
+||| dictionary alignment and the exact request word at the real BA endpoint;
+||| no alternate fixture, equality of trace proofs, or global license is claimed.
+export
+0 r222R214AlignedReplayEnd :
+  map alignedReplayEnd (macroReplayRequestsAligned
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (r213PairCut 0)
+    (macroNativeWord (traceBeforeBlock r213PairLeftBlock) ++
+     map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (actorBlockTrace r213PairRightBlock)) ++
+     map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (actorBlockTrace r213PairLeftBlock)) ++
+     macroNativeWord (traceAfterBlock r213PairRightBlock))) = Just (fst r220BAPlan)
+r222R214AlignedReplayEnd =
+  trans (cong (\script => map alignedReplayEnd (macroReplayRequestsAligned
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (r213PairCut 0) script))
+    (sym r222R214ReplayedWord))
+    (r222AlignedInterpreterReaches (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+      (licensedTrace (snd r220BAPlan)) (licensedAlignment (snd r220BAPlan)))
