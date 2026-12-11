@@ -43,3 +43,34 @@ emptyNeighborWindow {name} {key} {world} {error} {value} nameEq keyEq root actor
     NoLifecycleByEnd (NoLifecycleByStep (framedRootNativeEdge nameEq keyEq root component (movedRootAfterFinish run)) NoTransitions
       (\lifecycle, owner => case lifecycle of Refl impossible) NoLifecycleByEnd)
     (completedNeighborActiveAtFinal run) Refl
+
+||| Matching the full literal root word on the two native three-edge paths.
+||| Both active edges of the neighboring block are internal on both arms.
+export
+0 emptyNeighborExternal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor : name) ->
+  (component : Component key value world error) -> (ambient : world) -> (source : Registry name key value world error) ->
+  {inserted, originalEnd, originalFinished : SystemState name key value world error} ->
+  (rootEdge : Transition {name} {key} {value} {world} {error} (MkSystemState {name} {key} {value} {world} {error} ambient source) inserted) ->
+  (opening : BeginStep {name} {key} {value} {world} {error} nameEq keyEq actor inserted originalEnd) ->
+  (crossing : SerialRootBeginCrossing name key world error value nameEq keyEq root actor component ambient source inserted originalEnd rootEdge opening) ->
+  (originalFinish : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor) originalEnd = Just (LFinishTag, originalFinished)) ->
+  (run : EmptyNeighborRun name key world error value nameEq keyEq root actor component ambient source inserted originalEnd originalFinished rootEdge opening crossing originalFinish) ->
+  transitionAction rootEdge = OInsert root Root component ->
+  SameExternalOrchestration nameEq (MoreTransitions rootEdge (MoreTransitions (beginTransition opening) (MoreTransitions (Fired {before = originalEnd} {afterState = originalFinished} nameEq keyEq (LAdvance actor) LFinishTag originalFinish) NoTransitions))) (MoreTransitions (beginTransition (crossingEarlyOpening crossing)) (MoreTransitions (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} nameEq keyEq (LAdvance actor) LFinishTag (completedFinish run)) (MoreTransitions (framedRootNativeEdge nameEq keyEq root component (movedRootAfterFinish run)) NoTransitions)))
+emptyNeighborExternal {name} {key} {world} {error} {value} nameEq keyEq root actor component ambient source
+  {originalEnd} {originalFinished} rootEdge opening crossing originalFinish run same =
+  SkipRightInternal (beginTransition (crossingEarlyOpening crossing)) _ (internal (beginTransition (crossingEarlyOpening crossing)) Refl)
+    (SkipRightInternal (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} nameEq keyEq (LAdvance actor) LFinishTag (completedFinish run)) _ (internal (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} nameEq keyEq (LAdvance actor) LFinishTag (completedFinish run)) Refl)
+      (MatchExternalInput (OInsert root Root component) rootEdge _ (RootInsertStep same)
+        (framedRootNativeEdge nameEq keyEq root component (movedRootAfterFinish run)) NoTransitions (RootInsertStep Refl) same Refl
+        (SkipLeftInternal (beginTransition opening) _ (internal (beginTransition opening) Refl)
+          (SkipLeftInternal (Fired {before = originalEnd} {afterState = originalFinished} nameEq keyEq (LAdvance actor) LFinishTag originalFinish) NoTransitions (internal (Fired {before = originalEnd} {afterState = originalFinished} nameEq keyEq (LAdvance actor) LFinishTag originalFinish) Refl) SameExternalOrchestrationEnd))))
+  where
+    0 internal : {before, afterState : SystemState name key value world error} ->
+      (edge : Transition before afterState) -> isLifecycleAction (transitionAction edge) = True ->
+      RootOrchestrationStep nameEq edge -> Void
+    internal edge life (RootInsertStep label) = case trans (sym (cong isLifecycleAction label)) life of Refl impossible
+    internal edge life (RootRetireStep _ _ _ label) = case trans (sym (cong isLifecycleAction label)) life of Refl impossible
+    internal edge life (RootRemoveStep _ _ _ label) = case trans (sym (cong isLifecycleAction label)) life of Refl impossible
