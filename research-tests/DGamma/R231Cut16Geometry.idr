@@ -19,7 +19,6 @@ import DGamma.R214bPairClosed
 import DGamma.R222MacroAdjacentLayout
 import DGamma.R222MacroEndpoint
 import DGamma.R222MacroOccurrence
-import DGamma.R222R221NominalIntegration
 import DGamma.R231AdjacentOccupied
 import DGamma.R231Cut16Body
 import DGamma.R231Cut16Sanction
