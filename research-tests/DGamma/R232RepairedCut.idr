@@ -76,3 +76,15 @@ public export
 0 repairedRightBlock : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
   (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 (licensedTrace r213PairPlan)
 repairedRightBlock = fst cut16LocatedDisposal
+
+||| Native readback at the repaired selector: the original cut and opening
+||| are unchanged, the body ends at 18, and **both** controls are inside.
+public export
+0 repairedRightNativeRead :
+  (blockPreStart repairedRightBlock = r213PairCut 10,
+   blockStart repairedRightBlock = r213PairCut 11,
+   blockEnd repairedRightBlock = r213PairCut 18,
+   transitionCount (traceBeforeBlock repairedRightBlock) = 10,
+   actorBlockTransitionCount repairedRightBlock = 8,
+   transitionCount (traceAfterBlock repairedRightBlock) = 0)
+repairedRightNativeRead = (Refl, Refl, Refl, Refl, Refl, Refl)
