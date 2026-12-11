@@ -27,3 +27,30 @@ twoWindowSelect :
 twoWindowSelect firstWindow secondWindow _ Here = firstWindow
 twoWindowSelect firstWindow secondWindow _ (There Here) = secondWindow
 twoWindowSelect firstWindow secondWindow _ (There (There absent)) impossible
+
+||| The only actual strict order has the first window before the second.
+||| Every alternative proof position is eliminated structurally or by distinctness.
+export
+twoWindowOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {first, second : name} ->
+  {initial, finalState : SystemState name key value world error} ->
+  {trace : Transitions initial finalState} ->
+  (firstWindow : LocatedOpenEpisodeBlock name key world error value nameEq keyEq first trace) ->
+  (secondWindow : LocatedOpenEpisodeBlock name key world error value nameEq keyEq second trace) ->
+  (distinct : Not (first = second)) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq trace first second firstWindow secondWindow) ->
+  (early, late : name) ->
+  (earlyIn : Elem early [first, second]) -> (lateIn : Elem late [first, second]) ->
+  BeforeIn early late [first, second] ->
+  BlockBefore name key world error value nameEq keyEq trace early late
+    (twoWindowSelect firstWindow secondWindow early earlyIn)
+    (twoWindowSelect firstWindow secondWindow late lateIn)
+twoWindowOrder _ _ _ ordered _ _ Here (There Here) (BeforeHere Here) = ordered
+twoWindowOrder _ _ distinct _ _ _ Here Here (BeforeHere Here) = void (distinct Refl)
+twoWindowOrder _ _ distinct _ _ _ (There Here) _ (BeforeHere Here) = void (distinct Refl)
+twoWindowOrder _ _ _ _ _ _ (There (There empty)) _ (BeforeHere Here) impossible
+twoWindowOrder _ _ _ _ _ _ Here (There (There empty)) (BeforeHere Here) impossible
+twoWindowOrder _ _ _ _ _ _ _ _ (BeforeHere (There empty)) impossible
+twoWindowOrder _ _ _ _ _ _ _ _ (BeforeThere (BeforeHere empty)) impossible
+twoWindowOrder _ _ _ _ _ _ _ _ (BeforeThere (BeforeThere empty)) impossible
