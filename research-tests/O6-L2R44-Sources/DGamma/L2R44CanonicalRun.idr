@@ -48,3 +48,17 @@ record ReadyReleaseSource {key, world, error : Type} {value : key -> Type}
   sourceRoster : LeafRoster {name = Nat} {key} {world} {error} {value} ne owner source before
   0 sourceValid : registryWellFormed {name = Nat} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True
   0 noEarlierRemove : All (\action => nonRemoveLabel action = True) (chainWord (ownerRosterTape stem))
+
+||| The solver's erased native result is the actual R42 result at its
+||| existentially selected actor. Its original path is still an index.
+public export
+0 CanonicalReleaseReturn : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) -> Type
+CanonicalReleaseReturn {key} {world} {error} {value} {ne} {ke} {owner} {seed} {comp}
+    {ambient} {source} {roots} {initial} {before} {oldEnd} {stem} input =
+  DPair Nat (\actor => AnchoredNativeRelease {key} {world} {error} {value} ne ke owner actor seed comp
+    {ambient} {source} {before} {roots} {initial} {oldEnd} (ownerRosterTape stem) (sourceRoute input))
