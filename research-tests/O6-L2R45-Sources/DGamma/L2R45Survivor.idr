@@ -172,3 +172,11 @@ public export
   (earlyApplicationFinal originalNeutralFinish)
 originalChildTape = appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace siblingOriginalRoute))
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) originalNeutralPair)
+
+||| Prefix of the new continuation with actual sibling-normalizer roots
+||| and the actual observed Child3 Begin/Finish appended once.
+public export
+0 canonicalChildTape : Transitions (siblingState 0)
+  (earlyApplicationFinal canonicalNeutralFinish)
+canonicalChildTape = appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) canonicalNeutralLife)
