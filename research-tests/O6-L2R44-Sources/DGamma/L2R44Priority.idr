@@ -25,3 +25,17 @@ firstSupported probe [] = Nothing
 firstSupported probe (head :: tail) = case probe head of
   Nothing => firstSupported probe tail
   Just support => Just (head ** support)
+
+||| A returned actor really occurred in the search word. This theorem
+||| reads the observed probe at each visited head, not an assumed hit.
+export
+0 firstSupportedMember : {payload : Nat -> Type} ->
+  (probe : (actor : Nat) -> Maybe (payload actor)) -> (word : List Nat) ->
+  (hit : DPair Nat payload) -> (0 success : firstSupported probe word = Just hit) -> Elem (fst hit) word
+firstSupportedMember probe [] hit Refl impossible
+firstSupportedMember {payload} probe (head :: tail) hit success = atHead (probe head) Refl
+  where
+    0 atHead : (seen : Maybe (payload head)) -> (0 tested : probe head = seen) -> Elem (fst hit) (head :: tail)
+    atHead Nothing tested = There (firstSupportedMember probe tail hit (trans (sym (rewrite tested in Refl)) success))
+    atHead (Just support) tested = case trans (sym (rewrite tested in Refl)) success of
+      Refl => Here
