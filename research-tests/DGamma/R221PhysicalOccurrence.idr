@@ -227,3 +227,22 @@ public export
 r221MappedParent : (Nat -> Nat) -> Parent Nat -> Parent Nat
 r221MappedParent move Root = Root
 r221MappedParent move (ChildOf p) = ChildOf (move p)
+
+||| Invert a successful scalar action read into the exact dependent occurrence
+||| on that very trace. This is a one-slot source read, not a population test.
+export
+0 r221LocateRead :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> (point : Nat) -> (action : Action name key value world error) ->
+  rawClosingActionAt name key world error value point trace = Just action ->
+  (hit : LocatedActionOccurrence action trace ** locatedActionOrdinal hit = point)
+r221LocateRead NoTransitions point action observed = case observed of Refl impossible
+r221LocateRead (MoreTransitions (Fired nameEq keyEq label tag checked) rest) Z action observed =
+  (MkLocatedActionOccurrence _ _ NoTransitions (Fired nameEq keyEq label tag checked) rest
+    (justInjective observed) Refl ** Refl)
+r221LocateRead (MoreTransitions step rest) (S point) action observed =
+  case r221LocateRead rest point action observed of
+    (MkLocatedActionOccurrence before after front stepAt back actionAt traceAt ** ordinal) =>
+      (MkLocatedActionOccurrence before after (MoreTransitions step front) stepAt back actionAt
+        (cong (MoreTransitions step) traceAt) ** cong S ordinal)
