@@ -255,3 +255,16 @@ actualReversedRootPhaseAgrees = reorderedRootPhase (fst fixtureDictionaries) (sn
   (OrderThen (OrderRotate 1 [2,3]) (OrderThen (OrderRotate 2 [3,1]) (OrderBelow 3 (OrderRotate 1 [2]))))
   tripleOriginal (reorderedRoute actualTripleReversed) originalTripleRoster
   tripleReleaseSourceValid
+
+||| The release word length is invariant, so the first retained root
+||| starts at the same ordinal after any fixed common prefix.
+export
+0 releaseOrderLength : {name : Type} -> {before, after : List name} -> ReleaseOrder before after -> length before = length after
+releaseOrderLength (OrderIdentity _) = Refl
+releaseOrderLength {name} (OrderRotate a later) = sym (snocLength later)
+  where
+    0 snocLength : (word : List name) -> length (word ++ [a]) = S (length word)
+    snocLength [] = Refl
+    snocLength (_ :: rest) = cong S (snocLength rest)
+releaseOrderLength (OrderBelow _ move) = cong S (releaseOrderLength move)
+releaseOrderLength (OrderThen first next) = trans (releaseOrderLength first) (releaseOrderLength next)
