@@ -34,3 +34,17 @@ reachedOriginalPrefixHit anchor reached n bounded = o19EmbedLocalOrdinal (litera
   NoTransitions anchor (appendTransitions (alignedReplayTrace (replayFirst reached))
     (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached))))
   Refl n (o19SelectOrdinal anchor n bounded)
+
+||| First reached interval starts immediately at the old prefix length.
+export
+0 reachedFirstIntervalHit :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut : SystemState name key value world error} ->
+  (anchor : Transitions initial cut) -> {firstWord, secondWord, suffixWord : List (Action name key value world error)} ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor firstWord secondWord suffixWord) ->
+  (n : Nat) -> LT n (transitionCount (alignedReplayTrace (replayFirst reached))) ->
+  O19OccurrenceAt name key world error value (literalPrefixReached anchor reached) (transitionCount anchor + n)
+reachedFirstIntervalHit anchor reached n bounded = o19EmbedLocalOrdinal (literalPrefixReached anchor reached)
+  anchor (alignedReplayTrace (replayFirst reached))
+  (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached)))
+  Refl n (o19SelectOrdinal (alignedReplayTrace (replayFirst reached)) n bounded)
