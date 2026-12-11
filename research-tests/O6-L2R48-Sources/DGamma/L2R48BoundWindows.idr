@@ -15,6 +15,7 @@ import Decidable.Decidable
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.Metatheory
 import DGamma.L2R10OrdinalData
 import DGamma.L2R35LeafSuffix
 import DGamma.L2R39LeafBlock
@@ -34,3 +35,26 @@ record WindowAtNativeCuts {0 first, start, finish, end : SystemState Nat Bool (\
   0 placedWindow : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) actor actual
   0 readsNativeStart : windowStartCut placedWindow = (start ** past)
   0 readsNativeThrough : windowThroughCut placedWindow = (finish ** through)
+
+
+||| Select the window and both cut equations in the same native
+||| singleton branch. There is no comparison of two proof arguments.
+export
+0 locateSingletonWithCuts : (actor : Nat) ->
+  {0 first, start, finish, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first start) -> (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [actor] start finish) ->
+  (future : Transitions finish end) ->
+  (0 before : NoLifecycleBy actor past) -> (0 after : NoLifecycleBy actor future) ->
+  (0 installed : installedAt @{fst fixtureDictionaries} actor finish = True) ->
+  (0 active : supportedActiveAt @{fst fixtureDictionaries} actor end = True) ->
+  {0 actual : Transitions first end} ->
+  (0 shape : appendTransitions past (appendTransitions (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life) future) = actual) ->
+  WindowAtNativeCuts actor actual past (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life))
+locateSingletonWithCuts actor past life future before after installed active shape =
+  MkWindowAtNativeCuts
+    (reframePhysicalBlock (positionSingletonLeaf (fst fixtureDictionaries) (snd fixtureDictionaries)
+      actor past life future before after installed active) shape)
+    (fst (readSingletonCuts (fst fixtureDictionaries) (snd fixtureDictionaries)
+      actor past life future before after installed active shape))
+    (snd (readSingletonCuts (fst fixtureDictionaries) (snd fixtureDictionaries)
+      actor past life future before after installed active shape))
