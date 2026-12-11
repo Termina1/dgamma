@@ -41,3 +41,15 @@ lockstepRecoveryStep a t (ParentLeaves occurs) = ParentLeaves (trans (sym a) occ
 lockstepRecoveryStep a t (ParentDivertsBefore occurs) = ParentDivertsBefore (trans (sym a) occurs)
 lockstepRecoveryStep a t (ParentDivertsAfter occurs tag) = ParentDivertsAfter (trans (sym a) occurs) (trans (sym t) tag)
 lockstepRecoveryStep a t (ParentRaises occurs tag) = ParentRaises (trans (sym a) occurs) (trans (sym t) tag)
+
+||| A recovery-free suffix stays recovery-free on the other actual run.
+export
+0 lockstepNoRecovery :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {parent : name} -> {initial, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions initial leftEnd} -> {right : Transitions initial rightEnd} ->
+  NativeLockstep left right -> NoParentRecovery parent left -> NoParentRecovery parent right
+lockstepNoRecovery NativeTogetherEnd NoParentRecoveryEnd = NoParentRecoveryEnd
+lockstepNoRecovery (NativeTogether l r ls rs a t tails) (NoParentRecoveryStep _ _ none later) =
+  NoParentRecoveryStep r rs (\found => none (lockstepRecoveryStep {l = r} {r = l} (sym a) (sym t) found))
+    (lockstepNoRecovery tails later)
