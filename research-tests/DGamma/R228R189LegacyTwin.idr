@@ -64,3 +64,24 @@ restoredLegacyBodies (S (S later)) member = case member of
   Here impossible
   There Here impossible
   There (There absent) => case absent of Here impossible; There rest impossible
+
+||| Supported legacy public-call twin, in the historical unique/safety order.
+||| The caller proves only recognition of original syntax; the new legacy
+||| argument is produced here. The original unrestricted binding stays frozen.
+export
+0 restoredLegacyPublicTwin :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  ((selected : name) -> (member : Elem selected sourceOrder) ->
+    legacyBodySyntax (blockActorOnly (decomposedBlock blocks selected member)) = True) ->
+  OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks premises safety
+restoredLegacyPublicTwin nameEq keyEq protocol swap source blocks premises unique safety recognized =
+  o19ActualOperationalBlockSwap nameEq keyEq protocol swap source blocks premises safety unique
+    (\selected, member => legacyBodyFromSyntax (blockActorOnly (decomposedBlock blocks selected member))
+      (recognized selected member))
