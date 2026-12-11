@@ -567,3 +567,27 @@ r220TargetOrigin q = case preimage q of
     preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))) = ((FS (FS (FS (FS (FS (FS (FS FZ))))))) ** Refl)
     preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))))) = ((FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) ** Refl)
     preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) ** Refl)
+
+||| The name and physical birth position move together, in both directions.
+||| This is the macro replay's generation map, not the external input map.
+export
+0 r220GenerationSwap : RegistrationGenerationBijection Nat
+r220GenerationSwap = MkRegistrationGenerationBijection forward backward leftInverse rightInverse
+  where
+    0 forward : RegistrationGeneration Nat -> RegistrationGeneration Nat
+    forward (MkRegistrationGeneration n p) =
+      MkRegistrationGeneration (renameForward r220NameSwap n) (renameForward r220PositionSwap p)
+
+    0 backward : RegistrationGeneration Nat -> RegistrationGeneration Nat
+    backward (MkRegistrationGeneration n p) =
+      MkRegistrationGeneration (renameBackward r220NameSwap n) (renameBackward r220PositionSwap p)
+
+    0 leftInverse : (stamp : RegistrationGeneration Nat) -> backward (forward stamp) = stamp
+    leftInverse (MkRegistrationGeneration n p) =
+      rewrite renameLeftInverse r220NameSwap n in
+      rewrite renameLeftInverse r220PositionSwap p in Refl
+
+    0 rightInverse : (stamp : RegistrationGeneration Nat) -> forward (backward stamp) = stamp
+    rightInverse (MkRegistrationGeneration n p) =
+      rewrite renameRightInverse r220NameSwap n in
+      rewrite renameRightInverse r220PositionSwap p in Refl
