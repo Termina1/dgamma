@@ -46,3 +46,56 @@ export
   rootBirthComponents (macroNativeWord (MoreTransitions step rest)) =
     rootBirthComponentHead (transitionAction step) ++ rootBirthComponents (macroNativeWord rest)
 rootBirthComponentStep (Fired _ _ _ _ _) rest = Refl
+
+||| Original external-input matching preserves the full ordered component
+||| values. No replay-origin map participates in this fold.
+export
+0 externalRootComponents :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {a, b, c, d : SystemState name key value world error} ->
+  {left : Transitions a b} -> {right : Transitions c d} ->
+  SameExternalOrchestration nameEq left right ->
+  rootBirthComponents (macroNativeWord left) = rootBirthComponents (macroNativeWord right)
+externalRootComponents SameExternalOrchestrationEnd = Refl
+externalRootComponents (SkipLeftInternal step rest excluded tail) =
+  trans (rootBirthComponentStep step rest)
+    (trans (cong (++ rootBirthComponents (macroNativeWord rest)) (absent step excluded)) (externalRootComponents tail))
+  where
+    0 absent : {a1, a2 : SystemState name key value world error} ->
+      (step : Transition a1 a2) -> (RootOrchestrationStep nameEq step -> Void) ->
+      rootBirthComponentHead (transitionAction step) = []
+    absent step excluded = observe (transitionAction step) Refl
+      where
+        0 observe : (action : Action name key value world error) -> transitionAction step = action -> rootBirthComponentHead action = []
+        observe (OInsert _ Root _) exact = void (excluded (RootInsertStep exact))
+        observe (OInsert _ (ChildOf _) _) _ = Refl
+        observe (ORetire _) _ = Refl
+        observe (ORemove _) _ = Refl
+        observe (LBegin _) _ = Refl
+        observe (LAdvance _) _ = Refl
+        observe (LDivert _) _ = Refl
+        observe (LLeave _) _ = Refl
+        observe (LUnload _) _ = Refl
+externalRootComponents (SkipRightInternal step rest excluded tail) =
+  trans (externalRootComponents tail) (sym (trans (rootBirthComponentStep step rest)
+    (cong (++ rootBirthComponents (macroNativeWord rest)) (absent step excluded))))
+  where
+    0 absent : {a1, a2 : SystemState name key value world error} ->
+      (step : Transition a1 a2) -> (RootOrchestrationStep nameEq step -> Void) ->
+      rootBirthComponentHead (transitionAction step) = []
+    absent step excluded = observe (transitionAction step) Refl
+      where
+        0 observe : (action : Action name key value world error) -> transitionAction step = action -> rootBirthComponentHead action = []
+        observe (OInsert _ Root _) exact = void (excluded (RootInsertStep exact))
+        observe (OInsert _ (ChildOf _) _) _ = Refl
+        observe (ORetire _) _ = Refl
+        observe (ORemove _) _ = Refl
+        observe (LBegin _) _ = Refl
+        observe (LAdvance _) _ = Refl
+        observe (LDivert _) _ = Refl
+        observe (LLeave _) _ = Refl
+        observe (LUnload _) _ = Refl
+externalRootComponents (MatchExternalInput action left leftRest leftRoot right rightRest rightRoot leftExact rightExact tail) =
+  trans (rootBirthComponentStep left leftRest)
+    (trans (cong2 (++) (trans (cong rootBirthComponentHead leftExact) (sym (cong rootBirthComponentHead rightExact)))
+      (externalRootComponents tail)) (sym (rootBirthComponentStep right rightRest)))
