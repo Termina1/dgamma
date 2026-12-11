@@ -1,0 +1,49 @@
+module DGamma.R231Cut16Sanction
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19ReachedDecompositionSpike
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.Section3Example
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import DGamma.R213TwoProvisionBlocks
+import DGamma.R213TwoProvisionSanction
+import DGamma.R214bPairClosed
+import DGamma.R231Cut16Body
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| Select the original whole left block and the exact new right block.
+public export
+0 cut16Select : (owner : Nat) -> Elem owner [4,0] ->
+  LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+    (the (DecEq ToyKey) %search) owner (licensedTrace r213PairPlan)
+cut16Select 4 member = r213PairLeftBlock
+cut16Select 0 member = cut16RightBlock
+cut16Select (S Z) member = case member of
+  Here impossible
+  There later => case later of Here impossible; There absent => void (uninhabited absent)
+cut16Select (S (S Z)) member = case member of
+  Here impossible
+  There later => case later of Here impossible; There absent => void (uninhabited absent)
+cut16Select (S (S (S Z))) member = case member of
+  Here impossible
+  There later => case later of Here impossible; There absent => void (uninhabited absent)
+cut16Select (S (S (S (S (S another))))) member = case member of
+  Here impossible
+  There later => case later of Here impossible; There absent => void (uninhabited absent)
