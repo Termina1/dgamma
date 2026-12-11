@@ -110,3 +110,18 @@ export
   map (\(Element hit _) => hit) (rankedFirstSupported probe word) =
   firstSupported probe (rankedActors (rankReleaseWord word))
 rankedSupportValue probe word = markRankedValue probe (rankReleaseWord word) _ Refl
+
+||| The same source probe sees exactly the same ordered word. Both
+||| selected payloads are thereby determined, including Nothing.
+export
+0 rankedSupportAgrees : {payload : Nat -> Type} ->
+  (probe : (actor : Nat) -> Maybe (payload actor)) -> (left, right : List Nat) ->
+  (0 uniqueL : DistinctReleaseWord left) -> (0 uniqueR : DistinctReleaseWord right) ->
+  (0 intoRight : (actor : Nat) -> (0 present : Elem actor left) -> Elem actor right) ->
+  (0 intoLeft : (actor : Nat) -> (0 present : Elem actor right) -> Elem actor left) ->
+  the (Maybe (DPair Nat payload)) (map (\(Element hit _) => hit) (rankedFirstSupported probe left)) =
+  map (\(Element hit _) => hit) (rankedFirstSupported probe right)
+rankedSupportAgrees probe left right uniqueL uniqueR intoRight intoLeft =
+  trans (rankedSupportValue probe left)
+    (trans (cong (firstSupported probe) (rankedSourceWordsAgree left right uniqueL uniqueR intoRight intoLeft))
+      (sym (rankedSupportValue probe right)))
