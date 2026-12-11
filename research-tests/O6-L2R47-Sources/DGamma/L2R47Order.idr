@@ -71,3 +71,21 @@ public export
   (cut : SystemState name key value world error ** Transitions first cut)
 windowThroughCut old = (blockEnd old ** appendTransitions (traceBeforeBlock old)
   (MoreTransitions (beginTransition (blockOpening old)) (blockBody old)))
+
+||| A singleton's located physical cuts compute from its own two
+||| checked edges. Reframing preserves those cuts and traces by design.
+export
+0 readSingletonCuts : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {0 first, start, finish, end : SystemState name key value world error} ->
+  (past : Transitions first start) ->
+  (life : EmptyLeafLife {name} {key} {world} {error} {value} ne ke [actor] start finish) ->
+  (future : Transitions finish end) ->
+  (0 noEarly : NoLifecycleBy actor past) -> (0 noLate : NoLifecycleBy actor future) ->
+  (0 finishInstalled : installedAt @{ne} actor finish = True) -> (0 finalActive : supportedActiveAt @{ne} actor end = True) ->
+  {0 actual : Transitions first end} ->
+  (0 exact : appendTransitions past (appendTransitions (leafLifeTrace ne ke life) future) = actual) ->
+  (windowStartCut (reframePhysicalBlock (positionSingletonLeaf ne ke actor past life future noEarly noLate finishInstalled finalActive) exact) = (start ** past),
+   windowThroughCut (reframePhysicalBlock (positionSingletonLeaf ne ke actor past life future noEarly noLate finishInstalled finalActive) exact) =
+     (finish ** appendTransitions past (leafLifeTrace ne ke life)))
+readSingletonCuts ne ke _ past (LeafLifeThen _ _ _ LeafLifeDone) future noEarly noLate finishInstalled finalActive exact = (Refl, Refl)
