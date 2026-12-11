@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.CalculusChecks
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP4SupportQuiescence
 import DGamma.Metatheory
 import DGamma.Section3Example
 import DGamma.R174O17ProvisionProtocol
@@ -624,3 +625,31 @@ r220BirthStamp {n} source target exact =
      (cong (MkRegistrationGeneration n)
        (trans (cong (renameBackward r220PositionSwap) exact)
          (renameLeftInverse r220PositionSwap (locatedActionOrdinal source)))))
+
+||| Both literal runs start from the same empty valid state, end well-formed,
+||| quiet and healthy, and have successful component-totality scans on their
+||| own actual transitions. No target endpoint or condition is supplied.
+public export
+0 r220ReachedHealth :
+  (registryWellFormed @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 0) = True,
+   bindings (registry (r213PairCut 0)) = [],
+   registryWellFormed @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 18) = True,
+   quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (r213PairCut 18) = True,
+   noFailedFibers (r213PairCut 18) = True,
+   registryWellFormed @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (fst r220BAPlan) = True,
+   quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (fst r220BAPlan) = True,
+   noFailedFibers (fst r220BAPlan) = True,
+   TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan),
+   TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace (snd r220BAPlan)))
+r220ReachedHealth = (Refl, Refl, Refl, Refl, Refl, Refl, Refl, Refl,
+  extract (licensedTrace r213PairPlan)
+    (checkTraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan)) Refl,
+  extract (licensedTrace (snd r220BAPlan))
+    (checkTraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace (snd r220BAPlan))) Refl)
+  where
+    0 extract : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (trace : Transitions first last) ->
+      (result : Maybe (TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) trace)) ->
+      isJust result = True -> TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) trace
+    extract trace Nothing passed = case passed of Refl impossible
+    extract trace (Just totality) passed = totality
