@@ -460,3 +460,13 @@ public export
 r220ReachedDiscipline = (licensedAlignment (snd r220BAPlan),
   checkedLicensedDiscipline (snd r220BAPlan) Refl,
   licensedProvenance (snd r220BAPlan))
+
+||| Read only the payload at a physical Fin index; the separate witness
+||| connects this small computable projection to a dependent native edge.
+public export
+0 r220ProjectedEdge : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (trace : Transitions first last) -> Fin (transitionCount trace) ->
+  (Action Nat ToyKey ToyValue ToyRuntime String, RuleTag)
+r220ProjectedEdge NoTransitions pos = absurd pos
+r220ProjectedEdge (MoreTransitions head tail) FZ = (transitionAction head, transitionTag head)
+r220ProjectedEdge (MoreTransitions head tail) (FS pos) = r220ProjectedEdge tail pos
