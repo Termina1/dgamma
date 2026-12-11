@@ -34,3 +34,22 @@ returnedOrderMember {name} (OrderRotate head tail) present = throughRotation tai
 returnedOrderMember (OrderBelow _ _) Here = Here
 returnedOrderMember (OrderBelow _ move) (There present) = There (returnedOrderMember move present)
 returnedOrderMember (OrderThen first next) present = returnedOrderMember next (returnedOrderMember first present)
+
+||| Every instruction preserves the distinct-source-word invariant.
+export
+0 orderPreservesDistinct : {name : Type} -> {before, after : List name} ->
+  ReleaseOrder before after -> (0 distinct : DistinctReleaseWord before) -> DistinctReleaseWord after
+orderPreservesDistinct (OrderIdentity _) distinct = distinct
+orderPreservesDistinct {name} (OrderRotate head tail) (DistinctCons absent others) = snocDistinct tail others absent
+  where
+    0 snocDistinct : (word : List name) -> (0 unique : DistinctReleaseWord word) ->
+      (0 fresh : Not (Elem head word)) -> DistinctReleaseWord (word ++ [head])
+    snocDistinct [] DistinctNil _ = DistinctCons absurd DistinctNil
+    snocDistinct (first :: rest) (DistinctCons firstFresh suffixUnique) fresh =
+      DistinctCons (\seen => case splitSnocMember rest seen of
+        Left old => firstFresh old
+        Right exact => fresh (replace {p = \item => Elem item (first :: rest)} exact Here))
+        (snocDistinct rest suffixUnique (\seen => fresh (There seen)))
+orderPreservesDistinct (OrderBelow _ move) (DistinctCons absent others) =
+  DistinctCons (\seen => absent (originalOrderMember move seen)) (orderPreservesDistinct move others)
+orderPreservesDistinct (OrderThen first next) unique = orderPreservesDistinct next (orderPreservesDistinct first unique)
