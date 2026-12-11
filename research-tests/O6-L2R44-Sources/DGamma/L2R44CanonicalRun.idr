@@ -109,3 +109,22 @@ export
     (normalizeCanonicalRelease input = Just returned, fst returned = fst (Subset.fst selected)))
 canonicalOnObservedChoice input selected@(Element (actor ** hit) present) observed =
   (interpretCanonicalChoice input selected ** (rewrite observed in Refl, Refl))
+
+||| Genuine success starts from existence of one source overlap and real
+||| original readiness. The witness need not be the chosen actor or key.
+export
+0 canonicalCallReturns : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) ->
+  (actor : Nat) -> (0 present : Elem actor before) -> (0 overlap : SourceOverlap ne source comp actor) ->
+  (selected : ReleaseAnchorChoice ne source comp before ** returned : CanonicalReleaseReturn input **
+    (chooseReleaseAnchor ne ke source comp before = Just selected,
+     normalizeCanonicalRelease input = Just returned, fst returned = fst (Subset.fst selected)))
+canonicalCallReturns {ne} {ke} {source} {comp} {before} input actor present overlap =
+  case observeReleaseValue (chooseReleaseAnchor ne ke source comp before) of
+    (Nothing ** none) => void (noSourceOverlapOnFailure ne ke source comp before none actor present overlap)
+    (Just hit ** observed) => case canonicalOnObservedChoice input hit observed of
+      (result ** (called, chosen)) => (hit ** result ** (observed, called, chosen))
