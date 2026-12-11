@@ -47,3 +47,17 @@ cut16Select (S (S (S Z))) member = case member of
 cut16Select (S (S (S (S (S another))))) member = case member of
   Here impossible
   There later => case later of Here impossible; There absent => void (uninhabited absent)
+
+||| The right block retains its opening; the new order proof uses the
+||| same two member arguments that select the actual windows.
+public export
+0 cut16SelectedOrder : (earlier, later : Nat) -> (earlierIn : Elem earlier [4,0]) ->
+  (laterIn : Elem later [4,0]) -> BeforeIn earlier later [4,0] ->
+  BlockBefore Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (licensedTrace r213PairPlan) earlier later (cut16Select earlier earlierIn) (cut16Select later laterIn)
+cut16SelectedOrder _ _ earlierIn laterIn (BeforeHere following) = case following of
+  Here => MkBlockBefore NoTransitions Refl
+  There absent => void (uninhabited absent)
+cut16SelectedOrder _ _ earlierIn laterIn (BeforeThere following) = case following of
+  BeforeHere absent => void (uninhabited absent)
+  BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
