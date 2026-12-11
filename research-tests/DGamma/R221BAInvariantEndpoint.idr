@@ -37,3 +37,14 @@ export
    quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} (fst r220BAPlan) = True,
    noFailedFibers (fst r220BAPlan) = True, TraceComponentsTotal (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace (snd r220BAPlan)))
 r221BAHealth = r221SecondHealth (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace r213PairPlan) (licensedTrace (snd r220BAPlan)) r220ReachedHealth
+
+||| Actual BA rank increase, acyclicity, well-founded support and active
+||| characterization obtained on the reached endpoint, not on renamed AB.
+export
+0 r221BAEndpointCapital :
+  (RegistryProtocolRanked r174ProvisionProtocol (the (DecEq Nat) %search) (fst r220BAPlan),
+   RegistryParentRanksIncrease r174ProvisionProtocol (the (DecEq Nat) %search) (fst r220BAPlan),
+   PrecedenceAcyclic (the (DecEq Nat) %search) (fst r220BAPlan), SupportWellFounded (the (DecEq Nat) %search) (fst r220BAPlan),
+   SupportMatchesActive (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (fst r220BAPlan))
+r221BAEndpointCapital = r221EndpointCapital r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (licensedTrace (snd r220BAPlan)) r220ReachedDiscipline r221BAHealth
