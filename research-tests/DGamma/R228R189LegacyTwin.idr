@@ -37,3 +37,16 @@ restoredBirthPosition selected (S (S (S (S Z)))) observed = case observed of Ref
 restoredBirthPosition selected (S (S (S (S (S Z))))) observed = case observed of Refl impossible
 restoredBirthPosition selected (S (S (S (S (S (S later)))))) observed =
   case observed of Refl impossible
+
+||| The original raw-name uniqueness, determined at authentic insertion positions.
+public export
+0 restoredIndependentUnique : UniqueRawNameInsertions Nat R45Key Unit String R45Value
+  r45NameEq r45KeyEq (restoredIndependentTrace False)
+restoredIndependentUnique = MkUniqueRawNameInsertions
+  (\selected, leftParent, rightParent, leftComponent, rightComponent, left, right =>
+    trans (restoredBirthPosition selected (locatedActionOrdinal left)
+      (rawInsertionNameAtLocated Nat R45Key Unit String R45Value (restoredIndependentTrace False)
+        selected leftParent leftComponent left))
+      (sym (restoredBirthPosition selected (locatedActionOrdinal right)
+        (rawInsertionNameAtLocated Nat R45Key Unit String R45Value (restoredIndependentTrace False)
+          selected rightParent rightComponent right))))
