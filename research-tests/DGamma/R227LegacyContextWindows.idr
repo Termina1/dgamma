@@ -146,3 +146,23 @@ contextTailWindow nameEq keyEq protocol swap source blocks premises safety uniqu
       (legacyBlocks actor (contextSourceTailMember swap member)) (contextSourceTailGap nameEq keyEq protocol swap source blocks premises safety actor member) **
    o19ActualUntouchedAfterCounts nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor (decomposedBlock blocks actor (contextSourceTailMember swap member))
       (legacyBlocks actor (contextSourceTailMember swap member)) (contextSourceTailGap nameEq keyEq protocol swap source blocks premises safety actor member))
+
+||| The selected windows are precisely the actual moved and reconstructed untouched windows.
+public export
+0 contextWindowAt :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  {actor : name} -> O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) actor ->
+  LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+contextWindowAt nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks selected =
+  contextWindowForSite {window = \actor => LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))}
+    (\actor, member => (fst (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member))) (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks) (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
+    (\actor, member => (fst (contextTailWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks actor member))) selected
