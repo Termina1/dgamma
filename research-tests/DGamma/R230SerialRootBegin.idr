@@ -187,3 +187,35 @@ rootBeginCrossingExternal nameEq keyEq root actor component ambient source rootE
     beginInternal native (RootInsertStep eq) = case eq of Refl impossible
     beginInternal native (RootRetireStep _ _ _ eq) = case eq of Refl impossible
     beginInternal native (RootRemoveStep _ _ _ eq) = case eq of Refl impossible
+
+||| Both locations belong to the same returned native execution. The early
+||| opening is at the true leading cut; the literal root is one edge later.
+export
+0 crossingNativeLocations :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root, actor : name) ->
+  (component : Component key value world error) -> (ambient : world) ->
+  (source : Registry name key value world error) ->
+  {first, inserted, originalEnd : SystemState name key value world error} ->
+  (leading : Transitions first (MkSystemState ambient source)) ->
+  (rootEdge : Transition (MkSystemState ambient source) inserted) ->
+  (opening : BeginStep nameEq keyEq actor inserted originalEnd) ->
+  (crossing : SerialRootBeginCrossing name key world error value nameEq keyEq root actor component ambient source
+    inserted originalEnd rootEdge opening) ->
+  (early : LocatedActionOccurrence (LBegin actor)
+    (appendTransitions leading (MoreTransitions (beginTransition (crossingEarlyOpening crossing))
+      (MoreTransitions (framedRootNativeEdge nameEq keyEq root component (crossingRootApplication crossing)) NoTransitions))) **
+   later : LocatedActionOccurrence (OInsert root Root component)
+    (appendTransitions leading (MoreTransitions (beginTransition (crossingEarlyOpening crossing))
+      (MoreTransitions (framedRootNativeEdge nameEq keyEq root component (crossingRootApplication crossing)) NoTransitions))) **
+   (locatedActionOrdinal early = transitionCount leading,
+    locatedActionOrdinal later = transitionCount (appendTransitions leading
+      (MoreTransitions (beginTransition (crossingEarlyOpening crossing)) NoTransitions))))
+crossingNativeLocations nameEq keyEq root actor component ambient source leading rootEdge opening crossing =
+  (MkLocatedActionOccurrence _ _ leading (beginTransition (crossingEarlyOpening crossing))
+    (MoreTransitions (framedRootNativeEdge nameEq keyEq root component (crossingRootApplication crossing)) NoTransitions) Refl Refl **
+   MkLocatedActionOccurrence _ _ (appendTransitions leading
+      (MoreTransitions (beginTransition (crossingEarlyOpening crossing)) NoTransitions))
+    (framedRootNativeEdge nameEq keyEq root component (crossingRootApplication crossing)) NoTransitions Refl
+    (appendTransitionsAssociative leading (MoreTransitions (beginTransition (crossingEarlyOpening crossing)) NoTransitions)
+      (MoreTransitions (framedRootNativeEdge nameEq keyEq root component (crossingRootApplication crossing)) NoTransitions)) ** (Refl, Refl))
