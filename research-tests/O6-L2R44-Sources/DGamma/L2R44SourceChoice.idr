@@ -108,3 +108,18 @@ export
   (actor : Nat) -> (0 present : Elem actor roster) -> (0 witness : SourceOverlap ne source root actor) -> Void
 noSourceOverlapOnFailure ne ke source root roster failure actor present witness =
   absurd (replace {p = IsJust} failure (sourceChoiceComplete ne ke source root roster actor present witness))
+
+||| Comparison forgets only the source-enumeration-relative member proof.
+||| The selected actor and the same deterministic physical probe agree.
+export
+0 sourceChoicesAgree : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (source : Registry Nat key value world error) ->
+  (root : Component key value world error) -> (left, right : List Nat) ->
+  (0 uniqueL : DistinctReleaseWord left) -> (0 uniqueR : DistinctReleaseWord right) ->
+  (0 intoRight : (actor : Nat) -> (0 present : Elem actor left) -> Elem actor right) ->
+  (0 intoLeft : (actor : Nat) -> (0 present : Elem actor right) -> Elem actor left) ->
+  the (Maybe (DPair Nat (SourceOverlap ne source root)))
+    (map (\(Element hit _) => hit) (chooseReleaseAnchor ne ke source root left)) =
+  map (\(Element hit _) => hit) (chooseReleaseAnchor ne ke source root right)
+sourceChoicesAgree ne ke source root left right uniqueL uniqueR intoRight intoLeft =
+  rankedSupportAgrees (sourceOverlapAt ne ke source root) left right uniqueL uniqueR intoRight intoLeft
