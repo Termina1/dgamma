@@ -2,6 +2,7 @@ module DGamma.R223LockstepDiscipline
 
 import DGamma.Calculus
 import DGamma.CP3
+import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.R223Lockstep
 import Decidable.Equality
@@ -111,3 +112,19 @@ lockstepRegistrationDiscipline protocol nameEq (NativeTogether {first} l r ls rs
       (replace {p = \label => RegistrationStepDiscipline protocol nameEq label first rs} a
         (lockstepLocalDiscipline protocol nameEq (transitionAction l) first tails current))
       (lockstepRegistrationDiscipline protocol nameEq tails future)
+
+||| The after-state and the owner read from the actual step determine the
+||| active table sampled by trace component totality.
+export
+0 lockstepComponentsTotal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions initial leftEnd} -> {right : Transitions initial rightEnd} ->
+  NativeLockstep left right -> TraceComponentsTotal nameEq keyEq left ->
+  TraceComponentsTotal nameEq keyEq right
+lockstepComponentsTotal nameEq keyEq NativeTogetherEnd TraceComponentsTotalEnd = TraceComponentsTotalEnd
+lockstepComponentsTotal nameEq keyEq (NativeTogether l r ls rs a t tails)
+  (TraceComponentsTotalStep _ _ current future) =
+    TraceComponentsTotalStep r rs (\fiber, found, active => current fiber (rewrite a in found) active)
+      (lockstepComponentsTotal nameEq keyEq tails future)
