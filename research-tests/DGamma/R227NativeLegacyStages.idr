@@ -158,3 +158,21 @@ export
     replayIteratorStageOrigin (finiteDerivationReplayCorrespondence first) actor
       (replayIteratorStageOrigin (nativeLegacyStageFold laterStages) actor stage)
 nativeLegacyNodeStageOriginExact step first laterStages actor stage = Refl
+
+||| The actual source generator is semantically related at arbitrary related effect inputs, in the same name vocabulary.
+export
+0 readNativeLegacyGenerator :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coords : NameBijection Nat} ->
+  {run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coords} ->
+  (supported : NativeLegacyStages run) ->
+  (observedKeyEq : DecEq key) -> (actor : name) -> (generator : TraceEffectGenerator name key world error value actor target) ->
+  (original : TraceEffectGenerator name key world error value actor source ** PartialMapsRelated (EffectStateEquivalence observedKeyEq)
+    (traceGeneratorMap original) (traceGeneratorMap generator))
+readNativeLegacyGenerator supported observedKeyEq actor generator =
+  (replayGeneratorOrigin (nativeLegacyStageFold supported) actor generator **
+    replayGeneratorMapsRelated (nativeLegacyStageFold supported) observedKeyEq actor generator)
