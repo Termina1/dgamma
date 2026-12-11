@@ -61,3 +61,9 @@ public export
     (earlyApplicationFinal originalNeutralFinish) end)
 originalRoot4Life = DGamma.L2R37Root4.startSupportedRoot4 (earlyApplicationFinal originalNeutralFinish) originalFinishedChildCells
   (singletonLeafValid (fst fixtureDictionaries) (snd fixtureDictionaries) originalNeutralPair)
+
+||| The original Root4 Finish changes precisely its own cell and retains
+||| the checked monitor used at the next original opening.
+export
+0 originalRoot4Frame : Root4Frame (earlyApplicationFinal originalNeutralFinish) (DPair.fst originalRoot4Life)
+originalRoot4Frame = observeRoot4Life originalFinishedChildCells (DPair.snd originalRoot4Life)
