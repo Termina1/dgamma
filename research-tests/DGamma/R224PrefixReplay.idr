@@ -164,3 +164,16 @@ prefixReplayExactWord {name} {key} {world} {error} {value} anchor reached =
       macroNativeWord (appendTransitions xs ys) = macroNativeWord xs ++ macroNativeWord ys
     wordsAppend NoTransitions ys = Refl
     wordsAppend (MoreTransitions (Fired _ _ action _ _) rest) ys = cong (action ::) (wordsAppend rest ys)
+
+||| Stitch alignment of the actual same-dictionary transition spines.
+export
+0 appendPrefixAlignment :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {a, b, c : SystemState name key value world error} ->
+  {left : Transitions a b} -> {right : Transitions b c} ->
+  AlignedTransitions name key world error value nameEq keyEq left ->
+  AlignedTransitions name key world error value nameEq keyEq right ->
+  AlignedTransitions name key world error value nameEq keyEq (appendTransitions left right)
+appendPrefixAlignment AlignedEnd next = next
+appendPrefixAlignment {right} (AlignedStep action tag checked rest tail) next =
+  AlignedStep action tag checked (appendTransitions rest right) (appendPrefixAlignment tail next)
