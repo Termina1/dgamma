@@ -73,3 +73,14 @@ rankedSourceWordsAgree left right uniqueL uniqueR intoRight intoLeft =
       (intoRight actor (originalOrderMember (rankProgram (rankReleaseWord left)) present)))
     (\actor, present => returnedOrderMember (rankProgram (rankReleaseWord left))
       (intoLeft actor (originalOrderMember (rankProgram (rankReleaseWord right)) present)))
+
+||| Attach original membership to an observed successful ranked scan.
+||| No extra lookup is made and no caller member proof selects the hit.
+public export
+markRankedSupport : {payload : Nat -> Type} -> {word : List Nat} ->
+  (probe : (actor : Nat) -> Maybe (payload actor)) -> (ranked : RankedRelease word) ->
+  (seen : Maybe (DPair Nat payload)) -> (0 tested : firstSupported probe (rankedActors ranked) = seen) ->
+  Maybe (Subset (DPair Nat payload) (\hit => Elem (fst hit) word))
+markRankedSupport probe ranked Nothing tested = Nothing
+markRankedSupport probe ranked (Just hit) tested = Just (Element hit
+  (originalOrderMember (rankProgram ranked) (firstSupportedMember probe (rankedActors ranked) hit tested)))
