@@ -176,3 +176,18 @@ macroReturnComparison {left} {action} hit p q inverse out back = proveAt
         (arrivedAction back, transitionTag (locatedTransition (arrivedOccurrence back))) =
           (action, transitionTag (locatedTransition hit)))
     proveAt eq = (eq, r221SameSlotPayload left (arrivedOccurrence back) hit eq)
+
+||| Generation origins use both actual owner renaming and physical ordinal;
+||| this is not the literal external root birth map.
+public export
+macroGenerationMap : {name : Type} -> NameBijection name -> NameBijection Nat ->
+  RegistrationGenerationBijection name
+macroGenerationMap names coords = MkRegistrationGenerationBijection
+  (\stamp => MkRegistrationGeneration (renameForward names (generationName stamp))
+    (renameForward coords (generationBirthOrdinal stamp)))
+  (\stamp => MkRegistrationGeneration (renameBackward names (generationName stamp))
+    (renameBackward coords (generationBirthOrdinal stamp)))
+  (\(MkRegistrationGeneration n k) => cong2 MkRegistrationGeneration
+    (renameLeftInverse names n) (renameLeftInverse coords k))
+  (\(MkRegistrationGeneration n k) => cong2 MkRegistrationGeneration
+    (renameRightInverse names n) (renameRightInverse coords k))
