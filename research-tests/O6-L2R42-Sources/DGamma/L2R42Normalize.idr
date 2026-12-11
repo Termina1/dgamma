@@ -151,3 +151,23 @@ applyAnchoredWordCandidate {key} {world} {error} {value} ne ke owner anchor seed
         Nothing => Nothing
         Just (Element shared inBoth) => Just (assembleAnchoredRelease ne ke owner anchor seed comp ambient source
           stem original roster valid quietStem word fiber found shared (fst inBoth) (snd inBoth))
+
+||| Restricted checked normalizer. The input specifies a held actor and
+||| supplies the already executed quiet source stem and ready roster.
+||| It supplies no order, target trace, endpoint, or desired phase.
+public export
+0 normalizeAnchoredRelease : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (owner, anchor, seed : Nat) ->
+  (comp : Component key value world error) -> (ambient : world) -> (source : Registry Nat key value world error) ->
+  {before : List Nat} -> {roots : List (Nat, Component key value world error)} ->
+  {initial, oldEnd : SystemState Nat key value world error} ->
+  (stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)) ->
+  (original : ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source before ((seed, comp) :: roots) oldEnd) ->
+  (roster : LeafRoster {name = Nat} {key} {world} {error} {value} ne owner source before) ->
+  (0 valid : registryWellFormed {name = Nat} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  (0 quietStem : All (\action => nonRemoveLabel action = True) (chainWord (ownerRosterTape stem))) ->
+  Maybe (AnchoredNativeRelease {key} {world} {error} {value} ne ke owner anchor seed comp
+    {ambient} {source} {before} {roots} {initial} {oldEnd} (ownerRosterTape stem) original)
+normalizeAnchoredRelease ne ke owner anchor seed comp ambient source {before} stem original roster valid quietStem =
+  applyAnchoredWordCandidate ne ke owner anchor seed comp ambient source stem original roster valid quietStem
+    (planAnchoredRelease ne anchor before)
