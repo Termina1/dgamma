@@ -180,3 +180,11 @@ public export
   (earlyApplicationFinal canonicalNeutralFinish)
 canonicalChildTape = appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) canonicalNeutralLife)
+
+||| Both original and actual child-appended paths are licensed. Their
+||| full generated-registration history is paired at the common prefix;
+||| removing siblings 1/2 later is not generation withdrawal.
+export
+0 canonicalChildHistories : RoutedHistoryBox (finiteSiblingProtocol [Just True, Just False, Nothing])
+  (fst fixtureDictionaries) originalChildTape canonicalChildTape
+canonicalChildHistories = siblingBoundaryHistories siblingOriginalRoute originalNeutralPair siblingBARoute canonicalNeutralLife
