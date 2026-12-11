@@ -84,3 +84,27 @@ placeAcrossCheckedLeaf past before left right childBack = MkCanonicalInputPlacem
   (\n, parent, member, fiber, found, declared => appendSurvivingChildTiming past
     (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) right)
     (childGenerationBeforeOwnLifecycle before n parent member fiber (childBack n parent fiber found declared) declared))
+
+
+||| For two native root-only extensions, derive both backward child
+||| frames from the original's own checked Finish cell observations.
+export
+0 placeAcrossRoot45 : {0 aCut, bCut, aFour, bFour, aEnd, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} ->
+  (past : Transitions (siblingState 0) bCut) ->
+  (0 before : CanonicalInputPlacement Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) aCut [0,3,4,5] original past) ->
+  (a4 : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] aCut aFour) -> (b4 : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] bCut bFour) ->
+  (a5 : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] aFour aEnd) -> (b5 : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] bFour bEnd) ->
+  (0 originalFour : Root4Frame aCut aFour) -> (0 originalFive : Root45Cells aEnd) ->
+  CanonicalInputPlacement Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) aEnd [0,3,4,5]
+    (appendTransitions (appendTransitions original (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) a4)) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) a5))
+    (appendTransitions (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) b4)) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) b5))
+placeAcrossRoot45 past before a4 b4 a5 b5 originalFour originalFive =
+  placeAcrossCheckedLeaf (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) b4))
+    (placeAcrossCheckedLeaf past before a4 b4
+      (\n, parent, fiber, found, declared => originalChildBackAcrossRoot 4 a4
+        (setFiberLifecycle (freshFiber (anchorComponent True) Root) (Active id EmptyView)) Refl
+        (root4CheckedActive originalFour) n parent fiber found declared)) a5 b5
+    (\n, parent, fiber, found, declared => originalChildBackAcrossRoot 5 a5
+      (setFiberLifecycle (freshFiber (anchorComponent False) Root) (Active id EmptyView)) Refl
+      (activeRoot5 originalFive) n parent fiber found declared)
