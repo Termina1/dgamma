@@ -57,3 +57,18 @@ public export
 checkRawAtExactEndpoint nameEq keyEq action tag before afterState valid actual =
   rewrite actual in
   rewrite preservationTheoremProof nameEq keyEq action before afterState tag valid actual in Refl
+
+||| Execute the exact selected-row removal, not a new successful-check premise.
+public export
+0 removeRawAtFound :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (removed : name) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  (old : Fiber name key value world error) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} removed source = Just old ->
+  (retired old && isInactive (fiberLifecycle old) &&
+    not (hasChild {name} {key} {value} {world} {error} @{nameEq} removed source)) = True ->
+  applyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORemove removed)
+    (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState ambient (deleteBinding @{nameEq} removed source))
+removeRawAtFound nameEq keyEq removed ambient source old found guarded =
+  rewrite found in rewrite guarded in Refl
