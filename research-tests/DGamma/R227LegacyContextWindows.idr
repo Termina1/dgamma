@@ -40,3 +40,13 @@ contextCursor nameEq keyEq protocol swap source blocks premises safety unique le
   columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
     (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
     (legacyBlocks (actorRight swap) (safetyRightInOrder safety)))
+
+||| Reconstruct the original member at this exact surrounding position.
+public export
+0 contextSourceFrontMember :
+  {name : Type} -> {sourceOrder, targetOrder : List name} ->
+  (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) -> {actor : name} ->
+  Elem actor (actorPrefix swap) -> Elem actor sourceOrder
+contextSourceFrontMember {actor} swap member =
+  replace {p = Elem actor} (sym (actorBeforeExact swap))
+    (fst (o19ElemAppendInjections (actorPrefix swap) ((actorLeft swap) :: (actorRight swap) :: (actorSuffix swap))) member)
