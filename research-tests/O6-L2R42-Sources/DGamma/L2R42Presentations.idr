@@ -160,3 +160,18 @@ computedTriplePlannerWords =
     (anchorPlanOnPick (fst fixtureDictionaries) 1 [1,2,3] [2,3] PickFront (pickReleaseAtHead (fst fixtureDictionaries) 1 [2,3]))) Refl,
    trans (cong (map (\word => rankedActors (rankedPeers word) ++ [the Nat 1]))
     (anchorPlanOnPick (fst fixtureDictionaries) 1 [3,2,1] [3,2] (PickSkip 3 (PickSkip 2 PickFront)) reversedTripleAnchorPick)) Refl)
+
+||| Compare the two real returned root spines and endpoints by the
+||| previously authenticated R30/R41 input comparison. The first list
+||| element is the ordered snapshot of the actual release boundary.
+export
+0 normalizedTripleOrderedObservations :
+  (rootSuffixSnapshots (releaseRootSuffix (reorderedRoute (nativeReturn normalizedOriginalTriple))) =
+   rootSuffixSnapshots (releaseRootSuffix (reorderedRoute (nativeReturn normalizedReversedTriple))),
+   runtimeSnapshot (destination (nativeReturn normalizedOriginalTriple)) =
+   runtimeSnapshot (destination (nativeReturn normalizedReversedTriple)))
+normalizedTripleOrderedObservations =
+  (trans (sym (normalizedRootSnapshots normalizedOriginalTriple))
+    (trans actualReversedRootPhaseAgrees (normalizedRootSnapshots normalizedReversedTriple)),
+   trans (sym (snd (normalizedObservations normalizedOriginalTriple)))
+    (trans (snd actualTripleReleaseObservations) (snd (normalizedObservations normalizedReversedTriple))))
