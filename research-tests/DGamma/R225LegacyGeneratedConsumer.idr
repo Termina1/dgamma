@@ -56,3 +56,39 @@ legacyGeneratedBackStep {coordinates} step birth =
   case macroBackwardBirth identityNameBijection coordinates (macroEdgeOccurrences (cursorLegacyKernel step)) birth of
     (arrived ** (same, tag, stamp)) => MkLegacyGeneratedImage arrived
       (trans same (arrivedOrdinal (toMacroLeft (macroEdgeOccurrences (cursorLegacyKernel step)) birth))) tag stamp
+
+||| Fold the real generated image through the certified indexed chain.
+||| Ordinals and stamps refer to the actual intermediate child.
+export
+0 legacyGeneratedBackChain :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coordinates : NameBijection Nat} ->
+  (run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coordinates) ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert child (ChildOf parent) component) target) ->
+  LegacyGeneratedImage name key world error value (renameBackward coordinates) {from = target} {to = source} birth
+legacyGeneratedBackChain (LegacyMacroDone trace) birth = MkLegacyGeneratedImage birth Refl Refl Refl
+legacyGeneratedBackChain {name} {key} {world} {error} {value} {source} {target}
+  (LegacyMacroNext {local} {later} {middle} step rest) {child} birth =
+  prepend (legacyGeneratedBackChain rest birth)
+  where
+    0 prepend :
+      (image : LegacyGeneratedImage name key world error value (renameBackward later) {from = target} {to = middle} birth) ->
+      LegacyGeneratedImage name key world error value (renameBackward (composeNameBijection local later))
+        {from = target} {to = source} birth
+    prepend image = finish image (legacyGeneratedBackStep step (returnedChildBirth image))
+      where
+        0 finish :
+          (tailImage : LegacyGeneratedImage name key world error value (renameBackward later) {from = target} {to = middle} birth) ->
+          LegacyGeneratedImage name key world error value (renameBackward local) {from = middle} {to = source} (returnedChildBirth tailImage) ->
+          LegacyGeneratedImage name key world error value (renameBackward (composeNameBijection local later))
+            {from = target} {to = source} birth
+        finish tailImage headImage = MkLegacyGeneratedImage (returnedChildBirth headImage)
+          (trans (returnedChildPosition headImage) (cong (renameBackward local) (returnedChildPosition tailImage)))
+          (trans (returnedChildTag headImage) (returnedChildTag tailImage))
+          (trans (cong (MkRegistrationGeneration child) (cong (renameBackward local) (sym (returnedChildPosition tailImage))))
+            (returnedChildStamp headImage))
