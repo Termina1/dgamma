@@ -1,0 +1,33 @@
+module DGamma.R232ForcedTailExtension
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4DeletionFrameCore
+import DGamma.CP5O19SurfaceSpike
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| History at the right boundary of the actual forced tape. A control
+||| does not introduce a birth or forget the original birth membership.
+public export
+0 forcedHistoryAtEnd :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {owner : name} ->
+  {start, coreEnd, before, end : SystemState name key value world error} ->
+  {core : Transitions start coreEnd} -> {tape : Transitions before end} ->
+  (prior : List name) -> OrderedForcedRootBundle nameEq owner core prior tape -> List name
+forcedHistoryAtEnd prior ForcedBundleEnd = prior
+forcedHistoryAtEnd prior (ForcedBundleInsert root _ _ _ _ _ next) =
+  forcedHistoryAtEnd (root :: prior) next
+forcedHistoryAtEnd prior (ForcedBundleRetire _ _ _ _ _ _ _ _ next) =
+  forcedHistoryAtEnd prior next
+forcedHistoryAtEnd prior (ForcedBundleRemove _ _ _ _ _ _ _ _ next) =
+  forcedHistoryAtEnd prior next
