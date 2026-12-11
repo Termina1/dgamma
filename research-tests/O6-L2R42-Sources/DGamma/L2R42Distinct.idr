@@ -40,3 +40,10 @@ otherMemberAfterPick PickFront different Here = void (different Refl)
 otherMemberAfterPick PickFront _ (There later) = later
 otherMemberAfterPick (PickSkip _ _) _ Here = Here
 otherMemberAfterPick (PickSkip _ inner) different (There later) = There (otherMemberAfterPick inner different later)
+
+||| The selected occurrence really occurs in the source.
+export
+0 pickedSourceMember : {name : Type} -> {0 chosen : name} -> {before, rest : List name} ->
+  ReleasePick chosen before rest -> Elem chosen before
+pickedSourceMember PickFront = Here
+pickedSourceMember (PickSkip _ inner) = There (pickedSourceMember inner)
