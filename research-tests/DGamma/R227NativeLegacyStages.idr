@@ -107,3 +107,12 @@ compensateStageObservation :
 compensateStageObservation Nothing = Nothing
 compensateStageObservation (Just (IteratorRaised failure)) = Just (Left failure)
 compensateStageObservation (Just (IteratorYielded next undo continuation)) = Just (Right (continuation, undo next))
+
+||| Observe the indexed iterator and execute its actual compensation; this does not assert raw recovery.
+public export
+runStageWithCompensation :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, finalState : SystemState name key value world error} -> {actor : name} ->
+  {trace : Transitions initial finalState} ->
+  IteratorStage name key world error value actor trace -> EffectState name key value world -> Maybe (Either error (IteratorContinuation key value world error, Maybe (EffectState name key value world)))
+runStageWithCompensation stage input = compensateStageObservation (iteratorStageOutcome stage input)
