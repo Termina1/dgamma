@@ -1,0 +1,78 @@
+module DGamma.L2R45Survivor
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import Data.Bool
+import Data.Nat
+import Data.Fin
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R27Program
+import DGamma.L2R34Protocol
+import DGamma.L2R34Native
+import DGamma.L2R34Release
+import DGamma.L2R23ChainWord
+import DGamma.L2R30LeafFrames
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30RoutedReleaseEpisode
+import DGamma.L2R31QuietPrefix
+import DGamma.L2R32QuietReachedCapital
+import DGamma.L2R41ReleaseScript
+import DGamma.L2R41ReleaseInterpreter
+import DGamma.L2R41ReleasePhase
+import DGamma.L2R42Distinct
+import DGamma.L2R42NormalWord
+import DGamma.L2R42Anchor
+import DGamma.L2R42Normalize
+import DGamma.L2R42NormalLaws
+import DGamma.L2R44Priority
+import DGamma.L2R44SourceChoice
+import DGamma.L2R44CanonicalRun
+import DGamma.L2R39ParentStem
+import DGamma.L2R35LeafSuffix
+import DGamma.L2R35LeafWrites
+import DGamma.L2R35EmptyLeafRules
+import DGamma.L2R35ObservedOpening
+import DGamma.L2R35OriginalNeutralPair
+import DGamma.L2R35NeutralHistories
+import DGamma.L2R35SurvivingBirth
+import DGamma.L2R35HistoryBox
+import DGamma.L2R36HistorySplice
+import DGamma.L2R36SiblingCells
+import DGamma.L2R36LeafLookups
+import DGamma.L2R36ReachedCells
+import DGamma.L2R37LeafValid
+import DGamma.L2R45Source
+import DGamma.L2R45Call
+import DGamma.L2R45RouteFrame
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.CP5O19ResolvedOpeningRowSpike
+import DGamma.L2R5Extensional
+import DGamma.L2R34Birth
+import DGamma.L2R35AdmittedRoute
+import DGamma.L2R45CallFacts
+
+%default total
+%unbound_implicits off
+
+||| The canonical call's own itinerary, now exposed at the computed
+||| concrete word for the R36/R38 dependent consumers.
+public export
+0 siblingBARoute : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+  [2,1] [(4, anchorComponent True), (5, anchorComponent False)] (canonicalDestination siblingReadySource siblingReturned)
+siblingBARoute = DPair.fst returnedNativeBA
