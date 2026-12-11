@@ -29,3 +29,18 @@ legacyColumnsBefore start width (S height) ordinal fits =
     (trans (cong (o19SitesPull (o19RowSites start width))
       (legacyColumnsBefore (S start) width height ordinal (lteSuccRight fits)))
       (trans (o19RowSitesPull start width ordinal) (legacyRowBefore start width ordinal fits)))
+
+||| The left block moves right once per column; the reverse pull through
+||| the tail lands inside the first row, not on its moved right opening.
+export
+0 legacyColumnsLeft : (start, width, height, offset : Nat) -> LT offset width ->
+  o19SitesPull (o19ColumnSites start width height) ((start + height) + offset) = start + offset
+legacyColumnsLeft start width Z offset fits = cong (+ offset) (plusZeroRightNeutral start)
+legacyColumnsLeft start width (S height) offset fits =
+  trans (cong (o19SitesPull (o19ColumnSites start width (S height)))
+    (cong (+ offset) (sym (plusSuccRightSucc start height))))
+    (trans (o19SitesPullAppend (o19RowSites start width) (o19ColumnSites (S start) width height)
+      (((S start) + height) + offset))
+      (trans (cong (o19SitesPull (o19RowSites start width))
+        (trans (legacyColumnsLeft (S start) width height offset fits) (plusSuccRightSucc start offset)))
+        (trans (o19RowSitesPull start width (start + S offset)) (o19RowPullInside start width offset fits))))
