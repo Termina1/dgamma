@@ -48,3 +48,19 @@ data ReleaseBraidChain : {name, key, world, error : Type} -> {value : key -> Typ
     ReleaseBraidChain {name} {key} {world} {error} {value} ne left middle ->
     ReleaseBraidChain {name} {key} {world} {error} {value} ne middle right ->
     ReleaseBraidChain {name} {key} {world} {error} {value} ne left right
+
+||| Produced route and readiness at the same original cut. The root suffix
+||| shares its exact ordered (name, component) index with the input.
+public export
+record ReleaseReordering {name, key, world, error : Type} {value : key -> Type}
+  (ne : DecEq name) (ke : DecEq key) (owner : name)
+  {ambient : world} {source : Registry name key value world error}
+  {before : List name} (after : List name) {roots : List (name, Component key value world error)}
+  {oldEnd : SystemState name key value world error}
+  (0 original : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source before roots oldEnd) where
+  constructor MkReleaseReordering
+  destination : SystemState name key value world error
+  reorderedRoute : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source after roots destination
+  reorderedRoster : LeafRoster {name} {key} {world} {error} {value} ne owner source after
+  0 actualBraidChain : ReleaseBraidChain {name} {key} {world} {error} {value} ne
+    (releaseRouteTrace original) (releaseRouteTrace reorderedRoute)
