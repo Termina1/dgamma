@@ -45,3 +45,12 @@ export
 actualCanonicalEndpoint = DGamma.L2R33EndpointRelation.extensionalCanonicalEndpoint
   (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.fst originalRoot5Life) (DPair.fst canonicalRoot5Life)
   actualRootEndpointLookup
+
+||| Distinguish the two lists of the constructed endpoint. An empty
+||| historical list is a classification of this endpoint value; pairing
+||| every original generation is a separate occurrence theorem.
+export
+0 actualEndpointWithdrawals :
+  (endpointWithdrawnNames actualCanonicalEndpoint = [], endpointWithdrawnGenerations actualCanonicalEndpoint = [])
+actualEndpointWithdrawals = extensionalWithdrawalLists (fst fixtureDictionaries) (snd fixtureDictionaries)
+  (DPair.fst originalRoot5Life) (DPair.fst canonicalRoot5Life) actualRootEndpointLookup
