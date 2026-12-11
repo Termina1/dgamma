@@ -73,3 +73,8 @@ public export
 0 originalRoot5Life : (end : SystemState Nat Bool (\key => Unit) Unit String **
   EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] (DPair.fst originalRoot4Life) end)
 originalRoot5Life = startRoot5FromFrame (DPair.fst originalRoot4Life) originalRoot4Frame
+
+||| Observe each original final cell and the actual final validity.
+export
+0 originalRoot45Cells : Root45Cells (DPair.fst originalRoot5Life)
+originalRoot45Cells = observeRoot5Life originalRoot4Frame (DPair.snd originalRoot5Life)
