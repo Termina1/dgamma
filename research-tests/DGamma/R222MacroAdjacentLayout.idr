@@ -124,3 +124,34 @@ export
 macroInvertNativeBlockOffset before after coords sameWidth forward offset fits =
   trans (cong (renameBackward coords) (sym (forward offset (replace {p = LT offset} (sym sameWidth) fits))))
     (renameLeftInverse coords (transitionCount (traceBeforeBlock before) + offset))
+
+||| The actual ends of both swapped intervals agree. This derives the
+||| outside suffix boundary from both real native positions and widths.
+export
+0 macroNativeFarCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {leftActor, rightActor : name} ->
+  {first, sourceFinal, reachedFinal : SystemState name key value world error} ->
+  {source : Transitions first sourceFinal} -> {reached : Transitions first reachedFinal} ->
+  (abLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source) ->
+  (abRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source) ->
+  (baRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor reached) ->
+  (baLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor reached) ->
+  (ab : BlockBefore name key world error value nameEq keyEq source leftActor rightActor abLeft abRight) ->
+  (ba : BlockBefore name key world error value nameEq keyEq reached rightActor leftActor baRight baLeft) ->
+  transitionCount (betweenBlocks ab) = 0 -> transitionCount (betweenBlocks ba) = 0 ->
+  transitionCount (traceBeforeBlock abLeft) = transitionCount (traceBeforeBlock baRight) ->
+  actorBlockTransitionCount abLeft = actorBlockTransitionCount baLeft ->
+  actorBlockTransitionCount abRight = actorBlockTransitionCount baRight ->
+  transitionCount (traceBeforeBlock abRight) + actorBlockTransitionCount abRight =
+    transitionCount (traceBeforeBlock baLeft) + actorBlockTransitionCount baLeft
+macroNativeFarCut abLeft abRight baRight baLeft ab ba abGap baGap pre lSize rSize =
+  trans (cong (+ actorBlockTransitionCount abRight) (macroNativeAdjacentCut abLeft abRight ab abGap))
+    (trans (cong2 (+) (cong2 (+) pre lSize) rSize)
+      (trans (swapOffsets (transitionCount (traceBeforeBlock baRight))
+        (actorBlockTransitionCount baLeft) (actorBlockTransitionCount baRight))
+        (cong (+ actorBlockTransitionCount baLeft) (sym (macroNativeAdjacentCut baRight baLeft ba baGap)))))
+  where
+    0 swapOffsets : (p, l, r : Nat) -> (p + l) + r = (p + r) + l
+    swapOffsets p l r = trans (sym (plusAssociative p l r))
+      (trans (cong (p +) (plusCommutative l r)) (plusAssociative p r l))
