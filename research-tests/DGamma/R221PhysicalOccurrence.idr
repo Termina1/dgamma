@@ -163,3 +163,23 @@ r221TransportBackward ab ba rename positions count select target = case r221Occu
             (source ** (sameOrdinal, sameTag)) =>
               (source ** (trans sameOrdinal (trans atSource (cong (renameBackward positions) (trans sameIndex atPhysical))),
                 trans sameTag (trans tags (sym (cong snd payload)))))
+
+||| Reuse the already checked inverse-origin lookup for a forward query.
+||| The image comes from a finite coordinate law, with no birth selector.
+export
+0 r221ForwardFromInverse :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {size : Nat} -> (ab : Transitions first leftEnd) -> (ba : Transitions first rightEnd) ->
+  (rename : Action name key value world error -> Action name key value world error) ->
+  (positions : NameBijection Nat) ->
+  ((slot : Fin size) -> (moved : Fin size ** finToNat moved = renameForward positions (finToNat slot))) ->
+  ((slot : Fin size) ->
+    (R221PhysicalCell ab ba rename positions (renameBackward positions (finToNat slot)),
+     renameForward positions (renameBackward positions (finToNat slot)) = finToNat slot)) ->
+  (slot : Fin size) -> R221PhysicalCell ab ba rename positions (finToNat slot)
+r221ForwardFromInverse ab ba rename positions image select slot = case image slot of
+  (moved ** movedAt) =>
+    replace {p = R221PhysicalCell ab ba rename positions}
+      (trans (cong (renameBackward positions) movedAt) (renameLeftInverse positions (finToNat slot)))
+      (fst (select moved))
