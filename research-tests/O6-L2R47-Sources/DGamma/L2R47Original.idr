@@ -52,3 +52,12 @@ export
 0 originalFinishedChildCells : SiblingFinishedCells (earlyApplicationFinal originalNeutralFinish)
 originalFinishedChildCells = observeSiblingFinish (siblingState 14) (earlyApplicationFinal originalNeutralFinish)
   originalNeutralPair (\_ => Refl)
+
+||| Check both lifecycle actions of the installed original-side Root4
+||| at its own Child3 Finish, independently from the canonical branch.
+public export
+0 originalRoot4Life : (end : SystemState Nat Bool (\key => Unit) Unit String **
+  EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4]
+    (earlyApplicationFinal originalNeutralFinish) end)
+originalRoot4Life = DGamma.L2R37Root4.startSupportedRoot4 (earlyApplicationFinal originalNeutralFinish) originalFinishedChildCells
+  (singletonLeafValid (fst fixtureDictionaries) (snd fixtureDictionaries) originalNeutralPair)
