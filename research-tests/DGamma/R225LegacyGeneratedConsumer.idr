@@ -134,3 +134,39 @@ legacyGeneratedForwardStep {coordinates} step birth =
   case macroForwardBirth identityNameBijection coordinates (macroEdgeOccurrences (cursorLegacyKernel step)) birth of
     (arrived ** (same, tag, stamp)) => MkLegacyGeneratedImage arrived
       (trans same (arrivedOrdinal (toMacroRight (macroEdgeOccurrences (cursorLegacyKernel step)) birth))) tag stamp
+
+||| Fold the real generated image through the certified indexed chain.
+||| Ordinals and stamps refer to the actual intermediate child.
+export
+0 legacyGeneratedForwardChain :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coordinates : NameBijection Nat} ->
+  (run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coordinates) ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert child (ChildOf parent) component) source) ->
+  LegacyGeneratedImage name key world error value (renameForward coordinates) {from = source} {to = target} birth
+legacyGeneratedForwardChain (LegacyMacroDone trace) birth = MkLegacyGeneratedImage birth Refl Refl Refl
+legacyGeneratedForwardChain {name} {key} {world} {error} {value} {source} {target}
+  (LegacyMacroNext {local} {later} {middle} step rest) {child} birth =
+  prepend (legacyGeneratedForwardStep step birth)
+  where
+    0 prepend :
+      (image : LegacyGeneratedImage name key world error value (renameForward local) {from = source} {to = middle} birth) ->
+      LegacyGeneratedImage name key world error value (renameForward (composeNameBijection local later))
+        {from = source} {to = target} birth
+    prepend image = finish image (legacyGeneratedForwardChain rest (returnedChildBirth image))
+      where
+        0 finish :
+          (firstImage : LegacyGeneratedImage name key world error value (renameForward local) {from = source} {to = middle} birth) ->
+          LegacyGeneratedImage name key world error value (renameForward later) {from = middle} {to = target} (returnedChildBirth firstImage) ->
+          LegacyGeneratedImage name key world error value (renameForward (composeNameBijection local later))
+            {from = source} {to = target} birth
+        finish firstImage lastImage = MkLegacyGeneratedImage (returnedChildBirth lastImage)
+          (trans (returnedChildPosition lastImage) (cong (renameForward later) (returnedChildPosition firstImage)))
+          (trans (returnedChildTag lastImage) (returnedChildTag firstImage))
+          (trans (cong (MkRegistrationGeneration child) (cong (renameForward later) (sym (returnedChildPosition firstImage))))
+            (returnedChildStamp lastImage))
