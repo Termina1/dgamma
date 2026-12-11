@@ -102,3 +102,11 @@ export
   map (\(Element hit _) => hit) (markRankedSupport probe ranked seen tested) = seen
 markRankedValue probe ranked Nothing tested = Refl
 markRankedValue probe ranked (Just hit) tested = Refl
+
+||| Readback of the actual ordered scan, ignoring only erased membership.
+export
+0 rankedSupportValue : {payload : Nat -> Type} ->
+  (probe : (actor : Nat) -> Maybe (payload actor)) -> (word : List Nat) ->
+  map (\(Element hit _) => hit) (rankedFirstSupported probe word) =
+  firstSupported probe (rankedActors (rankReleaseWord word))
+rankedSupportValue probe word = markRankedValue probe (rankReleaseWord word) _ Refl
