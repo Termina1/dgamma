@@ -78,3 +78,11 @@ public export
 ReleaseAnchorChoice : {key, world, error : Type} -> {value : key -> Type} ->
   DecEq Nat -> Registry Nat key value world error -> Component key value world error -> List Nat -> Type
 ReleaseAnchorChoice ne source root roster = Subset (DPair Nat (SourceOverlap ne source root)) (\hit => Elem (fst hit) roster)
+
+||| Source-driven choice for one fixed first root. The ranked roster,
+||| not the storage order of bindings or the caller's order, is searched.
+public export
+chooseReleaseAnchor : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (source : Registry Nat key value world error) ->
+  (root : Component key value world error) -> (roster : List Nat) -> Maybe (ReleaseAnchorChoice ne source root roster)
+chooseReleaseAnchor ne ke source root roster = rankedFirstSupported (sourceOverlapAt ne ke source root) roster
