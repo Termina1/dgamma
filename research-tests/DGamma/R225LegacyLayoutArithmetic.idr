@@ -66,3 +66,23 @@ legacyBlockCount block = trans (cong transitionCount (sym (blockDecomposition bl
       (cong S (o19TransitionCountAppend (blockBody block) (traceAfterBlock block))))
       (plusAssociative (transitionCount (traceBeforeBlock block)) (actorBlockTransitionCount block)
         (transitionCount (traceAfterBlock block)))))
+
+||| Equal full width and the actual common far cut imply equal suffix
+||| widths. No free suffix-length assumption enters the cursor producer.
+export
+0 legacySuffixCount :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {a, b : name} ->
+  {first, sourceLast, reachedLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {reached : Transitions first reachedLast} ->
+  (oldLast : LocatedOpenEpisodeBlock name key world error value nameEq keyEq a source) ->
+  (newLast : LocatedOpenEpisodeBlock name key world error value nameEq keyEq b reached) ->
+  transitionCount source = transitionCount reached ->
+  (transitionCount (traceBeforeBlock oldLast) + actorBlockTransitionCount oldLast) =
+    (transitionCount (traceBeforeBlock newLast) + actorBlockTransitionCount newLast) ->
+  transitionCount (traceAfterBlock oldLast) = transitionCount (traceAfterBlock newLast)
+legacySuffixCount oldLast newLast widthEqual sameEnd =
+  plusLeftCancel (transitionCount (traceBeforeBlock oldLast) + actorBlockTransitionCount oldLast)
+    (transitionCount (traceAfterBlock oldLast)) (transitionCount (traceAfterBlock newLast))
+    (trans (sym (legacyBlockCount oldLast)) (trans widthEqual (trans (legacyBlockCount newLast)
+      (cong (+ transitionCount (traceAfterBlock newLast)) (sym sameEnd)))))
