@@ -1,0 +1,43 @@
+module DGamma.R228RootRemoveSquare
+
+import DGamma.Core
+import DGamma.CP3
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4DeletionCommuteCore
+import DGamma.CP4DeletionSelectedForeignOrchestration
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.R227AttachedFirstSource
+import DGamma.R228RootControlCut
+import DGamma.R228RootControlLicense
+import DGamma.R228RootRemoveAlgebra
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| The actual removed binding is a child, so this removal is an internal
+||| edge on this very trace. Different owners alone would not ensure this.
+public export
+0 childRemoveNotRootInput :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (removed, parent : name) ->
+  {before, afterState : SystemState name key value world error} ->
+  (step : Transition before afterState) -> transitionAction step = ORemove removed ->
+  (child : Fiber name key value world error) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} removed (registry before) = Just child ->
+  fiberParent child = ChildOf parent -> RootOrchestrationStep nameEq step -> Void
+childRemoveNotRootInput nameEq removed parent step labelled child found attached (RootInsertStep other) =
+  case trans (sym labelled) other of Refl impossible
+childRemoveNotRootInput nameEq removed parent step labelled child found attached (RootRetireStep old other parentIsRoot action) =
+  case trans (sym labelled) action of Refl impossible
+childRemoveNotRootInput nameEq removed parent step labelled child found attached (RootRemoveStep old other parentIsRoot action) =
+  case trans (sym labelled) action of
+    Refl => case justInjective (trans (sym found) other) of
+      Refl => case trans (sym attached) parentIsRoot of Refl impossible
