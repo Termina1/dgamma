@@ -70,3 +70,22 @@ rootCutAbsent {name} {key} {world} {error} {value} nameEq root
     consume Nothing _ = Refl
     consume (Just fiber) checked = void (lookupNothingNotElem @{nameEq} root source absent
       (covers root (lookupJustElem @{nameEq} root target fiber checked)))
+
+||| Derive the full target scan from declaration coverage, not from checked replay.
+export
+0 rootCutDisjoint :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (keyEq : DecEq key) -> (provision : CoeffectSpec key) -> (source, target : Registry name key value world error) ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} provision (bindings source) = True ->
+  ((entry : Binding name (FiberAt name key value world error)) -> Elem entry (bindings target) ->
+    (original : Binding name (FiberAt name key value world error) ** (Elem original (bindings source),
+      rootEntryProvision {name} {key} {world} {error} {value} entry = rootEntryProvision {name} {key} {world} {error} {value} original))) ->
+  provisionsDisjointFrom {name} {key} {value} {world} {error} @{keyEq} provision (bindings target) = True
+rootCutDisjoint {name} {key} {world} {error} {value} keyEq provision source target original covers =
+  rootGuardForEntries {name} {key} {world} {error} {value} keyEq provision (bindings target) readEntry
+  where
+    0 readEntry : (entry : Binding name (FiberAt name key value world error)) -> Elem entry (bindings target) -> not (provisionOverlap @{keyEq} provision (rootEntryProvision {name} {key} {world} {error} {value} entry)) = True
+    readEntry entry occurrence = case covers entry occurrence of
+      (old ** (oldMember, same)) =>
+        replace {p = \declared => not (provisionOverlap @{keyEq} provision declared) = True}
+          (sym same) (rootGuardAtEntry {name} {key} {world} {error} {value} keyEq provision (bindings source) old oldMember original)
