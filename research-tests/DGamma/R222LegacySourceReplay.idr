@@ -66,3 +66,22 @@ macroLegacyBlocks {name} (a :: rest) pick = case macroLegacyBody (blockActorOnly
       (n : name) -> (at : Elem n (a :: rest)) -> LegacyActorOnly n (blockBody (pick n at))
     select headOnly tailOnly _ Here = headOnly
     select headOnly tailOnly n (There at) = tailOnly n at
+
+||| A source-driven, legacy-restricted native replay branch. No reached
+||| trace, layout, or endpoint is an argument. This constructs the existing
+||| honest local chain, not a nominal replacement for the macro boundary.
+export
+0 macroLegacyReplay : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (sourceOrder : List name) -> {targetOrder : List name} ->
+  (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {first, end : SystemState name key value world error} -> (source : Transitions first end) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (invariants : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks invariants) ->
+  Maybe (OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks invariants safety)
+macroLegacyReplay nameEq keyEq protocol sourceOrder swap source blocks invariants unique safety =
+  case macroLegacyBlocks sourceOrder (decomposedBlock blocks) of
+    Nothing => Nothing
+    Just legacy => Just (o19ActualOperationalBlockSwap nameEq keyEq protocol swap source blocks invariants safety unique legacy)
