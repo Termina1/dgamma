@@ -5,6 +5,7 @@ import DGamma.CP3
 import DGamma.Metatheory
 import DGamma.Section3Example
 import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5ConfluenceRenamingCompositionSpike
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import DGamma.R213TwoProvisionBlocks
@@ -181,3 +182,30 @@ record MacroBoundaryBirths
        transitionTag (locatedTransition arrived) = transitionTag (locatedTransition born),
        generationBackward (macroGenerationMap names coords) (locatedRegistrationGeneration born) =
          locatedRegistrationGeneration arrived))
+
+||| Original AB to the actual evaluated BA: compose the independently
+||| certified old macro with fresh same-slot transport to the computed run.
+||| Both typed birth functions use the composed returned occurrences;
+||| external inputs remain literal via the kernel's separate field.
+export
+0 r223R214ComputedBirthBoundary : MacroBoundaryBirths Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (composeNameBijection r220NameSwap identityNameBijection)
+  (composeNameBijection r220PositionSwap identityNameBijection)
+  (licensedTrace r213PairPlan) (alignedReplayTrace (returnedReplay r223R214DisciplinedReplay))
+r223R214ComputedBirthBoundary = attach (macroBoundaryCompose
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  r220NameSwap identityNameBijection r220PositionSwap identityNameBijection
+  r223R214ReferenceBoundary (lockstepMacroBoundary (the (DecEq Nat) %search)
+    (the (DecEq ToyKey) %search) (returnedLockstep r223R214DisciplinedReplay)))
+  where
+    0 attach : {l, r : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      {left : Transitions (r213PairCut 0) l} -> {right : Transitions (r213PairCut 0) r} ->
+      {names : NameBijection Nat} -> {coords : NameBijection Nat} ->
+      (kernel : MacroBoundaryKernel Nat ToyKey ToyRuntime String ToyValue
+        (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) names coords left right) ->
+      MacroBoundaryBirths Nat ToyKey ToyRuntime String ToyValue
+        (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) names coords left right
+    attach {names} {coords} kernel = MkMacroBoundaryBirths kernel
+      (macroForwardBirth names coords (macroEdgeOccurrences kernel))
+      (macroBackwardBirth names coords (macroEdgeOccurrences kernel))
