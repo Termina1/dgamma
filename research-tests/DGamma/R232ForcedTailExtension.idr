@@ -169,3 +169,75 @@ rebuildLocatedWithControls {name} {key} {world} {error} {value} {nameEq} {keyEq}
     dropOutside NoTransitions suffix outside = outside
     dropOutside (MoreTransitions step later) suffix (NoLifecycleByStep _ _ _ outside) =
       dropOutside later suffix outside
+
+||| Promote a locally bundled, still-present root's consecutive controls
+||| from the very suffix of a located block. Use this at the rightmost
+||| selected block, or separately prove that there is no overlap with a later
+||| selection. No reached run, replacement block or repaired grammar is input.
+public export
+0 growLocatedThroughDisposal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, root : name) ->
+  Not (owner = root) ->
+  {initial, final, middle, end, coreEnd : SystemState name key value world error} ->
+  {global : Transitions initial final} ->
+  (old : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner global) ->
+  (core : Transitions (blockStart old) coreEnd) -> ActorLifecycleCore nameEq owner core ->
+  (tape : Transitions coreEnd (blockEnd old)) ->
+  (grammar : OrderedForcedRootBundle nameEq owner core [] tape) ->
+  blockBody old = appendTransitions core tape ->
+  Elem root (forcedHistoryAtEnd [] grammar) ->
+  (fiber : Fiber name key value world error) ->
+  lookupFiber @{nameEq} root (registry (blockEnd old)) = Just fiber ->
+  fiberParent fiber = Root ->
+  (retireTag, removeTag : RuleTag) ->
+  (retireChecked : checkedApplyAction @{nameEq} @{keyEq} (ORetire root) (blockEnd old) = Just (retireTag, middle)) ->
+  (removeChecked : checkedApplyAction @{nameEq} @{keyEq} (ORemove root) middle = Just (removeTag, end)) ->
+  (rest : Transitions end final) ->
+  MoreTransitions (Fired nameEq keyEq (ORetire root) retireTag retireChecked)
+    (MoreTransitions (Fired nameEq keyEq (ORemove root) removeTag removeChecked) rest) = traceAfterBlock old ->
+  (LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner global,
+   lookupFiber @{nameEq} root (registry middle) = Just (retireFiber fiber),
+   lookupFiber {name} {key} {value} {world} {error} @{nameEq} root (registry end) = Nothing)
+growLocatedThroughDisposal {name} {key} {world} {error} {value} nameEq keyEq owner root distinct
+  {final} {middle} {end} old core coreGrammar tape grammar oldBody member fiber found rooted
+  retireTag removeTag retireChecked removeChecked rest split =
+  (rebuildLocatedWithControls old added rest split
+    (InstalledStep (ORetire root) retireTag retireChecked (MoreTransitions removeEdge NoTransitions) installedBefore
+      (InstalledStep (ORemove root) removeTag removeChecked NoTransitions (fst retirement) (InstalledEnd (fst removal))))
+    expanded,
+   snd retirement, snd removal)
+  where
+    retireEdge : Transition (blockEnd old) middle
+    retireEdge = Fired nameEq keyEq (ORetire root) retireTag retireChecked
+
+    removeEdge : Transition middle end
+    removeEdge = Fired nameEq keyEq (ORemove root) removeTag removeChecked
+
+    added : Transitions (blockEnd old) end
+    added = MoreTransitions retireEdge (MoreTransitions removeEdge NoTransitions)
+
+    0 installedBefore : installedAt @{nameEq} owner (blockEnd old) = True
+    installedBefore = installedAtTraceEnd (blockBodyInstalled old)
+
+    0 retirement : (installedAt @{nameEq} owner middle = True,
+      lookupFiber @{nameEq} root (registry middle) = Just (retireFiber fiber))
+    retirement = retireKeepsOwnerAndRoot nameEq keyEq owner root distinct (blockEnd old) middle
+      fiber found installedBefore retireTag retireChecked
+
+    0 removal : (installedAt @{nameEq} owner end = True,
+      lookupFiber {name} {key} {value} {world} {error} @{nameEq} root (registry end) = Nothing)
+    removal = removeKeepsOwner nameEq keyEq owner root distinct middle end (fst retirement) removeTag removeChecked
+
+    0 attached : OrderedForcedRootBundle nameEq owner core (forcedHistoryAtEnd [] grammar) added
+    attached = ForcedBundleRetire root fiber retireEdge (MoreTransitions removeEdge NoTransitions)
+      member found rooted Refl
+      (ForcedBundleRemove root (retireFiber fiber) removeEdge NoTransitions member (snd retirement)
+        (trans (fiberParentRetireHint fiber) rooted) Refl ForcedBundleEnd)
+
+    0 expanded : ActorLifecycleOnly nameEq owner (appendTransitions (blockBody old) added)
+    expanded = replace {p = ActorLifecycleOnly nameEq owner}
+      (trans (sym (appendTransitionsAssociative core tape added))
+             (cong (\body => appendTransitions body added) (sym oldBody)))
+      (ActorWithForcedRoots core coreGrammar (appendTransitions tape added)
+        (appendForcedControls added [] grammar attached))
