@@ -156,3 +156,12 @@ canonicalSiblingCutCells n = sym (extensionalLookup
     0 observed : (result : CanonicalReleaseReturn siblingReadySource) ->
       runtimeSnapshot (siblingState 14) = runtimeSnapshot (canonicalDestination siblingReadySource result)
     observed (_ ** native) = snd (normalizedObservations native)
+
+||| The actual Finish grants an active Child3@parent0 and frames every
+||| foreign binding; the snapshot comparison is only at its prior cut.
+export
+0 canonicalFinishedCells : SiblingFinishedCells
+  (earlyApplicationFinal canonicalNeutralFinish)
+canonicalFinishedCells = observeSiblingFinish (canonicalDestination siblingReadySource siblingReturned)
+  (earlyApplicationFinal canonicalNeutralFinish)
+  canonicalNeutralLife canonicalSiblingCutCells
