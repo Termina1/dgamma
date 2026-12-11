@@ -173,3 +173,25 @@ export
   {newEnd, oldEnd, newStart, oldStart : Nat} ->
   newEnd = oldEnd -> newStart = oldStart -> LTE oldEnd oldStart -> LTE newEnd newStart
 contextRewriteBounds Refl Refl ordered = ordered
+
+||| Compose real physical order through an intermediate window on the same trace.
+export
+0 contextJoinBlockOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {early, middleActor, late : name} ->
+  {first, finalState : SystemState name key value world error} -> (trace : Transitions first finalState) ->
+  (a : LocatedOpenEpisodeBlock name key world error value nameEq keyEq early trace) ->
+  (b : LocatedOpenEpisodeBlock name key world error value nameEq keyEq middleActor trace) ->
+  (c : LocatedOpenEpisodeBlock name key world error value nameEq keyEq late trace) ->
+  BlockBefore name key world error value nameEq keyEq trace early middleActor
+    a b ->
+  BlockBefore name key world error value nameEq keyEq trace middleActor late
+    b c ->
+  BlockBefore name key world error value nameEq keyEq trace early late
+    a c
+contextJoinBlockOrder trace a b c ab bc =
+  o19BlockBeforeByCount trace a c
+    (transitive (o19OrderedBoundaryLTE trace a b ab)
+      (transitive (replace {p = LTE (transitionCount (traceBeforeBlock b))}
+        (sym (o19PrefixThroughCount b)) (lteAddRight (transitionCount (traceBeforeBlock b))))
+        (o19OrderedBoundaryLTE trace b c bc)))
