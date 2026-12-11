@@ -55,3 +55,21 @@ firstSupportedComplete {payload} probe (head :: tail) actor member exists = atHe
     atHead (Just _) tested _ _ _ = rewrite tested in ItIsJust
     atHead Nothing tested _ Here supported = absurd (replace {p = IsJust} tested supported)
     atHead Nothing tested query (There later) supported = rewrite tested in firstSupportedComplete probe tail query later supported
+
+||| With two-way membership and distinctness, independently ranking the
+||| input words computes the same physical list of actor identifiers.
+export
+0 rankedSourceWordsAgree : (left, right : List Nat) ->
+  (0 uniqueL : DistinctReleaseWord left) -> (0 uniqueR : DistinctReleaseWord right) ->
+  (0 intoRight : (actor : Nat) -> (0 present : Elem actor left) -> Elem actor right) ->
+  (0 intoLeft : (actor : Nat) -> (0 present : Elem actor right) -> Elem actor left) ->
+  rankedActors (rankReleaseWord left) = rankedActors (rankReleaseWord right)
+rankedSourceWordsAgree left right uniqueL uniqueR intoRight intoLeft =
+  rankedDistinctUnique (rankedActors (rankReleaseWord left)) (rankedActors (rankReleaseWord right))
+    (rankedWitness (rankReleaseWord left)) (rankedWitness (rankReleaseWord right))
+    (orderPreservesDistinct (rankProgram (rankReleaseWord left)) uniqueL)
+    (orderPreservesDistinct (rankProgram (rankReleaseWord right)) uniqueR)
+    (\actor, present => returnedOrderMember (rankProgram (rankReleaseWord right))
+      (intoRight actor (originalOrderMember (rankProgram (rankReleaseWord left)) present)))
+    (\actor, present => returnedOrderMember (rankProgram (rankReleaseWord left))
+      (intoLeft actor (originalOrderMember (rankProgram (rankReleaseWord right)) present)))
