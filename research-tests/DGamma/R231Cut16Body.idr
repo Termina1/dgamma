@@ -80,3 +80,15 @@ export
 0 cut16RightNoLater : NoLifecycleBy 0 cut16RightSuffix
 cut16RightNoLater = NoLifecycleByStep _ _ (\life => case life of Refl impossible)
   (NoLifecycleByStep _ _ (\life => case life of Refl impossible) NoLifecycleByEnd)
+
+||| Third nominated view of the same right episode on the same global run.
+||| Its actual opening and core are unchanged; its boundary is cut 16.
+public export
+0 cut16RightBlock : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 (licensedTrace r213PairPlan)
+cut16RightBlock = MkLocatedOpenEpisodeBlock (r213PairCut 10) (r213PairCut 11) (r213PairCut 16)
+  (traceBeforeBlock r213PairRightBlock) (blockOpening r213PairRightBlock)
+  (appendTransitions (licensedTrace r213PairRightCore) cut16RightFirst) cut16RightInstalled
+  (ActorWithForcedRoots (licensedTrace r213PairRightCore) (fst r213PairRightGrammar) cut16RightFirst cut16RightGrammar)
+  cut16RightSuffix (noEarlierLifecycle r213PairRightBlock) cut16RightNoLater
+  (blockActiveAtFinal r213PairRightBlock) Refl
