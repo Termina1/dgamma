@@ -84,3 +84,44 @@ public export
 finishEmptyRawFromSnapshot nameEq keyEq actor ambient opened reader parent table view found resolved =
   rewrite found in rewrite resolved in
     rewrite trans (viewEqSameNameList nameEq view view) (sameNameListReflexive nameEq (DGamma.Calculus.viewProviders view)) in Refl
+
+||| From a native Begin on the earlier branch, derive native Finish with
+||| the exact active row. No subsequent evaluator success is input here.
+public export
+0 finishAfterObservedSnapshot :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  (reader : Component key value world error) -> (parent : Parent name) ->
+  (table : OwnedTable key value (componentProvisions reader)) ->
+  (view : View name (dependencies (componentDependencies reader))) ->
+  componentProgram reader = [] ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor source =
+    Just (MkFiber {name} {key} {value} {world} {error} reader parent False table (Inactive Nothing)) ->
+  resolveView {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (dependencies (componentDependencies reader)) source = Just view ->
+  (opening : BeginStep {name} {key} {value} {world} {error} nameEq keyEq actor (MkSystemState {name} {key} {value} {world} {error} ambient source)
+    (MkSystemState {name} {key} {value} {world} {error} ambient (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor
+      (MkFiber {name} {key} {value} {world} {error} reader parent False table (Reloading (componentProgram reader) id view)) source))) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor)
+    (MkSystemState {name} {key} {value} {world} {error} ambient (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor
+      (MkFiber {name} {key} {value} {world} {error} reader parent False table (Reloading (componentProgram reader) id view)) source)) =
+    Just (LFinishTag, MkSystemState {name} {key} {value} {world} {error} ambient (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor
+      (MkFiber {name} {key} {value} {world} {error} reader parent False table (Active id view)) (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor
+        (MkFiber {name} {key} {value} {world} {error} reader parent False table (Reloading (componentProgram reader) id view)) source)))
+finishAfterObservedSnapshot {name} {key} {world} {error} {value} nameEq keyEq actor ambient source reader parent table view empty found resolved opening =
+  checkRawAtExactEndpoint nameEq keyEq (LAdvance actor) LFinishTag
+    (MkSystemState {name} {key} {value} {world} {error} ambient opened)
+    (MkSystemState {name} {key} {value} {world} {error} ambient (replaceBinding @{nameEq} {value = FiberAt name key value world error} actor (MkFiber {name} {key} {value} {world} {error} reader parent False table (Active id view)) opened))
+    (checkedActionTargetValid nameEq keyEq (LBegin actor) (MkSystemState {name} {key} {value} {world} {error} ambient source)
+      (MkSystemState {name} {key} {value} {world} {error} ambient opened) LBeginTag (beginEquation opening))
+    (finishEmptyRawFromSnapshot nameEq keyEq actor ambient opened reader parent table view
+      (replace {p = \program => lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor opened =
+        Just (MkFiber {name} {key} {value} {world} {error} reader parent False table (Reloading program id view))} empty
+        (emptyNeighborReplacementFound nameEq actor (MkFiber {name} {key} {value} {world} {error} reader parent False table (Inactive Nothing))
+          (MkFiber {name} {key} {value} {world} {error} reader parent False table (Reloading (componentProgram reader) id view)) source found))
+      (trans (reloadKeepsResolver nameEq keyEq (dependencies (componentDependencies reader))
+        actor reader parent table view source found) resolved))
+  where
+    0 opened : Registry name key value world error
+    opened = replaceBinding @{nameEq} {value = FiberAt name key value world error} actor (MkFiber {name} {key} {value} {world} {error} reader parent False table (Reloading (componentProgram reader) id view)) source
