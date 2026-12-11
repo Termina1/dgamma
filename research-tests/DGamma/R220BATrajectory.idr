@@ -534,3 +534,36 @@ r220PairAt = select
     select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))) (FS (FS (FS (FS (FS (FS (FS FZ))))))) Refl Refl Refl Refl
     select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))))) (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) Refl Refl Refl Refl
     select (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))))) = fuse (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))))) (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) Refl Refl Refl Refl
+
+||| Every native BA slot is represented by the one forward pairing at its
+||| exact inverse index. Expose both the existing dependent occurrence pair
+||| and the scalar proof that its target coordinate is this requested slot.
+||| No reassembly of the physical occurrence proof during serialization.
+export
+0 r220TargetOrigin : (q : Fin 18) ->
+  (r220PhysicalPair (renameBackward r220PositionSwap (finToNat q)),
+   renameForward r220PositionSwap (renameBackward r220PositionSwap (finToNat q)) = finToNat q)
+r220TargetOrigin q = case preimage q of
+  (p ** exact) =>
+    (replace {p = r220PhysicalPair} exact (r220PairAt p),
+     renameRightInverse r220PositionSwap (finToNat q))
+  where
+    0 preimage : (q : Fin 18) -> (p : Fin 18 ** finToNat p = renameBackward r220PositionSwap (finToNat q))
+    preimage FZ = (FZ ** Refl)
+    preimage (FS FZ) = ((FS FZ) ** Refl)
+    preimage (FS (FS FZ)) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) ** Refl)
+    preimage (FS (FS (FS FZ))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) ** Refl)
+    preimage (FS (FS (FS (FS FZ)))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS FZ))))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS FZ)))))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS FZ))))))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))) = ((FS (FS FZ)) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))) = ((FS (FS (FS FZ))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))) = ((FS (FS (FS (FS FZ)))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))) = ((FS (FS (FS (FS (FS FZ))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))) = ((FS (FS (FS (FS (FS (FS FZ)))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))) = ((FS (FS (FS (FS (FS (FS (FS FZ))))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))))))))))) = ((FS (FS (FS (FS (FS (FS (FS (FS FZ)))))))) ** Refl)
+    preimage (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))))))))))) = ((FS (FS (FS (FS (FS (FS (FS (FS (FS FZ))))))))) ** Refl)
