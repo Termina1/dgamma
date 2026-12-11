@@ -61,3 +61,18 @@ public export
 pairLegacyBodies _ _ _ _ input actor member =
   legacyBodyFromSyntax (blockActorOnly (decomposedBlock (pairSourceBlocks input) actor member))
     (pairSourceLegacySyntax input actor member)
+
+||| The exact cursor computed from the existing authentic Cartesian producer.
+public export
+0 pairActualCursor :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {left, right : name} -> {initial, sourceLast : SystemState name key value world error} ->
+  (source : Transitions initial sourceLast) ->
+  (input : LegacyPairSource name key world error value nameEq keyEq protocol left right source) ->
+  O19ReachedCursor name key world error value protocol nameEq keyEq source
+pairActualCursor nameEq keyEq protocol {left} {right} source input =
+  columnCursor (o19CartesianActualBlocks nameEq keyEq protocol (swapOnlyPair left right (pairDistinct input)) source
+    (pairSourceBlocks input) (pairSourcePremises input) (pairSourceSafety input) (pairSourceUnique input)
+    (pairLegacyBodies nameEq keyEq protocol source input left (safetyLeftInOrder (pairSourceSafety input)))
+    (pairLegacyBodies nameEq keyEq protocol source input right (safetyRightInOrder (pairSourceSafety input))))
