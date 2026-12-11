@@ -51,3 +51,30 @@ record DisciplinedReplay
   0 isComputedReplay : macroReplayRequestsAligned nameEq keyEq first requests = Just returnedReplay
   0 returnedLockstep : NativeLockstep reference (alignedReplayTrace returnedReplay)
   0 returnedDiscipline : RegistrationDiscipline protocol nameEq (alignedReplayTrace returnedReplay)
+
+||| Use a successful endpoint observation to eliminate Nothing. Then index
+||| the registration discipline by that very result, not a reference trace.
+export
+0 disciplineComputedReplay :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, referenceEnd : SystemState name key value world error} ->
+  (reference : Transitions first referenceEnd) ->
+  AlignedTransitions name key world error value nameEq keyEq reference ->
+  RegistrationDiscipline protocol nameEq reference ->
+  (requests : List (Action name key value world error)) -> macroNativeWord reference = requests ->
+  (observed : Maybe (MacroAlignedReplay name key world error value nameEq keyEq first requests)) ->
+  macroReplayRequestsAligned nameEq keyEq first requests = observed ->
+  map alignedReplayEnd observed = Just referenceEnd ->
+  DisciplinedReplay name key world error value protocol nameEq keyEq reference requests
+disciplineComputedReplay protocol nameEq keyEq reference aligned discipline requests word Nothing computed success =
+  case success of Refl impossible
+disciplineComputedReplay protocol nameEq keyEq reference aligned discipline requests word (Just reached) computed success =
+  finish (lockstepFromAlignedWord nameEq keyEq aligned (alignedReplayDictionaries reached)
+    (trans word (sym (alignedReplayExactWord reached))))
+  where
+    0 finish : NativeLockstep reference (alignedReplayTrace reached) ->
+      DisciplinedReplay name key world error value protocol nameEq keyEq reference requests
+    finish paired = MkDisciplinedReplay reached computed paired
+      (lockstepRegistrationDiscipline protocol nameEq paired discipline)
