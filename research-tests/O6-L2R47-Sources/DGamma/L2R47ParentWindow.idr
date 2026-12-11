@@ -83,3 +83,19 @@ public export
 0 parentOnReturnedBase : RootTailAttachment Nat Bool Unit String (\key => Unit)
   (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
 parentOnReturnedBase = attachParentOnRoute siblingBARoute parentActiveOnReturn
+
+||| Extend just the post-window of an already attached parent by the
+||| real three foreign lives. Preserve the past, opening and body.
+public export
+0 nativeParentExtension : {0 first, cut, finished3, finished4, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 past : Transitions first cut} ->
+  (old : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 past) ->
+  (tail3 : Transitions cut finished3) -> (tail4 : Transitions finished3 finished4) -> (tail5 : Transitions finished4 end) ->
+  (0 absent : NoLifecycleBy 0 (appendTransitions tail3 (appendTransitions tail4 tail5))) ->
+  (0 active : supportedActiveAt @{fst fixtureDictionaries} 0 end = True) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0
+    (appendTransitions (appendTransitions (appendTransitions past tail3) tail4) tail5)
+nativeParentExtension {past} old tail3 tail4 tail5 absent active =
+  extendLocatedWindow old (appendTransitions tail3 (appendTransitions tail4 tail5))
+    (sym (trans (appendTransitionsAssociative (appendTransitions past tail3) tail4 tail5)
+      (appendTransitionsAssociative past tail3 (appendTransitions tail4 tail5)))) absent active
