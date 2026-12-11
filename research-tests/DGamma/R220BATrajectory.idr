@@ -305,3 +305,21 @@ r220EndpointTables 4 k = Refl
 r220EndpointTables 5 k = Refl
 r220EndpointTables 6 k = Refl
 r220EndpointTables (S (S (S (S (S (S (S n))))))) k = Refl
+
+||| The two actual reached roots are active with related accumulators and
+||| equal empty views; every other lookup is absent under the very same map.
+public export
+0 r220EndpointControls : (n : Nat) -> MaybeFiberRelatedBy
+  {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String} r220NameSwap
+  (lookupFiber @{the (DecEq Nat) %search} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String} n (registry (r213PairCut 18)))
+  (lookupFiber @{the (DecEq Nat) %search} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String} (renameForward r220NameSwap n) (registry (fst r220BAPlan)))
+r220EndpointControls 0 = RenamedPresent (RenamedFibers Root Root False False _ _ _ _ RootsRelated Refl
+  (RenamedActive {error = String} (\input => MkLocalStateRuntimeRelated Refl Refl) Refl))
+r220EndpointControls 1 = RenamedAbsent
+r220EndpointControls 2 = RenamedAbsent
+r220EndpointControls 3 = RenamedAbsent
+r220EndpointControls 4 = RenamedPresent (RenamedFibers Root Root False False _ _ _ _ RootsRelated Refl
+  (RenamedActive {error = String} (\input => MkLocalStateRuntimeRelated Refl Refl) Refl))
+r220EndpointControls 5 = RenamedAbsent
+r220EndpointControls 6 = RenamedAbsent
+r220EndpointControls (S (S (S (S (S (S (S n))))))) = RenamedAbsent
