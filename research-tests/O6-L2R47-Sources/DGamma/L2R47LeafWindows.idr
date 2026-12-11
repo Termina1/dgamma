@@ -31,6 +31,7 @@ import DGamma.L2R45Source
 import DGamma.L2R45Call
 import DGamma.L2R45Survivor
 import DGamma.L2R45Roots
+import DGamma.L2R33LeafBlocks
 import DGamma.L2R27Program
 import DGamma.L2R36SiblingCells
 import DGamma.L2R38Root4Frame
@@ -84,3 +85,25 @@ nativeRoot5Window past life before installed5 active5 = reframePhysicalBlock
       (run : Transitions a b) -> appendTransitions run NoTransitions = run
     appendEnd NoTransitions = Refl
     appendEnd (MoreTransitions step rest) = cong (MoreTransitions step) (appendEnd rest)
+
+||| The last window starts after the actual Root4 Finish, not at an
+||| expected endpoint. The absence proofs follow the three real pieces.
+public export
+0 returnedRoot5Window : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 5 canonicalRootsTape
+returnedRoot5Window = nativeRoot5Window (appendTransitions canonicalChildTape
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life)))
+  (DPair.snd canonicalRoot5Life) noEarly (snd (finalRosterActivity 5 (There (There (There Here)))))
+  (fst (finalRosterActivity 5 (There (There (There Here)))))
+  where
+    0 distinct0 : Not (the Nat 5 = 0)
+    distinct0 Refl impossible
+    0 distinct3 : Not (the Nat 5 = 3)
+    distinct3 Refl impossible
+    0 distinct4 : Not (the Nat 5 = 4)
+    distinct4 Refl impossible
+    0 noEarly : NoLifecycleBy 5 (appendTransitions canonicalChildTape
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life)))
+    noEarly = appendNoActorLife (appendNoActorLife (noEarlyOnReturnedRoute 5 distinct0)
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (noActorInOnly distinct3) canonicalNeutralLife))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (noActorInOnly distinct4) (DPair.snd canonicalRoot4Life))
