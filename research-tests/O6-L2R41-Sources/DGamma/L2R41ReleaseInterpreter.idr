@@ -64,3 +64,38 @@ record ReleaseReordering {name, key, world, error : Type} {value : key -> Type}
   reorderedRoster : LeafRoster {name} {key} {world} {error} {value} ne owner source after
   0 actualBraidChain : ReleaseBraidChain {name} {key} {world} {error} {value} ne
     (releaseRouteTrace original) (releaseRouteTrace reorderedRoute)
+
+||| A finite script drives native replay. Rotation uses deferRelease;
+||| under-head uses the original checked head and its Preservation result;
+||| sequencing consumes the actual output route and rebuilt source roster.
+export
+0 interpretReleaseOrder : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (ambient : world) ->
+  (source : Registry name key value world error) -> {before, after : List name} ->
+  {roots : List (name, Component key value world error)} -> {oldEnd : SystemState name key value world error} ->
+  ReleaseOrder before after ->
+  (original : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source before roots oldEnd) ->
+  (roster : LeafRoster {name} {key} {world} {error} {value} ne owner source before) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  ReleaseReordering {name} {key} {world} {error} {value} ne ke owner {ambient} {source} {before} after {roots} {oldEnd} original
+interpretReleaseOrder ne ke owner ambient source (OrderIdentity _) original roster valid =
+  MkReleaseReordering _ original roster (KeepRoute (releaseRouteTrace original))
+interpretReleaseOrder ne ke owner ambient source (OrderRotate a rest) original (LeafRosterMore first fresh others) valid =
+  case deferRelease ne ke owner ambient source a rest original first others fresh valid of
+    (end ** route ** braid) => MkReleaseReordering end route (snocReadyRoster others first fresh) (BraidMove (length rest) braid)
+interpretReleaseOrder ne ke owner ambient source (OrderBelow a move) (ReleaseStep _ checked tail)
+    (LeafRosterMore first fresh others) valid =
+  case interpretReleaseOrder ne ke owner ambient (deleteBinding @{ne} a source) move tail
+    (rosterAfterDelete ne owner a source fresh others)
+    (checkedActionTargetValid ne ke (ORemove a) (MkSystemState ambient source)
+      (MkSystemState ambient (deleteBinding @{ne} a source)) ORemoveTag checked) of
+    MkReleaseReordering end route nextRoster chain =>
+      MkReleaseReordering end (ReleaseStep a checked route)
+        (LeafRosterMore first (\member => fresh (originalOrderMember move member)) (reorderReadyRoster move others))
+        (BraidBelow (Fired ne ke (ORemove a) ORemoveTag checked) chain)
+interpretReleaseOrder ne ke owner ambient source (OrderThen first next) original roster valid =
+  case interpretReleaseOrder ne ke owner ambient source first original roster valid of
+    MkReleaseReordering _ route1 roster1 chain1 =>
+      case interpretReleaseOrder ne ke owner ambient source next route1 roster1 valid of
+        MkReleaseReordering end route2 roster2 chain2 =>
+          MkReleaseReordering end route2 roster2 (ChainMoves chain1 chain2)
