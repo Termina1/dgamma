@@ -49,3 +49,10 @@ export
 childFinishInstalled = snd (activeInstalledAtFromCell (fst fixtureDictionaries) 3 (earlyApplicationFinal canonicalNeutralFinish)
   (setFiberLifecycle (freshFiber (siblingProgram []) (ChildOf 0)) (Active id EmptyView))
   (finishedChildCell canonicalFinishedCells) Refl)
+
+||| Root4's own checked Finish cell is installed before Root5 begins.
+export
+0 root4FinishInstalled : installedAt @{fst fixtureDictionaries} 4 (DPair.fst canonicalRoot4Life) = True
+root4FinishInstalled = snd (activeInstalledAtFromCell (fst fixtureDictionaries) 4 (DPair.fst canonicalRoot4Life)
+  (setFiberLifecycle (freshFiber (anchorComponent True) Root) (Active id EmptyView))
+  (root4CheckedActive canonicalRoot4Frame) Refl)
