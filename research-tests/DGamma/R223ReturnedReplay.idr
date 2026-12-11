@@ -98,3 +98,19 @@ replayDisciplineFromReference protocol nameEq keyEq {first} reference aligned di
     (macroReplayRequestsAligned nameEq keyEq first requests) Refl
     (trans (cong (\script => map alignedReplayEnd (macroReplayRequestsAligned nameEq keyEq first script)) (sym word))
       (r222AlignedInterpreterReaches nameEq keyEq reference aligned))
+
+||| The exact aligned replay called on the original R214 blocks' request
+||| word now has its own discipline. R222's P26 certifies success. The prior
+||| BA is independent reference evidence, never an input to the evaluator.
+export
+0 r223R214DisciplinedReplay :
+  DisciplinedReplay Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (licensedTrace (snd r220BAPlan))
+    (macroNativeWord (traceBeforeBlock r213PairLeftBlock) ++
+     map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (actorBlockTrace r213PairRightBlock)) ++
+     map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (actorBlockTrace r213PairLeftBlock)) ++
+     macroNativeWord (traceAfterBlock r213PairRightBlock))
+r223R214DisciplinedReplay = disciplineComputedReplay r174ProvisionProtocol
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (licensedTrace (snd r220BAPlan)) (licensedAlignment (snd r220BAPlan)) (fst (snd r220ReachedDiscipline))
+  _ r222R214ReplayedWord _ Refl r222R214AlignedReplayEnd
