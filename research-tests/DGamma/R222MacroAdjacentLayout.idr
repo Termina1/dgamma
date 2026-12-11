@@ -102,3 +102,25 @@ macroNativeAdjacentCut {name} {key} {world} {error} {value} left right order noG
       transitionCount (appendTransitions before (MoreTransitions openEdge NoTransitions)) = S (transitionCount before)
     prefixOne before openEdge = trans (countAppend before (MoreTransitions openEdge NoTransitions))
       (plusCommutative (transitionCount before) 1)
+
+||| The backward translation on an actual reached interval follows from
+||| the checked coordinate inverse and equality of the two native widths.
+export
+0 macroInvertNativeBlockOffset :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
+  {first, sourceFinal, reachedFinal : SystemState name key value world error} ->
+  {source : Transitions first sourceFinal} -> {reached : Transitions first reachedFinal} ->
+  (before : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor source) ->
+  (after : LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor reached) ->
+  (coords : NameBijection Nat) ->
+  (sameWidth : actorBlockTransitionCount before = actorBlockTransitionCount after) ->
+  ((offset : Nat) -> LT offset (actorBlockTransitionCount before) ->
+    renameForward coords (transitionCount (traceBeforeBlock before) + offset) =
+      transitionCount (traceBeforeBlock after) + offset) ->
+  (offset : Nat) -> LT offset (actorBlockTransitionCount after) ->
+  renameBackward coords (transitionCount (traceBeforeBlock after) + offset) =
+    transitionCount (traceBeforeBlock before) + offset
+macroInvertNativeBlockOffset before after coords sameWidth forward offset fits =
+  trans (cong (renameBackward coords) (sym (forward offset (replace {p = LT offset} (sym sameWidth) fits))))
+    (renameLeftInverse coords (transitionCount (traceBeforeBlock before) + offset))
