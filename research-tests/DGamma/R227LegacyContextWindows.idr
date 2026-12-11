@@ -195,3 +195,33 @@ contextJoinBlockOrder trace a b c ab bc =
       (transitive (replace {p = LTE (transitionCount (traceBeforeBlock b))}
         (sym (o19PrefixThroughCount b)) (lteAddRight (transitionCount (traceBeforeBlock b))))
         (o19OrderedBoundaryLTE trace b c bc)))
+
+||| The original same-band gap transports through independently proved native boundary laws.
+export
+0 contextFrontOrder :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  (early, late : name) -> (first : Elem early (actorPrefix swap)) -> (last : Elem late (actorPrefix swap)) ->
+  BeforeIn early late ((actorPrefix swap) ++ ((actorRight swap) :: (actorLeft swap) :: (actorSuffix swap))) ->
+  BlockBefore name key world error value nameEq keyEq (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) early late
+    (fst (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first)) (fst (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last))
+contextFrontOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late first last ordered =
+  o19BlockBeforeByCount (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+    (fst (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first))
+    (fst (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last))
+    (contextRewriteBounds (snd (snd (snd (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early first))))
+      (fst (snd (contextFrontWindow nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last)))
+      (o19OrderedBoundaryLTE source (decomposedBlock blocks early (contextSourceFrontMember swap first)) (decomposedBlock blocks late (contextSourceFrontMember swap last))
+        (decomposedBlocksFollowOrder blocks early late (contextSourceFrontMember swap first)
+          (contextSourceFrontMember swap last)
+            (replace {p = BeforeIn early late} (sym (actorBeforeExact swap))
+              (o19BeforeChangeSuffix (actorPrefix swap) ((actorRight swap) :: (actorLeft swap) :: (actorSuffix swap)) ((actorLeft swap) :: (actorRight swap) :: (actorSuffix swap))
+                (replace {p = UniqueKeys} (actorAfterExact swap) (o19ActualTargetUnique nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) last ordered)))))
