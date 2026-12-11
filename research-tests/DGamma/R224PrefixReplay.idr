@@ -83,3 +83,26 @@ replaySelectedCuts nameEq keyEq left right ordered adjacent names =
     (map (macroRenameAction (renameForward names)) (macroNativeWord (MoreTransitions (beginTransition (blockOpening right)) (blockBody right))))
     (map (macroRenameAction (renameForward names)) (macroNativeWord (MoreTransitions (beginTransition (blockOpening left)) (blockBody left))))
     (macroNativeWord (traceAfterBlock right))
+
+||| Widths of the actual native slices, not just lengths of requested words.
+export
+0 prefixReplayWidths :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut : SystemState name key value world error} ->
+  {anchor : Transitions initial cut} -> {firstWord, secondWord, suffixWord : List (Action name key value world error)} ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor firstWord secondWord suffixWord) ->
+  (transitionCount (alignedReplayTrace (replayFirst reached)) = length firstWord,
+   transitionCount (alignedReplayTrace (replaySecond reached)) = length secondWord,
+   transitionCount (alignedReplayTrace (replaySuffix reached)) = length suffixWord)
+prefixReplayWidths {name} {key} {world} {error} {value} {nameEq} {keyEq} reached =
+  (width (replayFirst reached), width (replaySecond reached), width (replaySuffix reached))
+  where
+    0 count : {from, to : SystemState name key value world error} ->
+      (trace : Transitions from to) -> transitionCount trace = length (macroNativeWord trace)
+    count NoTransitions = Refl
+    count (MoreTransitions (Fired _ _ _ _ _) tail) = cong S (count tail)
+
+    0 width : {start : SystemState name key value world error} -> {word : List (Action name key value world error)} ->
+      (slice : MacroAlignedReplay name key world error value nameEq keyEq start word) ->
+      transitionCount (alignedReplayTrace slice) = length word
+    width slice = trans (count (alignedReplayTrace slice)) (cong length (alignedReplayExactWord slice))
