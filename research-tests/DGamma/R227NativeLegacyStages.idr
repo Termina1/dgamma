@@ -65,3 +65,18 @@ public export
 nativeLegacyStageFold (NativeStagesDone trace) = identityRelationalReplayCorrespondence trace
 nativeLegacyStageFold (NativeStagesNext first rest) =
   composeRelationalReplayCorrespondence (finiteDerivationReplayCorrespondence first) (nativeLegacyStageFold rest)
+
+||| Attach the actual native derivation to the existing one-edge macro run, indexed by that very run.
+export
+0 legacySingletonNativeStages :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {swap : AdjacentActorOrderSwap name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coords : NameBijection Nat} ->
+  (run : LegacyMacroReplay name key world error value nameEq keyEq protocol (ActorPermutationStep swap ActorPermutationDone) source target coords) ->
+  FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target ->
+  NativeLegacyStages run
+legacySingletonNativeStages (LegacyMacroNext step (LegacyMacroDone done)) derivation =
+  NativeStagesNext derivation (NativeStagesDone done)
