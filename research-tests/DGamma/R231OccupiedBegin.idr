@@ -136,3 +136,41 @@ rootBeginChildChecksImpossible {name} {key} {world} {error} {value}
       andFalseImpossible (parentPresent {name} {key} {value} {world} {error} @{nameEq} (ChildOf parent) occupied)
         (trans (sym (cong (parentPresent {name} {key} {value} {world} {error} @{nameEq}
           (ChildOf parent) occupied &&) guardAfterBegin)) guards)
+
+||| A concrete common declaration witnesses the evaluator's Boolean test.
+public export
+0 sharedDeclarationOverlap : {key : Type} ->
+  (keyEq : DecEq key) -> (wanted : key) -> (query, existing : CoeffectSpec key) ->
+  Elem wanted (dependencies query) -> Elem wanted (dependencies existing) ->
+  provisionOverlap @{keyEq} query existing = True
+sharedDeclarationOverlap {key} keyEq wanted query existing queryMember existingMember =
+  hit (\candidate => elemDec @{keyEq} candidate (dependencies existing))
+    (dependencies query) queryMember (positive (dependencies existing) existingMember)
+  where
+    0 positive : (xs : List key) -> Elem wanted xs -> elemDec @{keyEq} wanted xs = True
+    positive (_ :: rest) Here = same (decEq @{keyEq} wanted wanted) Refl
+      where
+        0 same : (seen : Dec (wanted = wanted)) -> decEq @{keyEq} wanted wanted = seen ->
+          elemDec @{keyEq} wanted (wanted :: rest) = True
+        same (Yes equality) actual = case equality of Refl => rewrite actual in Refl
+        same (No excludes) actual = void (excludes Refl)
+    positive (head :: rest) (There later) = next (decEq @{keyEq} wanted head) Refl
+      where
+        0 next : (seen : Dec (wanted = head)) -> decEq @{keyEq} wanted head = seen ->
+          elemDec @{keyEq} wanted (head :: rest) = True
+        next (Yes equality) actual = case equality of Refl => rewrite actual in Refl
+        next (No _) actual = rewrite actual in positive rest later
+
+    0 fromTrue : (predicate : key -> Bool) -> (xs : List key) ->
+      foldl (\accepted, item => accepted || predicate item) True xs = True
+    fromTrue predicate [] = Refl
+    fromTrue predicate (_ :: rest) = fromTrue predicate rest
+
+    0 hit : (predicate : key -> Bool) -> (xs : List key) -> Elem wanted xs ->
+      predicate wanted = True -> any predicate xs = True
+    hit predicate (_ :: rest) Here member = rewrite member in fromTrue predicate rest
+    hit predicate (head :: rest) (There later) member = take (predicate head) Refl
+      where
+        0 take : (seen : Bool) -> predicate head = seen -> any predicate (head :: rest) = True
+        take True actual = rewrite actual in fromTrue predicate rest
+        take False actual = rewrite actual in hit predicate rest later member
