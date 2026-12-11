@@ -1,0 +1,53 @@
+module DGamma.R223ReturnedReplay
+
+import DGamma.Calculus
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.Section3Example
+import DGamma.CP5O19SurfaceSpike
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import DGamma.R213TwoProvisionBlocks
+import DGamma.R213TwoProvisionSanction
+import DGamma.R214bPairClosed
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213ProvisionSource
+import DGamma.R220BATrajectory
+import DGamma.R221BirthTransport
+import DGamma.R221PairReadEvidence
+import DGamma.R221PairReadBA
+import DGamma.R221PairReadApplication
+import DGamma.R221PairReadReturn
+import DGamma.R221PairReadLayout
+import DGamma.R221BAInvariantFinal
+import DGamma.R222SerialCheckedReplay
+import DGamma.R222MacroOccurrence
+import DGamma.R222MacroEndpoint
+import DGamma.R222SerialReplayR214
+import DGamma.R223Lockstep
+import DGamma.R223LockstepDiscipline
+import DGamma.R223LockstepOccurrence
+import Data.List
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| A certificate about the interpreter's actual returned run. The aligned
+||| reference is explicit; it is not an output of the source-side swap.
+public export
+record DisciplinedReplay
+  (name, key, world, error : Type) (value : key -> Type)
+  (protocol : RegistrationProtocol key value world error)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  {first, referenceEnd : SystemState name key value world error}
+  (reference : Transitions first referenceEnd)
+  (requests : List (Action name key value world error)) where
+  constructor MkDisciplinedReplay
+  returnedReplay : MacroAlignedReplay name key world error value nameEq keyEq first requests
+  0 isComputedReplay : macroReplayRequestsAligned nameEq keyEq first requests = Just returnedReplay
+  0 returnedLockstep : NativeLockstep reference (alignedReplayTrace returnedReplay)
+  0 returnedDiscipline : RegistrationDiscipline protocol nameEq (alignedReplayTrace returnedReplay)
