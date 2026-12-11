@@ -54,3 +54,27 @@ twoWindowOrder _ _ _ _ _ _ Here (There (There empty)) (BeforeHere Here) impossib
 twoWindowOrder _ _ _ _ _ _ _ _ (BeforeHere (There empty)) impossible
 twoWindowOrder _ _ _ _ _ _ _ _ (BeforeThere (BeforeHere empty)) impossible
 twoWindowOrder _ _ _ _ _ _ _ _ (BeforeThere (BeforeThere empty)) impossible
+
+||| Build the nominal record; coverage does not mention its selector.
+public export
+twoWindowNominal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {first, second : name} ->
+  {initial, finalState : SystemState name key value world error} ->
+  {trace : Transitions initial finalState} ->
+  (firstWindow : LocatedOpenEpisodeBlock name key world error value nameEq keyEq first trace) ->
+  (secondWindow : LocatedOpenEpisodeBlock name key world error value nameEq keyEq second trace) ->
+  (distinct : Not (first = second)) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq trace first second firstWindow secondWindow) ->
+  LifecycleActorsCovered [first, second] trace ->
+  ActorBlockDecomposition name key world error value nameEq keyEq [first, second] trace
+twoWindowNominal {trace} firstWindow secondWindow distinct ordered covered =
+  MkActorBlockDecomposition
+    (twoWindowSelect firstWindow secondWindow)
+    (twoWindowOrder firstWindow secondWindow distinct ordered)
+    (\early, late, earlyIn, lateIn, before =>
+      o19OrderedBlockRangesDisjoint trace
+        (twoWindowSelect firstWindow secondWindow early earlyIn)
+        (twoWindowSelect firstWindow secondWindow late lateIn)
+        (twoWindowOrder firstWindow secondWindow distinct ordered early late earlyIn lateIn before))
+    covered
