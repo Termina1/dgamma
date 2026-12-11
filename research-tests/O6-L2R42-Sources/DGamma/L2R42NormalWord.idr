@@ -26,3 +26,11 @@ data RankedReleaseWord : List Nat -> Type where
   RankFirst : {first : Nat} -> {tail : List Nat} ->
     (0 minimal : {0 item : Nat} -> (0 present : Elem item tail) -> LTE first item) ->
     (0 remaining : RankedReleaseWord tail) -> RankedReleaseWord (first :: tail)
+
+||| Executable ordered word and moves, with rankedness erased.
+public export
+record RankedRelease (sourceWord : List Nat) where
+  constructor MkRankedRelease
+  rankedActors : List Nat
+  rankProgram : ReleaseOrder sourceWord rankedActors
+  0 rankedWitness : RankedReleaseWord rankedActors
