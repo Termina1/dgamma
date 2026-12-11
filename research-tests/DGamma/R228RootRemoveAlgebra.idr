@@ -102,3 +102,20 @@ rootRawAtAbsent nameEq keyEq root component ambient source absent guarded =
        trans (cong bindings (setFreshAfter nameEq root (freshFiber component Root) source observed created))
          (insertBindingRuntimeBindings nameEq root (freshFiber component Root) source
            (setFreshAbsent nameEq root (freshFiber component Root) source observed created))))
+
+||| Computed endpoint comparison on ordered operational bindings only. The
+||| two intrinsic context uniqueness proofs need not coincide.
+public export
+0 freshRootRemoveBindings :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (root, removed : name) ->
+  (component : Component key value world error) ->
+  (source : Registry name key value world error) ->
+  (firstAbsent : lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing) ->
+  (laterAbsent : lookupFiber {name} {key} {value} {world} {error} @{nameEq} root (deleteBinding @{nameEq} removed source) = Nothing) ->
+  Not (root = removed) ->
+  bindings (deleteBinding @{nameEq} removed (insertBinding @{nameEq} root (freshFiber component Root) source firstAbsent)) =
+  bindings (insertBinding @{nameEq} root (freshFiber component Root) (deleteBinding @{nameEq} removed source) laterAbsent)
+freshRootRemoveBindings nameEq root removed component source firstAbsent laterAbsent distinct =
+  trans (deleteBindingAfterDistinctInsertBindings nameEq root removed distinct (freshFiber component Root) source firstAbsent)
+    (sym (insertBindingRuntimeBindings nameEq root (freshFiber component Root) (deleteBinding @{nameEq} removed source) laterAbsent))
