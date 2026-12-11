@@ -68,3 +68,27 @@ lockstepChildRetires (NativeTogether l r ls rs a t tails) (ChildRetiresNow _ _ r
 lockstepChildRetires (NativeTogether l r ls rs a t tails) (ChildRetiresLater _ _ none later) =
   ChildRetiresLater r rs (\found => none (lockstepRecoveryStep {l = r} {r = l} (sym a) (sym t) found))
     (lockstepChildRetires tails later)
+
+||| The suffix proof is rebuilt on the reached trace; only local rank and
+||| yield evidence at the literally common before-state are reused.
+export
+0 lockstepLocalDiscipline :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) ->
+  (action : Action name key value world error) -> (before : SystemState name key value world error) ->
+  {next, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions next leftEnd} -> {right : Transitions next rightEnd} ->
+  NativeLockstep left right -> RegistrationStepDiscipline protocol nameEq action before left ->
+  RegistrationStepDiscipline protocol nameEq action before right
+lockstepLocalDiscipline protocol nameEq (OInsert n Root c) before tails rank = rank
+lockstepLocalDiscipline protocol nameEq (OInsert child (ChildOf parent) c) before tails
+  (source, ParentDoesNotRecover none) = (source, ParentDoesNotRecover (lockstepNoRecovery tails none))
+lockstepLocalDiscipline protocol nameEq (OInsert child (ChildOf parent) c) before tails
+  (source, ChildRetiredBeforeParent retires) = (source, ChildRetiredBeforeParent (lockstepChildRetires tails retires))
+lockstepLocalDiscipline protocol nameEq (ORetire n) before tails witness = witness
+lockstepLocalDiscipline protocol nameEq (ORemove n) before tails witness = witness
+lockstepLocalDiscipline protocol nameEq (LBegin n) before tails witness = witness
+lockstepLocalDiscipline protocol nameEq (LAdvance n) before tails witness = witness
+lockstepLocalDiscipline protocol nameEq (LDivert n) before tails witness = witness
+lockstepLocalDiscipline protocol nameEq (LLeave n) before tails witness = witness
+lockstepLocalDiscipline protocol nameEq (LUnload n) before tails witness = witness
