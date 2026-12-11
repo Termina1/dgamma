@@ -98,3 +98,12 @@ export
 readNativeLegacyStage supported actor stage =
   (replayIteratorStageOrigin (nativeLegacyStageFold supported) actor stage **
     replayIteratorOutcomePreserved (nativeLegacyStageFold supported) actor stage)
+
+||| Run the actual yielded inverse at its own returned state, distinguishing unavailability and failure.
+public export
+compensateStageObservation :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  Maybe (IteratorStageOutcome name key value world error) -> Maybe (Either error (IteratorContinuation key value world error, Maybe (EffectState name key value world)))
+compensateStageObservation Nothing = Nothing
+compensateStageObservation (Just (IteratorRaised failure)) = Just (Left failure)
+compensateStageObservation (Just (IteratorYielded next undo continuation)) = Just (Right (continuation, undo next))
