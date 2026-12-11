@@ -50,3 +50,15 @@ r221CheckCoverage nameEq order (MoreTransitions step rest) =
     observed True exact tail = case isElem @{nameEq} (transitionActor step) order of
       No missing => Nothing
       Yes member => Just (CoveredLifecycleStep step rest exact member tail)
+
+||| Both ranges include their opening and all attached controls: 0..7 from
+||| start 2 precedes the first possible coordinate 10 of the next range.
+export
+0 r221TwoEpisodeRanges : (early, late : Nat) -> LTE (S early) 8 -> LTE (S late) 8 ->
+  Not (2 + early = 10 + late)
+r221TwoEpisodeRanges early late earlyBound lateBound exact =
+  beyond 10 late (replace {p = \at => LTE (S at) 10} exact (LTESucc (LTESucc earlyBound)))
+  where
+    0 beyond : (floor, shift : Nat) -> LTE (S (floor + shift)) floor -> Void
+    beyond Z shift LTEZero impossible
+    beyond (S floor) shift (LTESucc earlier) = beyond floor shift earlier
