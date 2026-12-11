@@ -1,0 +1,49 @@
+module DGamma.L2R47Route
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import Data.Bool
+import Data.Nat
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R34Protocol
+import DGamma.L2R34Native
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R35LeafSuffix
+import DGamma.L2R33NativeCoverage
+import DGamma.L2R39ReleaseCoverage
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.L2R44CanonicalRun
+import DGamma.L2R45Source
+import DGamma.L2R45Call
+import DGamma.L2R45Survivor
+import DGamma.L2R45Roots
+import DGamma.L2R39LeafBlock
+
+%default total
+%unbound_implicits off
+
+||| The release/insert route adds no lifecycle actor to the ten-edge
+||| sibling prefix. Its checked route, not its actor word, gives coverage.
+export
+0 coverRoutedPrefix : {0 rs : List Nat} ->
+  {0 roots : List (Nat, Component Bool (\key => Unit) Unit String)} ->
+  {0 cut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 order : List Nat} -> (0 includesParent : Elem (the Nat 0) order) ->
+  (run : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10)) rs roots cut) ->
+  LifecycleActorsCovered order (appendTransitions siblingPrefix (releaseRouteTrace run))
+coverRoutedPrefix {order} includesParent run =
+  appendNativeCoverage (siblingPrefixCovered includesParent) (releaseRouteCovered order run)
