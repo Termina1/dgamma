@@ -107,3 +107,19 @@ returnedRoot5Window = nativeRoot5Window (appendTransitions canonicalChildTape
     noEarly = appendNoActorLife (appendNoActorLife (noEarlyOnReturnedRoute 5 distinct0)
       (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (noActorInOnly distinct3) canonicalNeutralLife))
       (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (noActorInOnly distinct4) (DPair.snd canonicalRoot4Life))
+
+||| Position the penultimate singleton. Its future is exactly the
+||| next checked life, not a proof-irrelevant ordering label.
+public export
+0 nativeRoot4Window : {0 first, cut, finished, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first cut) ->
+  (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] cut finished) ->
+  (later : Transitions finished end) ->
+  (0 before : NoLifecycleBy 4 past) -> (0 after : NoLifecycleBy 4 later) ->
+  (0 installed4 : installedAt @{fst fixtureDictionaries} 4 finished = True) ->
+  (0 active4 : supportedActiveAt @{fst fixtureDictionaries} 4 end = True) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 4
+    (appendTransitions (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)) later)
+nativeRoot4Window past life later before after installed4 active4 = reframePhysicalBlock
+  (positionSingletonLeaf (fst fixtureDictionaries) (snd fixtureDictionaries) 4 past life later before after installed4 active4)
+  (sym (appendTransitionsAssociative past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life) later))
