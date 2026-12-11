@@ -21,3 +21,11 @@ export
 legacyAdjacentInvolution point n = sym
   (o19AdjacentSourceOrdinalExact point (fst (adjacentSwapOrdinalExhaustive point n)) n
     (o19AdjacentOrdinalSymmetric (snd (adjacentSwapOrdinalExhaustive point n))))
+
+||| Swap the two coordinates at the authentic cut and nowhere else.
+public export
+legacyTransposeAt : Nat -> NameBijection Nat
+legacyTransposeAt point = MkNameBijection
+  (\n => fst (adjacentSwapOrdinalExhaustive point n))
+  (\n => fst (adjacentSwapOrdinalExhaustive point n))
+  (legacyAdjacentInvolution point) (legacyAdjacentInvolution point)
