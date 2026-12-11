@@ -67,3 +67,27 @@ export
    noFailedFibers rightFinal = True, TraceComponentsTotal nameEq keyEq right)
 r221SecondHealth nameEq keyEq left right (initialWF, empty, _, _, _, rightWF, rightQuiet, rightSafe, _, rightTotal) =
   (initialWF, empty, rightWF, rightQuiet, rightSafe, rightTotal)
+
+||| Assemble the existing nominal replay record once all reached fields are
+||| supplied, without normalizing the long concrete native trace in this fold.
+export
+0 r221AssembleReplay :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial, finalState : SystemState name key value world error} ->
+  (trace : Transitions initial finalState) ->
+  (AlignedTransitions name key world error value nameEq keyEq trace,
+   RegistrationDiscipline protocol nameEq trace,
+   RegistrationProvenance protocol nameEq trace) ->
+  (registryWellFormed @{nameEq} @{keyEq} initial = True, bindings (registry initial) = [],
+   registryWellFormed @{nameEq} @{keyEq} finalState = True, quiet @{nameEq} @{keyEq} finalState = True,
+   noFailedFibers finalState = True, TraceComponentsTotal nameEq keyEq trace) ->
+  (RegistryProtocolRanked protocol nameEq finalState, RegistryParentRanksIncrease protocol nameEq finalState,
+   PrecedenceAcyclic nameEq finalState, SupportWellFounded nameEq finalState, SupportMatchesActive nameEq keyEq finalState) ->
+  TraceIndependent name key world error value keyEq trace ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq trace
+r221AssembleReplay protocol nameEq keyEq trace (aligned, discipline, provenance)
+  (initialWF, empty, finalWF, quietFinal, noFailures, totality) (ranked, parents, acyclic, support, active) independence =
+  MkReplayInvariantBundle aligned discipline initialWF empty finalWF quietFinal noFailures totality
+    independence provenance ranked parents acyclic support active
