@@ -69,3 +69,18 @@ planRelease ne [] [] = Just (OrderIdentity [])
 planRelease ne (_ :: _) [] = Nothing
 planRelease ne before (head :: tail) = extendReleasePlan head (pickRelease ne head before)
   (\remaining => planRelease ne remaining tail)
+
+||| Expose the planner's head equation without requiring a consumer to
+||| unfold an opaque export. Recursive calls still use the same planner.
+export
+0 planReleaseEquation : {name : Type} -> (ne : DecEq name) -> (before, after : List name) ->
+  planRelease ne before after = case after of
+    [] => case before of
+      [] => Just (OrderIdentity [])
+      _ :: _ => Nothing
+    chosen :: tail => extendReleasePlan chosen (pickRelease ne chosen before)
+      (\remaining => planRelease ne remaining tail)
+planReleaseEquation ne [] [] = Refl
+planReleaseEquation ne (_ :: _) [] = Refl
+planReleaseEquation ne [] (_ :: _) = Refl
+planReleaseEquation ne (_ :: _) (_ :: _) = Refl
