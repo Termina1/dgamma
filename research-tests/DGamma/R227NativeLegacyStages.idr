@@ -49,3 +49,19 @@ data NativeLegacyStages :
     {rest : LegacyMacroReplay name key world error value nameEq keyEq protocol restOrder middle target later} ->
     (0 finiteStep : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source middle) ->
     (0 finiteRest : NativeLegacyStages rest) -> NativeLegacyStages (LegacyMacroNext step rest)
+
+||| Fold actual native replay, not reconstructed names or labels. The shared middle trace is literal.
+public export
+0 nativeLegacyStageFold :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, after : List name} -> {order : CertifiedActorPermutation name before after} ->
+  {initial, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {target : Transitions initial targetLast} ->
+  {coords : NameBijection Nat} ->
+  {run : LegacyMacroReplay name key world error value nameEq keyEq protocol order source target coords} ->
+  (supported : NativeLegacyStages run) ->
+  RelationalReplayCorrespondence name key world error value source target
+nativeLegacyStageFold (NativeStagesDone trace) = identityRelationalReplayCorrespondence trace
+nativeLegacyStageFold (NativeStagesNext first rest) =
+  composeRelationalReplayCorrespondence (finiteDerivationReplayCorrespondence first) (nativeLegacyStageFold rest)
