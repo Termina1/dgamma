@@ -64,3 +64,27 @@ restoredIndependentBlockOrder _ _ earlierMember laterMember (BeforeThere followi
   case following of
     BeforeHere absent => case absent of Here impossible; There rest impossible
     BeforeThere absent => case absent of BeforeHere member impossible; BeforeThere rest impossible
+
+||| Original decomposition: actual coverage and range disjointness.
+public export
+0 restoredIndependentDecomposition : ActorBlockDecomposition Nat R45Key Unit String
+  R45Value r45NameEq r45KeyEq [0, 1] (restoredIndependentTrace False)
+restoredIndependentDecomposition = MkActorBlockDecomposition restoredIndependentBlocks
+  restoredIndependentBlockOrder
+  (\earlier, later, earlierMember, laterMember, ordered, earlierPosition, laterPosition,
+    earlierBound, laterBound, same => case ordered of
+      BeforeHere following => case following of
+        Here => LTEImpliesNotGT (LTESucc earlierBound)
+          (replace {p = \endpoint => LTE 4 endpoint} (sym same)
+            (lteAddRight {m = laterPosition} 4))
+        There absent => case absent of Here impossible; There rest impossible
+      BeforeThere following => case following of
+        BeforeHere absent => case absent of Here impossible; There rest impossible
+        BeforeThere absent =>
+          case absent of BeforeHere member impossible; BeforeThere rest impossible)
+  (CoveredOrchestrationStep _ _ Refl
+    (CoveredOrchestrationStep _ _ Refl
+      (CoveredLifecycleStep _ _ Refl Here
+        (CoveredLifecycleStep _ _ Refl Here
+          (CoveredLifecycleStep _ _ Refl (There Here)
+            (CoveredLifecycleStep _ _ Refl (There Here) LifecycleActorsCoveredEnd))))))
