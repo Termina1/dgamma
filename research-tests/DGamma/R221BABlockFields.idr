@@ -68,3 +68,17 @@ r221BABlockFor (S (S (S Z))) member = case member of
 r221BABlockFor (S (S (S (S (S more))))) member = case member of
   Here impossible
   There following => case following of Here impossible; There absent => void (uninhabited absent)
+
+||| The selected BA blocks follow [0,4], with the actual intervening trace
+||| empty. This is native BlockBefore, which includes the exact trace identity.
+export
+0 r221BABlocksOrdered : (early, late : Nat) -> (earlyIn : Elem early [0,4]) -> (lateIn : Elem late [0,4]) ->
+  BeforeIn early late [0,4] ->
+  BlockBefore Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (licensedTrace (snd r220BAPlan)) early late (r221BABlockFor early earlyIn) (r221BABlockFor late lateIn)
+r221BABlocksOrdered _ _ earlyIn lateIn (BeforeHere following) = case following of
+  Here => MkBlockBefore NoTransitions Refl
+  There absent => void (uninhabited absent)
+r221BABlocksOrdered _ _ earlyIn lateIn (BeforeThere following) = case following of
+  BeforeHere absent => void (uninhabited absent)
+  BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
