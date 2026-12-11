@@ -44,3 +44,60 @@ rootAtControlCut {name} {key} {world} {error} {value} nameEq keyEq root removed 
         (MkSystemState targetWorld target) removedChecked absent disjoint of
         (fresh, guarded, reached) =>
           o19InsertFromAbsentGuards nameEq keyEq root Root component targetWorld target fresh guarded reached
+
+||| The first attached birth at the cut reached by the original core and a
+||| real coinitial foreign removal. The birth owns that exact native prefix.
+export
+0 attachedAtControlCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {actor : name} ->
+  (ambient : world) -> (source : Registry name key value world error) ->
+  {first, middle, finish : SystemState name key value world error} ->
+  (core : Transitions first (MkSystemState ambient source)) ->
+  (step : Transition (MkSystemState ambient source) middle) -> (rest : Transitions middle finish) ->
+  OrderedForcedRootBundle nameEq actor core [] (MoreTransitions step rest) ->
+  AlignedTransitions name key world error value nameEq keyEq (appendTransitions core (MoreTransitions step rest)) ->
+  (removed : name) -> Not (removed = actor) ->
+  (targetWorld : world) -> (target : Registry name key value world error) ->
+  (removedChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (ORemove removed) (MkSystemState ambient source) = Just (ORemoveTag, MkSystemState targetWorld target)) ->
+  (root : name ** component : Component key value world error **
+    native : CheckedEarlyApplication name key world error value nameEq keyEq
+      (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag **
+    (birth : LocatedActionOccurrence (OInsert root Root component)
+      (appendTransitions
+        (appendTransitions core (MoreTransitions (Fired nameEq keyEq (ORemove removed) ORemoveTag removedChecked) NoTransitions))
+        (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions)) **
+      (AttachedRelease name key world error value nameEq actor core component,
+       locatedActionOrdinal birth = transitionCount
+        (appendTransitions core (MoreTransitions (Fired nameEq keyEq (ORemove removed) ORemoveTag removedChecked) NoTransitions)),
+       SameExternalOrchestration nameEq (MoreTransitions step NoTransitions)
+        (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions))))
+attachedAtControlCut {name} {key} {world} {error} {value} {actor} nameEq keyEq ambient source core step rest
+  (ForcedBundleInsert root component _ _ labelled reason _) aligned removed foreignOwner targetWorld target removedChecked =
+  consume (rootAtControlCut nameEq keyEq root removed component ambient source step rest
+    (snd (alignedAppendSplit core (MoreTransitions step rest) aligned)) labelled targetWorld target removedChecked)
+  where
+    0 consume : (native : CheckedEarlyApplication name key world error value nameEq keyEq
+      (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag) ->
+      (root : name ** component : Component key value world error **
+        native : CheckedEarlyApplication name key world error value nameEq keyEq
+          (MkSystemState targetWorld target) (OInsert root Root component) OInsertTag **
+        (birth : LocatedActionOccurrence (OInsert root Root component)
+          (appendTransitions
+            (appendTransitions core (MoreTransitions (Fired nameEq keyEq (ORemove removed) ORemoveTag removedChecked) NoTransitions))
+            (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions)) **
+          (AttachedRelease name key world error value nameEq actor core component,
+           locatedActionOrdinal birth = transitionCount
+            (appendTransitions core (MoreTransitions (Fired nameEq keyEq (ORemove removed) ORemoveTag removedChecked) NoTransitions)),
+           SameExternalOrchestration nameEq (MoreTransitions step NoTransitions)
+            (MoreTransitions (framedRootNativeEdge nameEq keyEq root component native) NoTransitions))))
+    consume native = (root ** component ** native **
+      MkLocatedActionOccurrence (MkSystemState targetWorld target) (earlyApplicationFinal native)
+        (appendTransitions core (MoreTransitions (Fired nameEq keyEq (ORemove removed) ORemoveTag removedChecked) NoTransitions))
+        (framedRootNativeEdge nameEq keyEq root component native) NoTransitions Refl Refl **
+      (firstReasonReleased reason, Refl, singletonFramedExternal nameEq keyEq root component step labelled native))
+attachedAtControlCut nameEq keyEq ambient source core step rest (ForcedBundleRetire _ _ _ _ prior _ _ _ _) _ _ _ _ _ _ =
+  void (uninhabited prior)
+attachedAtControlCut nameEq keyEq ambient source core step rest (ForcedBundleRemove _ _ _ _ prior _ _ _ _) _ _ _ _ _ _ =
+  void (uninhabited prior)
