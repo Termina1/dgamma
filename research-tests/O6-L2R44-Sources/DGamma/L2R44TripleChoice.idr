@@ -57,3 +57,14 @@ export
    map (\(Element (actor ** hit) _) => (actor, sharedKey hit)) (chooseReleaseAnchor
     (fst fixtureDictionaries) (snd fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) [3,2,1]) = Just (the Nat 1, True))
 tripleChoicesObserved = (Refl, Refl)
+
+||| Selection-only control: same checked source, hypothetical first root
+||| advertising both keys. No native run with this changed suffix is claimed.
+public export
+bothKeyRoot : Component Bool (\key => Unit) Unit String
+bothKeyRoot = MkComponent (MkCoeffectSpec [] UniqueNil)
+  (MkCoeffectSpec [False, True] (UniqueCons noRepeat (UniqueCons (\none => absurd none) UniqueNil))) []
+  where
+    0 noRepeat : Elem False [True] -> Void
+    noRepeat Here impossible
+    noRepeat (There absent) = absurd absent
