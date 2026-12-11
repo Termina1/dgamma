@@ -71,3 +71,8 @@ export
 pickFromMember (_ :: tail) Here = (tail ** PickFront)
 pickFromMember (head :: tail) (There later) = case pickFromMember tail later of
   (rest ** inner) => (head :: rest ** PickSkip head inner)
+
+||| Retain the equation between a computation and its inspected result.
+export
+0 observeReleaseValue : {a : Type} -> (value : a) -> (observed : a ** value = observed)
+observeReleaseValue value = (value ** Refl)
