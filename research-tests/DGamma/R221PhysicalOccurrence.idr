@@ -221,3 +221,9 @@ r221SwapBands (FS (FS index)) = case splitHalf {left = 8} {right = 8} index of
     extend extra FZ = (FZ ** Refl)
     extend extra (FS index) = case extend extra index of
       (moved ** atMoved) => (FS moved ** cong S atMoved)
+
+||| Name transport acts on a parent pointer only, never on a component.
+public export
+r221MappedParent : (Nat -> Nat) -> Parent Nat -> Parent Nat
+r221MappedParent move Root = Root
+r221MappedParent move (ChildOf p) = ChildOf (move p)
