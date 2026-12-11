@@ -1,0 +1,374 @@
+{
+  "kind": "L2R46 OUTSIDE documentary HOLD, not FULL and not a seal",
+  "utc": "2026-12-11T16:51:30.968445+00:00",
+  "sourceSeal": "c1714e7667cd0c211b9dca453f76a1d2d22dbfa7",
+  "tree": "8df92d583f90d585c9569a0d80e9c7b283f2c7f2",
+  "sourceResearch": "4eb78ae60106a760d87aa8a2aa7360c1d7c4ebc2",
+  "tracking": "c1714e7667cd0c211b9dca453f76a1d2d22dbfa7",
+  "fullPlanSHA256": "62aa71587ef0c38ee23c2d29ac38cd15837979fb286d99ad7958b59229dfef2d",
+  "ledgerSHA256": "7525d5de38fc9afe7aeff87bc0fb7f09da21852b972d59ff56e6c32a42a6f132",
+  "freezeSHA256": "d25c48736fe43418c085e52fd6abd1e4d8505b406c2b13f8a765188a35195722",
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "summary": {
+    "freshPrefix": 559,
+    "counts": {
+      "seeded production (package verified; not individually re-elaborated)": 1,
+      "fresh own positive PASS": 521,
+      "fresh expected-negative contract PASS": 36,
+      "fresh own BROKEN": 2
+    },
+    "qualifiedPackage": true,
+    "seedCount": 207,
+    "actualStats": {
+      "maxKiB": 50115728,
+      "starts": 560,
+      "packageRecursive": 6971,
+      "packageException": 1,
+      "packageInputPhysicalAndCompletion": 207,
+      "dualRestores": 523,
+      "researchRecursive": 1981836,
+      "researchExceptionReferences": 120,
+      "researchInputPhysicalAndCompletion": 57533
+    },
+    "zeroSampleUnknownPeak": [],
+    "actualRejects": [],
+    "prestartRefusals": [],
+    "unreceiptedLaunches": [],
+    "qualifiedFull": false,
+    "cacheCounts": {
+      "fresh-R46": 521,
+      "inherited-still-eligible-not-new-credit": 3,
+      "package-seed": 207,
+      "standing-nonimportable": 191,
+      "stale-or-unqualified": 199
+    },
+    "unstartedCounts": {
+      "fresh own positive PASS": 521,
+      "unstarted-awaiting-exact-authority": 203,
+      "seed-verified-separately": 207,
+      "fresh expected-negative contract PASS": 36,
+      "standing-exclusion": 152,
+      "fresh own BROKEN": 2
+    },
+    "proofUnits": 0
+  },
+  "continuationFileSHA256": "820ab0511d076fbed6ccf1ec9d0afd5991f41e351b3f35eac6168cea3bbe85e1",
+  "portableIndexSHA256": "8485231adb9f6aa321232f46ca22c626bcab70ac3dedcdd8833999307b53ec23",
+  "rawMembers": 6176,
+  "rawAliases": 6736,
+  "rawParts": 16,
+  "rawArchives": {
+    "0": {
+      "archive": "R46-RAW-DIGEST-0.tar.gz",
+      "manifest": "R46-RAW-DIGEST-0-MANIFEST.json",
+      "manifestSHA256": "354cd5c4cbdd2e936528efeb439a2205e3586a968f6f174d9ac2e593d0d56c47",
+      "sha256": "c06ba8f8e9c0c4324a53e2d0f7599b6f48f1996c7534543cf616020ee581f4c5",
+      "bytes": 1051461,
+      "members": 380,
+      "aliases": 380
+    },
+    "1": {
+      "archive": "R46-RAW-DIGEST-1.tar.gz",
+      "manifest": "R46-RAW-DIGEST-1-MANIFEST.json",
+      "manifestSHA256": "f53bdfc475d3245c68fb3a9b3871ddb76d9ff08b56d3f27e19b047a921579366",
+      "sha256": "66479ed5c8ec8011e6ea668084a3899c006176cc41024136cc90565b4a142bca",
+      "bytes": 1046784,
+      "members": 382,
+      "aliases": 381
+    },
+    "2": {
+      "archive": "R46-RAW-DIGEST-2.tar.gz",
+      "manifest": "R46-RAW-DIGEST-2-MANIFEST.json",
+      "manifestSHA256": "8907491de4231a294210305ed39ed1163bc10ef734b989308953126c8987be14",
+      "sha256": "631c5e725d2b7fafa745aeb606c5a0a17cf30103bb19fa964c521abe3937592d",
+      "bytes": 1477124,
+      "members": 373,
+      "aliases": 373
+    },
+    "3": {
+      "archive": "R46-RAW-DIGEST-3.tar.gz",
+      "manifest": "R46-RAW-DIGEST-3-MANIFEST.json",
+      "manifestSHA256": "cf6a6d9c4d6db755841685b65098259aad28fb34a83fb2f4eecce4cc8932ba50",
+      "sha256": "b3c9e8594144369286b3148445d4774e017b82eb1f04cb8e895320e80c65ba92",
+      "bytes": 1096221,
+      "members": 418,
+      "aliases": 417
+    },
+    "4": {
+      "archive": "R46-RAW-DIGEST-4.tar.gz",
+      "manifest": "R46-RAW-DIGEST-4-MANIFEST.json",
+      "manifestSHA256": "824c40e391b13202ae1577375a9569784dcc27b6619bc97f1b1cf99ab1302451",
+      "sha256": "f1317d4d3d748f85ee13c148583ffc2cff348a50e2b60724206d3e671aabfe24",
+      "bytes": 1057209,
+      "members": 361,
+      "aliases": 360
+    },
+    "5": {
+      "archive": "R46-RAW-DIGEST-5.tar.gz",
+      "manifest": "R46-RAW-DIGEST-5-MANIFEST.json",
+      "manifestSHA256": "ae61a75c40544acf865a5f2b64ccfe23da17918a6e4d04b27504f3aa12704d5d",
+      "sha256": "33c0716ff0a4fcf18ddcd1e93e00a039712f9fef82acf10a50f7885e517d5e8f",
+      "bytes": 1114616,
+      "members": 397,
+      "aliases": 396
+    },
+    "6": {
+      "archive": "R46-RAW-DIGEST-6.tar.gz",
+      "manifest": "R46-RAW-DIGEST-6-MANIFEST.json",
+      "manifestSHA256": "5321d6938468f8932d0a91958d79ad4fb7ec1224144a3669f6c4ac9b7f629d51",
+      "sha256": "eab5a17de305878ce3fb35a7ad2faddc762c0fdd760b9322d9b98acf7e39d3d8",
+      "bytes": 3654879,
+      "members": 390,
+      "aliases": 389
+    },
+    "7": {
+      "archive": "R46-RAW-DIGEST-7.tar.gz",
+      "manifest": "R46-RAW-DIGEST-7-MANIFEST.json",
+      "manifestSHA256": "067898a6fc3e3002c474e4afc28e43ea8be9496f94e44aa2f73e251dc976b416",
+      "sha256": "3b2e2bf86825818cc505e3e2c0138fe8f3380cc282ed6a5fbd8606284895093e",
+      "bytes": 1860142,
+      "members": 405,
+      "aliases": 404
+    },
+    "8": {
+      "archive": "R46-RAW-DIGEST-8.tar.gz",
+      "manifest": "R46-RAW-DIGEST-8-MANIFEST.json",
+      "manifestSHA256": "d3ac11faac7e1f63a5f1df3232fbbdbf626b6a8acc594b45502608b620c8cd52",
+      "sha256": "f28e45c933fd243e850f3c6c3f7d10039ebaba6dc96a123221844766d3eaa473",
+      "bytes": 1159594,
+      "members": 401,
+      "aliases": 400
+    },
+    "9": {
+      "archive": "R46-RAW-DIGEST-9.tar.gz",
+      "manifest": "R46-RAW-DIGEST-9-MANIFEST.json",
+      "manifestSHA256": "cea597588590170f3e267026a62d4d97ef7a9fba59bb7995dcfb64045ae7cdc4",
+      "sha256": "ba3d04853cdf5223deca1bfe5fab43ed659e24bb5cca2cc42f5d747e88e1638c",
+      "bytes": 1438331,
+      "members": 359,
+      "aliases": 358
+    },
+    "a": {
+      "archive": "R46-RAW-DIGEST-a.tar.gz",
+      "manifest": "R46-RAW-DIGEST-a-MANIFEST.json",
+      "manifestSHA256": "19132f755a8ec108c530f41a7aa257eb068d9c38b755796a2f05748ccdaee927",
+      "sha256": "122a662da79067ef368a70f66b0f00d57ed9ac1d643175848f643d1d15aed682",
+      "bytes": 1158172,
+      "members": 369,
+      "aliases": 370
+    },
+    "b": {
+      "archive": "R46-RAW-DIGEST-b.tar.gz",
+      "manifest": "R46-RAW-DIGEST-b-MANIFEST.json",
+      "manifestSHA256": "9f16062fbf95ef77e1bec729ce5c841231625ff13c045e1d12a6d8f900c3321e",
+      "sha256": "c4a13b5648bcf025a484304e7de8862c84b7c24c86c1ae910858dedbf42e0a97",
+      "bytes": 1115463,
+      "members": 406,
+      "aliases": 405
+    },
+    "c": {
+      "archive": "R46-RAW-DIGEST-c.tar.gz",
+      "manifest": "R46-RAW-DIGEST-c-MANIFEST.json",
+      "manifestSHA256": "345614e9faed509c8685669631bcb4042e54284bba2263845bb7983ae51bc3c8",
+      "sha256": "c682b0123d0d2124af2896fecfdc2880fdbe494908de5aad11b9455502e3e648",
+      "bytes": 1136471,
+      "members": 380,
+      "aliases": 379
+    },
+    "d": {
+      "archive": "R46-RAW-DIGEST-d.tar.gz",
+      "manifest": "R46-RAW-DIGEST-d-MANIFEST.json",
+      "manifestSHA256": "d0e7ce489a3eb61131f58221ade0e6e0919aac0d93f5839a5ee85885d58ac9fd",
+      "sha256": "545dbda5ea9711b4dab0ed67a820b2879a3aa7b069241e3579ab763c94960966",
+      "bytes": 1212282,
+      "members": 398,
+      "aliases": 397
+    },
+    "e": {
+      "archive": "R46-RAW-DIGEST-e.tar.gz",
+      "manifest": "R46-RAW-DIGEST-e-MANIFEST.json",
+      "manifestSHA256": "a73aedfddbdbdcf1c95d80f8f9547ed22774936b7a159e3e26f60200556d0e8b",
+      "sha256": "d43c4e64000c191cb7de58c36340c07eb866ca239d6578626edd08171134a81e",
+      "bytes": 871561,
+      "members": 363,
+      "aliases": 934
+    },
+    "f": {
+      "archive": "R46-RAW-DIGEST-f.tar.gz",
+      "manifest": "R46-RAW-DIGEST-f-MANIFEST.json",
+      "manifestSHA256": "b5a2a8cd00e201216ec5581c2ba2fdcb9cc562d14fe7eaa257b5653c1365acef",
+      "sha256": "3cccb9c5f770b62b99d4ab1f7a8d8b04e80efe7b7d70bd0915148a47e9a6634a",
+      "bytes": 1246074,
+      "members": 394,
+      "aliases": 393
+    }
+  },
+  "exactFiles": {
+    "AUDIT.md": {
+      "bytes": 10590,
+      "sha256": "ac63fc77c3189298d0eece821903f3f62aeb212cd74fe34bccb28a6b7a5f4051"
+    },
+    "FULL-DISPOSITION.json": {
+      "bytes": 4142335,
+      "sha256": "68fa71ba72a1229c783d6e41212cdd4bfd5857aa78cc6be4e89781b1e38bdc40"
+    },
+    "ORIGINAL-ORDINAL-CONTINUATION.json": {
+      "bytes": 544633,
+      "sha256": "820ab0511d076fbed6ccf1ec9d0afd5991f41e351b3f35eac6168cea3bbe85e1"
+    },
+    "PORTABILITY-INDEX.json": {
+      "bytes": 1678880,
+      "sha256": "8485231adb9f6aa321232f46ca22c626bcab70ac3dedcdd8833999307b53ec23"
+    },
+    "R46-RAW-DIGEST-0-MANIFEST.json": {
+      "bytes": 195922,
+      "sha256": "354cd5c4cbdd2e936528efeb439a2205e3586a968f6f174d9ac2e593d0d56c47"
+    },
+    "R46-RAW-DIGEST-0.tar.gz": {
+      "bytes": 1051461,
+      "sha256": "c06ba8f8e9c0c4324a53e2d0f7599b6f48f1996c7534543cf616020ee581f4c5"
+    },
+    "R46-RAW-DIGEST-1-MANIFEST.json": {
+      "bytes": 196711,
+      "sha256": "f53bdfc475d3245c68fb3a9b3871ddb76d9ff08b56d3f27e19b047a921579366"
+    },
+    "R46-RAW-DIGEST-1.tar.gz": {
+      "bytes": 1046784,
+      "sha256": "66479ed5c8ec8011e6ea668084a3899c006176cc41024136cc90565b4a142bca"
+    },
+    "R46-RAW-DIGEST-2-MANIFEST.json": {
+      "bytes": 192202,
+      "sha256": "8907491de4231a294210305ed39ed1163bc10ef734b989308953126c8987be14"
+    },
+    "R46-RAW-DIGEST-2.tar.gz": {
+      "bytes": 1477124,
+      "sha256": "631c5e725d2b7fafa745aeb606c5a0a17cf30103bb19fa964c521abe3937592d"
+    },
+    "R46-RAW-DIGEST-3-MANIFEST.json": {
+      "bytes": 215234,
+      "sha256": "cf6a6d9c4d6db755841685b65098259aad28fb34a83fb2f4eecce4cc8932ba50"
+    },
+    "R46-RAW-DIGEST-3.tar.gz": {
+      "bytes": 1096221,
+      "sha256": "b3c9e8594144369286b3148445d4774e017b82eb1f04cb8e895320e80c65ba92"
+    },
+    "R46-RAW-DIGEST-4-MANIFEST.json": {
+      "bytes": 185755,
+      "sha256": "824c40e391b13202ae1577375a9569784dcc27b6619bc97f1b1cf99ab1302451"
+    },
+    "R46-RAW-DIGEST-4.tar.gz": {
+      "bytes": 1057209,
+      "sha256": "f1317d4d3d748f85ee13c148583ffc2cff348a50e2b60724206d3e671aabfe24"
+    },
+    "R46-RAW-DIGEST-5-MANIFEST.json": {
+      "bytes": 204448,
+      "sha256": "ae61a75c40544acf865a5f2b64ccfe23da17918a6e4d04b27504f3aa12704d5d"
+    },
+    "R46-RAW-DIGEST-5.tar.gz": {
+      "bytes": 1114616,
+      "sha256": "33c0716ff0a4fcf18ddcd1e93e00a039712f9fef82acf10a50f7885e517d5e8f"
+    },
+    "R46-RAW-DIGEST-6-MANIFEST.json": {
+      "bytes": 200934,
+      "sha256": "5321d6938468f8932d0a91958d79ad4fb7ec1224144a3669f6c4ac9b7f629d51"
+    },
+    "R46-RAW-DIGEST-6.tar.gz": {
+      "bytes": 3654879,
+      "sha256": "eab5a17de305878ce3fb35a7ad2faddc762c0fdd760b9322d9b98acf7e39d3d8"
+    },
+    "R46-RAW-DIGEST-7-MANIFEST.json": {
+      "bytes": 208668,
+      "sha256": "067898a6fc3e3002c474e4afc28e43ea8be9496f94e44aa2f73e251dc976b416"
+    },
+    "R46-RAW-DIGEST-7.tar.gz": {
+      "bytes": 1860142,
+      "sha256": "3b2e2bf86825818cc505e3e2c0138fe8f3380cc282ed6a5fbd8606284895093e"
+    },
+    "R46-RAW-DIGEST-8-MANIFEST.json": {
+      "bytes": 206376,
+      "sha256": "d3ac11faac7e1f63a5f1df3232fbbdbf626b6a8acc594b45502608b620c8cd52"
+    },
+    "R46-RAW-DIGEST-8.tar.gz": {
+      "bytes": 1159594,
+      "sha256": "f28e45c933fd243e850f3c6c3f7d10039ebaba6dc96a123221844766d3eaa473"
+    },
+    "R46-RAW-DIGEST-9-MANIFEST.json": {
+      "bytes": 184793,
+      "sha256": "cea597588590170f3e267026a62d4d97ef7a9fba59bb7995dcfb64045ae7cdc4"
+    },
+    "R46-RAW-DIGEST-9.tar.gz": {
+      "bytes": 1438331,
+      "sha256": "ba3d04853cdf5223deca1bfe5fab43ed659e24bb5cca2cc42f5d747e88e1638c"
+    },
+    "R46-RAW-DIGEST-a-MANIFEST.json": {
+      "bytes": 190506,
+      "sha256": "19132f755a8ec108c530f41a7aa257eb068d9c38b755796a2f05748ccdaee927"
+    },
+    "R46-RAW-DIGEST-a.tar.gz": {
+      "bytes": 1158172,
+      "sha256": "122a662da79067ef368a70f66b0f00d57ed9ac1d643175848f643d1d15aed682"
+    },
+    "R46-RAW-DIGEST-b-MANIFEST.json": {
+      "bytes": 208820,
+      "sha256": "9f16062fbf95ef77e1bec729ce5c841231625ff13c045e1d12a6d8f900c3321e"
+    },
+    "R46-RAW-DIGEST-b.tar.gz": {
+      "bytes": 1115463,
+      "sha256": "c4a13b5648bcf025a484304e7de8862c84b7c24c86c1ae910858dedbf42e0a97"
+    },
+    "R46-RAW-DIGEST-c-MANIFEST.json": {
+      "bytes": 195713,
+      "sha256": "345614e9faed509c8685669631bcb4042e54284bba2263845bb7983ae51bc3c8"
+    },
+    "R46-RAW-DIGEST-c.tar.gz": {
+      "bytes": 1136471,
+      "sha256": "c682b0123d0d2124af2896fecfdc2880fdbe494908de5aad11b9455502e3e648"
+    },
+    "R46-RAW-DIGEST-d-MANIFEST.json": {
+      "bytes": 204967,
+      "sha256": "d0e7ce489a3eb61131f58221ade0e6e0919aac0d93f5839a5ee85885d58ac9fd"
+    },
+    "R46-RAW-DIGEST-d.tar.gz": {
+      "bytes": 1212282,
+      "sha256": "545dbda5ea9711b4dab0ed67a820b2879a3aa7b069241e3579ab763c94960966"
+    },
+    "R46-RAW-DIGEST-e-MANIFEST.json": {
+      "bytes": 313417,
+      "sha256": "a73aedfddbdbdcf1c95d80f8f9547ed22774936b7a159e3e26f60200556d0e8b"
+    },
+    "R46-RAW-DIGEST-e.tar.gz": {
+      "bytes": 871561,
+      "sha256": "d43c4e64000c191cb7de58c36340c07eb866ca239d6578626edd08171134a81e"
+    },
+    "R46-RAW-DIGEST-f-MANIFEST.json": {
+      "bytes": 202804,
+      "sha256": "b5a2a8cd00e201216ec5581c2ba2fdcb9cc562d14fe7eaa257b5653c1365acef"
+    },
+    "R46-RAW-DIGEST-f.tar.gz": {
+      "bytes": 1246074,
+      "sha256": "3cccb9c5f770b62b99d4ab1f7a8d8b04e80efe7b7d70bd0915148a47e9a6634a"
+    }
+  },
+  "files": 36,
+  "bytes": 31380092,
+  "proposedGitDestinations": {},
+  "noSourcesNoRootDocs": true,
+  "noProofClaims": true,
+  "noStagedFiles": true,
+  "noOwnedNative": true,
+  "releaseRequired": true,
+  "sealOnlyWithSeparateExactGrant": false,
+  "clock": {
+    "nativeCutoff": "2026-12-11T17:04:00+00:00",
+    "checkpoint": "2026-12-11T17:24:00+00:00",
+    "hardEnd": "2026-12-11T17:39:00+00:00"
+  }
+}
