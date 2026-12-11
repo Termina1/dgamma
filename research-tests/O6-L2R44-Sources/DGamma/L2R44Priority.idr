@@ -93,3 +93,12 @@ rankedFirstSupported : {payload : Nat -> Type} ->
   Maybe (Subset (DPair Nat payload) (\hit => Elem (fst hit) word))
 rankedFirstSupported probe word = markRankedSupport probe (rankReleaseWord word)
   (firstSupported probe (rankedActors (rankReleaseWord word))) Refl
+
+||| Forgetting the membership certificate reads back the observed scan.
+export
+0 markRankedValue : {payload : Nat -> Type} -> {word : List Nat} ->
+  (probe : (actor : Nat) -> Maybe (payload actor)) -> (ranked : RankedRelease word) ->
+  (seen : Maybe (DPair Nat payload)) -> (0 tested : firstSupported probe (rankedActors ranked) = seen) ->
+  map (\(Element hit _) => hit) (markRankedSupport probe ranked seen tested) = seen
+markRankedValue probe ranked Nothing tested = Refl
+markRankedValue probe ranked (Just hit) tested = Refl
