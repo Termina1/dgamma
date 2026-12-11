@@ -164,3 +164,27 @@ nativeChild3Window past life firstTail lastTail before after installed3 active3 
     (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)) firstTail lastTail)
     (appendTransitionsAssociative past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)
       (appendTransitions firstTail lastTail))))
+
+||| The retained independent ChildOf 0 is located after the returned
+||| release/root insertion route. Its own native life is not a root life.
+public export
+0 returnedChild3Window : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 3 canonicalRootsTape
+returnedChild3Window = nativeChild3Window (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
+  canonicalNeutralLife tail4 tail5 (noEarlyOnReturnedRoute 3 distinct0) later childFinishInstalled
+  (fst (finalRosterActivity 3 (There Here)))
+  where
+    0 distinct0 : Not (the Nat 3 = 0)
+    distinct0 Refl impossible
+    0 distinct4 : Not (the Nat 3 = 4)
+    distinct4 Refl impossible
+    0 distinct5 : Not (the Nat 3 = 5)
+    distinct5 Refl impossible
+    0 tail4 : Transitions (earlyApplicationFinal canonicalNeutralFinish) (DPair.fst canonicalRoot4Life)
+    tail4 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life)
+    0 tail5 : Transitions (DPair.fst canonicalRoot4Life) (DPair.fst canonicalRoot5Life)
+    tail5 = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot5Life)
+    0 later : NoLifecycleBy 3 (appendTransitions tail4 tail5)
+    later = appendNoActorLife
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (noActorInOnly distinct4) (DPair.snd canonicalRoot4Life))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (noActorInOnly distinct5) (DPair.snd canonicalRoot5Life))
