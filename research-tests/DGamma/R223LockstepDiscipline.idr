@@ -92,3 +92,22 @@ lockstepLocalDiscipline protocol nameEq (LAdvance n) before tails witness = witn
 lockstepLocalDiscipline protocol nameEq (LDivert n) before tails witness = witness
 lockstepLocalDiscipline protocol nameEq (LLeave n) before tails witness = witness
 lockstepLocalDiscipline protocol nameEq (LUnload n) before tails witness = witness
+
+||| Transfer complete registration discipline, including inverse provenance,
+||| onto the actual right trace without identifying its Fired witnesses.
+export
+0 lockstepRegistrationDiscipline :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) ->
+  {initial, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions initial leftEnd} -> {right : Transitions initial rightEnd} ->
+  NativeLockstep left right -> RegistrationDiscipline protocol nameEq left ->
+  RegistrationDiscipline protocol nameEq right
+lockstepRegistrationDiscipline protocol nameEq NativeTogetherEnd RegistrationDisciplineEnd =
+  RegistrationDisciplineEnd
+lockstepRegistrationDiscipline protocol nameEq (NativeTogether {first} l r ls rs a t tails)
+  (RegistrationDisciplineStep _ _ current future) =
+    RegistrationDisciplineStep r rs
+      (replace {p = \label => RegistrationStepDiscipline protocol nameEq label first rs} a
+        (lockstepLocalDiscipline protocol nameEq (transitionAction l) first tails current))
+      (lockstepRegistrationDiscipline protocol nameEq tails future)
