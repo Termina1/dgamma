@@ -71,3 +71,14 @@ lockstepFromAlignedWord {name} {key} {world} {error} {value} nameEq keyEq
     joinOnState Refl step rest aligned labels tags tails =
       NativeTogether (Fired nameEq keyEq a at ae) step leftTail rest labels tags
         (lockstepFromAlignedWord nameEq keyEq leftAligned aligned tails)
+
+||| Reversing the correspondence does not reverse time in either trace.
+export
+0 lockstepSym :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions first leftEnd} -> {right : Transitions first rightEnd} ->
+  NativeLockstep left right -> NativeLockstep right left
+lockstepSym NativeTogetherEnd = NativeTogetherEnd
+lockstepSym (NativeTogether l r ls rs a t tail) =
+  NativeTogether r l rs ls (sym a) (sym t) (lockstepSym tail)
