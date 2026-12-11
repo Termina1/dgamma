@@ -56,3 +56,11 @@ cut16RightRelease = use (snd r213PairRightGrammar)
     use (ForcedBundleInsert _ _ _ _ label reason _) = case label of Refl => firstReasonReleased reason
     use (ForcedBundleRetire _ _ _ _ prior _ _ _ _) = void (uninhabited prior)
     use (ForcedBundleRemove _ _ _ _ prior _ _ _ _) = void (uninhabited prior)
+
+||| The grammar permits ending immediately after the forced birth, even
+||| though its actual retire/remove edges are still present outside.
+public export
+0 cut16RightGrammar : OrderedForcedRootBundle (the (DecEq Nat) %search)
+  0 (licensedTrace r213PairRightCore) [] cut16RightFirst
+cut16RightGrammar = ForcedBundleInsert 2 providerComponent _ _ Refl
+  (KeyReleased cut16RightRelease) ForcedBundleEnd
