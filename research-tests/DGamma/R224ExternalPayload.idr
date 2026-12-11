@@ -109,3 +109,26 @@ rootBirthComponentsAppend [] right = Refl
 rootBirthComponentsAppend (action :: rest) right =
   trans (cong (rootBirthComponentHead action ++) (rootBirthComponentsAppend rest right))
     (appendAssociative (rootBirthComponentHead action) (rootBirthComponents rest) (rootBirthComponents right))
+
+||| Renaming may change owner and parent names, but never changes this
+||| projection of the literal OInsert component payload.
+export
+0 renamedRootComponents :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (rename : name -> name) -> (actions : List (Action name key value world error)) ->
+  rootBirthComponents (map (macroRenameAction rename) actions) = rootBirthComponents actions
+renamedRootComponents rename [] = Refl
+renamedRootComponents {name} {key} {world} {error} {value} rename (action :: rest) =
+  cong2 (++) (headSame action) (renamedRootComponents rename rest)
+  where
+    0 headSame : (observed : Action name key value world error) ->
+      rootBirthComponentHead (macroRenameAction rename observed) = rootBirthComponentHead observed
+    headSame (OInsert _ Root _) = Refl
+    headSame (OInsert _ (ChildOf _) _) = Refl
+    headSame (ORetire _) = Refl
+    headSame (ORemove _) = Refl
+    headSame (LBegin _) = Refl
+    headSame (LAdvance _) = Refl
+    headSame (LDivert _) = Refl
+    headSame (LLeave _) = Refl
+    headSame (LUnload _) = Refl
