@@ -84,3 +84,12 @@ markRankedSupport : {payload : Nat -> Type} -> {word : List Nat} ->
 markRankedSupport probe ranked Nothing tested = Nothing
 markRankedSupport probe ranked (Just hit) tested = Just (Element hit
   (originalOrderMember (rankProgram ranked) (firstSupportedMember probe (rankedActors ranked) hit tested)))
+
+||| The list order used for selection is the computed Nat rank, not the
+||| input enumeration. The membership certificate still refers to input.
+public export
+rankedFirstSupported : {payload : Nat -> Type} ->
+  (probe : (actor : Nat) -> Maybe (payload actor)) -> (word : List Nat) ->
+  Maybe (Subset (DPair Nat payload) (\hit => Elem (fst hit) word))
+rankedFirstSupported probe word = markRankedSupport probe (rankReleaseWord word)
+  (firstSupported probe (rankedActors (rankReleaseWord word))) Refl
