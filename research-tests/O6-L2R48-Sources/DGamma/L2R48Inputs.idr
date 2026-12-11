@@ -29,6 +29,7 @@ import DGamma.L2R41ReleaseInterpreter
 import DGamma.L2R42Normalize
 import DGamma.L2R42NormalLaws
 import DGamma.L2R44CanonicalRun
+import DGamma.L2R39ParentStem
 import DGamma.L2R45Source
 import DGamma.L2R45Call
 import DGamma.L2R45CallFacts
@@ -78,3 +79,19 @@ literalAtReadyRoutes old new readyNew = sameExternalAppendSpike (fst fixtureDict
   (sameExternalOrchestrationReflexiveSpike (fst fixtureDictionaries) siblingPrefix)
   (readyReleaseInputsMatch (fst fixtureDictionaries) (snd fixtureDictionaries) 0 ()
     (registry (siblingState 10)) old new siblingReadyRoster readyNew)
+
+||| Read the checked roster of the same native return that owns the
+||| [2,1] reindexing. No comparison to an older BA trace is needed.
+export
+0 returnedReadyRoster : LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+  (fst fixtureDictionaries) 0 (registry (siblingState 10)) [2,1]
+returnedReadyRoster = restoreOrder siblingReturned siblingReturnedWord
+  where
+    0 restoreOrder : (result : CanonicalReleaseReturn siblingReadySource) ->
+      (0 found : canonicalWord siblingReadySource result = [2,1]) ->
+      LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+        (fst fixtureDictionaries) 0 (registry (siblingState 10)) [2,1]
+    restoreOrder (_ ** normalized) found = replace
+      {p = LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+        (fst fixtureDictionaries) 0 (registry (siblingState 10))}
+      found (reorderedRoster (nativeReturn normalized))
