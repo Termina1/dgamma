@@ -37,3 +37,17 @@ originalOrderMember (OrderRotate a tail) member = case splitSnocMember tail memb
 originalOrderMember (OrderBelow _ move) Here = Here
 originalOrderMember (OrderBelow _ move) (There member) = There (originalOrderMember move member)
 originalOrderMember (OrderThen first next) member = originalOrderMember first (originalOrderMember next member)
+
+||| Rearrange only the independently proved readiness at this same cut.
+||| This function cannot manufacture native release steps.
+export
+0 reorderReadyRoster : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner : name} -> {source : Registry name key value world error} ->
+  {before, after : List name} -> ReleaseOrder before after ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source before ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source after
+reorderReadyRoster (OrderIdentity _) roster = roster
+reorderReadyRoster (OrderRotate _ _) (LeafRosterMore first fresh rest) = snocReadyRoster rest first fresh
+reorderReadyRoster (OrderBelow _ move) (LeafRosterMore first fresh rest) =
+  LeafRosterMore first (\member => fresh (originalOrderMember move member)) (reorderReadyRoster move rest)
+reorderReadyRoster (OrderThen first next) roster = reorderReadyRoster next (reorderReadyRoster first roster)
