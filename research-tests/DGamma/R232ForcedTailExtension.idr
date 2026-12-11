@@ -135,3 +135,37 @@ removeKeepsOwner {name} {key} {world} {error} {value}
       RemoveSuccessView name key world error value nameEq root ambient source controlTag stopped ->
       lookupFiber {name} {key} {value} {world} {error} @{nameEq} root (registry stopped) = Nothing
     consume (MkRemoveSuccessView _ _ _ _) = deletion source
+
+||| Change only the nominated right boundary. The promoted prefix has to be
+||| a prefix of THIS suffix, not a separately executed control word.
+public export
+0 rebuildLocatedWithControls :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {initial, final, newEnd : SystemState name key value world error} ->
+  {global : Transitions initial final} ->
+  (old : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner global) ->
+  (added : Transitions (blockEnd old) newEnd) -> (rest : Transitions newEnd final) ->
+  appendTransitions added rest = traceAfterBlock old ->
+  InstalledTrace name key world error value nameEq keyEq owner added ->
+  ActorLifecycleOnly nameEq owner (appendTransitions (blockBody old) added) ->
+  LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner global
+rebuildLocatedWithControls {name} {key} {world} {error} {value} {nameEq} {keyEq}
+  {owner} {initial} {final} {newEnd} old added rest split installed grammar =
+  MkLocatedOpenEpisodeBlock (blockPreStart old) (blockStart old) newEnd
+    (traceBeforeBlock old) (blockOpening old) (appendTransitions (blockBody old) added)
+    (appendInstalledTrace (blockBody old) added (blockBodyInstalled old) installed) grammar
+    rest (noEarlierLifecycle old)
+    (dropOutside added rest (replace {p = NoLifecycleBy owner} (sym split) (noLaterLifecycle old)))
+    (blockActiveAtFinal old)
+    (trans (cong (\remaining => appendTransitions (traceBeforeBlock old)
+         (MoreTransitions (beginTransition (blockOpening old)) remaining))
+       (trans (appendTransitionsAssociative (blockBody old) added rest)
+              (cong (appendTransitions (blockBody old)) split))) (blockDecomposition old))
+  where
+    0 dropOutside : {from, thru, to : SystemState name key value world error} ->
+      (promoted : Transitions from thru) -> (suffix : Transitions thru to) ->
+      NoLifecycleBy owner (appendTransitions promoted suffix) -> NoLifecycleBy owner suffix
+    dropOutside NoTransitions suffix outside = outside
+    dropOutside (MoreTransitions step later) suffix (NoLifecycleByStep _ _ _ outside) =
+      dropOutside later suffix outside
