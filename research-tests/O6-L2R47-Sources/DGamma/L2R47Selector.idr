@@ -31,8 +31,6 @@ import DGamma.L2R45Source
 import DGamma.L2R45Call
 import DGamma.L2R45Survivor
 import DGamma.L2R45Roots
-import DGamma.L2R39ReachedWindows
-import DGamma.L2R35OriginalSupport
 import DGamma.L2R47LeafWindows
 import DGamma.L2R47ParentWindow
 import DGamma.L2R47Order
