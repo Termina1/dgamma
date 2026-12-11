@@ -45,3 +45,14 @@ legacyCoreFromSyntax (CoreYieldedRegistrationStep step rest inserted tail) marke
   LegacyActorYield step rest inserted (legacyCoreFromSyntax tail marked)
 legacyCoreFromSyntax (CoreChildRetireStep _ _ _ _ _ _ _ _) Refl impossible
 legacyCoreFromSyntax (CoreChildRemoveStep _ _ _ _ _ _ _ _) Refl impossible
+
+||| The restricted route rejects a forced-root append even if its core
+||| passes. This tests the source decomposition, not replay success.
+public export
+0 legacyBodySyntax :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {actor : name} ->
+  {first, end : SystemState name key value world error} -> {body : Transitions first end} ->
+  ActorLifecycleOnly nameEq actor body -> Bool
+legacyBodySyntax (ActorWithoutForcedRoots _ grammar) = legacyCoreSyntax grammar
+legacyBodySyntax (ActorWithForcedRoots _ _ _ _) = False
