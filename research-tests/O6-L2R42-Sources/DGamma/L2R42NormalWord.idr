@@ -97,3 +97,11 @@ anchoredReleaseScript : {before : List Nat} -> (anchor : Nat) -> (word : Anchore
   ReleaseOrder before (rankedActors (rankedPeers word) ++ [anchor])
 anchoredReleaseScript anchor word = OrderThen (releasePickOrder anchor (anchorOccurrence word))
   (OrderThen (OrderBelow anchor (rankProgram (rankedPeers word))) (OrderRotate anchor (rankedActors (rankedPeers word))))
+
+||| Read back the executable plan at a separately observed successful pick.
+export
+0 anchorPlanOnPick : (ne : DecEq Nat) -> (anchor : Nat) -> (before, remaining : List Nat) ->
+  (picked : ReleasePick anchor before remaining) ->
+  (0 observed : pickRelease ne anchor before = Yes (remaining ** picked)) ->
+  planAnchoredRelease ne anchor before = Just (MkAnchoredReleaseWord remaining picked (rankReleaseWord remaining))
+anchorPlanOnPick ne anchor before remaining picked observed = rewrite observed in Refl
