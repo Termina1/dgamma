@@ -46,3 +46,11 @@ public export
 contextClassifiesRight [] left right back = Refl
 contextClassifiesRight (head :: tail) left right back =
   cong (contextRaiseSite head) (contextClassifiesRight tail left right back)
+
+||| The canonical reached left member selects the moved-left slot.
+public export
+0 contextClassifiesLeft : {name : Type} -> (front : List name) -> (left, right : name) ->
+  (back : List name) -> contextSite front left right back (contextAfterPrefix front {back = right :: left :: back} (There Here)) = O19SiteLeft
+contextClassifiesLeft [] left right back = Refl
+contextClassifiesLeft (head :: tail) left right back =
+  cong (contextRaiseSite head) (contextClassifiesLeft tail left right back)
