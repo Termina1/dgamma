@@ -179,3 +179,44 @@ sharedProvisionWhenPresent {key} ke (first :: tail) root shared inHeld inRoot =
     checkedHead (No absent) _ _ Here inRoot = void (absent inRoot)
     checkedHead (No absent) found item (There earlier) inRoot =
       checkedTail (findSharedProvision ke tail root) Refl absent found (sharedProvisionWhenPresent ke tail root item earlier inRoot)
+
+||| Constructive success for an eligible anchor in this restricted class.
+||| The evidence describes only the original word, physical source lookup
+||| and common provision; no frame, target trajectory or phase premise.
+export
+0 supportedNormalizerReturns : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (owner, anchor, seed : Nat) ->
+  (comp : Component key value world error) -> (ambient : world) -> (source : Registry Nat key value world error) ->
+  {before : List Nat} -> {roots : List (Nat, Component key value world error)} ->
+  {initial, oldEnd : SystemState Nat key value world error} ->
+  (stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)) ->
+  (original : ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source before ((seed, comp) :: roots) oldEnd) ->
+  (roster : LeafRoster {name = Nat} {key} {world} {error} {value} ne owner source before) ->
+  (0 valid : registryWellFormed {name = Nat} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  (0 quietStem : All (\action => nonRemoveLabel action = True) (chainWord (ownerRosterTape stem))) ->
+  (0 selected : Elem anchor before) -> (cell : Fiber Nat key value world error) ->
+  (0 found : lookupFiber {name = Nat} {key} {world} {error} {value} @{ne} anchor source = Just cell) ->
+  (shared : key) -> (0 inHeld : Elem shared (dependencies (componentProvisions (fiberComponent cell)))) ->
+  (0 inRoot : Elem shared (dependencies (componentProvisions comp))) ->
+  IsJust (normalizeAnchoredRelease ne ke owner anchor seed comp ambient source stem original roster valid quietStem)
+supportedNormalizerReturns {key} {world} {error} {value} ne ke owner anchor seed comp ambient source {before}
+    stem original roster valid quietStem selected cell found shared inHeld inRoot =
+  chooseWord (planAnchoredRelease ne anchor before) Refl (anchorPlanWhenPresent ne anchor before selected)
+  where
+    0 chooseKey : (actualPlan : AnchoredReleaseWord before anchor) ->
+      (sk : Maybe (Subset key (\item => (Elem item (dependencies (componentProvisions (fiberComponent cell))),
+                                         Elem item (dependencies (componentProvisions comp)))))) ->
+      (0 observed : findSharedProvision ke (dependencies (componentProvisions (fiberComponent cell)))
+        (dependencies (componentProvisions comp)) = sk) -> (0 some : IsJust sk) ->
+      IsJust (applyAnchoredWordCandidate ne ke owner anchor seed comp ambient source stem original roster valid quietStem (Just actualPlan))
+    chooseKey plan Nothing _ some = absurd some
+    chooseKey plan (Just (Element _ _)) observed _ = rewrite found in rewrite observed in ItIsJust
+    0 chooseWord : (actualPlan : Maybe (AnchoredReleaseWord before anchor)) ->
+      (0 observed : planAnchoredRelease ne anchor before = actualPlan) -> (0 some : IsJust actualPlan) ->
+      IsJust (normalizeAnchoredRelease ne ke owner anchor seed comp ambient source stem original roster valid quietStem)
+    chooseWord Nothing _ some = absurd some
+    chooseWord (Just plan) observed _ =
+      replace {p = \word => IsJust (applyAnchoredWordCandidate ne ke owner anchor seed comp ambient source stem original roster valid quietStem word)}
+        (sym observed) (chooseKey plan _ Refl
+          (sharedProvisionWhenPresent ke (dependencies (componentProvisions (fiberComponent cell)))
+            (dependencies (componentProvisions comp)) shared inHeld inRoot))
