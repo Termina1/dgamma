@@ -1,0 +1,61 @@
+module DGamma.L2R41ReleasePhase
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import Prelude.Interfaces
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP4RuntimeBindings
+import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.L2R2CheckedSnapshot
+import DGamma.L2R2SmallStates
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R26WordBirth
+import DGamma.L2R27Native
+import DGamma.L2R27Program
+import DGamma.L2R28InternalSchedules
+import DGamma.L2R29LinkedSiblingRun
+import DGamma.L2R30LeafFrames
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30ReleaseReplay
+import DGamma.L2R30ReleaseBraid
+import DGamma.L2R30ThreeReleased
+import DGamma.L2R30RoutedReleaseEpisode
+import DGamma.L2R31QuietPrefix
+import DGamma.L2R32ReleasePhaseFrame
+import DGamma.L2R32QuietReachedCapital
+import DGamma.L2R32RawWhole
+import DGamma.L2R41ReleaseScript
+import DGamma.L2R41ReleaseInterpreter
+import DGamma.L2R41ReleaseTriple
+import Data.List
+import Data.List.Elem
+import Data.Bool
+import Data.Maybe
+import Data.List.Quantifiers
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| Compose literal external inputs (same components, not relabelled)
+||| and ordered runtime snapshots over the actual chain.
+export
+0 chainReleaseObservations : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {0 start, leftEnd, rightEnd : SystemState name key value world error} ->
+  {left : Transitions start leftEnd} -> {right : Transitions start rightEnd} ->
+  ReleaseBraidChain {name} {key} {world} {error} {value} ne left right ->
+  (SameExternalOrchestration ne left right, runtimeSnapshot leftEnd = runtimeSnapshot rightEnd)
+chainReleaseObservations ne (KeepRoute run) = (sameExternalOrchestrationReflexiveSpike ne run, Refl)
+chainReleaseObservations ne (BraidMove _ braid) = (braidExternal ne braid, braidSnapshot braid)
+chainReleaseObservations ne (BraidBelow edge rest) = case chainReleaseObservations ne rest of
+  (external, snapshot) => (sameExternalAppendSpike ne
+    (sameExternalOrchestrationReflexiveSpike ne (MoreTransitions edge NoTransitions)) external, snapshot)
+chainReleaseObservations ne (ChainMoves first next) = case (chainReleaseObservations ne first, chainReleaseObservations ne next) of
+  ((leftExternal, a), (rightExternal, b)) => (sameExternalOrchestrationTransitiveSpike ne leftExternal rightExternal, trans a b)
