@@ -1,0 +1,54 @@
+module DGamma.L2R47Original
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import Data.Bool
+import Data.Nat
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R34Protocol
+import DGamma.L2R34Native
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R35LeafSuffix
+import DGamma.L2R33NativeCoverage
+import DGamma.L2R39ReleaseCoverage
+import DGamma.L2R39ParentStem
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.L2R44CanonicalRun
+import DGamma.L2R45Source
+import DGamma.L2R45Call
+import DGamma.L2R45Survivor
+import DGamma.L2R45Roots
+import DGamma.L2R34Release
+import DGamma.L2R35ObservedOpening
+import DGamma.L2R35OriginalNeutralPair
+import DGamma.L2R36SiblingCells
+import DGamma.L2R37LeafValid
+import DGamma.L2R37Root4
+import DGamma.L2R38Root4Frame
+import DGamma.L2R38Root5Stages
+import DGamma.L2R38Root45Cells
+import DGamma.L2R38SupportRoster
+import DGamma.L2R41Root45Health
+
+%default total
+%unbound_implicits off
+
+||| Read the checked Child3 Finish of the original AB constituent, whose
+||| release cut is its own siblingState 14. No BA observation licenses it.
+export
+0 originalFinishedChildCells : SiblingFinishedCells (earlyApplicationFinal originalNeutralFinish)
+originalFinishedChildCells = observeSiblingFinish (siblingState 14) (earlyApplicationFinal originalNeutralFinish)
+  originalNeutralPair (\_ => Refl)
