@@ -78,3 +78,32 @@ siblingReturnedKey = onlyTrue (snd (snd (DPair.snd (sourceBlocker (DPair.snd sib
     0 onlyTrue : {0 key : Bool} -> Elem key [True] -> key = True
     onlyTrue Here = Refl
     onlyTrue (There nil) = absurd nil
+
+||| The actual result places selected Child1 last. Its script gives the
+||| length and original membership; the rebuilt physical roster excludes
+||| repetition. These facts identify the returned word independently of
+||| any proof spine from the historical R38 BA execution.
+export
+0 siblingReturnedWord : canonicalWord siblingReadySource siblingReturned = [2,1]
+siblingReturnedWord = atOne siblingReturned siblingReturnedActor
+  where
+    0 fromSource : (n : Nat) -> (0 fresh : Not (Elem n [1])) ->
+      (0 member : Elem n [1,2]) -> [n,1] = [2,1]
+    fromSource _ fresh Here = absurd (fresh Here)
+    fromSource _ fresh (There Here) = Refl
+    fromSource _ fresh (There (There nil)) = absurd nil
+    0 twoWord : (peers : List Nat) ->
+      (0 size : length (peers ++ [1]) = 2) ->
+      (0 roster : LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+        (fst fixtureDictionaries) 0 (registry (siblingState 10)) (peers ++ [1])) ->
+      (0 script : ReleaseOrder [1,2] (peers ++ [1])) -> peers ++ [1] = [2,1]
+    twoWord [] Refl _ _ impossible
+    twoWord [_,_] Refl _ _ impossible
+    twoWord (_ :: _ :: _ :: _) Refl _ _ impossible
+    twoWord [head] size (LeafRosterMore _ noRepeat _) script = fromSource head noRepeat (originalOrderMember script Here)
+    0 atOne : (result : CanonicalReleaseReturn siblingReadySource) ->
+      (0 chosen : DPair.fst result = 1) -> canonicalWord siblingReadySource result = [2,1]
+    atOne (_ ** result) Refl = twoWord (rankedActors (rankedPeers (computedWord result)))
+      (sym (releaseOrderLength (anchoredReleaseScript 1 (computedWord result))))
+      (reorderedRoster (nativeReturn result))
+      (anchoredReleaseScript 1 (computedWord result))
