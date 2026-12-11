@@ -29,3 +29,15 @@ public export
   Transition before afterState -> Type
 R221PairEdgeRead {before} (Fired nameEq keyEq action tag checked) =
   PairActionRead before nameEq keyEq action tag
+
+||| Native read witnesses, one per actual edge; no law about an unknown
+||| effect transformer is an input field.
+public export
+data R221PairReadSpine : {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  Transitions first last -> Type where
+  R221ReadEnd : {state : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    R221PairReadSpine (NoTransitions {state})
+  R221ReadHead : {first, next, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+    (edge : Transition first next) -> (rest : Transitions next last) ->
+    (0 observed : R221PairEdgeRead edge) -> R221PairReadSpine rest ->
+    R221PairReadSpine (MoreTransitions edge rest)
