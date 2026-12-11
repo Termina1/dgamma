@@ -19,6 +19,7 @@ import Decidable.Equality
 import Data.Fin
 import DGamma.R213TwoProvisionBlocks
 import DGamma.R214PairRuntime
+import Data.Nat
 
 %default total
 %unbound_implicits off
@@ -213,3 +214,34 @@ public export
     transitionCount (blockBody r213PairLeftBlock) = 7,
     transitionCount (blockBody r213PairRightBlock) = 7))
 r220OriginalSelected = (MkBlockBefore NoTransitions Refl, r214PairIndependent, (Refl, Refl, Refl, Refl, Refl))
+
+
+||| Exact arithmetic and off-band fixation of physical positions; this finite
+||| fixture does not assert an equation for general block lengths.
+public export
+0 r220PositionLaw :
+  ((offset : Nat) -> LT offset 8 ->
+    (renameForward r220PositionSwap (2 + offset) = 10 + offset,
+     renameForward r220PositionSwap (10 + offset) = 2 + offset),
+   (renameForward r220PositionSwap 0 = 0, renameForward r220PositionSwap 1 = 1),
+   (n : Nat) -> renameForward r220PositionSwap (18 + n) = 18 + n)
+r220PositionLaw = (inside, (Refl, Refl), outside)
+  where
+    0 noBound : (n : Nat) -> LTE (S n) 0 -> Void
+    noBound n LTEZero impossible
+
+    0 inside : (offset : Nat) -> LT offset 8 ->
+      (renameForward r220PositionSwap (2 + offset) = 10 + offset,
+       renameForward r220PositionSwap (10 + offset) = 2 + offset)
+    inside 0 _ = (Refl, Refl)
+    inside 1 _ = (Refl, Refl)
+    inside 2 _ = (Refl, Refl)
+    inside 3 _ = (Refl, Refl)
+    inside 4 _ = (Refl, Refl)
+    inside 5 _ = (Refl, Refl)
+    inside 6 _ = (Refl, Refl)
+    inside 7 _ = (Refl, Refl)
+    inside (S (S (S (S (S (S (S (S n)))))))) (LTESucc (LTESucc (LTESucc (LTESucc (LTESucc (LTESucc (LTESucc (LTESucc impossibleBound)))))))) = absurd (noBound n impossibleBound)
+
+    0 outside : (n : Nat) -> renameForward r220PositionSwap (18 + n) = 18 + n
+    outside n = Refl
