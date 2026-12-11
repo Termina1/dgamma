@@ -65,3 +65,17 @@ export
 macroEndpointIdentity {name} {key} {world} {error} {value} nameEq keyEq state =
   MkSystemEquivalentByRenaming Refl (\n, k => Refl)
     (\n => o20IdentityMaybeFiber (lookupFiber {name} {key} {world} {error} {value} @{nameEq} n (registry state)))
+
+||| Both endpoint proofs query the intermediate at one name: the forward
+||| image of this input under the first map. No replacement world is chosen.
+export
+0 macroEndpointCompose : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (ab, bc : NameBijection name) ->
+  {left, middle, right : SystemState name key value world error} ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq ab left middle ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq bc middle right ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq (composeNameBijection ab bc) left right
+macroEndpointCompose nameEq keyEq ab bc l r = MkSystemEquivalentByRenaming
+  (trans (renamedAmbient l) (renamedAmbient r))
+  (\n, k => trans (renamedTables l n k) (renamedTables r (renameForward ab n) k))
+  (\n => macroControlCompose ab bc (renamedControls l n) (renamedControls r (renameForward ab n)))
