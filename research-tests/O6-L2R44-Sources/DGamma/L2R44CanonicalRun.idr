@@ -128,3 +128,18 @@ canonicalCallReturns {ne} {ke} {source} {comp} {before} input actor present over
     (Nothing ** none) => void (noSourceOverlapOnFailure ne ke source comp before none actor present overlap)
     (Just hit ** observed) => case canonicalOnObservedChoice input hit observed of
       (result ** (called, chosen)) => (hit ** result ** (observed, called, chosen))
+
+||| Read the operational result's word, independently of its proof term.
+public export
+0 canonicalWord : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) -> CanonicalReleaseReturn input -> List Nat
+canonicalWord {key} {world} {error} {value} {ne} {ke} {seed} {comp} {ambient} {source} {roots} input (actor ** result) =
+  wordOf (reorderedRoute (nativeReturn result))
+  where
+    0 wordOf : {word : List Nat} -> {end : SystemState Nat key value world error} ->
+      ReleaseRoute {name = Nat} {key} {world} {error} {value} ne ke ambient source word ((seed, comp) :: roots) end -> List Nat
+    wordOf {word} _ = word
