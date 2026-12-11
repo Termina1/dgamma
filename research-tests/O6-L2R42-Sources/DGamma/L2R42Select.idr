@@ -21,3 +21,11 @@ rotateReleasePrefix (head :: tail) back = OrderThen (OrderRotate head (tail ++ b
   (rewrite sym (appendAssociative tail back [head]) in
    rewrite appendAssociative back [head] tail in
    rotateReleasePrefix tail (back ++ [head]))
+
+||| Swap adjacent heads by moving the old head behind the whole word,
+||| then rotating the remaining tail behind that old head.
+export
+swapReleaseHeads : {name : Type} -> (a, b : name) -> (tail : List name) ->
+  ReleaseOrder (a :: b :: tail) (b :: a :: tail)
+swapReleaseHeads a b tail = OrderThen (OrderRotate a (b :: tail))
+  (OrderBelow b (rotateReleasePrefix tail [a]))
