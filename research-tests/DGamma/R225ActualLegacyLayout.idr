@@ -71,3 +71,27 @@ legacyActualMovedPrefix {name} {key} {world} {error} {value} nameEq keyEq protoc
     samePrefix (O19PrefixMore step _ _ earlier) (O19PrefixMore _ _ _ later) exact =
       cong (\frame => (fst frame ** MoreTransitions step (snd frame)))
         (samePrefix earlier later (successorEqualityInjective exact))
+
+||| Count the exact words of both checked native moved blocks, including
+||| the openings, not just the requested sizes.
+export
+0 legacyActualMovedWidths :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  (actorBlockTransitionCount (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)) = actorBlockTransitionCount (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks),
+   actorBlockTransitionCount (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)) = actorBlockTransitionCount (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+legacyActualMovedWidths nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks =
+  (trans (sym (o19ActionWordLength (actorBlockTrace (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety)))))
+      (trans (cong length (sym (snd (snd (snd (o19ActualMovedBoundaryWords nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))))))
+        (o19ActionWordLength (actorBlockTrace (o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)))),
+   trans (sym (o19ActionWordLength (actorBlockTrace (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety)))))
+      (trans (cong length (sym (fst (snd (snd (o19ActualMovedBoundaryWords nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))))))
+        (o19ActionWordLength (actorBlockTrace (o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)))))
