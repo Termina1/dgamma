@@ -106,3 +106,36 @@ prefixReplayWidths {name} {key} {world} {error} {value} {nameEq} {keyEq} reached
       (slice : MacroAlignedReplay name key world error value nameEq keyEq start word) ->
       transitionCount (alignedReplayTrace slice) = length word
     width slice = trans (count (alignedReplayTrace slice)) (cong length (alignedReplayExactWord slice))
+
+||| The first two reached widths are exactly the opposite original widths,
+||| including openings. The rebuilt suffix has the original suffix width.
+export
+0 selectedReplayWidths :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {leftActor, rightActor : name} ->
+  {initial, end : SystemState name key value world error} -> {source : Transitions initial end} ->
+  (left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source) ->
+  (right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source) ->
+  (names : NameBijection name) ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq (traceBeforeBlock left)
+    (map (macroRenameAction (renameForward names)) (macroNativeWord (actorBlockTrace right)))
+    (map (macroRenameAction (renameForward names)) (macroNativeWord (actorBlockTrace left)))
+    (macroNativeWord (traceAfterBlock right))) ->
+  (transitionCount (alignedReplayTrace (replayFirst reached)) = transitionCount (actorBlockTrace right),
+   transitionCount (alignedReplayTrace (replaySecond reached)) = transitionCount (actorBlockTrace left),
+   transitionCount (alignedReplayTrace (replaySuffix reached)) = transitionCount (traceAfterBlock right))
+selectedReplayWidths {name} {key} {world} {error} {value} left right names reached =
+  case prefixReplayWidths reached of
+    (one, two, last) =>
+      (trans one (mappedCount (actorBlockTrace right)), trans two (mappedCount (actorBlockTrace left)),
+       trans last (wordCount (traceAfterBlock right)))
+  where
+    0 mappedCount : {from, to : SystemState name key value world error} -> (trace : Transitions from to) ->
+      length (map (macroRenameAction (renameForward names)) (macroNativeWord trace)) = transitionCount trace
+    mappedCount NoTransitions = Refl
+    mappedCount (MoreTransitions (Fired _ _ _ _ _) tail) = cong S (mappedCount tail)
+
+    0 wordCount : {from, to : SystemState name key value world error} -> (trace : Transitions from to) ->
+      length (macroNativeWord trace) = transitionCount trace
+    wordCount NoTransitions = Refl
+    wordCount (MoreTransitions (Fired _ _ _ _ _) tail) = cong S (wordCount tail)
