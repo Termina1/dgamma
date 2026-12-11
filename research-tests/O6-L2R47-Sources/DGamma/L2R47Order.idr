@@ -148,3 +148,12 @@ parentGrowthToChild = ownedSuffix (productionTailBlock parentOnReturnedBase)
     ownedSuffix old = (traceAfterBlock old **
       trans (sym (blockDecomposition old)) (sym (appendTransitionsAssociative (traceBeforeBlock old)
         (MoreTransitions (beginTransition (blockOpening old)) (blockBody old)) (traceAfterBlock old))))
+
+||| Parent0's attached body precedes the independent Child3 window on
+||| the exact returned tape, through its actual post-body gap.
+export
+0 returned03Gap : BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+  canonicalRootsTape 0 3 returnedParentWindow returnedChild3Window
+returned03Gap = orderByPhysicalGap returnedParentWindow returnedChild3Window
+  (DPair.snd (windowThroughCut returnedParentWindow)) (appendTransitions siblingPrefix (releaseRouteTrace siblingBARoute))
+  Refl (fst returnedChildCuts) (DPair.fst parentGrowthToChild) (DPair.snd parentGrowthToChild)
