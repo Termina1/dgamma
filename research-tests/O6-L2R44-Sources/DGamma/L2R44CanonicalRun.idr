@@ -165,3 +165,13 @@ public export
   (result : CanonicalReleaseReturn input) -> Transitions initial (canonicalDestination input result)
 canonicalWhole {stem} input (actor ** result) =
   appendTransitions (ownerRosterTape stem) (releaseRouteTrace (reorderedRoute (nativeReturn result)))
+
+||| The release cut, every ordered root handover and the terminal point.
+public export
+0 canonicalSnapshots : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) -> CanonicalReleaseReturn input -> List (RuntimeSnapshot Nat key world error value)
+canonicalSnapshots input (actor ** result) = rootSuffixSnapshots (releaseRootSuffix (reorderedRoute (nativeReturn result)))
