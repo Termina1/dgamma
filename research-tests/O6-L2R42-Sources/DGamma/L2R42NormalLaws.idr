@@ -220,3 +220,30 @@ supportedNormalizerReturns {key} {world} {error} {value} ne ke owner anchor seed
         (sym observed) (chooseKey plan _ Refl
           (sharedProvisionWhenPresent ke (dependencies (componentProvisions (fiberComponent cell)))
             (dependencies (componentProvisions comp)) shared inHeld inRoot))
+
+||| Running the actual word planner again on an anchored result finds
+||| a plan and leaves its observed word fixed. This is not idempotence
+||| of replay objects or equality of transition proofs.
+export
+0 anchoredWordSecondPass : (ne : DecEq Nat) -> (anchor : Nat) -> (before : List Nat) ->
+  (first : AnchoredReleaseWord before anchor) -> (0 unique : DistinctReleaseWord before) ->
+  (again : AnchoredReleaseWord (rankedActors (rankedPeers first) ++ [anchor]) anchor **
+    (planAnchoredRelease ne anchor (rankedActors (rankedPeers first) ++ [anchor]) = Just again,
+     rankedActors (rankedPeers again) ++ [anchor] = rankedActors (rankedPeers first) ++ [anchor]))
+anchoredWordSecondPass ne anchor before first unique =
+  observeSecond (planAnchoredRelease ne anchor (rankedActors (rankedPeers first) ++ [anchor])) Refl
+    (anchorPlanWhenPresent ne anchor (rankedActors (rankedPeers first) ++ [anchor]) (anchorAtEnd (rankedActors (rankedPeers first))))
+  where
+    0 anchorAtEnd : (word : List Nat) -> Elem anchor (word ++ [anchor])
+    anchorAtEnd [] = Here
+    anchorAtEnd (_ :: tail) = There (anchorAtEnd tail)
+    0 observeSecond : (seen : Maybe (AnchoredReleaseWord (rankedActors (rankedPeers first) ++ [anchor]) anchor)) ->
+      (0 observed : planAnchoredRelease ne anchor (rankedActors (rankedPeers first) ++ [anchor]) = seen) -> (0 ready : IsJust seen) ->
+      (again : AnchoredReleaseWord (rankedActors (rankedPeers first) ++ [anchor]) anchor **
+        (planAnchoredRelease ne anchor (rankedActors (rankedPeers first) ++ [anchor]) = Just again,
+         rankedActors (rankedPeers again) ++ [anchor] = rankedActors (rankedPeers first) ++ [anchor]))
+    observeSecond Nothing _ ready = absurd ready
+    observeSecond (Just again) observed _ = (again ** (observed,
+      anchoredPlansSameWord anchor again first (orderPreservesDistinct (anchoredReleaseScript anchor first) unique) unique
+        (\_, present => originalOrderMember (anchoredReleaseScript anchor first) present)
+        (\_, present => returnedOrderMember (anchoredReleaseScript anchor first) present)))
