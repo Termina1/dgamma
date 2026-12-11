@@ -133,3 +133,12 @@ legacyLayoutFromBackwardBands abLeft abRight baRight baLeft coordinates ab ba em
     adjacentAB = macroNativeAdjacentCut abLeft abRight ab emptyAB
     0 adjacentBA : transitionCount (traceBeforeBlock baLeft) = transitionCount (traceBeforeBlock baRight) + actorBlockTransitionCount baRight
     adjacentBA = trans leftStart (cong2 (+) (sym rightStart) rightWidth)
+
+||| Lift equality of the literal heterogeneous prefix trace to its index.
+export
+0 legacySharedPrefixFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, oldCut, newCut : SystemState name key value world error} ->
+  (old : Transitions first oldCut) -> (new : Transitions first newCut) -> old = new ->
+  the (cut : SystemState name key value world error ** Transitions first cut) (oldCut ** old) = (newCut ** new)
+legacySharedPrefixFrame old new exact = case exact of Refl => Refl
