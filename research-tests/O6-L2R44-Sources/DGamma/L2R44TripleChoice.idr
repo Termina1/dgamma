@@ -68,3 +68,13 @@ bothKeyRoot = MkComponent (MkCoeffectSpec [] UniqueNil)
     0 noRepeat : Elem False [True] -> Void
     noRepeat Here impossible
     noRepeat (There absent) = absurd absent
+
+||| Both actors are genuinely eligible in this separate selector test.
+||| The root specification lists False first, but no global key order is used.
+export
+0 twoEligibleInSelectionControl :
+  (map sharedKey (sourceOverlapAt (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (registry (tripleCut 2)) bothKeyRoot 1) = Just True,
+   map sharedKey (sourceOverlapAt (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (registry (tripleCut 2)) bothKeyRoot 2) = Just False)
+twoEligibleInSelectionControl = (Refl, Refl)
