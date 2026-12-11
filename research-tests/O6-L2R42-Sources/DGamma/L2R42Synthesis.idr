@@ -104,3 +104,17 @@ pickReleaseAtHead {name} ne chosen tail = onDecision (decEq @{ne} chosen chosen)
       pickRelease ne chosen (chosen :: tail) = Yes (tail ** PickFront)
     onDecision (Yes Refl) observed = rewrite observed in Refl
     onDecision (No noEqual) observed = void (noEqual Refl)
+
+||| Positive readback past a verified nonmatch; the skipped name is
+||| retained in the actual result word.
+export
+0 pickReleasePastHead : {name : Type} -> (ne : DecEq name) -> (chosen, kept : name) ->
+  (tail, remaining : List name) -> (selected : ReleasePick chosen tail remaining) ->
+  (0 different : Not (chosen = kept)) -> (0 found : pickRelease ne chosen tail = Yes (remaining ** selected)) ->
+  pickRelease ne chosen (kept :: tail) = Yes (kept :: remaining ** PickSkip kept selected)
+pickReleasePastHead ne chosen kept tail remaining selected different found = onDecision (decEq @{ne} chosen kept) Refl
+  where
+    0 onDecision : (decision : Dec (chosen = kept)) -> (0 readback : decEq @{ne} chosen kept = decision) ->
+      pickRelease ne chosen (kept :: tail) = Yes (kept :: remaining ** PickSkip kept selected)
+    onDecision (Yes same) _ = void (different same)
+    onDecision (No _) observed = rewrite observed in rewrite found in Refl
