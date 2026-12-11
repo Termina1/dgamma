@@ -54,3 +54,10 @@ public export
 contextClassifiesLeft [] left right back = Refl
 contextClassifiesLeft (head :: tail) left right back =
   cong (contextRaiseSite head) (contextClassifiesLeft tail left right back)
+
+||| Round trip for the explicitly transported membership, not uniqueness of Elem proofs.
+public export
+0 contextRestoreElem : {name : Type} -> {a, b : List name} -> {actor : name} ->
+  (order : a = b) -> (member : Elem actor b) ->
+  replace {p = Elem actor} order (replace {p = Elem actor} (sym order) member) = member
+contextRestoreElem Refl member = Refl
