@@ -59,3 +59,11 @@ export
 siblingReadyRoster = LeafRosterMore (fst siblingRoster) (\present => case present of
   Here impossible
   There absent => absurd absent) (snd siblingRoster)
+
+||| The literal R39 owner stem is the R34 prefix, including all three
+||| real yields and the two Retires. It contains no Remove.
+export
+0 siblingStemBeforeRemoval : All (\action => nonRemoveLabel action = True)
+  (chainWord (ownerRosterTape siblingParentStem))
+siblingStemBeforeRemoval = rewrite parentStemAsPrefix in
+  (Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: Refl :: [])
