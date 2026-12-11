@@ -261,3 +261,18 @@ r220RenameAction (LAdvance n) = LAdvance (renameForward r220NameSwap n)
 r220RenameAction (LDivert n) = LDivert (renameForward r220NameSwap n)
 r220RenameAction (LLeave n) = LLeave (renameForward r220NameSwap n)
 r220RenameAction (LUnload n) = LUnload (renameForward r220NameSwap n)
+
+||| Both returned locations are exact positions in the two actual native
+||| traces. Forward and backward rename the very same edge labels and tags.
+public export
+0 r220PhysicalPair : (originalSlot : Nat) -> Type
+r220PhysicalPair originalSlot =
+  (abLabel : Action Nat ToyKey ToyValue ToyRuntime String **
+   baLabel : Action Nat ToyKey ToyValue ToyRuntime String **
+   source : LocatedActionOccurrence abLabel (licensedTrace r213PairPlan) **
+   target : LocatedActionOccurrence baLabel (licensedTrace (snd r220BAPlan)) **
+   (locatedActionOrdinal source = originalSlot,
+    locatedActionOrdinal target = renameForward r220PositionSwap originalSlot,
+    renameBackward r220PositionSwap (locatedActionOrdinal target) = locatedActionOrdinal source,
+    r220RenameAction abLabel = baLabel, r220RenameAction baLabel = abLabel,
+    transitionTag (locatedTransition source) = transitionTag (locatedTransition target)))
