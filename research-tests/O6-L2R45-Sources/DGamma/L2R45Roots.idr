@@ -110,3 +110,11 @@ export
   (quiet @{fst fixtureDictionaries} @{snd fixtureDictionaries} (DPair.fst canonicalRoot5Life) = True,
    noFailedFibers (DPair.fst canonicalRoot5Life) = True)
 canonicalRoot45Health = root45RegistryChecks (DPair.fst canonicalRoot5Life) canonicalRoot45Cells
+
+||| The single right trajectory is the canonical child tape followed by
+||| precisely the two computed native singleton life spines.
+public export
+0 canonicalRootsTape : Transitions (siblingState 0) (DPair.fst canonicalRoot5Life)
+canonicalRootsTape = appendTransitions (appendTransitions canonicalChildTape
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot4Life)))
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (DPair.snd canonicalRoot5Life))
