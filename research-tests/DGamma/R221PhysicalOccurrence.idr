@@ -183,3 +183,41 @@ r221ForwardFromInverse ab ba rename positions image select slot = case image slo
     replace {p = R221PhysicalCell ab ba rename positions}
       (trans (cong (renameBackward positions) movedAt) (renameLeftInverse positions (finToNat slot)))
       (fst (select moved))
+
+||| The first two slots are fixed and the two eight-cell bands are swapped.
+||| This structural Fin operation knows nothing about either trace or births.
+export
+0 r221SwapBands : (slot : Fin 18) ->
+  (moved : Fin 18 **
+    Either (finToNat moved = finToNat slot, LT (finToNat slot) 2)
+      (offset : Fin 8 **
+        Either (finToNat slot = 2 + finToNat offset, finToNat moved = 10 + finToNat offset)
+               (finToNat slot = 10 + finToNat offset, finToNat moved = 2 + finToNat offset)))
+r221SwapBands FZ = (FZ ** Left (Refl, LTESucc LTEZero))
+r221SwapBands (FS FZ) = (FS FZ ** Left (Refl, LTESucc (LTESucc LTEZero)))
+r221SwapBands (FS (FS index)) = case splitHalf {left = 8} {right = 8} index of
+  Left (offset ** inFirst) => case addOffset 10 offset of
+    (moved ** movedAt) => (moved ** Right (offset ** Left (cong (S . S) (sym inFirst), movedAt)))
+  Right (offset ** inSecond) => case extend 8 offset of
+    (moved ** movedAt) => (FS (FS moved) ** Right (offset ** Right (cong (S . S) (sym inSecond), cong (S . S) movedAt)))
+  where
+    0 splitHalf : {left, right : Nat} -> (index : Fin (left + right)) ->
+      Either (low : Fin left ** finToNat low = finToNat index)
+             (high : Fin right ** left + finToNat high = finToNat index)
+    splitHalf {left = Z} index = Right (index ** Refl)
+    splitHalf {left = S _} FZ = Left (FZ ** Refl)
+    splitHalf {left = S left} (FS index) = case splitHalf {left} index of
+      Left (low ** atLow) => Left (FS low ** cong S atLow)
+      Right (high ** atHigh) => Right (high ** cong S atHigh)
+
+    0 addOffset : {width : Nat} -> (start : Nat) -> (index : Fin width) ->
+      (moved : Fin (start + width) ** finToNat moved = start + finToNat index)
+    addOffset Z index = (index ** Refl)
+    addOffset (S start) index = case addOffset start index of
+      (moved ** atMoved) => (FS moved ** cong S atMoved)
+
+    0 extend : {width : Nat} -> (extra : Nat) -> (index : Fin width) ->
+      (moved : Fin (width + extra) ** finToNat moved = finToNat index)
+    extend extra FZ = (FZ ** Refl)
+    extend extra (FS index) = case extend extra index of
+      (moved ** atMoved) => (FS moved ** cong S atMoved)
