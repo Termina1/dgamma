@@ -135,3 +135,26 @@ export
 readNativeLegacyCompensation supported actor stage =
   case readNativeLegacyStage supported actor stage of
     (origin ** exactly) => (origin ** \input => (exactly input, cong compensateStageObservation (exactly input)))
+
+||| The old operational consumer order: read the actual tail origin before reading the native head.
+export
+0 nativeLegacyNodeStageOriginExact :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {before, between, after : List name} -> {swap : AdjacentActorOrderSwap name before between} ->
+  {restOrder : CertifiedActorPermutation name between after} ->
+  {initial, sourceLast, middleLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions initial sourceLast} -> {middle : Transitions initial middleLast} ->
+  {target : Transitions initial targetLast} ->
+  {left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorLeft swap) source} ->
+  {right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq (actorRight swap) source} ->
+  {local, later : NameBijection Nat} ->
+  (step : LegacyCursorLayoutResult name key world error value nameEq keyEq protocol swap source middle left right local) ->
+  {rest : LegacyMacroReplay name key world error value nameEq keyEq protocol restOrder middle target later} ->
+  (first : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source middle) ->
+  (laterStages : NativeLegacyStages rest) ->
+  (actor : name) -> (stage : IteratorStage name key world error value actor target) ->
+  replayIteratorStageOrigin (nativeLegacyStageFold (NativeStagesNext {step} first laterStages)) actor stage =
+    replayIteratorStageOrigin (finiteDerivationReplayCorrespondence first) actor
+      (replayIteratorStageOrigin (nativeLegacyStageFold laterStages) actor stage)
+nativeLegacyNodeStageOriginExact step first laterStages actor stage = Refl
