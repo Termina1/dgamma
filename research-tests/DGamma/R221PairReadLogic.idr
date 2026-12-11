@@ -69,3 +69,32 @@ r221ProvisionReads (R221ReadHead edge rest observed tail) =
       PairRetire => ()
       PairBegin => ()
       PairFinish exact => (Refl, Right exact)
+
+||| The actual forward runtime touches at most the owner's row. In the
+||| Finish case compute from the observed singleton and empty declarations,
+||| not from an assumed empty input row or a transported AB read.
+export
+0 r221PairNativeRow : (before : SystemState Nat ToyKey ToyValue ToyRuntime String) ->
+  (nameEq : DecEq Nat) -> (keyEq : DecEq ToyKey) -> (action : Action Nat ToyKey ToyValue ToyRuntime String) ->
+  (tag : RuleTag) -> PairActionRead before nameEq keyEq action tag ->
+  TotalRowMap Nat ToyKey ToyRuntime ToyValue (actionOwner action)
+    (traceGeneratorRuntimeMap (ActualForwardRuntime {actor = actionOwner action} before nameEq keyEq action tag))
+r221PairNativeRow before nameEq keyEq _ _ PairInsert =
+  totalRowCongruence (\origin => Refl) (totalRowWrite nameEq _ (const emptyContext))
+r221PairNativeRow before nameEq keyEq _ _ PairRemove =
+  totalRowCongruence (\origin => Refl) (totalRowWrite nameEq _ (const emptyContext))
+r221PairNativeRow before nameEq keyEq _ _ PairRetire =
+  totalRowCongruence (\origin => Refl) (totalRowIdentity _)
+r221PairNativeRow before nameEq keyEq _ _ PairBegin =
+  totalRowCongruence (\origin => Refl) (totalRowIdentity _)
+r221PairNativeRow before nameEq keyEq (LAdvance actor) LFinishTag (PairFinish exact) =
+  totalRowCongruence (clearAt actor exact) (totalRowWrite nameEq actor (const emptyContext))
+  where
+    0 clearAt : (selected : Nat) ->
+      lookupFiber @{nameEq} selected (registry before) =
+        Just (setFiberLifecycle (freshFiber r174ProvisionParent Root) (Reloading [r174ProvisionParentStep] id EmptyView)) ->
+      (origin : EffectState Nat ToyKey ToyValue ToyRuntime) ->
+      partialEffectMapFor nameEq keyEq (LAdvance selected) LFinishTag before origin =
+      Just (setEffectTable @{nameEq} selected emptyContext origin)
+    clearAt selected found (MkEffectState ambient tables) = rewrite found in
+      rewrite noOwnedValues (restrictOwnedPreservingOrder @{keyEq} toyEmptySpec (tables selected)) in Refl
