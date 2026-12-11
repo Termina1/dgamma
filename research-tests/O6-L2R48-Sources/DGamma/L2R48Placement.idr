@@ -56,3 +56,31 @@ placeAtChildBoundary original cells run life literal = MkCanonicalInputPlacement
   (\birth => snd (extendedBARootBirthFacts run life birth))
   (\birth, occurrence, active, owner => extendedBARootBeforeOwnLife run life birth occurrence active owner)
   (allFinishedSiblingChildTimings cells (releaseRouteTrace run) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life))
+
+
+||| Lift placement across a pair of independently checked lifecycle
+||| spines. Pull a final ChildOf lookup back along the original spine;
+||| the returned spine transports its actual located birth and timing.
+export
+0 placeAcrossCheckedLeaf : {0 aCut, bCut, aEnd, bEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+  {0 original : Transitions (siblingState 0) aCut} -> {0 actor : Nat} -> {0 order : List Nat} ->
+  (past : Transitions (siblingState 0) bCut) ->
+  (0 before : CanonicalInputPlacement Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) aCut order original past) ->
+  (left : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [actor] aCut aEnd) ->
+  (right : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [actor] bCut bEnd) ->
+  (0 childBack : (n, parent : Nat) -> (fiber : Fiber Nat Bool (\k => Unit) Unit String) ->
+    lookupFiber {name = Nat} {key = Bool} {value = \k => Unit} {world = Unit} {error = String}
+      @{fst fixtureDictionaries} n (registry aEnd) = Just fiber ->
+    fiberParent fiber = ChildOf parent ->
+    lookupFiber {name = Nat} {key = Bool} {value = \k => Unit} {world = Unit} {error = String}
+      @{fst fixtureDictionaries} n (registry aCut) = Just fiber) ->
+  CanonicalInputPlacement Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) aEnd order
+    (appendTransitions original (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) left)) (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) right))
+placeAcrossCheckedLeaf past before left right childBack = MkCanonicalInputPlacement
+  (appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries) (placementExternalInputsSame before) left right)
+  (\birth => fst (rootBirthAfterLeaf past before right birth))
+  (\birth => snd (rootBirthAfterLeaf past before right birth))
+  (\birth, site, isLife, owner => rootBeforeLifeAfterLeaf past before right birth site isLife owner)
+  (\n, parent, member, fiber, found, declared => appendSurvivingChildTiming past
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) right)
+    (childGenerationBeforeOwnLifecycle before n parent member fiber (childBack n parent fiber found declared) declared))
