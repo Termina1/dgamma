@@ -65,3 +65,15 @@ export
 readyAtReleasePick selected (LeafRosterMore ready _ others) = case selected of
   PickFront => ready
   PickSkip _ inner => readyAtReleasePick inner others
+
+||| Remove the sampled occurrence from the source-cut readiness roster;
+||| each kept item is still distinct by the inverse membership map.
+export
+0 remainingReadyRoster : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner, anchor : name} -> {source : Registry name key value world error} ->
+  {before, remaining : List name} -> ReleasePick anchor before remaining ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source before ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source remaining
+remainingReadyRoster PickFront (LeafRosterMore _ _ others) = others
+remainingReadyRoster (PickSkip _ selected) (LeafRosterMore ready apart others) =
+  LeafRosterMore ready (\member => apart (pickedRetainedMember selected member)) (remainingReadyRoster selected others)
