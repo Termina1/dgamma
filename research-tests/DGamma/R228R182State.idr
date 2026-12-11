@@ -103,3 +103,21 @@ public export
 restoredSwapZeroOne : AdjacentActorOrderSwap Nat [0, 1] [1, 0]
 restoredSwapZeroOne = MkAdjacentActorOrderSwap [] 0 1 [] Refl Refl
   (\same => case same of Refl impossible)
+
+||| Original six native alignment/discipline nodes; totality derives from the empty key type.
+public export
+0 restoredIndependentStructure :
+  (ReachedFromEmpty Nat R45Key Unit String R45Value r45NameEq r45KeyEq (restoredIndependentState 6),
+   RegistrationDiscipline r45Protocol r45NameEq (restoredIndependentTrace False),
+   TraceComponentsTotal r45NameEq r45KeyEq (restoredIndependentTrace False))
+restoredIndependentStructure =
+  (MkReachedFromEmpty (restoredIndependentState 0) (restoredIndependentTrace False)
+    (AlignedStep (OInsert 0 Root r45Child) OInsertTag Refl _ (AlignedStep (OInsert 1 Root r45Child) OInsertTag Refl _ (AlignedStep (LBegin 0) LBeginTag Refl _ (AlignedStep (LAdvance 0) LFinishTag Refl _ (AlignedStep (LBegin 1) LBeginTag Refl _ (AlignedStep (LAdvance 1) LFinishTag Refl _ AlignedEnd)))))) Refl Refl,
+   (RegistrationDisciplineStep _ _ (1 ** Refl) (RegistrationDisciplineStep _ _ (1 ** Refl) (RegistrationDisciplineStep _ _ () (RegistrationDisciplineStep _ _ () (RegistrationDisciplineStep _ _ () (RegistrationDisciplineStep _ _ () RegistrationDisciplineEnd)))))),
+   (TraceComponentsTotalStep _ _ (allStepsTotal (Fired {before = restoredIndependentState 0} {afterState = restoredIndependentState 1} r45NameEq r45KeyEq (OInsert 0 Root r45Child) OInsertTag Refl)) (TraceComponentsTotalStep _ _ (allStepsTotal (Fired {before = restoredIndependentState 1} {afterState = restoredIndependentState 2} r45NameEq r45KeyEq (OInsert 1 Root r45Child) OInsertTag Refl)) (TraceComponentsTotalStep _ _ (allStepsTotal (Fired {before = restoredIndependentState 2} {afterState = restoredIndependentState 3} r45NameEq r45KeyEq (LBegin 0) LBeginTag Refl)) (TraceComponentsTotalStep _ _ (allStepsTotal (Fired {before = restoredIndependentState 3} {afterState = restoredIndependentState 4} r45NameEq r45KeyEq (LAdvance 0) LFinishTag Refl)) (TraceComponentsTotalStep _ _ (allStepsTotal (Fired {before = restoredIndependentState 4} {afterState = restoredIndependentState 5} r45NameEq r45KeyEq (LBegin 1) LBeginTag Refl)) (TraceComponentsTotalStep _ _ (allStepsTotal (Fired {before = restoredIndependentState 5} {afterState = restoredIndependentState 6} r45NameEq r45KeyEq (LAdvance 1) LFinishTag Refl)) TraceComponentsTotalEnd)))))))
+  where
+    0 allStepsTotal :
+      {before, afterState : SystemState Nat R45Key R45Value Unit String} ->
+      (transition : Transition before afterState) ->
+      TransitionComponentTotal r45NameEq r45KeyEq transition
+    allStepsTotal transition fiber found active key occurrence = case key of _ impossible
