@@ -67,3 +67,9 @@ originalRoot4Life = DGamma.L2R37Root4.startSupportedRoot4 (earlyApplicationFinal
 export
 0 originalRoot4Frame : Root4Frame (earlyApplicationFinal originalNeutralFinish) (DPair.fst originalRoot4Life)
 originalRoot4Frame = observeRoot4Life originalFinishedChildCells (DPair.snd originalRoot4Life)
+
+||| Root5's original applicability uses the real post-Root4 frame.
+public export
+0 originalRoot5Life : (end : SystemState Nat Bool (\key => Unit) Unit String **
+  EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] (DPair.fst originalRoot4Life) end)
+originalRoot5Life = startRoot5FromFrame (DPair.fst originalRoot4Life) originalRoot4Frame
