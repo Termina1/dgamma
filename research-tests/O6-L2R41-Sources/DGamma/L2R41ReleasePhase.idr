@@ -226,3 +226,20 @@ rootSuffixSnapshotsAgree {name} {key} {world} {error} {value} ne ke {leftStart} 
       {0 l, r : List (RuntimeSnapshot name key world error value)} ->
       (0 heads : x = y) -> (0 tails : l = r) -> x :: l = y :: r
     consSame Refl Refl = Refl
+
+||| The actual native output keeps the same ordered root suffix and all
+||| its boundary observations. Earlier release-witness ordinals may move.
+export
+0 reorderedRootPhase : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (owner : name) -> (ambient : world) ->
+  (source : Registry name key value world error) -> {before, after : List name} ->
+  {roots : List (name, Component key value world error)} -> {leftEnd, rightEnd : SystemState name key value world error} ->
+  (move : ReleaseOrder before after) ->
+  (left : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source before roots leftEnd) ->
+  (right : ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source after roots rightEnd) ->
+  (roster : LeafRoster {name} {key} {world} {error} {value} ne owner source before) ->
+  (0 valid : registryWellFormed {name} {key} {world} {error} {value} @{ne} @{ke} (MkSystemState ambient source) = True) ->
+  rootSuffixSnapshots (releaseRootSuffix left) = rootSuffixSnapshots (releaseRootSuffix right)
+reorderedRootPhase ne ke owner ambient source move left right roster valid =
+  rootSuffixSnapshotsAgree ne ke (releaseRootSuffix left) (releaseRootSuffix right)
+    (releaseRootBoundaryValid ne ke ambient source right valid) (orderReleaseCut ne owner ambient source move roster)
