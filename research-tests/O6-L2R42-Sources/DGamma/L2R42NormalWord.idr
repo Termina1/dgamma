@@ -80,3 +80,12 @@ record AnchoredReleaseWord (before : List Nat) (anchor : Nat) where
   unrankedPeers : List Nat
   anchorOccurrence : ReleasePick anchor before unrankedPeers
   rankedPeers : RankedRelease unrankedPeers
+
+||| A caller specifies the held actor, not the destination word. It is
+||| selected from the actual word; a missing actor is unsupported.
+public export
+planAnchoredRelease : (ne : DecEq Nat) -> (anchor : Nat) -> (before : List Nat) ->
+  Maybe (AnchoredReleaseWord before anchor)
+planAnchoredRelease ne anchor before = case pickRelease ne anchor before of
+  No _ => Nothing
+  Yes (actualRest ** selected) => Just (MkAnchoredReleaseWord actualRest selected (rankReleaseWord actualRest))
