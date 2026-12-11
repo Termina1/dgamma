@@ -82,3 +82,21 @@ r221BABlocksOrdered _ _ earlyIn lateIn (BeforeHere following) = case following o
 r221BABlocksOrdered _ _ earlyIn lateIn (BeforeThere following) = case following of
   BeforeHere absent => void (uninhabited absent)
   BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
+
+||| The complete physical ranges at [2,10) and [10,18) cannot share a
+||| coordinate, even when some distinct native edges have similar actions.
+export
+0 r221BABlockRangesDisjoint : (early, late : Nat) ->
+  (earlyIn : Elem early [0,4]) -> (lateIn : Elem late [0,4]) -> BeforeIn early late [0,4] ->
+  (earlyPosition, latePosition : Nat) ->
+  LTE (S earlyPosition) (S (transitionCount (blockBody (r221BABlockFor early earlyIn)))) ->
+  LTE (S latePosition) (S (transitionCount (blockBody (r221BABlockFor late lateIn)))) ->
+  Not (transitionCount (traceBeforeBlock (r221BABlockFor early earlyIn)) + earlyPosition =
+       transitionCount (traceBeforeBlock (r221BABlockFor late lateIn)) + latePosition)
+r221BABlockRangesDisjoint _ _ earlyIn lateIn (BeforeHere following) i j ibound jbound =
+  case following of
+    Here => r221TwoEpisodeRanges i j ibound jbound
+    There absent => void (uninhabited absent)
+r221BABlockRangesDisjoint _ _ earlyIn lateIn (BeforeThere following) i j ibound jbound = case following of
+  BeforeHere absent => void (uninhabited absent)
+  BeforeThere absent => case absent of BeforeHere m impossible; BeforeThere m impossible
