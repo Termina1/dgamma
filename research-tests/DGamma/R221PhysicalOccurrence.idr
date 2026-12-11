@@ -83,3 +83,10 @@ export
     (locatedActionOrdinal same = locatedActionOrdinal hit,
      transitionTag (locatedTransition same) = transitionTag (locatedTransition hit)))
 r221RelabelLocation trace hit Refl = (hit ** (Refl, Refl))
+
+||| Change only the finite bound along a proved count equality; the observed
+||| ordinal is invariant. No transition or context index is changed.
+export
+0 r221FinAtCount : {from, to : Nat} -> from = to -> (point : Fin from) ->
+  (transported : Fin to ** finToNat transported = finToNat point)
+r221FinAtCount Refl point = (point ** Refl)
