@@ -114,3 +114,40 @@ r223R214DisciplinedReplay = disciplineComputedReplay r174ProvisionProtocol
   (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
   (licensedTrace (snd r220BAPlan)) (licensedAlignment (snd r220BAPlan)) (fst (snd r220ReachedDiscipline))
   _ r222R214ReplayedWord _ Refl r222R214AlignedReplayEnd
+
+||| Interpret the already checked R221 physical homomorphism in R222's
+||| compositional kernel. The source and reference are the same old pair.
+export
+0 r223R214ReferenceBoundary : MacroBoundaryKernel Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r220NameSwap r220PositionSwap
+  (licensedTrace r213PairPlan) (licensedTrace (snd r220BAPlan))
+r223R214ReferenceBoundary = MkMacroBoundaryKernel
+  (MkMacroOccurrenceTransport forward backward) r220LiteralSameInputs r220RenamedEndpoint
+  where
+    0 labelAgrees : (a : Action Nat ToyKey ToyValue ToyRuntime String) ->
+      r220RenameAction a = macroRenameAction (renameForward r220NameSwap) a
+    labelAgrees (OInsert n Root c) = Refl
+    labelAgrees (OInsert n (ChildOf p) c) = Refl
+    labelAgrees (ORetire n) = Refl
+    labelAgrees (ORemove n) = Refl
+    labelAgrees (LBegin n) = Refl
+    labelAgrees (LAdvance n) = Refl
+    labelAgrees (LDivert n) = Refl
+    labelAgrees (LLeave n) = Refl
+    labelAgrees (LUnload n) = Refl
+
+    0 forward : {a : Action Nat ToyKey ToyValue ToyRuntime String} ->
+      (hit : LocatedActionOccurrence a (licensedTrace r213PairPlan)) ->
+      MacroImage Nat ToyKey ToyRuntime String ToyValue
+        (renameForward r220NameSwap) (renameForward r220PositionSwap)
+        {source = licensedTrace r213PairPlan} {target = licensedTrace (snd r220BAPlan)} hit
+    forward {a} hit = case r221ForwardOccurrence hit of
+      (arrived ** (ordinal, tag)) => MkMacroImage (r220RenameAction a) arrived (labelAgrees a) ordinal tag
+
+    0 backward : {a : Action Nat ToyKey ToyValue ToyRuntime String} ->
+      (hit : LocatedActionOccurrence a (licensedTrace (snd r220BAPlan))) ->
+      MacroImage Nat ToyKey ToyRuntime String ToyValue
+        (renameBackward r220NameSwap) (renameBackward r220PositionSwap)
+        {source = licensedTrace (snd r220BAPlan)} {target = licensedTrace r213PairPlan} hit
+    backward {a} hit = case r221BackwardOccurrence hit of
+      (arrived ** (ordinal, tag)) => MkMacroImage (r220RenameAction a) arrived (labelAgrees a) ordinal tag
