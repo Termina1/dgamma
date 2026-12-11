@@ -97,3 +97,32 @@ emptyNeighborWindowCoordinates {name} {key} {world} {error} {value} nameEq keyEq
   (MkLocatedActionOccurrence (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source)) (earlyApplicationFinal (movedRootAfterFinish run))
     (MoreTransitions (beginTransition (crossingEarlyOpening crossing)) (MoreTransitions (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborOpenRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (neighborFinishRegistry nameEq actor (crossingReader crossing) (crossingReaderParent crossing) (crossingReaderTable crossing) (crossingSnapshot crossing) source))} nameEq keyEq (LAdvance actor) LFinishTag (completedFinish run)) NoTransitions))
     (framedRootNativeEdge nameEq keyEq root component (movedRootAfterFinish run)) NoTransitions Refl Refl ** (Refl, Refl, Refl))
+
+||| Exact typed original singleton: call N on this original forced tail and
+||| call B on its actual result. Empty program refers to N's observed source
+||| reader, not to an alternate evaluator result or destination premise.
+export
+0 typedForcedCompleteNeighbor :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (foreignOwner : Not (actor = owner)) -> (foreignRoot : Not (actor = root)) ->
+  (component : Component key value world error) -> (ambient : world) -> (source : Registry name key value world error) ->
+  {first, next, originalEnd, originalFinished : SystemState name key value world error} ->
+  (coreHead : Transition first next) -> (coreTail : Transitions next (MkSystemState {name} {key} {value} {world} {error} ambient source)) ->
+  (coreAligned : AlignedTransitions name key world error value nameEq keyEq (MoreTransitions coreHead coreTail)) ->
+  (absent : lookupFiber {name} {key} {value} {world} {error} @{nameEq} root source = Nothing) ->
+  (rootChecked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (OInsert root Root component) (MkSystemState {name} {key} {value} {world} {error} ambient source) = Just (OInsertTag, (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)))) ->
+  (forced : OrderedForcedRootBundle nameEq owner (MoreTransitions coreHead coreTail) [] (MoreTransitions (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient source)} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent))} nameEq keyEq (OInsert root Root component) OInsertTag rootChecked) NoTransitions)) ->
+  (opening : BeginStep {name} {key} {value} {world} {error} nameEq keyEq actor (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)) originalEnd) ->
+  (originalFinish : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (LAdvance actor) originalEnd = Just (LFinishTag, originalFinished)) ->
+  componentProgram (crossingReader (snd (typedSingletonForcedRootAcrossBegin nameEq keyEq owner actor root foreignOwner foreignRoot component ambient source coreHead coreTail coreAligned absent rootChecked forced opening))) = [] ->
+  (crossing : SerialRootBeginCrossing name key world error value nameEq keyEq root actor component ambient source (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)) originalEnd (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient source)} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent))} nameEq keyEq (OInsert root Root component) OInsertTag rootChecked) opening **
+    (crossing = snd (typedSingletonForcedRootAcrossBegin nameEq keyEq owner actor root foreignOwner foreignRoot component ambient source coreHead coreTail coreAligned absent rootChecked forced opening),
+     AttachedRelease name key world error value nameEq owner (MoreTransitions coreHead coreTail) component,
+     EmptyNeighborRun name key world error value nameEq keyEq root actor component ambient source (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent)) originalEnd originalFinished (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient source)} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent))} nameEq keyEq (OInsert root Root component) OInsertTag rootChecked) opening crossing originalFinish))
+typedForcedCompleteNeighbor {name} {key} {world} {error} {value} nameEq keyEq owner actor root foreignOwner foreignRoot component ambient source
+  coreHead coreTail coreAligned absent rootChecked forced opening originalFinish empty =
+  (snd (typedSingletonForcedRootAcrossBegin nameEq keyEq owner actor root foreignOwner foreignRoot component ambient source coreHead coreTail coreAligned absent rootChecked forced opening) **
+    (Refl, fst (typedSingletonForcedRootAcrossBegin nameEq keyEq owner actor root foreignOwner foreignRoot component ambient source coreHead coreTail coreAligned absent rootChecked forced opening),
+     emptyNeighborCompleteNative nameEq keyEq root actor component ambient source (Fired {before = (MkSystemState {name} {key} {value} {world} {error} ambient source)} {afterState = (MkSystemState {name} {key} {value} {world} {error} ambient (insertBinding @{nameEq} root (freshFiber component Root) source absent))} nameEq keyEq (OInsert root Root component) OInsertTag rootChecked) opening
+       (snd (typedSingletonForcedRootAcrossBegin nameEq keyEq owner actor root foreignOwner foreignRoot component ambient source coreHead coreTail coreAligned absent rootChecked forced opening)) originalFinish foreignRoot empty))
