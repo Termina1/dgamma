@@ -117,3 +117,31 @@ restoredIteratorObserved actor stage foreign origin Nothing exact = rewrite exac
 restoredIteratorObserved actor stage foreign origin (Just moved) exact =
   rewrite exact in iteratorStageOutcomeRelated r45KeyEq stage moved origin
     (restoredEmptyWorldRelated moved origin)
+
+||| Original fifteen-field native R182 bundle, excluding any dependency on the retired fixture.
+public export
+0 restoredIndependentBundle : ReplayInvariantBundle Nat R45Key Unit String R45Value
+  r45Protocol r45NameEq r45KeyEq (restoredIndependentTrace False)
+restoredIndependentBundle = MkReplayInvariantBundle
+  (reachAligned (Builtin.fst restoredIndependentStructure)) (Builtin.fst (Builtin.snd restoredIndependentStructure)) Refl Refl Refl Refl Refl
+  (Builtin.snd (Builtin.snd restoredIndependentStructure))
+  (MkTraceIndependent
+    (\left, right, distinct, leftT, rightT => \origin => restoredCommuteAt
+      (runTraceEffectTransformation leftT) (runTraceEffectTransformation rightT)
+      (restoredTransformationRespects left leftT)
+      (restoredTransformationRespects right rightT) origin
+      (runTraceEffectTransformation leftT origin) (runTraceEffectTransformation rightT origin) Refl Refl)
+    (\left, right, distinct, stage, foreign, origin =>
+      restoredIteratorObserved left stage (runTraceEffectTransformation foreign)
+        origin (runTraceEffectTransformation foreign origin) Refl))
+  (registrationDisciplineProvenance r45Protocol r45NameEq (restoredIndependentTrace False) (Builtin.fst (Builtin.snd restoredIndependentStructure)))
+  (reachedRegistryProtocolRanked r45Protocol r45NameEq r45KeyEq (Builtin.fst restoredIndependentStructure) (registrationDisciplineProvenance r45Protocol r45NameEq (restoredIndependentTrace False) (Builtin.fst (Builtin.snd restoredIndependentStructure))))
+  (reachedRegistryParentRanksIncrease r45Protocol r45NameEq r45KeyEq (Builtin.fst restoredIndependentStructure) (registrationDisciplineProvenance r45Protocol r45NameEq (restoredIndependentTrace False) (Builtin.fst (Builtin.snd restoredIndependentStructure))))
+  (disciplinedEndpointPrecedenceAcyclic r45Protocol r45NameEq r45KeyEq
+    (restoredIndependentState 6) (Builtin.fst restoredIndependentStructure) (Builtin.fst (Builtin.snd restoredIndependentStructure)))
+  (supportCombinedWellFounded r45Protocol r45NameEq (restoredIndependentState 6)
+    (reachedRegistryProtocolRanked r45Protocol r45NameEq r45KeyEq (Builtin.fst restoredIndependentStructure) (registrationDisciplineProvenance r45Protocol r45NameEq (restoredIndependentTrace False) (Builtin.fst (Builtin.snd restoredIndependentStructure))))
+    (reachedRegistryParentRanksIncrease r45Protocol r45NameEq r45KeyEq (Builtin.fst restoredIndependentStructure) (registrationDisciplineProvenance r45Protocol r45NameEq (restoredIndependentTrace False) (Builtin.fst (Builtin.snd restoredIndependentStructure)))))
+  (deletionPremisesGiveSupportMatchesActive r45Protocol r45NameEq r45KeyEq
+    (restoredIndependentState 0) (restoredIndependentState 6) (restoredIndependentTrace False)
+    (reachAligned (Builtin.fst restoredIndependentStructure)) (Builtin.fst (Builtin.snd restoredIndependentStructure)) Refl Refl Refl Refl (Builtin.snd (Builtin.snd restoredIndependentStructure)))
