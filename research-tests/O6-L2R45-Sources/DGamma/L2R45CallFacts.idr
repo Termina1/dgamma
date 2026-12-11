@@ -107,3 +107,18 @@ siblingReturnedWord = atOne siblingReturned siblingReturnedActor
       (sym (releaseOrderLength (anchoredReleaseScript 1 (computedWord result))))
       (reorderedRoster (nativeReturn result))
       (anchoredReleaseScript 1 (computedWord result))
+
+||| The root structural phase family and total distance zero arise at
+||| cut 10+2, on the whole actual returned R44 tape.
+export
+0 siblingPhasesAt12 : QuietPrefixReachedPhases Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) [(4, anchorComponent True), (5, anchorComponent False)]
+  (canonicalWhole siblingReadySource siblingReturned) 12
+siblingPhasesAt12 = replace
+  {p = QuietPrefixReachedPhases Nat Bool Unit String (\key => Unit)
+    (fst fixtureDictionaries) (snd fixtureDictionaries) [(4, anchorComponent True), (5, anchorComponent False)]
+    (canonicalWhole siblingReadySource siblingReturned)}
+  cutExact (canonicalPhasesAtOriginalCut siblingReadySource siblingReturned)
+  where
+    0 cutExact : transitionCount (ownerRosterTape siblingParentStem) + length (the (List Nat) [1,2]) = 12
+    cutExact = rewrite parentStemAsPrefix in Refl
