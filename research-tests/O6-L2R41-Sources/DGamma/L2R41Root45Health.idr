@@ -46,3 +46,19 @@ baseOnlyHost 3 _ apart _ _ _ = absurd (apart Refl)
 baseOnlyHost 4 _ _ apart _ _ = absurd (apart Refl)
 baseOnlyHost 5 _ _ _ apart _ = absurd (apart Refl)
 baseOnlyHost (S (S (S (S (S (S n)))))) _ _ _ _ Refl impossible
+
+||| Every actually found endpoint binding is classified, including the
+||| outside-roster exclusion through the original siblingState14 lookup.
+export
+0 classifyRoot45Lookup : {0 end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (0 cells : Root45Cells end) -> (n : Nat) -> (fiber : Fiber Nat Bool (\key => Unit) Unit String) ->
+  (0 found : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+    @{fst fixtureDictionaries} n (registry end) = Just fiber) -> Root45LiveCell n fiber
+classifyRoot45Lookup cells n fiber found = case decEq @{fst fixtureDictionaries} n 3 of
+  Yes Refl => replace {p = Root45LiveCell 3} (justInjective (trans (sym (activeChild3 cells)) found)) Child3
+  No notThree => case decEq @{fst fixtureDictionaries} n 4 of
+    Yes Refl => replace {p = Root45LiveCell 4} (justInjective (trans (sym (activeRoot4 cells)) found)) Root4
+    No notFour => case decEq @{fst fixtureDictionaries} n 5 of
+      Yes Refl => replace {p = Root45LiveCell 5} (justInjective (trans (sym (activeRoot5 cells)) found)) Root5
+      No notFive => baseOnlyHost n fiber notThree notFour notFive
+        (trans (sym (otherAfter45 cells n notThree notFour notFive)) found)
