@@ -30,3 +30,13 @@ export
 pickedRetainedMember PickFront member = There member
 pickedRetainedMember (PickSkip _ _) Here = Here
 pickedRetainedMember (PickSkip _ inner) (There later) = There (pickedRetainedMember inner later)
+
+||| An actor unequal to the selected actor survives the physical pick.
+export
+0 otherMemberAfterPick : {name : Type} -> {0 chosen, item : name} -> {before, rest : List name} ->
+  ReleasePick chosen before rest -> (0 different : Not (item = chosen)) ->
+  (0 member : Elem item before) -> Elem item rest
+otherMemberAfterPick PickFront different Here = void (different Refl)
+otherMemberAfterPick PickFront _ (There later) = later
+otherMemberAfterPick (PickSkip _ _) _ Here = Here
+otherMemberAfterPick (PickSkip _ inner) different (There later) = There (otherMemberAfterPick inner different later)
