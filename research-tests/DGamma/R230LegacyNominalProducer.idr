@@ -75,7 +75,7 @@ legacyNominalMacroResult {name} {key} {world} {error} {value} nameEq keyEq proto
        macroRenameAction (renameBackward rho) a = a))
 
 ||| Source-only twin on recognized legacy cores, including an actual empty
-||| forced wrapper. The unrestricted R222 obligation remains uninhabited.
+||| forced wrapper. No inhabitant of the unrestricted R222 obligation is supplied here.
 export
 0 legacyRenamedMacroSourceProducer :
   {name, key, world, error : Type} -> {value : key -> Type} ->
