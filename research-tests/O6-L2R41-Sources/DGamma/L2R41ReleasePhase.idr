@@ -125,3 +125,18 @@ releaseRootSuffix : {name, key, world, error : Type} -> {value : key -> Type} ->
   RootRoute {name} {key} {world} {error} {value} ne ke roots (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne source children)) end
 releaseRootSuffix (ReleasesDone suffix) = suffix
 releaseRootSuffix (ReleaseStep _ _ rest) = releaseRootSuffix rest
+
+||| The remaining common deletion word preserves an already aligned
+||| ordered observation, ignoring only registry uniqueness proofs.
+export
+0 releaseWordRespectsSnapshot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ambient : world) -> (left, right : Registry name key value world error) ->
+  (word : List name) ->
+  (0 same : runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient left) =
+    runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient right)) ->
+  runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne left word)) =
+    runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne right word))
+releaseWordRespectsSnapshot ne ambient left right [] same = same
+releaseWordRespectsSnapshot ne ambient left right (n :: later) same =
+  releaseWordRespectsSnapshot ne ambient (deleteBinding @{ne} n left) (deleteBinding @{ne} n right) later
+    (deleteCutCoherent ne n ambient left right same)
