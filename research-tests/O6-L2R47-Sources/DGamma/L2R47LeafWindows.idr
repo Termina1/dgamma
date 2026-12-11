@@ -64,3 +64,23 @@ export
   (supportedActiveAt @{fst fixtureDictionaries} n (DPair.fst canonicalRoot5Life) = True,
    installedAt @{fst fixtureDictionaries} n (DPair.fst canonicalRoot5Life) = True)
 finalRosterActivity n member = root45RosterActivity (DPair.fst canonicalRoot5Life) canonicalRoot45Cells n member
+
+||| Position a terminal singleton on the physical left-associated tape.
+||| The empty future is justified structurally, without evaluating past.
+public export
+0 nativeRoot5Window : {0 first, cut, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first cut) ->
+  (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] cut end) ->
+  (0 before : NoLifecycleBy 5 past) -> (0 installed5 : installedAt @{fst fixtureDictionaries} 5 end = True) ->
+  (0 active5 : supportedActiveAt @{fst fixtureDictionaries} 5 end = True) ->
+  LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 5
+    (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life))
+nativeRoot5Window past life before installed5 active5 = reframePhysicalBlock
+  (positionSingletonLeaf (fst fixtureDictionaries) (snd fixtureDictionaries) 5 past life NoTransitions
+    before NoLifecycleByEnd installed5 active5)
+  (cong (appendTransitions past) (appendEnd (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)))
+  where
+    0 appendEnd : {0 a, b : SystemState Nat Bool (\key => Unit) Unit String} ->
+      (run : Transitions a b) -> appendTransitions run NoTransitions = run
+    appendEnd NoTransitions = Refl
+    appendEnd (MoreTransitions step rest) = cong (MoreTransitions step) (appendEnd rest)
