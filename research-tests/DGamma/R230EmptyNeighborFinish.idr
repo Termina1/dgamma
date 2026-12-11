@@ -52,3 +52,14 @@ reloadKeepsResolver {name} {key} {world} {error} {value} nameEq keyEq (k :: ks) 
         (MkFiber reader parent False table (Reloading (componentProgram reader) id view)) entries Refl
         (\other, member => rewrite justInjective (trans (sym (lookupEntryFromElem nameEq entries unique member)) found) in Refl))
       Refl (reloadKeepsResolver nameEq keyEq ks actor reader parent table view (MkCoeffectContext entries unique) found)
+
+||| The actual local update leaves its exact new row installed.
+public export
+0 emptyNeighborReplacementFound :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (actor : name) ->
+  (old, next : Fiber name key value world error) -> (source : Registry name key value world error) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor source = Just old ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (replaceBinding @{nameEq} actor next source) = Just next
+emptyNeighborReplacementFound nameEq actor old next (MkCoeffectContext entries unique) found =
+  lookupReplaceEntries @{nameEq} actor old next entries found
