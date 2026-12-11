@@ -39,3 +39,19 @@ firstSupportedMember {payload} probe (head :: tail) hit success = atHead (probe 
     atHead Nothing tested = There (firstSupportedMember probe tail hit (trans (sym (rewrite tested in Refl)) success))
     atHead (Just support) tested = case trans (sym (rewrite tested in Refl)) success of
       Refl => Here
+
+||| An available payload anywhere in the finite word makes the actual
+||| search return Just, though an earlier supported actor may win.
+export
+0 firstSupportedComplete : {payload : Nat -> Type} ->
+  (probe : (actor : Nat) -> Maybe (payload actor)) -> (word : List Nat) -> (actor : Nat) ->
+  (0 member : Elem actor word) -> (0 exists : IsJust (probe actor)) -> IsJust (firstSupported probe word)
+firstSupportedComplete probe [] actor member exists = absurd member
+firstSupportedComplete {payload} probe (head :: tail) actor member exists = atHead (probe head) Refl actor member exists
+  where
+    0 atHead : (seen : Maybe (payload head)) -> (0 tested : probe head = seen) ->
+      (query : Nat) -> (0 present : Elem query (head :: tail)) -> (0 supported : IsJust (probe query)) ->
+      IsJust (firstSupported probe (head :: tail))
+    atHead (Just _) tested _ _ _ = rewrite tested in ItIsJust
+    atHead Nothing tested _ Here supported = absurd (replace {p = IsJust} tested supported)
+    atHead Nothing tested query (There later) supported = rewrite tested in firstSupportedComplete probe tail query later supported
