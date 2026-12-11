@@ -29,3 +29,17 @@ legacyTransposeAt point = MkNameBijection
   (\n => fst (adjacentSwapOrdinalExhaustive point n))
   (\n => fst (adjacentSwapOrdinalExhaustive point n))
   (legacyAdjacentInvolution point) (legacyAdjacentInvolution point)
+
+||| Forward follows the native node order. Backward follows its reverse;
+||| neither projects or searches for an action label.
+public export
+legacyChainCoordinates :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, sourceLast, targetLast : SystemState name key value world error} ->
+  {source : Transitions first sourceLast} -> {target : Transitions first targetLast} ->
+  FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq source target ->
+  NameBijection Nat
+legacyChainCoordinates FiniteAdjacentSwapDone = identityNameBijection
+legacyChainCoordinates (FiniteAdjacentSwapStep source earlier left right later orientation diamond result target tail) =
+  composeNameBijection (legacyTransposeAt (transitionCount earlier)) (legacyChainCoordinates tail)
