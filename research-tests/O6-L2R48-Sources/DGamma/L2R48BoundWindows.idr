@@ -67,3 +67,19 @@ export
   (run : Transitions first end) -> appendTransitions run NoTransitions = run
 appendEmptyFuture NoTransitions = Refl
 appendEmptyFuture (MoreTransitions step rest) = cong (MoreTransitions step) (appendEmptyFuture rest)
+
+
+||| A penultimate singleton keyed to the left-associated trajectory.
+export
+0 locatePenultimateWithCuts : (actor : Nat) ->
+  {0 first, start, finish, end : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions first start) -> (life : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [actor] start finish) ->
+  (future : Transitions finish end) ->
+  (0 before : NoLifecycleBy actor past) -> (0 after : NoLifecycleBy actor future) ->
+  (0 installed : installedAt @{fst fixtureDictionaries} actor finish = True) ->
+  (0 active : supportedActiveAt @{fst fixtureDictionaries} actor end = True) ->
+  WindowAtNativeCuts actor (appendTransitions (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life)) future)
+    past (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life))
+locatePenultimateWithCuts actor past life future before after installed active =
+  locateSingletonWithCuts actor past life future before after installed active
+    (sym (appendTransitionsAssociative past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) life) future))
