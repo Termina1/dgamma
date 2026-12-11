@@ -84,3 +84,17 @@ reversedTripleAnchorPick = pickReleasePastHead (fst fixtureDictionaries) 1 3 [2,
     notThree Refl impossible
     0 notTwo : Not (the Nat 1 = 2)
     notTwo Refl impossible
+
+||| Run the same normalizer on R41's actually returned [3,2,1] route
+||| and its own transported roster. The source lookup check runs anew.
+export
+0 reversedTripleNormalSuccess : IsJust (normalizeAnchoredRelease
+  (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True) () (registry (tripleCut 2))
+  rawThreeRosterStem (reorderedRoute actualTripleReversed) (reorderedRoster actualTripleReversed)
+  tripleReleaseSourceValid rawBeforeRosterQuiet)
+reversedTripleNormalSuccess = replace
+  {p = \decision => IsJust (applyAnchoredWordCandidate
+    (fst fixtureDictionaries) (snd fixtureDictionaries) 0 1 4 (anchorComponent True) () (registry (tripleCut 2))
+    rawThreeRosterStem (reorderedRoute actualTripleReversed) (reorderedRoster actualTripleReversed)
+    tripleReleaseSourceValid rawBeforeRosterQuiet decision)}
+  (sym (anchorPlanOnPick (fst fixtureDictionaries) 1 [3,2,1] [3,2] (PickSkip 3 (PickSkip 2 PickFront)) reversedTripleAnchorPick)) ItIsJust
