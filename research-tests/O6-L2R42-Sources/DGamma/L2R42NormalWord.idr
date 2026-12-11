@@ -61,3 +61,13 @@ insertRankedRelease actor (first :: tail) ranked = case isLTE actor first of
       (0 ok : RankedReleaseWord (first :: tail)) -> (0 present : Elem item (actor :: tail)) -> LTE first item
     retainMinimum after _ Here = after
     retainMinimum _ (RankFirst lower _) (There later) = lower later
+
+||| Insertion sort computes the remaining actor order; neither the
+||| rankedness proof nor the permutation is a premise of the sort.
+public export
+rankReleaseWord : (word : List Nat) -> RankedRelease word
+rankReleaseWord [] = MkRankedRelease [] (OrderIdentity []) RankEnd
+rankReleaseWord (actor :: tail) = case rankReleaseWord tail of
+  MkRankedRelease inner tailProgram innerRank => case insertRankedRelease actor inner innerRank of
+    MkRankedRelease result insertProgram resultRank =>
+      MkRankedRelease result (OrderThen (OrderBelow actor tailProgram) insertProgram) resultRank
