@@ -98,3 +98,13 @@ export
 sourceChoiceComplete ne ke source root roster actor present witness =
   rankedSupportComplete (sourceOverlapAt ne ke source root) roster actor present
     (sourceProbeComplete ne ke source root actor witness)
+
+||| Failure rules out every physical overlap among input actors.
+export
+0 noSourceOverlapOnFailure : {key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq Nat) -> (ke : DecEq key) -> (source : Registry Nat key value world error) ->
+  (root : Component key value world error) -> (roster : List Nat) ->
+  (0 failure : chooseReleaseAnchor ne ke source root roster = Nothing) ->
+  (actor : Nat) -> (0 present : Elem actor roster) -> (0 witness : SourceOverlap ne source root actor) -> Void
+noSourceOverlapOnFailure ne ke source root roster failure actor present witness =
+  absurd (replace {p = IsJust} failure (sourceChoiceComplete ne ke source root roster actor present witness))
