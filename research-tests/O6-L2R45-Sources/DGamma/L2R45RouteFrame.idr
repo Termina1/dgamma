@@ -93,3 +93,23 @@ orderedRootsKeepLookup {name} {key} {world} {error} {value} ne ke wanted foreign
   (orderedRootsKeepLookup ne ke wanted (\member => foreign (There member)) rest)
   (checkedRootForeignLookup {name} {key} {world} {error} {value} ne ke wanted root component source middle
     (\same => foreign (replace {p = \actor => Elem actor (map fst ((root, component) :: laterRoots))} (sym same) Here)) checked)
+
+||| Pointwise full lookup frame for arbitrary names that are not in the
+||| actual release word or root list. Only source-side nonalias is used.
+export
+0 releasesAndRootsKeepLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (wanted : name) ->
+  {ambient : world} -> {source : Registry name key value world error} ->
+  {removed : List name} -> {roots : List (name, Component key value world error)} ->
+  {after : SystemState name key value world error} ->
+  (0 notRemoved : Not (Elem wanted removed)) -> (0 notRoot : Not (Elem wanted (map fst roots))) ->
+  ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source removed roots after ->
+  lookupFiber {name} {key} {world} {error} {value} @{ne} wanted (registry after) =
+  lookupFiber {name} {key} {world} {error} {value} @{ne} wanted source
+releasesAndRootsKeepLookup ne ke wanted notRemoved notRoot (ReleasesDone roots) =
+  orderedRootsKeepLookup ne ke wanted notRoot roots
+releasesAndRootsKeepLookup {name} {key} {world} {error} {value} ne ke wanted notRemoved notRoot
+    (ReleaseStep {children = later} {source} removed checked rest) = trans
+  (releasesAndRootsKeepLookup ne ke wanted (\member => notRemoved (There member)) notRoot rest)
+  (lookupDeleteOther {key = name} {value = FiberAt name key value world error} @{ne} wanted removed
+    (\same => notRemoved (replace {p = \actor => Elem actor (removed :: later)} (sym same) Here)) source)
