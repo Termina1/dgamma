@@ -146,3 +146,13 @@ sharedAnchoredResults ne ke owner anchor seed comp ambient source leftWord right
            (sameExternalAppendSpike ne (sameExternalOrchestrationReflexiveSpike ne common)
              (readyReleaseInputsMatch ne ke owner ambient source left right leftReady rightReady))
            (fst (normalizedObservations rightResult))))
+
+||| The real anchored word planner does not reject a witnessed present
+||| actor. The independently decidable pick is the only selection step.
+export
+0 anchorPlanWhenPresent : (ne : DecEq Nat) -> (anchor : Nat) -> (before : List Nat) ->
+  (0 present : Elem anchor before) -> IsJust (planAnchoredRelease ne anchor before)
+anchorPlanWhenPresent ne anchor before present = case observeReleaseValue (pickRelease ne anchor before) of
+  (No absent ** _) => void (absent (pickFromMember before present))
+  (Yes (remaining ** selected) ** observed) =>
+    replace {p = IsJust} (sym (anchorPlanOnPick ne anchor before remaining selected observed)) ItIsJust
