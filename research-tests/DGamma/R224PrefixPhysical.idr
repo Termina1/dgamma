@@ -48,3 +48,23 @@ reachedFirstIntervalHit anchor reached n bounded = o19EmbedLocalOrdinal (literal
   anchor (alignedReplayTrace (replayFirst reached))
   (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached)))
   Refl n (o19SelectOrdinal (alignedReplayTrace (replayFirst reached)) n bounded)
+
+||| The second reached interval is measured after the actual first slice.
+export
+0 reachedSecondIntervalHit :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut : SystemState name key value world error} ->
+  (anchor : Transitions initial cut) -> {firstWord, secondWord, suffixWord : List (Action name key value world error)} ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor firstWord secondWord suffixWord) ->
+  (n : Nat) -> LT n (transitionCount (alignedReplayTrace (replaySecond reached))) ->
+  O19OccurrenceAt name key world error value (literalPrefixReached anchor reached)
+    ((transitionCount anchor + transitionCount (alignedReplayTrace (replayFirst reached))) + n)
+reachedSecondIntervalHit {name} {key} {world} {error} {value} anchor reached n bounded =
+  replace {p = O19OccurrenceAt name key world error value (literalPrefixReached anchor reached)}
+    (cong (\count => count + n) (o19TransitionCountAppend anchor (alignedReplayTrace (replayFirst reached))))
+    (o19EmbedLocalOrdinal (literalPrefixReached anchor reached)
+      (appendTransitions anchor (alignedReplayTrace (replayFirst reached))) (alignedReplayTrace (replaySecond reached))
+      (alignedReplayTrace (replaySuffix reached))
+      (appendTransitionsAssociative anchor (alignedReplayTrace (replayFirst reached))
+        (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached))))
+      n (o19SelectOrdinal (alignedReplayTrace (replaySecond reached)) n bounded))
