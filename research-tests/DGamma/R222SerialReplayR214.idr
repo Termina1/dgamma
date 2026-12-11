@@ -186,3 +186,17 @@ macroReplayRequestsAligned {name} {key} {world} {error} {value} nameEq keyEq fir
       Just (MkMacroAlignedReplay last trace dictionaries word) =>
         Just (MkMacroAlignedReplay last (MoreTransitions (Fired nameEq keyEq action tag evaluated) trace)
           (AlignedStep action tag evaluated trace dictionaries) (cong (action ::) word))
+
+||| A result built by either aligned native route agrees with the bare
+||| evaluator's endpoint when replaying the actual request word. This
+||| does not identify their dependent proof terms.
+export
+0 macroAlignedAgreesWithBareReplay : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first : SystemState name key value world error} -> {requests : List (Action name key value world error)} ->
+  (reached : MacroAlignedReplay name key world error value nameEq keyEq first requests) ->
+  map (\(end ** _) => end) (macroReplayRequests nameEq keyEq first requests) = Just (alignedReplayEnd reached)
+macroAlignedAgreesWithBareReplay nameEq keyEq {first} reached =
+  trans (cong (\script => map (\(end ** _) => end) (macroReplayRequests nameEq keyEq first script))
+    (sym (alignedReplayExactWord reached)))
+    (r222ReplayAlignedComplete nameEq keyEq (alignedReplayTrace reached) (alignedReplayDictionaries reached))
