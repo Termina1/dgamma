@@ -47,3 +47,20 @@ restoredIndependentBlocks (S (S later)) member = case member of
   Here impossible
   There Here impossible
   There (There absent) => case absent of Here impossible; There rest impossible
+
+||| Exact old order and empty physical gap on the selected source windows.
+public export
+0 restoredIndependentBlockOrder : (earlier, later : Nat) ->
+  (earlierMember : Elem earlier [0, 1]) -> (laterMember : Elem later [0, 1]) ->
+  BeforeIn earlier later [0, 1] ->
+  BlockBefore Nat R45Key Unit String R45Value r45NameEq r45KeyEq
+    (restoredIndependentTrace False) earlier later
+    (restoredIndependentBlocks earlier earlierMember) (restoredIndependentBlocks later laterMember)
+restoredIndependentBlockOrder _ _ earlierMember laterMember (BeforeHere following) =
+  case following of
+    Here => MkBlockBefore NoTransitions Refl
+    There absent => case absent of Here impossible; There rest impossible
+restoredIndependentBlockOrder _ _ earlierMember laterMember (BeforeThere following) =
+  case following of
+    BeforeHere absent => case absent of Here impossible; There rest impossible
+    BeforeThere absent => case absent of BeforeHere member impossible; BeforeThere rest impossible
