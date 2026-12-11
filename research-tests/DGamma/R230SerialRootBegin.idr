@@ -99,7 +99,8 @@ beginRootGuardAfterSnapshot nameEq keyEq rootSpec actor old next (MkCoeffectCont
 
 ||| Both source and alternative onsets carry the same full reader row,
 ||| dependency view and Reloading payload at their own native endpoints.
-||| The two returned checked edges run on the original pre-insert cut.
+||| The reordered path starts at the original pre-insert cut.
+||| The root runs after the returned Begin, at its target.
 public export
 record SerialRootBeginCrossing
   (name, key, world, error : Type) (value : key -> Type)
