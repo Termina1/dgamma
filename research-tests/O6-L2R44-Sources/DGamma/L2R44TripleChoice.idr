@@ -1,0 +1,41 @@
+module DGamma.L2R44TripleChoice
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+import Data.Bool
+import Data.Nat
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.L2R2SmallStates
+import DGamma.L2R16AnchorStates
+import DGamma.L2R27Native
+import DGamma.L2R28InternalSchedules
+import DGamma.L2R29LinkedSiblingRun
+import DGamma.L2R30ThreeReleased
+import DGamma.L2R32RawWhole
+import DGamma.L2R32RosterStem
+import DGamma.L2R41ReleaseTriple
+import DGamma.L2R42Anchor
+import DGamma.L2R42NormalWord
+import DGamma.L2R44Priority
+import DGamma.L2R44SourceChoice
+import DGamma.L2R10OrdinalData
+
+%default total
+%unbound_implicits off
+
+||| The physical R30 source supplies True for child 1 and Root4.
+||| The witness is at the original ready cut, not the reached endpoint.
+export
+0 tripleTrueOverlap : SourceOverlap (fst fixtureDictionaries) (registry (tripleCut 2)) (anchorComponent True) 1
+tripleTrueOverlap = MkSourceOverlap True (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Here Here
