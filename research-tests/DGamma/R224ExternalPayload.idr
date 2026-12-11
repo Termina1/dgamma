@@ -36,3 +36,13 @@ rootBirthComponents : {name, key, world, error : Type} -> {value : key -> Type} 
   List (Action name key value world error) -> List (Component key value world error)
 rootBirthComponents [] = []
 rootBirthComponents (action :: rest) = rootBirthComponentHead action ++ rootBirthComponents rest
+
+||| Observe the actual native edge at the head of the trace.
+export
+0 rootBirthComponentStep :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {start, middle, end : SystemState name key value world error} ->
+  (step : Transition start middle) -> (rest : Transitions middle end) ->
+  rootBirthComponents (macroNativeWord (MoreTransitions step rest)) =
+    rootBirthComponentHead (transitionAction step) ++ rootBirthComponents (macroNativeWord rest)
+rootBirthComponentStep (Fired _ _ _ _ _) rest = Refl
