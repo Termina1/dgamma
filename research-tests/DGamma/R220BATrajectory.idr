@@ -245,3 +245,19 @@ r220PositionLaw = (inside, (Refl, Refl), outside)
 
     0 outside : (n : Nat) -> renameForward r220PositionSwap (18 + n) = 18 + n
     outside n = Refl
+
+||| Transport all raw-name positions of an action with this one bijection;
+||| the component and the distinction between root and generated insert stay.
+public export
+0 r220RenameAction : Action Nat ToyKey ToyValue ToyRuntime String ->
+  Action Nat ToyKey ToyValue ToyRuntime String
+r220RenameAction (OInsert n Root c) = OInsert (renameForward r220NameSwap n) Root c
+r220RenameAction (OInsert n (ChildOf p) c) =
+  OInsert (renameForward r220NameSwap n) (ChildOf (renameForward r220NameSwap p)) c
+r220RenameAction (ORetire n) = ORetire (renameForward r220NameSwap n)
+r220RenameAction (ORemove n) = ORemove (renameForward r220NameSwap n)
+r220RenameAction (LBegin n) = LBegin (renameForward r220NameSwap n)
+r220RenameAction (LAdvance n) = LAdvance (renameForward r220NameSwap n)
+r220RenameAction (LDivert n) = LDivert (renameForward r220NameSwap n)
+r220RenameAction (LLeave n) = LLeave (renameForward r220NameSwap n)
+r220RenameAction (LUnload n) = LUnload (renameForward r220NameSwap n)
