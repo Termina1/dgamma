@@ -85,3 +85,10 @@ export
   (fst fixtureDictionaries) (snd fixtureDictionaries) [(4, anchorComponent True), (5, anchorComponent False)]
   (canonicalWhole r30Presentation (returnedLeft tripleCanonicalCalls)) 13
 r30CallPhasesAt13 = canonicalPhasesAtOriginalCut r30Presentation (returnedLeft tripleCanonicalCalls)
+
+||| The right returned full route has its own reached phase at ordinal 13.
+export
+0 r41CallPhasesAt13 : QuietPrefixReachedPhases Nat Bool Unit String (\key => Unit)
+  (fst fixtureDictionaries) (snd fixtureDictionaries) [(4, anchorComponent True), (5, anchorComponent False)]
+  (canonicalWhole r41Presentation (returnedRight tripleCanonicalCalls)) 13
+r41CallPhasesAt13 = canonicalPhasesAtOriginalCut r41Presentation (returnedRight tripleCanonicalCalls)
