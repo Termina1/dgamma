@@ -76,3 +76,9 @@ public export
   {initial = siblingState 0} siblingParentStem [1,2] (siblingState 14)
 siblingReadySource = MkReadyReleaseSource siblingOriginalRoute siblingReadyRoster
   (checkedTransitionTargetValid (siblingEdge 9)) siblingStemBeforeRemoval
+
+||| The real source binding of retired Child1 supplies True to Root4.
+||| This is evidence of overlap, not a demanded solver choice.
+export
+0 siblingTrueOverlap : SourceOverlap (fst fixtureDictionaries) (registry (siblingState 10)) (anchorComponent True) 1
+siblingTrueOverlap = MkSourceOverlap True (retireFiber (freshFiber (anchorComponent True) (ChildOf 0))) Refl Here Here
