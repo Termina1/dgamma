@@ -69,3 +69,17 @@ r221SameSlotPayload {name} {key} {world} {error} {value} trace {left} {right} so
       trans (cong (observe (locatedActionOrdinal hit)) (sym (actionOccurrenceDecomposition hit)))
         (trans (atSplit (beforeActionOccurrence hit) (locatedTransition hit) (afterActionOccurrence hit))
           (cong (\label => Just (label, transitionTag (locatedTransition hit))) (locatedAction hit)))
+
+||| Transport only the label index. The checked transition and its physical
+||| prefix are unchanged; preserve their observed coordinate and rule tag.
+export
+0 r221RelabelLocation :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) ->
+  {actual, wanted : Action name key value world error} ->
+  (hit : LocatedActionOccurrence actual trace) -> actual = wanted ->
+  (same : LocatedActionOccurrence wanted trace **
+    (locatedActionOrdinal same = locatedActionOrdinal hit,
+     transitionTag (locatedTransition same) = transitionTag (locatedTransition hit)))
+r221RelabelLocation trace hit Refl = (hit ** (Refl, Refl))
