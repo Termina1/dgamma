@@ -54,3 +54,27 @@ canonicalPhasesAtOriginalCut {ne} {ke} {seed} {comp} {roots} {stem} input (actor
     (cong (transitionCount (ownerRosterTape stem) +)
       (sym (releaseOrderLength (anchoredReleaseScript actor (computedWord result)))))
     (normalizedPhases result)
+
+||| Read the same selected actor from the two actual source decisions.
+||| The hypotheses are readbacks of independent calls, not anchor equality.
+export
+0 sameReadbackActor : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} ->
+  {leftWord, rightWord : List Nat} -> {leftEnd, rightEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (left : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem leftWord leftEnd) ->
+  (right : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem rightWord rightEnd) ->
+  (0 intoRight : (actor : Nat) -> (0 present : Elem actor leftWord) -> Elem actor rightWord) ->
+  (0 intoLeft : (actor : Nat) -> (0 present : Elem actor rightWord) -> Elem actor leftWord) ->
+  (chosenL : ReleaseAnchorChoice ne source comp leftWord) -> (chosenR : ReleaseAnchorChoice ne source comp rightWord) ->
+  (0 readL : chooseReleaseAnchor ne ke source comp leftWord = Just chosenL) ->
+  (0 readR : chooseReleaseAnchor ne ke source comp rightWord = Just chosenR) ->
+  fst (Subset.fst chosenL) = fst (Subset.fst chosenR)
+sameReadbackActor {ne} {ke} {source} {comp} {leftWord} {rightWord} left right intoRight intoLeft (Element (actorL ** hitL) _) (Element (actorR ** hitR) _) readL readR =
+  cong (\(actor ** _) => actor) (justInjective
+    (trans (sym (cong (map (\(Element hit _) => hit)) readL))
+      (trans (sourceChoicesAgree ne ke source comp leftWord rightWord
+        (rosterDistinctWord (sourceRoster left)) (rosterDistinctWord (sourceRoster right)) intoRight intoLeft)
+        (cong (map (\(Element hit _) => hit)) readR))))
