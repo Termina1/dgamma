@@ -114,3 +114,14 @@ releasedRegistry : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> Registry name key value world error -> List name -> Registry name key value world error
 releasedRegistry ne source [] = source
 releasedRegistry ne source (n :: later) = releasedRegistry ne (deleteBinding @{ne} n source) later
+
+||| No replay here: return the very RootRoute stored after the last removal.
+export
+releaseRootSuffix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {ambient : world} -> {source : Registry name key value world error} ->
+  {children : List name} -> {roots : List (name, Component key value world error)} ->
+  {end : SystemState name key value world error} ->
+  ReleaseRoute {name} {key} {world} {error} {value} ne ke ambient source children roots end ->
+  RootRoute {name} {key} {world} {error} {value} ne ke roots (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne source children)) end
+releaseRootSuffix (ReleasesDone suffix) = suffix
+releaseRootSuffix (ReleaseStep _ _ rest) = releaseRootSuffix rest
