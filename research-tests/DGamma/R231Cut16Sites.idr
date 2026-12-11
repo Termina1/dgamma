@@ -28,3 +28,8 @@ public export
 0 cut16SourceRoot : (hit : LocatedActionOccurrence (OInsert 2 Root providerComponent) (licensedTrace r213PairPlan) **
   locatedActionOrdinal hit = 15)
 cut16SourceRoot = r221LocateRead (licensedTrace r213PairPlan) 15 (OInsert 2 Root providerComponent) Refl
+
+public export
+0 cut16SourceBegin : (hit : LocatedActionOccurrence (LBegin 4) (licensedTrace r213PairPlan) **
+  locatedActionOrdinal hit = 2)
+cut16SourceBegin = r221LocateRead (licensedTrace r213PairPlan) 2 (LBegin 4) Refl
