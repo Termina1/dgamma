@@ -89,3 +89,10 @@ canonicalRoot4Life = DGamma.L2R37Root4.startSupportedRoot4 (earlyApplicationFina
 export
 0 canonicalRoot4Frame : Root4Frame (earlyApplicationFinal canonicalNeutralFinish) (DPair.fst canonicalRoot4Life)
 canonicalRoot4Frame = observeRoot4Life canonicalFinishedCells (DPair.snd canonicalRoot4Life)
+
+||| Check Root5 on the exact new Root4 closing cut, not on the old BA
+||| endpoint and not on a separately chosen well-formed state.
+public export
+0 canonicalRoot5Life : (end : SystemState Nat Bool (\key => Unit) Unit String **
+  EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] (DPair.fst canonicalRoot4Life) end)
+canonicalRoot5Life = startRoot5FromFrame (DPair.fst canonicalRoot4Life) canonicalRoot4Frame
