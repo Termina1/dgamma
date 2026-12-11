@@ -58,3 +58,10 @@ extendActualDiscipline before four five = disciplineAfterCheckedLeaf (finiteSibl
   (fst fixtureDictionaries) (snd fixtureDictionaries)
   (disciplineAfterCheckedLeaf (finiteSiblingProtocol [Just True, Just False, Nothing])
     (fst fixtureDictionaries) (snd fixtureDictionaries) before four) five
+
+||| The original license is extended only by its native lifecycle.
+export
+0 originalRootsLicensed : RegistrationDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing])
+  (fst fixtureDictionaries) originalRootsTape
+originalRootsLicensed = extendActualDiscipline {earlier = originalChildTape} (originalDiscipline canonicalChildHistories)
+  (DPair.snd originalRoot4Life) (DPair.snd originalRoot5Life)
