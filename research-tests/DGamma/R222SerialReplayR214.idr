@@ -74,3 +74,19 @@ export
      map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (actorBlockTrace r213PairLeftBlock)) ++
      macroNativeWord (traceAfterBlock r213PairRightBlock))
 r222R214ReplayedWord = Refl
+
+||| The evaluator actually called on source-derived BA requests reaches
+||| the exact independently checked BA endpoint. No equality of dependent
+||| transition proof terms is needed, and no reached input is fed to replay.
+export
+0 r222R214ReplayEnd :
+  map (\(end ** _) => end) (macroReplaySelectedRequests
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    r213PairLeftBlock r213PairRightBlock (safetyBlocksOrdered r214bPairSafety)
+    (safetyBlocksAdjacent r214bPairSafety) r220NameSwap) = Just (fst r220BAPlan)
+r222R214ReplayEnd =
+  trans (cong (\actions => map (\(end ** _) => end) (macroReplayRequests
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (r213PairCut 0) actions))
+    (sym r222R214ReplayedWord))
+    (r222ReplayAlignedComplete (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+      (licensedTrace (snd r220BAPlan)) (licensedAlignment (snd r220BAPlan)))
