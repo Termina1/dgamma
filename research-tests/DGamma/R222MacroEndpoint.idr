@@ -103,3 +103,18 @@ export
 macroBoundaryIdentity {end} nameEq keyEq trace = MkMacroBoundaryKernel
   (macroOccurrenceIdentity trace) (sameExternalOrchestrationReflexiveSpike nameEq trace)
   (macroEndpointIdentity nameEq keyEq end)
+
+export
+0 macroBoundaryCompose : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, l, m, r : SystemState name key value world error} ->
+  {left : Transitions first l} -> {middle : Transitions first m} -> {right : Transitions first r} ->
+  (ab, bc : NameBijection name) -> (pq, qr : NameBijection Nat) ->
+  (xy : MacroBoundaryKernel name key world error value nameEq keyEq ab pq left middle) ->
+  (yz : MacroBoundaryKernel name key world error value nameEq keyEq bc qr middle right) ->
+  MacroBoundaryKernel name key world error value nameEq keyEq (composeNameBijection ab bc)
+    (composeNameBijection pq qr) left right
+macroBoundaryCompose nameEq keyEq ab bc pq qr xy yz = MkMacroBoundaryKernel
+  (macroOccurrenceCompose ab bc pq qr (macroEdgeOccurrences xy) (macroEdgeOccurrences yz))
+  (sameExternalOrchestrationTransitiveSpike nameEq (macroEdgeLiteralInputs xy) (macroEdgeLiteralInputs yz))
+  (macroEndpointCompose nameEq keyEq ab bc (macroEdgeEndpoint xy) (macroEdgeEndpoint yz))
