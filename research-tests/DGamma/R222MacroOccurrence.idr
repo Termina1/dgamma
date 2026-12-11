@@ -237,3 +237,20 @@ export
        locatedRegistrationGeneration target))
 macroForwardBirth names coords edge birth =
   macroTypedBirth (renameForward names) (renameForward coords) (toMacroRight edge birth)
+
+export
+0 macroBackwardBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, l, r : SystemState name key value world error} ->
+  {left : Transitions first l} -> {right : Transitions first r} ->
+  (names : NameBijection name) -> (coords : NameBijection Nat) ->
+  (edge : MacroOccurrenceTransport name key world error value names coords left right) ->
+  {n : name} -> {parent : Parent name} -> {c : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert n parent c) right) ->
+  (source : LocatedActionOccurrence (OInsert (renameBackward names n)
+    (macroRenameParent (renameBackward names) parent) c) left **
+    (locatedActionOrdinal source = locatedActionOrdinal (arrivedOccurrence (toMacroLeft edge birth)),
+     transitionTag (locatedTransition source) = transitionTag (locatedTransition birth),
+     generationBackward (macroGenerationMap names coords) (locatedRegistrationGeneration birth) =
+       locatedRegistrationGeneration source))
+macroBackwardBirth names coords edge birth =
+  macroTypedBirth (renameBackward names) (renameBackward coords) (toMacroLeft edge birth)
