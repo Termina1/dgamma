@@ -31,3 +31,10 @@ contextSite [] left right back (There (There member)) = O19SiteAfter member
 contextSite (head :: rest) left right back Here = O19SiteBefore Here
 contextSite (head :: rest) left right back (There member) =
   contextRaiseSite head (contextSite rest left right back member)
+
+||| Canonical injection of an exact member after an arbitrary prefix.
+public export
+0 contextAfterPrefix : {name : Type} -> (front : List name) ->
+  {back : List name} -> {actor : name} -> Elem actor back -> Elem actor (front ++ back)
+contextAfterPrefix [] member = member
+contextAfterPrefix (_ :: rest) member = There (contextAfterPrefix rest member)
