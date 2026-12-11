@@ -17,6 +17,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.L2R10OrdinalData
 import DGamma.L2R16AnchorStates
+import DGamma.L2R30LeafFrames
 import DGamma.L2R30ReleaseRoutes
 import DGamma.L2R34Native
 import DGamma.L2R34Release
@@ -33,6 +34,7 @@ import DGamma.L2R45Call
 import DGamma.L2R45CallFacts
 import DGamma.L2R45Survivor
 import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.L2R45Roots
 import DGamma.L2R47Original
@@ -55,3 +57,24 @@ export
     (appendTransitions right (leafLifeTrace ne ke ownRight))
 appendCheckedLifeInputs ne ke before ownLeft ownRight =
   sameExternalAppendSpike ne before (leafInputsInternal ne ke ownLeft ownRight)
+
+||| The literal shared prefix matches itself. Each physical ORemove in
+||| the two ready routes is internal by its actual ChildOf source cell;
+||| the ordered root spines match by the same component payloads.
+export
+0 literalAtReadyRoutes : {leftCut, rightCut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (old : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [1,2] [(4, anchorComponent True), (5, anchorComponent False)] leftCut) ->
+  (new : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+    [2,1] [(4, anchorComponent True), (5, anchorComponent False)] rightCut) ->
+  (0 readyNew : LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) 0 (registry (siblingState 10)) [2,1]) ->
+  SameExternalOrchestration (fst fixtureDictionaries)
+    (appendTransitions siblingPrefix (releaseRouteTrace old))
+    (appendTransitions siblingPrefix (releaseRouteTrace new))
+literalAtReadyRoutes old new readyNew = sameExternalAppendSpike (fst fixtureDictionaries)
+  (sameExternalOrchestrationReflexiveSpike (fst fixtureDictionaries) siblingPrefix)
+  (readyReleaseInputsMatch (fst fixtureDictionaries) (snd fixtureDictionaries) 0 ()
+    (registry (siblingState 10)) old new siblingReadyRoster readyNew)
