@@ -60,3 +60,45 @@ record LegacyCursorLayoutResult
   0 cursorLegacyInitialFixed : (n : name) -> (fiber : Fiber name key value world error) ->
     lookupFiber @{nameEq} n (registry initial) = Just fiber -> renameForward identityNameBijection n = n
   0 cursorLegacySupportEmpty : (n : name) -> Not (renameForward identityNameBijection n = n) -> Void
+
+||| Assemble reached evidence together. The explicit two moved-site
+||| clauses choose the exact native windows used by the layout. The outer
+||| sites call the actual nominal selection with their genuine membership.
+export
+0 legacyCursorLayoutResult :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  LegacyCursorLayoutResult name key world error value nameEq keyEq protocol swap source
+    (cursorTrace (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+      (legacyBlocks (actorRight swap) (safetyRightInOrder safety)))))
+    (decomposedBlock blocks (actorLeft swap) (safetyLeftInOrder safety))
+    (decomposedBlock blocks (actorRight swap) (safetyRightInOrder safety))
+    (legacyChainCoordinates (cursorDerivation (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+      (legacyBlocks (actorRight swap) (safetyRightInOrder safety))))))
+legacyCursorLayoutResult {name} {key} {world} {error} {value} nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks =
+  MkLegacyCursorLayoutResult
+    (o19ActualTargetDecomposition nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
+    (fst (o19ActualTargetPremises nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+    (legacySiteInTarget swap) atSite
+    (legacyActualCursorLayout nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
+    (legacyActualCursorKernel nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
+    (\n, fiber, found => Refl) (\n, notFixed => notFixed Refl)
+  where
+    0 atSite : {n : name} -> O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) n ->
+      LocatedOpenEpisodeBlock name key world error value nameEq keyEq n (cursorTrace (columnCursor (o19CartesianActualBlocks nameEq keyEq protocol swap source blocks premises safety unique
+      (legacyBlocks (actorLeft swap) (safetyLeftInOrder safety))
+      (legacyBlocks (actorRight swap) (safetyRightInOrder safety)))))
+    atSite O19SiteRight = o19ActualRightLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks
+    atSite O19SiteLeft = o19ActualLeftLocatedBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks
+    atSite {n} (O19SiteBefore member) = o19ActualTargetBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks n (legacySiteInTarget swap (O19SiteBefore member))
+    atSite {n} (O19SiteAfter member) = o19ActualTargetBlock nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks n (legacySiteInTarget swap (O19SiteAfter member))
