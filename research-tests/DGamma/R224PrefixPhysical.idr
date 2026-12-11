@@ -68,3 +68,38 @@ reachedSecondIntervalHit {name} {key} {world} {error} {value} anchor reached n b
       (appendTransitionsAssociative anchor (alignedReplayTrace (replayFirst reached))
         (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached))))
       n (o19SelectOrdinal (alignedReplayTrace (replaySecond reached)) n bounded))
+
+||| Suffix starts after the two *reached* widths, and the hit comes from
+||| the real reevaluated suffix, not an old suffix at a different prestate.
+export
+0 reachedSuffixIntervalHit :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {initial, cut : SystemState name key value world error} ->
+  (anchor : Transitions initial cut) -> {firstWord, secondWord, suffixWord : List (Action name key value world error)} ->
+  (reached : LiteralPrefixReplay name key world error value nameEq keyEq anchor firstWord secondWord suffixWord) ->
+  (n : Nat) -> LT n (transitionCount (alignedReplayTrace (replaySuffix reached))) ->
+  O19OccurrenceAt name key world error value (literalPrefixReached anchor reached)
+    (((transitionCount anchor + transitionCount (alignedReplayTrace (replayFirst reached))) +
+      transitionCount (alignedReplayTrace (replaySecond reached))) + n)
+reachedSuffixIntervalHit {name} {key} {world} {error} {value} anchor reached n bounded =
+  replace {p = O19OccurrenceAt name key world error value (literalPrefixReached anchor reached)}
+    (cong (\count => count + n) (trans
+      (o19TransitionCountAppend (appendTransitions anchor (alignedReplayTrace (replayFirst reached)))
+        (alignedReplayTrace (replaySecond reached)))
+      (cong (\count => count + transitionCount (alignedReplayTrace (replaySecond reached)))
+        (o19TransitionCountAppend anchor (alignedReplayTrace (replayFirst reached))))))
+    (o19EmbedLocalOrdinal (literalPrefixReached anchor reached)
+      (appendTransitions (appendTransitions anchor (alignedReplayTrace (replayFirst reached))) (alignedReplayTrace (replaySecond reached)))
+      (alignedReplayTrace (replaySuffix reached)) NoTransitions
+      (trans (cong (appendTransitions (appendTransitions (appendTransitions anchor (alignedReplayTrace (replayFirst reached)))
+        (alignedReplayTrace (replaySecond reached)))) (nilRight (alignedReplayTrace (replaySuffix reached))))
+        (trans (appendTransitionsAssociative (appendTransitions anchor (alignedReplayTrace (replayFirst reached)))
+          (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached)))
+          (appendTransitionsAssociative anchor (alignedReplayTrace (replayFirst reached))
+            (appendTransitions (alignedReplayTrace (replaySecond reached)) (alignedReplayTrace (replaySuffix reached))))))
+      n (o19SelectOrdinal (alignedReplayTrace (replaySuffix reached)) n bounded))
+  where
+    0 nilRight : {a, b : SystemState name key value world error} -> (spine : Transitions a b) ->
+      appendTransitions spine NoTransitions = spine
+    nilRight NoTransitions = Refl
+    nilRight (MoreTransitions step rest) = cong (MoreTransitions step) (nilRight rest)
