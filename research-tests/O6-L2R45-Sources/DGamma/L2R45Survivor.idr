@@ -165,3 +165,10 @@ export
 canonicalFinishedCells = observeSiblingFinish (canonicalDestination siblingReadySource siblingReturned)
   (earlyApplicationFinal canonicalNeutralFinish)
   canonicalNeutralLife canonicalSiblingCutCells
+
+||| Expose the original checked AB/Child3 comparison trajectory.
+public export
+0 originalChildTape : Transitions (siblingState 0)
+  (earlyApplicationFinal originalNeutralFinish)
+originalChildTape = appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace siblingOriginalRoute))
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) originalNeutralPair)
