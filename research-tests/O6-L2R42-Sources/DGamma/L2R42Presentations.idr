@@ -1,0 +1,74 @@
+module DGamma.L2R42Presentations
+
+import Builtin
+import Prelude.Basics
+import Prelude.Types
+import Prelude.Interfaces
+import Prelude.EqOrd
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP3
+import DGamma.CP4RuntimeBindings
+import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.L2R2SmallStates
+import DGamma.L2R5Extensional
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R18HistoryCut
+import DGamma.L2R21Episode
+import DGamma.L2R23ChainWord
+import DGamma.L2R26WordBirth
+import DGamma.L2R27Native
+import DGamma.L2R27Program
+import DGamma.L2R28InternalSchedules
+import DGamma.L2R29LinkedSiblingRun
+import DGamma.L2R30LeafFrames
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R30RoutedReleaseEpisode
+import DGamma.L2R30ThreeReleased
+import DGamma.L2R31QuietPrefix
+import DGamma.L2R32QuietReachedCapital
+import DGamma.L2R32RawWhole
+import DGamma.L2R32RosterStem
+import DGamma.L2R41ReleaseScript
+import DGamma.L2R41ReleaseInterpreter
+import DGamma.L2R41ReleasePhase
+import DGamma.L2R41ReleaseTriple
+import DGamma.L2R42Synthesis
+import DGamma.L2R42NormalWord
+import DGamma.L2R42Anchor
+import DGamma.L2R42Normalize
+import DGamma.L2R42NormalizeTriple
+import DGamma.L2R42PhaseTriple
+import DGamma.L2R42Distinct
+import DGamma.L2R42RosterOrder
+import Data.Bool
+import Data.DPair
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.List.Quantifiers
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| The full native forced family, terminal root phases and whole-tape
+||| distance zero at cut 13 of the result actually returned on R30.
+export
+0 originalNormalizedPhasesAt13 :
+  QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    [(4, anchorComponent True), (5, anchorComponent False)]
+    (appendTransitions (ownerRosterTape rawThreeRosterStem) (releaseRouteTrace (reorderedRoute (nativeReturn normalizedOriginalTriple)))) 13
+originalNormalizedPhasesAt13 = replace
+  {p = QuietPrefixReachedPhases Nat Bool Unit String (\k => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries)
+    [(4, anchorComponent True), (5, anchorComponent False)]
+    (appendTransitions (ownerRosterTape rawThreeRosterStem) (releaseRouteTrace (reorderedRoute (nativeReturn normalizedOriginalTriple))))}
+  (trans (cong (transitionCount (ownerRosterTape rawThreeRosterStem) +)
+    (sym (releaseOrderLength (anchoredReleaseScript 1 (computedWord normalizedOriginalTriple))))) Refl)
+  (normalizedPhases normalizedOriginalTriple)
