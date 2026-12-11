@@ -47,3 +47,23 @@ r221EndpointCapital {name} {key} {world} {error} {value} protocol nameEq keyEq {
     ranked = reachedRegistryProtocolRanked protocol nameEq keyEq reached provenance
     0 parents : RegistryParentRanksIncrease protocol nameEq finalState
     parents = reachedRegistryParentRanksIncrease protocol nameEq keyEq reached provenance
+
+||| Project the exact BA health information from the two-run R220 checker
+||| output across abstract traces, keeping the dependent totality witness.
+export
+0 r221SecondHealth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial, leftFinal, rightFinal : SystemState name key value world error} ->
+  (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
+  (registryWellFormed @{nameEq} @{keyEq} initial = True, bindings (registry initial) = [],
+   registryWellFormed @{nameEq} @{keyEq} leftFinal = True, quiet @{nameEq} @{keyEq} leftFinal = True,
+   noFailedFibers leftFinal = True,
+   registryWellFormed @{nameEq} @{keyEq} rightFinal = True, quiet @{nameEq} @{keyEq} rightFinal = True,
+   noFailedFibers rightFinal = True,
+   TraceComponentsTotal nameEq keyEq left, TraceComponentsTotal nameEq keyEq right) ->
+  (registryWellFormed @{nameEq} @{keyEq} initial = True, bindings (registry initial) = [],
+   registryWellFormed @{nameEq} @{keyEq} rightFinal = True, quiet @{nameEq} @{keyEq} rightFinal = True,
+   noFailedFibers rightFinal = True, TraceComponentsTotal nameEq keyEq right)
+r221SecondHealth nameEq keyEq left right (initialWF, empty, _, _, _, rightWF, rightQuiet, rightSafe, _, rightTotal) =
+  (initialWF, empty, rightWF, rightQuiet, rightSafe, rightTotal)
