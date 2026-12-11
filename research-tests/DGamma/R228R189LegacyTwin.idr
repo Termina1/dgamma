@@ -96,3 +96,22 @@ export
 restoredR189Direct = o19ActualOperationalBlockSwap r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
   (restoredIndependentTrace False) restoredIndependentDecomposition restoredIndependentBundle
   restoredIndependentSafety restoredIndependentUnique restoredLegacyBodies
+
+||| Exercise the supported public-call arm at the very same historical input.
+export
+0 restoredR189Supported :
+  OperationalAdjacentBlockSwap Nat R45Key Unit String R45Value r45Protocol r45NameEq r45KeyEq
+    restoredSwapZeroOne (restoredIndependentTrace False) restoredIndependentDecomposition
+    restoredIndependentBundle restoredIndependentSafety
+restoredR189Supported = restoredLegacyPublicTwin r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
+  (restoredIndependentTrace False) restoredIndependentDecomposition restoredIndependentBundle
+  restoredIndependentUnique restoredIndependentSafety recognized
+  where
+    0 recognized : (actor : Nat) -> (member : Elem actor [0, 1]) ->
+      legacyBodySyntax (blockActorOnly (decomposedBlock restoredIndependentDecomposition actor member)) = True
+    recognized Z member = Refl
+    recognized (S Z) member = Refl
+    recognized (S (S later)) member = case member of
+      Here impossible
+      There Here impossible
+      There (There absent) => case absent of Here impossible; There rest impossible
