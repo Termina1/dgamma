@@ -42,3 +42,18 @@ removeGuardUnderFreshRoot {name} {key} {world} {error} {value} nameEq root remov
    replace {p = \children => (retired old && isInactive (fiberLifecycle old) && not children) = True}
       (trans leaf (sym (hasChildInsertFalse {name} {key} {value} {world} {error} nameEq removed root component Root source absent
         (\same => case same of Refl impossible) leaf))) guarded)
+
+||| Seal an explicitly derived raw endpoint with preservation, rather than
+||| branching on the outcome of the alternate checked evaluator.
+public export
+0 checkRawAtExactEndpoint :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (before, afterState : SystemState name key value world error) ->
+  registryWellFormed {name} {key} {value} {world} {error} @{nameEq} @{keyEq} before = True ->
+  applyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} action before = Just (tag, afterState) ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} action before = Just (tag, afterState)
+checkRawAtExactEndpoint nameEq keyEq action tag before afterState valid actual =
+  rewrite actual in
+  rewrite preservationTheoremProof nameEq keyEq action before afterState tag valid actual in Refl
