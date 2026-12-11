@@ -144,3 +144,32 @@ legacyForwardReachedBirth nameEq keyEq step Root birth =
 legacyForwardReachedBirth nameEq keyEq step (ChildOf parent) birth =
   macroForwardBirth identityNameBijection (legacyChainCoordinates (wholeBlockFiniteDerivation (blockSwapWholeDerivation step)))
     (macroEdgeOccurrences (legacyStepBoundary nameEq keyEq step)) birth
+
+||| Typed backward birth on the physical image of the supplied occurrence.
+||| Name, parent constructor/payload and component stay literal, and the
+||| ordinal-based stamp is computed on the actual returned edge.
+export
+0 legacyBackwardReachedBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {protocol : RegistrationProtocol key value world error} ->
+  {sourceOrder, targetOrder : List name} -> {swap : AdjacentActorOrderSwap name sourceOrder targetOrder} ->
+  {first, end : SystemState name key value world error} -> {source : Transitions first end} ->
+  {blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source} ->
+  {premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source} ->
+  {safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises} ->
+  (step : OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq swap source blocks premises safety) ->
+  {n : name} -> (parent : Parent name) -> {component : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert n parent component) (blockSwapTrace step)) ->
+  (arrived : LocatedActionOccurrence (OInsert n parent component) source **
+    (locatedActionOrdinal arrived = locatedActionOrdinal (arrivedOccurrence (toMacroLeft
+      (macroEdgeOccurrences (legacyStepBoundary nameEq keyEq step)) birth)),
+     transitionTag (locatedTransition arrived) = transitionTag (locatedTransition birth),
+     generationBackward (macroGenerationMap identityNameBijection
+       (legacyChainCoordinates (wholeBlockFiniteDerivation (blockSwapWholeDerivation step))))
+       (locatedRegistrationGeneration birth) = locatedRegistrationGeneration arrived))
+legacyBackwardReachedBirth nameEq keyEq step Root birth =
+  macroBackwardBirth identityNameBijection (legacyChainCoordinates (wholeBlockFiniteDerivation (blockSwapWholeDerivation step)))
+    (macroEdgeOccurrences (legacyStepBoundary nameEq keyEq step)) birth
+legacyBackwardReachedBirth nameEq keyEq step (ChildOf parent) birth =
+  macroBackwardBirth identityNameBijection (legacyChainCoordinates (wholeBlockFiniteDerivation (blockSwapWholeDerivation step)))
+    (macroEdgeOccurrences (legacyStepBoundary nameEq keyEq step)) birth
