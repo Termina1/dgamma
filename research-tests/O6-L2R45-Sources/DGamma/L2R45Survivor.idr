@@ -83,3 +83,22 @@ export
 0 neutralChildAtSource : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
   @{fst fixtureDictionaries} 3 (registry (siblingState 10)) = Just (freshFiber (siblingProgram []) (ChildOf 0))
 neutralChildAtSource = Refl
+
+||| The complete Child3 cell persists through R44's own actual [2,1]
+||| removals and real ordered Root4/Root5 insertions. The lookup is not
+||| transferred from any historically returned BA trace.
+export
+0 neutralChildAtReturn : lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \k => Unit}
+  @{fst fixtureDictionaries} 3 (registry (canonicalDestination siblingReadySource siblingReturned)) =
+  Just (freshFiber (siblingProgram []) (ChildOf 0))
+neutralChildAtReturn = trans (releasesAndRootsKeepLookup (fst fixtureDictionaries) (snd fixtureDictionaries) 3
+  outsideRemoved outsideRoots siblingBARoute) neutralChildAtSource
+  where
+    0 outsideRemoved : Not (Elem (the Nat 3) [2,1])
+    outsideRemoved Here impossible
+    outsideRemoved (There Here) impossible
+    outsideRemoved (There (There empty)) = absurd empty
+    0 outsideRoots : Not (Elem (the Nat 3) [4,5])
+    outsideRoots Here impossible
+    outsideRoots (There Here) impossible
+    outsideRoots (There (There empty)) = absurd empty
