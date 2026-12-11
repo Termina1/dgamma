@@ -106,3 +106,41 @@ contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety 
 contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks _ late O19SiteLeft (O19SiteAfter last) _ = contextLeftBeforeTail nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks late last
 contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late (O19SiteAfter first) (O19SiteAfter last) (ContextTailTail _ _ ordered) =
   contextTailOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks early late first last ordered
+
+||| Construct the nominal selector, physical order/disjointness and coverage on the source-produced cursor.
+public export
+0 contextNominal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {sourceOrder, targetOrder : List name} -> (swap : AdjacentActorOrderSwap name sourceOrder targetOrder) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq sourceOrder source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  (unique : UniqueRawNameInsertions name key world error value nameEq keyEq source) ->
+  (legacyBlocks : (actor : name) -> (member : Elem actor sourceOrder) ->
+    LegacyActorOnly actor (blockBody (decomposedBlock blocks actor member))) ->
+  ActorBlockDecomposition name key world error value nameEq keyEq targetOrder (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+contextNominal {name} {key} {world} {error} {value} {targetOrder} nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks =
+  MkActorBlockDecomposition pick orderFor
+    (\early, late, first, last, ordered =>
+      o19OrderedBlockRangesDisjoint (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+        (pick early first) (pick late last) (orderFor early late first last ordered))
+    (o19ActualTargetLifecycleCoverage nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)
+  where
+    0 siteFor : (actor : name) -> Elem actor targetOrder -> O19SwapSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) actor
+    siteFor actor member = (contextSite (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) (replace {p = Elem actor} (actorAfterExact swap) member))
+
+    0 pick : (actor : name) -> Elem actor targetOrder -> LocatedOpenEpisodeBlock name key world error value nameEq keyEq actor (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+    pick actor member = contextWindowAt nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks (siteFor actor member)
+
+    0 orderFor : (early, late : name) -> (first : Elem early targetOrder) -> (last : Elem late targetOrder) ->
+      BeforeIn early late targetOrder ->
+      BlockBefore name key world error value nameEq keyEq (cursorTrace (contextCursor nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks)) early late
+        (pick early first) (pick late last)
+    orderFor early late first last ordered =
+      contextNativeSiteOrder nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks
+        early late (siteFor early first) (siteFor late last)
+        (contextForwardSites (actorPrefix swap) (actorLeft swap) (actorRight swap) (actorSuffix swap) (replace {p = UniqueKeys} (actorAfterExact swap) (o19ActualTargetUnique nameEq keyEq protocol swap source blocks premises safety unique legacyBlocks))
+          (siteFor early first) (siteFor late last)
+          (replace {p = BeforeIn early late} (actorAfterExact swap) ordered))
