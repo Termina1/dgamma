@@ -1,0 +1,93 @@
+module DGamma.R221BABlockFirst
+
+import DGamma.Calculus
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.Section3Example
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import DGamma.R220BATrajectory
+import DGamma.R221BABlockShape
+import DGamma.Core
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213ProvisionSource
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| The actual BA block for actor 0, at physical opening cut 2.
+||| Every segment below is extracted from the returned licensed BA trace.
+public export
+0 r221BABlock0 : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 (licensedTrace (snd r220BAPlan))
+r221BABlock0 = MkLocatedOpenEpisodeBlock (cut 2) (cut 3) (cut 10)
+  (fst (snd (split 2))) (MkBeginStep Refl) (appendTransitions core forcedTail)
+  (InstalledStep (OInsert 1 (ChildOf 0) providerComponent) OInsertTag Refl _ Refl
+    (InstalledStep (ORetire 1) ORetireTag Refl _ Refl
+    (InstalledStep (LAdvance 0) LFinishTag Refl _ Refl
+    (InstalledStep (ORemove 1) ORemoveTag Refl _ Refl
+    (InstalledStep (OInsert 6 Root providerComponent) OInsertTag Refl _ Refl
+    (InstalledStep (ORetire 6) ORetireTag Refl _ Refl
+    (InstalledStep (ORemove 6) ORemoveTag Refl _ Refl
+    (InstalledEnd Refl))))))))
+  (ActorWithForcedRoots core grammar forcedTail attachments)
+  (suffixFrom 10)
+  (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    NoLifecycleByEnd))
+  (NoLifecycleByStep _ _ (\life, same => case same of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life, same => case same of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    (NoLifecycleByStep _ _ (\life => case life of Refl impossible)
+    NoLifecycleByEnd))))))))
+  Refl Refl
+  where
+    0 split : (position : Nat) -> (middle : SystemState Nat ToyKey ToyValue ToyRuntime String **
+      front : Transitions (r213PairCut 0) middle ** back : Transitions middle (fst r220BAPlan) **
+      appendTransitions front back = (licensedTrace (snd r220BAPlan)))
+    split position = r221SplitNative position (licensedTrace (snd r220BAPlan))
+
+    0 cut : Nat -> SystemState Nat ToyKey ToyValue ToyRuntime String
+    cut position = fst (split position)
+
+    0 suffixFrom : (position : Nat) -> Transitions (cut position) (fst r220BAPlan)
+    suffixFrom position = fst (snd (snd (split position)))
+
+    0 core : Transitions (cut 3) (cut 7)
+    core = fst (snd (r221SplitNative 4 (suffixFrom 3)))
+
+    0 forcedTail : Transitions (cut 7) (cut 10)
+    forcedTail = fst (snd (r221SplitNative 3 (suffixFrom 7)))
+
+    0 grammar : ActorLifecycleCore (the (DecEq Nat) %search) 0 core
+    grammar = CoreYieldedRegistrationStep _ _ Refl
+      (CoreChildRetireStep _ _ 1 (freshFiber providerComponent (ChildOf 0)) Refl Refl Refl
+        (CoreLifecycleStep _ _ Refl Refl
+          (CoreChildRemoveStep _ _ 1 (retireFiber (freshFiber providerComponent (ChildOf 0))) Refl Refl Refl CoreLifecycleEnd)))
+
+    0 release : AttachedRelease Nat ToyKey ToyRuntime String ToyValue
+      (the (DecEq Nat) %search) 0 core providerComponent
+    release = MkAttachedRelease 1 (retireFiber (freshFiber providerComponent (ChildOf 0)))
+      (MkLocatedActionOccurrence (cut 6) (cut 7)
+        (fst (snd (r221SplitNative 3 core)))
+        (Fired (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (ORemove 1) ORemoveTag Refl) NoTransitions Refl Refl)
+      Refl Refl ServiceA Here Here
+
+    0 attachments : OrderedForcedRootBundle (the (DecEq Nat) %search) 0 core [] forcedTail
+    attachments = ForcedBundleInsert 6 providerComponent _ _ Refl (KeyReleased release)
+      (ForcedBundleRetire 6 (freshFiber providerComponent Root) _ _ Here Refl Refl Refl
+        (ForcedBundleRemove 6 (retireFiber (freshFiber providerComponent Root)) _ _ Here Refl Refl Refl ForcedBundleEnd))
