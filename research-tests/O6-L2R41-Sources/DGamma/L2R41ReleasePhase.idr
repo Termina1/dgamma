@@ -155,3 +155,21 @@ rotateReleaseCut ne ambient source a (b :: later) fresh = trans
     (deleteBinding @{ne} a (deleteBinding @{ne} b source)) later
     (exchangedDeletionCut ne ambient source a b (\same => fresh (replace {p = \n => Elem n (b :: later)} same Here))))
   (rotateReleaseCut ne ambient (deleteBinding @{ne} b source) a later (\seen => fresh (There seen)))
+
+||| Endpoint-independent composition of release-boundary observations.
+||| The same script that drives native movement changes only the word index.
+export
+0 orderReleaseCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (owner : name) -> (ambient : world) -> (source : Registry name key value world error) ->
+  {before, after : List name} -> ReleaseOrder before after ->
+  LeafRoster {name} {key} {world} {error} {value} ne owner source before ->
+  runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne source before)) =
+    runtimeSnapshot {name} {key} {world} {error} {value} (MkSystemState ambient (releasedRegistry {name} {key} {world} {error} {value} ne source after))
+orderReleaseCut ne owner ambient source (OrderIdentity _) roster = Refl
+orderReleaseCut ne owner ambient source (OrderRotate a later) (LeafRosterMore _ fresh _) =
+  rotateReleaseCut ne ambient source a later fresh
+orderReleaseCut ne owner ambient source (OrderBelow a move) (LeafRosterMore _ fresh others) =
+  orderReleaseCut ne owner ambient (deleteBinding @{ne} a source) move (rosterAfterDelete ne owner a source fresh others)
+orderReleaseCut ne owner ambient source (OrderThen first next) roster = trans
+  (orderReleaseCut ne owner ambient source first roster)
+  (orderReleaseCut ne owner ambient source next (reorderReadyRoster first roster))
