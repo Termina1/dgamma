@@ -93,3 +93,19 @@ public export
   (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) -> Maybe (CanonicalReleaseReturn input)
 normalizeCanonicalRelease {ne} {ke} {comp} {source} {before} input =
   map (interpretCanonicalChoice input) (chooseReleaseAnchor ne ke source comp before)
+
+||| Capture the exact native value returned on the observed source choice.
+||| The result's actor is the one read by the source algorithm.
+export
+0 canonicalOnObservedChoice : {key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq Nat} -> {ke : DecEq key} -> {owner, seed : Nat} -> {comp : Component key value world error} ->
+  {ambient : world} -> {source : Registry Nat key value world error} -> {roots : List (Nat, Component key value world error)} ->
+  {initial : SystemState Nat key value world error} -> {before : List Nat} -> {oldEnd : SystemState Nat key value world error} ->
+  {stem : OpenBeforeSiblingReleases Nat key world error value ne ke owner initial (MkSystemState ambient source)} ->
+  (input : ReadyReleaseSource ne ke owner seed comp {ambient} {source} {roots} {initial} stem before oldEnd) ->
+  (selected : ReleaseAnchorChoice ne source comp before) ->
+  (0 observed : chooseReleaseAnchor ne ke source comp before = Just selected) ->
+  (returned : CanonicalReleaseReturn input **
+    (normalizeCanonicalRelease input = Just returned, fst returned = fst (Subset.fst selected)))
+canonicalOnObservedChoice input selected@(Element (actor ** hit) present) observed =
+  (interpretCanonicalChoice input selected ** (rewrite observed in Refl, Refl))
