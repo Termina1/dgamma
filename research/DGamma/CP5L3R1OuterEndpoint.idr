@@ -122,3 +122,29 @@ l3r1OutsideBothControls {name} {key} {world} {error} {value} {sameInputs}
         RenamedPresent (RenamedFibers parent1 parent3 retired1 retired3 table1 table3 phase1 phase3
           (laterParent renaming mapped parentEq) (trans mappedRetired retiredEq)
           (laterLifecycle renaming mappedPhase phaseEq))
+
+||| Physical world projection across the two canonical endpoints, actual
+||| replay and fixed bridge. No withdrawal membership test is needed.
+export
+0 l3r1OuterAmbient :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, leftFinal, rightFinal, replayedFinal : SystemState name key value world error} ->
+  {left : Transitions initial leftFinal} -> {right : Transitions initial rightFinal} ->
+  {sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right} ->
+  {leftCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left} ->
+  {rightCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right} ->
+  {replayedTrace : Transitions initial replayedFinal} ->
+  {occurrences : ActionRegistrationReplayCorrespondence name key world error value
+    (canonicalTrace (canonicalSchedule leftCapital)) replayedTrace} ->
+  (replay : RelationalReplayEndpoint name key world error value nameEq keyEq
+    (canonicalFinal (canonicalSchedule leftCapital)) replayedFinal) ->
+  (bridge : ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq
+    left right sameInputs leftCapital replayedTrace occurrences rightCapital) ->
+  worldState leftFinal = worldState rightFinal
+l3r1OuterAmbient {leftCapital} {rightCapital} replay bridge =
+  trans (ambientExact (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule leftCapital))))
+    (trans (ambientExact (replayedEffects replay))
+      (trans (replayBridgeAmbient bridge)
+        (sym (ambientExact (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule rightCapital)))))))
