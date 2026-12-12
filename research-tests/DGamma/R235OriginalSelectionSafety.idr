@@ -129,3 +129,62 @@ r235Clip16SuffixRetained = physical (DPair.fst r235Clip16Picked)
 
         0 oldPrefix : Transitions a (blockEnd previous)
         oldPrefix = appendTransitions (traceBeforeBlock previous) (actorBlockTrace previous)
+
+||| Transport source safety along literal retained-left and promoted-body
+||| equalities. The canonical original gap is an explicit input; neither
+||| reached windows nor safety at the reselected members are assumed.
+export
+0 r235SafetyOfPhysicalGrowth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  {old : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run} ->
+  {premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq run} ->
+  (distinct : Not (left = right)) ->
+  (safety : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq
+     (MkAdjacentActorOrderSwap [] left right [] Refl Refl distinct) run old premises) ->
+  transitionCount (betweenBlocks
+    (decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here))) = 0 ->
+  (picked : OriginalPairReselection name key world error value nameEq keyEq left right run old) ->
+  decomposedBlock (reselected picked) left Here = decomposedBlock old left Here ->
+  the (start : SystemState name key value world error **
+       finish : SystemState name key value world error ** Transitions start finish)
+    (blockStart (decomposedBlock (reselected picked) right (There Here)) **
+     blockEnd (decomposedBlock (reselected picked) right (There Here)) **
+     blockBody (decomposedBlock (reselected picked) right (There Here))) =
+    (blockStart (decomposedBlock old right (There Here)) ** disposalEnd (controls picked) **
+     appendTransitions (blockBody (decomposedBlock old right (There Here))) (r234DisposalPrefix (controls picked))) ->
+  AdjacentActorSwapSafety name key world error value protocol nameEq keyEq
+    (MkAdjacentActorOrderSwap [] left right [] Refl Refl distinct) run (reselected picked) premises
+r235SafetyOfPhysicalGrowth {name} {key} {world} {error} {value} {nameEq} {keyEq} {left} {right} {old}
+  distinct safety oldGap picked sameLeft bodyGrowth =
+  MkAdjacentActorSwapSafety Here (There Here) (BeforeHere Here) (reselectedOrder picked)
+    (replace {p = \window => NoGeneratedChild right (blockBody window)} (sym sameLeft)
+      (replace {p = \member => NoGeneratedChild right (blockBody (decomposedBlock old left member))}
+        leftCanonical (safetyLeftDoesNotGenerateRight safety)))
+    (onBody (sym bodyGrowth) (through (controls picked)))
+    (replace {p = \window => CheckedEarlyApplication name key world error value nameEq keyEq
+        (blockPreStart window) (LBegin right) LBeginTag} (sym sameLeft)
+      (replace {p = \member => CheckedEarlyApplication name key world error value nameEq keyEq
+          (blockPreStart (decomposedBlock old left member)) (LBegin right) LBeginTag}
+        leftCanonical (safetyRightOpeningEarly safety)))
+    (trans (unchangedGap picked) oldGap)
+  where
+    0 leftCanonical : safetyLeftInOrder safety = Here
+    leftCanonical = Builtin.fst (r233PairMemberCanonical distinct) (safetyLeftInOrder safety)
+
+    0 onBody : {x, y : (start : SystemState name key value world error **
+      finish : SystemState name key value world error ** Transitions start finish)} ->
+      x = y -> NoGeneratedChild left (DPair.snd (DPair.snd x)) -> NoGeneratedChild left (DPair.snd (DPair.snd y))
+    onBody Refl safe = safe
+
+    0 through : {history : List name} ->
+      (found : OriginalDisposal name key world error value nameEq keyEq right history
+        (traceAfterBlock (decomposedBlock old right (There Here)))) ->
+      NoGeneratedChild left (appendTransitions (blockBody (decomposedBlock old right (There Here))) (r234DisposalPrefix found))
+    through found = noChildThroughControls (blockBody (decomposedBlock old right (There Here)))
+      (replace {p = \member => NoGeneratedChild left (blockBody (decomposedBlock old right member))}
+        (Builtin.snd (r233PairMemberCanonical distinct) (safetyRightInOrder safety)) (safetyRightDoesNotGenerateLeft safety))
+      (Fired nameEq keyEq (ORetire (disposalRoot found)) ORetireTag (disposalRetire found)) Refl
+      (Fired nameEq keyEq (ORemove (disposalRoot found)) ORemoveTag (disposalRemove found)) Refl
