@@ -135,3 +135,25 @@ r240ActualReachedSites {name} {key} {world} {error} {value} protocol nameEq keyE
         (beginTransition (sourceOpening input)) (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input))
         tail diamond result view)
       (movedLeftAction diamond) (movedLeftTag diamond)
+
+||| A consumer receives typed physical sites, the full reached capital, and
+||| whole-trace external-input order on the exact two-node output.
+export
+0 r240ActualReachedOutcome :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (owner, actor, root : name) -> (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  {final : SystemState name key value world error} -> (tail : Transitions (sourceFinished input) final) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (R240ReachedSites actor root component (transitionCount (r239Front input))
+      (swappedTrace (finishResult (DPair.snd (r240SecondSwap protocol nameEq keyEq owner actor root component input tail premises empty)))),
+   ReplayInvariantBundle name key world error value protocol nameEq keyEq
+      (swappedTrace (finishResult (DPair.snd (r240SecondSwap protocol nameEq keyEq owner actor root component input tail premises empty)))),
+   SameExternalOrchestration nameEq (r240OriginalWithTail input tail)
+      (swappedTrace (finishResult (DPair.snd (r240SecondSwap protocol nameEq keyEq owner actor root component input tail premises empty)))))
+r240ActualReachedOutcome protocol nameEq keyEq owner actor root component input tail premises empty =
+  (r240ActualReachedSites protocol nameEq keyEq owner actor root component input tail premises empty,
+    swappedPremises (finishResult (DPair.snd (r240SecondSwap protocol nameEq keyEq owner actor root component input tail premises empty))),
+    o19FiniteSameExternalInputs nameEq (r240TwoFinite protocol nameEq keyEq owner actor root component input tail premises empty))
