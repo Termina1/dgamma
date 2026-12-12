@@ -92,3 +92,14 @@ record SiblingLives (0 start : SystemState Nat Bool (\key => Unit) Unit String) 
   0 childLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] start afterChild
   0 fourLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] afterChild afterFour
   0 fiveLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] afterFour afterFive
+
+||| The physical splice used on each side: no transport across the two
+||| different registries and no reassociated whole historical path.
+public export
+0 extendSiblingBase : {0 cut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (past : Transitions (siblingState 0) cut) -> (lives : SiblingLives cut) ->
+  Transitions (siblingState 0) (afterFive lives)
+extendSiblingBase past lives = appendTransitions
+  (appendTransitions (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives)))
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fourLife lives)))
+  (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fiveLife lives))
