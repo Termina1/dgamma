@@ -136,3 +136,34 @@ r233ExtendedRootBirth = extend (blockBody cut16RightBlock) cut16RightSuffix
         locatedActionOrdinal hit = 4)
     extend before after (old ** (ordinal, tag)) = case r233KeepOccurrenceOnAppend before after old of
       (hit ** (lifted, sameTag)) => (hit ** trans lifted ordinal)
+
+||| The actual rho is fixed on all present initial names; each moved
+||| name has a typed native birth in one of the *repaired* source bodies.
+export
+0 r233RepairedNameSupport :
+  (((selected : Nat) -> (fiber : Fiber Nat ToyKey ToyValue ToyRuntime String) ->
+    lookupFiber @{the (DecEq Nat) %search} selected (registry (r213PairCut 0)) = Just fiber ->
+    renameForward r220NameSwap selected = selected),
+   (selected : Nat) -> Not (renameForward r220NameSwap selected = selected) ->
+    (parent : Parent Nat ** component : Component ToyKey ToyValue ToyRuntime String **
+      Either
+        (LocatedActionOccurrence (OInsert selected parent component)
+          (blockBody (decomposedBlock repairedCutDecomposition 4 (safetyLeftInOrder repairedCutSafety))))
+        (LocatedActionOccurrence (OInsert selected parent component)
+          (blockBody (decomposedBlock repairedCutDecomposition 0 (safetyRightInOrder repairedCutSafety))))))
+r233RepairedNameSupport = (Builtin.fst r221BoundaryNameSupport, moved)
+  where
+    0 moved : (selected : Nat) -> Not (renameForward r220NameSwap selected = selected) ->
+      (parent : Parent Nat ** component : Component ToyKey ToyValue ToyRuntime String **
+        Either (LocatedActionOccurrence (OInsert selected parent component) (blockBody r213PairLeftBlock))
+               (LocatedActionOccurrence (OInsert selected parent component) (blockBody repairedRightBlock)))
+    moved 0 changed = void (changed Refl)
+    moved 1 changed = void (changed Refl)
+    moved 2 changed = (Root ** providerComponent ** Right (DPair.fst r233ExtendedRootBirth))
+    moved 3 changed = void (changed Refl)
+    moved 4 changed = void (changed Refl)
+    moved 5 changed = void (changed Refl)
+    moved 6 changed = (Root ** providerComponent ** Left
+      (DPair.fst (r233ReadNativePayload (blockBody r213PairLeftBlock) (FS (FS (FS (FS FZ))))
+        (OInsert 6 Root providerComponent) OInsertTag Refl)))
+    moved (S (S (S (S (S (S (S remaining))))))) changed = void (changed Refl)
