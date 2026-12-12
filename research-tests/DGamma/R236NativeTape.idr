@@ -79,3 +79,24 @@ export
 r236NativeSliceAppend frontTape middleTape tailTape =
   rewrite r236NativeDroppedAppend frontTape (appendTransitions middleTape tailTape) in
     cong (\packed => (_ ** packed)) (r236NativeTakenAppend middleTape tailTape)
+
+||| Read two actual decompositions at the same two cuts of one run.
+||| No equality between tapes on independently chosen runs is inferred.
+export
+0 r236SameNativeSlice : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, b, c, d, e, z : SystemState name key value world error} ->
+  (native : Transitions a z) ->
+  (p : Transitions a b) -> (x : Transitions b c) -> (q : Transitions c z) ->
+  appendTransitions p (appendTransitions x q) = native ->
+  (r : Transitions a d) -> (y : Transitions d e) -> (s : Transitions e z) ->
+  appendTransitions r (appendTransitions y s) = native ->
+  transitionCount p = transitionCount r -> transitionCount x = transitionCount y ->
+  the (start : SystemState name key value world error ** finish : SystemState name key value world error ** Transitions start finish)
+    (b ** c ** x) = (d ** e ** y)
+r236SameNativeSlice native p x q splitX r y s splitY offset width =
+  trans (sym (r236NativeSliceAppend p x q))
+    (trans (cong (r236ReadNativeSlice (transitionCount p) (transitionCount x)) splitX)
+      (trans (cong (\count => r236ReadNativeSlice count (transitionCount x) native) offset)
+        (trans (cong (\count => r236ReadNativeSlice (transitionCount r) count native) width)
+          (trans (cong (r236ReadNativeSlice (transitionCount r) (transitionCount y)) (sym splitY))
+            (r236NativeSliceAppend r y s)))))
