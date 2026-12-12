@@ -53,3 +53,9 @@ publishingStep key = MkStepEffect Nothing run witnessed
         Right (next, inverse) => inverse (normalizeLocal (publisherSpec key) next) =
           MkLocalState world prior}
       ran Refl
+
+||| This is the new payload for each root insertion, not an old anchor cell.
+public export
+publishingRoot : Bool -> Component Bool (\_ => Unit) Unit String
+publishingRoot key = MkComponent (MkCoeffectSpec [] UniqueNil)
+  (publisherSpec key) [publishingStep key]
