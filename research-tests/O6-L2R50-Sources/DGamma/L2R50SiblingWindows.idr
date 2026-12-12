@@ -67,3 +67,11 @@ growSiblingParent past lives old absent active =
   trans (sym (blockDecomposition old))
     (sym (appendTransitionsAssociative (traceBeforeBlock old)
       (MoreTransitions (beginTransition (blockOpening old)) (blockBody old)) (traceAfterBlock old))))
+
+||| Only Parent0 occupies a lifecycle position before the continuation;
+||| prove the exclusion by real routed coverage, not a word lookup.
+export
+0 noOutsideParentBeforeLives : (base : SiblingRouteBasis) -> (actor : Nat) -> (0 apart : Not (actor = 0)) ->
+  NoLifecycleBy actor (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
+noOutsideParentBeforeLives base actor apart = noOutsideActorLife (noActorInOnly apart)
+  (coverRoutedPrefix {order = [0]} Here (returnedRelease base))
