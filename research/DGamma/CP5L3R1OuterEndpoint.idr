@@ -199,3 +199,63 @@ l3r1OuterTableLookup {key} {value} {nameEq} {keyEq} {leftFinal} {rightFinal} {re
       lookupBinding @{keyEq} wanted a = lookupBinding @{keyEq} wanted b
     readOrdered (MkCoeffectContext sourceRows _) (MkCoeffectContext targetRows _) same =
       cong (lookupEntries @{keyEq} wanted) same
+
+||| Rebase the sealed bridge on the reached side after a distinct nominal
+||| replay. Consume the actual reached fiber at the new raw coordinate; its
+||| ordered-table lookup travels through the renaming relation and the bridge.
+||| The right index is E(rho^-1(new)), not E(new) and not a generation map.
+export
+0 l3r1ReachedTableFactor :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, leftFinal, rightFinal, replayedFinal : SystemState name key value world error} ->
+  {left : Transitions initial leftFinal} -> {right : Transitions initial rightFinal} ->
+  {sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right} ->
+  {leftCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left} ->
+  {rightCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right} ->
+  {replayedTrace : Transitions initial replayedFinal} ->
+  {occurrences : ActionRegistrationReplayCorrespondence name key world error value
+    (canonicalTrace (canonicalSchedule leftCapital)) replayedTrace} ->
+  (bridge : ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq
+    left right sameInputs leftCapital replayedTrace occurrences rightCapital) ->
+  {reachedFinal : SystemState name key value world error} ->
+  (rho : NameBijection name) ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq rho replayedFinal reachedFinal ->
+  (source, reached : name) -> renameForward rho source = reached ->
+  (newFiber : Fiber name key value world error) ->
+  lookupFiber {name = name} {key = key} {value = value} {world = world} {error = error}
+    @{nameEq} reached (registry reachedFinal) = Just newFiber ->
+  (wanted : key) ->
+  (renameForward (composeNameBijection
+    (MkNameBijection (renameBackward rho) (renameForward rho) (renameRightInverse rho) (renameLeftInverse rho))
+    (expectedBridgeBijection sameInputs)) reached = renameForward (expectedBridgeBijection sameInputs) source,
+   lookupBinding {key = key} {value = value} @{keyEq} wanted (ownedValues (fiberTable newFiber)) =
+   lookupBinding {key = key} {value = value} @{keyEq} wanted
+     (effectTables (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule rightCapital)))
+       (renameForward (composeNameBijection
+         (MkNameBijection (renameBackward rho) (renameForward rho) (renameRightInverse rho) (renameLeftInverse rho))
+         (expectedBridgeBijection sameInputs)) reached)))
+l3r1ReachedTableFactor {name} {key} {world} {error} {value} {nameEq} {keyEq}
+  {sameInputs} {rightCapital} bridge {reachedFinal} rho transported source reached reachedAt newFiber found wanted =
+    (rightCoordinate,
+     trans (sym reachedRead)
+       (trans (sym (trans (renamedTables transported source wanted)
+          (cong (\spot => lookupBinding {key = key} {value = value} @{keyEq} wanted
+            (effectTables (projectEffectState @{nameEq} reachedFinal) spot)) reachedAt)))
+         (trans (replayBridgeTables bridge source wanted)
+           (cong (\spot => lookupBinding {key = key} {value = value} @{keyEq} wanted
+             (effectTables (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule rightCapital))) spot))
+             (sym rightCoordinate)))))
+  where
+    0 rightCoordinate :
+      renameForward (composeNameBijection
+        (MkNameBijection (renameBackward rho) (renameForward rho) (renameRightInverse rho) (renameLeftInverse rho))
+        (expectedBridgeBijection sameInputs)) reached = renameForward (expectedBridgeBijection sameInputs) source
+    rightCoordinate = cong (renameForward (expectedBridgeBijection sameInputs))
+      (trans (cong (renameBackward rho) (sym reachedAt)) (renameLeftInverse rho source))
+
+    0 reachedRead : lookupBinding {key = key} {value = value} @{keyEq} wanted
+      (effectTables (projectEffectState @{nameEq} reachedFinal) reached) =
+      lookupBinding {key = key} {value = value} @{keyEq} wanted (ownedValues (fiberTable newFiber))
+    reachedRead = rewrite found in Refl
