@@ -15,7 +15,8 @@ import Decidable.Equality
 %unbound_implicits off
 
 ||| Read the actual Just produced by a local check. The aligned reference
-||| licenses this proof only; its Fired witnesses are deliberately distinct.
+||| licenses this proof only; its Fired witnesses are independently
+||| obtained. Same word and dictionaries allow literal tape identity.
 export
 0 r237LocalReplaySuccess : {name, key, world, error : Type} -> {value : key -> Type} ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) ->
@@ -137,7 +138,8 @@ r237SegmentsFromLocalReferences {name} {key} {world} {error} {value} nameEq keyE
       afterLeft right cr (r237LocalReplaySuccess nameEq keyEq refNext na leftRequests nw) refTail ta tw
 
 ||| Split a license on an actual located window using its literal global
-||| decomposition; the two local aligned tapes include the selected Begin.
+||| decomposition. The complete window includes the selected Begin;
+||| the suffix need not.
 export
 0 r237AlignedWindowAndSuffix : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
