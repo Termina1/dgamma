@@ -110,3 +110,45 @@ public export
 r234DisposalPrefix {nameEq} {keyEq} found = MoreTransitions
   (Fired nameEq keyEq (ORetire (disposalRoot found)) ORetireTag (disposalRetire found))
   (MoreTransitions (Fired nameEq keyEq (ORemove (disposalRoot found)) ORemoveTag (disposalRemove found)) NoTransitions)
+
+||| A recognized prefix advances by exactly two native transitions. The
+||| foreign owner stays installed, and only the Remove clears the binding.
+export
+0 r234DisposalConsequences :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} -> {history : List name} ->
+  {before, final : SystemState name key value world error} -> {suffix : Transitions before final} ->
+  (found : OriginalDisposal name key world error value nameEq keyEq owner history suffix) ->
+  installedAt @{nameEq} owner before = True ->
+  (InstalledTrace name key world error value nameEq keyEq owner (r234DisposalPrefix found),
+   lookupFiber @{nameEq} (disposalRoot found) (registry (disposalMiddle found)) = Just (retireFiber (disposalResident found)),
+   lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+     (disposalRoot found) (registry (disposalEnd found)) = Nothing,
+   transitionCount suffix = S (S (transitionCount (disposalRest found))))
+r234DisposalConsequences {name} {key} {world} {error} {value} {nameEq} {keyEq} {owner} {before} {suffix}
+  found installed = make (retireKeepsOwnerAndRoot nameEq keyEq owner (disposalRoot found) (disposalForeign found)
+    before (disposalMiddle found) (disposalResident found) (disposalFound found) installed ORetireTag (disposalRetire found))
+  where
+    0 make : (installedAt @{nameEq} owner (disposalMiddle found) = True,
+      lookupFiber @{nameEq} (disposalRoot found) (registry (disposalMiddle found)) = Just (retireFiber (disposalResident found))) ->
+      (InstalledTrace name key world error value nameEq keyEq owner (r234DisposalPrefix found),
+       lookupFiber @{nameEq} (disposalRoot found) (registry (disposalMiddle found)) = Just (retireFiber (disposalResident found)),
+       lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+         (disposalRoot found) (registry (disposalEnd found)) = Nothing,
+       transitionCount suffix = S (S (transitionCount (disposalRest found))))
+    make (atMiddle, present) = finish (removeKeepsOwner nameEq keyEq owner (disposalRoot found) (disposalForeign found)
+      (disposalMiddle found) (disposalEnd found) atMiddle ORemoveTag (disposalRemove found))
+      where
+        0 finish : (installedAt @{nameEq} owner (disposalEnd found) = True,
+          lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+            (disposalRoot found) (registry (disposalEnd found)) = Nothing) ->
+          (InstalledTrace name key world error value nameEq keyEq owner (r234DisposalPrefix found),
+           lookupFiber @{nameEq} (disposalRoot found) (registry (disposalMiddle found)) = Just (retireFiber (disposalResident found)),
+           lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+             (disposalRoot found) (registry (disposalEnd found)) = Nothing,
+           transitionCount suffix = S (S (transitionCount (disposalRest found))))
+        finish (atEnd, absent) =
+          (InstalledStep (ORetire (disposalRoot found)) ORetireTag (disposalRetire found) _ installed
+            (InstalledStep (ORemove (disposalRoot found)) ORemoveTag (disposalRemove found) NoTransitions atMiddle
+              (InstalledEnd atEnd)),
+           present, absent, sym (cong transitionCount (disposalSplit found)))
