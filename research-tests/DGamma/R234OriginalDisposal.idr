@@ -168,3 +168,15 @@ record OriginalForcedBody
   0 originalCoreGrammar : ActorLifecycleCore nameEq owner originalCore
   0 originalTailGrammar : OrderedForcedRootBundle nameEq owner originalCore [] originalTail
   0 originalBodySplit : body = appendTransitions originalCore originalTail
+
+||| Recover the old core, tail and release-bearing tape without inspecting
+||| component equality or inventing a root history for an empty wrapper.
+public export
+0 r234ViewOriginalForcedBody :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {owner : name} ->
+  {first, cut : SystemState name key value world error} -> {body : Transitions first cut} ->
+  ActorLifecycleOnly nameEq owner body -> Maybe (OriginalForcedBody name key world error value nameEq owner body)
+r234ViewOriginalForcedBody (ActorWithoutForcedRoots _ _) = Nothing
+r234ViewOriginalForcedBody (ActorWithForcedRoots core grammar tail tape) =
+  Just (MkOriginalForcedBody _ core tail grammar tape Refl)
