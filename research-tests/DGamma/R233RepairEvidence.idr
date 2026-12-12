@@ -53,3 +53,17 @@ r233SourceDisposal =
       16 (ORetire 2) ORetireTag Refl Refl,
    r233ReadBlockPayload (licensedTrace r213PairPlan) repairedRightBlock (FS (FS (FS (FS (FS (FS FZ))))))
       17 (ORemove 2) ORemoveTag Refl Refl)
+
+||| Read the corresponding real controls inside the reached right body,
+||| not in a second evaluator run or by searching the external action word.
+export
+0 r233ReachedDisposal :
+  ((hit : LocatedActionOccurrence (ORetire 6) (licensedTrace (DPair.snd r220BAPlan)) **
+    (locatedActionOrdinal hit = 8, transitionTag (locatedTransition hit) = ORetireTag)),
+   (hit : LocatedActionOccurrence (ORemove 6) (licensedTrace (DPair.snd r220BAPlan)) **
+    (locatedActionOrdinal hit = 9, transitionTag (locatedTransition hit) = ORemoveTag)))
+r233ReachedDisposal =
+  (r233ReadBlockPayload (licensedTrace (DPair.snd r220BAPlan)) r221BABlock0 (FS (FS (FS (FS (FS FZ)))))
+      8 (ORetire 6) ORetireTag Refl Refl,
+   r233ReadBlockPayload (licensedTrace (DPair.snd r220BAPlan)) r221BABlock0 (FS (FS (FS (FS (FS (FS FZ))))))
+      9 (ORemove 6) ORemoveTag Refl Refl)
