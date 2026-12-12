@@ -48,3 +48,12 @@ r233SourceLeftCuts = (Refl, Refl)
 export
 0 r233ReachedLeftSuffix : transitionCount (traceAfterBlock r221BABlock4) = 0
 r233ReachedLeftSuffix = Refl
+
+||| Same cut and same physical prefix, not merely the same action word.
+||| Read the already witnessed BA prefix at its actual selected opening.
+export
+0 r233SharedOpeningPrefix :
+  the (cut : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions (r213PairCut 0) cut)
+    (blockPreStart r213PairLeftBlock ** traceBeforeBlock r213PairLeftBlock) =
+    (blockPreStart r221BABlock0 ** traceBeforeBlock r221BABlock0)
+r233SharedOpeningPrefix = sym r220CommonPrefix
