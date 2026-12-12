@@ -44,3 +44,24 @@ r239ReplayRetiringSource nameEq keyEq actor root component input olderNext origi
      transitionAction (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input))]
     [transitionAction (Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input))]
     [transitionAction (Fired nameEq keyEq (ORetire root) ORetireTag originalRetire)]
+
+||| All three real interpreter calls succeed on the local reference license:
+||| a two-edge neighbor, a singleton root and a nonempty retirement suffix.
+public export
+0 r239TwoOneOneSuccess : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, cut, opened, finished, inserted, finalState : SystemState name key value world error} ->
+  (front : Transitions first cut) -> (beginAct, finishAct, rootAct, retireAct : Action name key value world error) ->
+  (openCheck : checkedApplyAction @{nameEq} @{keyEq} beginAct cut = Just (LBeginTag, opened)) ->
+  (finishCheck : checkedApplyAction @{nameEq} @{keyEq} finishAct opened = Just (LFinishTag, finished)) ->
+  (rootCheck : checkedApplyAction @{nameEq} @{keyEq} rootAct finished = Just (OInsertTag, inserted)) ->
+  (retireCheck : checkedApplyAction @{nameEq} @{keyEq} retireAct inserted = Just (ORetireTag, finalState)) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq front [beginAct, finishAct] [rootAct] [retireAct] **
+    r237ReplaySegments nameEq keyEq cut front [beginAct, finishAct] [rootAct] [retireAct] = Just out)
+r239TwoOneOneSuccess nameEq keyEq front beginAct finishAct rootAct retireAct openCheck finishCheck rootCheck retireCheck =
+  case r237SegmentsFromLocalReferences nameEq keyEq front [beginAct, finishAct] [rootAct] [retireAct]
+    (MoreTransitions (Fired nameEq keyEq beginAct LBeginTag openCheck) (MoreTransitions (Fired nameEq keyEq finishAct LFinishTag finishCheck) NoTransitions)) (MoreTransitions (Fired nameEq keyEq rootAct OInsertTag rootCheck) NoTransitions) (MoreTransitions (Fired nameEq keyEq retireAct ORetireTag retireCheck) NoTransitions)
+    (AlignedStep beginAct LBeginTag openCheck _ (AlignedStep finishAct LFinishTag finishCheck NoTransitions AlignedEnd))
+    (AlignedStep rootAct OInsertTag rootCheck NoTransitions AlignedEnd)
+    (AlignedStep retireAct ORetireTag retireCheck NoTransitions AlignedEnd) Refl Refl Refl of
+      (out ** (computed, _, _, _)) => (out ** computed)
