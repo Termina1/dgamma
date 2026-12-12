@@ -117,3 +117,23 @@ r239ReturnedSites {name} {key} {world} {error} {value} nameEq keyEq owner actor 
     slotted2 = r239MeasureSite (appendTransitions (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions))) thirdEdge NoTransitions _
       (appendTransitionsAssociative (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions)) (MoreTransitions thirdEdge NoTransitions)) _
       (r236NativeAppendCount (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions)))
+
+||| A paired roster of typed sites in both directions. Each row has an
+||| actual source and returned occurrence of the same full action and tag;
+||| the measured ordinal cycles k→k+2, k+1→k, k+2→k+1 (and vice versa).
+public export
+0 r239PairedSites : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] []) ->
+  (0 computed : r239ReplaySourceTail nameEq keyEq actor root component input = Just out) ->
+  ((R239MeasuredSite (OInsert root Root component) OInsertTag (transitionCount (r239Front input) + 0) (r239Original nameEq keyEq actor root component input), R239MeasuredSite (OInsert root Root component) OInsertTag (transitionCount (r239Front input) + 2) (reachedTape out)),
+   (R239MeasuredSite (LBegin actor) LBeginTag (transitionCount (r239Front input) + 1) (r239Original nameEq keyEq actor root component input), R239MeasuredSite (LBegin actor) LBeginTag (transitionCount (r239Front input) + 0) (reachedTape out)),
+   (R239MeasuredSite (LAdvance actor) LFinishTag (transitionCount (r239Front input) + 2) (r239Original nameEq keyEq actor root component input), R239MeasuredSite (LAdvance actor) LFinishTag (transitionCount (r239Front input) + 1) (reachedTape out)))
+r239PairedSites nameEq keyEq owner actor root component input empty out computed =
+  case r239OriginalSites nameEq keyEq owner actor root component input of
+    (oldRoot, oldBegin, oldFinish) => case r239ReturnedSites nameEq keyEq owner actor root component input empty out computed of
+      (newRoot, newBegin, newFinish) => ((oldRoot, newRoot), (oldBegin, newBegin), (oldFinish, newFinish))
