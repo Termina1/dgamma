@@ -4,6 +4,7 @@ import Data.Fin
 import Data.List
 import Decidable.Equality
 import Data.List.Elem
+import Data.List.Quantifiers
 import Data.Maybe
 import Data.Nat
 import Decidable.Decidable
@@ -11,7 +12,9 @@ import DGamma.Coeffects
 import DGamma.Calculus
 import DGamma.L2R10OrdinalData
 import DGamma.L2R16AnchorStates
+import DGamma.L2R23ChainWord
 import DGamma.L2R27Program
+import DGamma.L2R31QuietPrefix
 import DGamma.L2R34Protocol
 import DGamma.L2R34Native
 import DGamma.L2R34Release
@@ -56,3 +59,13 @@ publishingOriginalRoute = replaceReleaseRoots siblingOriginalRoute
     4 (publishingRoot True) Refl
     (RootStep {source = publishingRootCut 1} {middle = publishingRootCut 2}
       5 (publishingRoot False) Refl RootsDone))
+
+||| This input keeps the real cut-10 ready roster and literal parent stem.
+||| The only changed payloads are the two checked root insertions.
+public export
+0 publishingReadySource : ReadyReleaseSource (fst fixtureDictionaries) (snd fixtureDictionaries) 0 4 (publishingRoot True)
+  {ambient = ()} {source = registry (siblingState 10)} {roots = [(5, publishingRoot False)]}
+  {initial = siblingState 0} siblingParentStem [1,2] (publishingRootCut 2)
+publishingReadySource = MkReadyReleaseSource {initial = siblingState 0} {stem = siblingParentStem}
+  publishingOriginalRoute (sourceRoster siblingReadySource)
+  (sourceValid siblingReadySource) (noEarlierRemove siblingReadySource)
