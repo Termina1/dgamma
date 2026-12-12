@@ -88,3 +88,23 @@ r233TwoBlockDecomposition run leftBlock rightBlock distinct ordered covered =
       (r233SelectMemberWindow leftBlock rightBlock a am) (r233SelectMemberWindow leftBlock rightBlock b bm)
       (r233OrderMembers leftBlock rightBlock distinct ordered a b am bm before))
     covered
+
+||| Extending the later window does not change its opening or the native
+||| trace between the two openings. The old physical gap is the new gap.
+export
+0 r233RetainOrderWhenGrowingRight :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {first, last, newEnd : SystemState name key value world error} -> {run : Transitions first last} ->
+  (oldLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left run) ->
+  (oldRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right run) ->
+  (oldOrder : BlockBefore name key world error value nameEq keyEq run left right oldLeft oldRight) ->
+  (added : Transitions (blockEnd oldRight) newEnd) -> (rest : Transitions newEnd last) ->
+  (exact : appendTransitions added rest = traceAfterBlock oldRight) ->
+  (keepsOwner : InstalledTrace name key world error value nameEq keyEq right added) ->
+  (grammar : ActorLifecycleOnly nameEq right (appendTransitions (blockBody oldRight) added)) ->
+  (newOrder : BlockBefore name key world error value nameEq keyEq run left right oldLeft
+    (rebuildLocatedWithControls oldRight added rest exact keepsOwner grammar) **
+    betweenBlocks newOrder = betweenBlocks oldOrder)
+r233RetainOrderWhenGrowingRight oldLeft oldRight oldOrder added rest exact keepsOwner grammar =
+  (MkBlockBefore (betweenBlocks oldOrder) (blocksOrderedInGlobal oldOrder) ** Refl)
