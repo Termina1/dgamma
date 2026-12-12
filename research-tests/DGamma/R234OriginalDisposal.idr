@@ -312,4 +312,3 @@ r234ReselectOriginalPair {name} {key} {world} {error} {value}
               transitionCount (traceAfterBlock oldRight) = S (S (transitionCount (disposalRest disposal)))) ->
               OriginalPairReselection name key world error value nameEq keyEq left right run old
             derive (installed, resident, absent, shrunk) = pack installed resident absent shrunk (r234AppendRecognizedDisposal sourceBody disposal resident)
-
