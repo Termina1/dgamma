@@ -119,3 +119,17 @@ observeSiblingLives {cut} lives before = (childCells, fourthFrame, observeRoot5L
     childCells = observeSiblingFinish cut (afterChild lives) (childLife lives) before
     0 fourthFrame : Root4Frame (afterChild lives) (afterFour lives)
     fourthFrame = observeRoot4Life childCells (fourLife lives)
+
+||| Extend the prior literal input equality, keeping all six physical
+||| traces independently indexed at each checked Finish.
+export
+0 literalOnSiblingExtension : (base : SiblingRouteBasis) ->
+  (left : SiblingLives (originalBoundary base)) -> (right : SiblingLives (returnedBoundary base)) ->
+  SameExternalOrchestration (fst fixtureDictionaries)
+    (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left)
+    (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right)
+literalOnSiblingExtension base left right =
+  appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries)
+    (appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries)
+      (appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (baseInputs base) (childLife left) (childLife right)) (fourLife left) (fourLife right)) (fiveLife left) (fiveLife right)
