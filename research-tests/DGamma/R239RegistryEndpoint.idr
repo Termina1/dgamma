@@ -29,3 +29,41 @@ r239ReplaceDistinctHead {name} {value} nameEq actor root foreign changed fresh r
       Bind root fresh :: replaceEntries @{nameEq} actor changed rows
     observe (Yes same) _ = void (foreign same)
     observe (No _) observed = rewrite observed in Refl
+
+||| The two same-actor updates (Begin and Finish) both commute past the
+||| distinct root head in the concrete representation's ordered bindings.
+public export
+0 r239FinishInsertBindings : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (actor, root : name) -> Not (actor = root) ->
+  (newRoot, reader : Component key value world error) -> (parent : Parent name) ->
+  (table : OwnedTable key value (componentProvisions reader)) ->
+  (view : View name (dependencies (componentDependencies reader))) ->
+  (source : Registry name key value world error) ->
+  (0 absent : lookupFiber @{nameEq} root source = Nothing) ->
+  bindings (neighborFinishRegistry nameEq actor reader parent table view
+    (insertBinding @{nameEq} root (freshFiber newRoot Root) source absent)) =
+  Bind root (freshFiber newRoot Root) :: bindings (neighborFinishRegistry nameEq actor reader parent table view source)
+r239FinishInsertBindings {name} {key} {world} {error} {value} nameEq actor root distinct newRoot reader parent table view source absent =
+  trans (replaceBindingRuntimeBindings nameEq actor active openInserted)
+    (trans (cong (replaceEntries @{nameEq} actor active) openCommute)
+      (trans (r239ReplaceDistinctHead nameEq actor root distinct active insertedFiber (bindings openSource))
+        (cong (Bind root insertedFiber ::) (sym (replaceBindingRuntimeBindings nameEq actor active openSource)))))
+  where
+    0 insertedFiber : Fiber name key value world error
+    insertedFiber = freshFiber newRoot Root
+    0 active : Fiber name key value world error
+    active = MkFiber reader parent False table (Active id view)
+    0 reloading : Fiber name key value world error
+    reloading = MkFiber reader parent False table (Reloading (componentProgram reader) id view)
+    0 insertedReg : Registry name key value world error
+    insertedReg = insertBinding @{nameEq} root insertedFiber source absent
+    0 openSource : Registry name key value world error
+    openSource = neighborOpenRegistry nameEq actor reader parent table view source
+    0 openInserted : Registry name key value world error
+    openInserted = neighborOpenRegistry nameEq actor reader parent table view insertedReg
+    0 openCommute : bindings openInserted = Bind root insertedFiber :: bindings openSource
+    openCommute = trans (replaceBindingRuntimeBindings nameEq actor reloading insertedReg)
+      (trans (cong (replaceEntries @{nameEq} actor reloading)
+        (insertBindingRuntimeBindings nameEq root insertedFiber source absent))
+        (trans (r239ReplaceDistinctHead nameEq actor root distinct reloading insertedFiber (bindings source))
+          (cong (Bind root insertedFiber ::) (sym (replaceBindingRuntimeBindings nameEq actor reloading source)))))
