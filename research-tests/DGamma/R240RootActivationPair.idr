@@ -60,3 +60,33 @@ r240PairAligned {name} {key} {world} {error} {value} {nameEq} {keyEq} original f
     (snd (alignedAppendSplit front (MoreTransitions left (MoreTransitions right suffix))
       (replace {p = AlignedTransitions name key world error value nameEq keyEq}
         (sym decomposition) (replayAligned premises)))))
+
+||| Keep the only external payload on this O/A pair, using the diamond's
+||| actual moved edges. A lifecycle edge cannot be root orchestration.
+export
+0 r240RootPairExternal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, middle, last : SystemState name key value world error} ->
+  (left : Transition first middle) -> (right : Transition middle last) ->
+  (root : name) -> (component : Component key value world error) ->
+  transitionAction left = OInsert root Root component ->
+  isLifecycleAction (transitionAction right) = True ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+  SameExternalOrchestration nameEq
+    (MoreTransitions left (MoreTransitions right NoTransitions))
+    (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) NoTransitions))
+r240RootPairExternal {name} {key} {world} {error} {value} {nameEq} left right root component rootLabel life diamond =
+  SkipRightInternal (movedRight diamond) _
+    (internal (movedRight diamond) (trans (cong isLifecycleAction (movedRightAction diamond)) life))
+    (MatchExternalInput (OInsert root Root component) left _ (RootInsertStep rootLabel)
+      (movedLeft diamond) NoTransitions (RootInsertStep (trans (movedLeftAction diamond) rootLabel))
+      rootLabel (trans (movedLeftAction diamond) rootLabel)
+      (SkipLeftInternal right NoTransitions (internal right life) SameExternalOrchestrationEnd))
+  where
+    0 internal : {before, afterState : SystemState name key value world error} ->
+      (edge : Transition before afterState) -> isLifecycleAction (transitionAction edge) = True ->
+      RootOrchestrationStep nameEq edge -> Void
+    internal edge active (RootInsertStep label) = case trans (sym (cong isLifecycleAction label)) active of Refl impossible
+    internal edge active (RootRetireStep _ _ _ label) = case trans (sym (cong isLifecycleAction label)) active of Refl impossible
+    internal edge active (RootRemoveStep _ _ _ label) = case trans (sym (cong isLifecycleAction label)) active of Refl impossible
