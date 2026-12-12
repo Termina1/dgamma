@@ -29,9 +29,7 @@ import DGamma.R234OriginalDisposal
 import DGamma.R236PickedMacroGeometry
 import DGamma.R236Clip16Safety
 import DGamma.R236ReselectedSafety
-import DGamma.R237PickedReplayWords
 import DGamma.R237SegmentedReplay
-import DGamma.R238ReturnedCapital
 import Data.List
 import Data.List.Elem
 import Data.Maybe
