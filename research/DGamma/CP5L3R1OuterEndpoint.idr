@@ -259,3 +259,58 @@ l3r1ReachedTableFactor {name} {key} {world} {error} {value} {nameEq} {keyEq}
       (effectTables (projectEffectState @{nameEq} reachedFinal) reached) =
       lookupBinding {key = key} {value = value} @{keyEq} wanted (ownedValues (fiberTable newFiber))
     reachedRead = rewrite found in Refl
+
+||| Separately factor the generation map at an actual generated O-Insert.
+||| Follow its witnessed operational origin back through the left canonical
+||| occurrence correspondence. The sealed bridge supplies the authentic right
+||| occurrence and accepted original-to-original generation equation.
+||| This uses only the generated occurrence law; it says nothing about roots.
+export
+0 l3r1GeneratedOriginFactor :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, leftFinal, rightFinal, replayedFinal : SystemState name key value world error} ->
+  {left : Transitions initial leftFinal} -> {right : Transitions initial rightFinal} ->
+  {sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right} ->
+  {leftCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left} ->
+  {rightCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right} ->
+  {replayedTrace : Transitions initial replayedFinal} ->
+  {occurrences : ActionRegistrationReplayCorrespondence name key world error value
+    (canonicalTrace (canonicalSchedule leftCapital)) replayedTrace} ->
+  (bridge : ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq
+    left right sameInputs leftCapital replayedTrace occurrences rightCapital) ->
+  {child, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedGeneratedRegistration child parent component replayedTrace) ->
+  isSupported {name = name} {key = key} {value = value} {world = world} {error = error}
+    @{nameEq} @{keyEq} child leftFinal = True ->
+  (rightBirth : LocatedGeneratedRegistration
+    (renameForward (expectedBridgeBijection sameInputs) child)
+    (renameForward (expectedBridgeBijection sameInputs) parent) component
+    (canonicalTrace (canonicalSchedule rightCapital)) **
+    generationForward (generatedGenerationBijection sameInputs)
+      (generationBackward (replayGenerationRenaming (canonicalOccurrenceCorrespondence leftCapital))
+        (generationBackward (replayGenerationRenaming occurrences) (registrationGeneration birth))) =
+    registrationGeneration (replayGeneratedRegistrationOrigin (canonicalOccurrenceCorrespondence rightCapital) rightBirth))
+l3r1GeneratedOriginFactor {name} {key} {world} {error} {value} {sameInputs}
+  {leftCapital} {occurrences} bridge birth supported =
+    case replayedGeneratedBirthMatched bridge birth supported of
+      (sourceBirth ** (exactSource, (rightBirth ** matched))) =>
+        (rightBirth ** trans
+          (cong (generationForward (generatedGenerationBijection sameInputs))
+            (trans (cong (generationBackward (replayGenerationRenaming (canonicalOccurrenceCorrespondence leftCapital)))
+              (trans (undoAt occurrences birth) (sym (cong registrationGeneration exactSource))))
+              (undoAt (canonicalOccurrenceCorrespondence leftCapital) sourceBirth)))
+          matched)
+  where
+    0 undoAt : {a0, a1, b0, b1 : SystemState name key value world error} ->
+      {source : Transitions a0 a1} -> {reached : Transitions b0 b1} ->
+      {n, owner : name} -> {component : Component key value world error} ->
+      (sites : ActionRegistrationReplayCorrespondence name key world error value source reached) ->
+      (childBirth : LocatedGeneratedRegistration n owner component reached) ->
+      generationBackward (replayGenerationRenaming sites) (registrationGeneration childBirth) =
+      registrationGeneration (replayGeneratedRegistrationOrigin sites childBirth)
+    undoAt sites childBirth = trans
+      (cong (generationBackward (replayGenerationRenaming sites)) (sym (replayGeneratedOrdinalPreserved sites childBirth)))
+      (generationLeftInverse (replayGenerationRenaming sites)
+        (registrationGeneration (replayGeneratedRegistrationOrigin sites childBirth)))
