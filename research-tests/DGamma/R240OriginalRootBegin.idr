@@ -28,3 +28,16 @@ r240SourceRoot :
       (sourceRegistry input) (sourceRootAbsent input)))
 r240SourceRoot {name} {key} {value} {world} {error} {nameEq} {keyEq} {root} {component} input =
   Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input)
+
+||| Finish is the first source suffix edge. The continuation is arbitrary
+||| and remains part of the trace indexed by the original full bundle.
+export
+r240SourceSuffix :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner, actor, root : name} ->
+  {component : Component key value world error} ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  {final : SystemState name key value world error} ->
+  Transitions (sourceFinished input) final -> Transitions (sourceOpened input) final
+r240SourceSuffix {nameEq} {keyEq} {actor} input tail =
+  MoreTransitions (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input)) tail
