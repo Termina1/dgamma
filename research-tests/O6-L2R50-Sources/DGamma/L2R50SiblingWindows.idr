@@ -170,3 +170,62 @@ returnedFiveWithNativeCuts base lives finalCells = locateTerminalWithCuts 5
     apart3 Refl impossible
     0 apart4 : Not (the Nat 5 = 4)
     apart4 Refl impossible
+
+||| Build all six order pairs on one producer-owned selection. Parent0
+||| brings its native Child1 release tail; the separate Child3, Root4 and
+||| Root5 windows are located together with their exact adjacent cuts.
+export
+0 returnedOrderOnContinuation : (base : SiblingRouteBasis) -> (lives : SiblingLives (returnedBoundary base)) ->
+  OrderedFour (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) lives)
+returnedOrderOnContinuation base lives = case observeSiblingLives lives (returnedBoundaryCells base) of
+  (childCells, fourthFrame, finalCells) => fromObserved childCells fourthFrame finalCells
+  where
+    0 before3 : Transitions (siblingState 0) (returnedBoundary base)
+    before3 = appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))
+    0 through3 : Transitions (siblingState 0) (afterChild lives)
+    through3 = appendTransitions before3 (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives))
+    0 through4 : Transitions (siblingState 0) (afterFour lives)
+    through4 = appendTransitions through3 (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fourLife lives))
+    0 whole : Transitions (siblingState 0) (afterFive lives)
+    whole = extendSiblingBase before3 lives
+    0 not03 : Not (the Nat 0 = 3)
+    not03 Refl impossible
+    0 not04 : Not (the Nat 0 = 4)
+    not04 Refl impossible
+    0 not05 : Not (the Nat 0 = 5)
+    not05 Refl impossible
+    0 parentAbsent : NoLifecycleBy 0
+      (appendTransitions (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives))
+        (appendTransitions (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fourLife lives))
+          (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fiveLife lives))))
+    parentAbsent = appendNoActorLife
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (noActorInOnly not03) (childLife lives))
+      (appendNoActorLife
+        (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (noActorInOnly not04) (fourLife lives))
+        (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 0 (noActorInOnly not05) (fiveLife lives)))
+    0 parentAtRoute : supportedActiveAt @{fst fixtureDictionaries} 0 (returnedBoundary base) = True
+    parentAtRoute = fst (activeInstalledAtFromCell (fst fixtureDictionaries) 0 (returnedBoundary base) (siblingFrame 3)
+      (trans (returnedBoundaryCells base 0) Refl) Refl)
+    0 fromGaps : (0 finalCells : Root45Cells (afterFive lives)) ->
+      (c : WindowAtNativeCuts 3 whole before3 through3) ->
+      (f : WindowAtNativeCuts 4 whole through3 through4) ->
+      (g : WindowAtNativeCuts 5 whole through4 whole) ->
+      (z : LocatedOpenEpisodeBlock Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) 0 whole **
+        gap : Transitions (blockEnd z) (returnedBoundary base) **
+        before3 = appendTransitions (DPair.snd (windowThroughCut z)) gap) -> OrderedFour whole
+    fromGaps finalCells c f g (z ** afterParent ** sameCut) = orderFromAdjacentWindows
+      z (placedWindow c) (placedWindow f) (placedWindow g)
+      (orderByPhysicalGap z (placedWindow c) (DPair.snd (windowThroughCut z)) before3 Refl (readsNativeStart c) afterParent sameCut)
+      (orderByPhysicalGap (placedWindow c) (placedWindow f) through3 through3
+        (readsNativeThrough c) (readsNativeStart f) NoTransitions (sym (appendEmptyFuture through3)))
+      (orderByPhysicalGap (placedWindow f) (placedWindow g) through4 through4
+        (readsNativeThrough f) (readsNativeStart g) NoTransitions (sym (appendEmptyFuture through4)))
+      (orderUnique (root45Linearizes (afterFive lives) finalCells))
+    0 fromObserved : (0 childCells : SiblingFinishedCells (afterChild lives)) ->
+      (0 fourthFrame : Root4Frame (afterChild lives) (afterFour lives)) -> (0 finalCells : Root45Cells (afterFive lives)) -> OrderedFour whole
+    fromObserved childCells fourthFrame finalCells = fromGaps finalCells
+      (returnedChildWithNativeCuts base lives childCells finalCells)
+      (returnedFourWithNativeCuts base lives fourthFrame finalCells)
+      (returnedFiveWithNativeCuts base lives finalCells)
+      (growSiblingParent before3 lives (productionTailBlock (attachParentOnRoute (returnedRelease base) parentAtRoute))
+        parentAbsent (fst (root45RosterActivity (afterFive lives) finalCells 0 Here)))
