@@ -45,3 +45,27 @@ r236BeginInOpeningPrefix {owner} window =
   replace {p = Elem (LBegin owner)}
     (sym (o19ActionWordAppend (traceBeforeBlock window) (MoreTransitions (beginTransition (blockOpening window)) NoTransitions)))
     (Builtin.snd (o19ElemAppendInjections (o19ActionWord (traceBeforeBlock window)) [LBegin owner]) Here)
+
+||| A strictly earlier opening would place its actual Begin in the later
+||| window's forbidden prefix. The earlier body may freely overlap it.
+export
+0 r236NoStrictlyEarlierOpening :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  (one, other : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner run) ->
+  Not (LT (transitionCount (traceBeforeBlock one)) (transitionCount (traceBeforeBlock other)))
+r236NoStrictlyEarlierOpening {name} {key} {world} {error} {value} {owner} {run} one other strict =
+  forbid (o19PrefixGapByCount (prefixToBlockOpening one) (traceBeforeBlock other) run
+    (replace {p = O19TracePrefix (prefixToBlockOpening one)} (r236LocatedNativeSplit one)
+      (o19PrefixAppended (prefixToBlockOpening one) (appendTransitions (blockBody one) (traceAfterBlock one))))
+    (Builtin.snd (o19LocatedBlockPrefixes other))
+    (replace {p = \n => LTE n (transitionCount (traceBeforeBlock other))} (sym (r236OpeningCount one)) strict))
+  where
+    0 forbid : O19PrefixGap name key world error value (prefixToBlockOpening one) (traceBeforeBlock other) -> Void
+    forbid gap = o19NoLifecycleWordMember owner (traceBeforeBlock other) (noEarlierLifecycle other) (LBegin owner)
+      (replace {p = Elem (LBegin owner)}
+        (trans (sym (o19ActionWordAppend (prefixToBlockOpening one) (prefixGapTrace gap)))
+          (cong o19ActionWord (prefixGapExact gap)))
+        (Builtin.fst (o19ElemAppendInjections (o19ActionWord (prefixToBlockOpening one)) (o19ActionWord (prefixGapTrace gap)))
+          (r236BeginInOpeningPrefix one))) Refl Refl
