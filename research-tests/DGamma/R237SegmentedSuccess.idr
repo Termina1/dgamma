@@ -135,3 +135,20 @@ r237SegmentsFromLocalReferences {name} {key} {world} {error} {value} nameEq keyE
          alignedReplayEnd (replaySuffix reached) = finalEnd))
     afterRight (right ** (cr, Refl, _)) refNext refTail na ta nw tw =
       afterLeft right cr (r237LocalReplaySuccess nameEq keyEq refNext na leftRequests nw) refTail ta tw
+
+||| Split a license on an actual located window using its literal global
+||| decomposition; the two local aligned tapes include the selected Begin.
+export
+0 r237AlignedWindowAndSuffix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, end : SystemState name key value world error} -> {run : Transitions first end} ->
+  (window : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner run) ->
+  AlignedTransitions name key world error value nameEq keyEq run ->
+  (AlignedTransitions name key world error value nameEq keyEq (r237CompleteBlock window),
+   AlignedTransitions name key world error value nameEq keyEq (traceAfterBlock window))
+r237AlignedWindowAndSuffix {name} {key} {world} {error} {value} {nameEq} {keyEq} window aligned =
+  alignedAppendSplit (r237CompleteBlock window) (traceAfterBlock window)
+    (Builtin.snd (alignedAppendSplit (traceBeforeBlock window)
+      (appendTransitions (r237CompleteBlock window) (traceAfterBlock window))
+      (replace {p = AlignedTransitions name key world error value nameEq keyEq}
+        (sym (blockDecomposition window)) aligned)))
