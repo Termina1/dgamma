@@ -136,3 +136,37 @@ r239ActualNeighborActive nameEq keyEq owner actor root component input empty out
   replace {p = \end => supportedActiveAt @{nameEq} actor end = True}
     (cong DPair.fst (r239ActualNativeIdentity nameEq keyEq owner actor root component input empty out computed))
     (completedNeighborActiveAtFinal (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
+
+||| Literal external order on the actual source and returned global paths.
+||| The common frame is not assumed to be external-free.
+public export
+0 r239ActualExternal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] []) ->
+  (0 computed : r239ReplaySourceTail nameEq keyEq actor root component input = Just out) ->
+  SameExternalOrchestration nameEq (r239Original nameEq keyEq actor root component input) (reachedTape out)
+r239ActualExternal {name} {key} {world} {error} {value} nameEq keyEq owner actor root component input empty out computed =
+  replace {p = \pair => SameExternalOrchestration nameEq
+    (r239Original nameEq keyEq actor root component input) (DPair.snd pair)}
+    (r239ActualNativeIdentity nameEq keyEq owner actor root component input empty out computed)
+    (join (sameExternalOrchestrationReflexiveSpike nameEq (r239Front input))
+      (emptyNeighborExternal nameEq keyEq root actor component (sourceAmbient input) (sourceRegistry input)
+        (Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input))
+        (sourceOpening input) (r239OriginalBeginView nameEq keyEq owner actor root component input) (sourceFinish input) (r239LicenseFromSource nameEq keyEq owner actor root component input empty) Refl))
+  where
+    0 join : {lf, lm, le, rf, rm, re : SystemState name key value world error} ->
+      {lp : Transitions lf lm} -> {ls : Transitions lm le} ->
+      {rp : Transitions rf rm} -> {rs : Transitions rm re} ->
+      SameExternalOrchestration nameEq lp rp -> SameExternalOrchestration nameEq ls rs ->
+      SameExternalOrchestration nameEq (appendTransitions lp ls) (appendTransitions rp rs)
+    join SameExternalOrchestrationEnd suffix = suffix
+    join {ls} (SkipLeftInternal edge rest internal tail) suffix =
+      SkipLeftInternal edge (appendTransitions rest ls) internal (join tail suffix)
+    join {rs} (SkipRightInternal edge rest internal tail) suffix =
+      SkipRightInternal edge (appendTransitions rest rs) internal (join tail suffix)
+    join {ls} {rs} (MatchExternalInput action l ll lr r rl rr la ra tail) suffix =
+      MatchExternalInput action l (appendTransitions ll ls) lr r (appendTransitions rl rs) rr la ra (join tail suffix)
