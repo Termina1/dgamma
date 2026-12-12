@@ -37,3 +37,33 @@ record ForwardOccurrenceReplay
   0 originMaps : (observed : DecEq key) -> PartialMapsRelated (EffectStateEquivalence observed)
     (partialEffectMap (Fired {before = originBefore} {afterState = originAfter} originNameEq originKeyEq originAction originTag originChecked))
     (partialEffectMap target)
+
+||| Promote a physical occurrence locator on a genuinely stage-free target.
+||| Every ActualForwardGenerator is handled, independent of its tag; any
+||| iterator generator must be excluded by a separate source-shape proof.
+export
+0 forwardOccurrenceReplay : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {0 sourceFirst, sourceLast, targetFirst, targetLast : SystemState name key value world error} ->
+  {0 source : Transitions sourceFirst sourceLast} -> {0 target : Transitions targetFirst targetLast} ->
+  (0 locate : {0 before, after : SystemState name key value world error} -> (step : Transition before after) ->
+    OccursIn step target -> ForwardOccurrenceReplay name key world error value source step) ->
+  (0 noStage : (selected : name) -> IteratorStage name key world error value selected target -> Void) ->
+  RelationalReplayCorrespondence name key world error value source target
+forwardOccurrenceReplay {name} {key} {world} {error} {value} {source} {target} locate noStage =
+  MkRelationalReplayCorrespondence
+    (\actor, g => DPair.fst (origin actor g))
+    (\observed, actor, g => DPair.snd (origin actor g) observed)
+    (\actor, stage => void (noStage actor stage))
+    (\actor, stage, _ => void (noStage actor stage))
+  where
+    0 origin : (selected : name) -> (g : TraceEffectGenerator name key world error value selected target) ->
+      (found : TraceEffectGenerator name key world error value selected source **
+        (observed : DecEq key) -> PartialMapsRelated (EffectStateEquivalence observed)
+          (traceGeneratorMap found) (traceGeneratorMap g))
+    origin selected (ActualForwardGenerator b e n k action tag checked occurs owns) =
+      case locate (Fired {before = b} {afterState = e} n k action tag checked) occurs of
+        MkForwardOccurrenceReplay b' e' n' k' action' tag' checked' occurs' matches _ maps =>
+          (ActualForwardGenerator b' e' n' k' action' tag' checked' occurs'
+            (trans (cong actionOwner matches) owns) ** maps)
+    origin selected (IteratorForwardGenerator stage) = void (noStage selected stage)
+    origin selected (IteratorYieldedGenerator stage _) = void (noStage selected stage)
