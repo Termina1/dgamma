@@ -103,3 +103,19 @@ extendSiblingBase past lives = appendTransitions
   (appendTransitions (appendTransitions past (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives)))
     (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fourLife lives)))
   (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fiveLife lives))
+
+||| Compute the original or returned observations by following its own
+||| Finish edges. Only pre-Begin full lookup is received from the caller.
+export
+0 observeSiblingLives : {0 cut : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (lives : SiblingLives cut) ->
+  (0 before : (n : Nat) ->
+    lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit} @{fst fixtureDictionaries} n (registry cut) =
+    lookupFiber @{fst fixtureDictionaries} n (registry (siblingState 14))) ->
+  (SiblingFinishedCells (afterChild lives), Root4Frame (afterChild lives) (afterFour lives), Root45Cells (afterFive lives))
+observeSiblingLives {cut} lives before = (childCells, fourthFrame, observeRoot5Life fourthFrame (fiveLife lives))
+  where
+    0 childCells : SiblingFinishedCells (afterChild lives)
+    childCells = observeSiblingFinish cut (afterChild lives) (childLife lives) before
+    0 fourthFrame : Root4Frame (afterChild lives) (afterFour lives)
+    fourthFrame = observeRoot4Life childCells (fourLife lives)
