@@ -78,3 +78,13 @@ record R239EndpointAgreement
   constructor MkR239EndpointAgreement
   0 sameAmbient : worldState left = worldState right
   0 sameOrderedRows : bindings (registry left) = bindings (registry right)
+
+||| Every old lookup agrees, including its whole dependent fiber/table.
+public export
+0 r239AgreementLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (wanted : name) ->
+  {left, right : SystemState name key value world error} -> R239EndpointAgreement left right ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} wanted (registry left) = lookupFiber {name} {key} {value} {world} {error} @{nameEq} wanted (registry right)
+r239AgreementLookup nameEq wanted {left = MkSystemState _ (MkCoeffectContext rowsX _)}
+  {right = MkSystemState _ (MkCoeffectContext rowsY _)} proofRows =
+  cong (lookupEntries @{nameEq} wanted) (sameOrderedRows proofRows)
