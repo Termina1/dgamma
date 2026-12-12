@@ -65,3 +65,11 @@ r233BASelectedRead = observe (licensedTrace (DPair.snd r220BAPlan)) r221BABlock0
     observe run early late physical covered (earlyAt, earlySize, lateAt, lateSize) =
       (r233TwoBlockDecomposition run early late (\same => case same of Refl impossible) physical covered **
         (earlyAt, cong S earlySize, lateAt, cong S lateSize))
+
+||| The original owner 0 remains installed through the two checked controls
+||| already in the cut-16 block's physical suffix.
+export
+0 r233Cut16DisposalInstalled : InstalledTrace Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 cut16RightSuffix
+r233Cut16DisposalInstalled = InstalledStep (ORetire 2) ORetireTag Refl _ Refl
+  (InstalledStep (ORemove 2) ORemoveTag Refl NoTransitions Refl (InstalledEnd Refl))
