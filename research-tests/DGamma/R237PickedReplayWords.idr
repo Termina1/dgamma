@@ -75,3 +75,11 @@ r237PickedRightThroughFull {n} {k} {w} {e} {v} {ne} {ke} {owner} {run} grown ful
         (MoreTransitions (beginTransition (blockOpening block)) NoTransitions))
       (trans (sym (plusSuccRightSucc (transitionCount (traceBeforeBlock block)) 0))
         (cong S (plusZeroRightNeutral (transitionCount (traceBeforeBlock block)))))
+
+||| The first BA reference window licenses the complete renamed original
+||| right word, including its final Retire and Remove.
+export
+0 r237OldRightLocalWord :
+  macroNativeWord (r237CompleteBlock r221BABlock0) =
+  map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (r237CompleteBlock r213PairRightBlock))
+r237OldRightLocalWord = Refl
