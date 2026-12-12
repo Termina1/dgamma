@@ -1,0 +1,74 @@
+module DGamma.L2R50SiblingContinuation
+
+import Builtin
+import Prelude.Basics
+import Prelude.Interfaces
+import Prelude.Types
+import Data.Bool
+import Data.DPair
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+import DGamma.Calculus
+import DGamma.CP3
+import DGamma.Coeffects
+import DGamma.Metatheory
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.L2R5Extensional
+import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R30LeafFrames
+import DGamma.L2R30ReleaseRoutes
+import DGamma.L2R33EndpointRelation
+import DGamma.L2R34Protocol
+import DGamma.L2R34Native
+import DGamma.L2R34Release
+import DGamma.L2R35LeafSuffix
+import DGamma.L2R35ObservedOpening
+import DGamma.L2R35OriginalNeutralPair
+import DGamma.L2R35WholeDiscipline
+import DGamma.L2R36SiblingCells
+import DGamma.L2R38FinalEndpoint
+import DGamma.L2R38Root4Frame
+import DGamma.L2R38Root45Cells
+import DGamma.L2R39ParentStem
+import DGamma.L2R44CanonicalRun
+import DGamma.L2R45Source
+import DGamma.L2R45Call
+import DGamma.L2R45CallFacts
+import DGamma.L2R45Survivor
+import DGamma.L2R47Histories
+import DGamma.L2R48ActualPlacement
+import DGamma.L2R48GenerationTheory
+import DGamma.L2R48Inputs
+
+%default total
+%unbound_implicits off
+
+||| Prior release-only data. Both routes follow the fixed physical
+||| sibling prefix. Their boundary observations precede all later lives.
+public export
+record SiblingRouteBasis where
+  constructor MkSiblingRouteBasis
+  0 originalBoundary : SystemState Nat Bool (\key => Unit) Unit String
+  0 returnedBoundary : SystemState Nat Bool (\key => Unit) Unit String
+  0 originalRelease : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10)) [1,2]
+    [(4, anchorComponent True), (5, anchorComponent False)] originalBoundary
+  0 returnedRelease : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10)) [2,1]
+    [(4, anchorComponent True), (5, anchorComponent False)] returnedBoundary
+  0 returnedRoster : LeafRoster {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) 0 (registry (siblingState 10)) [2,1]
+  0 baseInputs : SameExternalOrchestration (fst fixtureDictionaries)
+    (appendTransitions siblingPrefix (releaseRouteTrace originalRelease))
+    (appendTransitions siblingPrefix (releaseRouteTrace returnedRelease))
+  0 originalBoundaryCells : (n : Nat) ->
+    lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit} @{fst fixtureDictionaries} n (registry originalBoundary) =
+    lookupFiber @{fst fixtureDictionaries} n (registry (siblingState 14))
+  0 returnedBoundaryCells : (n : Nat) ->
+    lookupFiber {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit} @{fst fixtureDictionaries} n (registry returnedBoundary) =
+    lookupFiber @{fst fixtureDictionaries} n (registry (siblingState 14))
