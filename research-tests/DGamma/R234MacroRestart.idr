@@ -16,6 +16,7 @@ import DGamma.R213TwoProvisionPlan
 import DGamma.R213TwoProvisionSanction
 import DGamma.R214bPairClosed
 import DGamma.R222MacroEndpoint
+import DGamma.R222MacroAdjacentLayout
 import DGamma.R222MacroOccurrence
 import DGamma.R228R182State
 import DGamma.R228R182Blocks
@@ -28,6 +29,7 @@ import DGamma.R234RepairedMacro
 import DGamma.R45BareDiamondDisciplineCounterexamplePositive
 import Data.List
 import Data.List.Elem
+import Data.Nat
 import Decidable.Equality
 
 %default total
@@ -66,3 +68,27 @@ r234MacroPreservesUniqueInsertions {name} {key} {world} {error} {value}
                       (macroRenameParent (renameBackward rho) parent) (macroRenameParent (renameBackward rho) otherParent)
                       component otherComponent earlier later) (sym (cong generationBirthOrdinal rightGeneration)))))
                   (renameRightInverse pi (locatedActionOrdinal right)))
+
+||| Start the next cursor at the exact reached trace of a macro call,
+||| retaining the whole selection and importing no reached-uniqueness oracle.
+||| Its cursor derivation starts there; this is not an elementary swap
+||| derivation from the pre-macro source.
+export
+0 r234RestartAtMacroResult :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {before, after : List name} -> (swap : AdjacentActorOrderSwap name before after) ->
+  {initial, sourceFinal : SystemState name key value world error} -> (source : Transitions initial sourceFinal) ->
+  (blocks : ActorBlockDecomposition name key world error value nameEq keyEq before source) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq source) ->
+  (safe : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq swap source blocks premises) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq source ->
+  legacyNominalMacroResult nameEq keyEq protocol swap source blocks premises safe ->
+  (accepted : legacyNominalMacroResult nameEq keyEq protocol swap source blocks premises safe **
+    O19ReachedCursor name key world error value protocol nameEq keyEq (DPair.fst (DPair.snd accepted)))
+r234RestartAtMacroResult nameEq keyEq protocol swap source blocks premises safe unique
+  (final ** reached ** selected ** right ** left ** rho ** pi ** capital) =
+    ((final ** reached ** selected ** right ** left ** rho ** pi ** capital) **
+      o19InitialCursor nameEq keyEq protocol reached (Builtin.fst capital)
+        (r234MacroPreservesUniqueInsertions nameEq keyEq {source} {reached} rho pi
+          (macroEdgeOccurrences (Builtin.fst (Builtin.snd capital))) unique))
