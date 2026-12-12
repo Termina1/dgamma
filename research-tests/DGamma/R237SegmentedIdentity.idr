@@ -45,3 +45,27 @@ r237SegmentedSuffixIdentity {name} {key} {world} {error} {value} nameEq keyEq {c
       (cong2 (++) (alignedReplayExactWord right)
         (trans (r237NativeWordAppend (alignedReplayTrace left) (alignedReplayTrace suffix))
           (cong2 (++) (alignedReplayExactWord left) (alignedReplayExactWord suffix))))
+
+||| Extend suffix equality with exactly the retained original tape. The
+||| reference run must split literally at that prefix; same prefix action
+||| words are not the hypothesis and are not used in the proof.
+public export
+0 r237SegmentedAssemblyIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, cut, end : SystemState name key value world error} -> (originalFront : Transitions first cut) ->
+  {rr, rl, rs : List (Action name key value world error)} ->
+  (out : SegmentedReplay name key world error value nameEq keyEq originalFront rr rl rs) ->
+  (refSuffix : Transitions cut end) -> AlignedTransitions name key world error value nameEq keyEq refSuffix ->
+  macroNativeWord refSuffix = rr ++ rl ++ rs ->
+  (reference : Transitions first end) -> appendTransitions originalFront refSuffix = reference ->
+  the (finish : SystemState name key value world error ** Transitions first finish) (end ** reference) =
+    (alignedReplayEnd (replaySuffix out) ** reachedTape out)
+r237SegmentedAssemblyIdentity {name} {key} {world} {error} {value} nameEq keyEq {first} {cut} {end}
+  originalFront out refSuffix aligned words reference split =
+  trans (cong (\run => (end ** run)) (sym split))
+    (trans (cong prefixBoth (r237SegmentedSuffixIdentity nameEq keyEq out refSuffix aligned words))
+      (cong (\run => (alignedReplayEnd (replaySuffix out) ** run)) (sym (reachedAssembly out))))
+  where
+    0 prefixBoth : (finish : SystemState name key value world error ** Transitions cut finish) ->
+      (finish : SystemState name key value world error ** Transitions first finish)
+    prefixBoth (finish ** tail) = (finish ** appendTransitions originalFront tail)
