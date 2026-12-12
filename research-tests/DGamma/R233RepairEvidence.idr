@@ -117,3 +117,22 @@ r233PromotedMacroControls = assemble (macroEdgeOccurrences r223R214ReferenceBoun
     assemble edge (retired, removed) (reachedRetired, reachedRemoved) (retireAt, removeAt) =
       (retain (r233MacroControlAt r220NameSwap r220PositionSwap edge 16 8 ORetireTag retired reachedRetired Refl retireAt),
        retain (r233MacroControlAt r220NameSwap r220PositionSwap edge 17 9 ORemoveTag removed reachedRemoved Refl removeAt))
+
+||| Transport the actual root 2 birth from the cut-16 body through the
+||| exact promoted control append. No old full-right witness is consumed.
+export
+0 r233ExtendedRootBirth :
+  (hit : LocatedActionOccurrence (OInsert 2 Root providerComponent) (blockBody repairedRightBlock) **
+    locatedActionOrdinal hit = 4)
+r233ExtendedRootBirth = extend (blockBody cut16RightBlock) cut16RightSuffix
+  (r233ReadNativePayload (blockBody cut16RightBlock) (FS (FS (FS (FS FZ))))
+    (OInsert 2 Root providerComponent) OInsertTag Refl)
+  where
+    0 extend : {first, middle, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      (before : Transitions first middle) -> (after : Transitions middle last) ->
+      (old : LocatedActionOccurrence (OInsert 2 Root providerComponent) before **
+        (locatedActionOrdinal old = 4, transitionTag (locatedTransition old) = OInsertTag)) ->
+      (hit : LocatedActionOccurrence (OInsert 2 Root providerComponent) (appendTransitions before after) **
+        locatedActionOrdinal hit = 4)
+    extend before after (old ** (ordinal, tag)) = case r233KeepOccurrenceOnAppend before after old of
+      (hit ** (lifted, sameTag)) => (hit ** trans lifted ordinal)
