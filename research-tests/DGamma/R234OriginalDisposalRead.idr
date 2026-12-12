@@ -84,3 +84,44 @@ r234Cut16SelectedDisposal = consume (r234ReselectOriginalPair (the (DecEq Nat) %
        trans (advancedWidth picked) (cong (+ 2) width),
        trans (unchangedGap picked) gap,
        successorEqualityInjective (successorEqualityInjective (trans (sym (advancedSuffix picked)) count))))
+
+||| Transport the actual two Boolean guard reads along the returned
+||| original-suffix split. No equality test on states or fibers is used.
+export
+0 r234ReadOriginalGuardChange :
+  (picked : OriginalPairReselection Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+    (the (DecEq ToyKey) %search) 4 0 (licensedTrace r213PairPlan) cut16NominalDecomposition **
+    (provisionsDisjointFrom {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String}
+       @{the (DecEq ToyKey) %search} (componentProvisions providerComponent)
+       (bindings (registry (disposalMiddle (controls picked)))) = False,
+     provisionsDisjointFrom {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String}
+       @{the (DecEq ToyKey) %search} (componentProvisions providerComponent)
+       (bindings (registry (disposalEnd (controls picked)))) = True))
+r234ReadOriginalGuardChange = inspect (DPair.fst r234Cut16SelectedDisposal) Refl
+  where
+    0 guardAt : SystemState Nat ToyKey ToyValue ToyRuntime String -> Bool
+    guardAt state = provisionsDisjointFrom {name = Nat} {key = ToyKey} {value = ToyValue} {world = ToyRuntime} {error = String}
+      @{the (DecEq ToyKey) %search} (componentProvisions providerComponent) (bindings (registry state))
+
+    0 guards : {a, b : SystemState Nat ToyKey ToyValue ToyRuntime String} -> Transitions a b -> Maybe (Bool, Bool)
+    guards (MoreTransitions {middle} first (MoreTransitions {middle = finish} second rest)) = Just (guardAt middle, guardAt finish)
+    guards _ = Nothing
+
+    0 observedGuards : {owner : Nat} -> {history : List Nat} ->
+      {a, b : SystemState Nat ToyKey ToyValue ToyRuntime String} -> {suffix : Transitions a b} ->
+      (actual : OriginalDisposal Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+        (the (DecEq ToyKey) %search) owner history suffix) ->
+      guards suffix = Just (False, True) -> (guardAt (disposalMiddle actual) = False, guardAt (disposalEnd actual) = True)
+    observedGuards actual known = read (justInjective (trans (cong guards (disposalSplit actual)) known))
+      where
+        0 read : (guardAt (disposalMiddle actual), guardAt (disposalEnd actual)) = (False, True) ->
+          (guardAt (disposalMiddle actual) = False, guardAt (disposalEnd actual) = True)
+        read same = (cong Builtin.fst same, cong Builtin.snd same)
+
+    0 inspect : (picked : OriginalPairReselection Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+      (the (DecEq ToyKey) %search) 4 0 (licensedTrace r213PairPlan) cut16NominalDecomposition) ->
+      guards (traceAfterBlock cut16RightBlock) = Just (False, True) ->
+      (chosen : OriginalPairReselection Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+        (the (DecEq ToyKey) %search) 4 0 (licensedTrace r213PairPlan) cut16NominalDecomposition **
+         (guardAt (disposalMiddle (controls chosen)) = False, guardAt (disposalEnd (controls chosen)) = True))
+    inspect picked known = (picked ** observedGuards (controls picked) known)
