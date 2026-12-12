@@ -119,3 +119,53 @@ export
          endpointWithdrawnGenerations (canonicalEndpoint schedule) = []))))
     r44SiblingBasis (earlyApplicationFinal canonicalNeutralFinish) r44AfterActualChild
 scheduleAfterR44Child left four five = scheduleOnR44Return left (r44AfterActualChild four five)
+
+||| Exercise the production order projection at actual roster positions
+||| after the R44 Child3 life, including the intervening Root4 window.
+export
+0 selectedRootFiveAfterR44Child :
+  (the (SiblingRouteBasis -> SystemState Nat Bool (\key => Unit) Unit String -> Type)
+    (\base, childEnd => (left : SiblingLives (originalBoundary base)) ->
+        {0 end4, end5 : SystemState Nat Bool (\key => Unit) Unit String} ->
+        (four : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] childEnd end4) ->
+        (five : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] end4 end5) ->
+        (schedule : CanonicalSchedule Nat Bool Unit String (\key => Unit) (finiteSiblingProtocol [Just True, Just False, Nothing])
+          (fst fixtureDictionaries) (snd fixtureDictionaries)
+          (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left) **
+          child : Elem 3 (supportOrder schedule) ** fifth : Elem 5 (supportOrder schedule) **
+          BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (canonicalTrace schedule) 3 5
+            (canonicalBlock schedule 3 child) (canonicalBlock schedule 5 fifth))))
+    r44SiblingBasis (earlyApplicationFinal canonicalNeutralFinish)
+selectedRootFiveAfterR44Child left four five = readCertificate (scheduleAfterR44Child left four five)
+  where
+    0 readCertificate : {0 init, final, reachedEnd : SystemState Nat Bool (\key => Unit) Unit String} ->
+      {0 old : Transitions init final} -> {0 reached : Transitions init reachedEnd} ->
+      (source : (schedule : CanonicalSchedule Nat Bool Unit String (\key => Unit) (finiteSiblingProtocol [Just True, Just False, Nothing])
+        (fst fixtureDictionaries) (snd fixtureDictionaries) old **
+        (the (cut : SystemState Nat Bool (\key => Unit) Unit String ** Transitions init cut)
+           (canonicalFinal schedule ** canonicalTrace schedule) = (reachedEnd ** reached),
+         supportOrder schedule = [0,3,4,5],
+         endpointWithdrawnNames (canonicalEndpoint schedule) = [],
+         endpointWithdrawnGenerations (canonicalEndpoint schedule) = []))) ->
+      (found : CanonicalSchedule Nat Bool Unit String (\key => Unit) (finiteSiblingProtocol [Just True, Just False, Nothing])
+        (fst fixtureDictionaries) (snd fixtureDictionaries) old **
+        child : Elem 3 (supportOrder found) ** fifth : Elem 5 (supportOrder found) **
+        BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (canonicalTrace found) 3 5
+          (canonicalBlock found 3 child) (canonicalBlock found 5 fifth))
+    0 readPositions : {0 init, final : SystemState Nat Bool (\key => Unit) Unit String} -> {0 old : Transitions init final} ->
+      (schedule : CanonicalSchedule Nat Bool Unit String (\key => Unit) (finiteSiblingProtocol [Just True, Just False, Nothing])
+        (fst fixtureDictionaries) (snd fixtureDictionaries) old) -> (0 rosterRead : supportOrder schedule = [0,3,4,5]) ->
+      (found : CanonicalSchedule Nat Bool Unit String (\key => Unit) (finiteSiblingProtocol [Just True, Just False, Nothing])
+        (fst fixtureDictionaries) (snd fixtureDictionaries) old **
+        child : Elem 3 (supportOrder found) ** fifth : Elem 5 (supportOrder found) **
+        BlockBefore Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (canonicalTrace found) 3 5
+          (canonicalBlock found 3 child) (canonicalBlock found 5 fifth))
+    readPositions schedule rosterRead = (schedule ** child3 ** root5 ** blocksFollowOrder schedule 3 5 child3 root5 strict)
+      where
+        0 child3 : Elem 3 (supportOrder schedule)
+        child3 = replace {p = Elem 3} (sym rosterRead) (There Here)
+        0 root5 : Elem 5 (supportOrder schedule)
+        root5 = replace {p = Elem 5} (sym rosterRead) (There (There (There Here)))
+        0 strict : BeforeIn 3 5 (supportOrder schedule)
+        strict = replace {p = BeforeIn 3 5} (sym rosterRead) (BeforeThere (BeforeHere (There Here)))
+    readCertificate (schedule ** (_, rosterRead, _, _)) = readPositions schedule rosterRead
