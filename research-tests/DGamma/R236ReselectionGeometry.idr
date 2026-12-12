@@ -81,3 +81,40 @@ r236DisposalRightGeometry {name} {key} {world} {error} {value} {nameEq} {keyEq} 
     0 sameCut : transitionCount (prefixToBlockOpening grown) = transitionCount (prefixToBlockOpening prior)
     sameCut = r236FrontCountFromEndAndBody run (prefixToBlockOpening grown) (blockBody grown) (traceAfterBlock grown)
       (r236LocatedNativeSplit grown) (prefixToBlockOpening prior) promoted (disposalRest (controls picked)) promotionSplit sameWidth sameTail
+
+||| Count the two actual cuts in a BlockBefore. The equation follows from
+||| its native global split by counting and cancelling the later Begin.
+export
+0 r236OrderCutCount :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  (early : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left run) ->
+  (late : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right run) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq run left right early late) ->
+  transitionCount (traceBeforeBlock late) = transitionCount (prefixThroughBlock early) + transitionCount (betweenBlocks ordered)
+r236OrderCutCount {name} {key} {world} {error} {value} {a} early late ordered =
+  successorEqualityInjective
+    (trans (sym (snocCount (traceBeforeBlock late) (beginTransition (blockOpening late))))
+      (trans (cong transitionCount (blocksOrderedInGlobal ordered))
+        (trans (cong transitionCount (sym (appendTransitionsAssociative earlyFront (betweenBlocks ordered) lateBegin)))
+          (trans (snocCount (appendTransitions earlyFront (betweenBlocks ordered)) (beginTransition (blockOpening late)))
+            (cong S (trans (r236NativeAppendCount earlyFront (betweenBlocks ordered))
+              (cong (+ transitionCount (betweenBlocks ordered)) physicalFront)))))))
+  where
+    0 snocCount : {p, q, r : SystemState name key value world error} ->
+      (tape : Transitions p q) -> (step : Transition q r) ->
+      transitionCount (appendTransitions tape (MoreTransitions step NoTransitions)) = S (transitionCount tape)
+    snocCount tape step = trans (r236NativeAppendCount tape (MoreTransitions step NoTransitions))
+      (trans (sym (plusSuccRightSucc (transitionCount tape) 0))
+        (cong S (plusZeroRightNeutral (transitionCount tape))))
+
+    0 earlyFront : Transitions a (blockEnd early)
+    earlyFront = appendTransitions (traceBeforeBlock early) (actorBlockTrace early)
+
+    0 lateBegin : Transitions (blockPreStart late) (blockStart late)
+    lateBegin = MoreTransitions (beginTransition (blockOpening late)) NoTransitions
+
+    0 physicalFront : transitionCount earlyFront = transitionCount (prefixThroughBlock early)
+    physicalFront = cong transitionCount (sym (appendTransitionsAssociative (traceBeforeBlock early)
+      (MoreTransitions (beginTransition (blockOpening early)) NoTransitions) (blockBody early)))
