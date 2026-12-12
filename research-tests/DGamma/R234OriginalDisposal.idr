@@ -210,8 +210,8 @@ r234AppendRecognizedDisposal {nameEq} {keyEq} {owner} {body} old found present =
             (disposalBundled found) present (trans (fiberParentRetireHint (disposalResident found)) (disposalRooted found))
             Refl ForcedBundleEnd))))
 
-||| One original-indexed re-selection. The cut advancement, both observed
-||| controls and the changed selected window cannot be supplied independently.
+||| On recognition success, the new end follows both checked controls.
+||| The retained left, exact body append and remainder are construction invariants, not record fields.
 public export
 record OriginalPairReselection
   (name, key, world, error : Type) (value : key -> Type)
