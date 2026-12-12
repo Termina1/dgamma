@@ -169,3 +169,11 @@ selectedRootFiveAfterR44Child left four five = readCertificate (scheduleAfterR44
         0 strict : BeforeIn 3 5 (supportOrder schedule)
         strict = replace {p = BeforeIn 3 5} (sym rosterRead) (BeforeThere (BeforeHere (There Here)))
     readCertificate (schedule ** (_, rosterRead, _, _)) = readPositions schedule rosterRead
+
+||| The original family argument is the actual separately checked AB
+||| Child3 and two-root suffix; no copied returned-side application.
+public export
+0 r44ActualOriginalLives : SiblingLives (originalBoundary r44SiblingBasis)
+r44ActualOriginalLives = MkSiblingLives (earlyApplicationFinal originalNeutralFinish)
+  (DPair.fst originalRoot4Life) (DPair.fst originalRoot5Life)
+  originalNeutralPair (DPair.snd originalRoot4Life) (DPair.snd originalRoot5Life)
