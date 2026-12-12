@@ -92,3 +92,15 @@ r234RestartAtMacroResult nameEq keyEq protocol swap source blocks premises safe 
       o19InitialCursor nameEq keyEq protocol reached (Builtin.fst capital)
         (r234MacroPreservesUniqueInsertions nameEq keyEq {source} {reached} rho pi
           (macroEdgeOccurrences (Builtin.fst (Builtin.snd capital))) unique))
+
+||| The repaired macro actually restarts the existing O19 cursor using
+||| original uniqueness transported through its own returned kernel.
+export
+0 r234RestartRepairedMacro :
+  (accepted : legacyNominalMacroResult (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    r174ProvisionProtocol r213PairSwap (licensedTrace r213PairPlan) repairedCutDecomposition r214bPairBundle repairedCutSafety **
+    O19ReachedCursor Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol (the (DecEq Nat) %search)
+      (the (DecEq ToyKey) %search) (DPair.fst (DPair.snd accepted)))
+r234RestartRepairedMacro = r234RestartAtMacroResult (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  r174ProvisionProtocol r213PairSwap (licensedTrace r213PairPlan) repairedCutDecomposition r214bPairBundle repairedCutSafety
+  r213PairUnique r234RepairedMacroReturn
