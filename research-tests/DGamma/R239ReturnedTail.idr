@@ -81,3 +81,23 @@ r239ActualSourceSuccess nameEq keyEq owner actor root component input empty =
     (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
     (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) of
       (out ** (computed, _, _)) => (out ** computed)
+
+||| Identify the whole actual dependent tape with the derived license's cells.
+||| Both paths explicitly carry the same checker dictionaries.
+public export
+0 r239ActualNativeIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] []) ->
+  (0 computed : r239ReplaySourceTail nameEq keyEq actor root component input = Just out) ->
+  the (end : SystemState name key value world error ** Transitions (sourceFirst input) end)
+    ((earlyApplicationFinal (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) ** appendTransitions (r239Front input) (MoreTransitions (beginTransition (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input)))
+      (MoreTransitions (Fired nameEq keyEq (LAdvance actor) LFinishTag (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty)))
+        (MoreTransitions (framedRootNativeEdge nameEq keyEq root component (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) NoTransitions)))) =
+  (alignedReplayEnd (replaySuffix out) ** reachedTape out)
+r239ActualNativeIdentity nameEq keyEq owner actor root component input empty out computed =
+  r239TwoThenOneIdentity nameEq keyEq (r239Front input) (beginEquation (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input)))
+    (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty)) (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) out
