@@ -1,0 +1,65 @@
+{
+  "utc": "2026-12-11T23:56:51.649141+00:00",
+  "shift": "L2R49a",
+  "outsideHOLD": true,
+  "qualifiedResearch": 627,
+  "actualStarts": 628,
+  "sourceSeal": "558f5e3c9fc3e594b42f0a85ef27a7cf9292a373",
+  "tree": "40bb3d97653ee1a2c10e380e6f11103434b3a12b",
+  "source": "e650cbd74b726c6778582abc223c71f177561c13",
+  "sourceTree": "11699c0eaeef6c0e89ef58cd69f8abe85ca576b6",
+  "tracking": "558f5e3c9fc3e594b42f0a85ef27a7cf9292a373",
+  "shaFullPlan": "c55b8e8c651275263181dd8806808e8963db8db630ae8c33bf68e8d02d4db541",
+  "shaLedger": "0c5b19cf2cac69d57f2a79243722f87ba45abc689facc570f38fcabc7efa3ec1",
+  "untouchedCount": 151,
+  "minimumUntouched": 628,
+  "maximumUntouched": 778,
+  "quoteUntouchedSeconds": 4453.8,
+  "outsideExactFiles": {
+    "AUDIT.md": {
+      "bytes": 3632,
+      "sha256": "d912cac559f0051f43b75759a8f214a9fcff71618c263f1b16e33cb4d1f00e35"
+    },
+    "DISPOSITION.json": {
+      "bytes": 3215611,
+      "sha256": "76e210c2819f24581b75d7e24583d9383dc8daeaf0cc5dcfe3d9e7df5b1564cd"
+    },
+    "ORIGINAL-ORDINAL-CONTINUATION.json": {
+      "bytes": 54763,
+      "sha256": "18ee355498ba9d70ab4c5e72dcd75e6a8d084aa98e4895bacece104b4f1ed561"
+    },
+    "PORTABLE-VERIFIED.json": {
+      "bytes": 1597,
+      "sha256": "f8daca0a923f9b6c0b357be78f390deb141138e3f6c963677339d12456b37163"
+    },
+    "POSTPACK-READBACK.json": {
+      "bytes": 2377,
+      "sha256": "2823cb0a9ed832b03e289c537bd46a2dd4346fd82613f378a89932bc7dd0441c"
+    },
+    "RAW-0.tar.gz": {
+      "bytes": 5894782,
+      "sha256": "216e91a7b2835925c2b74de29b7d97bd4883b20842062c7d13339388a3cc33c6"
+    },
+    "RAW-1.tar.gz": {
+      "bytes": 5588226,
+      "sha256": "dc08addd9f07d96536bd787caa566e8d63a52dd71fa0d891575821b89d27d65b"
+    },
+    "RAW-2.tar.gz": {
+      "bytes": 5906134,
+      "sha256": "f11c1828febc95186fd3f41f384de5f8389c99d4c1a9db0aa90f4a9d0896dddd"
+    },
+    "RAW-3.tar.gz": {
+      "bytes": 7893347,
+      "sha256": "f903c9bc5ba54ac6913d87d19b063f62e09244a7cea4f9b4fefe7231fab86c32"
+    },
+    "RAW-MANIFEST.json": {
+      "bytes": 1972515,
+      "sha256": "513022c60c66a1e0bd3e33e5751873050ede0c9215a02184cb4fe1fff793516e"
+    }
+  },
+  "outsideExactBytes": 30532984,
+  "noSealYet": true,
+  "requiresExplicitHouseSignature": true,
+  "unsubmittedPresentationDraft": "ae043d89c808b1bc994bce6e4b92ea4b378738cf0346f41f90b7858fd8de852e",
+  "aliasCorrection": "Removed two provisional empty packaging stdout/stderr aliases; underlying four streams and all task evidence are identical."
+}

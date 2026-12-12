@@ -1,0 +1,40 @@
+{
+  "verified": true,
+  "eligibleResearch": 778,
+  "combinedNativeStarts": 779,
+  "liveFreshPlusSeeds": 946,
+  "combinedLedgerSHA256": "268038c7a9e166ebe77f25fa924f01a497fbab5229bfd7b697cf603752a269ad",
+  "exactPrefixFrontBytes": 30532984,
+  "prefixMembers": 6919,
+  "prefixAliases": 7552,
+  "suffixMembers": 1581,
+  "suffixAliases": 1915,
+  "exactSourcePaths": 1138,
+  "gitHistoricalPins": 56,
+  "scopes": 5,
+  "combinedStats": {
+    "starts": 779,
+    "sampleAttempts": 59914,
+    "samples": 59914,
+    "outBytes": 242976,
+    "errBytes": 0,
+    "rssTraceBytes": 15327021,
+    "packageInputsPhysicalAndCompletion": 207,
+    "packageRecursive": 6971,
+    "packageExactSeedExceptions": 1,
+    "PACKAGE": 1,
+    "dualRestores": 742,
+    "researchRecursive": 7318305,
+    "researchExactSeedExceptions": 317,
+    "POS": 739,
+    "qualifiedWarnings": 11,
+    "researchInputsPhysicalAndCompletion": 128158,
+    "exactNEG": 36,
+    "oldBROKEN": 3
+  },
+  "peak": {
+    "kiB": 50115856,
+    "unit": "D280",
+    "guardKiB": 54525952
+  }
+}
