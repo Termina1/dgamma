@@ -100,3 +100,25 @@ r240FirstSwap {name} {key} {world} {error} {value} protocol nameEq keyEq owner a
     Refl premises (r240BeginDiamond protocol nameEq keyEq owner actor root component input tail premises)
     (r240RootPairExternal (r240SourceRoot input) (beginTransition (sourceOpening input)) root component Refl Refl
       (r240BeginDiamond protocol nameEq keyEq owner actor root component input tail premises))
+
+||| One actual O/A finite node. Its target is the result's own tape with a
+||| nonempty replayed Finish suffix, not a separately licensed trajectory.
+export
+0 r240FirstFinite :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  {final : SystemState name key value world error} -> (tail : Transitions (sourceFinished input) final) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)) ->
+  FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)
+    (swappedTrace (r240FirstSwap protocol nameEq keyEq owner actor root component input tail premises))
+r240FirstFinite protocol nameEq keyEq owner actor root component input tail premises =
+  FiniteAdjacentSwapStep (r240OriginalWithTail input tail) (r239Front input) (r240SourceRoot input)
+    (beginTransition (sourceOpening input)) (r240SourceSuffix input tail)
+    (AdjacentOrchestrationActivation (r240SourceRoot input) (beginTransition (sourceOpening input))
+      (PaperInsertStep Refl) (PaperBeginStep Refl Refl))
+    (r240BeginDiamond protocol nameEq keyEq owner actor root component input tail premises)
+    (r240FirstSwap protocol nameEq keyEq owner actor root component input tail premises)
+    (swappedTrace (r240FirstSwap protocol nameEq keyEq owner actor root component input tail premises)) FiniteAdjacentSwapDone
