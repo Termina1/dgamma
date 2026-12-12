@@ -105,3 +105,45 @@ r236PickedMovedBirths picked lm rm = assemble picked lm rm sixOnOldLeft twoOnOld
           (DPair.fst (r233KeepOccurrenceOnAppend (blockBody (decomposedBlock old 0 (There Here))) (r234DisposalPrefix (controls chosen)) two))))
       le ri (Builtin.fst (r233PairMemberCanonical (actorDistinct r213PairSwap)) le)
         (Builtin.snd (r233PairMemberCanonical (actorDistinct r213PairSwap)) ri)
+
+||| The forward suffix action law is derived at the recognized right
+||| window: its own native remainder has no edge beyond that cut.
+export
+0 r236PickedForwardSuffix : (picked : R236Clip16Pick) -> (rm : Elem (the Nat 0) [4,0]) ->
+  {a : Action Nat ToyKey ToyValue ToyRuntime String} -> (hit : LocatedActionOccurrence a (licensedTrace r213PairPlan)) ->
+  LTE (transitionCount (traceBeforeBlock (decomposedBlock (reselected picked) 0 rm)) +
+       actorBlockTransitionCount (decomposedBlock (reselected picked) 0 rm)) (locatedActionOrdinal hit) ->
+  macroRenameAction (renameForward r220NameSwap) a = a
+r236PickedForwardSuffix picked rm = carry
+  (\member => {a : Action Nat ToyKey ToyValue ToyRuntime String} -> (hit : LocatedActionOccurrence a (licensedTrace r213PairPlan)) ->
+    LTE (transitionCount (traceBeforeBlock (decomposedBlock (reselected picked) 0 member)) +
+         actorBlockTransitionCount (decomposedBlock (reselected picked) 0 member)) (locatedActionOrdinal hit) ->
+    macroRenameAction (renameForward r220NameSwap) a = a)
+  (finish (decomposedBlock (reselected picked) 0 (There Here)) (Builtin.snd (Builtin.snd (Builtin.snd (r236PickedBands picked)))))
+  rm (Builtin.snd (r233PairMemberCanonical (actorDistinct r213PairSwap)) rm)
+  where
+    0 carry : (rel : Elem (the Nat 0) [4,0] -> Type) -> rel (There Here) -> (ri : Elem 0 [4,0]) -> ri = There Here -> rel ri
+    carry rel actual _ Refl = actual
+
+    0 fullCut : {first, z : SystemState Nat ToyKey ToyValue ToyRuntime String} -> {run : Transitions first z} ->
+      (selected : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 run) ->
+      transitionCount (traceAfterBlock selected) = 0 ->
+      transitionCount (traceBeforeBlock selected) + actorBlockTransitionCount selected = transitionCount run
+    fullCut selected empty =
+      trans (cong (transitionCount (traceBeforeBlock selected) +)
+        (cong S (trans (sym (plusZeroRightNeutral (transitionCount (blockBody selected))))
+          (trans (cong (transitionCount (blockBody selected) +) (sym empty))
+            (sym (r236NativeAppendCount (blockBody selected) (traceAfterBlock selected)))))))
+        (trans (sym (r236NativeAppendCount (traceBeforeBlock selected)
+            (MoreTransitions (beginTransition (blockOpening selected)) (appendTransitions (blockBody selected) (traceAfterBlock selected)))))
+          (cong transitionCount (blockDecomposition selected)))
+
+    0 finish : {first, z : SystemState Nat ToyKey ToyValue ToyRuntime String} -> {run : Transitions first z} ->
+      (selected : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 run) ->
+      transitionCount (traceAfterBlock selected) = 0 ->
+      {label : Action Nat ToyKey ToyValue ToyRuntime String} -> (hit : LocatedActionOccurrence label run) ->
+      LTE (transitionCount (traceBeforeBlock selected) + actorBlockTransitionCount selected) (locatedActionOrdinal hit) ->
+      macroRenameAction (renameForward r220NameSwap) label = label
+    finish {run} selected empty = r233FixedSuffixPastEnd run
+      (transitionCount (traceBeforeBlock selected) + actorBlockTransitionCount selected)
+      (fullCut selected empty) (macroRenameAction (renameForward r220NameSwap))
