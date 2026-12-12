@@ -81,3 +81,14 @@ checkedActorTableSound {name} {key} {world} {error} {value} ne ke {after} edge r
   observed Nothing found _ fiber selected _ = absurd (trans (sym found) selected)
   observed (Just actual) found checked fiber selected live =
     case justInjective (trans (sym found) selected) of Refl => atKnown actual checked live
+
+||| Proof-time fold over the native telescope, whose internal states are
+||| erased at runtime. The per-edge check is executable when handed its
+||| actual after-state as runtime data, not recovered from an erased index.
+public export
+0 traceActorTablesTotal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  {first, last : SystemState name key value world error} -> Transitions first last -> Bool
+traceActorTablesTotal ne ke NoTransitions = True
+traceActorTablesTotal ne ke (MoreTransitions edge rest) =
+  checkedActorTable ne ke edge && traceActorTablesTotal ne ke rest
