@@ -109,3 +109,30 @@ r239RetirementAtDerivedRoot nameEq keyEq owner actor root component input empty 
         (r239ActualEndpointAgreement nameEq keyEq owner actor root component input empty base observed))
       (checkedActionTargetValid nameEq keyEq (OInsert root Root component) (MkSystemState (sourceAmbient input) (neighborFinishRegistry nameEq actor (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input)) (sourceRegistry input)))
         (earlyApplicationFinal (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) OInsertTag (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty)))) original
+
+||| Actually execute the nonempty suffix read from the original ORetire.
+||| Its returned state preserves the exact observable successor (not equality
+||| of erased registry proof terms). No reference path enters the evaluator.
+public export
+0 r239ActualRetiringSourceSuccess : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (olderNext : SystemState name key value world error) ->
+  (original : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (ORetire root) (sourceFinished input) = Just (ORetireTag, olderNext)) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] [ORetire root] **
+    (r239ReplayRetiringSource nameEq keyEq actor root component input olderNext original = Just out,
+     R239EndpointAgreement olderNext (alignedReplayEnd (replaySuffix out))))
+r239ActualRetiringSourceSuccess nameEq keyEq owner actor root component input empty olderNext original =
+  case r239RetirementAtDerivedRoot nameEq keyEq owner actor root component input empty olderNext original of
+    (next ** equivalent) => case r239TwoOneOneSuccess nameEq keyEq (r239Front input) (LBegin actor) (LAdvance actor) (OInsert root Root component) (ORetire root)
+        (beginEquation (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input))) (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
+        (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) (earlyApplicationChecked next) of
+      (out ** computed) => (out ** (computed,
+        replace {p = R239EndpointAgreement olderNext}
+          (cong DPair.fst (r239TwoOneOneIdentity nameEq keyEq (r239Front input) (LBegin actor) (LAdvance actor) (OInsert root Root component) (ORetire root)
+        (beginEquation (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input))) (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
+        (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) (earlyApplicationChecked next) out)) equivalent))
