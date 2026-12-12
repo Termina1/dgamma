@@ -43,3 +43,8 @@ export
   (transitionCount (traceBeforeBlock r213PairLeftBlock) = 2,
    actorBlockTransitionCount r213PairLeftBlock = 8)
 r233SourceLeftCuts = (Refl, Refl)
+
+||| The BA final selected window ends at the end of the actual BA trace.
+export
+0 r233ReachedLeftSuffix : transitionCount (traceAfterBlock r221BABlock4) = 0
+r233ReachedLeftSuffix = Refl
