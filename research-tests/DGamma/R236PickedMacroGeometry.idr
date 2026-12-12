@@ -95,3 +95,44 @@ r236PickedBands picked = attach
         trans (cong (\slice => S (transitionCount (DPair.snd (DPair.snd slice)))) body) leftWidth),
        (trans rightCut rightStart, trans grew (cong (+ 2) rightWidth)),
        successorEqualityInjective (successorEqualityInjective (trans (sym shrank) oldTail)))
+
+||| Entire physical layout at the canonical *reselected* members and the
+||| two literal windows of the certified BA reference run.
+export
+0 r236PickedLayoutCanonical : (picked : R236Clip16Pick) ->
+  MacroAdjacentLayout Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (decomposedBlock (reselected picked) 4 Here) (decomposedBlock (reselected picked) 0 (There Here))
+    r221BABlock0 r221BABlock4 r220PositionSwap
+r236PickedLayoutCanonical picked = assemble
+  (decomposedBlock (reselected picked) 4 Here) (decomposedBlock (reselected picked) 0 (There Here))
+  r221BABlock0 r221BABlock4 (reselectedOrder picked) (DPair.fst r233BAAdjacent)
+  (trans (unchangedGap picked) (safetyBlocksAdjacent cut16Safety)) (DPair.snd r233BAAdjacent)
+  (r236PickedBands picked) r221BABlockPositions r233ReachedLeftSuffix
+  where
+    0 assemble : {first, z, y : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      {source : Transitions first z} -> {reached : Transitions first y} ->
+      (abLeft : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 4 source) ->
+      (abRight : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 source) ->
+      (baRight : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 reached) ->
+      (baLeft : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 4 reached) ->
+      (ab : BlockBefore Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) source 4 0 abLeft abRight) ->
+      (ba : BlockBefore Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) reached 0 4 baRight baLeft) ->
+      transitionCount (betweenBlocks ab) = 0 -> transitionCount (betweenBlocks ba) = 0 ->
+      (the (cut : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions first cut)
+         (blockPreStart abLeft ** traceBeforeBlock abLeft) = (blockPreStart baRight ** traceBeforeBlock baRight),
+       (transitionCount (traceBeforeBlock abLeft) = 2, actorBlockTransitionCount abLeft = 8),
+       (transitionCount (traceBeforeBlock abRight) = 10, actorBlockTransitionCount abRight = 8),
+       transitionCount (traceAfterBlock abRight) = 0) ->
+      (transitionCount (traceBeforeBlock baRight) = 2, transitionCount (blockBody baRight) = 7,
+       transitionCount (traceBeforeBlock baLeft) = 10, transitionCount (blockBody baLeft) = 7) ->
+      transitionCount (traceAfterBlock baLeft) = 0 ->
+      MacroAdjacentLayout Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+        abLeft abRight baRight baLeft r220PositionSwap
+    assemble abLeft abRight baRight baLeft ab ba abGap baGap (shared, abLeftBand, (rightCut, rightWidth), abTail)
+      (baRightCut, baRightBody, baLeftCut, baLeftBody) baTail =
+        r233LayoutFromCuts abLeft abRight baRight baLeft ab ba abGap baGap shared abLeftBand
+          (baLeftCut, cong S baLeftBody) (rightCut, rightWidth) (trans abTail (sym baTail))
+          (trans rightWidth (sym (cong S baRightBody)),
+           \k, bound => trans (cong (\start => renameForward r220PositionSwap (start + k)) rightCut)
+             (trans (Builtin.snd (Builtin.fst r220PositionLaw k (replace {p = LT k} rightWidth bound)))
+               (cong (+ k) (sym baRightCut))))
