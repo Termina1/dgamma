@@ -14,3 +14,10 @@ import DGamma.L2R16AnchorStates
 public export
 publisherSpec : Bool -> CoeffectSpec Bool
 publisherSpec key = componentProvisions (anchorComponent key)
+
+||| The table is confined to the same singleton in the actual declaration.
+public export
+publisherTable : (key : Bool) -> OwnedTable Bool (\_ => Unit) (publisherSpec key)
+publisherTable key = MkOwnedTable
+  (MkCoeffectContext [Bind key ()] (UniqueCons (\member => uninhabited member) UniqueNil))
+  (\candidate, present => present)
