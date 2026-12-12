@@ -42,3 +42,23 @@ r237LocalReplaySuccess {name} {key} {world} {error} {value} nameEq keyEq {first}
       (reached ** (computed, justInjective success,
         lockstepFromAlignedWord nameEq keyEq aligned (alignedReplayDictionaries reached)
           (trans word (sym (alignedReplayExactWord reached)))))
+
+||| Three actual Just observations assemble to one actual Just. This is a
+||| computation law for the segmented interpreter, not equality with a reference.
+export
+0 r237ReplaySegmentsJust : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, cut : SystemState name key value world error} -> (originalFront : Transitions first cut) ->
+  {rightRequests, leftRequests, suffixRequests : List (Action name key value world error)} ->
+  (right : MacroAlignedReplay name key world error value nameEq keyEq cut rightRequests) ->
+  (left : MacroAlignedReplay name key world error value nameEq keyEq (alignedReplayEnd right) leftRequests) ->
+  (suffix : MacroAlignedReplay name key world error value nameEq keyEq (alignedReplayEnd left) suffixRequests) ->
+  macroReplayRequestsAligned nameEq keyEq cut rightRequests = Just right ->
+  macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd right) leftRequests = Just left ->
+  macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd left) suffixRequests = Just suffix ->
+  r237ReplaySegments nameEq keyEq cut originalFront rightRequests leftRequests suffixRequests =
+  Just (MkSegmentedReplay right left suffix
+    (appendTransitions originalFront (appendTransitions (alignedReplayTrace right)
+      (appendTransitions (alignedReplayTrace left) (alignedReplayTrace suffix)))) Refl)
+r237ReplaySegmentsJust nameEq keyEq originalFront right left suffix positiveR positiveL positiveS =
+  rewrite positiveR in rewrite positiveL in rewrite positiveS in Refl
