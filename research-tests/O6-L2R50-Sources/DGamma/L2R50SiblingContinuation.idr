@@ -133,3 +133,17 @@ literalOnSiblingExtension base left right =
     (appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries)
       (appendCheckedLifeInputs (fst fixtureDictionaries) (snd fixtureDictionaries)
         (baseInputs base) (childLife left) (childLife right)) (fourLife left) (fourLife right)) (fiveLife left) (fiveLife right)
+
+||| Timing is reconstructed at the original final support. The original
+||| Root4 and Root5 Finish frames are obtained from the supplied edges,
+||| not assumed along with placement.
+export
+0 placementOnSiblingExtension : (base : SiblingRouteBasis) ->
+  (left : SiblingLives (originalBoundary base)) -> (right : SiblingLives (returnedBoundary base)) ->
+  CanonicalInputPlacement Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) [0,3,4,5]
+    (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left)
+    (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right)
+placementOnSiblingExtension base left right = case observeSiblingLives left (originalBoundaryCells base) of
+  (childCells, fourFrame, fiveCells) => placementThroughRoutedRoots (originalRelease base) (returnedRelease base) (returnedRoster base)
+    (childLife left) (childLife right) (fourLife left) (fourLife right) (fiveLife left) (fiveLife right)
+    childCells fourFrame fiveCells
