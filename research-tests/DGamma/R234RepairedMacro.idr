@@ -15,6 +15,8 @@ import DGamma.R213TwoProvisionSanction
 import DGamma.R214bPairClosed
 import DGamma.R220BATrajectory
 import DGamma.R221BABlockShape
+import DGamma.R221BABlockFirst
+import DGamma.R221BABlockSecond
 import DGamma.R221BABlockFields
 import DGamma.R221BAInvariantFinal
 import DGamma.R222MacroAdjacentLayout
@@ -83,3 +85,20 @@ r234PackTwoWindows nameEq keyEq protocol left right different {reachedFinal}
   (reachedFinal ** reached ** r233TwoBlockDecomposition reached early late
     (\same => different (sym same)) ordered covered ** Here ** There Here ** rho ** pi **
     (bundle, kernel, layout, initialFixed, births, originalSuffix, reachedSuffix))
+
+||| A finite nonlegacy return on the original licensed run with R232's
+||| repaired selector. The reached run is the certified BA reference.
+export
+0 r234RepairedMacroReturn :
+  legacyNominalMacroResult (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    r174ProvisionProtocol r213PairSwap (licensedTrace r213PairPlan)
+    repairedCutDecomposition r214bPairBundle repairedCutSafety
+r234RepairedMacroReturn = r234PackTwoWindows (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  r174ProvisionProtocol 4 0 (actorDistinct r213PairSwap) (licensedTrace r213PairPlan)
+  repairedCutDecomposition r214bPairBundle repairedCutSafety
+  (licensedTrace (DPair.snd r220BAPlan)) r221BABlock0 r221BABlock4
+  (DPair.fst r233BAAdjacent) r221BALifecycleCoverage r220NameSwap r220PositionSwap
+  r221BAReplayInvariantBundle r223R214ReferenceBoundary r233RepairedLayout
+  (Builtin.fst r233RepairedNameSupport) (Builtin.snd r233RepairedNameSupport)
+  (\hit, bound => (Builtin.fst r233FixedSuffixes) hit bound)
+  (\hit, bound => (Builtin.snd r233FixedSuffixes) hit bound)
