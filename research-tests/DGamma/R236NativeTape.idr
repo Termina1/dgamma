@@ -58,3 +58,13 @@ export
   r236DropNative (transitionCount frontTape) (appendTransitions frontTape tailTape) = (b ** tailTape)
 r236NativeDroppedAppend NoTransitions tailTape = Refl
 r236NativeDroppedAppend (MoreTransitions _ rest) tailTape = r236NativeDroppedAppend rest tailTape
+
+||| Both endpoints and the intervening native tape, from ONE input trace.
+export
+0 r236ReadNativeSlice : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, z : SystemState name key value world error} ->
+  Nat -> Nat -> Transitions a z ->
+  (b : SystemState name key value world error ** c : SystemState name key value world error ** Transitions b c)
+r236ReadNativeSlice offset width native =
+  case r236DropNative offset native of
+    (b ** tailTape) => (b ** r236TakeNative width tailTape)
