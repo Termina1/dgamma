@@ -19,6 +19,7 @@ import DGamma.R221BABlockFirst
 import DGamma.R221BABlockSecond
 import DGamma.R222MacroOccurrence
 import DGamma.R222SerialCheckedReplay
+import DGamma.R222SerialReplayR214
 import DGamma.R231Cut16Sanction
 import DGamma.R232ForcedTailExtension
 import DGamma.R233PairSelection
@@ -51,3 +52,34 @@ export
 r237ReferenceLocalAlignments =
   (Builtin.fst (r237AlignedWindowAndSuffix r221BABlock0 (licensedAlignment (DPair.snd r220BAPlan))),
    r237AlignedWindowAndSuffix r221BABlock4 (licensedAlignment (DPair.snd r220BAPlan)))
+
+||| Lift three local successes to the source selector. The boundary
+||| equalities identify only states, not the retained source prefix with
+||| an interpreter prefix or any two Fired witnesses.
+export
+0 r237SelectedFromLocalReferences : {n, k, w, e : Type} -> {v : k -> Type} ->
+  (ne : DecEq n) -> (ke : DecEq k) -> (rho : NameBijection n) ->
+  {l, r : n} -> {a, z : SystemState n k v w e} -> {src : Transitions a z} ->
+  (left : LocatedOpenEpisodeBlock n k w e v ne ke l src) ->
+  (right : LocatedOpenEpisodeBlock n k w e v ne ke r src) ->
+  (ord : BlockBefore n k w e v ne ke src l r left right) -> (adj : transitionCount (betweenBlocks ord) = 0) ->
+  {start, next, mid, tailStart, end : SystemState n k v w e} ->
+  (rr : Transitions start mid) -> (rl : Transitions next tailStart) -> (rs : Transitions tailStart end) ->
+  start = blockPreStart left -> next = mid ->
+  (AlignedTransitions n k w e v ne ke rr, AlignedTransitions n k w e v ne ke rl, AlignedTransitions n k w e v ne ke rs) ->
+  (macroNativeWord rr = map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock right)),
+   macroNativeWord rl = map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock left)),
+   macroNativeWord rs = macroNativeWord (traceAfterBlock right)) ->
+  (out : SegmentedReplay n k w e v ne ke (traceBeforeBlock left)
+    (map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock right)))
+    (map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock left)))
+    (macroNativeWord (traceAfterBlock right)) **
+    (r237ReplaySelected ne ke left right ord adj rho = Just out,
+     alignedReplayEnd (replayRight out) = mid, alignedReplayEnd (replayLeft out) = tailStart,
+     alignedReplayEnd (replaySuffix out) = end))
+r237SelectedFromLocalReferences ne ke rho left right ord adj rr rl rs Refl Refl
+  (ar, al, tailAligned) (wr, wl, ws) =
+  r237SegmentsFromLocalReferences ne ke (traceBeforeBlock left)
+    (map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock right)))
+    (map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock left)))
+    (macroNativeWord (traceAfterBlock right)) rr rl rs ar al tailAligned wr wl ws
