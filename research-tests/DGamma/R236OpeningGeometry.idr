@@ -69,3 +69,24 @@ r236NoStrictlyEarlierOpening {name} {key} {world} {error} {value} {owner} {run} 
           (cong o19ActionWord (prefixGapExact gap)))
         (Builtin.fst (o19ElemAppendInjections (o19ActionWord (prefixToBlockOpening one)) (o19ActionWord (prefixGapTrace gap)))
           (r236BeginInOpeningPrefix one))) Refl Refl
+
+||| First-opening positions are unique for one actor on one native run.
+export
+0 r236SameOpeningCount :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  (one, other : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner run) ->
+  transitionCount (traceBeforeBlock one) = transitionCount (traceBeforeBlock other)
+r236SameOpeningCount one other =
+  decide (transitionCount (traceBeforeBlock one)) (transitionCount (traceBeforeBlock other))
+    (r236NoStrictlyEarlierOpening one other) (r236NoStrictlyEarlierOpening other one)
+    (cmp (transitionCount (traceBeforeBlock one)) (transitionCount (traceBeforeBlock other)))
+  where
+    0 strictPlus : (n, spare : Nat) -> LT n (n + S spare)
+    strictPlus n spare = replace {p = LTE (S n)} (plusSuccRightSucc n spare) (LTESucc (lteAddRight {m = spare} n))
+
+    0 decide : (m, n : Nat) -> Not (LT m n) -> Not (LT n m) -> CmpNat m n -> m = n
+    decide m _ noEarlier _ (CmpLT extra) = void (noEarlier (strictPlus m extra))
+    decide _ n _ noLater (CmpGT extra) = void (noLater (strictPlus n extra))
+    decide _ _ _ _ CmpEQ = Refl
