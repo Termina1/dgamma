@@ -104,3 +104,14 @@ export
 r234RestartRepairedMacro = r234RestartAtMacroResult (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
   r174ProvisionProtocol r213PairSwap (licensedTrace r213PairPlan) repairedCutDecomposition r214bPairBundle repairedCutSafety
   r213PairUnique r234RepairedMacroReturn
+
+||| The same restart consumes the real R230 restricted legacy producer.
+||| Neither call supplies an unrestricted producer or a frozen O19 body.
+export
+0 r234RestartLegacyMacro :
+  (accepted : legacyNominalMacroResult r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
+    (restoredIndependentTrace False) restoredIndependentDecomposition restoredIndependentBundle restoredIndependentSafety **
+    O19ReachedCursor Nat R45Key Unit String R45Value r45Protocol r45NameEq r45KeyEq (DPair.fst (DPair.snd accepted)))
+r234RestartLegacyMacro = r234RestartAtMacroResult r45NameEq r45KeyEq r45Protocol restoredSwapZeroOne
+  (restoredIndependentTrace False) restoredIndependentDecomposition restoredIndependentBundle restoredIndependentSafety
+  restoredIndependentUnique restoredRenamedMacro
