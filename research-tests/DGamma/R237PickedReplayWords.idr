@@ -83,3 +83,11 @@ export
   macroNativeWord (r237CompleteBlock r221BABlock0) =
   map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (r237CompleteBlock r213PairRightBlock))
 r237OldRightLocalWord = Refl
+
+||| The second BA reference window consumes the complete renamed original
+||| left word, independently of the first window's successful check.
+export
+0 r237OldLeftLocalWord :
+  macroNativeWord (r237CompleteBlock r221BABlock4) =
+  map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (r237CompleteBlock r213PairLeftBlock))
+r237OldLeftLocalWord = Refl
