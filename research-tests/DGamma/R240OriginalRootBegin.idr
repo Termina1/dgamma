@@ -17,7 +17,7 @@ import Decidable.Equality
 %unbound_implicits off
 
 ||| The literal root edge from the original R239 family.
-export
+public export
 r240SourceRoot :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner, actor, root : name} ->
@@ -31,7 +31,7 @@ r240SourceRoot {name} {key} {value} {world} {error} {nameEq} {keyEq} {root} {com
 
 ||| Finish is the first source suffix edge. The continuation is arbitrary
 ||| and remains part of the trace indexed by the original full bundle.
-export
+public export
 r240SourceSuffix :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner, actor, root : name} ->
