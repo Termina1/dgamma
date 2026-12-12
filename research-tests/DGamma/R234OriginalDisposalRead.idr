@@ -39,3 +39,12 @@ export
     4 0 (actorDistinct r213PairSwap) (licensedTrace r213PairPlan)
     cut16NominalDecomposition (licensedAlignment r213PairPlan))
 r234Cut16RecognizesDisposal = ItIsJust
+
+||| On the original run with the repaired end-18 nomination, the same
+||| checker has no next pair to promote. This is not a maximality theorem.
+export
+0 r234Cut18NoDisposal :
+  r234ReselectOriginalPair (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    4 0 (actorDistinct r213PairSwap) (licensedTrace r213PairPlan)
+    repairedCutDecomposition (licensedAlignment r213PairPlan) = Nothing
+r234Cut18NoDisposal = Refl
