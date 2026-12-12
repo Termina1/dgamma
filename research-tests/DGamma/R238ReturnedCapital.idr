@@ -1,0 +1,45 @@
+module DGamma.R238ReturnedCapital
+
+import DGamma.Calculus
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.Section3Example
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5O19SurfaceSpike
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import DGamma.R213TwoProvisionBlocks
+import DGamma.R213ProvisionSource
+import DGamma.R220BATrajectory
+import DGamma.R221BAInvariantFinal
+import DGamma.R221BABlockShape
+import DGamma.R221BABlockFirst
+import DGamma.R221BABlockSecond
+import DGamma.R221BABlockFields
+import DGamma.R222SerialCheckedReplay
+import DGamma.R222MacroOccurrence
+import DGamma.R222SerialReplayR214
+import DGamma.R223ReturnedReplay
+import DGamma.R238WholeIdentity
+import Data.List
+import Data.Maybe
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| The reference BA and the actual R223 interpreter result share the
+||| whole dependent native tape, not just the end or the tagged word.
+public export
+0 r238R214WholeTapeIdentity :
+  the (end : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions (r213PairCut 0) end)
+    (DPair.fst r220BAPlan ** licensedTrace (DPair.snd r220BAPlan)) =
+    (alignedReplayEnd (returnedReplay r223R214DisciplinedReplay) **
+     alignedReplayTrace (returnedReplay r223R214DisciplinedReplay))
+r238R214WholeTapeIdentity =
+  r238WholeReplayIdentity (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (licensedAlignment (DPair.snd r220BAPlan)) (returnedReplay r223R214DisciplinedReplay)
+    r222R214ReplayedWord
