@@ -105,3 +105,18 @@ r233MacroControlAt {reached} rho pi edge oldPoint newPoint tag (origin ** (origi
         (locatedActionOrdinal arrived = newPoint, transitionTag (locatedTransition arrived) = tag,
          locatedActionOrdinal arrived = locatedActionOrdinal target))
     finish typed at rule = (typed ** (at, rule, trans at (sym targetAt)))
+
+||| Adding a checked terminal segment preserves the actual earlier birth,
+||| including its ordinal. All front and selected transition data are kept.
+export
+0 r233KeepOccurrenceOnAppend :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, last : SystemState name key value world error} ->
+  (before : Transitions first middle) -> (after : Transitions middle last) ->
+  {action : Action name key value world error} ->
+  (old : LocatedActionOccurrence action before) ->
+  (hit : LocatedActionOccurrence action (appendTransitions before after) **
+    (locatedActionOrdinal hit = locatedActionOrdinal old,
+     transitionTag (locatedTransition hit) = transitionTag (locatedTransition old)))
+r233KeepOccurrenceOnAppend before after old = o19EmbedLocatedTagged
+  (appendTransitions before after) NoTransitions before after Refl old
