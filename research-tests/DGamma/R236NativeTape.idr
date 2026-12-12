@@ -49,3 +49,12 @@ export
 r236NativeTakenAppend NoTransitions tailTape = Refl
 r236NativeTakenAppend (MoreTransitions step rest) tailTape =
   rewrite r236NativeTakenAppend rest tailTape in Refl
+
+||| Dropping the length of a real front tape recovers the exact indexed tail.
+export
+0 r236NativeDroppedAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, b, z : SystemState name key value world error} ->
+  (frontTape : Transitions a b) -> (tailTape : Transitions b z) ->
+  r236DropNative (transitionCount frontTape) (appendTransitions frontTape tailTape) = (b ** tailTape)
+r236NativeDroppedAppend NoTransitions tailTape = Refl
+r236NativeDroppedAppend (MoreTransitions _ rest) tailTape = r236NativeDroppedAppend rest tailTape
