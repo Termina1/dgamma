@@ -80,3 +80,15 @@ public export
 r44SiblingBasis = MkSiblingRouteBasis (siblingState 14) (canonicalDestination siblingReadySource siblingReturned)
   siblingOriginalRoute siblingBARoute returnedReadyRoster actualBaseExternal
   (\n => Refl) canonicalSiblingCutCells
+
+||| Three consecutive checked lives, with their intermediate states
+||| produced by the caller's checked edges, on one specified branch.
+public export
+record SiblingLives (0 start : SystemState Nat Bool (\key => Unit) Unit String) where
+  constructor MkSiblingLives
+  0 afterChild : SystemState Nat Bool (\key => Unit) Unit String
+  0 afterFour : SystemState Nat Bool (\key => Unit) Unit String
+  0 afterFive : SystemState Nat Bool (\key => Unit) Unit String
+  0 childLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [3] start afterChild
+  0 fourLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] afterChild afterFour
+  0 fiveLife : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] afterFour afterFive
