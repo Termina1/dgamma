@@ -112,3 +112,34 @@ returnedChildWithNativeCuts base lives childCells finalCells =
     installedChild = snd (activeInstalledAtFromCell (fst fixtureDictionaries) 3 (afterChild lives)
       (setFiberLifecycle (freshFiber (siblingProgram []) (ChildOf 0)) (Active id EmptyView))
       (finishedChildCell childCells) Refl)
+
+||| Locate Root4 on precisely the nominated continuation, sharing
+||| Child3's through-cut and Root5's start cut by construction.
+export
+0 returnedFourWithNativeCuts : (base : SiblingRouteBasis) -> (lives : SiblingLives (returnedBoundary base)) ->
+  (0 rootFour : Root4Frame (afterChild lives) (afterFour lives)) -> (0 finalCells : Root45Cells (afterFive lives)) ->
+  WindowAtNativeCuts 4 (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) lives)
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives)))
+    (appendTransitions (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fourLife lives)))
+returnedFourWithNativeCuts base lives rootFour finalCells = locatePenultimateWithCuts 4
+  (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives)))
+  (fourLife lives) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fiveLife lives))
+  (appendNoActorLife (noOutsideParentBeforeLives base 4 apart0)
+    (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (noActorInOnly apart3) (childLife lives)))
+  (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 4 (noActorInOnly apart5) (fiveLife lives))
+  installedFour (fst (root45RosterActivity (afterFive lives) finalCells 4 (There (There Here))))
+  where
+    0 apart0 : Not (the Nat 4 = 0)
+    apart0 Refl impossible
+    0 apart3 : Not (the Nat 4 = 3)
+    apart3 Refl impossible
+    0 apart5 : Not (the Nat 4 = 5)
+    apart5 Refl impossible
+    0 installedFour : installedAt @{fst fixtureDictionaries} 4 (afterFour lives) = True
+    installedFour = snd (activeInstalledAtFromCell (fst fixtureDictionaries) 4 (afterFour lives)
+      (setFiberLifecycle (freshFiber (anchorComponent True) Root) (Active id EmptyView))
+      (root4CheckedActive rootFour) Refl)
