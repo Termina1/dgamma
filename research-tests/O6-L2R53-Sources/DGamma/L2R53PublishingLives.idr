@@ -23,7 +23,7 @@ import DGamma.L2R53ReadySource
 %unbound_implicits off
 
 ||| Operation-built expected cells for the new original branch. The two
-||| real Finishes do not use the historical empty-program root cells.
+||| expected Finish cells use the new publishing components.
 public export
 publishingLifeCut : Fin 7 -> SystemState Nat Bool (\_ => Unit) Unit String
 publishingLifeCut index = cut index
