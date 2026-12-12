@@ -35,3 +35,17 @@ r233BodyOccurrenceOnRun run block local = o19EmbedLocatedTagged run (prefixToBlo
   (trans (appendTransitionsAssociative (traceBeforeBlock block)
     (MoreTransitions (beginTransition (blockOpening block)) NoTransitions)
     (appendTransitions (blockBody block) (traceAfterBlock block))) (blockDecomposition block)) local
+
+||| Read an actual body's native label and rule tag at a bounded slot.
+||| Keep the dependent occurrence returned by the native split.
+export
+0 r233ReadNativePayload :
+  {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (run : Transitions first last) -> (slot : Fin (transitionCount run)) ->
+  (action : Action Nat ToyKey ToyValue ToyRuntime String) -> (tag : RuleTag) ->
+  r220ProjectedEdge run slot = (action, tag) ->
+  (hit : LocatedActionOccurrence action run **
+    (locatedActionOrdinal hit = finToNat slot, transitionTag (locatedTransition hit) = tag))
+r233ReadNativePayload run slot action tag expected = case r220LocatePayload run slot of
+  (label ** hit ** (ordinal, payload)) => case trans payload expected of
+    Refl => (hit ** (ordinal, Refl))
