@@ -180,3 +180,32 @@ public export
 r234ViewOriginalForcedBody (ActorWithoutForcedRoots _ _) = Nothing
 r234ViewOriginalForcedBody (ActorWithForcedRoots core grammar tail tape) =
   Just (MkOriginalForcedBody _ core tail grammar tape Refl)
+
+||| Append the pair to the actual tape, preserving the previous release
+||| reasons and using the observed historical member at both controls.
+export
+0 r234AppendRecognizedDisposal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, before, final : SystemState name key value world error} ->
+  {body : Transitions first before} -> {suffix : Transitions before final} ->
+  (old : OriginalForcedBody name key world error value nameEq owner body) ->
+  (found : OriginalDisposal name key world error value nameEq keyEq owner
+    (forcedHistoryAtEnd [] (originalTailGrammar old)) suffix) ->
+  lookupFiber @{nameEq} (disposalRoot found) (registry (disposalMiddle found)) = Just (retireFiber (disposalResident found)) ->
+  ActorLifecycleOnly nameEq owner (appendTransitions body (r234DisposalPrefix found))
+r234AppendRecognizedDisposal {nameEq} {keyEq} {owner} {body} old found present =
+  replace {p = ActorLifecycleOnly nameEq owner}
+    (trans (sym (appendTransitionsAssociative (originalCore old) (originalTail old) (r234DisposalPrefix found)))
+      (cong (\earlier => appendTransitions earlier (r234DisposalPrefix found)) (sym (originalBodySplit old))))
+    (ActorWithForcedRoots (originalCore old) (originalCoreGrammar old)
+      (appendTransitions (originalTail old) (r234DisposalPrefix found))
+      (appendForcedControls (r234DisposalPrefix found) [] (originalTailGrammar old)
+        (ForcedBundleRetire (disposalRoot found) (disposalResident found)
+          (Fired nameEq keyEq (ORetire (disposalRoot found)) ORetireTag (disposalRetire found))
+          (MoreTransitions (Fired nameEq keyEq (ORemove (disposalRoot found)) ORemoveTag (disposalRemove found)) NoTransitions)
+          (disposalBundled found) (disposalFound found) (disposalRooted found) Refl
+          (ForcedBundleRemove (disposalRoot found) (retireFiber (disposalResident found))
+            (Fired nameEq keyEq (ORemove (disposalRoot found)) ORemoveTag (disposalRemove found)) NoTransitions
+            (disposalBundled found) present (trans (fiberParentRetireHint (disposalResident found)) (disposalRooted found))
+            Refl ForcedBundleEnd))))
