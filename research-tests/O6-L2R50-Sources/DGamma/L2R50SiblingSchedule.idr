@@ -73,3 +73,22 @@ scheduleOnSiblingContinuation base left right = case observeSiblingLives left (o
             (coverRoutedPrefix Here (returnedRelease base)) (childLife right) (fourLife right) (fiveLife right)
             (There Here) (There (There Here)) (There (There (There Here))))
           (placementOnSiblingExtension base left right) relation history ** (Refl, Refl, namesEmpty, generationsEmpty))
+
+
+||| A production CanonicalSchedule family on the actual R44 call's
+||| original and normalized release tapes. Six checked lives can vary.
+||| Its returned trace is specified, not just existentially hidden.
+export
+0 scheduleOnR44Return :
+  (the (SiblingRouteBasis -> Type)
+    (\base => (left : SiblingLives (originalBoundary base)) -> (right : SiblingLives (returnedBoundary base)) ->
+      (schedule : CanonicalSchedule Nat Bool Unit String (\key => Unit) (finiteSiblingProtocol [Just True, Just False, Nothing])
+        (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left) **
+        (the (cut : SystemState Nat Bool (\key => Unit) Unit String ** Transitions (siblingState 0) cut)
+           (canonicalFinal schedule ** canonicalTrace schedule) =
+         (afterFive right ** extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right),
+         supportOrder schedule = [0,3,4,5],
+         endpointWithdrawnNames (canonicalEndpoint schedule) = [],
+         endpointWithdrawnGenerations (canonicalEndpoint schedule) = [])))) r44SiblingBasis
+scheduleOnR44Return = scheduleOnSiblingContinuation r44SiblingBasis
