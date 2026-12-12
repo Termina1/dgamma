@@ -92,3 +92,30 @@ export
          endpointWithdrawnNames (canonicalEndpoint schedule) = [],
          endpointWithdrawnGenerations (canonicalEndpoint schedule) = [])))) r44SiblingBasis
 scheduleOnR44Return = scheduleOnSiblingContinuation r44SiblingBasis
+
+
+||| Exercise a genuine returned branch including its actual Child3
+||| check. The two later checked root lives are still parameterized.
+export
+0 scheduleAfterR44Child :
+  (the ((base : SiblingRouteBasis) -> (childEnd : SystemState Nat Bool (\key => Unit) Unit String) ->
+       ({0 end4, end5 : SystemState Nat Bool (\key => Unit) Unit String} ->
+        EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] childEnd end4 ->
+        EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] end4 end5 ->
+        SiblingLives (returnedBoundary base)) -> Type)
+    (\base, childEnd, continueAt => (left : SiblingLives (originalBoundary base)) ->
+      {0 end4, end5 : SystemState Nat Bool (\key => Unit) Unit String} ->
+      (four : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] childEnd end4) ->
+      (five : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] end4 end5) ->
+      (schedule : CanonicalSchedule Nat Bool Unit String (\key => Unit) (finiteSiblingProtocol [Just True, Just False, Nothing])
+        (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left) **
+        (the (cut : SystemState Nat Bool (\key => Unit) Unit String ** Transitions (siblingState 0) cut)
+           (canonicalFinal schedule ** canonicalTrace schedule) =
+         (afterFive (continueAt four five) ** extendSiblingBase
+           (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) (continueAt four five)),
+         supportOrder schedule = [0,3,4,5],
+         endpointWithdrawnNames (canonicalEndpoint schedule) = [],
+         endpointWithdrawnGenerations (canonicalEndpoint schedule) = []))))
+    r44SiblingBasis (earlyApplicationFinal canonicalNeutralFinish) r44AfterActualChild
+scheduleAfterR44Child left four five = scheduleOnR44Return left (r44AfterActualChild four five)
