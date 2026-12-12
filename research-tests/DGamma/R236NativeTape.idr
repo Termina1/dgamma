@@ -30,3 +30,12 @@ export
 r236DropNative {a} Z native = (a ** native)
 r236DropNative (S _) NoTransitions = (_ ** NoTransitions)
 r236DropNative (S more) (MoreTransitions _ rest) = r236DropNative more rest
+
+||| Count a physically appended tape.
+export
+0 r236NativeAppendCount : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, b, z : SystemState name key value world error} ->
+  (frontTape : Transitions a b) -> (tailTape : Transitions b z) ->
+  transitionCount (appendTransitions frontTape tailTape) = transitionCount frontTape + transitionCount tailTape
+r236NativeAppendCount NoTransitions tailTape = Refl
+r236NativeAppendCount (MoreTransitions _ rest) tailTape = cong S (r236NativeAppendCount rest tailTape)
