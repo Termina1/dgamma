@@ -167,3 +167,27 @@ r233RepairedNameSupport = (Builtin.fst r221BoundaryNameSupport, moved)
       (DPair.fst (r233ReadNativePayload (blockBody r213PairLeftBlock) (FS (FS (FS (FS FZ))))
         (OInsert 6 Root providerComponent) OInsertTag Refl)))
     moved (S (S (S (S (S (S (S remaining))))))) changed = void (changed Refl)
+
+||| Both final native windows cover all remaining edges. The fixed suffix
+||| laws here are vacuous for a derived strict occurrence bound, not assumed.
+export
+0 r233FixedSuffixes :
+  (({a : Action Nat ToyKey ToyValue ToyRuntime String} ->
+    (hit : LocatedActionOccurrence a (licensedTrace r213PairPlan)) ->
+      LTE (transitionCount (traceBeforeBlock repairedRightBlock) + actorBlockTransitionCount repairedRightBlock)
+        (locatedActionOrdinal hit) -> macroRenameAction (renameForward r220NameSwap) a = a),
+   ({a : Action Nat ToyKey ToyValue ToyRuntime String} ->
+    (hit : LocatedActionOccurrence a (licensedTrace (DPair.snd r220BAPlan))) ->
+      LTE (transitionCount (traceBeforeBlock r221BABlock4) + actorBlockTransitionCount r221BABlock4)
+        (locatedActionOrdinal hit) -> macroRenameAction (renameBackward r220NameSwap) a = a))
+r233FixedSuffixes =
+  (r233FixedSuffixPastEnd (licensedTrace r213PairPlan)
+    (transitionCount (traceBeforeBlock repairedRightBlock) + actorBlockTransitionCount repairedRightBlock)
+    (cong2 (+) (Builtin.fst (Builtin.snd (Builtin.snd (Builtin.snd repairedRightNativeRead))))
+      (Builtin.fst (Builtin.snd (Builtin.snd (Builtin.snd (Builtin.snd repairedRightNativeRead))))))
+    (macroRenameAction (renameForward r220NameSwap)),
+   r233FixedSuffixPastEnd (licensedTrace (DPair.snd r220BAPlan))
+    (transitionCount (traceBeforeBlock r221BABlock4) + actorBlockTransitionCount r221BABlock4)
+    (cong2 (+) (Builtin.fst (Builtin.snd (Builtin.snd r221BABlockPositions)))
+      (cong S (Builtin.snd (Builtin.snd (Builtin.snd r221BABlockPositions)))))
+    (macroRenameAction (renameBackward r220NameSwap)))
