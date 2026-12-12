@@ -75,3 +75,40 @@ export
   NoLifecycleBy actor (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
 noOutsideParentBeforeLives base actor apart = noOutsideActorLife (noActorInOnly apart)
   (coverRoutedPrefix {order = [0]} Here (returnedRelease base))
+
+||| The Child3 singleton owns the exact splice cut before Root4.
+export
+0 returnedChildWithNativeCuts : (base : SiblingRouteBasis) -> (lives : SiblingLives (returnedBoundary base)) ->
+  (0 childCells : SiblingFinishedCells (afterChild lives)) -> (0 finalCells : Root45Cells (afterFive lives)) ->
+  WindowAtNativeCuts 3 (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) lives)
+    (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
+    (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives)))
+returnedChildWithNativeCuts base lives childCells finalCells =
+  locateSingletonWithCuts 3 beforeChild (childLife lives) (appendTransitions fourTrace fiveTrace)
+    (noOutsideParentBeforeLives base 3 apart0)
+    (appendNoActorLife
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (noActorInOnly apart4) (fourLife lives))
+      (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 3 (noActorInOnly apart5) (fiveLife lives)))
+    installedChild (fst (root45RosterActivity (afterFive lives) finalCells 3 (There Here)))
+    (sym (trans (appendTransitionsAssociative
+      (appendTransitions beforeChild (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives))) fourTrace fiveTrace)
+      (appendTransitionsAssociative beforeChild (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives))
+        (appendTransitions fourTrace fiveTrace))))
+  where
+    0 beforeChild : Transitions (siblingState 0) (returnedBoundary base)
+    beforeChild = appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))
+    0 fourTrace : Transitions (afterChild lives) (afterFour lives)
+    fourTrace = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fourLife lives)
+    0 fiveTrace : Transitions (afterFour lives) (afterFive lives)
+    fiveTrace = leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fiveLife lives)
+    0 apart0 : Not (the Nat 3 = 0)
+    apart0 Refl impossible
+    0 apart4 : Not (the Nat 3 = 4)
+    apart4 Refl impossible
+    0 apart5 : Not (the Nat 3 = 5)
+    apart5 Refl impossible
+    0 installedChild : installedAt @{fst fixtureDictionaries} 3 (afterChild lives) = True
+    installedChild = snd (activeInstalledAtFromCell (fst fixtureDictionaries) 3 (afterChild lives)
+      (setFiberLifecycle (freshFiber (siblingProgram []) (ChildOf 0)) (Active id EmptyView))
+      (finishedChildCell childCells) Refl)
