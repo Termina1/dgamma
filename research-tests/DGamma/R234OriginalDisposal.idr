@@ -243,3 +243,73 @@ record OriginalPairReselection
     (disposalRoot controls) (registry (disposalEnd controls)) = Nothing
   0 advancedSuffix : transitionCount (traceAfterBlock (decomposedBlock old right (There Here))) =
     S (S (transitionCount (traceAfterBlock (decomposedBlock reselected right (There Here)))))
+
+||| Only the original decomposition, alignment and distinct roster are
+||| supplied. The actual old grammar and exact suffix determine promotion.
+public export
+0 r234ReselectOriginalPair :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (left, right : name) -> Not (left = right) ->
+  {first, final : SystemState name key value world error} ->
+  (run : Transitions first final) ->
+  (old : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run) ->
+  AlignedTransitions name key world error value nameEq keyEq run ->
+  Maybe (OriginalPairReselection name key world error value nameEq keyEq left right run old)
+r234ReselectOriginalPair {name} {key} {world} {error} {value}
+  nameEq keyEq left right distinct {first} {final} run old aligned =
+  find (r234ViewOriginalForcedBody (blockActorOnly (decomposedBlock old right (There Here))))
+  where
+    0 oldLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left run
+    oldLeft = decomposedBlock old left Here
+
+    0 oldRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right run
+    oldRight = decomposedBlock old right (There Here)
+
+    0 suffixAligned : AlignedTransitions name key world error value nameEq keyEq (traceAfterBlock oldRight)
+    suffixAligned = r234OriginalSuffixAlignment oldRight aligned
+
+    0 before : BlockBefore name key world error value nameEq keyEq run left right oldLeft oldRight
+    before = decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here)
+
+    0 countAppend : {a, b, c : SystemState name key value world error} ->
+      (xs : Transitions a b) -> (ys : Transitions b c) ->
+      transitionCount (appendTransitions xs ys) = transitionCount xs + transitionCount ys
+    countAppend NoTransitions ys = Refl
+    countAppend (MoreTransitions _ xs) ys = cong S (countAppend xs ys)
+
+    0 find : Maybe (OriginalForcedBody name key world error value nameEq right (blockBody oldRight)) ->
+      Maybe (OriginalPairReselection name key world error value nameEq keyEq left right run old)
+    find Nothing = Nothing
+    find (Just grammar) = accept grammar (r234RecognizeDisposal nameEq keyEq right (forcedHistoryAtEnd [] (originalTailGrammar grammar))
+      (traceAfterBlock oldRight) suffixAligned)
+      where
+        0 accept : (sourceBody : OriginalForcedBody name key world error value nameEq right (blockBody oldRight)) ->
+          Maybe (OriginalDisposal name key world error value nameEq keyEq right (forcedHistoryAtEnd [] (originalTailGrammar sourceBody))
+            (traceAfterBlock oldRight)) -> Maybe (OriginalPairReselection name key world error value nameEq keyEq left right run old)
+        accept sourceBody Nothing = Nothing
+        accept sourceBody (Just disposal) = Just (derive (r234DisposalConsequences disposal
+          (installedAtTraceEnd (blockBodyInstalled oldRight))))
+          where
+            0 pack : (installed : InstalledTrace name key world error value nameEq keyEq right (r234DisposalPrefix disposal)) ->
+              lookupFiber @{nameEq} (disposalRoot disposal) (registry (disposalMiddle disposal)) = Just (retireFiber (disposalResident disposal)) ->
+              lookupFiber {name} {key} {value} {world} {error} @{nameEq} (disposalRoot disposal) (registry (disposalEnd disposal)) = Nothing ->
+              transitionCount (traceAfterBlock oldRight) = S (S (transitionCount (disposalRest disposal))) ->
+              ActorLifecycleOnly nameEq right (appendTransitions (blockBody oldRight) (r234DisposalPrefix disposal)) ->
+              OriginalPairReselection name key world error value nameEq keyEq left right run old
+            pack installed resident absent shrunk extended =
+              case r233RetainOrderWhenGrowingRight oldLeft oldRight before (r234DisposalPrefix disposal) (disposalRest disposal)
+                (disposalSplit disposal) installed extended of
+                  (order ** gap) => MkOriginalPairReselection sourceBody disposal
+                    (r233TwoBlockDecomposition run oldLeft
+                      (rebuildLocatedWithControls oldRight (r234DisposalPrefix disposal) (disposalRest disposal) (disposalSplit disposal) installed extended)
+                      distinct order (decomposedLifecycleCoverage old)) order
+                    (cong transitionCount gap) Refl Refl (cong S (countAppend (blockBody oldRight) (r234DisposalPrefix disposal)))
+                    resident absent shrunk
+
+            0 derive : (InstalledTrace name key world error value nameEq keyEq right (r234DisposalPrefix disposal),
+              lookupFiber @{nameEq} (disposalRoot disposal) (registry (disposalMiddle disposal)) = Just (retireFiber (disposalResident disposal)),
+              lookupFiber {name} {key} {value} {world} {error} @{nameEq} (disposalRoot disposal) (registry (disposalEnd disposal)) = Nothing,
+              transitionCount (traceAfterBlock oldRight) = S (S (transitionCount (disposalRest disposal)))) ->
+              OriginalPairReselection name key world error value nameEq keyEq left right run old
+            derive (installed, resident, absent, shrunk) = pack installed resident absent shrunk (r234AppendRecognizedDisposal sourceBody disposal resident)
+
