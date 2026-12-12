@@ -74,3 +74,38 @@ r240ProduceRootFinish {name} {key} {world} {error} {value} protocol nameEq keyEq
     follow diamond = close diamond
       (adjacentSwapSuffixSpike nameEq keyEq protocol current front left right remaining split premises diamond
         (r240RootPairExternal left right root component rootAction (cong isLifecycleAction finishAction) diamond))
+
+||| Feed the second O/A node from the exact first result's real suffix
+||| head, split, moved root, reached premises and source-derived Finish.
+export
+0 r240ReachedFinishNode :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (owner, actor, root : name) -> (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  {final : SystemState name key value world error} -> (tail : Transitions (sourceFinished input) final) ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq (r240SourceRoot input) (beginTransition (sourceOpening input))) ->
+  (result : AdjacentSwapResult name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)
+    (r239Front input) (r240SourceRoot input) (beginTransition (sourceOpening input)) (r240SourceSuffix input tail) diamond) ->
+  (view : R240SuffixHead (replayedSuffix result) (LAdvance actor)) ->
+  componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = [] ->
+  R240FinishSwap name key world error value protocol nameEq keyEq (swappedTrace result)
+    (appendTransitions (r239Front input) (MoreTransitions (movedRight diamond) NoTransitions))
+    (movedLeft diamond) (suffixHead view) (suffixRest view)
+r240ReachedFinishNode {name} {key} {world} {error} {value} protocol nameEq keyEq owner actor root component input tail diamond result view empty =
+  finishWith (r240FinishBeforeMovedRoot nameEq keyEq owner actor root component input diamond empty)
+  where
+    0 finishWith : (finished : SystemState name key value world error **
+      checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) (swappedMiddle diamond) = Just (LFinishTag, finished)) ->
+      R240FinishSwap name key world error value protocol nameEq keyEq (swappedTrace result)
+        (appendTransitions (r239Front input) (MoreTransitions (movedRight diamond) NoTransitions))
+        (movedLeft diamond) (suffixHead view) (suffixRest view)
+    finishWith (_ ** early) = r240ProduceRootFinish protocol nameEq keyEq (swappedTrace result)
+      (appendTransitions (r239Front input) (MoreTransitions (movedRight diamond) NoTransitions))
+      (movedLeft diamond) (suffixHead view) (suffixRest view)
+      (r240SecondDecomposition (r239Front input) diamond result view) (swappedPremises result)
+      root actor component (trans (movedLeftAction diamond) Refl) (suffixAction view)
+      (r240SealedHeadTag (r240OriginalWithTail input tail) (r239Front input) (r240SourceRoot input)
+        (beginTransition (sourceOpening input))
+        (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input)) tail diamond result view)
+      (foreignToRoot input) (r240MovedBeginValid nameEq keyEq diamond) early
