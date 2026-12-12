@@ -119,3 +119,20 @@ public export
     (alignedReplayEnd (replayRight out) ** alignedReplayEnd (replayLeft out) ** alignedReplayTrace (replayLeft out)))
 r239ActualCutReadback nameEq keyEq owner actor root component input empty out computed =
   (r237RightLocatedSlice (r239Front input) out, r237LeftLocatedSlice (r239Front input) out)
+
+||| Actual final active actor. Transfer only along the proved literal
+||| dependent endpoint identity, not along a lookup graph relation.
+public export
+0 r239ActualNeighborActive : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] []) ->
+  (0 computed : r239ReplaySourceTail nameEq keyEq actor root component input = Just out) ->
+  supportedActiveAt @{nameEq} actor (alignedReplayEnd (replaySuffix out)) = True
+r239ActualNeighborActive nameEq keyEq owner actor root component input empty out computed =
+  replace {p = \end => supportedActiveAt @{nameEq} actor end = True}
+    (cong DPair.fst (r239ActualNativeIdentity nameEq keyEq owner actor root component input empty out computed))
+    (completedNeighborActiveAtFinal (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
