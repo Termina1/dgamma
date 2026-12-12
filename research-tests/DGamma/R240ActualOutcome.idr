@@ -73,3 +73,30 @@ r240ThreeSitesFromDecomposition tape front opening finishing inserted suffix spl
     (r240MeasureLabelled tape (appendTransitions front (MoreTransitions opening (MoreTransitions finishing NoTransitions))) inserted suffix
       (trans (appendTransitionsAssociative front (MoreTransitions opening (MoreTransitions finishing NoTransitions)) (MoreTransitions inserted suffix)) split)
       insertAction insertTag (r236NativeAppendCount front (MoreTransitions opening (MoreTransitions finishing NoTransitions))))
+
+||| Flatten after an actual second frozen node, obtaining its two moved
+||| cells and the retained initial Begin, not any matching source word.
+export
+0 r240SitesFromSecondNode :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, cut, first, middle, last, final : SystemState name key value world error} ->
+  {current : Transitions initial final} ->
+  (front : Transitions initial cut) -> (opening : Transition cut first) ->
+  {left : Transition first middle} -> {right : Transition middle last} -> {remaining : Transitions last final} ->
+  (node : R240FinishSwap name key world error value protocol nameEq keyEq current
+    (appendTransitions front (MoreTransitions opening NoTransitions)) left right remaining) ->
+  (actor, root : name) -> (component : Component key value world error) ->
+  transitionAction opening = LBegin actor -> transitionTag opening = LBeginTag ->
+  transitionAction right = LAdvance actor -> transitionTag right = LFinishTag ->
+  transitionAction left = OInsert root Root component -> transitionTag left = OInsertTag ->
+  R240ReachedSites actor root component (transitionCount front) (swappedTrace (finishResult node))
+r240SitesFromSecondNode front opening node actor root component openAction openTag finishAction finishTag rootAction rootTag =
+  r240ThreeSitesFromDecomposition (swappedTrace (finishResult node)) front opening
+    (movedRight (finishDiamond node)) (movedLeft (finishDiamond node)) (replayedSuffix (finishResult node))
+    (trans (sym (appendTransitionsAssociative front (MoreTransitions opening NoTransitions)
+      (MoreTransitions (movedRight (finishDiamond node)) (MoreTransitions (movedLeft (finishDiamond node)) (replayedSuffix (finishResult node))))))
+      (sym (swappedDecomposition (finishResult node))))
+    actor root component openAction openTag
+    (trans (movedRightAction (finishDiamond node)) finishAction) (trans (movedRightTag (finishDiamond node)) finishTag)
+    (trans (movedLeftAction (finishDiamond node)) rootAction) (trans (movedLeftTag (finishDiamond node)) rootTag)
