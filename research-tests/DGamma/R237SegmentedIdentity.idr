@@ -69,3 +69,22 @@ r237SegmentedAssemblyIdentity {name} {key} {world} {error} {value} nameEq keyEq 
     0 prefixBoth : (finish : SystemState name key value world error ** Transitions cut finish) ->
       (finish : SystemState name key value world error ** Transitions first finish)
     prefixBoth (finish ** tail) = (finish ** appendTransitions originalFront tail)
+
+||| Reindex proof capital at the exact reached tape, when the actual
+||| reference supplies the same-dictionary suffix and literal front split.
+||| This transports a property only at the identical dependent endpoint and
+||| native transitions; it never manufactures a property by word equality alone.
+public export
+0 r237SegmentedAssemblyTransport : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, cut, end : SystemState name key value world error} -> (originalFront : Transitions first cut) ->
+  {rr, rl, rs : List (Action name key value world error)} ->
+  (out : SegmentedReplay name key world error value nameEq keyEq originalFront rr rl rs) ->
+  (refSuffix : Transitions cut end) -> AlignedTransitions name key world error value nameEq keyEq refSuffix ->
+  macroNativeWord refSuffix = rr ++ rl ++ rs ->
+  (reference : Transitions first end) -> appendTransitions originalFront refSuffix = reference ->
+  (Property : (finish : SystemState name key value world error) -> Transitions first finish -> Type) ->
+  Property end reference -> Property (alignedReplayEnd (replaySuffix out)) (reachedTape out)
+r237SegmentedAssemblyTransport nameEq keyEq originalFront out refSuffix aligned words reference split prop refProof =
+  replace {p = \run => prop (DPair.fst run) (DPair.snd run)}
+    (r237SegmentedAssemblyIdentity nameEq keyEq originalFront out refSuffix aligned words reference split) refProof
