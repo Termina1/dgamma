@@ -54,3 +54,28 @@ r240OriginalWithTail :
   Transitions (sourceFinished input) final -> Transitions (sourceFirst input) final
 r240OriginalWithTail input tail = appendTransitions (r239Front input)
   (MoreTransitions (r240SourceRoot input) (MoreTransitions (beginTransition (sourceOpening input)) (r240SourceSuffix input tail)))
+
+||| Derive the early Begin from the original checked reader; derive WF at
+||| the real root cut from the nonempty aligned owner core.
+export
+0 r240BeginDiamond :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  {final : SystemState name key value world error} -> (tail : Transitions (sourceFinished input) final) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail) ->
+  LocalRelationalDiamond name key world error value nameEq keyEq (r240SourceRoot input) (beginTransition (sourceOpening input))
+r240BeginDiamond {name} {key} {world} {error} {value} protocol nameEq keyEq owner actor root component input tail premises =
+  atOriginalBegin (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input))
+  where
+    0 atOriginalBegin : {earlyEnd : SystemState name key value world error} ->
+      (opening : BeginStep nameEq keyEq actor (MkSystemState (sourceAmbient input) (sourceRegistry input)) earlyEnd) ->
+      LocalRelationalDiamond name key world error value nameEq keyEq (r240SourceRoot input) (beginTransition (sourceOpening input))
+    atOriginalBegin opening = r240RootOADiamond
+      (r240OriginalWithTail input tail) (r239Front input) (r240SourceRoot input)
+      (beginTransition (sourceOpening input)) (r240SourceSuffix input tail) Refl premises
+      root component Refl (PaperBeginStep Refl Refl) (foreignToRoot input)
+      (beginTransition opening) (AlignedStep (LBegin actor) LBeginTag (beginEquation opening) NoTransitions AlignedEnd)
+      Refl Refl (nonemptyAlignedCutValid nameEq keyEq (sourceCoreHead input) (sourceCoreTail input) (sourceCoreAligned input))
