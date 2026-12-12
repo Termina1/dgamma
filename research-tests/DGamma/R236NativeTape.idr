@@ -100,3 +100,18 @@ r236SameNativeSlice native p x q splitX r y s splitY offset width =
         (trans (cong (\count => r236ReadNativeSlice (transitionCount r) count native) width)
           (trans (cong (r236ReadNativeSlice (transitionCount r) (transitionCount y)) (sym splitY))
             (r236NativeSliceAppend r y s)))))
+
+||| Read an equal cut from two literal front/tail splits of the same run.
+export
+0 r236SameNativePrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, b, c, z : SystemState name key value world error} ->
+  (native : Transitions a z) ->
+  (p : Transitions a b) -> (q : Transitions b z) -> appendTransitions p q = native ->
+  (r : Transitions a c) -> (s : Transitions c z) -> appendTransitions r s = native ->
+  transitionCount p = transitionCount r ->
+  the (cut : SystemState name key value world error ** Transitions a cut) (b ** p) = (c ** r)
+r236SameNativePrefix native p q first r s second cut =
+  trans (sym (r236NativeTakenAppend p q))
+    (trans (cong (r236TakeNative (transitionCount p)) first)
+      (trans (cong (\count => r236TakeNative count native) cut)
+        (trans (cong (r236TakeNative (transitionCount r)) (sym second)) (r236NativeTakenAppend r s))))
