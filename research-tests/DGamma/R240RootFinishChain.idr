@@ -109,3 +109,42 @@ r240ReachedFinishNode {name} {key} {world} {error} {value} protocol nameEq keyEq
         (beginTransition (sourceOpening input))
         (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input)) tail diamond result view)
       (foreignToRoot input) (r240MovedBeginValid nameEq keyEq diamond) early
+
+||| The public second node has no caller-supplied reached proof or view.
+||| Read the head from the actual produced first suffix, then cross it.
+export
+0 r240SecondSwap :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (owner, actor, root : name) -> (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  {final : SystemState name key value world error} -> (tail : Transitions (sourceFinished input) final) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)) ->
+  componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = [] ->
+  (view : R240SuffixHead (replayedSuffix (r240FirstSwap protocol nameEq keyEq owner actor root component input tail premises)) (LAdvance actor) **
+    R240FinishSwap name key world error value protocol nameEq keyEq
+      (swappedTrace (r240FirstSwap protocol nameEq keyEq owner actor root component input tail premises))
+      (appendTransitions (r239Front input) (MoreTransitions (movedRight (r240BeginDiamond protocol nameEq keyEq owner actor root component input tail premises)) NoTransitions))
+      (movedLeft (r240BeginDiamond protocol nameEq keyEq owner actor root component input tail premises)) (suffixHead view) (suffixRest view))
+r240SecondSwap {name} {key} {world} {error} {value} protocol nameEq keyEq owner actor root component input tail premises empty =
+  observed (r240BeginDiamond protocol nameEq keyEq owner actor root component input tail premises)
+    (r240FirstSwap protocol nameEq keyEq owner actor root component input tail premises)
+  where
+    0 observed :
+      (diamond : LocalRelationalDiamond name key world error value nameEq keyEq (r240SourceRoot input) (beginTransition (sourceOpening input))) ->
+      (result : AdjacentSwapResult name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)
+        (r239Front input) (r240SourceRoot input) (beginTransition (sourceOpening input)) (r240SourceSuffix input tail) diamond) ->
+      (view : R240SuffixHead (replayedSuffix result) (LAdvance actor) **
+        R240FinishSwap name key world error value protocol nameEq keyEq (swappedTrace result)
+          (appendTransitions (r239Front input) (MoreTransitions (movedRight diamond) NoTransitions))
+          (movedLeft diamond) (suffixHead view) (suffixRest view))
+    observed diamond result = pairWith
+      (r240SealedHead nameEq keyEq (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input))
+        tail (replayedSuffix result) (sealedSuffixReplay result))
+      where
+        0 pairWith : (view : R240SuffixHead (replayedSuffix result) (LAdvance actor)) ->
+          (selected : R240SuffixHead (replayedSuffix result) (LAdvance actor) **
+            R240FinishSwap name key world error value protocol nameEq keyEq (swappedTrace result)
+              (appendTransitions (r239Front input) (MoreTransitions (movedRight diamond) NoTransitions))
+              (movedLeft diamond) (suffixHead selected) (suffixRest selected))
+        pairWith view = (view ** r240ReachedFinishNode protocol nameEq keyEq owner actor root component input tail diamond result view empty)
