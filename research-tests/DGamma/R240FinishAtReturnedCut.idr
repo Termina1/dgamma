@@ -88,3 +88,18 @@ r240FinishBeforeMovedRoot {name} {key} {world} {error} {value} nameEq keyEq owne
     transportFinish {finishCut} exact equation = (finishCut **
       replace {p = \cut => checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) cut = Just (LFinishTag, finishCut)}
         (sym exact) equation)
+
+||| The first moved edge is checked on the actual moved-pair alignment;
+||| its target WF is the second swap's source invariant.
+export
+0 r240MovedBeginValid :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, middle, last : SystemState name key value world error} ->
+  {left : Transition first middle} -> {right : Transition middle last} ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+  registryWellFormed @{nameEq} @{keyEq} (swappedMiddle diamond) = True
+r240MovedBeginValid nameEq keyEq diamond =
+  nonemptyAlignedCutValid nameEq keyEq (movedRight diamond) NoTransitions
+    (fst (alignedAppendSplit (MoreTransitions (movedRight diamond) NoTransitions)
+      (MoreTransitions (movedLeft diamond) NoTransitions) (movedPairAligned diamond)))
