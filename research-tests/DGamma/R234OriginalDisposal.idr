@@ -82,3 +82,19 @@ r234RecognizeDisposal {name} {key} {world} {error} {value} nameEq keyEq owner hi
             readParent (ChildOf _) rooted = Nothing
         observe _ _ _ _ = Nothing
 r234RecognizeDisposal nameEq keyEq owner history suffix aligned = Nothing
+
+||| The selected window's own global split gives alignment of its suffix.
+||| This does not read a separately asserted pair of edges.
+public export
+0 r234OriginalSuffixAlignment :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {first, final : SystemState name key value world error} -> {run : Transitions first final} ->
+  (old : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner run) ->
+  AlignedTransitions name key world error value nameEq keyEq run ->
+  AlignedTransitions name key world error value nameEq keyEq (traceAfterBlock old)
+r234OriginalSuffixAlignment {name} {key} {world} {error} {value} {nameEq} {keyEq} old aligned =
+  Builtin.snd (alignedAppendSplit (actorBlockTrace old) (traceAfterBlock old)
+    (Builtin.snd (alignedAppendSplit (traceBeforeBlock old)
+      (appendTransitions (actorBlockTrace old) (traceAfterBlock old))
+      (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym (blockDecomposition old)) aligned))))
