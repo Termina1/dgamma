@@ -65,3 +65,18 @@ r239Front : {name, key, world, error : Type} -> {value : key -> Type} ->
   Transitions (sourceFirst input) (MkSystemState (sourceAmbient input) (sourceRegistry input))
 r239Front input = appendTransitions (sourceEarlier input)
   (MoreTransitions (sourceCoreHead input) (sourceCoreTail input))
+
+||| Execute only the native labels of the original complete neighbor and
+||| root, in that new order. The alternative license never enters this code.
+public export
+r239ReplaySourceTail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {owner : name} -> (actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  Maybe (SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] [])
+r239ReplaySourceTail nameEq keyEq actor root component input =
+  r239ReplayTail nameEq keyEq (MkSystemState (sourceAmbient input) (sourceRegistry input)) (r239Front input)
+    (Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input))
+    (beginTransition (sourceOpening input))
+    (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input))
