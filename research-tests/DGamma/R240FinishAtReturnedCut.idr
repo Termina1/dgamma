@@ -42,3 +42,19 @@ r240SecondDecomposition front diamond result view =
     (trans (cong (\remaining => appendTransitions front
       (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) remaining))) (suffixSplit view))
       (sym (swappedDecomposition result)))
+
+||| Same-dictionary identity of the actual checked Begin observation and
+||| the checked early Begin. Project only the endpoint used to license Finish.
+export
+0 r240AlignedBeginCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  {before, actualEnd, knownEnd : SystemState name key value world error} ->
+  (actual : Transition before actualEnd) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions actual NoTransitions) ->
+  transitionAction actual = LBegin actor -> BeginStep nameEq keyEq actor before knownEnd -> actualEnd = knownEnd
+r240AlignedBeginCut nameEq keyEq actor {before} {actualEnd} _
+    (AlignedStep action tag checked NoTransitions AlignedEnd) sameAction opening =
+  cong DPair.fst (r237AlignedHeadIdentity nameEq keyEq (LBegin actor)
+    (replace {p = \request => checkedApplyAction @{nameEq} @{keyEq} request before = Just (tag, actualEnd)} sameAction checked)
+    (beginEquation opening))
