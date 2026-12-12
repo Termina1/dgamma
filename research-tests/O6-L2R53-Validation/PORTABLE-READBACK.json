@@ -1,0 +1,40 @@
+{
+  "P2": "7decce1e28a81d6f1f53d7187094e1c411978ecc5e01253ce5fef7c5015f5407",
+  "P2Reverse": 5,
+  "actualStarts": 65,
+  "aliases": 1959,
+  "archive": {
+    "bytes": 19295963,
+    "members": 1432,
+    "sha256": "15e18d4f6b6d66f6cc7084aae99ddce9e70873da3e152e6bab9733dc7cdbf09c"
+  },
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "freshClosure": 17,
+  "live": 990,
+  "maps": 130,
+  "maxRSSInterval": 0.2625194173306227,
+  "peakKiB": 11879488,
+  "proofBindings": 23,
+  "reviewSHA256": "870f9593df39672ae4d242475f917748abad298d8c1a2c8012e1e10a91840739",
+  "separatePackage": 1,
+  "source": "53fd1638f8ad74940a2a5d2302e3cc21961c1157",
+  "sourceDiff": "17fbd95d3a24ee8b93cba8d630a286bdef53e8ffb3d9bcee533f7d7e2cef2ec2",
+  "stats": {
+    "PACKAGE": 1,
+    "proof-pass": 23,
+    "proof-reject": 23,
+    "refresh-pass": 1,
+    "validate-pass": 17
+  },
+  "totalDualRestores": 17,
+  "tree": "354176f3bf9a39e971e0a7e67c9f44bd48fb0d5b",
+  "verified": true
+}
