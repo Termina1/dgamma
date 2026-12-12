@@ -189,3 +189,18 @@ siblingExtensionEndpoint base left right = case observeSiblingLives left (origin
             (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right) removed}
           (sym generationsEmpty) (generationTreeAcrossLiveRoutes siblingPrefix (originalRelease base) (returnedRelease base)
             (childLife left) (childLife right) (fourLife left) (fourLife right) (fiveLife left) (fiveLife right)))
+
+||| Read discipline from one actual release route and its three checked
+||| spines. Reassociate only the release/Child3 prefix, at neutral cuts.
+export
+0 siblingExtensionLicensed : {0 cut : SystemState Nat Bool (\key => Unit) Unit String} -> {removed : List Nat} ->
+  (run : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String} {value = \key => Unit}
+    (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10)) removed
+    [(4, anchorComponent True), (5, anchorComponent False)] cut) -> (lives : SiblingLives cut) ->
+  RegistrationDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing]) (fst fixtureDictionaries)
+    (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace run)) lives)
+siblingExtensionLicensed run lives = extendActualDiscipline
+  (replace {p = RegistrationDiscipline (finiteSiblingProtocol [Just True, Just False, Nothing]) (fst fixtureDictionaries)}
+    (sym (appendTransitionsAssociative siblingPrefix (releaseRouteTrace run) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives))))
+    (fst (siblingWholeLicense run (childLife lives))))
+  (fourLife lives) (fiveLife lives)
