@@ -49,3 +49,24 @@ export
 r233ReadNativePayload run slot action tag expected = case r220LocatePayload run slot of
   (label ** hit ** (ordinal, payload)) => case trans payload expected of
     Refl => (hit ** (ordinal, Refl))
+
+||| Read a typed physical body slot using its absolute ordinal, not an
+||| independent lookup of the same label elsewhere on the full run.
+export
+0 r233ReadBlockPayload :
+  {owner : Nat} -> {first, last : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+  (run : Transitions first last) ->
+  (block : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+    (the (DecEq ToyKey) %search) owner run) ->
+  (slot : Fin (transitionCount (blockBody block))) -> (point : Nat) ->
+  (action : Action Nat ToyKey ToyValue ToyRuntime String) -> (tag : RuleTag) ->
+  transitionCount (prefixToBlockOpening block) + finToNat slot = point ->
+  r220ProjectedEdge (blockBody block) slot = (action, tag) ->
+  (hit : LocatedActionOccurrence action run **
+    (locatedActionOrdinal hit = point, transitionTag (locatedTransition hit) = tag))
+r233ReadBlockPayload run block slot point action tag at payload =
+  case r233ReadNativePayload (blockBody block) slot action tag payload of
+    (local ** (ordinal, localTag)) => case r233BodyOccurrenceOnRun run block local of
+      (hit ** (lifted, wholeTag)) => (hit **
+        (trans lifted (trans (cong (transitionCount (prefixToBlockOpening block) +) ordinal) at),
+         trans wholeTag localTag))
