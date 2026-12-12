@@ -183,3 +183,22 @@ r44ActualOriginalLives = MkSiblingLives (earlyApplicationFinal originalNeutralFi
 public export
 0 r44ActualReturnedLives : SiblingLives (returnedBoundary r44SiblingBasis)
 r44ActualReturnedLives = r44AfterActualChild (DPair.snd canonicalRoot4Life) (DPair.snd canonicalRoot5Life)
+
+||| Fully instantiate the producer at both actual checked continuations.
+||| The indices are the producer's physical splices, without an extra
+||| conversion to a separately named historical full tape.
+export
+0 r44ClosedPreparedSchedule :
+  (the ((base : SiblingRouteBasis) -> SiblingLives (originalBoundary base) -> SiblingLives (returnedBoundary base) -> Type)
+    (\base, left, right =>
+      (schedule : CanonicalSchedule Nat Bool Unit String (\key => Unit) (finiteSiblingProtocol [Just True, Just False, Nothing])
+        (fst fixtureDictionaries) (snd fixtureDictionaries)
+        (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left) **
+        (the (cut : SystemState Nat Bool (\key => Unit) Unit String ** Transitions (siblingState 0) cut)
+           (canonicalFinal schedule ** canonicalTrace schedule) =
+         (afterFive right ** extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right),
+         supportOrder schedule = [0,3,4,5],
+         endpointWithdrawnNames (canonicalEndpoint schedule) = [],
+         endpointWithdrawnGenerations (canonicalEndpoint schedule) = []))))
+    r44SiblingBasis r44ActualOriginalLives r44ActualReturnedLives
+r44ClosedPreparedSchedule = scheduleOnR44Return r44ActualOriginalLives r44ActualReturnedLives
