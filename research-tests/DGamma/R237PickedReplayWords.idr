@@ -51,3 +51,27 @@ export
   macroNativeWord (r237CompleteBlock one) = macroNativeWord (r237CompleteBlock other)
 r237CompleteBlockWordCong {owner} one other sameBody =
   cong (LBegin owner ::) (cong (\slice => macroNativeWord (DPair.snd (DPair.snd slice))) sameBody)
+
+||| Read the right word at two actual same-run cuts. Width and opening
+||| count locate the tape; they do not identify the two block witnesses.
+export
+0 r237PickedRightThroughFull : {n, k, w, e : Type} -> {v : k -> Type} ->
+  {ne : DecEq n} -> {ke : DecEq k} -> {owner : n} ->
+  {first, end : SystemState n k v w e} -> {run : Transitions first end} ->
+  (grown, full : LocatedOpenEpisodeBlock n k w e v ne ke owner run) ->
+  transitionCount (traceBeforeBlock grown) = transitionCount (traceBeforeBlock full) ->
+  actorBlockTransitionCount grown = actorBlockTransitionCount full ->
+  macroNativeWord (r237CompleteBlock grown) = macroNativeWord (r237CompleteBlock full)
+r237PickedRightThroughFull {n} {k} {w} {e} {v} {ne} {ke} {owner} {run} grown full cuts widths = r237CompleteBlockWordCong grown full
+  (r236SameNativeSlice run (prefixToBlockOpening grown) (blockBody grown) (traceAfterBlock grown)
+    (r236LocatedNativeSplit grown) (prefixToBlockOpening full) (blockBody full) (traceAfterBlock full)
+    (r236LocatedNativeSplit full)
+    (trans (openingCount grown) (trans (cong S cuts) (sym (openingCount full))))
+    (successorEqualityInjective widths))
+  where
+    0 openingCount : (block : LocatedOpenEpisodeBlock n k w e v ne ke owner run) ->
+      transitionCount (prefixToBlockOpening block) = S (transitionCount (traceBeforeBlock block))
+    openingCount block = trans (r236NativeAppendCount (traceBeforeBlock block)
+        (MoreTransitions (beginTransition (blockOpening block)) NoTransitions))
+      (trans (sym (plusSuccRightSucc (transitionCount (traceBeforeBlock block)) 0))
+        (cong S (plusZeroRightNeutral (transitionCount (traceBeforeBlock block)))))
