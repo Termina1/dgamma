@@ -102,3 +102,41 @@ r234RepairedMacroReturn = r234PackTwoWindows (the (DecEq Nat) %search) (the (Dec
   (Builtin.fst r233RepairedNameSupport) (Builtin.snd r233RepairedNameSupport)
   (\hit, bound => (Builtin.fst r233FixedSuffixes) hit bound)
   (\hit, bound => (Builtin.snd r233FixedSuffixes) hit bound)
+
+||| Read an actual typed retire image and endpoint quietness from the
+||| same dependent return. The image retains its renamed label, physical
+||| coordinate and rule tag, not a separately supplied BA occurrence.
+export
+0 r234ReadReturnedRetire :
+  (final : SystemState Nat ToyKey ToyValue ToyRuntime String **
+    run : Transitions (r213PairCut 0) final ** rho : NameBijection Nat ** pi : NameBijection Nat **
+    retired : LocatedActionOccurrence (ORetire 2) (licensedTrace r213PairPlan) **
+    (MacroImage Nat ToyKey ToyRuntime String ToyValue (renameForward rho) (renameForward pi)
+      {source = licensedTrace r213PairPlan} {target = run} retired,
+     quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} final = True))
+r234ReadReturnedRetire = readResult r213PairSwap (licensedTrace r213PairPlan)
+  repairedCutDecomposition r214bPairBundle repairedCutSafety r234RepairedMacroReturn
+  (DPair.fst (Builtin.fst r233SourceDisposal))
+  where
+    0 readResult :
+      {initial, sourceFinal : SystemState Nat ToyKey ToyValue ToyRuntime String} -> {before, after : List Nat} ->
+      (swap : AdjacentActorOrderSwap Nat before after) -> (original : Transitions initial sourceFinal) ->
+      (sourceBlocks : ActorBlockDecomposition Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+        (the (DecEq ToyKey) %search) before original) ->
+      (sourceBundle : ReplayInvariantBundle Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+        (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) original) ->
+      (safe : AdjacentActorSwapSafety Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+        (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) swap original sourceBlocks sourceBundle) ->
+      legacyNominalMacroResult (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+        r174ProvisionProtocol swap original sourceBlocks sourceBundle safe ->
+      LocatedActionOccurrence (ORetire 2) original ->
+      (final : SystemState Nat ToyKey ToyValue ToyRuntime String **
+        run : Transitions initial final ** rho : NameBijection Nat ** pi : NameBijection Nat **
+        retired : LocatedActionOccurrence (ORetire 2) original **
+        (MacroImage Nat ToyKey ToyRuntime String ToyValue (renameForward rho) (renameForward pi)
+          {source = original} {target = run} retired,
+         quiet @{the (DecEq Nat) %search} @{the (DecEq ToyKey) %search} final = True))
+    readResult swap original sourceBlocks sourceBundle safe
+      (final ** run ** _ ** _ ** _ ** rho ** pi ** (bundle, kernel, _, _, _, _, _)) retired =
+        (final ** run ** rho ** pi ** retired **
+          (toMacroRight (macroEdgeOccurrences kernel) retired, replayQuiet bundle))
