@@ -62,3 +62,18 @@ r237SegmentWidths out =
   (trans (r237WordLength (alignedReplayTrace (replayRight out))) (cong length (alignedReplayExactWord (replayRight out))),
    trans (r237WordLength (alignedReplayTrace (replayLeft out))) (cong length (alignedReplayExactWord (replayLeft out))),
    trans (r237WordLength (alignedReplayTrace (replaySuffix out))) (cong length (alignedReplayExactWord (replaySuffix out))))
+
+||| Read the right window from the actual global output, at the end of
+||| the exact original prefix. The result retains both dependent cut states.
+public export
+0 r237RightLocatedSlice : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, cut : SystemState name key value world error} -> (originalFront : Transitions first cut) ->
+  {rr, rl, rs : List (Action name key value world error)} ->
+  (out : SegmentedReplay name key world error value nameEq keyEq originalFront rr rl rs) ->
+  r236ReadNativeSlice (transitionCount originalFront) (length rr) (reachedTape out) =
+    (cut ** alignedReplayEnd (replayRight out) ** alignedReplayTrace (replayRight out))
+r237RightLocatedSlice originalFront out =
+  rewrite sym (Builtin.fst (r237SegmentWidths out)) in rewrite reachedAssembly out in
+    r236NativeSliceAppend originalFront (alignedReplayTrace (replayRight out))
+      (appendTransitions (alignedReplayTrace (replayLeft out)) (alignedReplayTrace (replaySuffix out)))
