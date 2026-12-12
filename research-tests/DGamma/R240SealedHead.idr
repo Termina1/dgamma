@@ -55,3 +55,20 @@ export
 r240TagAt _ NoTransitions = Nothing
 r240TagAt Z (MoreTransitions edge _) = Just (transitionTag edge)
 r240TagAt (S i) (MoreTransitions _ rest) = r240TagAt i rest
+
+||| A measured occurrence's exact decomposition pins the lookup to its tag.
+export
+0 r240LocatedTagAt :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  {action : Action name key value world error} ->
+  (tape : Transitions first last) -> (hit : LocatedActionOccurrence action tape) ->
+  r240TagAt (locatedActionOrdinal hit) tape = Just (transitionTag (locatedTransition hit))
+r240LocatedTagAt {name} {key} {world} {error} {value} tape (MkLocatedActionOccurrence _ _ front edge rest _ split) =
+  trans (cong (r240TagAt (transitionCount front)) (sym split)) (underPrefix front edge rest)
+  where
+    0 underPrefix : {fst, before, afterState, end : SystemState name key value world error} ->
+      (earlier : Transitions fst before) -> (selected : Transition before afterState) -> (later : Transitions afterState end) ->
+      r240TagAt (transitionCount earlier) (appendTransitions earlier (MoreTransitions selected later)) = Just (transitionTag selected)
+    underPrefix NoTransitions selected later = Refl
+    underPrefix (MoreTransitions head tail) selected later = underPrefix tail selected later
