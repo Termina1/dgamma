@@ -38,3 +38,12 @@ public export
 r237NativeWordAppend NoTransitions right = Refl
 r237NativeWordAppend (MoreTransitions (Fired _ _ action _ _) rest) right =
   cong (action ::) (r237NativeWordAppend rest right)
+
+||| Each physical edge contributes one request, including Begin and
+||| controls in the forced tail. The width is not a membership test.
+public export
+0 r237WordLength : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> (run : Transitions first end) ->
+  transitionCount run = length (macroNativeWord run)
+r237WordLength NoTransitions = Refl
+r237WordLength (MoreTransitions (Fired _ _ _ _ _) rest) = cong S (r237WordLength rest)
