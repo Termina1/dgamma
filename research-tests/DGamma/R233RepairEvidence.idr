@@ -191,3 +191,12 @@ r233FixedSuffixes =
     (cong2 (+) (Builtin.fst (Builtin.snd (Builtin.snd r221BABlockPositions)))
       (cong S (Builtin.snd (Builtin.snd (Builtin.snd r221BABlockPositions)))))
     (macroRenameAction (renameBackward r220NameSwap)))
+
+||| The two transports use genuinely moved names and physical positions.
+export
+0 r233NontrivialNames :
+  (renameForward r220NameSwap 2 = 6, renameForward r220NameSwap 6 = 2,
+   renameBackward r220NameSwap 2 = 6, renameBackward r220NameSwap 6 = 2,
+   Not (renameForward r220NameSwap 2 = 2),
+   renameForward r220PositionSwap 16 = 8, renameForward r220PositionSwap 17 = 9)
+r233NontrivialNames = (Refl, Refl, Refl, Refl, (\same => case same of Refl impossible), Refl, Refl)
