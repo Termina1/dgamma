@@ -68,3 +68,14 @@ export
 r236ReadNativeSlice offset width native =
   case r236DropNative offset native of
     (b ** tailTape) => (b ** r236TakeNative width tailTape)
+
+||| Read back the exact dependent middle of a literal double append.
+export
+0 r236NativeSliceAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, b, c, z : SystemState name key value world error} ->
+  (frontTape : Transitions a b) -> (middleTape : Transitions b c) -> (tailTape : Transitions c z) ->
+  r236ReadNativeSlice (transitionCount frontTape) (transitionCount middleTape)
+    (appendTransitions frontTape (appendTransitions middleTape tailTape)) = (b ** c ** middleTape)
+r236NativeSliceAppend frontTape middleTape tailTape =
+  rewrite r236NativeDroppedAppend frontTape (appendTransitions middleTape tailTape) in
+    cong (\packed => (_ ** packed)) (r236NativeTakenAppend middleTape tailTape)
