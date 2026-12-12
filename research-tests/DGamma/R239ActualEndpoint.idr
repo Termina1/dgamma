@@ -132,3 +132,27 @@ r239ActualRetireSuffix {name} {key} {world} {error} {value} nameEq keyEq owner a
       (next ** equalRows) => (next ** (appendTransitions (reachedTape out)
         (MoreTransitions (Fired nameEq keyEq (ORetire root) ORetireTag (earlyApplicationChecked next)) NoTransitions) **
         (Refl, equalRows)))
+
+||| The actual returned final actor has the entire original table and exact
+||| active snapshot, not only a Boolean historical activity flag.
+public export
+0 r239ActualFinalTable : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] []) ->
+  (0 computed : r239ReplaySourceTail nameEq keyEq actor root component input = Just out) ->
+  lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry (alignedReplayEnd (replaySuffix out))) =
+  Just (MkFiber (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) False (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (Active id (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input))))
+r239ActualFinalTable {name} {key} {world} {error} {value} nameEq keyEq owner actor root component input empty out computed =
+  trans (sym (r239AgreementLookup nameEq actor (r239ActualEndpointAgreement nameEq keyEq owner actor root component input empty out computed)))
+    (trans (cong (\s => lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry s)) (r239OriginalFinishExact nameEq keyEq owner actor root component input empty))
+      (emptyNeighborReplacementFound nameEq actor
+        (MkFiber (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) False (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (Reloading (componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input))) id (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input))))
+        (MkFiber (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) False (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (Active id (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input))))
+        (neighborOpenRegistry nameEq actor (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input)) (insertBinding @{nameEq} root (freshFiber component Root) (sourceRegistry input) (sourceRootAbsent input)))
+        (emptyNeighborReplacementFound nameEq actor (MkFiber (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) False (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (Inactive Nothing))
+          (MkFiber (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) False (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (Reloading (componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input))) id (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input))))
+          (insertBinding @{nameEq} root (freshFiber component Root) (sourceRegistry input) (sourceRootAbsent input)) (crossingOwnerInserted (r239OriginalBeginView nameEq keyEq owner actor root component input)))))
