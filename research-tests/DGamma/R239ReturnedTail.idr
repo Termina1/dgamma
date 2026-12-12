@@ -101,3 +101,21 @@ public export
 r239ActualNativeIdentity nameEq keyEq owner actor root component input empty out computed =
   r239TwoThenOneIdentity nameEq keyEq (r239Front input) (beginEquation (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input)))
     (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty)) (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) out
+
+||| Physically read both returned segments at absolute positions relative to
+||| the real original frame. These reads use the actual global output tape.
+public export
+0 r239ActualCutReadback : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] []) ->
+  (0 computed : r239ReplaySourceTail nameEq keyEq actor root component input = Just out) ->
+  (r236ReadNativeSlice (transitionCount (r239Front input)) 2 (reachedTape out) =
+    (MkSystemState (sourceAmbient input) (sourceRegistry input) ** alignedReplayEnd (replayRight out) ** alignedReplayTrace (replayRight out)),
+   r236ReadNativeSlice (transitionCount (r239Front input) + 2) 1 (reachedTape out) =
+    (alignedReplayEnd (replayRight out) ** alignedReplayEnd (replayLeft out) ** alignedReplayTrace (replayLeft out)))
+r239ActualCutReadback nameEq keyEq owner actor root component input empty out computed =
+  (r237RightLocatedSlice (r239Front input) out, r237LeftLocatedSlice (r239Front input) out)
