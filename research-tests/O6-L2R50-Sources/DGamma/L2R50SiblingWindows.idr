@@ -143,3 +143,30 @@ returnedFourWithNativeCuts base lives rootFour finalCells = locatePenultimateWit
     installedFour = snd (activeInstalledAtFromCell (fst fixtureDictionaries) 4 (afterFour lives)
       (setFiberLifecycle (freshFiber (anchorComponent True) Root) (Active id EmptyView))
       (root4CheckedActive rootFour) Refl)
+
+||| Root5 has the final empty post-window at the return's own finish.
+export
+0 returnedFiveWithNativeCuts : (base : SiblingRouteBasis) -> (lives : SiblingLives (returnedBoundary base)) ->
+  (0 finalCells : Root45Cells (afterFive lives)) ->
+  WindowAtNativeCuts 5 (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) lives)
+    (appendTransitions (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives)))
+      (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fourLife lives)))
+    (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) lives)
+returnedFiveWithNativeCuts base lives finalCells = locateTerminalWithCuts 5
+  (appendTransitions (appendTransitions (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base)))
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives)))
+    (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (fourLife lives)))
+  (fiveLife lives)
+  (appendNoActorLife (appendNoActorLife (noOutsideParentBeforeLives base 5 apart0)
+    (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (noActorInOnly apart3) (childLife lives)))
+    (noOutsideLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) 5 (noActorInOnly apart4) (fourLife lives)))
+  (snd (root45RosterActivity (afterFive lives) finalCells 5 (There (There (There Here)))))
+  (fst (root45RosterActivity (afterFive lives) finalCells 5 (There (There (There Here)))))
+  where
+    0 apart0 : Not (the Nat 5 = 0)
+    apart0 Refl impossible
+    0 apart3 : Not (the Nat 5 = 3)
+    apart3 Refl impossible
+    0 apart4 : Not (the Nat 5 = 4)
+    apart4 Refl impossible
