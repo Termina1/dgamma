@@ -23,8 +23,6 @@ import DGamma.R221BAInvariantFinal
 import DGamma.R222MacroAdjacentLayout
 import DGamma.R222MacroEndpoint
 import DGamma.R222MacroOccurrence
-import DGamma.R222R221NominalIntegration
-import DGamma.R223ReturnedReplay
 import DGamma.R231Cut16Body
 import DGamma.R231Cut16Sanction
 import DGamma.R232ForcedTailExtension
@@ -43,12 +41,12 @@ import Decidable.Decidable
 ||| selector. Read both reached scalar facts from the old native BA window;
 ||| no conversion or equality of dependent block witnesses is used.
 public export
-0 repairedLayout :
+0 repairedRightPositionLaw :
   (actorBlockTransitionCount repairedRightBlock = actorBlockTransitionCount r221BABlock0,
    (offset : Nat) -> LT offset (actorBlockTransitionCount repairedRightBlock) ->
      renameForward r220PositionSwap (transitionCount (traceBeforeBlock repairedRightBlock) + offset) =
        transitionCount (traceBeforeBlock r221BABlock0) + offset)
-repairedLayout =
+repairedRightPositionLaw =
   adapt repairedRightBlock r221BABlock0
     (Builtin.fst (Builtin.snd (Builtin.snd (Builtin.snd repairedRightNativeRead)))) (Builtin.fst (Builtin.snd (Builtin.snd (Builtin.snd (Builtin.snd repairedRightNativeRead)))))
     (Builtin.fst r221BABlockPositions) (cong S (Builtin.fst (Builtin.snd r221BABlockPositions)))
@@ -77,7 +75,7 @@ export
   transitionCount (traceBeforeBlock (decomposedBlock repairedCutDecomposition 0 (There Here))) + offset
 repairedReachedRead = invert r220PositionSwap (transitionCount (traceBeforeBlock repairedRightBlock))
   (transitionCount (traceBeforeBlock r221BABlock0)) (actorBlockTransitionCount repairedRightBlock)
-  (actorBlockTransitionCount r221BABlock0) repairedLayout
+  (actorBlockTransitionCount r221BABlock0) repairedRightPositionLaw
   where
     0 invert : (permutation : NameBijection Nat) -> (source, target, oldWidth, newWidth : Nat) ->
       (oldWidth = newWidth,
