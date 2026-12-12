@@ -77,3 +77,43 @@ r239OriginalSites {name} {key} {world} {error} {value} nameEq keyEq owner actor 
     slotted2 = r239MeasureSite (appendTransitions (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions))) thirdEdge NoTransitions _
       (appendTransitionsAssociative (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions)) (MoreTransitions thirdEdge NoTransitions)) _
       (r236NativeAppendCount (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions)))
+
+||| Complete returned positions on the actual interpreter output, including
+||| the exact root instance at k+2, not another same-name occurrence.
+public export
+0 r239ReturnedSites : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] []) ->
+  (0 computed : r239ReplaySourceTail nameEq keyEq actor root component input = Just out) ->
+  (R239MeasuredSite (OInsert root Root component) OInsertTag (transitionCount (r239Front input) + 2) (reachedTape out),
+   R239MeasuredSite (LBegin actor) LBeginTag (transitionCount (r239Front input) + 0) (reachedTape out),
+   R239MeasuredSite (LAdvance actor) LFinishTag (transitionCount (r239Front input) + 1) (reachedTape out))
+r239ReturnedSites {name} {key} {world} {error} {value} nameEq keyEq owner actor root component input empty out computed =
+  replace {p = \pair => (R239MeasuredSite (OInsert root Root component) OInsertTag (transitionCount (r239Front input) + 2) (DPair.snd pair),
+      R239MeasuredSite (LBegin actor) LBeginTag (transitionCount (r239Front input) + 0) (DPair.snd pair),
+      R239MeasuredSite (LAdvance actor) LFinishTag (transitionCount (r239Front input) + 1) (DPair.snd pair))}
+    (r239ActualNativeIdentity nameEq keyEq owner actor root component input empty out computed) (slotted2, slotted0, slotted1)
+  where
+    0 firstEdge : Transition (MkSystemState {name} {key} {value} {world} {error} (sourceAmbient input) (sourceRegistry input)) (MkSystemState {name} {key} {value} {world} {error} (sourceAmbient input) (neighborOpenRegistry nameEq actor (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input)) (sourceRegistry input)))
+    firstEdge = beginTransition (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input))
+    0 secondEdge : Transition (MkSystemState {name} {key} {value} {world} {error} (sourceAmbient input) (neighborOpenRegistry nameEq actor (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input)) (sourceRegistry input))) (MkSystemState {name} {key} {value} {world} {error} (sourceAmbient input) (neighborFinishRegistry nameEq actor (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input)) (sourceRegistry input)))
+    secondEdge = Fired nameEq keyEq (LAdvance actor) LFinishTag (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
+    0 thirdEdge : Transition (MkSystemState {name} {key} {value} {world} {error} (sourceAmbient input) (neighborFinishRegistry nameEq actor (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input)) (sourceRegistry input))) (earlyApplicationFinal (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty)))
+    thirdEdge = framedRootNativeEdge nameEq keyEq root component (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
+    0 slotted0 : R239MeasuredSite (transitionAction firstEdge) (transitionTag firstEdge) (transitionCount (r239Front input) + 0)
+      (appendTransitions (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge (MoreTransitions thirdEdge NoTransitions))))
+    slotted0 = r239MeasureSite (r239Front input) firstEdge (MoreTransitions secondEdge (MoreTransitions thirdEdge NoTransitions)) _ Refl _ (sym (plusZeroRightNeutral (transitionCount (r239Front input))))
+    0 slotted1 : R239MeasuredSite (transitionAction secondEdge) (transitionTag secondEdge) (transitionCount (r239Front input) + 1)
+      (appendTransitions (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge (MoreTransitions thirdEdge NoTransitions))))
+    slotted1 = r239MeasureSite (appendTransitions (r239Front input) (MoreTransitions firstEdge NoTransitions)) secondEdge (MoreTransitions thirdEdge NoTransitions) _
+      (appendTransitionsAssociative (r239Front input) (MoreTransitions firstEdge NoTransitions) (MoreTransitions secondEdge (MoreTransitions thirdEdge NoTransitions))) _
+      (r236NativeAppendCount (r239Front input) (MoreTransitions firstEdge NoTransitions))
+    0 slotted2 : R239MeasuredSite (transitionAction thirdEdge) (transitionTag thirdEdge) (transitionCount (r239Front input) + 2)
+      (appendTransitions (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge (MoreTransitions thirdEdge NoTransitions))))
+    slotted2 = r239MeasureSite (appendTransitions (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions))) thirdEdge NoTransitions _
+      (appendTransitionsAssociative (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions)) (MoreTransitions thirdEdge NoTransitions)) _
+      (r236NativeAppendCount (r239Front input) (MoreTransitions firstEdge (MoreTransitions secondEdge NoTransitions)))
