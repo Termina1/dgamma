@@ -73,3 +73,32 @@ r239ActualEndpointAgreement {name} {key} {world} {error} {value} nameEq keyEq ow
       (trans (r239FinishInsertBindings nameEq actor root (foreignToRoot input) component (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input))
         (sourceRegistry input) (sourceRootAbsent input))
         (sym (insertBindingRuntimeBindings nameEq root (freshFiber component Root) (neighborFinishRegistry nameEq actor (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input)) (sourceRegistry input)) absent)))
+
+||| Read one checked original ORetire, reproduce the same lookup on the
+||| other side, then run preservation on the new raw update to seal a real
+||| checked edge and the exact updated ordered state relation.
+public export
+0 r239RetireFromAgreement : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (root : name) ->
+  (left, right, retiredLeft : SystemState name key value world error) -> R239EndpointAgreement left right ->
+  registryWellFormed @{nameEq} @{keyEq} right = True ->
+  checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORetire root) left = Just (ORetireTag, retiredLeft) ->
+  (next : CheckedEarlyApplication name key world error value nameEq keyEq right (ORetire root) ORetireTag **
+    R239EndpointAgreement retiredLeft (earlyApplicationFinal next))
+r239RetireFromAgreement {name} {key} {world} {error} {value} nameEq keyEq root
+  (MkSystemState wl rl) (MkSystemState wr rr) retiredLeft agrees wf original =
+  case retireSuccessView nameEq keyEq root wl rl ORetireTag retiredLeft
+    (checkedActionProjects nameEq keyEq (ORetire root) (MkSystemState wl rl) retiredLeft ORetireTag original) of
+    MkRetireSuccessView oldFiber found => seal oldFiber (trans (sym (r239AgreementLookup nameEq root agrees)) found)
+  where
+    0 seal : (oldFiber : Fiber name key value world error) ->
+      lookupFiber {name} {key} {value} {world} {error} @{nameEq} root rr = Just oldFiber ->
+      (next : CheckedEarlyApplication name key world error value nameEq keyEq (MkSystemState wr rr) (ORetire root) ORetireTag **
+        R239EndpointAgreement (MkSystemState wl (replaceBinding @{nameEq} root (retireFiber oldFiber) rl)) (earlyApplicationFinal next))
+    seal oldFiber found =
+      (MkCheckedEarlyApplication (MkSystemState wr (replaceBinding @{nameEq} root (retireFiber oldFiber) rr))
+        (checkRawAtExactEndpoint nameEq keyEq (ORetire root) ORetireTag (MkSystemState wr rr) _ wf (rewrite found in Refl)) **
+       MkR239EndpointAgreement (sameAmbient agrees)
+         (trans (replaceBindingRuntimeBindings nameEq root (retireFiber oldFiber) rl)
+           (trans (cong (replaceEntries @{nameEq} root (retireFiber oldFiber)) (sameOrderedRows agrees))
+             (sym (replaceBindingRuntimeBindings nameEq root (retireFiber oldFiber) rr)))))
