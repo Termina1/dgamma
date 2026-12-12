@@ -136,3 +136,25 @@ r239ActualRetiringSourceSuccess nameEq keyEq owner actor root component input em
           (cong DPair.fst (r239TwoOneOneIdentity nameEq keyEq (r239Front input) (LBegin actor) (LAdvance actor) (OInsert root Root component) (ORetire root)
         (beginEquation (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input))) (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
         (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) (earlyApplicationChecked next) out)) equivalent))
+
+||| The fourth returned native cell is really after the two-edge neighbor
+||| and the singleton root. This is measured on the computed global tape.
+public export
+0 r239RetiringSuffixReadback : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (olderNext : SystemState name key value world error) ->
+  (original : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (ORetire root) (sourceFinished input) = Just (ORetireTag, olderNext)) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] [ORetire root]) ->
+  (0 computed : r239ReplayRetiringSource nameEq keyEq actor root component input olderNext original = Just out) ->
+  (r236DropNative ((transitionCount (r239Front input) + 2) + 1) (reachedTape out) =
+      (alignedReplayEnd (replayLeft out) ** alignedReplayTrace (replaySuffix out)),
+   transitionCount (alignedReplayTrace (replaySuffix out)) = 1,
+   macroNativeWord (alignedReplayTrace (replaySuffix out)) = [ORetire root])
+r239RetiringSuffixReadback nameEq keyEq owner actor root component input empty olderNext original out computed =
+  (r237SuffixLocatedSlice (r239Front input) out,
+   Builtin.snd (Builtin.snd (r237SegmentWidths out)), alignedReplayExactWord (replaySuffix out))
