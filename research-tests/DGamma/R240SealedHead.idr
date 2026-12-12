@@ -72,3 +72,17 @@ r240LocatedTagAt {name} {key} {world} {error} {value} tape (MkLocatedActionOccur
       r240TagAt (transitionCount earlier) (appendTransitions earlier (MoreTransitions selected later)) = Just (transitionTag selected)
     underPrefix NoTransitions selected later = Refl
     underPrefix (MoreTransitions head tail) selected later = underPrefix tail selected later
+
+||| Same coordinate on the same tape gives the same tag, even with repeated
+||| action names and LAdvance's multiple rules.
+export
+0 r240SameOrdinalTag :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  {la, ra : Action name key value world error} ->
+  (tape : Transitions first last) -> (left : LocatedActionOccurrence la tape) -> (right : LocatedActionOccurrence ra tape) ->
+  locatedActionOrdinal left = locatedActionOrdinal right ->
+  transitionTag (locatedTransition left) = transitionTag (locatedTransition right)
+r240SameOrdinalTag tape left right index = justInjective
+  (trans (sym (r240LocatedTagAt tape left))
+    (trans (cong (\position => r240TagAt position tape) index) (r240LocatedTagAt tape right)))
