@@ -147,3 +147,45 @@ placementOnSiblingExtension base left right = case observeSiblingLives left (ori
   (childCells, fourFrame, fiveCells) => placementThroughRoutedRoots (originalRelease base) (returnedRelease base) (returnedRoster base)
     (childLife left) (childLife right) (fourLife left) (fourLife right) (fiveLife left) (fiveLife right)
     childCells fourFrame fiveCells
+
+||| One continuation result: endpoint and both withdrawals read out
+||| together with the generation tree for that same produced endpoint.
+export
+0 siblingExtensionEndpoint : (base : SiblingRouteBasis) ->
+  (left : SiblingLives (originalBoundary base)) -> (right : SiblingLives (returnedBoundary base)) ->
+  (relation : CanonicalEndpointRelation Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) **
+    (endpointWithdrawnNames relation = [], endpointWithdrawnGenerations relation = [],
+     CanonicalRegistrationCorrespondence
+       (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left)
+       (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right)
+       (endpointWithdrawnGenerations relation)))
+siblingExtensionEndpoint base left right = case observeSiblingLives left (originalBoundaryCells base) of
+  (_, _, originalCells) => case observeSiblingLives right (returnedBoundaryCells base) of
+    (_, _, returnedCells) => fromLookups (root45EndpointRelation originalCells returnedCells)
+  where
+    0 fromLookups : (0 exact : RegistryExtensional Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (afterFive left) (afterFive right)) ->
+      (relation : CanonicalEndpointRelation Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) **
+        (endpointWithdrawnNames relation = [], endpointWithdrawnGenerations relation = [],
+         CanonicalRegistrationCorrespondence
+           (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left)
+           (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right)
+           (endpointWithdrawnGenerations relation)))
+    fromLookups agreement =
+      (extensionalCanonicalEndpoint (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) agreement **
+        certify (extensionalWithdrawalLists (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) agreement))
+      where
+        0 certify :
+          (endpointWithdrawnNames (extensionalCanonicalEndpoint (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) agreement) = [],
+           endpointWithdrawnGenerations (extensionalCanonicalEndpoint (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) agreement) = []) ->
+          (endpointWithdrawnNames (extensionalCanonicalEndpoint (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) agreement) = [],
+           endpointWithdrawnGenerations (extensionalCanonicalEndpoint (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) agreement) = [],
+           CanonicalRegistrationCorrespondence
+             (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left)
+             (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right)
+             (endpointWithdrawnGenerations (extensionalCanonicalEndpoint (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) (afterFive right) agreement)))
+        certify (namesEmpty, generationsEmpty) = (namesEmpty, generationsEmpty,
+          replace {p = \removed => CanonicalRegistrationCorrespondence
+            (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease base))) left)
+            (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease base))) right) removed}
+          (sym generationsEmpty) (generationTreeAcrossLiveRoutes siblingPrefix (originalRelease base) (returnedRelease base)
+            (childLife left) (childLife right) (fourLife left) (fourLife right) (fiveLife left) (fiveLife right)))
