@@ -177,3 +177,9 @@ public export
 r44ActualOriginalLives = MkSiblingLives (earlyApplicationFinal originalNeutralFinish)
   (DPair.fst originalRoot4Life) (DPair.fst originalRoot5Life)
   originalNeutralPair (DPair.snd originalRoot4Life) (DPair.snd originalRoot5Life)
+
+||| The returned family argument uses all three lives on R44's own
+||| path. The earlier original argument has a different release route.
+public export
+0 r44ActualReturnedLives : SiblingLives (returnedBoundary r44SiblingBasis)
+r44ActualReturnedLives = r44AfterActualChild (DPair.snd canonicalRoot4Life) (DPair.snd canonicalRoot5Life)
