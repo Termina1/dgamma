@@ -65,3 +65,25 @@ r239TwoOneOneSuccess nameEq keyEq front beginAct finishAct rootAct retireAct ope
     (AlignedStep rootAct OInsertTag rootCheck NoTransitions AlignedEnd)
     (AlignedStep retireAct ORetireTag retireCheck NoTransitions AlignedEnd) Refl Refl Refl of
       (out ** (computed, _, _, _)) => (out ** computed)
+
+||| The four reference edges use the exact same dictionaries as the actual
+||| three calls. Identify dependent endpoint and physical tape together.
+public export
+0 r239TwoOneOneIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, cut, opened, finished, inserted, finalState : SystemState name key value world error} ->
+  (front : Transitions first cut) -> (beginAct, finishAct, rootAct, retireAct : Action name key value world error) ->
+  (openCheck : checkedApplyAction @{nameEq} @{keyEq} beginAct cut = Just (LBeginTag, opened)) ->
+  (finishCheck : checkedApplyAction @{nameEq} @{keyEq} finishAct opened = Just (LFinishTag, finished)) ->
+  (rootCheck : checkedApplyAction @{nameEq} @{keyEq} rootAct finished = Just (OInsertTag, inserted)) ->
+  (retireCheck : checkedApplyAction @{nameEq} @{keyEq} retireAct inserted = Just (ORetireTag, finalState)) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq front [beginAct, finishAct] [rootAct] [retireAct]) ->
+  the (end : SystemState name key value world error ** Transitions first end)
+    (finalState ** appendTransitions front (MoreTransitions (Fired nameEq keyEq beginAct LBeginTag openCheck) (MoreTransitions (Fired nameEq keyEq finishAct LFinishTag finishCheck) (MoreTransitions (Fired nameEq keyEq rootAct OInsertTag rootCheck) (MoreTransitions (Fired nameEq keyEq retireAct ORetireTag retireCheck) NoTransitions))))) =
+  (alignedReplayEnd (replaySuffix out) ** reachedTape out)
+r239TwoOneOneIdentity nameEq keyEq front beginAct finishAct rootAct retireAct openCheck finishCheck rootCheck retireCheck out =
+  r237SegmentedAssemblyIdentity nameEq keyEq front out (MoreTransitions (Fired nameEq keyEq beginAct LBeginTag openCheck) (MoreTransitions (Fired nameEq keyEq finishAct LFinishTag finishCheck) (MoreTransitions (Fired nameEq keyEq rootAct OInsertTag rootCheck) (MoreTransitions (Fired nameEq keyEq retireAct ORetireTag retireCheck) NoTransitions))))
+    (AlignedStep beginAct LBeginTag openCheck _
+      (AlignedStep finishAct LFinishTag finishCheck _
+        (AlignedStep rootAct OInsertTag rootCheck _
+          (AlignedStep retireAct ORetireTag retireCheck NoTransitions AlignedEnd)))) Refl _ Refl
