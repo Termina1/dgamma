@@ -45,3 +45,13 @@ r240SealedHead nameEq keyEq old rest NoTransitions seal =
   case o19SealedActionWord nameEq keyEq seal of Refl impossible
 r240SealedHead nameEq keyEq old rest (MoreTransitions {middle = next} edge remaining) seal =
   MkR240SuffixHead next edge remaining Refl (fst (consInjective (o19SealedActionWord nameEq keyEq seal)))
+
+||| Read one actual rule tag at a physical ordinal, independently of labels.
+export
+0 r240TagAt :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  Nat -> Transitions first last -> Maybe RuleTag
+r240TagAt _ NoTransitions = Nothing
+r240TagAt Z (MoreTransitions edge _) = Just (transitionTag edge)
+r240TagAt (S i) (MoreTransitions _ rest) = r240TagAt i rest
