@@ -63,3 +63,25 @@ r237ReplaySegments nameEq keyEq cut originalFront rightRequests leftRequests suf
         Just suffix => Just (MkSegmentedReplay right left suffix
           (appendTransitions originalFront (appendTransitions (alignedReplayTrace right)
             (appendTransitions (alignedReplayTrace left) (alignedReplayTrace suffix)))) Refl)
+
+||| Select the two complete source words. The only supplied permutation is
+||| the candidate name map; no reached state, reference, or target license
+||| is an input. An illegal requested schedule simply fails.
+public export
+r237ReplaySelected : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {leftActor, rightActor : name} ->
+  {0 first, end : SystemState name key value world error} -> {0 source : Transitions first end} ->
+  (left : LocatedOpenEpisodeBlock name key world error value nameEq keyEq leftActor source) ->
+  (right : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightActor source) ->
+  (0 order : BlockBefore name key world error value nameEq keyEq source leftActor rightActor left right) ->
+  (0 adjacent : transitionCount (betweenBlocks order) = 0) ->
+  (rho : NameBijection name) ->
+  Maybe (SegmentedReplay name key world error value nameEq keyEq (traceBeforeBlock left)
+    (map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock right)))
+    (map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock left)))
+    (macroNativeWord (traceAfterBlock right)))
+r237ReplaySelected nameEq keyEq left right order adjacent rho =
+  r237ReplaySegments nameEq keyEq (blockPreStart left) (traceBeforeBlock left)
+    (map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock right)))
+    (map (macroRenameAction (renameForward rho)) (macroNativeWord (r237CompleteBlock left)))
+    (macroNativeWord (traceAfterBlock right))
