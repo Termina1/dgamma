@@ -59,3 +59,10 @@ public export
 publishingRoot : Bool -> Component Bool (\_ => Unit) Unit String
 publishingRoot key = MkComponent (MkCoeffectSpec [] UniqueNil)
   (publisherSpec key) [publishingStep key]
+
+||| The installed value at the declared key is actually present.
+public export
+0 publisherTableHasKey : (key : Bool) ->
+  lookupBinding @{the (DecEq Bool) %search} key (ownedValues (publisherTable key)) = Just ()
+publisherTableHasKey False = Refl
+publisherTableHasKey True = Refl
