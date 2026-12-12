@@ -55,3 +55,30 @@ r239TwoThenOneSuccess {name} {key} {world} {error} {value} nameEq keyEq {cut} {o
     (AlignedStep beginAct LBeginTag openCheck _ (AlignedStep finishAct LFinishTag finishCheck NoTransitions AlignedEnd))
     (AlignedStep rootAct OInsertTag rootCheck NoTransitions AlignedEnd) AlignedEnd Refl Refl Refl of
       (out ** (computed, rightEnd, _, end)) => (out ** (computed, rightEnd, end))
+
+||| The complete dependent tape matches the three licensed cells including
+||| their tags, not merely the request word. Both arms are explicitly aligned
+||| with the same literal dictionaries, and the original frame is shared.
+public export
+0 r239TwoThenOneIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, cut, opened, finished, finalState : SystemState name key value world error} ->
+  (front : Transitions first cut) -> {beginAct, finishAct, rootAct : Action name key value world error} ->
+  (openCheck : checkedApplyAction @{nameEq} @{keyEq} beginAct cut = Just (LBeginTag, opened)) ->
+  (finishCheck : checkedApplyAction @{nameEq} @{keyEq} finishAct opened = Just (LFinishTag, finished)) ->
+  (rootCheck : checkedApplyAction @{nameEq} @{keyEq} rootAct finished = Just (OInsertTag, finalState)) ->
+  (out : SegmentedReplay name key world error value nameEq keyEq front [beginAct, finishAct] [rootAct] []) ->
+  the (end : SystemState name key value world error ** Transitions first end)
+    (finalState ** appendTransitions front
+      (MoreTransitions (Fired nameEq keyEq beginAct LBeginTag openCheck)
+        (MoreTransitions (Fired nameEq keyEq finishAct LFinishTag finishCheck)
+          (MoreTransitions (Fired nameEq keyEq rootAct OInsertTag rootCheck) NoTransitions)))) =
+    (alignedReplayEnd (replaySuffix out) ** reachedTape out)
+r239TwoThenOneIdentity nameEq keyEq front {beginAct} {finishAct} {rootAct} openCheck finishCheck rootCheck out =
+  r237SegmentedAssemblyIdentity nameEq keyEq front out
+    (MoreTransitions (Fired nameEq keyEq beginAct LBeginTag openCheck)
+      (MoreTransitions (Fired nameEq keyEq finishAct LFinishTag finishCheck)
+        (MoreTransitions (Fired nameEq keyEq rootAct OInsertTag rootCheck) NoTransitions)))
+    (AlignedStep beginAct LBeginTag openCheck _
+      (AlignedStep finishAct LFinishTag finishCheck _
+        (AlignedStep rootAct OInsertTag rootCheck NoTransitions AlignedEnd))) Refl _ Refl
