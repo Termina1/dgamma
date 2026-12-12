@@ -133,3 +133,71 @@ l3r2SharedWithdrawalDisposition {name} {key} {world} {error} {value} nameEq keyE
                     rightFiber rightFound rightRetired rightInactive rightEmpty
                     (MkRegistrationGeneration (renameForward (expectedBridgeBijection inputs) actor) rightBirth)
                     rightCurrent rightDiscarded))))
+
+||| Complete production endpoint equivalence through the original canonical
+||| and replay chain, now permitting overlapping omissions. Only the shared
+||| present ones require actual FIRST selection on their respective originals.
+public export
+0 l3r2FirstSelectedEndpoint :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, leftFinal, rightFinal, replayedLeftFinal :
+    SystemState name key value world error} ->
+  (leftTrace : Transitions initial leftFinal) ->
+  (rightTrace : Transitions initial rightFinal) ->
+  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace
+    rightTrace) ->
+  (leftCapital : IndependentCanonicalSchedule name key world error value protocol
+    nameEq keyEq leftTrace) ->
+  (rightCapital : IndependentCanonicalSchedule name key world error value protocol
+    nameEq keyEq rightTrace) ->
+  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->
+  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->
+  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq
+    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->
+  (0 scanner : AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq
+    leftTrace rightTrace sameInputs leftCapital rightCapital) ->
+  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->
+  (0 replayedSpine : RelationalReplayCorrespondence name key world error value
+    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace) ->
+  (replay : RelationalReplayEndpoint name key world error value nameEq keyEq
+    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal) ->
+  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world
+    error value (canonicalTrace (canonicalSchedule leftCapital))
+      replayedLeftTrace) ->
+  (bridge : ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq
+    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace
+      replayedOccurrences rightCapital) ->
+  (0 firstShared : SharedPresentFirstSelection sameInputs leftCapital rightCapital) ->
+  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq
+    keyEq (generatedRegistrationTree sameInputs)
+    (currentNameBijection (endpointRenaming sameInputs))
+l3r2FirstSelectedEndpoint {name} {key} {world} {error} {value}
+  nameEq keyEq protocol leftTrace rightTrace sameInputs leftCapital rightCapital
+  leftUnique rightUnique leftRightGeneratedMatched scanner replayedLeftTrace replayedSpine
+  replay replayedOccurrences bridge firstShared =
+    MkSystemEquivalentByRenamingModuloVestigial
+      (l3r1OuterAmbient {name} {key} {world} {error} {value} {sameInputs} {leftCapital} {rightCapital} replay bridge)
+      (l3r1OuterTableLookup {name} {key} {world} {error} {value} {sameInputs} {leftCapital} {rightCapital} replay bridge)
+      (\actor => choose actor
+        (isElem @{nameEq} actor (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule leftCapital))))
+        (isElem @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor)
+          (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule rightCapital)))))
+  where
+    0 choose : (actor : name) ->
+      Dec (Elem actor (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule leftCapital)))) ->
+      Dec (Elem (renameForward (expectedBridgeBijection sameInputs) actor)
+        (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule rightCapital)))) ->
+      EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+        (generatedRegistrationTree sameInputs) (expectedBridgeBijection sameInputs) actor
+    choose actor (Yes leftIn) (Yes rightIn) =
+      l3r2SharedWithdrawalDisposition nameEq keyEq protocol leftTrace rightTrace sameInputs leftCapital rightCapital
+        leftUnique rightUnique scanner firstShared actor leftIn rightIn
+    choose actor (Yes leftIn) (No rightOut) =
+      fst (l3r1UnilateralEndpointDisposition {sameInputs} {leftCapital} {rightCapital} replay bridge actor) leftIn rightOut
+    choose actor (No leftOut) (Yes rightIn) =
+      snd (l3r1UnilateralEndpointDisposition {sameInputs} {leftCapital} {rightCapital} replay bridge actor) leftOut rightIn
+    choose actor (No leftOut) (No rightOut) =
+      MkEndpointFiberRelatedModuloVestigial (Left
+        (l3r1OutsideBothControls {sameInputs} {leftCapital} {rightCapital} replay bridge actor leftOut rightOut))
