@@ -148,3 +148,54 @@ l3r1OuterAmbient {leftCapital} {rightCapital} replay bridge =
     (trans (ambientExact (replayedEffects replay))
       (trans (replayBridgeAmbient bridge)
         (sym (ambientExact (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule rightCapital)))))))
+
+||| Track this requested key through the exact ordered bindings on the
+||| same-name effect legs and the sealed bridge's pointwise lookup step.
+||| Nothing here equates whole effect-table functions or registry order.
+export
+0 l3r1OuterTableLookup :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, leftFinal, rightFinal, replayedFinal : SystemState name key value world error} ->
+  {left : Transitions initial leftFinal} -> {right : Transitions initial rightFinal} ->
+  {sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right} ->
+  {leftCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left} ->
+  {rightCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right} ->
+  {replayedTrace : Transitions initial replayedFinal} ->
+  {occurrences : ActionRegistrationReplayCorrespondence name key world error value
+    (canonicalTrace (canonicalSchedule leftCapital)) replayedTrace} ->
+  (replay : RelationalReplayEndpoint name key world error value nameEq keyEq
+    (canonicalFinal (canonicalSchedule leftCapital)) replayedFinal) ->
+  (bridge : ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq
+    left right sameInputs leftCapital replayedTrace occurrences rightCapital) ->
+  (selected : name) ->
+  (wanted : key) ->
+  lookupBinding {key = key} {value = value} @{keyEq} wanted
+    (effectTables (projectEffectState @{nameEq} leftFinal) selected) =
+  lookupBinding {key = key} {value = value} @{keyEq} wanted
+    (effectTables (projectEffectState @{nameEq} rightFinal)
+      (renameForward (expectedBridgeBijection sameInputs) selected))
+l3r1OuterTableLookup {key} {value} {nameEq} {keyEq} {leftFinal} {rightFinal} {replayedFinal}
+  {sameInputs} {leftCapital} {rightCapital} replay bridge selected wanted =
+    trans
+      (readOrdered (effectTables (projectEffectState @{nameEq} leftFinal) selected)
+        (effectTables (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule leftCapital))) selected)
+        (tablesExact (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule leftCapital))) selected))
+      (trans
+        (readOrdered (effectTables (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule leftCapital))) selected)
+          (effectTables (projectEffectState @{nameEq} replayedFinal) selected)
+          (tablesExact (replayedEffects replay) selected))
+        (trans (replayBridgeTables bridge selected wanted)
+          (sym (readOrdered
+            (effectTables (projectEffectState @{nameEq} rightFinal)
+              (renameForward (expectedBridgeBijection sameInputs) selected))
+            (effectTables (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule rightCapital)))
+              (renameForward (expectedBridgeBijection sameInputs) selected))
+            (tablesExact (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule rightCapital)))
+              (renameForward (expectedBridgeBijection sameInputs) selected))))))
+  where
+    0 readOrdered : (a, b : CoeffectContext key value) -> bindings a = bindings b ->
+      lookupBinding @{keyEq} wanted a = lookupBinding @{keyEq} wanted b
+    readOrdered (MkCoeffectContext sourceRows _) (MkCoeffectContext targetRows _) same =
+      cong (lookupEntries @{keyEq} wanted) same
