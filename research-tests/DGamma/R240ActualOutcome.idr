@@ -34,3 +34,17 @@ record R240ReachedSites
   reachedBeginSite : R239MeasuredSite (LBegin actor) LBeginTag cut tape
   reachedFinishSite : R239MeasuredSite (LAdvance actor) LFinishTag (cut + 1) tape
   reachedRootSite : R239MeasuredSite (OInsert root Root component) OInsertTag (cut + 2) tape
+
+||| Measure a physical split, certifying both that cell's action and tag.
+export
+0 r240MeasureLabelled :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, first, next, final : SystemState name key value world error} ->
+  (tape : Transitions initial final) -> (front : Transitions initial first) ->
+  (edge : Transition first next) -> (rest : Transitions next final) ->
+  appendTransitions front (MoreTransitions edge rest) = tape ->
+  {action : Action name key value world error} -> {tag : RuleTag} -> {ordinal : Nat} ->
+  transitionAction edge = action -> transitionTag edge = tag -> transitionCount front = ordinal ->
+  R239MeasuredSite action tag ordinal tape
+r240MeasureLabelled {first} {next} tape front edge rest split label rule measured =
+  MkR239MeasuredSite (MkLocatedActionOccurrence first next front edge rest label split) measured rule
