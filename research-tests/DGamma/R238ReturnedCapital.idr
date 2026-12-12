@@ -54,3 +54,15 @@ r238R214ReturnedInvariant = replace
   {p = \target => ReplayInvariantBundle Nat ToyKey ToyRuntime String ToyValue
     r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (DPair.snd target)}
   r238R214WholeTapeIdentity r221BAReplayInvariantBundle
+
+||| The complete nominal decomposition, including native order, disjoint
+||| ranges and coverage, holds on the actual R223 returned tape.
+public export
+0 r238R214ReturnedWindows : ActorBlockDecomposition Nat ToyKey ToyRuntime String ToyValue
+  (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) [0,4]
+  (alignedReplayTrace (returnedReplay r223R214DisciplinedReplay))
+r238R214ReturnedWindows = replace
+  {p = \target => ActorBlockDecomposition Nat ToyKey ToyRuntime String ToyValue
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) [0,4] (DPair.snd target)}
+  r238R214WholeTapeIdentity
+  (MkActorBlockDecomposition r221BABlockFor r221BABlocksOrdered r221BABlockRangesDisjoint r221BALifecycleCoverage)
