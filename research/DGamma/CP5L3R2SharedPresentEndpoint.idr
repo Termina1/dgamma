@@ -54,3 +54,82 @@ SharedPresentFirstSelection {name} {key} {world} {error} {value} {nameEq} {leftF
       (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule rightCapital))) ->
       Elem (MkRegistrationGeneration (renameForward (expectedBridgeBijection inputs) actor) birth)
         (l3r1FirstDeletionGenerations (reductionDeletionDerivation (capitalReduction rightCapital)))))
+
+||| All four *original* lookup cells at a shared withdrawn name. In the
+||| both-present cell, each accepted scanner certifies its own discarded
+||| stamp. First-step membership is used only there; absence elsewhere is
+||| observed on the original endpoints, never inferred from canonical absence.
+public export
+0 l3r2SharedWithdrawalDisposition :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, leftFinal, rightFinal : SystemState name key value world error} ->
+  (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (leftCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (rightCapital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  (0 uniqueLeft : UniqueRawNameInsertions name key world error value nameEq keyEq left) ->
+  (0 uniqueRight : UniqueRawNameInsertions name key world error value nameEq keyEq right) ->
+  (0 scanner : AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq
+    left right inputs leftCapital rightCapital) ->
+  (0 firstShared : SharedPresentFirstSelection inputs leftCapital rightCapital) ->
+  (actor : name) ->
+  (0 leftIn : Elem actor (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule leftCapital)))) ->
+  (0 rightIn : Elem (renameForward (expectedBridgeBijection inputs) actor)
+    (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule rightCapital)))) ->
+  EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+    (generatedRegistrationTree inputs) (expectedBridgeBijection inputs) actor
+l3r2SharedWithdrawalDisposition {name} {key} {world} {error} {value} nameEq keyEq protocol
+  {leftFinal} {rightFinal} left right inputs leftCapital rightCapital uniqueLeft uniqueRight scanner
+  firstShared actor leftIn rightIn =
+    observe (endpointNamesWithdrawn (canonicalEndpoint (canonicalSchedule leftCapital)) actor leftIn)
+      (endpointNamesWithdrawn (canonicalEndpoint (canonicalSchedule rightCapital))
+        (renameForward (expectedBridgeBijection inputs) actor) rightIn)
+  where
+    0 missing : {leftRow, rightRow : Maybe (Fiber name key value world error)} ->
+      leftRow = Nothing -> rightRow = Nothing -> MaybeFiberRelatedBy (expectedBridgeBijection inputs) leftRow rightRow
+    missing Refl Refl = RenamedAbsent
+
+    0 observe :
+      WithdrawnNameResult nameEq actor leftFinal (canonicalFinal (canonicalSchedule leftCapital)) ->
+      WithdrawnNameResult nameEq (renameForward (expectedBridgeBijection inputs) actor)
+        rightFinal (canonicalFinal (canonicalSchedule rightCapital)) ->
+      EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+        (generatedRegistrationTree inputs) (expectedBridgeBijection inputs) actor
+    observe (NameAlreadyAbsent leftAbsent _) (NameAlreadyAbsent rightAbsent _) =
+      MkEndpointFiberRelatedModuloVestigial (Left (missing leftAbsent rightAbsent))
+    observe (VestigialNameWithdrawn leftFiber leftFound _ _ _ _) (NameAlreadyAbsent rightAbsent _) =
+      MkEndpointFiberRelatedModuloVestigial (Right (Left
+        (l3r1PresentLeftAtMissingRight name key world error value nameEq keyEq left right inputs
+          (replayAligned (chainReplayCapital (capitalPremises leftCapital)))
+          (replayAligned (chainReplayCapital (capitalPremises rightCapital)))
+          (replayInitialEmpty (chainReplayCapital (capitalPremises leftCapital)))
+          actor leftFiber leftFound rightAbsent, rightAbsent)))
+    observe (NameAlreadyAbsent leftAbsent _) (VestigialNameWithdrawn rightFiber rightFound _ _ _ _) =
+      MkEndpointFiberRelatedModuloVestigial (Right (Right (Left
+        (leftAbsent, l3r1PresentRightAtMissingLeft name key world error value nameEq keyEq left right inputs
+          (replayAligned (chainReplayCapital (capitalPremises leftCapital)))
+          (replayAligned (chainReplayCapital (capitalPremises rightCapital)))
+          (replayInitialEmpty (chainReplayCapital (capitalPremises rightCapital)))
+          actor rightFiber rightFound leftAbsent))))
+    observe (VestigialNameWithdrawn leftFiber leftFound leftRetired leftInactive leftEmpty _)
+      (VestigialNameWithdrawn rightFiber rightFound rightRetired rightInactive rightEmpty _) =
+        case l3r1LeftPresentAtDiscardedBirth name key world error value nameEq keyEq protocol left right inputs
+          leftCapital rightCapital scanner uniqueLeft actor leftIn leftFiber leftFound of
+          (leftBirth ** (leftCurrent, leftDiscarded)) =>
+            case l3r1RightPresentAtDiscardedBirth name key world error value nameEq keyEq protocol left right inputs
+              leftCapital rightCapital scanner uniqueRight (renameForward (expectedBridgeBijection inputs) actor)
+                rightIn rightFiber rightFound of
+              (rightBirth ** (rightCurrent, rightDiscarded)) =>
+                MkEndpointFiberRelatedModuloVestigial (Right (Right (Right
+                  (l3r2FirstSelectedOriginalPacket nameEq keyEq protocol left leftCapital uniqueLeft actor leftIn
+                    (fst (firstShared actor leftIn rightIn leftFiber rightFiber leftFound rightFound))
+                    leftFiber leftFound leftRetired leftInactive leftEmpty
+                    (MkRegistrationGeneration actor leftBirth) leftCurrent leftDiscarded,
+                   l3r2FirstSelectedOriginalPacket nameEq keyEq protocol right rightCapital uniqueRight
+                    (renameForward (expectedBridgeBijection inputs) actor) rightIn
+                    (snd (firstShared actor leftIn rightIn leftFiber rightFiber leftFound rightFound))
+                    rightFiber rightFound rightRetired rightInactive rightEmpty
+                    (MkRegistrationGeneration (renameForward (expectedBridgeBijection inputs) actor) rightBirth)
+                    rightCurrent rightDiscarded))))
