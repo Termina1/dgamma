@@ -43,3 +43,23 @@ r239OriginalBeginView nameEq keyEq owner actor root component input =
     (foreignToOwner input) (foreignToRoot input) component (sourceAmbient input) (sourceRegistry input)
     (sourceCoreHead input) (sourceCoreTail input) (sourceCoreAligned input) (sourceRootAbsent input)
     (sourceRootChecked input) (sourceForced input) (sourceOpening input))
+
+||| Derive the three alternative native cells from the original forced
+||| singleton and the observed original empty reader, not from replay.
+public export
+0 r239LicenseFromSource : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = [] ->
+  EmptyNeighborRun name key world error value nameEq keyEq root actor component
+    (sourceAmbient input) (sourceRegistry input)
+    (MkSystemState (sourceAmbient input) (insertBinding @{nameEq} root (freshFiber component Root)
+      (sourceRegistry input) (sourceRootAbsent input))) (sourceOpened input) (sourceFinished input)
+    (Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input)) (sourceOpening input)
+    (r239OriginalBeginView nameEq keyEq owner actor root component input) (sourceFinish input)
+r239LicenseFromSource nameEq keyEq owner actor root component input empty =
+  emptyNeighborCompleteNative nameEq keyEq root actor component (sourceAmbient input) (sourceRegistry input)
+    (Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input))
+    (sourceOpening input) (r239OriginalBeginView nameEq keyEq owner actor root component input)
+    (sourceFinish input) (foreignToRoot input) empty
