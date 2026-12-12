@@ -39,3 +39,13 @@ export
   transitionCount (appendTransitions frontTape tailTape) = transitionCount frontTape + transitionCount tailTape
 r236NativeAppendCount NoTransitions tailTape = Refl
 r236NativeAppendCount (MoreTransitions _ rest) tailTape = cong S (r236NativeAppendCount rest tailTape)
+
+||| Reading the length of a real front tape recovers that exact tape.
+export
+0 r236NativeTakenAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, b, z : SystemState name key value world error} ->
+  (frontTape : Transitions a b) -> (tailTape : Transitions b z) ->
+  r236TakeNative (transitionCount frontTape) (appendTransitions frontTape tailTape) = (b ** frontTape)
+r236NativeTakenAppend NoTransitions tailTape = Refl
+r236NativeTakenAppend (MoreTransitions step rest) tailTape =
+  rewrite r236NativeTakenAppend rest tailTape in Refl
