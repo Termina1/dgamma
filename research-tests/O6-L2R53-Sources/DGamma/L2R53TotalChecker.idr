@@ -92,3 +92,20 @@ public export
 traceActorTablesTotal ne ke NoTransitions = True
 traceActorTablesTotal ne ke (MoreTransitions edge rest) =
   checkedActorTable ne ke edge && traceActorTablesTotal ne ke rest
+
+||| The finite check reflects the intended CP3 Type, not a surrogate model.
+public export
+0 traceActorTablesSound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  {first, last : SystemState name key value world error} ->
+  (trace : Transitions first last) -> traceActorTablesTotal ne ke trace = True ->
+  TraceComponentsTotal ne ke trace
+traceActorTablesSound ne ke NoTransitions _ = TraceComponentsTotalEnd
+traceActorTablesSound ne ke (MoreTransitions edge rest) checked =
+  case trueConjunction (checkedActorTable ne ke edge) (traceActorTablesTotal ne ke rest) checked of
+    (edgeChecked, restChecked) => TraceComponentsTotalStep edge rest
+      (checkedActorTableSound ne ke edge edgeChecked) (traceActorTablesSound ne ke rest restChecked)
+  where
+  0 trueConjunction : (head, remaining : Bool) -> head && remaining = True -> (head = True, remaining = True)
+  trueConjunction True remaining evidence = (Refl, evidence)
+  trueConjunction False _ Refl impossible
