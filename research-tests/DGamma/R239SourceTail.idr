@@ -55,3 +55,13 @@ record R239SourceTail
   sourceFinish : checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) sourceOpened = Just (LFinishTag, sourceFinished)
   0 foreignToOwner : Not (actor = owner)
   0 foreignToRoot : Not (actor = root)
+
+||| The retained frame is the literal source earlier tape and owner core.
+public export
+r239Front : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner, actor, root : name} ->
+  {component : Component key value world error} ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  Transitions (sourceFirst input) (MkSystemState (sourceAmbient input) (sourceRegistry input))
+r239Front input = appendTransitions (sourceEarlier input)
+  (MoreTransitions (sourceCoreHead input) (sourceCoreTail input))
