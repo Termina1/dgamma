@@ -45,3 +45,53 @@ public export
 0 R236Clip16Pick : Type
 R236Clip16Pick = OriginalPairReselection Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
   (the (DecEq ToyKey) %search) 4 0 (licensedTrace r213PairPlan) cut16NominalDecomposition
+
+||| Read the actual promoted member bands. The cross-run prefix equation
+||| uses the certified literal AB/BA prefix, not equality from cut lengths.
+export
+0 r236PickedBands : (picked : R236Clip16Pick) ->
+  (the (cut : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions (r213PairCut 0) cut)
+     (blockPreStart (decomposedBlock (reselected picked) 4 Here) ** traceBeforeBlock (decomposedBlock (reselected picked) 4 Here)) =
+     (blockPreStart r221BABlock0 ** traceBeforeBlock r221BABlock0),
+   (transitionCount (traceBeforeBlock (decomposedBlock (reselected picked) 4 Here)) = 2,
+    actorBlockTransitionCount (decomposedBlock (reselected picked) 4 Here) = 8),
+   (transitionCount (traceBeforeBlock (decomposedBlock (reselected picked) 0 (There Here))) = 10,
+    actorBlockTransitionCount (decomposedBlock (reselected picked) 0 (There Here)) = 8),
+   transitionCount (traceAfterBlock (decomposedBlock (reselected picked) 0 (There Here))) = 0)
+r236PickedBands picked = attach
+  (decomposedBlock (reselected picked) 4 Here) (decomposedBlock (reselected picked) 0 (There Here))
+  r213PairLeftBlock cut16RightBlock r221BABlock0 (r236DisposalLeftGeometry picked) r233SharedOpeningPrefix r233SourceLeftCuts
+  (r236SameOpeningCount (decomposedBlock (reselected picked) 0 (There Here)) cut16RightBlock)
+  (advancedWidth picked) (advancedSuffix picked)
+  (Builtin.fst cut16RightBoundary, Builtin.fst (Builtin.snd cut16RightBoundary), Builtin.fst (Builtin.snd (Builtin.snd cut16RightBoundary)))
+  where
+    0 attach : {first, z, y : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      {source : Transitions first z} -> {reached : Transitions first y} ->
+      (abLeft : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 4 source) ->
+      (abRight : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 source) ->
+      (priorLeft : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 4 source) ->
+      (priorRight : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 source) ->
+      (baRight : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 reached) ->
+      (the (cut : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions first cut)
+         (blockPreStart abLeft ** traceBeforeBlock abLeft) = (blockPreStart priorLeft ** traceBeforeBlock priorLeft),
+       the (s : SystemState Nat ToyKey ToyValue ToyRuntime String ** t : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions s t)
+         (blockStart abLeft ** blockEnd abLeft ** blockBody abLeft) = (blockStart priorLeft ** blockEnd priorLeft ** blockBody priorLeft)) ->
+      (the (cut : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions first cut)
+         (blockPreStart priorLeft ** traceBeforeBlock priorLeft) = (blockPreStart baRight ** traceBeforeBlock baRight)) ->
+      (transitionCount (traceBeforeBlock priorLeft) = 2, actorBlockTransitionCount priorLeft = 8) ->
+      transitionCount (traceBeforeBlock abRight) = transitionCount (traceBeforeBlock priorRight) ->
+      actorBlockTransitionCount abRight = actorBlockTransitionCount priorRight + 2 ->
+      transitionCount (traceAfterBlock priorRight) = S (S (transitionCount (traceAfterBlock abRight))) ->
+      (transitionCount (traceBeforeBlock priorRight) = 10, actorBlockTransitionCount priorRight = 6,
+       transitionCount (traceAfterBlock priorRight) = 2) ->
+      (the (cut : SystemState Nat ToyKey ToyValue ToyRuntime String ** Transitions first cut)
+         (blockPreStart abLeft ** traceBeforeBlock abLeft) = (blockPreStart baRight ** traceBeforeBlock baRight),
+       (transitionCount (traceBeforeBlock abLeft) = 2, actorBlockTransitionCount abLeft = 8),
+       (transitionCount (traceBeforeBlock abRight) = 10, actorBlockTransitionCount abRight = 8),
+       transitionCount (traceAfterBlock abRight) = 0)
+    attach abLeft abRight priorLeft priorRight baRight (pre, body) shared (leftCut, leftWidth) rightCut grew shrank (rightStart, rightWidth, oldTail) =
+      (trans pre shared,
+       (trans (cong (\slice => transitionCount (DPair.snd slice)) pre) leftCut,
+        trans (cong (\slice => S (transitionCount (DPair.snd (DPair.snd slice)))) body) leftWidth),
+       (trans rightCut rightStart, trans grew (cong (+ 2) rightWidth)),
+       successorEqualityInjective (successorEqualityInjective (trans (sym shrank) oldTail)))
