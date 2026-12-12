@@ -40,7 +40,7 @@ record ForwardOccurrenceReplay
 
 ||| Promote a physical occurrence locator on a genuinely stage-free target.
 ||| Every ActualForwardGenerator is handled, independent of its tag; any
-||| iterator generator must be excluded by a separate source-shape proof.
+||| iterator generator must be excluded by a separate target-shape proof.
 export
 0 forwardOccurrenceReplay : {name, key, world, error : Type} -> {value : key -> Type} ->
   {0 sourceFirst, sourceLast, targetFirst, targetLast : SystemState name key value world error} ->
