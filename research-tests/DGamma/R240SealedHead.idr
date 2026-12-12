@@ -97,3 +97,60 @@ r240SuffixOrdinalUnmoved _ (AdjacentPrefixOrdinal _) = Refl
 r240SuffixOrdinalUnmoved after AdjacentMovedRightOrdinal = void (adjacentMovedRightNotSuffix after)
 r240SuffixOrdinalUnmoved after AdjacentMovedLeftOrdinal = void (adjacentMovedLeftNotSuffix after)
 r240SuffixOrdinalUnmoved _ (AdjacentSuffixOrdinal _) = Refl
+
+||| Identify the tag of the actual sealed suffix head via the producer's
+||| global occurrence map. Its origin is at this exact old ordinal, not
+||| any other occurrence with the same LAdvance payload.
+export
+0 r240SealedHeadTag :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, first, middle, last, oldNext, final : SystemState name key value world error} ->
+  (original : Transitions initial final) -> (front : Transitions initial first) ->
+  (left : Transition first middle) -> (right : Transition middle last) ->
+  (old : Transition last oldNext) -> (oldRest : Transitions oldNext final) ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+  (result : AdjacentSwapResult name key world error value protocol nameEq keyEq original front left right (MoreTransitions old oldRest) diamond) ->
+  (view : R240SuffixHead (replayedSuffix result) (transitionAction old)) ->
+  transitionTag (suffixHead view) = transitionTag old
+r240SealedHeadTag {name} {key} {world} {error} {value} {initial} {first} {last} {oldNext} {final}
+  original front left right old oldRest diamond result view =
+  trans (sym (replayActionTagPreserved (swappedOccurrenceCorrespondence result) reachedSite))
+    (r240SameOrdinalTag original (replayActionOrigin (swappedOccurrenceCorrespondence result) reachedSite) sourceSite
+      (trans (r240SuffixOrdinalUnmoved suffixBound (operationalOrdinalRelation (swappedOccurrenceFold result) reachedSite))
+        (trans reachedCount (sym sourceCount))))
+  where
+    0 sourceSite : LocatedActionOccurrence (transitionAction old) original
+    sourceSite = locatedFirstAfterPrefix original
+      (appendTransitions front (MoreTransitions left (MoreTransitions right NoTransitions))) old oldRest
+      (trans (appendTransitionsAssociative front (MoreTransitions left (MoreTransitions right NoTransitions)) (MoreTransitions old oldRest))
+        (originalDecomposition result))
+
+    0 reachedSite : LocatedActionOccurrence (transitionAction (suffixHead view)) (swappedTrace result)
+    reachedSite = locatedFirstAfterPrefix (swappedTrace result)
+      (appendTransitions front (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) NoTransitions)))
+      (suffixHead view) (suffixRest view)
+      (trans (appendTransitionsAssociative front
+        (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) NoTransitions))
+        (MoreTransitions (suffixHead view) (suffixRest view)))
+        (trans (cong (\later => appendTransitions front (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) later))) (suffixSplit view))
+          (sym (swappedDecomposition result))))
+
+    0 sourceCount : locatedActionOrdinal sourceSite = transitionCount front + 2
+    sourceCount = r236NativeAppendCount front (MoreTransitions left (MoreTransitions right NoTransitions))
+
+    0 reachedCount : locatedActionOrdinal reachedSite = transitionCount front + 2
+    reachedCount = r236NativeAppendCount front (MoreTransitions (movedRight diamond) (MoreTransitions (movedLeft diamond) NoTransitions))
+
+    0 countTwo : (count : Nat) -> count + 2 = S (S count)
+    countTwo Z = Refl
+    countTwo (S count) = cong S (countTwo count)
+
+    0 selfLTE : (count : Nat) -> LTE count count
+    selfLTE Z = LTEZero
+    selfLTE (S count) = LTESucc (selfLTE count)
+
+    0 suffixBound : LTE (S (S (transitionCount front))) (locatedActionOrdinal reachedSite)
+    suffixBound = replace {p = LTE (S (S (transitionCount front)))}
+      (sym (trans reachedCount (countTwo (transitionCount front)))) (selfLTE (S (S (transitionCount front))))
