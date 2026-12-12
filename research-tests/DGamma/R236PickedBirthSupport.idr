@@ -43,3 +43,65 @@ export
   {label : Action name key value world error} -> x = y ->
   LocatedActionOccurrence label (DPair.snd (DPair.snd y)) -> LocatedActionOccurrence label (DPair.snd (DPair.snd x))
 r236OccurrenceOnPhysicalSlice Refl hit = hit
+
+||| The only moved names, 2 and 6, have actual births in the recognized
+||| bodies. The old right occurrence is embedded through the actual pair
+||| of controls, then transported across literal right-slice equality.
+export
+0 r236PickedMovedBirths : (picked : R236Clip16Pick) -> (lm : Elem (the Nat 4) [4,0]) -> (rm : Elem (the Nat 0) [4,0]) ->
+  (selected : Nat) -> Not (renameForward r220NameSwap selected = selected) ->
+  (parent : Parent Nat ** component : Component ToyKey ToyValue ToyRuntime String **
+    Either (LocatedActionOccurrence (OInsert selected parent component) (blockBody (decomposedBlock (reselected picked) 4 lm)))
+      (LocatedActionOccurrence (OInsert selected parent component) (blockBody (decomposedBlock (reselected picked) 0 rm))))
+r236PickedMovedBirths picked lm rm = assemble picked lm rm sixOnOldLeft twoOnOldRight
+  where
+    0 sixOnOldLeft : LocatedActionOccurrence (OInsert 6 Root providerComponent) (blockBody r213PairLeftBlock)
+    sixOnOldLeft = DPair.fst (r233ReadNativePayload (blockBody r213PairLeftBlock) (FS (FS (FS (FS FZ))))
+      (OInsert 6 Root providerComponent) OInsertTag Refl)
+
+    0 twoOnOldRight : LocatedActionOccurrence (OInsert 2 Root providerComponent) (blockBody cut16RightBlock)
+    twoOnOldRight = DPair.fst (r233ReadNativePayload (blockBody cut16RightBlock) (FS (FS (FS (FS FZ))))
+      (OInsert 2 Root providerComponent) OInsertTag Refl)
+
+    0 carry : (rel : Elem (the Nat 4) [4,0] -> Elem (the Nat 0) [4,0] -> Type) ->
+      rel Here (There Here) -> (le : Elem 4 [4,0]) -> (ri : Elem 0 [4,0]) ->
+      le = Here -> ri = There Here -> rel le ri
+    carry rel actual _ _ Refl Refl = actual
+
+    0 move : {a, b, c, d : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      {leftBody : Transitions a b} -> {rightBody : Transitions c d} ->
+      LocatedActionOccurrence (OInsert 6 Root providerComponent) leftBody ->
+      LocatedActionOccurrence (OInsert 2 Root providerComponent) rightBody ->
+      (selected : Nat) -> Not (renameForward r220NameSwap selected = selected) ->
+      (parent : Parent Nat ** component : Component ToyKey ToyValue ToyRuntime String **
+        Either (LocatedActionOccurrence (OInsert selected parent component) leftBody)
+          (LocatedActionOccurrence (OInsert selected parent component) rightBody))
+    move six two 0 changed = void (changed Refl)
+    move six two 1 changed = void (changed Refl)
+    move six two 2 changed = (Root ** providerComponent ** Right two)
+    move six two 3 changed = void (changed Refl)
+    move six two 4 changed = void (changed Refl)
+    move six two 5 changed = void (changed Refl)
+    move six two 6 changed = (Root ** providerComponent ** Left six)
+    move six two (S (S (S (S (S (S (S rest))))))) changed = void (changed Refl)
+
+    0 assemble : {first, z : SystemState Nat ToyKey ToyValue ToyRuntime String} -> {run : Transitions first z} ->
+      {old : ActorBlockDecomposition Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) [4,0] run} ->
+      (chosen : OriginalPairReselection Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 4 0 run old) ->
+      (le : Elem (the Nat 4) [4,0]) -> (ri : Elem (the Nat 0) [4,0]) ->
+      LocatedActionOccurrence (OInsert 6 Root providerComponent) (blockBody (decomposedBlock old 4 Here)) ->
+      LocatedActionOccurrence (OInsert 2 Root providerComponent) (blockBody (decomposedBlock old 0 (There Here))) ->
+      (selected : Nat) -> Not (renameForward r220NameSwap selected = selected) ->
+      (parent : Parent Nat ** component : Component ToyKey ToyValue ToyRuntime String **
+        Either (LocatedActionOccurrence (OInsert selected parent component) (blockBody (decomposedBlock (reselected chosen) 4 le)))
+          (LocatedActionOccurrence (OInsert selected parent component) (blockBody (decomposedBlock (reselected chosen) 0 ri))))
+    assemble {old} chosen le ri six two = carry
+      (\lm, rm => (selected : Nat) -> Not (renameForward r220NameSwap selected = selected) ->
+        (parent : Parent Nat ** component : Component ToyKey ToyValue ToyRuntime String **
+          Either (LocatedActionOccurrence (OInsert selected parent component) (blockBody (decomposedBlock (reselected chosen) 4 lm)))
+            (LocatedActionOccurrence (OInsert selected parent component) (blockBody (decomposedBlock (reselected chosen) 0 rm)))))
+      (move (r236OccurrenceOnPhysicalSlice (Builtin.snd (r236DisposalLeftGeometry chosen)) six)
+        (r236OccurrenceOnPhysicalSlice (Builtin.fst (r236DisposalRightGeometry chosen))
+          (DPair.fst (r233KeepOccurrenceOnAppend (blockBody (decomposedBlock old 0 (There Here))) (r234DisposalPrefix (controls chosen)) two))))
+      le ri (Builtin.fst (r233PairMemberCanonical (actorDistinct r213PairSwap)) le)
+        (Builtin.snd (r233PairMemberCanonical (actorDistinct r213PairSwap)) ri)
