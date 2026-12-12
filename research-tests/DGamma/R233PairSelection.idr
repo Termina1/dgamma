@@ -28,3 +28,21 @@ public export
 r233SelectMemberWindow leftBlock rightBlock _ Here = leftBlock
 r233SelectMemberWindow leftBlock rightBlock _ (There Here) = rightBlock
 r233SelectMemberWindow leftBlock rightBlock _ (There (There absent)) = void (uninhabited absent)
+
+||| Distinct actors make each membership witness canonical in this roster.
+export
+0 r233PairMemberCanonical : {name : Type} -> {left, right : name} -> Not (left = right) ->
+  (((chosen : Elem left [left,right]) -> chosen = Here),
+   ((chosen : Elem right [left,right]) -> chosen = There Here))
+r233PairMemberCanonical {name} {left} {right} distinct =
+  (leftIsHere left right distinct, rightIsThere left right distinct)
+  where
+    0 leftIsHere : (a, b : name) -> Not (a = b) -> (chosen : Elem a [a,b]) -> chosen = Here
+    leftIsHere a b different Here = Refl
+    leftIsHere a _ different (There Here) = void (different Refl)
+    leftIsHere a b different (There (There absent)) = void (uninhabited absent)
+
+    0 rightIsThere : (a, b : name) -> Not (a = b) -> (chosen : Elem b [a,b]) -> chosen = There Here
+    rightIsThere a _ different Here = void (different Refl)
+    rightIsThere a b different (There Here) = Refl
+    rightIsThere a b different (There (There absent)) = void (uninhabited absent)
