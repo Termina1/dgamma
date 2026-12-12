@@ -66,3 +66,23 @@ export
     (the (DecEq ToyKey) %search) (licensedTrace (DPair.snd r220BAPlan)) 0 4 r221BABlock0 r221BABlock4 **
     transitionCount (betweenBlocks ordered) = 0)
 r233BAAdjacent = (MkBlockBefore NoTransitions Refl ** Refl)
+
+||| A complete two-window layout at the R232 repaired safety-selected AB
+||| pair and the exact native BA witnesses. All four backward laws are
+||| derived by the inverse of the actual R220 coordinate bijection.
+export
+0 r233RepairedLayout :
+  MacroAdjacentLayout Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (decomposedBlock repairedCutDecomposition 4 (safetyLeftInOrder repairedCutSafety))
+    (decomposedBlock repairedCutDecomposition 0 (safetyRightInOrder repairedCutSafety))
+    r221BABlock0 r221BABlock4 r220PositionSwap
+r233RepairedLayout = r233LayoutFromCuts r213PairLeftBlock repairedRightBlock r221BABlock0 r221BABlock4
+  (safetyBlocksOrdered repairedCutSafety) (DPair.fst r233BAAdjacent)
+  (safetyBlocksAdjacent repairedCutSafety) (DPair.snd r233BAAdjacent)
+  r233SharedOpeningPrefix r233SourceLeftCuts
+  (Builtin.fst (Builtin.snd (Builtin.snd r221BABlockPositions)),
+   cong S (Builtin.snd (Builtin.snd (Builtin.snd r221BABlockPositions))))
+  (Builtin.fst (Builtin.snd (Builtin.snd (Builtin.snd repairedRightNativeRead))),
+   Builtin.fst (Builtin.snd (Builtin.snd (Builtin.snd (Builtin.snd repairedRightNativeRead)))))
+  (trans (Builtin.snd (Builtin.snd (Builtin.snd (Builtin.snd (Builtin.snd repairedRightNativeRead)))))
+    (sym r233ReachedLeftSuffix)) repairedRightPositionLaw
