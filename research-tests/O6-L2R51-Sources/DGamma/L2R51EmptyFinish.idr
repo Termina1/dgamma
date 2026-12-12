@@ -4,6 +4,7 @@ import Builtin
 import Prelude.Basics
 import Prelude.Types
 import Data.List
+import Data.List.Elem
 import Data.Maybe
 import Decidable.Equality
 import Decidable.Decidable
@@ -65,3 +66,36 @@ noStageAtEmptyFinish {name} {key} {world} {error} {value} ne ke actor parent pro
       OccursIn edge (MoreTransitions (Fired {before} {afterState = after} ne ke (LAdvance actor) LFinishTag checked) NoTransitions) -> StageObstruction edge
     atOrigin _ OccursHere = \fiber, seen => rejectFiber fiber (justInjective (trans (sym found) seen))
     atOrigin _ (OccursLater missing) = void (noOccurrenceInEmpty missing)
+
+||| Both actual Finish forward generators are identity on arbitrary
+||| related effect inputs. Stage absence is the lookup-derived fact above,
+||| not a claim that there is no ActualForwardGenerator for Finish.
+export
+0 emptyFinishReplay : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  (parent : Parent name) -> (provisions : CoeffectSpec key) ->
+  (beginL, endL, beginR, endR : SystemState name key value world error) ->
+  (0 lChecked : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (LAdvance actor) beginL = Just (LFinishTag, endL)) ->
+  (0 rChecked : checkedApplyAction {name} {key} {world} {error} {value} @{ne} @{ke} (LAdvance actor) beginR = Just (LFinishTag, endR)) ->
+  (0 lCell : lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry beginL) =
+    Just (setFiberLifecycle (freshFiber (MkComponent (MkCoeffectSpec [] UniqueNil) provisions []) parent) (Reloading [] id EmptyView))) ->
+  (0 rCell : lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry beginR) =
+    Just (setFiberLifecycle (freshFiber (MkComponent (MkCoeffectSpec [] UniqueNil) provisions []) parent) (Reloading [] id EmptyView))) ->
+  RelationalReplayCorrespondence name key world error value
+    (MoreTransitions (Fired {before = beginL} {afterState = endL} ne ke (LAdvance actor) LFinishTag lChecked) NoTransitions)
+    (MoreTransitions (Fired {before = beginR} {afterState = endR} ne ke (LAdvance actor) LFinishTag rChecked) NoTransitions)
+emptyFinishReplay {name} {key} {world} {error} {value} ne ke actor parent provisions beginL endL beginR endR lChecked rChecked lCell rCell =
+  singletonAdvanceRAR ne ke actor LFinishTag beginL endL beginR endR lChecked rChecked
+    (MkSingletonAdvanceStageReplayFamily (\selected, stage =>
+      void (noStageAtEmptyFinish ne ke actor parent provisions beginR endR rChecked rCell selected stage)))
+    related
+  where
+    0 exact : (start : SystemState name key value world error) ->
+      (0 atCell : lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry start) =
+        Just (setFiberLifecycle (freshFiber (MkComponent (MkCoeffectSpec [] UniqueNil) provisions []) parent) (Reloading [] id EmptyView))) ->
+      (input : EffectState name key value world) -> partialEffectMapFor ne ke (LAdvance actor) LFinishTag start input = Just input
+    exact start atCell input = rewrite atCell in Refl
+    0 related : PartialMapsRelated (EffectStateEquivalence ke)
+      (partialEffectMapFor ne ke (LAdvance actor) LFinishTag beginL)
+      (partialEffectMapFor ne ke (LAdvance actor) LFinishTag beginR)
+    related {x} {y} inputs = rewrite exact beginL lCell x in rewrite exact beginR rCell y in PartialDefined inputs
