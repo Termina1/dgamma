@@ -86,3 +86,14 @@ export
 r240SameOrdinalTag tape left right index = justInjective
   (trans (sym (r240LocatedTagAt tape left))
     (trans (cong (\position => r240TagAt position tape) index) (r240LocatedTagAt tape right)))
+
+||| The authentic global ordinal relation fixes every occurrence beyond
+||| the swapped pair. The moved cases cannot satisfy the suffix bound.
+export
+0 r240SuffixOrdinalUnmoved :
+  {cut, target, source : Nat} ->
+  LTE (S (S cut)) target -> AdjacentSwapOrdinalRelation cut target source -> source = target
+r240SuffixOrdinalUnmoved _ (AdjacentPrefixOrdinal _) = Refl
+r240SuffixOrdinalUnmoved after AdjacentMovedRightOrdinal = void (adjacentMovedRightNotSuffix after)
+r240SuffixOrdinalUnmoved after AdjacentMovedLeftOrdinal = void (adjacentMovedLeftNotSuffix after)
+r240SuffixOrdinalUnmoved _ (AdjacentSuffixOrdinal _) = Refl
