@@ -67,3 +67,14 @@ r239FinishInsertBindings {name} {key} {world} {error} {value} nameEq actor root 
         (insertBindingRuntimeBindings nameEq root insertedFiber source absent))
         (trans (r239ReplaceDistinctHead nameEq actor root distinct reloading insertedFiber (bindings source))
           (cong (Bind root insertedFiber ::) (sym (replaceBindingRuntimeBindings nameEq actor reloading source)))))
+
+||| Same ambient world and exact ordered rows. Does not identify intrinsic
+||| uniqueness certificates or assert equality of two state terms.
+public export
+record R239EndpointAgreement
+  {name, key, world, error : Type} {value : key -> Type}
+
+  (left, right : SystemState name key value world error) where
+  constructor MkR239EndpointAgreement
+  0 sameAmbient : worldState left = worldState right
+  0 sameOrderedRows : bindings (registry left) = bindings (registry right)
