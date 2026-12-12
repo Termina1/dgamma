@@ -68,3 +68,23 @@ r233OrderMembers oldLeft oldRight distinct ordered a b am bm (BeforeThere (Befor
 r233OrderMembers oldLeft oldRight distinct ordered a b am bm (BeforeThere (BeforeThere absent)) = case absent of
   BeforeHere m impossible
   BeforeThere later impossible
+
+||| A native pair and actual lifecycle coverage produce a complete two-
+||| member decomposition. Disjointness is derived from the native order.
+public export
+0 r233TwoBlockDecomposition :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {first, last : SystemState name key value world error} ->
+  (run : Transitions first last) ->
+  (leftBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left run) ->
+  (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right run) ->
+  Not (left = right) -> BlockBefore name key world error value nameEq keyEq run left right leftBlock rightBlock ->
+  LifecycleActorsCovered [left,right] run -> ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run
+r233TwoBlockDecomposition run leftBlock rightBlock distinct ordered covered =
+  MkActorBlockDecomposition (r233SelectMemberWindow leftBlock rightBlock)
+    (r233OrderMembers leftBlock rightBlock distinct ordered)
+    (\a, b, am, bm, before => o19OrderedBlockRangesDisjoint run
+      (r233SelectMemberWindow leftBlock rightBlock a am) (r233SelectMemberWindow leftBlock rightBlock b bm)
+      (r233OrderMembers leftBlock rightBlock distinct ordered a b am bm before))
+    covered
