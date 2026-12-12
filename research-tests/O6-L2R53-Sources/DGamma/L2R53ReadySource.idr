@@ -3,9 +3,16 @@ module DGamma.L2R53ReadySource
 import Data.Fin
 import Data.List
 import Decidable.Equality
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Decidable
 import DGamma.Coeffects
 import DGamma.Calculus
 import DGamma.L2R10OrdinalData
+import DGamma.L2R16AnchorStates
+import DGamma.L2R27Program
+import DGamma.L2R34Protocol
 import DGamma.L2R34Native
 import DGamma.L2R34Release
 import DGamma.L2R30ReleaseRoutes
@@ -37,3 +44,15 @@ publishingRootCut index = cut index
   cut 0 = released
   cut 1 = rootFour
   cut 2 = rootFive
+
+||| The two original Remove checks remain the actual prefix of this route;
+||| both OInsert checks use their new components (and old declared keys).
+public export
+0 publishingOriginalRoute : ReleaseRoute {name = Nat} {key = Bool} {world = Unit} {error = String}
+  {value = \_ => Unit} (fst fixtureDictionaries) (snd fixtureDictionaries) () (registry (siblingState 10))
+  [1,2] [(4, publishingRoot True), (5, publishingRoot False)] (publishingRootCut 2)
+publishingOriginalRoute = replaceReleaseRoots siblingOriginalRoute
+  (RootStep {source = publishingRootCut 0} {middle = publishingRootCut 1}
+    4 (publishingRoot True) Refl
+    (RootStep {source = publishingRootCut 1} {middle = publishingRootCut 2}
+      5 (publishingRoot False) Refl RootsDone))
