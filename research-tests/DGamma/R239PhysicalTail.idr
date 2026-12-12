@@ -34,3 +34,15 @@ record R239MeasuredSite
   actualOccurrence : LocatedActionOccurrence action tape
   0 actualOrdinal : locatedActionOrdinal actualOccurrence = ordinal
   0 actualRule : transitionTag (locatedTransition actualOccurrence) = tag
+
+||| Locate an actual native edge by its split and measured prefix.
+public export
+0 r239MeasureSite : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, before, afterState, last : SystemState name key value world error} ->
+  (frontPart : Transitions first before) -> (edge : Transition before afterState) ->
+  (suffix : Transitions afterState last) -> (whole : Transitions first last) ->
+  appendTransitions frontPart (MoreTransitions edge suffix) = whole ->
+  (ordinal : Nat) -> transitionCount frontPart = ordinal ->
+  R239MeasuredSite (transitionAction edge) (transitionTag edge) ordinal whole
+r239MeasureSite {before} {afterState} frontPart edge suffix whole split ordinal measured =
+  MkR239MeasuredSite (MkLocatedActionOccurrence before afterState frontPart edge suffix Refl split) measured Refl
