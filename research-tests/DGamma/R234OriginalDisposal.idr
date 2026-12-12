@@ -152,3 +152,19 @@ r234DisposalConsequences {name} {key} {world} {error} {value} {nameEq} {keyEq} {
             (InstalledStep (ORemove (disposalRoot found)) ORemoveTag (disposalRemove found) NoTransitions atMiddle
               (InstalledEnd atEnd)),
            present, absent, sym (cong transitionCount (disposalSplit found)))
+
+||| The already-selected body's constructive grammar, before any extension.
+||| Its local history starts empty at this very core.
+public export
+record OriginalForcedBody
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (owner : name)
+  {first, cut : SystemState name key value world error}
+  (body : Transitions first cut) where
+  constructor MkOriginalForcedBody
+  coreEnd : SystemState name key value world error
+  originalCore : Transitions first coreEnd
+  originalTail : Transitions coreEnd cut
+  0 originalCoreGrammar : ActorLifecycleCore nameEq owner originalCore
+  0 originalTailGrammar : OrderedForcedRootBundle nameEq owner originalCore [] originalTail
+  0 originalBodySplit : body = appendTransitions originalCore originalTail
