@@ -41,3 +41,44 @@ record OriginalDisposal
   0 disposalRemove : checkedApplyAction @{nameEq} @{keyEq} (ORemove disposalRoot) disposalMiddle = Just (ORemoveTag, disposalEnd)
   0 disposalSplit : MoreTransitions (Fired nameEq keyEq (ORetire disposalRoot) ORetireTag disposalRetire)
     (MoreTransitions (Fired nameEq keyEq (ORemove disposalRoot) ORemoveTag disposalRemove) disposalRest) = suffix
+
+||| An erased decision over an aligned trace, not a second evaluator run.
+||| A wrong action, tag, actor, owner, history member, or parent is not accepted.
+public export
+0 r234RecognizeDisposal :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner : name) -> (history : List name) ->
+  {before, final : SystemState name key value world error} ->
+  (suffix : Transitions before final) -> AlignedTransitions name key world error value nameEq keyEq suffix ->
+  Maybe (OriginalDisposal name key world error value nameEq keyEq owner history suffix)
+r234RecognizeDisposal {name} {key} {world} {error} {value} nameEq keyEq owner history {before} {final} _
+  (AlignedStep {middle} (ORetire retiring) ORetireTag retire _
+    (AlignedStep {middle = finish} (ORemove removing) ORemoveTag remove rest _)) =
+  sameRoot retiring removing retire remove rest (decEq @{nameEq} retiring removing)
+  where
+    0 sameRoot : (a, b : name) ->
+      (retired : checkedApplyAction @{nameEq} @{keyEq} (ORetire a) before = Just (ORetireTag, middle)) ->
+      (removed : checkedApplyAction @{nameEq} @{keyEq} (ORemove b) middle = Just (ORemoveTag, finish)) ->
+      (tail : Transitions finish final) ->
+      Dec (a = b) -> Maybe (OriginalDisposal name key world error value nameEq keyEq owner history
+        (MoreTransitions (Fired {before = before} {afterState = middle} nameEq keyEq (ORetire a) ORetireTag retired)
+          (MoreTransitions (Fired {before = middle} {afterState = finish} nameEq keyEq (ORemove b) ORemoveTag removed) tail)))
+    sameRoot a b retired removed tail (No different) = Nothing
+    sameRoot a _ retired removed tail (Yes Refl) = observe (decEq @{nameEq} owner a) (isElem @{nameEq} a history)
+      (lookupFiber @{nameEq} a (registry before)) Refl
+      where
+        0 observe : Dec (owner = a) -> Dec (Elem a history) ->
+          (cell : Maybe (Fiber name key value world error)) -> lookupFiber @{nameEq} a (registry before) = cell ->
+          Maybe (OriginalDisposal name key world error value nameEq keyEq owner history
+            (MoreTransitions (Fired {before = before} {afterState = middle} nameEq keyEq (ORetire a) ORetireTag retired)
+              (MoreTransitions (Fired {before = middle} {afterState = finish} nameEq keyEq (ORemove a) ORemoveTag removed) tail)))
+        observe (No foreign) (Yes bundled) (Just fiber) found = readParent (fiberParent fiber) Refl
+          where
+            0 readParent : (parent : Parent name) -> fiberParent fiber = parent ->
+              Maybe (OriginalDisposal name key world error value nameEq keyEq owner history
+                (MoreTransitions (Fired {before = before} {afterState = middle} nameEq keyEq (ORetire a) ORetireTag retired)
+                  (MoreTransitions (Fired {before = middle} {afterState = finish} nameEq keyEq (ORemove a) ORemoveTag removed) tail)))
+            readParent Root rooted = Just (MkOriginalDisposal a fiber middle finish tail foreign bundled found rooted retired removed Refl)
+            readParent (ChildOf _) rooted = Nothing
+        observe _ _ _ _ = Nothing
+r234RecognizeDisposal nameEq keyEq owner history suffix aligned = Nothing
