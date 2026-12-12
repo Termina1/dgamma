@@ -148,3 +148,20 @@ r240SecondSwap {name} {key} {world} {error} {value} protocol nameEq keyEq owner 
               (appendTransitions (r239Front input) (MoreTransitions (movedRight diamond) NoTransitions))
               (movedLeft diamond) (suffixHead selected) (suffixRest selected))
         pairWith view = (view ** r240ReachedFinishNode protocol nameEq keyEq owner actor root component input tail diamond result view empty)
+
+||| Two actual frozen O/A transpositions share the intermediate tape and
+||| carry the reached replay capital at each node, with Finish last crossed.
+export
+0 r240TwoFinite :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (owner, actor, root : name) -> (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  {final : SystemState name key value world error} -> (tail : Transitions (sourceFinished input) final) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)
+    (swappedTrace (finishResult (DPair.snd (r240SecondSwap protocol nameEq keyEq owner actor root component input tail premises empty))))
+r240TwoFinite protocol nameEq keyEq owner actor root component input tail premises empty =
+  o19AppendFinite (r240FirstFinite protocol nameEq keyEq owner actor root component input tail premises)
+    (finishLocalStep (DPair.snd (r240SecondSwap protocol nameEq keyEq owner actor root component input tail premises empty)))
