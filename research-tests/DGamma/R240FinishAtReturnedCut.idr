@@ -58,3 +58,33 @@ r240AlignedBeginCut nameEq keyEq actor {before} {actualEnd} _
   cong DPair.fst (r237AlignedHeadIdentity nameEq keyEq (LBegin actor)
     (replace {p = \request => checkedApplyAction @{nameEq} @{keyEq} request before = Just (tag, actualEnd)} sameAction checked)
     (beginEquation opening))
+
+||| Finish the original observed empty program before the moved root. The
+||| starting endpoint is the actual moved Begin of the first O/A node.
+export
+0 r240FinishBeforeMovedRoot :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq (r240SourceRoot input) (beginTransition (sourceOpening input))) ->
+  componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = [] ->
+  (finished : SystemState name key value world error **
+    checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) (swappedMiddle diamond) = Just (LFinishTag, finished))
+r240FinishBeforeMovedRoot {name} {key} {world} {error} {value} nameEq keyEq owner actor root component input diamond empty =
+  transportFinish
+    (r240AlignedBeginCut nameEq keyEq actor (movedRight diamond)
+      (fst (alignedAppendSplit (MoreTransitions (movedRight diamond) NoTransitions)
+        (MoreTransitions (movedLeft diamond) NoTransitions) (movedPairAligned diamond)))
+      (movedRightAction diamond)
+      (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input)))
+    (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
+  where
+    0 transportFinish : {beginCut, finishCut : SystemState name key value world error} ->
+      swappedMiddle diamond = beginCut ->
+      checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) beginCut = Just (LFinishTag, finishCut) ->
+      (finished : SystemState name key value world error **
+        checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) (swappedMiddle diamond) = Just (LFinishTag, finished))
+    transportFinish {finishCut} exact equation = (finishCut **
+      replace {p = \cut => checkedApplyAction @{nameEq} @{keyEq} (LAdvance actor) cut = Just (LFinishTag, finishCut)}
+        (sym exact) equation)
