@@ -109,3 +109,16 @@ traceActorTablesSound ne ke (MoreTransitions edge rest) checked =
   0 trueConjunction : (head, remaining : Bool) -> head && remaining = True -> (head = True, remaining = True)
   trueConjunction True remaining evidence = (Refl, evidence)
   trueConjunction False _ Refl impossible
+
+||| Combine certificates along the literal native splice.
+public export
+0 appendComponentTotality : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  {first, middle, last : SystemState name key value world error} ->
+  (left : Transitions first middle) -> (right : Transitions middle last) ->
+  TraceComponentsTotal ne ke left -> TraceComponentsTotal ne ke right ->
+  TraceComponentsTotal ne ke (appendTransitions left right)
+appendComponentTotality ne ke NoTransitions right TraceComponentsTotalEnd r = r
+appendComponentTotality ne ke _ right (TraceComponentsTotalStep edge rest local tail) r =
+  TraceComponentsTotalStep edge (appendTransitions rest right) local
+    (appendComponentTotality ne ke rest right tail r)
