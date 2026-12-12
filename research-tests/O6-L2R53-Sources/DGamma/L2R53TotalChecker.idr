@@ -30,3 +30,54 @@ checkedActorTable : {name, key, world, error : Type} -> {value : key -> Type} ->
   {before, after : SystemState name key value world error} -> Transition before after -> Bool
 checkedActorTable ne ke {after} edge = actorTableTotal ke
   (lookupFiber @{ne} (actionOwner (transitionAction edge)) (registry after))
+
+||| Translate a checked actual lookup to CP3's per-transition totality.
+||| No endpoint hypothesis is promoted to a whole-trace fact.
+public export
+0 checkedActorTableSound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  {before, after : SystemState name key value world error} ->
+  (edge : Transition before after) -> checkedActorTable ne ke edge = True ->
+  TransitionComponentTotal ne ke edge
+checkedActorTableSound {name} {key} {world} {error} {value} ne ke {after} edge result =
+  observed (lookupFiber @{ne} (actionOwner (transitionAction edge)) (registry after)) Refl result
+  where
+  0 conjuncts : (x,y : Bool) -> x && y = True -> (x = True, y = True)
+  conjuncts True y checked = (Refl, checked)
+  conjuncts False _ Refl impossible
+
+  0 foldingLive : (p : key -> Bool) -> (initial : Bool) -> (keys : List key) ->
+    foldl (\seen, next => seen && p next) initial keys = True -> initial = True
+  foldingLive p initial [] checked = checked
+  foldingLive p initial (head :: tail) checked = fst
+    (conjuncts initial (p head) (foldingLive p (initial && p head) tail checked))
+
+  0 inFold : (p : key -> Bool) -> (initial : Bool) -> (keys : List key) ->
+    foldl (\seen, next => seen && p next) initial keys = True ->
+    (item : key) -> Elem item keys -> p item = True
+  inFold p initial [] checked item present = absurd present
+  inFold p initial (head :: tail) checked _ Here = snd
+    (conjuncts initial (p head) (foldingLive p (initial && p head) tail checked))
+  inFold p initial (head :: tail) checked item (There further) =
+    inFold p (initial && p head) tail checked item further
+
+  0 inEvery : (p : key -> Bool) -> (keys : List key) ->
+    all p keys = True -> (item : key) -> Elem item keys -> p item = True
+  inEvery p keys checked = inFold p True keys checked
+
+  0 atKnown : (fiber : Fiber name key value world error) ->
+    actorTableTotal ke (Just fiber) = True -> (0 live : isActive (fiberLifecycle fiber) = True) ->
+    ActiveFiberProvidesAll ke fiber
+  atKnown (MkFiber comp parent retired table (Inactive reason)) checked Refl impossible
+  atKnown (MkFiber comp parent retired table (Reloading steps undo view)) checked Refl impossible
+  atKnown (MkFiber comp parent retired table (Unloading undo view reason)) checked Refl impossible
+  atKnown (MkFiber comp parent retired table (Active undo view)) checked Refl = inEvery
+    (\item => isJust (lookupBinding @{ke} item (ownedValues table)))
+    (dependencies (componentProvisions comp)) checked
+
+  0 observed : (actual : Maybe (Fiber name key value world error)) ->
+    (0 found : lookupFiber @{ne} (actionOwner (transitionAction edge)) (registry after) = actual) ->
+    actorTableTotal ke actual = True -> TransitionComponentTotal ne ke edge
+  observed Nothing found _ fiber selected _ = absurd (trans (sym found) selected)
+  observed (Just actual) found checked fiber selected live =
+    case justInjective (trans (sym found) selected) of Refl => atKnown actual checked live
