@@ -62,3 +62,76 @@ export
       (appendTransitions (alignedReplayTrace left) (alignedReplayTrace suffix)))) Refl)
 r237ReplaySegmentsJust nameEq keyEq originalFront right left suffix positiveR positiveL positiveS =
   rewrite positiveR in rewrite positiveL in rewrite positiveS in Refl
+
+||| Establish success by local reference languages at the three cuts.
+||| The claim includes the interpreter's own output plus the actual cut
+||| states, not replacement by any of the reference tapes.
+export
+0 r237SegmentsFromLocalReferences : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, cut, rightEnd, leftEnd, finalEnd : SystemState name key value world error} ->
+  (originalFront : Transitions first cut) ->
+  (rightRequests, leftRequests, suffixRequests : List (Action name key value world error)) ->
+  (refRight : Transitions cut rightEnd) -> (refLeft : Transitions rightEnd leftEnd) ->
+  (refSuffix : Transitions leftEnd finalEnd) ->
+  AlignedTransitions name key world error value nameEq keyEq refRight ->
+  AlignedTransitions name key world error value nameEq keyEq refLeft ->
+  AlignedTransitions name key world error value nameEq keyEq refSuffix ->
+  macroNativeWord refRight = rightRequests -> macroNativeWord refLeft = leftRequests ->
+  macroNativeWord refSuffix = suffixRequests ->
+  (reached : SegmentedReplay name key world error value nameEq keyEq originalFront rightRequests leftRequests suffixRequests **
+    (r237ReplaySegments nameEq keyEq cut originalFront rightRequests leftRequests suffixRequests = Just reached,
+     alignedReplayEnd (replayRight reached) = rightEnd, alignedReplayEnd (replayLeft reached) = leftEnd,
+     alignedReplayEnd (replaySuffix reached) = finalEnd))
+r237SegmentsFromLocalReferences {name} {key} {world} {error} {value} nameEq keyEq {first} {cut}
+  originalFront rightRequests leftRequests suffixRequests refRight refLeft refSuffix ra la sa rw lw sw =
+  afterRight (r237LocalReplaySuccess nameEq keyEq refRight ra rightRequests rw) refLeft refSuffix la sa lw sw
+  where
+    0 finish : {finalEnd : SystemState name key value world error} ->
+      (right : MacroAlignedReplay name key world error value nameEq keyEq cut rightRequests) ->
+      macroReplayRequestsAligned nameEq keyEq cut rightRequests = Just right ->
+      (left : MacroAlignedReplay name key world error value nameEq keyEq (alignedReplayEnd right) leftRequests) ->
+      macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd right) leftRequests = Just left ->
+      (refTail : Transitions (alignedReplayEnd left) finalEnd) ->
+      AlignedTransitions name key world error value nameEq keyEq refTail ->
+      macroNativeWord refTail = suffixRequests ->
+      (reached : SegmentedReplay name key world error value nameEq keyEq originalFront rightRequests leftRequests suffixRequests **
+        (r237ReplaySegments nameEq keyEq cut originalFront rightRequests leftRequests suffixRequests = Just reached,
+         alignedReplayEnd (replayRight reached) = alignedReplayEnd right,
+         alignedReplayEnd (replayLeft reached) = alignedReplayEnd left, alignedReplayEnd (replaySuffix reached) = finalEnd))
+    finish right cr left cl refTail ta tw = case r237LocalReplaySuccess nameEq keyEq refTail ta suffixRequests tw of
+      (suffix ** (cs, endpoint, _)) => (MkSegmentedReplay right left suffix
+        (appendTransitions originalFront (appendTransitions (alignedReplayTrace right)
+          (appendTransitions (alignedReplayTrace left) (alignedReplayTrace suffix)))) Refl **
+        (r237ReplaySegmentsJust nameEq keyEq originalFront right left suffix cr cl cs, Refl, Refl, endpoint))
+
+    0 afterLeft : {leftEnd, finalEnd : SystemState name key value world error} ->
+      (right : MacroAlignedReplay name key world error value nameEq keyEq cut rightRequests) ->
+      macroReplayRequestsAligned nameEq keyEq cut rightRequests = Just right ->
+      {ref : Transitions (alignedReplayEnd right) leftEnd} ->
+      (left : MacroAlignedReplay name key world error value nameEq keyEq (alignedReplayEnd right) leftRequests **
+       (macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd right) leftRequests = Just left,
+        alignedReplayEnd left = leftEnd, NativeLockstep ref (alignedReplayTrace left))) ->
+      (refTail : Transitions leftEnd finalEnd) -> AlignedTransitions name key world error value nameEq keyEq refTail ->
+      macroNativeWord refTail = suffixRequests ->
+      (reached : SegmentedReplay name key world error value nameEq keyEq originalFront rightRequests leftRequests suffixRequests **
+        (r237ReplaySegments nameEq keyEq cut originalFront rightRequests leftRequests suffixRequests = Just reached,
+         alignedReplayEnd (replayRight reached) = alignedReplayEnd right, alignedReplayEnd (replayLeft reached) = leftEnd,
+         alignedReplayEnd (replaySuffix reached) = finalEnd))
+    afterLeft right cr (left ** (cl, Refl, _)) refTail ta tw = finish right cr left cl refTail ta tw
+
+    0 afterRight : {rightEnd, leftEnd, finalEnd : SystemState name key value world error} ->
+      {ref : Transitions cut rightEnd} ->
+      (right : MacroAlignedReplay name key world error value nameEq keyEq cut rightRequests **
+       (macroReplayRequestsAligned nameEq keyEq cut rightRequests = Just right,
+        alignedReplayEnd right = rightEnd, NativeLockstep ref (alignedReplayTrace right))) ->
+      (refNext : Transitions rightEnd leftEnd) -> (refTail : Transitions leftEnd finalEnd) ->
+      AlignedTransitions name key world error value nameEq keyEq refNext ->
+      AlignedTransitions name key world error value nameEq keyEq refTail ->
+      macroNativeWord refNext = leftRequests -> macroNativeWord refTail = suffixRequests ->
+      (reached : SegmentedReplay name key world error value nameEq keyEq originalFront rightRequests leftRequests suffixRequests **
+        (r237ReplaySegments nameEq keyEq cut originalFront rightRequests leftRequests suffixRequests = Just reached,
+         alignedReplayEnd (replayRight reached) = rightEnd, alignedReplayEnd (replayLeft reached) = leftEnd,
+         alignedReplayEnd (replaySuffix reached) = finalEnd))
+    afterRight (right ** (cr, Refl, _)) refNext refTail na ta nw tw =
+      afterLeft right cr (r237LocalReplaySuccess nameEq keyEq refNext na leftRequests nw) refTail ta tw
