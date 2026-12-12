@@ -108,3 +108,69 @@ export
     betweenBlocks newOrder = betweenBlocks oldOrder)
 r233RetainOrderWhenGrowingRight oldLeft oldRight oldOrder added rest exact keepsOwner grammar =
   (MkBlockBefore (betweenBlocks oldOrder) (blocksOrderedInGlobal oldOrder) ** Refl)
+
+||| Reselect a rightmost window on the same original run and roster. The
+||| promotion is part of the old physical suffix; its installedness and
+||| append grammar are local inputs, not an already selected enlarged block.
+||| Return its real native order, retained opening and exact width increase.
+export
+0 r233ReselectFinalWindow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {first, last, newEnd : SystemState name key value world error} ->
+  (run : Transitions first last) ->
+  (old : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run) ->
+  Not (left = right) ->
+  (added : Transitions (blockEnd (decomposedBlock old right (There Here))) newEnd) ->
+  (rest : Transitions newEnd last) ->
+  (exact : appendTransitions added rest = traceAfterBlock (decomposedBlock old right (There Here))) ->
+  (keepsOwner : InstalledTrace name key world error value nameEq keyEq right added) ->
+  (grammar : ActorLifecycleOnly nameEq right (appendTransitions
+    (blockBody (decomposedBlock old right (There Here))) added)) ->
+  (chosen : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run **
+    ordered : BlockBefore name key world error value nameEq keyEq run left right
+      (decomposedBlock chosen left Here) (decomposedBlock chosen right (There Here)) **
+    (transitionCount (betweenBlocks ordered) = transitionCount
+      (betweenBlocks (decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here))),
+     the (enter : SystemState name key value world error ** start : SystemState name key value world error **
+          BeginStep nameEq keyEq right enter start)
+       (blockPreStart (decomposedBlock chosen right (There Here)) **
+        blockStart (decomposedBlock chosen right (There Here)) ** blockOpening (decomposedBlock chosen right (There Here))) =
+       (blockPreStart (decomposedBlock old right (There Here)) **
+        blockStart (decomposedBlock old right (There Here)) ** blockOpening (decomposedBlock old right (There Here))),
+     actorBlockTransitionCount (decomposedBlock chosen right (There Here)) =
+       actorBlockTransitionCount (decomposedBlock old right (There Here)) + transitionCount added))
+r233ReselectFinalWindow {name} {key} {world} {error} {value} {nameEq} {keyEq} {left} {right}
+  run old distinct added rest exact keepsOwner grammar =
+    finish (r233RetainOrderWhenGrowingRight (decomposedBlock old left Here) (decomposedBlock old right (There Here))
+      (decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here)) added rest exact keepsOwner grammar)
+  where
+    0 countAppend : {a, b, c : SystemState name key value world error} ->
+      (before : Transitions a b) -> (after : Transitions b c) ->
+      transitionCount (appendTransitions before after) = transitionCount before + transitionCount after
+    countAppend NoTransitions after = Refl
+    countAppend (MoreTransitions step tail) after = cong S (countAppend tail after)
+
+    0 finish :
+      (newOrder : BlockBefore name key world error value nameEq keyEq run left right
+        (decomposedBlock old left Here) (rebuildLocatedWithControls (decomposedBlock old right (There Here))
+          added rest exact keepsOwner grammar) **
+        betweenBlocks newOrder = betweenBlocks (decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here))) ->
+      (chosen : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run **
+        ordered : BlockBefore name key world error value nameEq keyEq run left right
+          (decomposedBlock chosen left Here) (decomposedBlock chosen right (There Here)) **
+        (transitionCount (betweenBlocks ordered) = transitionCount
+          (betweenBlocks (decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here))),
+         the (enter : SystemState name key value world error ** start : SystemState name key value world error **
+              BeginStep nameEq keyEq right enter start)
+           (blockPreStart (decomposedBlock chosen right (There Here)) **
+            blockStart (decomposedBlock chosen right (There Here)) ** blockOpening (decomposedBlock chosen right (There Here))) =
+           (blockPreStart (decomposedBlock old right (There Here)) **
+            blockStart (decomposedBlock old right (There Here)) ** blockOpening (decomposedBlock old right (There Here))),
+         actorBlockTransitionCount (decomposedBlock chosen right (There Here)) =
+           actorBlockTransitionCount (decomposedBlock old right (There Here)) + transitionCount added))
+    finish (order ** gap) =
+      (r233TwoBlockDecomposition run (decomposedBlock old left Here)
+        (rebuildLocatedWithControls (decomposedBlock old right (There Here)) added rest exact keepsOwner grammar)
+        distinct order (decomposedLifecycleCoverage old) ** order **
+        (cong transitionCount gap, Refl, cong S (countAppend (blockBody (decomposedBlock old right (There Here))) added)))
