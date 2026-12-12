@@ -19,8 +19,8 @@ import DGamma.L2R53TotalChecker
 %default total
 %unbound_implicits off
 
-||| A singleton publisher life carries both checked edges and the exact
-||| active owned-table readback for the fiber in its reached registry.
+||| A checked two-edge life with active owned-key readback
+||| for the fiber in its reached registry.
 public export
 record PublishedRootLife (actor : Nat) (key : Bool)
     (start : SystemState Nat Bool (\_ => Unit) Unit String) where
