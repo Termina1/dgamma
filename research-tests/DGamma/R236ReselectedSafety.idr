@@ -53,3 +53,24 @@ r236ReselectedLeftEndCount {name} {key} {world} {error} {value} {nameEq} {keyEq}
 
     0 oldOrder : BlockBefore name key world error value nameEq keyEq run left right oldLeft oldRight
     oldOrder = decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here)
+
+||| Recover the pre-left prefix and native left body of the reselected
+||| member on the same global run, without comparing lifecycle proof fields.
+export
+0 r236DisposalLeftGeometry :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  {old : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run} ->
+  (picked : OriginalPairReselection name key world error value nameEq keyEq left right run old) ->
+  (the (cut : SystemState name key value world error ** Transitions a cut)
+     (blockPreStart (decomposedBlock (reselected picked) left Here) ** traceBeforeBlock (decomposedBlock (reselected picked) left Here)) =
+     (blockPreStart (decomposedBlock old left Here) ** traceBeforeBlock (decomposedBlock old left Here)),
+   the (start : SystemState name key value world error ** finish : SystemState name key value world error ** Transitions start finish)
+     (blockStart (decomposedBlock (reselected picked) left Here) ** blockEnd (decomposedBlock (reselected picked) left Here) **
+       blockBody (decomposedBlock (reselected picked) left Here)) =
+     (blockStart (decomposedBlock old left Here) ** blockEnd (decomposedBlock old left Here) ** blockBody (decomposedBlock old left Here)))
+r236DisposalLeftGeometry {left} {old} picked =
+  (r236SamePreOpening (decomposedBlock (reselected picked) left Here) (decomposedBlock old left Here),
+   r236SameBodyAtEndCount (decomposedBlock (reselected picked) left Here) (decomposedBlock old left Here)
+     (r236ReselectedLeftEndCount picked))
