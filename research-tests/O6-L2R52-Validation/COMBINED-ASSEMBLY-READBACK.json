@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-12T08:59:23.289743+00:00",
+  "seconds": 1.5531375408172607,
+  "fullCandidate": true,
+  "BQualified": 157,
+  "BActual": 157,
+  "manifestSHA256": "4899a0fe811212d97052210afe580d71ec44fc20cef47bbed58f9ee8e6d99cf3",
+  "dispositionSHA256": "69a01008c1a2715cea44d94fae2148d63830fb0e2561cb757e900484a7575235",
+  "fileCount": 29,
+  "fileBytes": 202637736,
+  "free": {
+    "evidence": 254344081408,
+    "lane2": 254344081408
+  }
+}
