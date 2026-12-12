@@ -5,6 +5,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.Metatheory
 import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5O19ReplayObservationSpike
 import DGamma.R236NativeTape
 import Data.List
@@ -28,3 +29,19 @@ record R240SuffixHead
   suffixRest : Transitions suffixNext last
   0 suffixSplit : MoreTransitions suffixHead suffixRest = suffix
   0 suffixAction : transitionAction suffixHead = action
+
+||| Use the public sealed action-word readback, not the hidden spine
+||| constructors, to identify the head of the actual returned suffix.
+export
+0 r240SealedHead :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {from, middle, last, reachedFirst, reachedLast : SystemState name key value world error} ->
+  (old : Transition from middle) -> (rest : Transitions middle last) ->
+  (reached : Transitions reachedFirst reachedLast) ->
+  SealedSuffixReplaySpine name key world error value nameEq keyEq (MoreTransitions old rest) reached ->
+  R240SuffixHead reached (transitionAction old)
+r240SealedHead nameEq keyEq old rest NoTransitions seal =
+  case o19SealedActionWord nameEq keyEq seal of Refl impossible
+r240SealedHead nameEq keyEq old rest (MoreTransitions {middle = next} edge remaining) seal =
+  MkR240SuffixHead next edge remaining Refl (fst (consInjective (o19SealedActionWord nameEq keyEq seal)))
