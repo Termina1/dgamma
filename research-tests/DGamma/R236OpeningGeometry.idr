@@ -90,3 +90,20 @@ r236SameOpeningCount one other =
     decide m _ noEarlier _ (CmpLT extra) = void (noEarlier (strictPlus m extra))
     decide _ n _ noLater (CmpGT extra) = void (noLater (strictPlus n extra))
     decide _ _ _ _ CmpEQ = Refl
+
+||| Preserve the literal pre-Begin prefix and pre-state by reading the same
+||| cut of the same original run. No other fields are compared.
+export
+0 r236SamePreOpening :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  (one, other : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner run) ->
+  the (cut : SystemState name key value world error ** Transitions a cut)
+    (blockPreStart one ** traceBeforeBlock one) = (blockPreStart other ** traceBeforeBlock other)
+r236SamePreOpening {run} one other =
+  r236SameNativePrefix run (traceBeforeBlock one)
+    (MoreTransitions (beginTransition (blockOpening one)) (appendTransitions (blockBody one) (traceAfterBlock one))) (blockDecomposition one)
+    (traceBeforeBlock other)
+    (MoreTransitions (beginTransition (blockOpening other)) (appendTransitions (blockBody other) (traceAfterBlock other))) (blockDecomposition other)
+    (r236SameOpeningCount one other)
