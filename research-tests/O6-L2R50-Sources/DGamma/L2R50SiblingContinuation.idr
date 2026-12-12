@@ -204,3 +204,14 @@ siblingExtensionLicensed run lives = extendActualDiscipline
     (sym (appendTransitionsAssociative siblingPrefix (releaseRouteTrace run) (leafLifeTrace (fst fixtureDictionaries) (snd fixtureDictionaries) (childLife lives))))
     (fst (siblingWholeLicense run (childLife lives))))
   (fourLife lives) (fiveLife lives)
+
+||| A nonempty member of the returned continuation family: its first
+||| life is the actual checked Child3 from R44's own return. Root4 and
+||| Root5 can still vary over their genuine checked Begin/Finish lives.
+public export
+0 r44AfterActualChild : {0 end4, end5 : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (four : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] (earlyApplicationFinal canonicalNeutralFinish) end4) ->
+  (five : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] end4 end5) ->
+  SiblingLives (returnedBoundary r44SiblingBasis)
+r44AfterActualChild {end4} {end5} four five =
+  MkSiblingLives (earlyApplicationFinal canonicalNeutralFinish) end4 end5 canonicalNeutralLife four five
