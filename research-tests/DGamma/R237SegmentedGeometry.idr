@@ -97,3 +97,27 @@ r237LeftLocatedSlice originalFront out =
     (appendTransitions (alignedReplayTrace (replayLeft out)) (alignedReplayTrace (replaySuffix out)))) in
     r236NativeSliceAppend (appendTransitions originalFront (alignedReplayTrace (replayRight out)))
       (alignedReplayTrace (replayLeft out)) (alignedReplayTrace (replaySuffix out))
+
+||| The actual remaining suffix begins after both adjacent, ordered local
+||| widths, and is the suffix check's returned native tape.
+public export
+0 r237SuffixLocatedSlice : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, cut : SystemState name key value world error} -> (originalFront : Transitions first cut) ->
+  {rr, rl, rs : List (Action name key value world error)} ->
+  (out : SegmentedReplay name key world error value nameEq keyEq originalFront rr rl rs) ->
+  r236DropNative ((transitionCount originalFront + length rr) + length rl) (reachedTape out) =
+    (alignedReplayEnd (replayLeft out) ** alignedReplayTrace (replaySuffix out))
+r237SuffixLocatedSlice originalFront out =
+  rewrite sym (Builtin.fst (r237SegmentWidths out)) in
+  rewrite sym (Builtin.fst (Builtin.snd (r237SegmentWidths out))) in
+  rewrite sym (r236NativeAppendCount originalFront (alignedReplayTrace (replayRight out))) in
+  rewrite sym (r236NativeAppendCount (appendTransitions originalFront (alignedReplayTrace (replayRight out)))
+    (alignedReplayTrace (replayLeft out))) in
+  rewrite reachedAssembly out in
+  rewrite sym (appendTransitionsAssociative originalFront (alignedReplayTrace (replayRight out))
+    (appendTransitions (alignedReplayTrace (replayLeft out)) (alignedReplayTrace (replaySuffix out)))) in
+  rewrite sym (appendTransitionsAssociative (appendTransitions originalFront (alignedReplayTrace (replayRight out)))
+    (alignedReplayTrace (replayLeft out)) (alignedReplayTrace (replaySuffix out))) in
+    r236NativeDroppedAppend (appendTransitions (appendTransitions originalFront (alignedReplayTrace (replayRight out)))
+      (alignedReplayTrace (replayLeft out))) (alignedReplayTrace (replaySuffix out))
