@@ -3,6 +3,7 @@ module DGamma.R236ReselectionGeometry
 import DGamma.Calculus
 import DGamma.CP3
 import DGamma.Metatheory
+import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5O19SurfaceSpike
 import DGamma.R232ForcedTailExtension
 import DGamma.R233PairSelection
@@ -118,3 +119,37 @@ r236OrderCutCount {name} {key} {world} {error} {value} {a} early late ordered =
     0 physicalFront : transitionCount earlyFront = transitionCount (prefixThroughBlock early)
     physicalFront = cong transitionCount (sym (appendTransitionsAssociative (traceBeforeBlock early)
       (MoreTransitions (beginTransition (blockOpening early)) NoTransitions) (blockBody early)))
+
+||| The canonical two-member order has the same gap length as the input
+||| safety order. Only membership indices are identified; the independent
+||| BlockBefore proof objects need not be equal.
+export
+0 r236CanonicalAdjacentGap :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  {old : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run} ->
+  {premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq run} ->
+  (different : Not (left = right)) ->
+  (safe : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq
+    (MkAdjacentActorOrderSwap [] left right [] Refl Refl different) run old premises) ->
+  transitionCount (betweenBlocks (decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here))) = 0
+r236CanonicalAdjacentGap {name} {key} {world} {error} {value} {nameEq} {keyEq} {left} {right} {run} {old} different safe =
+  plusLeftCancel (leftCut Here) (transitionCount (betweenBlocks canonical)) 0
+    (trans (sym (r236OrderCutCount (decomposedBlock old left Here) (decomposedBlock old right (There Here)) canonical))
+      (trans (sym (cong rightCut (Builtin.snd (r233PairMemberCanonical different) (safetyRightInOrder safe))))
+        (trans (r236OrderCutCount (decomposedBlock old left (safetyLeftInOrder safe))
+            (decomposedBlock old right (safetyRightInOrder safe)) (safetyBlocksOrdered safe))
+          (trans (cong (+ transitionCount (betweenBlocks (safetyBlocksOrdered safe)))
+              (cong leftCut (Builtin.fst (r233PairMemberCanonical different) (safetyLeftInOrder safe))))
+            (cong (leftCut Here +) (safetyBlocksAdjacent safe))))))
+  where
+    0 canonical : BlockBefore name key world error value nameEq keyEq run left right (decomposedBlock old left Here) (decomposedBlock old right (There Here))
+    canonical = decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here)
+
+    0 leftCut : Elem left [left,right] -> Nat
+    leftCut member = transitionCount (prefixThroughBlock (decomposedBlock old left member))
+
+    0 rightCut : Elem right [left,right] -> Nat
+    rightCut member = transitionCount (traceBeforeBlock (decomposedBlock old right member))
