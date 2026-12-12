@@ -70,3 +70,38 @@ r233ReadBlockPayload run block slot point action tag at payload =
       (hit ** (lifted, wholeTag)) => (hit **
         (trans lifted (trans (cong (transitionCount (prefixToBlockOpening block) +) ordinal) at),
          trans wholeTag localTag))
+
+||| Observe the kernel's own forward image, retaining its label index and
+||| checking its physical slot against the native reached read. No equality
+||| of dependent occurrences or replacement of arrivedOccurrence is used.
+export
+0 r233MacroControlAt :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, sourceFinal, reachedFinal : SystemState name key value world error} ->
+  {source : Transitions first sourceFinal} -> {reached : Transitions first reachedFinal} ->
+  (rho : NameBijection name) -> (pi : NameBijection Nat) ->
+  (edge : MacroOccurrenceTransport name key world error value rho pi source reached) ->
+  {from, to : Action name key value world error} -> (oldPoint, newPoint : Nat) -> (tag : RuleTag) ->
+  (origin : (hit : LocatedActionOccurrence from source **
+    (locatedActionOrdinal hit = oldPoint, transitionTag (locatedTransition hit) = tag))) ->
+  (target : (hit : LocatedActionOccurrence to reached **
+    (locatedActionOrdinal hit = newPoint, transitionTag (locatedTransition hit) = tag))) ->
+  macroRenameAction (renameForward rho) from = to -> renameForward pi oldPoint = newPoint ->
+  (arrived : LocatedActionOccurrence to reached **
+    (locatedActionOrdinal arrived = newPoint,
+     transitionTag (locatedTransition arrived) = tag,
+     locatedActionOrdinal arrived = locatedActionOrdinal (DPair.fst target)))
+r233MacroControlAt {reached} rho pi edge oldPoint newPoint tag (origin ** (originAt, originTag))
+  (target ** (targetAt, targetTag)) label position = case toMacroRight edge origin of
+    MkMacroImage _ observed observedLabel observedAt observedTag =>
+      case r221RelabelLocation reached observed (trans observedLabel label) of
+        (typed ** (typedAt, typedTag)) => finish typed
+          (trans typedAt (trans observedAt (trans (cong (renameForward pi) originAt) position)))
+          (trans typedTag (trans observedTag originTag))
+  where
+    0 finish : (typed : LocatedActionOccurrence to reached) ->
+      locatedActionOrdinal typed = newPoint -> transitionTag (locatedTransition typed) = tag ->
+      (arrived : LocatedActionOccurrence to reached **
+        (locatedActionOrdinal arrived = newPoint, transitionTag (locatedTransition arrived) = tag,
+         locatedActionOrdinal arrived = locatedActionOrdinal target))
+    finish typed at rule = (typed ** (at, rule, trans at (sym targetAt)))
