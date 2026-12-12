@@ -215,3 +215,15 @@ public export
   SiblingLives (returnedBoundary r44SiblingBasis)
 r44AfterActualChild {end4} {end5} four five =
   MkSiblingLives (earlyApplicationFinal canonicalNeutralFinish) end4 end5 canonicalNeutralLife four five
+
+||| On the R44-selected, nonempty Child3 extension, actually derive
+||| original-indexed placement for still-independent checked root lives.
+export
+0 placementAfterActualReturnedChild : (left : SiblingLives (originalBoundary r44SiblingBasis)) ->
+  {0 end4, end5 : SystemState Nat Bool (\key => Unit) Unit String} ->
+  (four : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [4] (earlyApplicationFinal canonicalNeutralFinish) end4) ->
+  (five : EmptyLeafLife (fst fixtureDictionaries) (snd fixtureDictionaries) [5] end4 end5) ->
+  CanonicalInputPlacement Nat Bool Unit String (\key => Unit) (fst fixtureDictionaries) (snd fixtureDictionaries) (afterFive left) [0,3,4,5]
+    (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (originalRelease r44SiblingBasis))) left)
+    (extendSiblingBase (appendTransitions siblingPrefix (releaseRouteTrace (returnedRelease r44SiblingBasis))) (r44AfterActualChild four five))
+placementAfterActualReturnedChild left four five = placementOnSiblingExtension r44SiblingBasis left (r44AfterActualChild four five)
