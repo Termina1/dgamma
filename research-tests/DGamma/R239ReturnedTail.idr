@@ -63,3 +63,21 @@ r239LicenseFromSource nameEq keyEq owner actor root component input empty =
     (Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input))
     (sourceOpening input) (r239OriginalBeginView nameEq keyEq owner actor root component input)
     (sourceFinish input) (foreignToRoot input) empty
+
+||| Actual successful replay at arbitrary retained original frame. Empty
+||| means the reader observed at the original Begin has an empty program.
+public export
+0 r239ActualSourceSuccess : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = [] ->
+  (out : SegmentedReplay name key world error value nameEq keyEq (r239Front input)
+    [LBegin actor, LAdvance actor] [OInsert root Root component] [] **
+    r239ReplaySourceTail nameEq keyEq actor root component input = Just out)
+r239ActualSourceSuccess nameEq keyEq owner actor root component input empty =
+  case r239TwoThenOneSuccess nameEq keyEq (r239Front input) (LBegin actor) (LAdvance actor) (OInsert root Root component)
+    (beginEquation (crossingEarlyOpening (r239OriginalBeginView nameEq keyEq owner actor root component input)))
+    (completedFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))
+    (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) of
+      (out ** (computed, _, _)) => (out ** computed)
