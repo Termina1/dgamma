@@ -22,3 +22,11 @@ actorTableTotal ke (Just fiber) = if isActive (fiberLifecycle fiber)
   then all (\key => isJust (lookupBinding @{ke} key (ownedValues (fiberTable fiber))))
     (dependencies (componentProvisions (fiberComponent fiber)))
   else True
+
+||| Check only the owner of the actual edge, at its own actual after-state.
+public export
+checkedActorTable : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) ->
+  {before, after : SystemState name key value world error} -> Transition before after -> Bool
+checkedActorTable ne ke {after} edge = actorTableTotal ke
+  (lookupFiber @{ne} (actionOwner (transitionAction edge)) (registry after))
