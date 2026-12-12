@@ -65,3 +65,33 @@ l3r2ClassifiedPresentInOriginalScan {name} {key} {world} {error} {value} nameEq 
           trans stamp (trans (cong (MkRegistrationGeneration actor)
             (uniqueInsertionPosition unique actor parent (ChildOf (deletedParent classified))
               component (deletedComponent classified) birth deletedBirth)) exactDeleted)
+
+||| Original childlessness for an actually present canonical withdrawal.
+||| The restriction concerns only the chosen original generation's membership
+||| in this capital's first deletion step. No no-episode premise is passed in.
+public export
+0 l3r2FirstSelectedWithdrawalChildless :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalState : SystemState name key value world error} ->
+  (original : Transitions initial finalState) ->
+  (capital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq original) ->
+  (0 unique : UniqueRawNameInsertions name key world error value nameEq keyEq original) ->
+  (actor : name) -> (ordinal : Nat) ->
+  (0 withdrawn : Elem (MkRegistrationGeneration actor ordinal)
+    (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule capital)))) ->
+  (0 first : Elem (MkRegistrationGeneration actor ordinal)
+    (l3r1FirstDeletionGenerations (reductionDeletionDerivation (capitalReduction capital)))) ->
+  (fiber : Fiber name key value world error) ->
+  (0 found : lookupFiber {name = name} {key = key} {value = value} {world = world} {error = error}
+    @{nameEq} actor (registry finalState) = Just fiber) ->
+  hasChild {name = name} {key = key} {value = value} {world = world} {error = error}
+    @{nameEq} actor (registry finalState) = False
+l3r2FirstSelectedWithdrawalChildless nameEq keyEq protocol original capital unique actor ordinal
+  withdrawn first fiber found =
+    l3r1FirstSelectionChildless protocol nameEq keyEq (reductionDeletionDerivation (capitalReduction capital))
+      actor (MkRegistrationGeneration actor ordinal)
+      (l3r2ClassifiedPresentInOriginalScan nameEq keyEq protocol original capital unique actor ordinal
+        (canonicalWithdrawnClassified capital (MkRegistrationGeneration actor ordinal) withdrawn) fiber found)
+      first
