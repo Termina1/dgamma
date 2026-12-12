@@ -115,3 +115,26 @@ r236SameNativePrefix native p q first r s second cut =
     (trans (cong (r236TakeNative (transitionCount p)) first)
       (trans (cong (\count => r236TakeNative count native) cut)
         (trans (cong (r236TakeNative (transitionCount r)) (sym second)) (r236NativeTakenAppend r s))))
+
+||| If body and tail widths agree in two exact decompositions of this run,
+||| cancellation gives the length of their respective front cuts.
+export
+0 r236FrontCountFromEndAndBody : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {a, b, c, d, e, z : SystemState name key value world error} ->
+  (native : Transitions a z) ->
+  (p : Transitions a b) -> (x : Transitions b c) -> (q : Transitions c z) ->
+  appendTransitions p (appendTransitions x q) = native ->
+  (r : Transitions a d) -> (y : Transitions d e) -> (s : Transitions e z) ->
+  appendTransitions r (appendTransitions y s) = native ->
+  transitionCount x = transitionCount y -> transitionCount q = transitionCount s ->
+  transitionCount p = transitionCount r
+r236FrontCountFromEndAndBody native p x q splitX r y s splitY body tail =
+  plusRightCancel (transitionCount p) (transitionCount r) (transitionCount (appendTransitions y s))
+    (trans (cong (transitionCount p +) (sym sameTail))
+      (trans (sym (r236NativeAppendCount p (appendTransitions x q)))
+        (trans (cong transitionCount (trans splitX (sym splitY))) (r236NativeAppendCount r (appendTransitions y s)))))
+  where
+    0 sameTail : transitionCount (appendTransitions x q) = transitionCount (appendTransitions y s)
+    sameTail = trans (r236NativeAppendCount x q)
+      (trans (cong (\count => count + transitionCount q) body)
+        (trans (cong (transitionCount y +) tail) (sym (r236NativeAppendCount y s))))
