@@ -107,3 +107,27 @@ r236SamePreOpening {run} one other =
     (traceBeforeBlock other)
     (MoreTransitions (beginTransition (blockOpening other)) (appendTransitions (blockBody other) (traceAfterBlock other))) (blockDecomposition other)
     (r236SameOpeningCount one other)
+
+||| With the first Begin and end cut fixed, recover the actual body with
+||| both indexed states. The end input refers to the same original tape.
+export
+0 r236SameBodyAtEndCount :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  (one, other : LocatedOpenEpisodeBlock name key world error value nameEq keyEq owner run) ->
+  transitionCount (prefixThroughBlock one) = transitionCount (prefixThroughBlock other) ->
+  the (start : SystemState name key value world error ** finish : SystemState name key value world error ** Transitions start finish)
+    (blockStart one ** blockEnd one ** blockBody one) = (blockStart other ** blockEnd other ** blockBody other)
+r236SameBodyAtEndCount {name} {key} {world} {error} {value} {nameEq} {keyEq} {owner} {a} {z} {run} one other endCut =
+  r236SameNativeSlice run (prefixToBlockOpening one) (blockBody one) (traceAfterBlock one) (r236LocatedNativeSplit one)
+    (prefixToBlockOpening other) (blockBody other) (traceAfterBlock other) (r236LocatedNativeSplit other) openingCut width
+  where
+    0 openingCut : transitionCount (prefixToBlockOpening one) = transitionCount (prefixToBlockOpening other)
+    openingCut = trans (r236OpeningCount one) (trans (cong S (r236SameOpeningCount one other)) (sym (r236OpeningCount other)))
+
+    0 width : transitionCount (blockBody one) = transitionCount (blockBody other)
+    width = plusLeftCancel (transitionCount (prefixToBlockOpening one)) (transitionCount (blockBody one)) (transitionCount (blockBody other))
+      (trans (sym (r236NativeAppendCount (prefixToBlockOpening one) (blockBody one)))
+        (trans endCut (trans (r236NativeAppendCount (prefixToBlockOpening other) (blockBody other))
+          (cong (+ transitionCount (blockBody other)) (sym openingCut)))))
