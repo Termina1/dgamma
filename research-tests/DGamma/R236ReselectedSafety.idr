@@ -1,0 +1,55 @@
+module DGamma.R236ReselectedSafety
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5RankedEarlyApplicabilitySpike
+import DGamma.R232ForcedTailExtension
+import DGamma.R233PairSelection
+import DGamma.R234OriginalDisposal
+import DGamma.R236NativeTape
+import DGamma.R236ReselectionGeometry
+import DGamma.R236OpeningGeometry
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| The unchanged right opening and the actual equal gap lengths force
+||| the same end cut for the left bodies. No order witnesses are identified.
+export
+0 r236ReselectedLeftEndCount :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {a, z : SystemState name key value world error} -> {run : Transitions a z} ->
+  {old : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run} ->
+  (picked : OriginalPairReselection name key world error value nameEq keyEq left right run old) ->
+  transitionCount (prefixThroughBlock (decomposedBlock (reselected picked) left Here)) =
+    transitionCount (prefixThroughBlock (decomposedBlock old left Here))
+r236ReselectedLeftEndCount {name} {key} {world} {error} {value} {nameEq} {keyEq} {left} {right} {run} {old} picked =
+  plusRightCancel (transitionCount (prefixThroughBlock freshLeft)) (transitionCount (prefixThroughBlock oldLeft))
+    (transitionCount (betweenBlocks oldOrder))
+    (trans (cong (transitionCount (prefixThroughBlock freshLeft) +) (sym (unchangedGap picked)))
+      (trans (sym (r236OrderCutCount freshLeft freshRight (reselectedOrder picked)))
+        (trans (r236SameOpeningCount freshRight oldRight) (r236OrderCutCount oldLeft oldRight oldOrder))))
+  where
+    0 oldLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left run
+    oldLeft = decomposedBlock old left Here
+
+    0 oldRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right run
+    oldRight = decomposedBlock old right (There Here)
+
+    0 freshLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left run
+    freshLeft = decomposedBlock (reselected picked) left Here
+
+    0 freshRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right run
+    freshRight = decomposedBlock (reselected picked) right (There Here)
+
+    0 oldOrder : BlockBefore name key world error value nameEq keyEq run left right oldLeft oldRight
+    oldOrder = decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here)
