@@ -91,3 +91,44 @@ export
   macroNativeWord (r237CompleteBlock r221BABlock4) =
   map (macroRenameAction (renameForward r220NameSwap)) (macroNativeWord (r237CompleteBlock r213PairLeftBlock))
 r237OldLeftLocalWord = Refl
+
+||| The three local reference words are the requests of the reselected
+||| source members. The terminal request is empty by the selected remainder,
+||| not by replacing the grown block with a historical nomination.
+export
+0 r237PickedBAWords : (picked : R236Clip16Pick) ->
+  (macroNativeWord (r237CompleteBlock r221BABlock0) = map (macroRenameAction (renameForward r220NameSwap))
+    (macroNativeWord (r237CompleteBlock (decomposedBlock (reselected picked) 0 (There Here)))),
+   macroNativeWord (r237CompleteBlock r221BABlock4) = map (macroRenameAction (renameForward r220NameSwap))
+    (macroNativeWord (r237CompleteBlock (decomposedBlock (reselected picked) 4 Here))),
+   macroNativeWord (traceAfterBlock r221BABlock4) =
+    macroNativeWord (traceAfterBlock (decomposedBlock (reselected picked) 0 (There Here))))
+r237PickedBAWords picked =
+  (trans r237OldRightLocalWord (cong (map (macroRenameAction (renameForward r220NameSwap))) (sym sameRight)),
+   trans r237OldLeftLocalWord (cong (map (macroRenameAction (renameForward r220NameSwap)))
+     (sym (r237CompleteBlockWordCong (decomposedBlock (reselected picked) 4 Here)
+       r213PairLeftBlock (Builtin.snd (r236DisposalLeftGeometry picked))))),
+   trans (emptyWord (traceAfterBlock r221BABlock4) Refl)
+     (sym (emptyWord (traceAfterBlock (decomposedBlock (reselected picked) 0 (There Here)))
+       (Builtin.snd (Builtin.snd (Builtin.snd (r236PickedBands picked)))))))
+  where
+    0 emptyWord : {n, k, w, e : Type} -> {v : k -> Type} ->
+      {a, z : SystemState n k v w e} -> (native : Transitions a z) ->
+      transitionCount native = 0 -> macroNativeWord native = []
+    emptyWord NoTransitions _ = Refl
+    emptyWord (MoreTransitions _ _) lengthZero = case lengthZero of Refl impossible
+
+    0 readRight : {first, end : SystemState Nat ToyKey ToyValue ToyRuntime String} ->
+      {run : Transitions first end} ->
+      (grown, full : LocatedOpenEpisodeBlock Nat ToyKey ToyRuntime String ToyValue
+        (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) 0 run) ->
+      (transitionCount (traceBeforeBlock grown) = 10, actorBlockTransitionCount grown = 8) ->
+      (transitionCount (traceBeforeBlock full) = 10, actorBlockTransitionCount full = 8) ->
+      macroNativeWord (r237CompleteBlock grown) = macroNativeWord (r237CompleteBlock full)
+    readRight grown full (cut, width) (oldCut, oldWidth) =
+      r237PickedRightThroughFull grown full (trans cut (sym oldCut)) (trans width (sym oldWidth))
+
+    0 sameRight : macroNativeWord (r237CompleteBlock (decomposedBlock (reselected picked) 0 (There Here))) =
+      macroNativeWord (r237CompleteBlock r213PairRightBlock)
+    sameRight = readRight (decomposedBlock (reselected picked) 0 (There Here)) r213PairRightBlock
+      (Builtin.fst (Builtin.snd (Builtin.snd (r236PickedBands picked)))) (Refl, Refl)
