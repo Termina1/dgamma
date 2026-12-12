@@ -1,0 +1,45 @@
+module DGamma.R233RepairedLayout
+
+import DGamma.Core
+import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19ReachedDecompositionSpike
+import DGamma.Section3Example
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import DGamma.R213TwoProvisionBlocks
+import DGamma.R213TwoProvisionSanction
+import DGamma.R214bPairClosed
+import DGamma.R220BATrajectory
+import DGamma.R221BABlockShape
+import DGamma.R221BABlockFirst
+import DGamma.R221BABlockSecond
+import DGamma.R221BABlockFields
+import DGamma.R222MacroAdjacentLayout
+import DGamma.R232RepairedCut
+import DGamma.R232RepairPositiveRead
+import DGamma.R233WindowGeometry
+import Data.Fin
+import Data.List
+import Data.List.Elem
+import Data.Maybe
+import Data.Nat
+import Decidable.Equality
+import Decidable.Decidable
+
+%default total
+%unbound_implicits off
+
+||| The unchanged left member of the repaired selector still owns the
+||| original [2,10) native interval, including its opening edge.
+export
+0 r233SourceLeftCuts :
+  (transitionCount (traceBeforeBlock r213PairLeftBlock) = 2,
+   actorBlockTransitionCount r213PairLeftBlock = 8)
+r233SourceLeftCuts = (Refl, Refl)
