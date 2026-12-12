@@ -80,3 +80,15 @@ r239ReplaySourceTail nameEq keyEq actor root component input =
     (Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input))
     (beginTransition (sourceOpening input))
     (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input))
+
+||| Native original order, with the same literal frame the evaluator retains.
+public export
+r239Original : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> {owner : name} -> (actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  Transitions (sourceFirst input) (sourceFinished input)
+r239Original nameEq keyEq actor root component input = appendTransitions (r239Front input)
+  (MoreTransitions (Fired nameEq keyEq (OInsert root Root component) OInsertTag (sourceRootChecked input))
+    (MoreTransitions (beginTransition (sourceOpening input))
+      (MoreTransitions (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input)) NoTransitions)))
