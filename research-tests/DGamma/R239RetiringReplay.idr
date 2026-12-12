@@ -87,3 +87,25 @@ r239TwoOneOneIdentity nameEq keyEq front beginAct finishAct rootAct retireAct op
       (AlignedStep finishAct LFinishTag finishCheck _
         (AlignedStep rootAct OInsertTag rootCheck _
           (AlignedStep retireAct ORetireTag retireCheck NoTransitions AlignedEnd)))) Refl _ Refl
+
+||| Derive a retirement license at the R230 root target via the actual
+||| successful base evaluator and its B-checked endpoint observation.
+public export
+0 r239RetirementAtDerivedRoot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (owner, actor, root : name) ->
+  (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  (olderNext : SystemState name key value world error) ->
+  (original : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    (ORetire root) (sourceFinished input) = Just (ORetireTag, olderNext)) ->
+  (next : CheckedEarlyApplication name key world error value nameEq keyEq (earlyApplicationFinal (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) (ORetire root) ORetireTag **
+    R239EndpointAgreement olderNext (earlyApplicationFinal next))
+r239RetirementAtDerivedRoot nameEq keyEq owner actor root component input empty olderNext original =
+  case r239ActualSourceSuccess nameEq keyEq owner actor root component input empty of
+    (base ** observed) => r239RetireFromAgreement nameEq keyEq root (sourceFinished input) (earlyApplicationFinal (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) olderNext
+      (replace {p = R239EndpointAgreement (sourceFinished input)}
+        (sym (cong DPair.fst (r239ActualNativeIdentity nameEq keyEq owner actor root component input empty base observed)))
+        (r239ActualEndpointAgreement nameEq keyEq owner actor root component input empty base observed))
+      (checkedActionTargetValid nameEq keyEq (OInsert root Root component) (MkSystemState (sourceAmbient input) (neighborFinishRegistry nameEq actor (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderParent (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingReaderTable (r239OriginalBeginView nameEq keyEq owner actor root component input)) (crossingSnapshot (r239OriginalBeginView nameEq keyEq owner actor root component input)) (sourceRegistry input)))
+        (earlyApplicationFinal (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty))) OInsertTag (earlyApplicationChecked (movedRootAfterFinish (r239LicenseFromSource nameEq keyEq owner actor root component input empty)))) original
