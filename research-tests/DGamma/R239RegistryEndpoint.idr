@@ -88,3 +88,28 @@ public export
 r239AgreementLookup nameEq wanted {left = MkSystemState _ (MkCoeffectContext rowsX _)}
   {right = MkSystemState _ (MkCoeffectContext rowsY _)} proofRows =
   cong (lookupEntries @{nameEq} wanted) (sameOrderedRows proofRows)
+
+||| Exact world and whole pointwise fibers imply the production endpoint
+||| effect/control relation without any equality of registry certificates.
+public export
+0 r239EndpointSystemEquivalent : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (left, right : SystemState name key value world error) -> R239EndpointAgreement left right ->
+  SystemEquivalent name key world error value nameEq keyEq left right
+r239EndpointSystemEquivalent {name} {key} {world} {error} {value} nameEq keyEq left right agrees =
+  MkSystemEquivalent (MkEffectStateRelated (sameAmbient agrees)
+    (\selected => trans (tableReads left selected _ Refl)
+      (trans (cong tableBindings (r239AgreementLookup nameEq selected agrees)) (sym (tableReads right selected _ Refl)))))
+    (MkControlEquivalent (\n => replace {p = FiberControlMaybeRelated (lookupFiber {name} {key} {value} {world} {error} @{nameEq} n (registry left))}
+      (r239AgreementLookup nameEq n agrees) (fiberControlMaybeReflexive (lookupFiber {name} {key} {value} {world} {error} @{nameEq} n (registry left)))))
+  where
+    0 tableBindings : Maybe (Fiber name key value world error) -> List (Binding key value)
+    tableBindings Nothing = []
+    tableBindings (Just fiber) = bindings (ownedValues (fiberTable fiber))
+
+    0 tableReads : (state : SystemState name key value world error) -> (selected : name) ->
+      (observed : Maybe (Fiber name key value world error)) ->
+      lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry state) = observed ->
+      bindings (effectTables (projectEffectState @{nameEq} state) selected) = tableBindings observed
+    tableReads state selected Nothing readIt = rewrite readIt in Refl
+    tableReads state selected (Just fiber) readIt = rewrite readIt in Refl
