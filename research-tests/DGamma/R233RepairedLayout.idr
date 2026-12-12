@@ -57,3 +57,12 @@ export
     (blockPreStart r213PairLeftBlock ** traceBeforeBlock r213PairLeftBlock) =
     (blockPreStart r221BABlock0 ** traceBeforeBlock r221BABlock0)
 r233SharedOpeningPrefix = sym r220CommonPrefix
+
+||| Actual physical order and empty intervening tape in the BA trajectory.
+||| Use the two native windows, without comparing decomposition witnesses.
+export
+0 r233BAAdjacent :
+  (ordered : BlockBefore Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search)
+    (the (DecEq ToyKey) %search) (licensedTrace (DPair.snd r220BAPlan)) 0 4 r221BABlock0 r221BABlock4 **
+    transitionCount (betweenBlocks ordered) = 0)
+r233BAAdjacent = (MkBlockBefore NoTransitions Refl ** Refl)
