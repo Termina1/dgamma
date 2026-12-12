@@ -209,3 +209,37 @@ r234AppendRecognizedDisposal {nameEq} {keyEq} {owner} {body} old found present =
             (Fired nameEq keyEq (ORemove (disposalRoot found)) ORemoveTag (disposalRemove found)) NoTransitions
             (disposalBundled found) present (trans (fiberParentRetireHint (disposalResident found)) (disposalRooted found))
             Refl ForcedBundleEnd))))
+
+||| One original-indexed re-selection. The cut advancement, both observed
+||| controls and the changed selected window cannot be supplied independently.
+public export
+record OriginalPairReselection
+  (name, key, world, error : Type) (value : key -> Type)
+  (nameEq : DecEq name) (keyEq : DecEq key) (left, right : name)
+  {first, final : SystemState name key value world error}
+  (run : Transitions first final)
+  (old : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run) where
+  constructor MkOriginalPairReselection
+  originalForced : OriginalForcedBody name key world error value nameEq right (blockBody (decomposedBlock old right (There Here)))
+  controls : OriginalDisposal name key world error value nameEq keyEq right
+    (forcedHistoryAtEnd [] (originalTailGrammar originalForced)) (traceAfterBlock (decomposedBlock old right (There Here)))
+  reselected : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] run
+  reselectedOrder : BlockBefore name key world error value nameEq keyEq run left right
+    (decomposedBlock reselected left Here) (decomposedBlock reselected right (There Here))
+  0 unchangedGap : transitionCount (betweenBlocks reselectedOrder) = transitionCount
+    (betweenBlocks (decomposedBlocksFollowOrder old left right Here (There Here) (BeforeHere Here)))
+  0 unchangedOpening : the (pre : SystemState name key value world error ** start : SystemState name key value world error **
+    BeginStep nameEq keyEq right pre start)
+    (blockPreStart (decomposedBlock reselected right (There Here)) ** blockStart (decomposedBlock reselected right (There Here)) **
+      blockOpening (decomposedBlock reselected right (There Here))) =
+    (blockPreStart (decomposedBlock old right (There Here)) ** blockStart (decomposedBlock old right (There Here)) **
+      blockOpening (decomposedBlock old right (There Here)))
+  0 advancedEnd : blockEnd (decomposedBlock reselected right (There Here)) = disposalEnd controls
+  0 advancedWidth : actorBlockTransitionCount (decomposedBlock reselected right (There Here)) =
+    actorBlockTransitionCount (decomposedBlock old right (There Here)) + 2
+  0 residentAfterRetire : lookupFiber @{nameEq} (disposalRoot controls) (registry (disposalMiddle controls)) =
+    Just (retireFiber (disposalResident controls))
+  0 absentAfterRemove : lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+    (disposalRoot controls) (registry (disposalEnd controls)) = Nothing
+  0 advancedSuffix : transitionCount (traceAfterBlock (decomposedBlock old right (There Here))) =
+    S (S (transitionCount (traceAfterBlock (decomposedBlock reselected right (There Here)))))
