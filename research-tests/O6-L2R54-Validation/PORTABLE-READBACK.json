@@ -1,0 +1,63 @@
+{
+  "P2": {
+    "research-tests/O6-L2R53-Sources/DGamma/L2R53NativePublisher.idr": {
+      "binding": "ef04fd402d2939595b255364e76e1976757b729f3bf1f11c2fafd4751988ae00",
+      "head": "04426c8a225a5a9205685d8ce7859a9dc1aafc0c",
+      "receipt": "b180dd149262e3575f9a26c871230152fa2971d871d09427657a8fec3b3a85a9",
+      "sha": "f7358ba392bde89339a0de1016f6a50a1e4648c1e02c484cdf7a9574b8418eb7",
+      "unit": "M01-1"
+    },
+    "research-tests/O6-L2R53-Sources/DGamma/L2R53PublishingLives.idr": {
+      "binding": "a5d864cb144a278417d6a0e2c197f7fef9784820d1d960edfae55ed3a207e185",
+      "head": "e08b4e9e78a67d9e156c1a97eb2af63af8b6dbdb",
+      "receipt": "d9481478aa7035971c99c88f14d7a0199478f362b2a3455855c92cea9863988d",
+      "sha": "28a40d9b0f743ba4113343fdc30e1e49ca2ca5337e859a13b15eff63b3f502bf",
+      "unit": "M02-1"
+    }
+  },
+  "P2Reverse": {
+    "research-tests/O6-L2R53-Sources/DGamma/L2R53NativePublisher.idr": [
+      "research-tests/O6-L2R54-Sources/DGamma/L2R54CheckedRootFive.idr",
+      "research-tests/O6-L2R54-Sources/DGamma/L2R54OriginalRootFive.idr",
+      "research-tests/O6-L2R54-Sources/DGamma/L2R54PublicationTape.idr",
+      "research-tests/O6-L2R54-Sources/DGamma/L2R54ReturnedRootFive.idr"
+    ],
+    "research-tests/O6-L2R53-Sources/DGamma/L2R53PublishingLives.idr": []
+  },
+  "actualStarts": 33,
+  "aliases": 838,
+  "archive": {
+    "bytes": 14186967,
+    "members": 637,
+    "sha256": "990d25bae00bee0b0817ed2e35231e4ad99c30496afde999f34d325b5c7bfde8"
+  },
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "freshClosure": 12,
+  "live": 1000,
+  "maps": 66,
+  "mathBindings": 10,
+  "maxRSSInterval": 0.26005745865404606,
+  "peakKiB": 5742848,
+  "reviewSHA256": "0e084e1e6b3592dc62efe8450aa22b2e2591480f9c46e6063979e4f1b03d7a1f",
+  "separatePackage": 1,
+  "source": "4663817353bc7a01ccf2acf9a52d7be1d9c74a25",
+  "sourceBindings": 12,
+  "sourceDiff": "0c792884d43073ff11ed35b0107ae691056d86515ac97fa591d6fbf36f001539",
+  "stats": {
+    "PACKAGE": 1,
+    "proof-pass": 12,
+    "proof-reject": 8,
+    "validate-pass": 12
+  },
+  "totalDualRestores": 12,
+  "tree": "9e75beba2da945278c2d549bbeabf8dda6069ddf",
+  "verified": true
+}
