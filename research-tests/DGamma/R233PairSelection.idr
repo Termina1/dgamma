@@ -46,3 +46,25 @@ r233PairMemberCanonical {name} {left} {right} distinct =
     rightIsThere a _ different Here = void (different Refl)
     rightIsThere a b different (There Here) = Refl
     rightIsThere a b different (There (There absent)) = void (uninhabited absent)
+
+||| A physical order proves the order of the actual selected windows for
+||| every legitimate pair of memberships. No new native gap is fabricated.
+export
+0 r233OrderMembers :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {left, right : name} ->
+  {first, last : SystemState name key value world error} -> {run : Transitions first last} ->
+  (oldLeft : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left run) ->
+  (oldRight : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right run) ->
+  Not (left = right) -> BlockBefore name key world error value nameEq keyEq run left right oldLeft oldRight ->
+  (a, b : name) -> (am : Elem a [left,right]) -> (bm : Elem b [left,right]) -> BeforeIn a b [left,right] ->
+  BlockBefore name key world error value nameEq keyEq run a b
+    (r233SelectMemberWindow oldLeft oldRight a am) (r233SelectMemberWindow oldLeft oldRight b bm)
+r233OrderMembers oldLeft oldRight distinct ordered a b am bm (BeforeHere Here) =
+  rewrite Builtin.fst (r233PairMemberCanonical distinct) am in
+  rewrite Builtin.snd (r233PairMemberCanonical distinct) bm in ordered
+r233OrderMembers oldLeft oldRight distinct ordered a b am bm (BeforeHere (There absent)) = void (uninhabited absent)
+r233OrderMembers oldLeft oldRight distinct ordered a b am bm (BeforeThere (BeforeHere absent)) = void (uninhabited absent)
+r233OrderMembers oldLeft oldRight distinct ordered a b am bm (BeforeThere (BeforeThere absent)) = case absent of
+  BeforeHere m impossible
+  BeforeThere later impossible
