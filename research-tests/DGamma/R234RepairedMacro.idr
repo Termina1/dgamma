@@ -1,0 +1,85 @@
+module DGamma.R234RepairedMacro
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.Metatheory
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5O19SurfaceSpike
+import DGamma.Section3Example
+import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213RegistrationSpine
+import DGamma.R213TwoProvisionPlan
+import DGamma.R213TwoProvisionSanction
+import DGamma.R214bPairClosed
+import DGamma.R220BATrajectory
+import DGamma.R221BABlockShape
+import DGamma.R221BABlockFields
+import DGamma.R221BAInvariantFinal
+import DGamma.R222MacroAdjacentLayout
+import DGamma.R222MacroEndpoint
+import DGamma.R222MacroOccurrence
+import DGamma.R223ReturnedReplay
+import DGamma.R230LegacyNominalProducer
+import DGamma.R232RepairedCut
+import DGamma.R233PairSelection
+import DGamma.R233RepairedLayout
+import DGamma.R233RepairEvidence
+import Data.List
+import Data.List.Elem
+import Data.Nat
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Pack a two-member reached result using the physically ordered inputs.
+||| The selected members reduce to these windows, not to independent witnesses.
+export
+0 r234PackTwoWindows :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  (left, right : name) -> (different : Not (left = right)) ->
+  {initial, sourceFinal, reachedFinal : SystemState name key value world error} ->
+  (original : Transitions initial sourceFinal) ->
+  (sourceBlocks : ActorBlockDecomposition name key world error value nameEq keyEq [left,right] original) ->
+  (sourceBundle : ReplayInvariantBundle name key world error value protocol nameEq keyEq original) ->
+  (safe : AdjacentActorSwapSafety name key world error value protocol nameEq keyEq
+    (MkAdjacentActorOrderSwap [] left right [] Refl Refl different) original sourceBlocks sourceBundle) ->
+  (reached : Transitions initial reachedFinal) ->
+  (early : LocatedOpenEpisodeBlock name key world error value nameEq keyEq right reached) ->
+  (late : LocatedOpenEpisodeBlock name key world error value nameEq keyEq left reached) ->
+  (ordered : BlockBefore name key world error value nameEq keyEq reached right left early late) ->
+  (covered : LifecycleActorsCovered [right,left] reached) ->
+  (rho : NameBijection name) -> (pi : NameBijection Nat) ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq reached ->
+  MacroBoundaryKernel name key world error value nameEq keyEq rho pi original reached ->
+  MacroAdjacentLayout name key world error value nameEq keyEq
+    (decomposedBlock sourceBlocks left (safetyLeftInOrder safe))
+    (decomposedBlock sourceBlocks right (safetyRightInOrder safe)) early late pi ->
+  ((selected : name) -> (fiber : Fiber name key value world error) ->
+    lookupFiber @{nameEq} selected (registry initial) = Just fiber -> renameForward rho selected = selected) ->
+  ((selected : name) -> Not (renameForward rho selected = selected) ->
+    (parent : Parent name ** component : Component key value world error **
+      Either
+        (LocatedActionOccurrence (OInsert selected parent component)
+          (blockBody (decomposedBlock sourceBlocks left (safetyLeftInOrder safe))))
+        (LocatedActionOccurrence (OInsert selected parent component)
+          (blockBody (decomposedBlock sourceBlocks right (safetyRightInOrder safe)))))) ->
+  ({a : Action name key value world error} -> (hit : LocatedActionOccurrence a original) ->
+    LTE (transitionCount (traceBeforeBlock (decomposedBlock sourceBlocks right (safetyRightInOrder safe))) +
+         actorBlockTransitionCount (decomposedBlock sourceBlocks right (safetyRightInOrder safe))) (locatedActionOrdinal hit) ->
+    macroRenameAction (renameForward rho) a = a) ->
+  ({a : Action name key value world error} -> (hit : LocatedActionOccurrence a reached) ->
+    LTE (transitionCount (traceBeforeBlock late) + actorBlockTransitionCount late) (locatedActionOrdinal hit) ->
+    macroRenameAction (renameBackward rho) a = a) ->
+  legacyNominalMacroResult nameEq keyEq protocol
+    (MkAdjacentActorOrderSwap [] left right [] Refl Refl different) original sourceBlocks sourceBundle safe
+r234PackTwoWindows nameEq keyEq protocol left right different {reachedFinal}
+    original sourceBlocks sourceBundle safe reached early late ordered covered rho pi bundle kernel layout
+    initialFixed births originalSuffix reachedSuffix =
+  (reachedFinal ** reached ** r233TwoBlockDecomposition reached early late
+    (\same => different (sym same)) ordered covered ** Here ** There Here ** rho ** pi **
+    (bundle, kernel, layout, initialFixed, births, originalSuffix, reachedSuffix))
