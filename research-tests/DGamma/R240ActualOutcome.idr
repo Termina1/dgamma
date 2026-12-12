@@ -100,3 +100,38 @@ r240SitesFromSecondNode front opening node actor root component openAction openT
     actor root component openAction openTag
     (trans (movedRightAction (finishDiamond node)) finishAction) (trans (movedRightTag (finishDiamond node)) finishTag)
     (trans (movedLeftAction (finishDiamond node)) rootAction) (trans (movedLeftTag (finishDiamond node)) rootTag)
+
+||| Select the actual returned Begin, Finish, root in that order. Finish's
+||| rule is sourced from the first node's sealed, ordinal-tied suffix head.
+export
+0 r240ActualReachedSites :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (owner, actor, root : name) -> (component : Component key value world error) ->
+  (input : R239SourceTail name key world error value nameEq keyEq owner actor root component) ->
+  {final : SystemState name key value world error} -> (tail : Transitions (sourceFinished input) final) ->
+  (premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)) ->
+  (empty : componentProgram (crossingReader (r239OriginalBeginView nameEq keyEq owner actor root component input)) = []) ->
+  R240ReachedSites actor root component (transitionCount (r239Front input))
+    (swappedTrace (finishResult (DPair.snd (r240SecondSwap protocol nameEq keyEq owner actor root component input tail premises empty))))
+r240ActualReachedSites {name} {key} {world} {error} {value} protocol nameEq keyEq owner actor root component input tail premises empty =
+  select (r240BeginDiamond protocol nameEq keyEq owner actor root component input tail premises)
+    (r240FirstSwap protocol nameEq keyEq owner actor root component input tail premises)
+    (r240SecondSwap protocol nameEq keyEq owner actor root component input tail premises empty)
+  where
+    0 select :
+      (diamond : LocalRelationalDiamond name key world error value nameEq keyEq (r240SourceRoot input) (beginTransition (sourceOpening input))) ->
+      (result : AdjacentSwapResult name key world error value protocol nameEq keyEq (r240OriginalWithTail input tail)
+        (r239Front input) (r240SourceRoot input) (beginTransition (sourceOpening input)) (r240SourceSuffix input tail) diamond) ->
+      (computed : (view : R240SuffixHead (replayedSuffix result) (LAdvance actor) **
+        R240FinishSwap name key world error value protocol nameEq keyEq (swappedTrace result)
+          (appendTransitions (r239Front input) (MoreTransitions (movedRight diamond) NoTransitions))
+          (movedLeft diamond) (suffixHead view) (suffixRest view))) ->
+      R240ReachedSites actor root component (transitionCount (r239Front input))
+        (swappedTrace (finishResult (DPair.snd computed)))
+    select diamond result (view ** node) = r240SitesFromSecondNode (r239Front input) (movedRight diamond) node actor root component
+      (movedRightAction diamond) (movedRightTag diamond) (suffixAction view)
+      (r240SealedHeadTag (r240OriginalWithTail input tail) (r239Front input) (r240SourceRoot input)
+        (beginTransition (sourceOpening input)) (Fired nameEq keyEq (LAdvance actor) LFinishTag (sourceFinish input))
+        tail diamond result view)
+      (movedLeftAction diamond) (movedLeftTag diamond)
