@@ -41,3 +41,25 @@ record SegmentedReplay
   0 reachedAssembly : reachedTape = appendTransitions originalFront
     (appendTransitions (alignedReplayTrace replayRight)
       (appendTransitions (alignedReplayTrace replayLeft) (alignedReplayTrace replaySuffix)))
+
+||| Evaluate at the *returned* states, not at externally nominated cuts.
+||| Failure in any segment returns Nothing; the original front is never replayed.
+public export
+r237ReplaySegments : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {0 first : SystemState name key value world error} ->
+  (cut : SystemState name key value world error) ->
+  (originalFront : Transitions first cut) ->
+  (rightRequests, leftRequests, suffixRequests : List (Action name key value world error)) ->
+  Maybe (SegmentedReplay name key world error value nameEq keyEq originalFront
+    rightRequests leftRequests suffixRequests)
+r237ReplaySegments nameEq keyEq cut originalFront rightRequests leftRequests suffixRequests =
+  case macroReplayRequestsAligned nameEq keyEq cut rightRequests of
+    Nothing => Nothing
+    Just right => case macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd right) leftRequests of
+      Nothing => Nothing
+      Just left => case macroReplayRequestsAligned nameEq keyEq (alignedReplayEnd left) suffixRequests of
+        Nothing => Nothing
+        Just suffix => Just (MkSegmentedReplay right left suffix
+          (appendTransitions originalFront (appendTransitions (alignedReplayTrace right)
+            (appendTransitions (alignedReplayTrace left) (alignedReplayTrace suffix)))) Refl)
