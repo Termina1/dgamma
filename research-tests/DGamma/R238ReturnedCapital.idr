@@ -43,3 +43,14 @@ r238R214WholeTapeIdentity =
   r238WholeReplayIdentity (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
     (licensedAlignment (DPair.snd r220BAPlan)) (returnedReplay r223R214DisciplinedReplay)
     r222R214ReplayedWord
+
+||| All R221 invariant fields now apply to the native tape the whole-word
+||| evaluator actually returned. Transport uses its dependent tape identity.
+public export
+0 r238R214ReturnedInvariant : ReplayInvariantBundle Nat ToyKey ToyRuntime String ToyValue
+  r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+  (alignedReplayTrace (returnedReplay r223R214DisciplinedReplay))
+r238R214ReturnedInvariant = replace
+  {p = \target => ReplayInvariantBundle Nat ToyKey ToyRuntime String ToyValue
+    r174ProvisionProtocol (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) (DPair.snd target)}
+  r238R214WholeTapeIdentity r221BAReplayInvariantBundle
