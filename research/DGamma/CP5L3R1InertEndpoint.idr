@@ -38,3 +38,31 @@ l3r1WithdrawnFiberCleanInactive {name} {key} {world} {error} {value}
     clean (Reloading _ _ _) Refl _ impossible
     clean (Active _ _) Refl _ impossible
     clean (Unloading _ _ _) Refl _ impossible
+
+||| At an actual retired original row, support is false by the support fixed
+||| point. This does not imply absence from the registry or childlessness.
+export
+0 l3r1WithdrawnFiberUnsupported :
+  (name, key, world, error : Type) -> (value : key -> Type) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (state : SystemState name key value world error) -> (selected : name) ->
+  (fiber : Fiber name key value world error) ->
+  lookupFiber {name = name} {key = key} {value = value} {world = world}
+    {error = error} @{nameEq} selected (registry state) = Just fiber ->
+  retired fiber = True ->
+  isSupported {name = name} {key = key} {value = value} {world = world}
+    {error = error} @{nameEq} @{keyEq} selected state = False
+l3r1WithdrawnFiberUnsupported name key world error value nameEq keyEq state selected fiber found retiredTrue =
+    classify (isSupported {name = name} {key = key} {value = value} {world = world}
+      {error = error} @{nameEq} @{keyEq} selected state) Refl
+  where
+    0 classify : (observed : Bool) ->
+      isSupported {name = name} {key = key} {value = value} {world = world}
+        {error = error} @{nameEq} @{keyEq} selected state = observed ->
+      isSupported {name = name} {key = key} {value = value} {world = world}
+        {error = error} @{nameEq} @{keyEq} selected state = False
+    classify False exact = exact
+    classify True exact =
+      case trans (sym retiredTrue)
+        (computedSupportNotRetired name key world error value nameEq keyEq state selected fiber found exact) of
+        Refl impossible
