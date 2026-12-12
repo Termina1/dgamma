@@ -47,3 +47,18 @@ public export
   transitionCount run = length (macroNativeWord run)
 r237WordLength NoTransitions = Refl
 r237WordLength (MoreTransitions (Fired _ _ _ _ _) rest) = cong S (r237WordLength rest)
+
+||| Measure all three actual returned tapes against their own request words.
+public export
+0 r237SegmentWidths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {first, cut : SystemState name key value world error} -> {originalFront : Transitions first cut} ->
+  {rr, rl, rs : List (Action name key value world error)} ->
+  (out : SegmentedReplay name key world error value nameEq keyEq originalFront rr rl rs) ->
+  (transitionCount (alignedReplayTrace (replayRight out)) = length rr,
+   transitionCount (alignedReplayTrace (replayLeft out)) = length rl,
+   transitionCount (alignedReplayTrace (replaySuffix out)) = length rs)
+r237SegmentWidths out =
+  (trans (r237WordLength (alignedReplayTrace (replayRight out))) (cong length (alignedReplayExactWord (replayRight out))),
+   trans (r237WordLength (alignedReplayTrace (replayLeft out))) (cong length (alignedReplayExactWord (replayLeft out))),
+   trans (r237WordLength (alignedReplayTrace (replaySuffix out))) (cong length (alignedReplayExactWord (replaySuffix out))))
