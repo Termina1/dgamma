@@ -120,3 +120,17 @@ export
      transitionTag (locatedTransition hit) = transitionTag (locatedTransition old)))
 r233KeepOccurrenceOnAppend before after old = o19EmbedLocatedTagged
   (appendTransitions before after) NoTransitions before after Refl old
+
+||| The suffix beyond the end of a finite run has no located action to
+||| rename. The bound is derived from the same authentic location.
+export
+0 r233FixedSuffixPastEnd :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} ->
+  (run : Transitions first last) -> (cut : Nat) -> cut = transitionCount run ->
+  (rename : Action name key value world error -> Action name key value world error) ->
+  {action : Action name key value world error} -> (hit : LocatedActionOccurrence action run) ->
+  LTE cut (locatedActionOrdinal hit) -> rename action = action
+r233FixedSuffixPastEnd run cut atEnd rename hit beyond = void
+  (succNotLTEpred (transitive (o19LocatedOrdinalBound hit)
+    (replace {p = \bound => LTE bound (locatedActionOrdinal hit)} atEnd beyond)))
