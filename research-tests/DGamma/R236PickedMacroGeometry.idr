@@ -136,3 +136,21 @@ r236PickedLayoutCanonical picked = assemble
            \k, bound => trans (cong (\start => renameForward r220PositionSwap (start + k)) rightCut)
              (trans (Builtin.snd (Builtin.fst r220PositionLaw k (replace {p = LT k} rightWidth bound)))
                (cong (+ k) (sym baRightCut))))
+
+||| Reindex the layout by the two roster members used by the consumer,
+||| not by identifying independent block decomposition proof values.
+export
+0 r236PickedLayoutAtMembers : (picked : R236Clip16Pick) -> (lm : Elem (the Nat 4) [4,0]) -> (rm : Elem (the Nat 0) [4,0]) ->
+  MacroAdjacentLayout Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (decomposedBlock (reselected picked) 4 lm) (decomposedBlock (reselected picked) 0 rm) r221BABlock0 r221BABlock4 r220PositionSwap
+r236PickedLayoutAtMembers picked lm rm = carry
+  (\le, ri => MacroAdjacentLayout Nat ToyKey ToyRuntime String ToyValue (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+    (decomposedBlock (reselected picked) 4 le) (decomposedBlock (reselected picked) 0 ri) r221BABlock0 r221BABlock4 r220PositionSwap)
+  (r236PickedLayoutCanonical picked) lm rm
+  (Builtin.fst (r233PairMemberCanonical (actorDistinct r213PairSwap)) lm)
+  (Builtin.snd (r233PairMemberCanonical (actorDistinct r213PairSwap)) rm)
+  where
+    0 carry : (rel : Elem (the Nat 4) [4,0] -> Elem (the Nat 0) [4,0] -> Type) ->
+      rel Here (There Here) -> (le : Elem 4 [4,0]) -> (ri : Elem 0 [4,0]) ->
+      le = Here -> ri = There Here -> rel le ri
+    carry rel actual _ _ Refl Refl = actual
