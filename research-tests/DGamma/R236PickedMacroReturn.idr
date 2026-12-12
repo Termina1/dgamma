@@ -65,3 +65,36 @@ r236MacroOfPicked picked safe =
     (r236PickedMovedBirths picked (safetyLeftInOrder safe) (safetyRightInOrder safe))
     (\hit, bound => r236PickedForwardSuffix picked (safetyRightInOrder safe) hit bound)
     (\hit, bound => Builtin.snd r233FixedSuffixes hit bound)
+
+||| One dependent result ties the original checker's exact Just equation,
+||| the new nomination's actual safety, and the complete finite BA macro.
+||| No macro at the unmodified cut-16 width is being asserted.
+export
+0 r236Clip16Macro :
+  (picked : R236Clip16Pick **
+   origin : (r234ReselectOriginalPair (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+       4 0 (actorDistinct r213PairSwap) (licensedTrace r213PairPlan) cut16NominalDecomposition
+       (licensedAlignment r213PairPlan) = Just picked) **
+   safe : AdjacentActorSwapSafety Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+     (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
+     (licensedTrace r213PairPlan) (reselected picked) r214bPairBundle **
+   legacyNominalMacroResult (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r174ProvisionProtocol
+     r213PairSwap (licensedTrace r213PairPlan) (reselected picked) r214bPairBundle safe)
+r236Clip16Macro = attach
+  (\picked => r234ReselectOriginalPair (the (DecEq Nat) %search) (the (DecEq ToyKey) %search)
+     4 0 (actorDistinct r213PairSwap) (licensedTrace r213PairPlan) cut16NominalDecomposition
+     (licensedAlignment r213PairPlan) = Just picked)
+  (\picked => AdjacentActorSwapSafety Nat ToyKey ToyRuntime String ToyValue r174ProvisionProtocol
+    (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r213PairSwap
+    (licensedTrace r213PairPlan) (reselected picked) r214bPairBundle)
+  (\picked, safe => legacyNominalMacroResult (the (DecEq Nat) %search) (the (DecEq ToyKey) %search) r174ProvisionProtocol
+    r213PairSwap (licensedTrace r213PairPlan) (reselected picked) r214bPairBundle safe)
+  r236MacroOfPicked r236Clip16SafeSelection
+  where
+    0 attach : {pick : Type} -> (Origin : pick -> Type) -> (Safe : pick -> Type) ->
+      (Result : (picked : pick) -> Safe picked -> Type) ->
+      ((picked : pick) -> (safe : Safe picked) -> Result picked safe) ->
+      (picked : pick ** (Origin picked, Safe picked)) ->
+      (picked : pick ** fact : Origin picked ** safe : Safe picked ** Result picked safe)
+    attach origin safe result finish (picked ** (actual, sanctioned)) =
+      (picked ** actual ** sanctioned ** finish picked sanctioned)
