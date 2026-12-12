@@ -98,3 +98,15 @@ r234OriginalSuffixAlignment {name} {key} {world} {error} {value} {nameEq} {keyEq
     (Builtin.snd (alignedAppendSplit (traceBeforeBlock old)
       (appendTransitions (actorBlockTrace old) (traceAfterBlock old))
       (replace {p = AlignedTransitions name key world error value nameEq keyEq} (sym (blockDecomposition old)) aligned))))
+
+||| The promoted prefix consists of the two checked, ordered native edges.
+public export
+0 r234DisposalPrefix :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {owner : name} -> {history : List name} ->
+  {before, final : SystemState name key value world error} -> {suffix : Transitions before final} ->
+  (found : OriginalDisposal name key world error value nameEq keyEq owner history suffix) ->
+  Transitions before (disposalEnd found)
+r234DisposalPrefix {nameEq} {keyEq} found = MoreTransitions
+  (Fired nameEq keyEq (ORetire (disposalRoot found)) ORetireTag (disposalRetire found))
+  (MoreTransitions (Fired nameEq keyEq (ORemove (disposalRoot found)) ORemoveTag (disposalRemove found)) NoTransitions)
