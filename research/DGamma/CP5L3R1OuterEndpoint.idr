@@ -200,10 +200,10 @@ l3r1OuterTableLookup {key} {value} {nameEq} {keyEq} {leftFinal} {rightFinal} {re
     readOrdered (MkCoeffectContext sourceRows _) (MkCoeffectContext targetRows _) same =
       cong (lookupEntries @{keyEq} wanted) same
 
-||| Rebase the sealed bridge on the reached side after a distinct nominal
-||| replay. Consume the actual reached fiber at the new raw coordinate; its
-||| ordered-table lookup travels through the renaming relation and the bridge.
-||| The right index is E(rho^-1(new)), not E(new) and not a generation map.
+||| Transport the observed reached fiber's ordered-table lookup conditionally
+||| along the supplied endpoint equivalence and coordinate equation, then
+||| through the sealed bridge. No second replay or changed raw coordinate is
+||| required. The right index is E(rho^-1(reached)), not a generation map.
 export
 0 l3r1ReachedTableFactor :
   {name, key, world, error : Type} -> {value : key -> Type} ->
