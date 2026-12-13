@@ -77,8 +77,9 @@ import DGamma.L2R34Release
 %default total
 %unbound_implicits off
 
-||| Positively locate Child3's actual terminal block. The independent
-||| earlier-history proof and the reached active physical cell are both used.
+||| Locate Child3's terminal block using the supplied indexed returned route
+||| and checked publisher and Child3 lives. L2R56ReturnedPublishers.returnedPublishers
+||| supplies the literal R05 Just witness; this function does not bind it.
 export
 0 locateReturnedChild : (actual : CanonicalReleaseReturn publishingReadySource) ->
   (firstLife : PublishedRootLife 5 False (canonicalDestination publishingReadySource actual)) ->
