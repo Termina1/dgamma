@@ -11,7 +11,7 @@ import DGamma.L2R53NativePublisher
 %unbound_implicits off
 
 ||| The literal two edges of the actual Root5 life, not a separately-built
-||| expected-state tape. Its whole-splice totality is still to be certified.
+||| expected-state tape. Its original and returned callers certify their concrete splices.
 public export
 0 rootFivePublicationTape : {start : SystemState Nat Bool (\_ => Unit) Unit String} ->
   (life : PublishedRootLife 5 False start) -> Transitions start (pubEnd life)
