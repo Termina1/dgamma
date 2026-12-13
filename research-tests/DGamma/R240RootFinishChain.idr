@@ -24,6 +24,8 @@ import Decidable.Equality
 
 ||| The authentic second node retains the opaque reached result, not just
 ||| its projection to a tape with a matching action word.
+||| The producer constructs a one-step derivation explicitly with Step
+||| and Done; finishLocalStep itself is typed as a finite derivation.
 public export
 record R240FinishSwap
   (name, key, world, error : Type) (value : key -> Type)
