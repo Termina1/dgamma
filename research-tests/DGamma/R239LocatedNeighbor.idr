@@ -15,9 +15,6 @@ import DGamma.R222SerialReplayR214
 import DGamma.R237SegmentedReplay
 import DGamma.R239SourceTail
 import DGamma.R239ReturnedTail
-import DGamma.R239RegistryEndpoint
-import DGamma.R239ActualEndpoint
-import DGamma.R239RetiringReplay
 import Data.List
 import Data.Maybe
 import Decidable.Equality
