@@ -14,9 +14,9 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-||| Split the already aligned actual tape. The two local words come from
-||| its three checked cells; the last request word comes from the original
-||| source continuation, via the two seals in the geometry witness.
+||| Split the aligned tape. The two local words come from its three checked
+||| cells. Geometry stores the suffix request equation; the actual producer
+||| derives it from the two seals, recovering the original request word.
 public export
 0 r242SegmentLicenses :
   {name, key, world, error : Type} -> {value : key -> Type} ->
