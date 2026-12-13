@@ -69,8 +69,8 @@ import DGamma.L2R56ReturnedParentAttachment
 %unbound_implicits off
 
 ||| Follow Child3's source cell through the actual returned itinerary and
-||| both checked publisher lives. Removal membership is inferred from
-||| the interpreter's order evidence, not from either final registry.
+||| both checked publisher lives. Child3's exclusion from removals follows
+||| from the interpreter's order evidence, not from either final registry.
 export
 0 childFreshAfterPublishers : (actual : CanonicalReleaseReturn publishingReadySource) ->
   (firstLife : PublishedRootLife 5 False (canonicalDestination publishingReadySource actual)) ->
