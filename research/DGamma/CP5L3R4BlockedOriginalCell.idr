@@ -17,7 +17,7 @@ import Decidable.Equality
 
 ||| Residue of a shared-present original endpoint comparison. Record the
 ||| actual child, forced accepted current pair, and exact closed births.
-||| No equality between the two distinct parents or components is stored.
+||| No cross-original component equality or parent relation is stored.
 public export
 record BlockedSharedOriginalCell
   (name, key, world, error : Type) (value : key -> Type)
