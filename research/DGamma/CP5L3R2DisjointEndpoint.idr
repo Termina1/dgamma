@@ -20,8 +20,9 @@ import Decidable.Equality
 ||| Complete original endpoint relation when the actual two raw withdrawal
 ||| lists are disjoint along the accepted endpoint map. Either list may be
 ||| nonempty. The shared-withdrawal branch is excluded by disjointness, not
-||| by an assumption about endpoint controls. This restriction does not need
-||| the accepted scanner's discarded-set facts or A9's historical match.
+||| by an assumption about endpoint controls. The original interface retains
+||| the scanner, the A9 historical match, both raw-insertion uniqueness
+||| witnesses, and replayedSpine. This proof uses none of those arguments.
 public export
 0 l3r2DisjointEndpoint :
   {name, key, world, error : Type} -> {value : key -> Type} ->
