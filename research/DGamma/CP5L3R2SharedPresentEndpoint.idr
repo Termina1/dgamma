@@ -137,6 +137,8 @@ l3r2SharedWithdrawalDisposition {name} {key} {world} {error} {value} nameEq keyE
 ||| Complete production endpoint equivalence through the original canonical
 ||| and replay chain, now permitting overlapping omissions. Only the shared
 ||| present ones require actual FIRST selection on their respective originals.
+||| That branch uses the accepted scanner and both raw-insertion uniqueness
+||| witnesses; the retained A9 historical match and replayedSpine are unused.
 public export
 0 l3r2FirstSelectedEndpoint :
   {name, key, world, error : Type} -> {value : key -> Type} ->
