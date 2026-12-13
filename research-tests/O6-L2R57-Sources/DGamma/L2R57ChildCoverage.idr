@@ -77,8 +77,9 @@ import DGamma.L2R34Release
 %default total
 %unbound_implicits off
 
-||| Every lifecycle edge in this concrete returned splice belongs to
-||| the indicated schedule roster. This does not identify a removal word.
+||| Cover lifecycle actors (not a removal word) on the supplied indexed route
+||| and checked publisher and Child3 lives. L2R56ReturnedPublishers.returnedPublishers
+||| supplies the literal R05 Just witness; this function does not bind it.
 export
 0 returnedThreeLivesCovered : (actual : CanonicalReleaseReturn publishingReadySource) ->
   (firstLife : PublishedRootLife 5 False (canonicalDestination publishingReadySource actual)) ->
