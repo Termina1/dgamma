@@ -16,7 +16,7 @@ import DGamma.L2R61OwnedEmptyFinishRaw
 
 ||| Empty dependencies and empty program give actual Begin/Finish host
 ||| rules over every registry finding the specified fresh cell.
-export
+public export
 0 emptyHostLife : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) -> (ambient : world) ->
   (parent : Parent name) -> (provisions : CoeffectSpec key) ->
