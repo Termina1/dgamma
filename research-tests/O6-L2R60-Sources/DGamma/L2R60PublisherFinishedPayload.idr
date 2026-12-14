@@ -21,5 +21,5 @@ publisherFinishedCell : Bool -> Fiber Nat Bool (\_ => Unit) Unit String
 publisherFinishedCell key = finishPayloadAfterEffect (snd fixtureDictionaries)
   (publisherOpenedCell key) id EmptyView (MkLocalState () (publisherTable key))
   (\(MkLocalState later _) => MkLocalState later
-    (restrictOwnedPreservingOrder @{snd fixtureDictionaries} (publisherSpec key)
+    (restrictOwnedPreservingOrder @{snd fixtureDictionaries} (componentProvisions (fiberComponent (publisherOpenedCell key)))
       (ownedValues (fiberTable (publisherOpenedCell key)))))
