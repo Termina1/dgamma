@@ -60,9 +60,6 @@ import DGamma.L2R77NativeChainHeadWord
 import DGamma.L2R18NativePassage
 import DGamma.L2R77RetireContinuationWord
 
-import DGamma.Coeffects
-import DGamma.Effects
-import DGamma.L2R2SmallStates
 import DGamma.L2R5RootCatalog
 import DGamma.L2R8NativeWords
 import DGamma.L2R75MixedPacketTrail
