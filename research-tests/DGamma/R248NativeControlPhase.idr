@@ -14,7 +14,7 @@ import Decidable.Equality
 %unbound_implicits off
 
 ||| Derive both the authentic pre-cut row and its native phase from the
-||| checked edge. Retire only flips the bit; Remove proves its own guard.
+||| checked edge. Retire sets the retired bit to true; Remove proves its guard.
 public export
 0 r248NativeControlPhase :
   {name, key, world, error : Type} -> {value : key -> Type} ->
