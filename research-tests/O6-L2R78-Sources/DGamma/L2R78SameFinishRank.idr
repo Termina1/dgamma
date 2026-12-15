@@ -61,9 +61,6 @@ import DGamma.L2R77NativeChainHeadWord
 import DGamma.L2R18NativePassage
 import DGamma.L2R77RetireContinuationWord
 
-import DGamma.Coeffects
-import DGamma.Effects
-import DGamma.L2R2SmallStates
 import DGamma.L2R5RootCatalog
 import DGamma.L2R8NativeWords
 import DGamma.L2R75MixedPacketTrail
@@ -76,10 +73,8 @@ import DGamma.L2R77RetirePairPrefix
 import DGamma.L2R77RetireRootSlots
 import DGamma.L2R77SecondRetireGeometry
 
-import DGamma.L2R76RemovePairPrefix
 import DGamma.L2R77CatalogAcrossCut
 import DGamma.L2R77CatalogNativeHead
-import DGamma.L2R78OldFinishRead
 import DGamma.L2R77RemovePrefixTrail
 import DGamma.L2R78FinishWholePrefixLink
 
