@@ -13,9 +13,10 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-||| Produce a complete identity-named cut across two actual relational
-||| replays from a common state. The proof uses ordered effect tables and
-||| full controls; the span is not a canonical-endpoint or withdrawal proof.
+||| Produce a complete identity-named cut from two endpoint relations with
+||| a common source. In the canonical-span consumer the left leg is derived
+||| from replay; the supplied right leg can be reflexive at an equal anchor.
+||| This cut alone proves neither canonical placement nor withdrawal.
 public export
 0 r248ReplaySpanAllNameCut :
   {name, key, world, error : Type} -> {value : key -> Type} ->
