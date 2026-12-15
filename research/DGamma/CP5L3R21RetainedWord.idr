@@ -22,7 +22,7 @@ l3r21RetainedWord side =
     rootLoad child = [LBegin 0, OInsert child (ChildOf 0) (l3r7FixtureComponent 3), LAdvance 0, LAdvance 0]
 
     foreignLoad : List (Action Nat Void (const Unit) Unit Void)
-    foreignLoad = [LBegin 4, LAdvance 4, LAdvance 4]
+    foreignLoad = [LBegin 4, LAdvance 4]
 
     childLoad : Nat -> List (Action Nat Void (const Unit) Unit Void)
     childLoad child = [LBegin child, LAdvance child]
