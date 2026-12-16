@@ -12,10 +12,10 @@ import DGamma.L2R93PacketEdge
 ||| Successful read of the very tape inspected, down to NoTransitions.
 ||| Every crossed slot retains its original checked Transition.
 public export
-data PacketSpine : {a, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
+data PacketSpine : {0 a, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
   Maybe PacketSlot -> Transitions a z -> Type where
-  CrossingEnd : {at : SystemState Nat Bool (\_ => Unit) Unit String} -> PacketSpine Nothing (NoTransitions {state = at})
-  CrossingStep : {a, b, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
-    {slot : PacketSlot} -> {rest : Transitions b z} ->
+  CrossingEnd : {0 at : SystemState Nat Bool (\_ => Unit) Unit String} -> PacketSpine Nothing (NoTransitions {state = at})
+  CrossingStep : {0 a, b, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
+    {0 slot : PacketSlot} -> {0 rest : Transitions b z} ->
     (edge : Transition a b) -> (0 seen : PacketEdge slot edge) ->
     PacketSpine (nextPacketSlot slot) rest -> PacketSpine (Just slot) (MoreTransitions edge rest)
