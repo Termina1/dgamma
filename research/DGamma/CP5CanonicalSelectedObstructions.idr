@@ -8,6 +8,7 @@ import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedObstruction
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalDecodeReduced
 import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5CanonicalGuardNormalForm
 import DGamma.CP5CanonicalGuardSearch
@@ -16,10 +17,14 @@ import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalReleaseOrder
 import DGamma.CP5CanonicalScopeOrder
 import DGamma.CP5CanonicalSelectedMetadata
+import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceSortPlacement
+import DGamma.CP5NativeCandidateIDs
+import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5RetiredFlagEvaluationSpike
 import DGamma.CP5RetirementHistorySpike
+import DGamma.CP5UniqueRawNameDeletion
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
 import Data.List
@@ -539,3 +544,47 @@ licensedUnreleasedBirthsRefused ne ke protocol initial empty edge label permits 
         (wordEvidence (checkedWordRun (nativeGuardWord accepted))) incumbent incoming beforeParent afterParent beforeComponent afterComponent
         birthA birthB shared claimsA claimsB of
       (id ** (inside, removed)) => noRelease id inside removed)
+
+private
+0 selectedUniqueFromDecode :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, end : SystemState name key value world error} -> {reference : Transitions initial end} ->
+  {slots : List (GuardSlot name key world error value)} ->
+  DecodedReferenceWord ne ke slots reference -> UniqueRawNameInsertions name key world error value ne ke reference ->
+  (picked : CommonCheckedWord ne ke protocol initial slots) ->
+  UniqueRawNameInsertions name key world error value ne ke (certifiedTrace (checkedCommonExecution picked))
+selectedUniqueFromDecode {name} {key} {world} {error} {value} {initial} (DecodedNoSlots _) _ (CommonEmptyWord _ _) =
+  MkUniqueRawNameInsertions (\actor, p, q, c, d, left, right => void (nothingIsNotJust
+    (rawInsertionNameAtLocated name key world error value (NoTransitions {state = initial}) actor p c left)))
+selectedUniqueFromDecode {ne} {ke} (DecodedSlots {first} {rest} ids sourcePermutation sourceTape _) unique (CommonNonemptyWord picked) =
+  candidateUniqueFromIDs (MkNativeCandidateIDs (slotLabel first rest) ids (selectedWord (selectedFromSlots picked))
+    (reordersUnique sourcePermutation (numberSlotsDistinct 0 (length (first :: rest))))
+    (reordersUnique selectedPermutation (numberSlotsDistinct 0 (length (first :: rest)))) sourceTape
+    (wordEvidence (checkedWordRun (nativeGuardWord (selectedWitness (selectedFromSlots picked)))))
+    (\id, found => fst (reordersSameVertices selectedPermutation id) (snd (reordersSameVertices sourcePermutation id) found))
+    (\id, found => fst (reordersSameVertices sourcePermutation id) (snd (reordersSameVertices selectedPermutation id) found))) unique
+  where
+    0 selectedPermutation : Reorders (numberSlots 0 (length (first :: rest))) (selectedWord (selectedFromSlots picked))
+    selectedPermutation = occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated (selectedFromSlots picked))
+
+||| The raw freshness needed to classify early insertion attempts is
+||| inherited by the very selection of repaired Part (1). The actual
+||| Lemma-72 decoding and distinct selected IDs transport the reference
+||| trace's native uniqueness; no property of a new candidate is assumed.
+export
+0 selectedRawFreshness :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} ->
+  (right : Transitions initial endR) -> (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
+  (picked : NativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)) ->
+  UniqueRawNameInsertions name key world error value ne ke (certifiedTrace (checkedCommonExecution (checkedSelection picked)))
+selectedRawFreshness {name} {key} {world} {error} {value} ne ke protocol right inputs roster capital picked =
+  readBack (deleteAllClosingEpisodesSpike ne ke protocol right (MkCanonicalizationPremises (nativeRightReplay capital)))
+  where
+    0 readBack : ClosingFreeReduction name key world error value protocol ne ke right ->
+      UniqueRawNameInsertions name key world error value ne ke (certifiedTrace (checkedCommonExecution (checkedSelection picked)))
+    readBack reduction = selectedUniqueFromDecode (decodeReferenceReduction ne ke protocol right inputs roster capital reduction)
+      (uniqueInsertionsAfterReduction name key world error value ne ke protocol reduction (nativeRightUnique capital)) (checkedSelection picked)
