@@ -67,3 +67,4 @@ PROVED nativeCanonicalProjectedCut: the two actual canonical endpoints have exac
 PROVED nativeProviderTransport: exact ordered projected rows and mapped Active membership suffice to transport any provider scan hit; inactive control equality is not used.
 PROVED nativeOriginalProviderAgreement: every original endpoint provider scan commutes with the accepted bijection from exact native effects and support alone.
 PROVED nativeOriginalGuardedAccumulator: two actual mapped Active rows store pointwise related accumulators, by original matched spines and native outcome stability.
+PROVED nativeOriginalOrdinaryFiber: at any aligned static pair, actual quiet endpoint lifecycle, stable provider views and pointwise stored undo satisfy the exact renamed controls.
