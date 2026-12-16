@@ -15,6 +15,7 @@ import DGamma.R285PendingLeft
 import DGamma.R285PhysicalAttempt
 import DGamma.R285ReplayPhysicalOA
 import DGamma.R285StoredOrdinal
+import DGamma.R289PhysicalProjection
 
 %default total
 %unbound_implicits off
@@ -36,12 +37,5 @@ export
   (pending : R285PendingLeft prior role) ->
   (rightBlock : LocatedOpenEpisodeBlock name key world error value nameEq keyEq rightOwner source) ->
   R285PhysicalAttempt prior (pendingHit pending) rightBlock
-r285TryPhysical {rightOwner} prior role pending rightBlock =
-  case r284PhysicalSuccessor (pendingHit pending) of
-    Left tapeEnd => Left tapeEnd
-    Right (action ** right ** adjacent) =>
-      case r273TestBlockRange rightBlock (r285StoredOrdinal prior right) of
-        Left outside => Right (action ** right ** (adjacent, Left outside))
-        Right (offset ** (bounded, originalAt)) =>
-          Right (action ** right ** (adjacent, Right (offset ** (bounded, originalAt,
-            r285ReplayPhysicalOA prior role rightOwner (pendingHit pending) right))))
+r285TryPhysical prior role pending rightBlock =
+  r289PhysicalProjection prior role pending rightBlock
