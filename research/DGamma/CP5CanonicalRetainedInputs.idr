@@ -3,7 +3,7 @@ module DGamma.CP5CanonicalRetainedInputs
 import DGamma.Calculus
 import DGamma.CP3
 import DGamma.CP5CanonicalInputRoster
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R22LocateRetainedCut
 import DGamma.CP5L3R22IndexPrefix
 import DGamma.CP5L3R24EmptyScanStampOwner
@@ -121,6 +121,47 @@ retainedControlWord ne roster move [] = []
 retainedControlWord ne roster move (head :: tail) = retainedHead ne roster move head ++ retainedControlWord ne roster move tail
 
 private
+controlRank : {name : Type} -> (Bool, RegistrationGeneration name) -> Nat
+controlRank (remove, stamp) = let site = generationBirthOrdinal stamp in
+  (site + site) + (if remove then 1 else 0)
+
+private
+insertControl : {name : Type} -> (Bool, RegistrationGeneration name) ->
+  List (Bool, RegistrationGeneration name) -> List (Bool, RegistrationGeneration name)
+insertControl row [] = [row]
+insertControl row (head :: tail) = if controlRank row <= controlRank head
+  then row :: head :: tail else head :: insertControl row tail
+
+||| Assign control IDs by reference birth ordinal and control kind. Identical
+||| kind/generation rows are counted with multiplicity; swapping identical
+||| copies cannot change the alphabet. An occurrence's own control ordinal
+||| only authenticates that copy and does not determine its priority.
+public export
+0 referenceControlRows : {name : Type} -> List (Bool, RegistrationGeneration name) -> List (Bool, RegistrationGeneration name)
+referenceControlRows [] = []
+referenceControlRows (head :: tail) = insertControl head (referenceControlRows tail)
+
+private
+0 insertedControlSource : {name : Type} -> {x : (Bool, RegistrationGeneration name)} ->
+  (row : (Bool, RegistrationGeneration name)) -> (rows : List (Bool, RegistrationGeneration name)) ->
+  Elem x (insertControl row rows) -> Elem x (row :: rows)
+insertedControlSource row [] present = present
+insertedControlSource row (head :: tail) member with (controlRank row <= controlRank head)
+  insertedControlSource row (head :: tail) member | True = member
+  insertedControlSource row (head :: tail) Here | False = There Here
+  insertedControlSource row (head :: tail) (There later) | False = case insertedControlSource row tail later of
+    Here => Here
+    There found => There (There found)
+
+export
+0 referenceControlSource : {name : Type} -> {x : (Bool, RegistrationGeneration name)} ->
+  (rows : List (Bool, RegistrationGeneration name)) -> Elem x (referenceControlRows rows) -> Elem x rows
+referenceControlSource [] member = member
+referenceControlSource (head :: tail) member = case insertedControlSource head (referenceControlRows tail) member of
+  Here => Here
+  There later => There (referenceControlSource tail later)
+
+private
 0 retainedHeadsAgree : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} -> {mapping : RegistrationGenerationBijection name} ->
@@ -158,28 +199,35 @@ record GuardInputRoster {name, key, world, error : Type} {value : key -> Type}
   0 retainedBirthChronologies : O20PairedNativeChronologies name key world error value ne (generatedGenerationBijection inputs) left right
     (leftFinalIndex (generatedRegistrationTree inputs)) (rightFinalIndex (generatedRegistrationTree inputs))
   0 sameRootChain : rootProjection ne left = rootProjection ne right
-  0 sameRetainedControlChain : retainedControlWord ne (birthStamps (leftChronology retainedBirthChronologies))
-    (generationForward (generatedGenerationBijection inputs)) (l3r13ControlRoster ne 0 [] left) =
-    retainedControlWord ne (birthStamps (rightChronology retainedBirthChronologies)) id (l3r13ControlRoster ne 0 [] right)
+  0 retainedControlPairing : GeneratedOrchestrationPaired name key world error value ne left right (generatedGenerationBijection inputs)
 
-||| There is no assumption identifying original discarded births. As their
-||| stamps are not in the bilateral retained roster, strict A9 suffices to
-||| erase the corresponding controls from both chronological scans.
+||| The retained births determine which paired current generations are in
+||| scope. Cross-generation control chronology is not part of this roster.
 export
 0 guardInputRoster : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
   (left : Transitions initial endL) -> (right : Transitions initial endR) ->
   (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
-  GeneratedOrchestrationMatched name key world error value ne left right (generatedGenerationBijection inputs) ->
+  GeneratedOrchestrationPaired name key world error value ne left right (generatedGenerationBijection inputs) ->
   GuardInputRoster ne ke left right inputs
-guardInputRoster ne left right inputs a9 = pack
+guardInputRoster ne left right inputs a9 = MkGuardInputRoster
   (o20AcceptedChronologyPairing ne left right (generatedGenerationBijection inputs) (generatedRegistrationTree inputs))
-  where
-    0 pack : (births : O20PairedNativeChronologies name key world error value ne (generatedGenerationBijection inputs) left right
-      (leftFinalIndex (generatedRegistrationTree inputs)) (rightFinalIndex (generatedRegistrationTree inputs))) ->
-      GuardInputRoster ne ke left right inputs
-    pack births = MkGuardInputRoster births (matchedRootProjection (sameExternalInputs inputs))
-      (retainedWordsAgree ne (chronologyPairing births) (matchedGeneratedPositions ne left right a9))
+  (matchedRootProjection (sameExternalInputs inputs)) a9
+
+||| Strict A9 remains sufficient to give a stronger, chronological equation.
+||| The common search does not use this equation.
+export
+0 strictRetainedControlChain : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (a9 : GeneratedOrchestrationMatched name key world error value ne left right (generatedGenerationBijection inputs)) ->
+  (roster : GuardInputRoster ne ke left right inputs) ->
+  retainedControlWord ne (birthStamps (leftChronology (retainedBirthChronologies roster)))
+    (generationForward (generatedGenerationBijection inputs)) (l3r13ControlRoster ne 0 [] left) =
+  retainedControlWord ne (birthStamps (rightChronology (retainedBirthChronologies roster))) id (l3r13ControlRoster ne 0 [] right)
+strictRetainedControlChain ne left right inputs a9 (MkGuardInputRoster births _ _) =
+  retainedWordsAgree ne (chronologyPairing births) (matchedGeneratedPositions ne left right a9)
 
 ||| Interpret one common generated-birth row in the right reference namespace
 ||| by both actual source occurrences. The match gives the exact component,

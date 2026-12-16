@@ -110,8 +110,8 @@ certifyFoundCommon {name} {key} {world} {error} {value} ne ke protocol initial r
 
 ||| Joint search from the native matched inputs, including the empty support
 ||| and empty tape case. A success is independently licensed, ranked,
-||| closing-free, quiet and native-independent, with both exact input chains
-||| in the reference namespace. Existence and preservation of the actual
+||| closing-free, quiet and native-independent, with exact root order and
+||| every matched control slot in the reference namespace. Existence and preservation of the actual
 ||| closing-deletion endpoints are separate proof obligations.
 export
 0 checkNativeCommonCandidate : {name, key, world, error : Type} -> {value : key -> Type} ->

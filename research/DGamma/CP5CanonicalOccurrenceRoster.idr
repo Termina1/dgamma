@@ -17,7 +17,7 @@ import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5CanonicalRetainedInputs
 import DGamma.CP5CanonicalRootProjection
 import DGamma.CP5ConfluenceCanonicalSortSpike
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R13ControlRoster
 import DGamma.CP5L3R22RetainedCut
 import DGamma.CP5L3R65ActiveRow
@@ -69,7 +69,7 @@ export
   (left : Transitions initial endL) -> (right : Transitions initial endR) ->
   (inputs : SameOrchestrationModuloGenerated ne ke left right) -> NativeEpisodeInputs protocol inputs -> CommonGuardRoster inputs
 commonGuardRoster ne ke protocol left right inputs native = MkCommonGuardRoster
-  (guardInputRoster ne left right inputs (nativeMatched native)) (pairedActivationRoster ne ke protocol left inputs native)
+  (guardInputRoster ne left right inputs (nativePaired native)) (pairedActivationRoster ne ke protocol left inputs native)
 
 private
 supportPosition : {name : Type} -> (ne : DecEq name) -> (actor : name) -> List name -> Nat
@@ -124,7 +124,7 @@ controlEntry {name} {key} {world} {error} {value} ne available ordered (kind, st
   (generatedOrchestrationAction name key world error value kind (generationName stamp))
 
 ||| Flatten into one common named occurrence alphabet in the right reference
-||| namespace. Root order and A9 control order occupy separate chains.
+||| namespace. Only root inputs are a chronological chain.
 ||| Support positions provide preferred ranks; the list positions are fixed
 ||| ties, not the physical order prescribed to the evaluator.
 export
@@ -141,7 +141,7 @@ commonGuardSlots {name} {key} {world} {error} {value} ne {right} {inputs} (MkCom
       ((actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) -> List (GuardSlot name key world error value)
     flatten births support physical = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right) ++
       map (controlEntry ne births (map (renameForward (currentNameBijection (endpointRenaming inputs))) support))
-        (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)) ++
+        (referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))) ++
       map (birthEntry ne (map (renameForward (currentNameBijection (endpointRenaming inputs))) support)) births ++
       collectActivations support physical 0
 
@@ -223,7 +223,7 @@ localSlotEdge ne beforeID afterID (Just earlier) (Just later) =
     localOrder _ _ = False
 localSlotEdge _ _ _ _ _ = False
 
-||| Two input chains, actual raw-name birth scope under unique insertions,
+||| Root order, actual raw-name birth scope under unique insertions,
 ||| parent-local registration order and program-local advances. No orientation
 ||| is imposed between unrelated complete uses of a key; native checking
 ||| decides its effective declaration availability at each cut.
@@ -232,20 +232,13 @@ guardRosterEdge : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> List (GuardSlot name key world error value) -> Nat -> Nat -> Bool
 guardRosterEdge ne roster i j =
   (lt i j && inInputChain RootChain roster i && inInputChain RootChain roster j) ||
-  (lt i j && inInputChain A9Chain roster i && inInputChain A9Chain roster j) ||
   localSlotEdge ne i j (slotAt roster i) (slotAt roster j)
 
 private
 0 inputEdge : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
-  (roster : List (GuardSlot name key world error value)) -> (kind : InputChain) -> (i, j : Nat) -> LT i j ->
-  inInputChain kind roster i = True -> inInputChain kind roster j = True -> guardRosterEdge ne roster i j = True
-inputEdge ne roster RootChain i j smaller sameI sameJ = rewrite LteIslte (S i) j smaller in rewrite sameI in rewrite sameJ in Refl
-inputEdge ne roster A9Chain i j smaller sameI sameJ = rewrite LteIslte (S i) j smaller in rewrite sameI in rewrite sameJ in
-  ensure (inInputChain RootChain roster i && inInputChain RootChain roster j)
-  where
-    0 ensure : (rootEarlier : Bool) -> (rootEarlier || True) = True
-    ensure False = Refl
-    ensure True = Refl
+  (roster : List (GuardSlot name key world error value)) -> (i, j : Nat) -> LT i j ->
+  inInputChain RootChain roster i = True -> inInputChain RootChain roster j = True -> guardRosterEdge ne roster i j = True
+inputEdge ne roster i j smaller sameI sameJ = rewrite LteIslte (S i) j smaller in rewrite sameI in rewrite sameJ in Refl
 
 private
 0 strictBefore : (first, next : Nat) -> Not (first = next) -> Not (LT next first) -> LT first next
@@ -283,21 +276,21 @@ keepFiltered test (head :: tail) (There later) kept with (test head)
 
 private
 0 inputChainIncreasing : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
-  (roster : List (GuardSlot name key world error value)) -> (kind : InputChain) -> (word : List Nat) ->
-  UniqueKeys word -> Chronology (guardRosterEdge ne roster) word -> Increasing (chainSlots kind roster word)
-inputChainIncreasing ne roster kind [] _ _ = IncreasingEnd
-inputChainIncreasing ne roster kind (head :: tail) (UniqueCons fresh remaining) (ChronologyStep ready ordered) =
-  go (inInputChain kind roster head) Refl (inputChainIncreasing ne roster kind tail remaining ordered)
+  (roster : List (GuardSlot name key world error value)) -> (word : List Nat) ->
+  UniqueKeys word -> Chronology (guardRosterEdge ne roster) word -> Increasing (chainSlots RootChain roster word)
+inputChainIncreasing ne roster [] _ _ = IncreasingEnd
+inputChainIncreasing ne roster (head :: tail) (UniqueCons fresh remaining) (ChronologyStep ready ordered) =
+  go (inInputChain RootChain roster head) Refl (inputChainIncreasing ne roster tail remaining ordered)
   where
-    0 go : (kept : Bool) -> inInputChain kind roster head = kept -> Increasing (chainSlots kind roster tail) ->
-      Increasing (chainSlots kind roster (head :: tail))
+    0 go : (kept : Bool) -> inInputChain RootChain roster head = kept -> Increasing (chainSlots RootChain roster tail) ->
+      Increasing (chainSlots RootChain roster (head :: tail))
     go False exact rest = rewrite exact in rest
     go True exact rest = rewrite exact in IncreasingStep next rest
       where
-        0 next : (x : Nat) -> Elem x (chainSlots kind roster tail) -> LT head x
-        next x member = case splitFiltered (inInputChain kind roster) tail member of
+        0 next : (x : Nat) -> Elem x (chainSlots RootChain roster tail) -> LT head x
+        next x member = case splitFiltered (inInputChain RootChain roster) tail member of
           (found, yes) => strictBefore head x (\eq => fresh (replace {p = \n => Elem n tail} (sym eq) found))
-            (\backward => absurd (trans (sym (ready x (There found))) (inputEdge ne roster kind x head backward yes exact)))
+            (\backward => absurd (trans (sym (ready x (There found))) (inputEdge ne roster x head backward yes exact)))
 
 private
 0 filterIncreasing : (test : Nat -> Bool) -> (word : List Nat) -> Increasing word -> Increasing (filter test word)
@@ -355,18 +348,17 @@ filterSameVertices test xs ys same n = (forward, back)
     back member = case splitFiltered test ys member of
       (slot, yes) => keepFiltered test xs (snd (same n) slot) yes
 
-||| Every guard-admitted permutation keeps each projected input word in its
-||| exact original slot order. Equal actions at different slots cannot be
-||| collapsed, and the proof does not order one chain against the other.
+||| Root inputs keep their exact literal chronology. A9 instead preserves
+||| distinct control IDs without imposing order between their occurrences.
 export
 0 preservesInputChain : {name, key, world, error : Type} -> {value : key -> Type} ->
-  (ne : DecEq name) -> (roster : List (GuardSlot name key world error value)) -> (kind : InputChain) ->
+  (ne : DecEq name) -> (roster : List (GuardSlot name key world error value)) ->
   (word : List Nat) -> Reorders (numberSlots 0 (length roster)) word -> Chronology (guardRosterEdge ne roster) word ->
-  chainSlots kind roster (numberSlots 0 (length roster)) = chainSlots kind roster word
-preservesInputChain ne roster kind word permutation chronology = increasingSetUnique
-  (filterIncreasing (inInputChain kind roster) (numberSlots 0 (length roster)) (slotsIncreasing 0 (length roster)))
-  (inputChainIncreasing ne roster kind word (reordersUnique permutation (numberSlotsDistinct 0 (length roster))) chronology)
-  (filterSameVertices (inInputChain kind roster) (numberSlots 0 (length roster)) word (reordersSameVertices permutation))
+  chainSlots RootChain roster (numberSlots 0 (length roster)) = chainSlots RootChain roster word
+preservesInputChain ne roster word permutation chronology = increasingSetUnique
+  (filterIncreasing (inInputChain RootChain roster) (numberSlots 0 (length roster)) (slotsIncreasing 0 (length roster)))
+  (inputChainIncreasing ne roster word (reordersUnique permutation (numberSlotsDistinct 0 (length roster))) chronology)
+  (filterSameVertices (inInputChain RootChain roster) (numberSlots 0 (length roster)) word (reordersSameVertices permutation))
 
 private
 0 entriesAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -470,7 +462,7 @@ commonGuardCatalog {name} {key} {world} {error} {value} ne {protocol} {right} {i
     rightSupport = map (renameForward (currentNameBijection (endpointRenaming inputs)))
 
     0 controlRows : List (RegistrationEvent name key world error value) -> List (Bool, RegistrationGeneration name)
-    controlRows births = retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)
+    controlRows births = referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))
 
     0 rootPart : List (GuardSlot name key world error value)
     rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
@@ -514,8 +506,8 @@ catalogueAtID {name} {key} {world} {error} {value} protocol first rest catalogue
     observe (Just slot) found = rewrite found in readSlotCatalog (first :: rest) catalogue n found
 
 ||| A successfully selected action word refers to the same checked native
-||| tape and its rank/yield certificates. The two preserved chains are
-||| exposed at the selected IDs, not inferred from equal endpoints.
+||| tape and its rank/yield certificates. The root order and the full set
+||| of generated control slots are exposed at the selected IDs.
 public export
 record SelectedFromGuardSlots (name, key, world, error : Type) (value : key -> Type)
   (ne : DecEq name) (ke : DecEq key) (protocol : RegistrationProtocol key value world error)
@@ -529,8 +521,8 @@ record SelectedFromGuardSlots (name, key, world, error : Type) (value : key -> T
       (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest))))
   0 keptRootSlots : chainSlots RootChain (first :: rest) (numberSlots 0 (length (first :: rest))) =
     chainSlots RootChain (first :: rest) (selectedWord selectedFromSlots)
-  0 keptA9Slots : chainSlots A9Chain (first :: rest) (numberSlots 0 (length (first :: rest))) =
-    chainSlots A9Chain (first :: rest) (selectedWord selectedFromSlots)
+  0 keptA9Slots : SameVertices (chainSlots A9Chain (first :: rest) (numberSlots 0 (length (first :: rest))))
+    (chainSlots A9Chain (first :: rest) (selectedWord selectedFromSlots))
 
 public export
 data CommonCheckedWord : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -566,19 +558,14 @@ selectFromSlots {name} {key} {world} {error} {value} ne ke protocol initial empt
     (numberSlots 0 (length (first :: rest))) of
       NoCheckedWord _ => Nothing
       FoundLeastWord best => Just (CommonNonemptyWord (MkSelectedFromGuardSlots best
-        (keeps RootChain best) (keeps A9Chain best)))
-  where
-    0 keeps : (kind : InputChain) -> (best : LeastCheckedWord (slotPriority (first :: rest))
-        (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
-        (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
-          (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest))))) ->
-      chainSlots kind (first :: rest) (numberSlots 0 (length (first :: rest))) = chainSlots kind (first :: rest) (selectedWord best)
-    keeps kind best = preservesInputChain ne (first :: rest) kind (selectedWord best)
-      (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
-      (chosenChronology (nativeGuardWord (selectedWitness best)))
+        (preservesInputChain ne (first :: rest) (selectedWord best)
+          (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
+          (chosenChronology (nativeGuardWord (selectedWitness best))))
+        (filterSameVertices (inInputChain A9Chain (first :: rest)) (numberSlots 0 (length (first :: rest))) (selectedWord best)
+          (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))))))
 
 ||| Joint, deterministic search on the matched reference alphabet. A success
-||| contains one actual native disciplined tape with both input orders. This
+||| contains one actual native disciplined tape with every input slot. This
 ||| decision does not assert existence, source endpoint agreement, or that
 ||| checked applicability alone proves Definition 60 on the chosen tape.
 export
@@ -641,7 +628,7 @@ private
   {slot : GuardSlot name key world error value} ->
   Elem slot (map (MkGuardSlot RootInputSlot 0) (rootProjection ne right) ++
     map (controlEntry ne births (map (renameForward (currentNameBijection (endpointRenaming inputs))) support))
-      (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)) ++
+      (referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))) ++
     map (birthEntry ne (map (renameForward (currentNameBijection (endpointRenaming inputs))) support)) births ++
     collectActivations support physical 0) -> ActionOccurs (slotAction slot) right
 readFlattenedOrigin {name} {key} {world} {error} {value} ne {right} {inputs} births support physical native {slot} member =
@@ -659,7 +646,7 @@ readFlattenedOrigin {name} {key} {world} {error} {value} ne {right} {inputs} bir
     0 referenceSupport : List name
     referenceSupport = map (renameForward (currentNameBijection (endpointRenaming inputs))) support
     0 controlRows : List (Bool, RegistrationGeneration name)
-    controlRows = retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)
+    controlRows = referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))
     0 rootPart : List (GuardSlot name key world error value)
     rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
     0 controlPart : List (GuardSlot name key world error value)
@@ -672,7 +659,8 @@ readFlattenedOrigin {name} {key} {world} {error} {value} ne {right} {inputs} bir
 
     0 controlSource : (row : (Bool, RegistrationGeneration name)) -> Elem row controlRows ->
       ActionOccurs (slotAction (controlEntry ne births referenceSupport row)) right
-    controlSource (kind, stamp) appears = retainedControlActionOccurs ne right (birthStamps births) appears
+    controlSource (kind, stamp) appears = retainedControlActionOccurs ne right (birthStamps births)
+      (referenceControlSource (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)) appears)
 
 ||| Every slot label in the common alphabet has an authentic right original
 ||| occurrence. The lookup is by slot membership, so repeated commands are
@@ -770,7 +758,7 @@ private
   {slot : GuardSlot name key world error value} ->
   Elem slot (map (MkGuardSlot RootInputSlot 0) (rootProjection ne right) ++
     map (controlEntry ne births (map (renameForward (currentNameBijection (endpointRenaming inputs))) support))
-      (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)) ++
+      (referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))) ++
     map (birthEntry ne (map (renameForward (currentNameBijection (endpointRenaming inputs))) support)) births ++
     collectActivations support physical 0) -> isLifecycleAction (slotAction slot) = True ->
   L3R65ActiveRow ne endR (actionOwner (slotAction slot))
@@ -789,7 +777,7 @@ flattenedLifecycleActive {name} {key} {world} {error} {value} ne {right} {inputs
     0 referenceSupport : List name
     referenceSupport = map (renameForward (currentNameBijection (endpointRenaming inputs))) support
     0 controlRows : List (Bool, RegistrationGeneration name)
-    controlRows = retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)
+    controlRows = referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))
     0 rootPart : List (GuardSlot name key world error value)
     rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
     0 controlPart : List (GuardSlot name key world error value)
