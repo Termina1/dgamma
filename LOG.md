@@ -161,3 +161,5 @@ PROVED normalizeLicensedFromSource: an actual native roster chronology with its 
 PROVED retainedInputSurvivesReduction and reducedBirthOriginInRetained: the accepted retained registration rows correspond to actual Lemma-72 reduction births in both directions, including physically removed children, and the actual reduction preserves the root word.
 PROVED reducedActivationSelection: an original Active reference row survives deletion with exactly the same component, so every retained lifecycle slot is recovered as an actual native subword of the reduced tape.
 PROVED checkNativeCommonCandidate: a successful joint search in the actual common roster now returns full native replay capital and closing-freedom on the selected tape itself; unconditional inhabited search and preservation of the two reduced endpoints are still open.
+
+PROVED licensedPairNormalFormInputs: the actual R214/R220 originals derive both full replay bundles and preserve raw uniqueness and order-free current-generation A9 at their accepted input map.
