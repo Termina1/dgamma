@@ -20,7 +20,7 @@ import DGamma.L2R93PacketEdgeFailure
 
 ||| No rule fires here: only read the action, tag and child lists off Fired.
 export
-readPacketEdge : {a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
+readPacketEdge : {0 a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
   (slot : PacketSlot) -> (edge : Transition a b) -> Either (PacketEdgeFailure slot edge) (PacketEdge slot edge)
 readPacketEdge {a} {b} slot (Fired ne ke op tag checked) =
   case decPacketActionForm slot op of
