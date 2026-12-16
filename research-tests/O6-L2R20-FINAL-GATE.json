@@ -1,0 +1,51 @@
+{
+  "shift": "L2R20",
+  "utc": "2026-12-07T20:35:47.035454+00:00",
+  "authority": "parent orchestrator spot-check",
+  "rulingVerbatim": "L2R20 ACCEPTED CHECKED-PARTIAL source 09b90848. I verified all 70 source bindings, 11/11 targets/closure + seeded package, 1,316/1,316 archive hashes, frozen surfaces/census. Q only exact diagnostic; N/W genuine single-root retirement-domain native strategy not general NF; P dep-valued empty-program slice only. Seal ruling: EXACT eleven `research-tests/O6-L2R20-*` files/SHAs in proposed 2aa4d991… and one additional `research-tests/O6-L2R20-FINAL-GATE.json` authority receipt ONLY. Exclude root NOTES.md, a main/shared path (the lane status already records the result); verify its working diff is solely your proposed 10-line append and exact proposal hash, then restore JUST those uncommitted NOTES bytes to 09b90848's blob before sealing. Record the path exclusion/ruling in receipt, no rewrite of archive/other 11 bytes, no tool/source/compiler edits. If guard cannot implement this subset, stop and ask. No push/merge; return SHA and stand down.",
+  "upstreamRulingVerbatim": "Yes, parent deliberate accepted source push at 20:31:57 UTC, live remote 09b908484daeb8527054f2d3f78082b90ee5b1a9. Authorize guard pinned to exactly that HEAD/upstream now; same 11 proposal hashes plus ruling receipt, exclude/restore exact own NOTES append per prior ruling. No child push/merge; stand down after seal.",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "09b908484daeb8527054f2d3f78082b90ee5b1a9",
+  "upstreamAtProposal": "350d1c3e852de6cd7bd1e86cb86e1812d71ea697",
+  "parentPushedSourceUTC": "2026-12-07T20:31:57Z",
+  "upstreamAtSeal": "09b908484daeb8527054f2d3f78082b90ee5b1a9",
+  "guardFirstStop": "Upstream pin changed before any writes/staging; authority separately confirmed.",
+  "proposalSHA256": "2aa4d991c1af4d141396e1eb408357748a6197fa3f30130447489e05eda55de8",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R20-GRIND-SHIFT-AUDIT.md": "97c932c8f082fec850c0118248b9937b1725db8a9d7b7a7f3a7e1f772a1884ff",
+    "research-tests/O6-L2R20-L2R19-ERRATUM.md": "7532a7ce7bc51288def434a91ec4c8af5e5ac8ed16b5e70f2510ece0bc11ba2b",
+    "research-tests/O6-L2R20-TIER2-STATUS.md": "e84e6ffbc6039ddd6bc85fa08b99657d68ecf1815865a6f83d840804aa970ac0",
+    "research-tests/O6-L2R20-CLOSURE-PLAN.json": "a0a2bacef7152c2f629fafd4b1617c0ec2b7b9f5489728c5eac3baaebd53a1c9",
+    "research-tests/O6-L2R20-CLOSURE-DISPOSITION.json": "873af6e823c5ca1c0ee44e567f0297c756c9ab1660828b3a35a6ecfab5f4e0b0",
+    "research-tests/O6-L2R20-PER-MODULE-COSTS.tsv": "03c72ee89598b1080ee853494323faea00c054c0bddce8a894a1243d6caaee87",
+    "research-tests/O6-L2R20-SOURCE-RECEIPTS.json": "75088d48542312d900c745fe002999a45b60f869b6d5b021aacb0e8ddf0b7da8",
+    "research-tests/O6-L2R20-VERIFICATION.json": "4e645b648f28eee75b5846024fce4bb414214a0a8bd1b977167b8e34db71665d",
+    "research-tests/O6-L2R20-RAW-EVIDENCE.tar.gz": "57eb10ff1685deda238db5ee6089483869f9303e6738538e8530597a84413472",
+    "research-tests/O6-L2R20-RAW-EVIDENCE-MANIFEST.json": "e7a14a393a7cee5f8a11c4687e36e2e61662b241c43748f4034d2cf34d5f487b",
+    "research-tests/O6-L2R20-FINAL-SUMMARY.json": "f99e35b21a17aacd3bbae45bf655eaee9e4504069d80560cf35d609ccb778ed0"
+  },
+  "selfPath": "research-tests/O6-L2R20-FINAL-GATE.json",
+  "excludedPath": {
+    "path": "NOTES.md",
+    "proposedSHA256": "76365401b4f0ed256189505948e502a6ab4597dc79f320067fb88010948e8f52",
+    "removedUncommittedAppendLines": 10,
+    "restoredSourceSHA256": "62c66f37cfbf016d9d17262824f17a5b25ea85074afb21d60f46ff19c3c68f12"
+  },
+  "final": {
+    "proofBindings": 70,
+    "incrementalClosureFresh": 11,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "rawArchiveMembers": 1316,
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  "scope": "One guarded new-docs/evidence-only seal. No tool, source, compiler, child push, fetch or merge."
+}

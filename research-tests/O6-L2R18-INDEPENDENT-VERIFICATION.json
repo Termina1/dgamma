@@ -1,0 +1,83 @@
+{
+  "passed": true,
+  "sourceHead": "815d0431e2d795549983c261d0f6875783e38ede",
+  "artifactHead": "ab154ba94c35eee914137352e94aaed81ead2f57",
+  "verifiedNativeInvocations": 74,
+  "freshPositivePasses": 65,
+  "rejections": 9,
+  "guardedSourceCommits": 53,
+  "freshClosure": 12,
+  "seededPackage207": true,
+  "supportSolutionSeedUntouched": true,
+  "frozen": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "cp3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "cp3StatementChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "protectedModuleHashes": {
+      "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+      "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+      "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+      "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+      "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+    },
+    "regions": {
+      "adjacentSwapSuffixSpike": {
+        "bytes": 1470,
+        "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+      },
+      "O19Body": {
+        "bytes": 1286,
+        "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+      },
+      "ReplayedCanonicalEndpointBridge": {
+        "bytes": 3243,
+        "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+      },
+      "LocalDiamond": {
+        "bytes": 1561565,
+        "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+      },
+      "DeletionChain": {
+        "bytes": 1991779,
+        "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+      }
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ],
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    }
+  },
+  "noStagedFiles": true,
+  "noOwnCompiler": true,
+  "review": "Compiler-free mechanical verification; not a mathematical reviewer.",
+  "archiveMembersVerified": 737
+}

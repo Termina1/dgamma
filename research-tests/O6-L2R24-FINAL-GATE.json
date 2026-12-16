@@ -1,0 +1,142 @@
+{
+  "shift": "L2R24",
+  "utc": "2026-12-08T04:50:35.668708+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "e67695eb5228fa3f49927533d4d28f2e8ef8ac57",
+  "upstreamAtSeal": "1d608400fcb8eb56d24623ef44df8438f4232b97",
+  "authorityVerbatim": "L2R24 FINAL ACCEPT CHECKED-PARTIAL source e67695eb; Q immutable 66cb5df5 special ACCEPT/old seeded selected-root unique existence specification only. Parent verified 72 bound source receipts/123 native, 15/15 fresh closure over 850 paths/9703 edges (207 seeded distinct), all 1729 archive bytes/hashes, 11 byte/size pins, protected/census. Authorize ONE guarded docs/evidence-only seal of exactly 11 proposed O6-L2R24-* bytes from 30c5072d… + ONE new research-tests/O6-L2R24-FINAL-GATE.json authority receipt. Explicitly record original 3-move DistanceIteration, actual PhaseIterationResult/PlacedBundle on jointly indexed compact terminal with production birth-only representative; not arbitrary finite normalization, not every lifecycle, no exact same independent reference-trace claim. P scoped only; no from-empty or paper refutation and no change of old types. No source/compiler/shared-root/main changes, no push/fetch/merge. Parent leaves upstream 1d608400 until seal. Return SHA and stand down.",
+  "externalReview": {
+    "id": "66cb5df5",
+    "verdict": "ACCEPT",
+    "P0": false,
+    "P1": false,
+    "P2": false,
+    "scope": "Q/H exact old seeded selected Root4 lane TYPE only",
+    "frozenSource": "ccada4fe3541b2e0f8ad3666e2f02714afa58081"
+  },
+  "reviewQualifications": [
+    "Original three-move DistanceIteration, actual PhaseIterationResult and old PlacedBundle share the jointly indexed compact terminal. The CP3 attached witness is the birth-only representative. No independently evaluated reference trace equality or arbitrary finite normalizer claim.",
+    "Q/H is only the exact old selected Root4 move-existence type on the valid nonempty seed. No from-empty/paper/main refutation and no standing type change.",
+    "P is a local successful singleton Finish across an actual distinct fresh insertion; no arbitrary lifecycle or concrete P6 instance."
+  ],
+  "proposalSHA256": "30c5072d3f46f527ab9f65f4dc06e3a6b409720daf03afeb3857c465877f0c63",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R24-CLOSURE-DISPOSITION.json": "f0752a59935bb170d760cf2b8b7f551b721b7252654a65473c720d80b9b21d8a",
+    "research-tests/O6-L2R24-CLOSURE-PLAN.json": "eab338df3b2d4edbd437bf7fc782e76f7f1fce07815481501109e5ec27e85e24",
+    "research-tests/O6-L2R24-FINAL-SUMMARY.json": "903c5e93644dbab1a01968a8e982f2a1a7cfc68abd253f6de4eedb0918ddc5fc",
+    "research-tests/O6-L2R24-GRIND-SHIFT-AUDIT.md": "446f456f8cc02479074de12723b5561f1c3d3e2f600ee66eaea6cab9c45fc88c",
+    "research-tests/O6-L2R24-L2R23-ERRATUM.md": "1590c282732b2b206b1afffe81f30897e60c71837d53135f8b022b3bb8ece68a",
+    "research-tests/O6-L2R24-PER-MODULE-COSTS.tsv": "affd0806f0854ed94dcc93c959f4f1329e8308f73b5a3988a63ca64c4c50787f",
+    "research-tests/O6-L2R24-RAW-EVIDENCE-MANIFEST.json": "34cbbbdc0ed8467eeb591edd19a90060daf8ecb549f08439a58d7609776f1d47",
+    "research-tests/O6-L2R24-RAW-EVIDENCE.tar.gz": "f7ac58d50aa43f01e82d2b57fa49b149d04e386d26ddc72852d20ba7e98b04af",
+    "research-tests/O6-L2R24-SOURCE-RECEIPTS.json": "8c17482afcb2a57dc94f35ca730c0593f5d74b38ee90ab96713e2e82bc8bcdca",
+    "research-tests/O6-L2R24-TIER2-STATUS.md": "02ad75de8b33b56acfd6e254d3ccc885bb1df6c881cbf1fbbe8cb6f9d0cb00f4",
+    "research-tests/O6-L2R24-VERIFICATION.json": "327cf847969f93aae2304d0f9cc887f96dccad893e3f34b95cf30a2f03efd3d4"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R24-CLOSURE-DISPOSITION.json": 32020,
+    "research-tests/O6-L2R24-CLOSURE-PLAN.json": 1822765,
+    "research-tests/O6-L2R24-FINAL-SUMMARY.json": 3035,
+    "research-tests/O6-L2R24-GRIND-SHIFT-AUDIT.md": 9938,
+    "research-tests/O6-L2R24-L2R23-ERRATUM.md": 2497,
+    "research-tests/O6-L2R24-PER-MODULE-COSTS.tsv": 3999,
+    "research-tests/O6-L2R24-RAW-EVIDENCE-MANIFEST.json": 266737,
+    "research-tests/O6-L2R24-RAW-EVIDENCE.tar.gz": 7235036,
+    "research-tests/O6-L2R24-SOURCE-RECEIPTS.json": 54076,
+    "research-tests/O6-L2R24-TIER2-STATUS.md": 5420,
+    "research-tests/O6-L2R24-VERIFICATION.json": 17454
+  },
+  "selfPath": "research-tests/O6-L2R24-FINAL-GATE.json",
+  "summary": {
+    "utc": "2026-12-08T04:48:45.365041+00:00",
+    "sourceHead": "e67695eb5228fa3f49927533d4d28f2e8ef8ac57",
+    "upstreamAtProposal": "1d608400fcb8eb56d24623ef44df8438f4232b97",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24AdmittedCuts.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24CompactFront.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24CompactPlacement.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24CursorCuts.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24GroupSameFrame.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24IndependentCandidate.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24Lifetime.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24MeasuredIteration.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24PhasePlacement.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24PhysicalRelease.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24SingletonFinish.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24SingletonFixture.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24SourcePremises.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24TripleFixture.idr",
+      "research-tests/O6-L2R24-Sources/DGamma/L2R24VectorExercise.idr"
+    ],
+    "proofAccepted": 72,
+    "proofRejected": 34,
+    "cacheRefreshes": 1,
+    "nativeChecks": 123,
+    "archiveSHA256": "f7ac58d50aa43f01e82d2b57fa49b149d04e386d26ddc72852d20ba7e98b04af",
+    "archiveMembers": 1729,
+    "closure": 15,
+    "inventory": 850,
+    "edges": 9703,
+    "inheritedPinnedTTCs": 644,
+    "inheritedFullPins": 627,
+    "inheritedOverlayPins": 17,
+    "inheritedBroken": 3,
+    "inheritedBlocked": 139,
+    "retiredDescendants": 34,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "specialReview": {
+      "scope": "Q/H exact old lane TYPE",
+      "verdict": "ACCEPT",
+      "id": "66cb5df5",
+      "qFrozenAt": "ccada4fe3541b2e0f8ad3666e2f02714afa58081"
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    }
+  },
+  "scope": "one exact docs/evidence-only seal, no push"
+}

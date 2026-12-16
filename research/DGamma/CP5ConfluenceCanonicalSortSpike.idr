@@ -16,6 +16,8 @@ import DGamma.CP4SupportQuiescence
 import DGamma.CP4SupportSolution
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5ConfluenceSortCuts
+import DGamma.CP5ConfluenceSortPlacement
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5UniqueRawNameOrdinalCapital
 import DGamma.CP5ConfluenceWorkMeasureSpike
@@ -3922,9 +3924,136 @@ canonicalWorkGlobalInversionMeasure name key world error value protocol nameEq k
     (canonicalWorkRankSegments name key world error value nameEq (orderedSupportNames ordering)
       (sortingCurrentTrace (workReachedReplay current))))
 
-||| Bubble actor blocks by repeated `AdjacentSwapResult`s.  The output itself is
-||| the sorting-specific recursive transport package, rather than only final
-||| schedule-shaped data.
+||| The closing-free shape rules out every lifecycle actor missing from the
+||| fixed support linearization. This stays true on each reached replay.
+0 canonicalSortingCoverage :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) ->
+  {first, finalState : SystemState name key value world error} ->
+  (trace : Transitions first finalState) -> (order : List name) ->
+  ((actor : name) -> Not (Elem actor order) -> NoLifecycleBy actor trace) ->
+  LifecycleActorsCovered order trace
+canonicalSortingCoverage nameEq NoTransitions order excluded = LifecycleActorsCoveredEnd
+canonicalSortingCoverage nameEq (MoreTransitions step rest) order excluded
+  with (isLifecycleAction (transitionAction step)) proof observed
+  canonicalSortingCoverage nameEq (MoreTransitions step rest) order excluded | False =
+    CoveredOrchestrationStep step rest observed (canonicalSortingCoverage nameEq rest order later)
+    where
+      0 later : (actor : name) -> Not (Elem actor order) -> NoLifecycleBy actor rest
+      later actor absent = case excluded actor absent of
+        NoLifecycleByStep _ _ _ tail => tail
+  canonicalSortingCoverage nameEq (MoreTransitions step rest) order excluded | True =
+    case isElem @{nameEq} (transitionActor step) order of
+      Yes member => CoveredLifecycleStep step rest observed member
+        (canonicalSortingCoverage nameEq rest order later)
+      No absent => case excluded (transitionActor step) absent of
+        NoLifecycleByStep _ _ reject _ => void (reject observed Refl)
+    where
+      0 later : (actor : name) -> Not (Elem actor order) -> NoLifecycleBy actor rest
+      later actor absent = case excluded actor absent of
+        NoLifecycleByStep _ _ _ tail => tail
+
+||| Assemble the terminal result from geometry on the actual reached trace.
+||| Coverage, effects, external inputs and registration accounting are derived
+||| from the reached invariants and the operational replay; they are not local
+||| progress premises.
+0 canonicalSortingFinish :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, originalFinal : SystemState name key value world error} ->
+  (original : Transitions initial originalFinal) ->
+  (ordering : SupportOrderingCapital name key world error value nameEq keyEq originalFinal) ->
+  (0 unique : UniqueRawNameInsertions name key world error value nameEq keyEq original) ->
+  (current : CanonicalSortingWorklist name key world error value protocol nameEq keyEq original ordering) ->
+  CanonicalSortReady name key world error value nameEq keyEq (orderedSupportNames ordering)
+    original (sortingCurrentTrace (workReachedReplay current)) ->
+  SortedClosingFreeTrace name key world error value protocol nameEq keyEq original ordering
+canonicalSortingFinish nameEq keyEq protocol original ordering unique
+  (MkCanonicalSortingWorklist replay uniqueNow shape linearization inspection) ready =
+  MkSortedClosingFreeTrace (sortingCurrentFinal replay) (sortingCurrentTrace replay)
+    (canonicalSortingReplayCorrespondence name key world error value protocol nameEq keyEq replay)
+    (sortingReplayDerivation replay) (sortingCurrentPremises replay) (sortingCurrentExternal replay)
+    (readyBlock ready)
+    (\earlier, later, earlyMember, lateMember, before =>
+      sortSeparatedBlocks (readyBlock ready earlier earlyMember) (readyBlock ready later lateMember)
+        (readySeparated ready earlier later earlyMember lateMember before))
+    (\earlier, later, earlyMember, lateMember, before, earlyPos, latePos, earlyBound, lateBound =>
+      canonicalWorkRangePositionsApart
+        (transitionCount (traceBeforeBlock (readyBlock ready earlier earlyMember)))
+        (S (transitionCount (blockBody (readyBlock ready earlier earlyMember))))
+        (transitionCount (traceBeforeBlock (readyBlock ready later lateMember)))
+        earlyPos latePos earlyBound (readySeparated ready earlier later earlyMember lateMember before))
+    (canonicalSortingCoverage nameEq (sortingCurrentTrace replay) (orderedSupportNames ordering) absentLifecycle)
+    (sortInputPlacement nameEq keyEq (sortingCurrentTrace replay) (orderedSupportNames ordering)
+      (replayAligned (sortingCurrentPremises replay)) (replayInitialEmpty (sortingCurrentPremises replay)) uniqueNow
+      (sortingCurrentExternal replay) (replayedControls (sortingCurrentEndpoint replay)) (readyEarliestRoots ready))
+    (MkCanonicalEndpointRelation [] [] (replayedEffects (sortingCurrentEndpoint replay))
+      (\actor, _ => controlPointwise (replayedControls (sortingCurrentEndpoint replay)) actor)
+      (\actor, withdrawn => void (canonicalElemEmpty withdrawn))
+      (\actor, withdrawn => void (canonicalElemEmpty withdrawn)))
+    Refl Refl (sortRegistrationTree (sortingReplayDerivation replay) unique uniqueNow)
+  where
+    0 absentLifecycle : (actor : name) -> Not (Elem actor (orderedSupportNames ordering)) ->
+      NoLifecycleBy actor (sortingCurrentTrace replay)
+    absentLifecycle actor missing with (isSupported @{nameEq} @{keyEq} actor (sortingCurrentFinal replay)) proof observed
+      absentLifecycle actor missing | False = unsupportedTakesNoLifecycle shape actor observed
+      absentLifecycle actor missing | True = void (missing (orderComplete linearization actor observed))
+
+||| Extend the whole derivation with a nonempty local route. Only the exact
+||| checked target of this route is passed to the next sorting round.
+0 canonicalSortingReplayRoute :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, originalFinal, nextFinal : SystemState name key value world error} ->
+  (original : Transitions initial originalFinal) ->
+  (current : CanonicalSortingReplayState name key world error value protocol nameEq keyEq original) ->
+  (next : Transitions initial nextFinal) ->
+  NonEmptyFiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq
+    (sortingCurrentTrace current) next ->
+  CanonicalSortingReplayState name key world error value protocol nameEq keyEq original
+canonicalSortingReplayRoute nameEq keyEq protocol {originalFinal} {nextFinal} original current next route =
+  MkCanonicalSortingReplayState nextFinal next
+    (canonicalSortingDerivationAppend name key world error value protocol nameEq keyEq
+      original (sortingCurrentTrace current) next (sortingReplayDerivation current)
+      (nonEmptyToFiniteAdjacentSwapDerivation route))
+    (sortReplayedPremises transported)
+    (sameExternalOrchestrationTransitiveSpike nameEq (sortingCurrentExternal current) (sortReplayedExternal transported))
+    (relationalReplayEndpointTransitiveSpike nameEq keyEq originalFinal
+      (sortingCurrentFinal current) nextFinal (sortingCurrentEndpoint current) (sortReplayedEndpoint transported))
+  where
+    0 transported : SortReplayTransport name key world error value protocol nameEq keyEq (sortingCurrentTrace current) next
+    transported = sortReplayTransport (nonEmptyToFiniteAdjacentSwapDerivation route) (sortingCurrentPremises current)
+
+||| Operational admissibility of a requested linearization. Endpoint support
+||| alone does not describe transient declarations or root-input barriers.
+||| Supply local progress only on reachable traces, not a purported sorted
+||| endpoint or a global replay derivation to a supplied schedule.
+public export
+record ClosingFreeSortStrategy
+  (name, key, world, error : Type) (value : key -> Type)
+  (protocol : RegistrationProtocol key value world error)
+  (nameEq : DecEq name) (keyEq : DecEq key)
+  {initial, originalFinal : SystemState name key value world error}
+  (trace : Transitions initial originalFinal)
+  (ordering : SupportOrderingCapital name key world error value nameEq keyEq originalFinal) where
+  constructor MkClosingFreeSortStrategy
+  0 sortTraceRank : {last : SystemState name key value world error} -> Transitions initial last -> Nat
+  0 sortChoose : {last : SystemState name key value world error} ->
+    (current : Transitions initial last) ->
+    (0 reached : FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq trace current) ->
+    (0 premises : ReplayInvariantBundle name key world error value protocol nameEq keyEq current) ->
+    (0 shape : ClosingFreeTraceShape name key world error value nameEq keyEq current) ->
+    (0 unique : UniqueRawNameInsertions name key world error value nameEq keyEq current) ->
+    (0 orderStillLinearizes : LinearizesSupport name key world error value nameEq keyEq last
+      (orderedSupportNames ordering)) ->
+    CanonicalSortProgress {nameEq} {keyEq} {protocol} {order = orderedSupportNames ordering}
+      trace current sortTraceRank
+
+||| Theorem 73(1), under checked operational progress for the chosen support
+||| order. The budget is the rank of the actual initial trace, and it cannot
+||| expire at an unsorted trace: every nonterminal route strictly decreases it.
 public export
 0 sortClosingFreeTraceSpike :
   {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -3938,9 +4067,38 @@ public export
     finalState) ->
   (0 uniqueInsertions : UniqueRawNameInsertions name key world error value
     nameEq keyEq trace) ->
+  (0 strategy : ClosingFreeSortStrategy name key world error value protocol nameEq keyEq trace ordering) ->
   SortedClosingFreeTrace name key world error value protocol nameEq keyEq trace
     ordering
-sortClosingFreeTraceSpike = ?sortClosingFreeTraceSpike_rhs
+sortClosingFreeTraceSpike nameEq keyEq protocol trace premises shape ordering unique strategy =
+  walk (sortTraceRank strategy trace)
+    (canonicalWorkStart name key world error value nameEq keyEq protocol trace premises shape ordering unique)
+    reflexive
+  where
+    0 inspect : (current : CanonicalSortingWorklist name key world error value protocol nameEq keyEq trace ordering) ->
+      CanonicalSortProgress {nameEq} {keyEq} {protocol} {order = orderedSupportNames ordering}
+        trace (sortingCurrentTrace (workReachedReplay current)) (sortTraceRank strategy)
+    inspect (MkCanonicalSortingWorklist reached currentUnique currentShape currentOrder _) =
+      sortChoose strategy (sortingCurrentTrace reached) (sortingReplayDerivation reached)
+        (sortingCurrentPremises reached) currentShape currentUnique currentOrder
+
+    0 walk : (fuel : Nat) ->
+      (current : CanonicalSortingWorklist name key world error value protocol nameEq keyEq trace ordering) ->
+      (0 bounded : LTE (sortTraceRank strategy (sortingCurrentTrace (workReachedReplay current))) fuel) ->
+      SortedClosingFreeTrace name key world error value protocol nameEq keyEq trace ordering
+    walk Z current bounded = case inspect current of
+      SortReady ready => canonicalSortingFinish nameEq keyEq protocol trace ordering unique current ready
+      SortAdvance next route decreases => absurd (transitive decreases bounded)
+    walk (S fuel) current bounded = case inspect current of
+      SortReady ready => canonicalSortingFinish nameEq keyEq protocol trace ordering unique current ready
+      SortAdvance next route decreases =>
+        walk fuel
+          (canonicalWorkInspectReachedDerived name key world error value nameEq keyEq protocol trace premises shape ordering unique
+            (canonicalSortingReplayRoute nameEq keyEq protocol trace (workReachedReplay current) next route))
+          (fromSuccessor (transitive decreases bounded))
+      where
+        0 fromSuccessor : LTE (S a) (S b) -> LTE a b
+        fromSuccessor (LTESucc proofLTE) = proofLTE
 
 ||| A retired endpoint entry cannot occur in the executable least support set.
 ||| The fixed-point equation exposes retirement before any parent/provider test.

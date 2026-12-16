@@ -1,0 +1,359 @@
+{
+  "utc": "2026-12-07T22:12:56.242179+00:00",
+  "sourceHead": "c1b475808ca8dd90420d3e372aa31e0deb38b8d5",
+  "planSHA256": "2353c9c6b00fa1e70490ec8126eebb63d55b04fd2370d25f54f77a924276c0b7",
+  "nInventory": 806,
+  "nClosure": 11,
+  "counts": {
+    "fresh own positive PASS": 11
+  },
+  "package": {
+    "seedCount": 207,
+    "buildingLines": [],
+    "receiptSHA256": "75e8cbf5fd160ead9b61ace8487d0b741df0d634200994d6b68e9a61fcfc5b78",
+    "seconds": 14.794911041855812
+  },
+  "inherited": {
+    "positiveTTCs": 397,
+    "broken": [
+      "research/DGamma/CP5O19OriginalBlockClassSpike.idr",
+      "research-tests/DGamma/R18ExternalOrderProducerPositive.idr",
+      "research/DGamma/CP5O20RightOpeningTransportSpike.idr"
+    ],
+    "blocked": [
+      "research/DGamma/CP5O19PaperBranchCompletenessSpike.idr",
+      "research/DGamma/CP5O19ActualCartesianSpike.idr",
+      "research/DGamma/CP5O19WholeBlockSpike.idr",
+      "research/DGamma/CP5O19SameChainAssemblySpike.idr",
+      "research/DGamma/CP5O19ReachedBlocksSpike.idr",
+      "research/DGamma/CP5O19ReachedDecompositionSpike.idr",
+      "research/DGamma/CP5O19OperationalAssemblySpike.idr",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+      "research-tests/DGamma/R181O19BundlePrerequisites.idr",
+      "research-tests/DGamma/R182O19RevisedSafetyNegative.idr",
+      "research-tests/DGamma/R182O19RevisedSafetyPositive.idr",
+      "research-tests/DGamma/R191CanonicalChildRetirementGap.idr",
+      "research-tests/DGamma/L2R1R191Relocation.idr",
+      "research-tests/DGamma/R10ActorBlockDecompositionFixturesPositive.idr",
+      "research-tests/DGamma/R8FullPipeline.idr",
+      "research-tests/DGamma/R16ConfluenceTheoremAssemblyPositive.idr",
+      "research-tests/DGamma/R16EndpointControlsImpossibilityPositive.idr",
+      "research-tests/DGamma/R172O17RootLifetimeCapital.idr",
+      "research-tests/DGamma/R173UniqueRawNameInsertionsFixtures.idr",
+      "research/DGamma/CP5UniqueRawNameCanonicalCapital.idr",
+      "research-tests/DGamma/R176BareCapitalFreshnessNegative.idr",
+      "research-tests/DGamma/R176CanonicalPermutationUniquePositive.idr",
+      "research-tests/DGamma/R176WrongOriginalTraceUniqueNegative.idr",
+      "research-tests/DGamma/R178WrongGenerationMatchingNegative.idr",
+      "research-tests/DGamma/R179O19DependencyCountershape.idr",
+      "research-tests/DGamma/R182O19ActualCrossingPositive.idr",
+      "research-tests/DGamma/R182O19AdjacencyNegative.idr",
+      "research-tests/DGamma/R182O19SecondCrossingPositive.idr",
+      "research-tests/DGamma/R182O19RemainingCrossingFacts.idr",
+      "research-tests/DGamma/R182O19ThirdCrossingConstruction.idr",
+      "research-tests/DGamma/R182O19ThirdCrossingPositive.idr",
+      "research-tests/DGamma/R182O19FourthCrossingFacts.idr",
+      "research-tests/DGamma/R182O19FourthCrossingConstruction.idr",
+      "research-tests/DGamma/R182O19FourCrossingsPositive.idr",
+      "research-tests/DGamma/R182O19AllFourCrossingsPositive.idr",
+      "research-tests/DGamma/R183O19GenericBeginRowPositive.idr",
+      "research-tests/DGamma/R185O19ActivationInsertionRowPositive.idr",
+      "research-tests/DGamma/R185O19InsertionGuardsPositive.idr",
+      "research-tests/DGamma/R185O19ObservedInsertionRowPositive.idr",
+      "research-tests/DGamma/R188O19WholeBlockSameChainPositive.idr",
+      "research-tests/DGamma/R189O19OperationalAssemblyPositive.idr",
+      "research-tests/DGamma/R190O20AllNameSynchronizationPositive.idr",
+      "research-tests/DGamma/R191PairedExecutionPositive.idr",
+      "research-tests/DGamma/R192ExtendedChildBlockProbe.idr",
+      "research-tests/DGamma/R192RemovedBirthCurrentNameProbe.idr",
+      "research/DGamma/CP5O20SafeBlockSelectionSpike.idr",
+      "research/DGamma/CP5O20LinearExtensionSpike.idr",
+      "research/DGamma/CP5O20BlockMeasureSpike.idr",
+      "research/DGamma/CP5O20OperationalProgressSpike.idr",
+      "research/DGamma/CP5O20OperationalDescentSpike.idr",
+      "research/DGamma/CP5O20SelectionCompletenessSpike.idr",
+      "research-tests/DGamma/R193CandidateEnumerationPositive.idr",
+      "research-tests/DGamma/R193HistoryNameTransportPositive.idr",
+      "research/DGamma/CP5O20SupportedReferenceSpike.idr",
+      "research/DGamma/CP5O20SelectorResolverFrameSpike.idr",
+      "research/DGamma/CP5O20BlockResolverFrameSpike.idr",
+      "research-tests/DGamma/R193InstalledBlockResolverPositive.idr",
+      "research-tests/DGamma/R193VestigialHistoryTransportPositive.idr",
+      "research-tests/DGamma/R195ClosingHistoryRetentionPositive.idr",
+      "research-tests/DGamma/R195EndpointRebaseBoundaryPositive.idr",
+      "research/DGamma/CP5O20CanonicalActionCompletenessSpike.idr",
+      "research/DGamma/CP5O20RootReplayLawProducerSpike.idr",
+      "research/DGamma/CP5O20RootStageAttachmentSpike.idr",
+      "research-tests/DGamma/R197RetainedRoleBoundaryPositive.idr",
+      "research-tests/DGamma/R197StampedHistoryPositive.idr",
+      "research/DGamma/CP5O20CanonicalMaybeControlSpike.idr",
+      "research-tests/DGamma/R198CanonicalMaybeControlPositive.idr",
+      "research-tests/DGamma/R198OccurrenceStampedHistoryPositive.idr",
+      "research/DGamma/CP5O20DeletionDisappearanceSpike.idr",
+      "research-tests/DGamma/R199DeletionDisappearanceBoundaryPositive.idr",
+      "research/DGamma/CP5O20ReferenceDescentSpike.idr",
+      "research/DGamma/CP5O20InversionChildSafetySpike.idr",
+      "research/DGamma/CP5O20FiniteInversionSpike.idr",
+      "research/DGamma/CP5O20OwnCutSafetySpike.idr",
+      "research/DGamma/CP5O20ProgramRoleWordSpike.idr",
+      "research-tests/DGamma/R199NativeActorRoleWordPositive.idr",
+      "research/DGamma/CP5O20CanonicalWordCoverageSpike.idr",
+      "research/DGamma/CP5O20CanonicalBlockComponentSpike.idr",
+      "research/DGamma/CP5O20CanonicalBlockWordAgreementSpike.idr",
+      "research/DGamma/CP5O20BlockEndRemainderSpike.idr",
+      "research-tests/DGamma/R200CanonicalBlockRemainderPositive.idr",
+      "research/DGamma/CP5O20DiscardedSelectionCoverageSpike.idr",
+      "research/DGamma/CP5O20DiscardedBirthOriginSpike.idr",
+      "research-tests/DGamma/R200DiscardedCoverageBasePositive.idr",
+      "research-tests/DGamma/R201DeletionRetainedBirthPositive.idr",
+      "research/DGamma/CP5O20PhysicalInsertPositionSpike.idr",
+      "research/DGamma/CP5O20PhysicalInsertStageSpike.idr",
+      "research-tests/DGamma/R201PhysicalInsertStagePositive.idr",
+      "research/DGamma/CP5O20NativeInsertEnvironmentSpike.idr",
+      "research-tests/DGamma/R202NativeInsertScansPositive.idr",
+      "research-tests/DGamma/R202RetainedClosingIndexPositive.idr",
+      "research-tests/DGamma/R203GlobalActivationHistoryPositive.idr",
+      "research/DGamma/CP5O20WholeClosingJoinSpike.idr",
+      "research/DGamma/CP5O20NativeDisappearanceSkipSpike.idr",
+      "research-tests/DGamma/R203NativeDisappearancePositive.idr",
+      "research/DGamma/CP5O20InsertOccurrenceHistorySpike.idr",
+      "research-tests/DGamma/R204InsertOccurrenceHistoryPositive.idr",
+      "research/DGamma/CP5O20ChronologicalOccurrenceHistorySpike.idr",
+      "research-tests/DGamma/R204NativeChronologicalBirthPositive.idr",
+      "research/DGamma/CP5O20ChainCurrentDisappearanceSpike.idr",
+      "research-tests/DGamma/R204NativeDiscardedOriginPositive.idr",
+      "research-tests/DGamma/R23CorrectedInternalFixturePositive.idr",
+      "research-tests/DGamma/R25AlignedEnvelopeForgeryNegative.idr",
+      "research-tests/DGamma/R26FinishMapProjectionNegative.idr",
+      "research-tests/DGamma/R27FinishMapEnvelopeForgeryNegative.idr",
+      "research-tests/DGamma/R28RetainedFinishIndependencePositive.idr",
+      "research-tests/DGamma/R29RetainedFinishTargetBundlePositive.idr",
+      "research-tests/DGamma/R39RelationalFixtureRetentionPositive.idr",
+      "research-tests/DGamma/R6FourFiberStatic.idr",
+      "research-tests/DGamma/R6GeneratedChildSafetyPositive.idr",
+      "research-tests/DGamma/R6MixedScheduleNegative.idr",
+      "research-tests/DGamma/R6OldPollutionNegative.idr",
+      "research-tests/DGamma/R6OperationalOccurrenceFoldPositive.idr",
+      "research-tests/DGamma/R6OuterPollutionNegative.idr",
+      "research-tests/DGamma/R6OuterSchedulesPositive.idr",
+      "research-tests/DGamma/R6SafetyDetachmentNegative.idr",
+      "research-tests/DGamma/R6StaleQuotientNegative.idr",
+      "research-tests/DGamma/R6TwoIntermediateStatic.idr",
+      "research-tests/DGamma/R7OperationalThreadingPositive.idr",
+      "research-tests/DGamma/R8BlockPrefixIdentityNegative.idr",
+      "research-tests/DGamma/R8WholeBlockShiftedNodeNegative.idr",
+      "research-tests/DGamma/R8WrongTraceBridgeNegative.idr",
+      "research-tests/DGamma/R8ZeroDerivationOperationalStepNegative.idr",
+      "research-tests/DGamma/R9CoordinateBoundaryPositive.idr",
+      "research-tests/DGamma/R9WholeBlockShiftedAliasContradictionPositive.idr",
+      "research-tests/DGamma/R9WholeBlockSingletonPositive.idr",
+      "research-tests/DGamma/R9WholeBlockTwoByOnePositive.idr",
+      "research-tests/DGamma/R9WholeBlockTwoByTwoPositive.idr",
+      "research-tests/O6-L2R11-Sources/DGamma/L2R11R191Inventory.idr",
+      "research-tests/O6-L2R12-Sources/DGamma/L2R12InventoryDomain.idr",
+      "research-tests/O6-L2R12-Sources/DGamma/L2R12ClosedFold.idr",
+      "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Segments.idr",
+      "research-tests/O6-L2R12-Sources/DGamma/L2R12R191Whole.idr",
+      "research/DGamma/CP5O20CanonicalRoleWordEqualitySpike.idr",
+      "research/DGamma/CP5O20CanonicalSynchronizationGoalSpike.idr",
+      "research/DGamma/CP5O20CanonicalSynchronizationModuloSpike.idr",
+      "research/DGamma/CP5O20CurrentNameRebaseSpike.idr",
+      "research/DGamma/CP5O20PresentVestigialSelectionSpike.idr",
+      "research/DGamma/CP5O20UnselectedVestigialPersistenceSpike.idr"
+    ],
+    "retired": [
+      "research-tests/DGamma/R172O17OpenParentRootReuseCandidate.idr"
+    ],
+    "crossTrace": "blocked by untrusted/missing import",
+    "newlyEligible": []
+  },
+  "results": [
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21Episode.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D1",
+      "usableAsImport": true,
+      "sourceSHA256": "9b836602b8263b7b33236e4ec338c87b1e495b213cf80de5464d70fcf84e95c6",
+      "receiptSHA256": "28930850511dc06f3b7fd42118cedb5ae7af698a55bed7b5974e6bf508dde388",
+      "buildingLines": [
+        "DGamma.L2R21Episode (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21Episode.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21Episode.ttc",
+        "bytes": 346582,
+        "mtimeNs": 1796681240385123017,
+        "sha256": "e71a23e720c144313a304649e8f74bff604c836e3b06585273be8cbad9adcec3"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21Grammar.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D2",
+      "usableAsImport": true,
+      "sourceSHA256": "7b7b780a30d1a039c6cc209e4f3b17733fd680cfa87f39a416c883db2ae01bfb",
+      "receiptSHA256": "2e83b4bf39a862e587b4bc6fa1a3d1cbb0284ca56aafb5cee3b9dff3b8530ef5",
+      "buildingLines": [
+        "DGamma.L2R21Grammar (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21Grammar.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21Grammar.ttc",
+        "bytes": 56919,
+        "mtimeNs": 1796681242009711862,
+        "sha256": "e5adf92200aa141af743d986741a93b0ab000442721dfabadb3d7f16487f8eb0"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21Terminal.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D3",
+      "usableAsImport": true,
+      "sourceSHA256": "31e2e4740bac2a2f203ac6e0a93955ea9731fc727d4f0412dc85bc300447bccd",
+      "receiptSHA256": "d3438b1056d22f8f042b31ae9f3fc60375c2fb6bea76be762f868c018e59d596",
+      "buildingLines": [
+        "DGamma.L2R21Terminal (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21Terminal.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21Terminal.ttc",
+        "bytes": 962027,
+        "mtimeNs": 1796681244399226814,
+        "sha256": "8859bc3af175179869f792077c0276b59e1845337ce7921b8b3a5a5925d467ea"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21AlignedBarrier.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D4",
+      "usableAsImport": true,
+      "sourceSHA256": "ec89bf767a1ea2372a1d49fe1f8d8beddf28c6b710e1df2bfc175db8cadccaf9",
+      "receiptSHA256": "f31280f5b3fcf9aae683f58ddc0b2780fde02d6af2ce2403845bcafd185f4480",
+      "buildingLines": [
+        "DGamma.L2R21AlignedBarrier (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21AlignedBarrier.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21AlignedBarrier.ttc",
+        "bytes": 9549017,
+        "mtimeNs": 1796681255268799432,
+        "sha256": "3473fc683db5963e8abb8843ea744c235e2c2ffd6b8fd05f97e6b6602c5a3aec"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21DependentProgram.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D5",
+      "usableAsImport": true,
+      "sourceSHA256": "beb8c51ab2dc716a0d452b7be6990747b17ec41099fbc396dff77ecfd0b68f33",
+      "receiptSHA256": "5514b58b7dd99230dc29f9431be37375f94dbee3e9ad4ebae8a7b3a3c196b948",
+      "buildingLines": [
+        "DGamma.L2R21DependentProgram (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21DependentProgram.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21DependentProgram.ttc",
+        "bytes": 1197602,
+        "mtimeNs": 1796681258808629409,
+        "sha256": "20dd645066f148e0c92a4f051c57c5577f3faa48864f412288421547343aa3d5"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21Group.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D6",
+      "usableAsImport": true,
+      "sourceSHA256": "4a2def70127d3d6e4a8eee50170ba63e65a5f9321b011dbb8a78b9d4d3283009",
+      "receiptSHA256": "e6de796e6cf4dde88b93480385f0bddd6b692d2d72a748ee48cf43526e0781cb",
+      "buildingLines": [
+        "DGamma.L2R21Group (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21Group.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21Group.ttc",
+        "bytes": 1996538,
+        "mtimeNs": 1796681263002187263,
+        "sha256": "d902f35f500b9370875e07d249a6a3c056dbde66004d07a5fad2511f6d4c7c9c"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21GroupTerminal.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D7",
+      "usableAsImport": true,
+      "sourceSHA256": "c3b73075cf33b0427527c923fca3f2aa7ab8fa237e2360e8a648380f93f65af0",
+      "receiptSHA256": "ae519cd229dc8b3b5ab41289ae43082581b57ee1a1adc94088e5e758873cfabf",
+      "buildingLines": [
+        "DGamma.L2R21GroupTerminal (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21GroupTerminal.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21GroupTerminal.ttc",
+        "bytes": 546566,
+        "mtimeNs": 1796681265166262083,
+        "sha256": "c235705ff5a78aec49d6904bd12c24d93d28c786197d7604b30d9464ffbec578"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21GroupFixture.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D8",
+      "usableAsImport": true,
+      "sourceSHA256": "9aef66fda68d78dc045301cd145de1dc856b519f6c1a12bb8894528555d9fd07",
+      "receiptSHA256": "a40b4672771f1feef18fb8ce8fcb0f2280fbc8c7d14e6017273cf936e2f7990f",
+      "buildingLines": [
+        "DGamma.L2R21GroupFixture (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21GroupFixture.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21GroupFixture.ttc",
+        "bytes": 1235550,
+        "mtimeNs": 1796681377164563026,
+        "sha256": "a5b791081b4e764319d93cc6e8238ba11d60f0652720c1d380ed091cf6158b04"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21GeneratedSingleton.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D9",
+      "usableAsImport": true,
+      "sourceSHA256": "2ee2ab88799d29d456fcb6f45779394e57bb4d76aced5f2c33a832a1c53d6e68",
+      "receiptSHA256": "b646352ffe1ac2640d9cdc570a27271b049f0b17aacb2d27957a65499f049d3c",
+      "buildingLines": [
+        "DGamma.L2R21GeneratedSingleton (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21GeneratedSingleton.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21GeneratedSingleton.ttc",
+        "bytes": 1186208,
+        "mtimeNs": 1796681410342123317,
+        "sha256": "c00755c8bd15924c683c7e35d6dbd2c8b5eeba30b1624b8ec590f3f20623d5fb"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21GroupReached.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D10",
+      "usableAsImport": true,
+      "sourceSHA256": "65239fd846ad04662f6d153f9a8fe29902187d847b4b98ecad194c8aaa46c09f",
+      "receiptSHA256": "792947e12c817ab42e9b9ea4d4a80b0e68c68460c8128a47c2c8c76ae9e1dba9",
+      "buildingLines": [
+        "DGamma.L2R21GroupReached (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21GroupReached.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21GroupReached.ttc",
+        "bytes": 1345455,
+        "mtimeNs": 1796681568322833156,
+        "sha256": "9d016df756351172b09b7620e12a3aa9db80f98ce214da114a7a7b5227c05542"
+      }
+    },
+    {
+      "path": "research-tests/O6-L2R21-Sources/DGamma/L2R21Reached.idr",
+      "status": "fresh own positive PASS",
+      "unit": "D11",
+      "usableAsImport": true,
+      "sourceSHA256": "03709181cb3d92c407206967e37f9070b922155fc735f1f9c842ec34673f8995",
+      "receiptSHA256": "ea3690d2ab5c6f11382c96080c62b1de2666c31132dc915b6222ee412dbe6b12",
+      "buildingLines": [
+        "DGamma.L2R21Reached (/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources/DGamma/L2R21Reached.idr)"
+      ],
+      "targetTTC": {
+        "localPath": "build/ttc/2025081600/DGamma/L2R21Reached.ttc",
+        "bytes": 1392217,
+        "mtimeNs": 1796681573669762331,
+        "sha256": "f1b6ba10fb65e82364f0810ed71ed706587d69b596b34d8d552970d104f8a972"
+      }
+    }
+  ]
+}

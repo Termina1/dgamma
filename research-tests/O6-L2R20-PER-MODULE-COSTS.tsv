@@ -1,0 +1,12 @@
+path	unit	disposition	seconds	peakKiB	capKiB	expectedDiagnostic
+research-tests/O6-L2R20-Sources/DGamma/L2R20Frontier.idr	D1	fresh own positive PASS	2.093	1239264	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20ReleaseBarrier.idr	D2	fresh own positive PASS	117.707	9949920	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20BarrierProof.idr	D3	fresh own positive PASS	1.704	1225584	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20DependentLifecycle.idr	D4	fresh own positive PASS	1.697	298704	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20DependentFixture.idr	D5	fresh own positive PASS	1.285	291472	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20RetireSquare.idr	D6	fresh own positive PASS	1.332	255264	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20RetireSpine.idr	D7	fresh own positive PASS	1.302	252080	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20RetireScans.idr	D8	fresh own positive PASS	2.516	1440992	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20RetireProgress.idr	D9	fresh own positive PASS	1.28	238544	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20RetireNormalize.idr	D10	fresh own positive PASS	2.521	1430576	50331648	-
+research-tests/O6-L2R20-Sources/DGamma/L2R20RetireFixture.idr	D11	fresh own positive PASS	26.022	1380128	50331648	-

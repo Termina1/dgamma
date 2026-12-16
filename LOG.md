@@ -29,3 +29,5 @@ PROVED extendFiniteNames: any finite injective source/target birth pairing exten
 PROVED trySelectOperationalCanonicalPermutation: the selected incomparable list path is checked on native reached blocks one by one, and any success gives the exact O19 package using real literal-name diamonds; unsupported paths may be rejected.
 PROVED selectOperationalCanonicalPermutationSpike: derives bilateral support matching and selects licensed incomparable transpositions in the accepted common namespace, with no literal-name native replay claim.
 PROVED canonicalSchedulesConvergeSpike: composes the licensed local diamonds and the co-renamed lockstep episode laws to derive both canonical endpoint observations; the native episode denotations and local laws are explicit inputs, not extracted here.
+
+PROVED sortClosingFreeTraceSpike: ranked local progress yields a total checked sort, transporting replay, endpoint, input placement, and registration accounting; strategy production is not proved.

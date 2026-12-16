@@ -1,0 +1,135 @@
+{
+  "shift": "L2R26",
+  "utc": "2026-12-08T09:09:39.971176+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "9e7ec0d77772fc96ce9fc000edab7070bb6c7fdc",
+  "upstreamAtSeal": "035d5072af0b61e1be0bf5688b4a1bfb988fc17b",
+  "authorityVerbatim": "L2R26 FINAL ACCEPT CHECKED-PARTIAL source 9e7ec0d7. Special reviewer 2ba43a69 ACCEPT (F/K pinned f8a3c44a, A22/T spot-check, no issues); parent verified 82 source bindings/22 rejects, 119 records, 879/10276 DAG & 13/13 fresh closure separate from 207 seeds, all 2083 archive hashes, 10 proposal byte pins, frozen & census. Authorize ONE guarded docs/evidence-only seal of exactly ten proposed O6-L2R26-* files sizes/hashes e625ee88… + ONE new research-tests/O6-L2R26-FINAL-GATE.json authority receipt. Explicitly retain raw-from-empty but necessarily undisciplined prefix scope; four genuine old moves? NO: four-root fixture has FIVE checked old moves in same stable class; no unrestricted iteration. P controls in own actual bundle; pair applicability/cross-bundle provenance not generalized. Reviewer didn't review later P/D; house did final mechanical verification. No source/tool/compiler/shared-root/main changes, push/fetch/merge. Upstream remains 035d5072 until parent pushes seal. Return SHA and stand down.",
+  "specialReview": {
+    "id": "2ba43a69",
+    "verdict": "ACCEPT",
+    "P1": false,
+    "scope": "F/K pinned f8a3c44a, A22/T spot-check; no issues; no later P/D review"
+  },
+  "specialProof": "f8a3c44acd7c0aa73fd7f2fc2453a373def97a05",
+  "reviewQualifications": [
+    "The raw source starts empty but is necessarily undisciplined; no licensed, paper, production or main claim.",
+    "Four actual roots, FIVE original admitted moves in the same source-only stable class; not unrestricted iteration.",
+    "P covers same-bundle controls with authentic earlier birth and current root lookup. Native pair applicability and cross-bundle provenance are not generalized.",
+    "Special review did not review later P/D; the parent did the final mechanical verification."
+  ],
+  "proposalSHA256": "e625ee881c9fa6e46a615b66ced1dc3f1ce7536bdf2de4b9bbf6cf35f2040c09",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R26-CLOSURE-DISPOSITION.json": "2e38cde2fec276600a1db8a50a44ad93b03e323613fb06ca58ba40f884474e91",
+    "research-tests/O6-L2R26-CLOSURE-PLAN.json": "80156007a7e53751dd81e78b000aa859bf4a9af65f187701a146534cbc701c76",
+    "research-tests/O6-L2R26-FINAL-SUMMARY.json": "3ce87c56aad03e77aa1ea0a9ff988af1e72203a0f79812a84076a4e9a5f279fe",
+    "research-tests/O6-L2R26-GRIND-SHIFT-AUDIT.md": "c2bdea977141742c98c263517b0c146d450957bede4959ea5d90e9586d8fb7ba",
+    "research-tests/O6-L2R26-PER-MODULE-COSTS.tsv": "90f903e8eca9e7b08757f53bccc0e2f5d2119083da2eec49906cae777aef88ec",
+    "research-tests/O6-L2R26-RAW-EVIDENCE-MANIFEST.json": "51b1b51bc2f15039a48c6d13707408c6d99d180d93b16aa3c9a3d601f949b162",
+    "research-tests/O6-L2R26-RAW-EVIDENCE.tar.gz": "06d31aa3bb6d37750e1dbacb15475c4611571e4e41c28c88c652276cf860571d",
+    "research-tests/O6-L2R26-SOURCE-RECEIPTS.json": "761324a2561abf8fe915d5d2db5ebf2f3c68845a22f14f84b35f5544dcaeba3a",
+    "research-tests/O6-L2R26-TIER2-STATUS.md": "36c162b1f68e78670cd8e725c60cf6e844ccaeec02de4953d863e6cd9dbd910c",
+    "research-tests/O6-L2R26-VERIFICATION.json": "c377ef82e85b3666b472f5c83b4a73766a97168086b96d9b098d49e5aaf4277e"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R26-CLOSURE-DISPOSITION.json": 2010889,
+    "research-tests/O6-L2R26-CLOSURE-PLAN.json": 1934977,
+    "research-tests/O6-L2R26-FINAL-SUMMARY.json": 2787,
+    "research-tests/O6-L2R26-GRIND-SHIFT-AUDIT.md": 10519,
+    "research-tests/O6-L2R26-PER-MODULE-COSTS.tsv": 3499,
+    "research-tests/O6-L2R26-RAW-EVIDENCE-MANIFEST.json": 335875,
+    "research-tests/O6-L2R26-RAW-EVIDENCE.tar.gz": 9489368,
+    "research-tests/O6-L2R26-SOURCE-RECEIPTS.json": 52790,
+    "research-tests/O6-L2R26-TIER2-STATUS.md": 5227,
+    "research-tests/O6-L2R26-VERIFICATION.json": 17455
+  },
+  "selfPath": "research-tests/O6-L2R26-FINAL-GATE.json",
+  "summary": {
+    "utc": "2026-12-08T09:08:41.994634+00:00",
+    "sourceHead": "9e7ec0d77772fc96ce9fc000edab7070bb6c7fdc",
+    "upstreamAtProposal": "035d5072af0b61e1be0bf5688b4a1bfb988fc17b",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26BundleControlFixture.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26BundleControls.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26DistanceIteration.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26FourRootIteration.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26OwnedMotion.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26RawCandidate.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26RawSource.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26RawUnique.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26RawValidity.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26ReleasedIteration.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26StableActivity.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26StableFront.idr",
+      "research-tests/O6-L2R26-Sources/DGamma/L2R26WordBirth.idr"
+    ],
+    "proofAccepted": 82,
+    "proofRejected": 22,
+    "cacheRefreshes": 1,
+    "nativeChecks": 119,
+    "archiveSHA256": "06d31aa3bb6d37750e1dbacb15475c4611571e4e41c28c88c652276cf860571d",
+    "archiveMembers": 2083,
+    "closure": 13,
+    "inventory": 879,
+    "edges": 10276,
+    "inheritedPinnedTTCs": 675,
+    "inheritedFullPins": 675,
+    "inheritedOverlayPins": 0,
+    "inheritedBroken": 3,
+    "inheritedBlocked": 139,
+    "retiredDescendants": 34,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "predecessorReview": {
+      "scope": "R25 FULL",
+      "id": "f08faf60"
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    }
+  },
+  "scope": "one exact docs/evidence-only seal, no push"
+}

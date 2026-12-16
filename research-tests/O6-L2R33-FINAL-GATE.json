@@ -1,0 +1,188 @@
+{
+  "shift": "L2R33",
+  "utc": "2026-12-08T21:52:00.635745+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "ce70c2f7b0628764c62c4a9c62f39126b52019dd",
+  "upstreamAtSeal": "5e169bb8c403ac1402f9bb2714a80d07d67e72d6",
+  "authorityVerbatim": "L2R33 FINAL ACCEPT CHECKED-PARTIAL source ce70c2f7, regular bb7c596f ACCEPT, no findings. House verified exact 95 source bindings/29 rejects/9 V/154 receipts incl pad-aware raw checks, 20/20 changed closure of 990/11943, 207 separate seeded package, all 2382 archive members and 10 proposal hashes, protected production/census. Authorize ONE guarded docs/evidence-only seal of exactly ten files pinned by 3657-B proposal 9fbf13c9249424cae96d4d769e15fe08e482e8f3d2155f0c0b9c382c5a8a52bd plus ONE NEW research-tests/O6-L2R33-FINAL-GATE.json authority receipt. Claims only bounded frozen CP3 CanonicalSchedule on one authentic extended trace vs its produced A-last counterpart, not all canonicalization premises/global existence, old iteration, third yield, O19 or theorem. No source/compiler/fetch/push/merge or other changes. Return seal SHA, stand down.",
+  "proposalSHA256": "9fbf13c9249424cae96d4d769e15fe08e482e8f3d2155f0c0b9c382c5a8a52bd",
+  "proposalBytes": 3657,
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R33-CLOSURE-DISPOSITION.json": "1bd74b4b85722de1f281f8b20d15060ae40138b272abec1d6119a5a25548b7a7",
+    "research-tests/O6-L2R33-CLOSURE-PLAN.json": "a512e3ad1e63890e976ecd51eca4c9c4ab86b4de13aea154f96cc6d5e9dd635d",
+    "research-tests/O6-L2R33-FINAL-SUMMARY.json": "fc92e82359cf2b7fb954d760640accecd007daeba1645638fd5f48c6b64f19c3",
+    "research-tests/O6-L2R33-GRIND-SHIFT-AUDIT.md": "6d3c719a29d1c36bd73794cb500f1ddaff354df68314311d7e7704f9a6176130",
+    "research-tests/O6-L2R33-PER-MODULE-COSTS.tsv": "63ca13724c2254f5da30e5429f9a2f5baf967fe3d280c63717c4eebb60d12f5d",
+    "research-tests/O6-L2R33-RAW-EVIDENCE-MANIFEST.json": "40b7215e9ad3d7bcd3579d0ebf8e6d62ef2f4a82f783886d21d47eec755e68d3",
+    "research-tests/O6-L2R33-RAW-EVIDENCE.tar.gz": "131aabd8c9246195518a70538023f7849b83eb5720b4a648a5f84f99366e5b5a",
+    "research-tests/O6-L2R33-SOURCE-RECEIPTS.json": "ac45a505f5b4c9479e414517cdb27514319e041863ec1c7c1b496de0be19f283",
+    "research-tests/O6-L2R33-TIER2-STATUS.md": "91657a26e4fe09193cec6fd2d041fd5729132a61f29480c5874dc0475dd346fc",
+    "research-tests/O6-L2R33-VERIFICATION.json": "dc5543f58576cf98390b8447ad96e0e0eb3be21f7ecba0628dde4653e7efc562"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R33-CLOSURE-DISPOSITION.json": 3155831,
+    "research-tests/O6-L2R33-CLOSURE-PLAN.json": 2485409,
+    "research-tests/O6-L2R33-FINAL-SUMMARY.json": 14063,
+    "research-tests/O6-L2R33-GRIND-SHIFT-AUDIT.md": 14103,
+    "research-tests/O6-L2R33-PER-MODULE-COSTS.tsv": 5214,
+    "research-tests/O6-L2R33-RAW-EVIDENCE-MANIFEST.json": 367463,
+    "research-tests/O6-L2R33-RAW-EVIDENCE.tar.gz": 12349719,
+    "research-tests/O6-L2R33-SOURCE-RECEIPTS.json": 66719,
+    "research-tests/O6-L2R33-TIER2-STATUS.md": 3374,
+    "research-tests/O6-L2R33-VERIFICATION.json": 25565
+  },
+  "selfPath": "research-tests/O6-L2R33-FINAL-GATE.json",
+  "regularReview": {
+    "utc": "2026-12-08T21:50:02.724955+00:00",
+    "sourceHead": "ce70c2f7b0628764c62c4a9c62f39126b52019dd",
+    "externalId": "bb7c596f-734d-4413-99a1-a092a0669752",
+    "disposition": "ACCEPT",
+    "readOnly": true,
+    "compiled": false,
+    "writes": false,
+    "scope": "independent regular source-only review; not D",
+    "findings": [],
+    "supervisorRelay": "Regular bb7c596f-734d-4413-99a1-a092a0669752 on ce70c2f7: ACCEPT, no findings, no P1/P2. Verified B26 actual extended original and actual producer’s A-last native output (R28 False is replay evidence, not substituted), both native Begin4/Finish4/Begin5/Finish5 incl true checked empty-program LAdvances, both semantic quiet/noFailed; true nonempty support order and real complete parent plus two leaf blocks, all placement, external, discipline, endpoint tables/control and registration history (literal shared prefix, Child1@2+Child2@4, both empty withdrawals). Unextended negative Root4 pointwise ONLY. Review source only, not D or global CanonicalSchedule/producer/third yield/Thm73. Raw padded E21-1 correctly rejected. Record review and submit final proposal separately, unchanged source."
+  },
+  "protected": {
+    "productionBaseline": "452420c7",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ]
+  },
+  "verified": {
+    "inventory": 990,
+    "edges": 11943,
+    "freshClosure": 20,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "nativeChecks": 154,
+    "proofBindings": 95,
+    "nativeRejects": 29,
+    "cacheRefreshes": 9,
+    "archiveSHA256": "131aabd8c9246195518a70538023f7849b83eb5720b4a648a5f84f99366e5b5a",
+    "archiveMembers": 2382,
+    "inheritedUsableTTCs": 779
+  },
+  "capacity": [
+    {
+      "utc": "2026-12-08T21:52:00.192980+00:00",
+      "availableKiB": 11451544
+    },
+    {
+      "utc": "2026-12-08T21:52:00.615507+00:00",
+      "availableKiB": 11451524
+    },
+    {
+      "utc": "2026-12-08T21:52:00.615720+00:00",
+      "availableKiB": 11451516
+    },
+    {
+      "utc": "2026-12-08T21:52:00.615963+00:00",
+      "availableKiB": 11449464
+    },
+    {
+      "utc": "2026-12-08T21:52:00.618853+00:00",
+      "availableKiB": 11448428
+    },
+    {
+      "utc": "2026-12-08T21:52:00.619172+00:00",
+      "availableKiB": 11448416
+    },
+    {
+      "utc": "2026-12-08T21:52:00.619420+00:00",
+      "availableKiB": 11446368
+    },
+    {
+      "utc": "2026-12-08T21:52:00.621812+00:00",
+      "availableKiB": 11445988
+    },
+    {
+      "utc": "2026-12-08T21:52:00.621934+00:00",
+      "availableKiB": 11445984
+    },
+    {
+      "utc": "2026-12-08T21:52:00.622054+00:00",
+      "availableKiB": 11445968
+    },
+    {
+      "utc": "2026-12-08T21:52:00.622107+00:00",
+      "availableKiB": 11445968
+    },
+    {
+      "utc": "2026-12-08T21:52:00.622198+00:00",
+      "availableKiB": 11445956
+    },
+    {
+      "utc": "2026-12-08T21:52:00.622275+00:00",
+      "availableKiB": 11445948
+    },
+    {
+      "utc": "2026-12-08T21:52:00.622386+00:00",
+      "availableKiB": 11445944
+    },
+    {
+      "utc": "2026-12-08T21:52:00.623016+00:00",
+      "availableKiB": 11445584
+    },
+    {
+      "utc": "2026-12-08T21:52:00.623292+00:00",
+      "availableKiB": 11445580
+    },
+    {
+      "utc": "2026-12-08T21:52:00.623681+00:00",
+      "availableKiB": 11443532
+    },
+    {
+      "utc": "2026-12-08T21:52:00.624001+00:00",
+      "availableKiB": 11441484
+    },
+    {
+      "utc": "2026-12-08T21:52:00.624328+00:00",
+      "availableKiB": 11439436
+    },
+    {
+      "utc": "2026-12-08T21:52:00.624640+00:00",
+      "availableKiB": 11437388
+    },
+    {
+      "utc": "2026-12-08T21:52:00.627936+00:00",
+      "availableKiB": 11435340
+    },
+    {
+      "utc": "2026-12-08T21:52:00.635052+00:00",
+      "availableKiB": 11433516
+    },
+    {
+      "utc": "2026-12-08T21:52:00.635173+00:00",
+      "availableKiB": 11433512
+    },
+    {
+      "utc": "2026-12-08T21:52:00.635305+00:00",
+      "availableKiB": 11433444
+    },
+    {
+      "utc": "2026-12-08T21:52:00.635392+00:00",
+      "availableKiB": 11433440
+    },
+    {
+      "utc": "2026-12-08T21:52:00.635461+00:00",
+      "availableKiB": 11433436
+    },
+    {
+      "utc": "2026-12-08T21:52:00.635538+00:00",
+      "availableKiB": 11433432
+    },
+    {
+      "utc": "2026-12-08T21:52:00.635743+00:00",
+      "availableKiB": 11433404
+    }
+  ]
+}

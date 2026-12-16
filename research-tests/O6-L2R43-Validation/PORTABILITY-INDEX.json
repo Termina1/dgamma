@@ -1,0 +1,1118 @@
+{
+  "format": "L2R43 relative, exact content-addressed reconstruction; no working-tree or /tmp inputs",
+  "sourceSeal": "0deeeada5642af2e495b70bb696542e50064d87e",
+  "sourceTree": "9030049e2155d85bdcddd34d59d7005cef48b5b7",
+  "sourceReview": {
+    "reviewer": "4ec23344-a158-4e3c-9d68-8ea0df6101c0",
+    "disposition": "ACCEPT immutable source only; terminal; no findings (house relay)",
+    "start": "a75b04a5be54fbabc7dd68b8a4ef4a42e1ef8216",
+    "source": "cd459a399bba53d6d555b05fa4f730b4af7638e4",
+    "tree": "0754f9e9c61dc0b4a2c68bcd300c5fba629affeb",
+    "immutableDiffSHA256": "adb725374d32c7e8b668ba0c65a4910c817ed0e2da917c8f7af747fb6222aa92",
+    "reviewLimits": [
+      "Generic sharedAnchoredResults compares two supplied certified result records.",
+      "Both concrete calls are authentic for the original/reversed release presentations; [2,3,1] and both reached phases/zero distance at 13 are restricted fixture evidence.",
+      "Idempotence is word-only, not replay-object idempotence; catalog phases are conditional on forcedness.",
+      "No R39 schedule/Child3, generic confluence or R43 native freshness/FULL credit."
+    ],
+    "authorityRecord": "house-r43-admit.txt"
+  },
+  "preservedOriginalPlanSHA256": "ae01597e5711f04e992496e41862b78b39673fda068a22df7ec54e14b46a8f54",
+  "terminalProposalSHA256": "723061fb73758ed6e58bb743aabb7a38a36824c780e1f112044c913ae211f1c1",
+  "dispositionSHA256": "d445547df86d77d865222f28744ca5be8cc273a8c0ea9c23a3418cecfcda82d7",
+  "seededPackageReceipt": "7f0d494e31cbaf87ecf300820f71b93d701dcec562af126448c789ebc794acb1",
+  "classification": {
+    "fresh own positive PASS": 710,
+    "fresh expected-negative contract PASS": 36,
+    "fresh own BROKEN": 3
+  },
+  "immutableR43bHoldSHA256": "758e86173bb7a087265abdae6c4d33d7fb34e9226c5a2a56d23142ec17d66bc3",
+  "relativeFiles": {
+    "R43C-DIGEST-0.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-0.tar.gz",
+      "bytes": 2925135,
+      "sha256": "a8e99a5765960b6c353416c6e5b9f35ac65951cd43f29e8c78753c1338ab1612"
+    },
+    "R43C-DIGEST-1.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-1.tar.gz",
+      "bytes": 970383,
+      "sha256": "17eed3a60f68bda95de5f7439a77df12e969a121831897c42c331138bdaf2be4"
+    },
+    "R43C-DIGEST-2.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-2.tar.gz",
+      "bytes": 22689923,
+      "sha256": "d31951f04cd2f031c5d8bbf452c3594025d0d75763374461ea21d5d723c625a7"
+    },
+    "R43C-DIGEST-3.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-3.tar.gz",
+      "bytes": 1727458,
+      "sha256": "a6d09a9922535af76fdb4f242f885d9a808970493844b8ec650776ea0bd0da95"
+    },
+    "R43C-DIGEST-4.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-4.tar.gz",
+      "bytes": 1758116,
+      "sha256": "b92115a99f0bc7c90f8690b87838d5028e17ccfecedcc980d8271d8cc823595f"
+    },
+    "R43C-DIGEST-5.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-5.tar.gz",
+      "bytes": 1351185,
+      "sha256": "1722501d0ceb5a5bb6f225e41fd4d7527f177c8ac0a090975f8fe8c3a494c7fc"
+    },
+    "R43C-DIGEST-6.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-6.tar.gz",
+      "bytes": 2134570,
+      "sha256": "f4e7216504943c8e7676a639b046ef0d7f7aab26f5623898618bda7773b57a4a"
+    },
+    "R43C-DIGEST-7.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-7.tar.gz",
+      "bytes": 1102196,
+      "sha256": "eb9c56b986b0a549a409f7b2b9deae67c9e029ece21054d9dc00957685416ef8"
+    },
+    "R43C-DIGEST-8.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-8.tar.gz",
+      "bytes": 2125849,
+      "sha256": "0f40f3f2faad55cd325b5a4c84f87d0a32a6216d7e773c96bd412f9b722975a7"
+    },
+    "R43C-DIGEST-9.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-9.tar.gz",
+      "bytes": 1598649,
+      "sha256": "5bf7c08b95f5ede2e2a0e93b0658111b067870fa3fc2ccc0e586ac977fdf654a"
+    },
+    "R43C-DIGEST-a.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-a.tar.gz",
+      "bytes": 1473907,
+      "sha256": "f0a3978102def9afbe7bd70c93beadb5668f4a60db5802a0328b7b4dbf38cc71"
+    },
+    "R43C-DIGEST-b.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-b.tar.gz",
+      "bytes": 1520542,
+      "sha256": "1faace6767a93c41ed5989a74c19aa75cb2b20887f02eee0e7e9b7ad98417434"
+    },
+    "R43C-DIGEST-c.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-c.tar.gz",
+      "bytes": 1608923,
+      "sha256": "91b8ff31797362ae5e74b056709231893cb9caead0cedaffc8793759a0ec99ec"
+    },
+    "R43C-DIGEST-d.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-d.tar.gz",
+      "bytes": 2628598,
+      "sha256": "7e67ad460b71d3cb8c1aa5933c6e843534f524141ba37da311d2fe4a346b1b25"
+    },
+    "R43C-DIGEST-e.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-e.tar.gz",
+      "bytes": 1660557,
+      "sha256": "0c37b534fb5eb9eb74fab940e7047cffab04b9ef3de07933779fe004cb3d784a"
+    },
+    "R43C-DIGEST-f.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/R43C-DIGEST-f.tar.gz",
+      "bytes": 1268244,
+      "sha256": "f6f7bf91239c08363b79a4ea3026d72cf0983c3c149c1f92328d7795f7ad7bac"
+    },
+    "accepted-r43b/R43B-DIGEST-0.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-0.tar.gz",
+      "bytes": 203436,
+      "sha256": "81a096525fa2905c09dd4a076f07423412a3f41d12ac6d15fdc62e616ac4ca4c"
+    },
+    "accepted-r43b/R43B-DIGEST-1.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-1.tar.gz",
+      "bytes": 199376,
+      "sha256": "99648084cdbc88b1f7c15bca609f1fcb59d62972849caa6c228b34d584baf91a"
+    },
+    "accepted-r43b/R43B-DIGEST-2.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-2.tar.gz",
+      "bytes": 956125,
+      "sha256": "a573f39509855953abce98918607f16692bbff751864f348ff5ce084f6157905"
+    },
+    "accepted-r43b/R43B-DIGEST-3.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-3.tar.gz",
+      "bytes": 277097,
+      "sha256": "dd4f94552b581bb672a6b3643dd2d973249e2ef58e987031459607245bbca528"
+    },
+    "accepted-r43b/R43B-DIGEST-4.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-4.tar.gz",
+      "bytes": 150029,
+      "sha256": "2dae5ffa031bb2c2ec0ae11ce518ccf5246f2330f4cae7b7f84cc065c3b0ab56"
+    },
+    "accepted-r43b/R43B-DIGEST-5.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-5.tar.gz",
+      "bytes": 218504,
+      "sha256": "a23de1b3fc33e8e7aedbf88cfad99e3a5d8381089c351a3b056179626be42382"
+    },
+    "accepted-r43b/R43B-DIGEST-6.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-6.tar.gz",
+      "bytes": 107107,
+      "sha256": "a7e02a3a52a53f6e94bbd34800b7c1eaaa6632569dd500a9c164faddd9ac1e9e"
+    },
+    "accepted-r43b/R43B-DIGEST-7.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-7.tar.gz",
+      "bytes": 1362914,
+      "sha256": "623a816f998ba42ce38f131ef3ff47ad327b6de33f166b4fbad0f2226d83ad4a"
+    },
+    "accepted-r43b/R43B-DIGEST-8.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-8.tar.gz",
+      "bytes": 251988,
+      "sha256": "fc022b3bfa67eb36428177343164aee120ec2eb73abcb073b5c735ede885adcc"
+    },
+    "accepted-r43b/R43B-DIGEST-9.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-9.tar.gz",
+      "bytes": 348945,
+      "sha256": "67e5586eda9d3d8c7745f508b7a3bc15dd944f34d00e35ee19fae2426f346cd3"
+    },
+    "accepted-r43b/R43B-DIGEST-a.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-a.tar.gz",
+      "bytes": 1135537,
+      "sha256": "82af0c2ccf7bf1048e0fdd4c791401350ab0fca9014ffd57a35c70f1b7c0ff39"
+    },
+    "accepted-r43b/R43B-DIGEST-b.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-b.tar.gz",
+      "bytes": 207769,
+      "sha256": "6d68b332120e98216c8aecbb0fb8ab81e4ff97e0d7612fde471e9c648e297a5c"
+    },
+    "accepted-r43b/R43B-DIGEST-c.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-c.tar.gz",
+      "bytes": 130117,
+      "sha256": "bd856cfebe3b43fec4a16eb6a22db129493e77568081654ea888c9240d749b34"
+    },
+    "accepted-r43b/R43B-DIGEST-d.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-d.tar.gz",
+      "bytes": 303158,
+      "sha256": "71bbef1d3a3ea095e6682ead3fedb37c46dd666cc3328a4b10310105011993cc"
+    },
+    "accepted-r43b/R43B-DIGEST-e.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-e.tar.gz",
+      "bytes": 211734,
+      "sha256": "6299a631561d0f28cbdbc801ecbc2a72bbd8ab40e5f7ac684e543f23bb279cb4"
+    },
+    "accepted-r43b/R43B-DIGEST-f.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/R43B-DIGEST-f.tar.gz",
+      "bytes": 186918,
+      "sha256": "57a431c2718c37d58490ec356103f8eac967a81dc62a0e9e9f1e1933be4adaa6"
+    },
+    "accepted-r43b/accepted-r43/O6-L2R40-RAW-EVIDENCE-MANIFEST.json": {
+      "kind": "existing sealed Git object",
+      "commit": "5077cf171f4828893181b933cc6319202a198037",
+      "path": "research-tests/O6-L2R40-RAW-EVIDENCE-MANIFEST.json",
+      "bytes": 3068130,
+      "sha256": "c6a7d2fad480e4b0d6655fc15da7aded7cbd261fcd04519075192e7037e1e4c9"
+    },
+    "accepted-r43b/accepted-r43/O6-L2R40-RAW-EVIDENCE.tar.gz": {
+      "kind": "existing sealed Git object",
+      "commit": "5077cf171f4828893181b933cc6319202a198037",
+      "path": "research-tests/O6-L2R40-RAW-EVIDENCE.tar.gz",
+      "bytes": 87132413,
+      "sha256": "6b6159fa76dd6ea964d03f3f9d2507a853508d82b7a2ded54774162c081bc7c3"
+    },
+    "accepted-r43b/accepted-r43/O6-L2R41-RAW-EVIDENCE-MANIFEST.json": {
+      "kind": "existing sealed Git object",
+      "commit": "a75b04a5be54fbabc7dd68b8a4ef4a42e1ef8216",
+      "path": "research-tests/O6-L2R41-RAW-EVIDENCE-MANIFEST.json",
+      "bytes": 553654,
+      "sha256": "054c45cbca23fe40d02f3a3a036810fb48751bd61fc58a967100a160245b21d8"
+    },
+    "accepted-r43b/accepted-r43/O6-L2R41-RAW-EVIDENCE.tar.gz": {
+      "kind": "existing sealed Git object",
+      "commit": "a75b04a5be54fbabc7dd68b8a4ef4a42e1ef8216",
+      "path": "research-tests/O6-L2R41-RAW-EVIDENCE.tar.gz",
+      "bytes": 5424620,
+      "sha256": "f0f65153ec87361bac00dc3151db96bafbdcef60a24944a1dcd9dc04868cd68a"
+    },
+    "accepted-r43b/accepted-r43/O6-L2R42-RAW-EVIDENCE-MANIFEST.json": {
+      "kind": "existing sealed Git object",
+      "commit": "0deeeada5642af2e495b70bb696542e50064d87e",
+      "path": "research-tests/O6-L2R42-RAW-EVIDENCE-MANIFEST.json",
+      "bytes": 831110,
+      "sha256": "c25d4e1ade8f24ecf4e82f3c148b038a20c96d11cff9f76cfb0dd590374635ff"
+    },
+    "accepted-r43b/accepted-r43/O6-L2R42-RAW-EVIDENCE.tar.gz": {
+      "kind": "existing sealed Git object",
+      "commit": "0deeeada5642af2e495b70bb696542e50064d87e",
+      "path": "research-tests/O6-L2R42-RAW-EVIDENCE.tar.gz",
+      "bytes": 6395974,
+      "sha256": "39478b31d48f24940bb2143909de299e87fdc519f8a30ac6e1ce390596eae47b"
+    },
+    "accepted-r43b/accepted-r43/PRIOR-R40-FRONT.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/r43/PRIOR-R40-FRONT.tar.gz",
+      "bytes": 2071806,
+      "sha256": "ea56051f70b7497faf5541f55b42ea402be23d6b76aff72c8d18c49887547d95"
+    },
+    "accepted-r43b/accepted-r43/PRIOR-R41-FRONT.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/r43/PRIOR-R41-FRONT.tar.gz",
+      "bytes": 1234461,
+      "sha256": "51280b53ae07073c4fda4cb27c8db6b770750294279b3e87b0d9674cf3c29b9a"
+    },
+    "accepted-r43b/accepted-r43/PRIOR-R42-FRONT.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/r43/PRIOR-R42-FRONT.tar.gz",
+      "bytes": 1259169,
+      "sha256": "8190971ee992db8e6f30c10ca0d39ce48e8e66dde483979b7579f6231c04c74c"
+    },
+    "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/r43/R43-RAW-controls.tar.gz",
+      "bytes": 5793023,
+      "sha256": "f8d0e9dffeda2cf311cff810adaf61ac850e6e23963bdd05621765d213ae234f"
+    },
+    "accepted-r43b/accepted-r43/R43-RAW-jobs-01.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/r43/R43-RAW-jobs-01.tar.gz",
+      "bytes": 639268,
+      "sha256": "1c45567538914403c66c495dc9eca2b1c638b066e9ecb976b06630a3a8b038fe"
+    },
+    "accepted-r43b/accepted-r43/R43-RAW-jobs-02.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/r43/R43-RAW-jobs-02.tar.gz",
+      "bytes": 1248689,
+      "sha256": "6af04d0eb112fb1c75e53357e74e5cb6c9c3a0ed206ad967b61344ee7ae241df"
+    },
+    "accepted-r43b/accepted-r43/R43-RAW-jobs-03.tar.gz": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/raw/r43b/r43/R43-RAW-jobs-03.tar.gz",
+      "bytes": 1390948,
+      "sha256": "ce05987373f9252213f8138445134dfdf17aebc510a659d8601c24e3556ff0fb"
+    },
+    "O6-L2R43-VALIDATION-AUDIT.md": {
+      "kind": "exact Git blob in proposed seal",
+      "path": "research-tests/O6-L2R43-Validation/AUDIT.md",
+      "bytes": 1457,
+      "sha256": "68b6bd0181098f8408216223ebea283cf900386268686e385922e289e052537d"
+    },
+    "CHECKPOINT.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "R43C-DIGEST-c.tar.gz",
+      "manifestFile": "R43C-DIGEST-c-MANIFEST.json",
+      "member": "payload/c476b7dfc43b6171388bf6a5092c9c6ba0ee0a1a9a2e9879ca7e68eecaa6af32",
+      "bytes": 414,
+      "sha256": "c476b7dfc43b6171388bf6a5092c9c6ba0ee0a1a9a2e9879ca7e68eecaa6af32"
+    },
+    "FULL-DISPOSITION.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "R43C-DIGEST-d.tar.gz",
+      "manifestFile": "R43C-DIGEST-d-MANIFEST.json",
+      "member": "payload/d445547df86d77d865222f28744ca5be8cc273a8c0ea9c23a3418cecfcda82d7",
+      "bytes": 15897082,
+      "sha256": "d445547df86d77d865222f28744ca5be8cc273a8c0ea9c23a3418cecfcda82d7"
+    },
+    "ORIGINAL-ORDINAL-REMAINDER.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "R43C-DIGEST-b.tar.gz",
+      "manifestFile": "R43C-DIGEST-b-MANIFEST.json",
+      "member": "payload/be042259a917678486c1872a5e2730bdb76cdf443c79025eafb28418c6f58549",
+      "bytes": 463,
+      "sha256": "be042259a917678486c1872a5e2730bdb76cdf443c79025eafb28418c6f58549"
+    },
+    "READBACK.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "R43C-DIGEST-3.tar.gz",
+      "manifestFile": "R43C-DIGEST-3-MANIFEST.json",
+      "member": "payload/350af4cd32af6b2dc4ca602e1dde9fa4c31b5bedd92688b75ea4ab47a8342173",
+      "bytes": 27275,
+      "sha256": "350af4cd32af6b2dc4ca602e1dde9fa4c31b5bedd92688b75ea4ab47a8342173"
+    },
+    "VERIFIED-QUALIFICATIONS.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "R43C-DIGEST-8.tar.gz",
+      "manifestFile": "R43C-DIGEST-8-MANIFEST.json",
+      "member": "payload/84d9c13cff29bac4d1dcca5f2aba7daf61256a68a5816b1e4597d27cfe27715b",
+      "bytes": 1959184,
+      "sha256": "84d9c13cff29bac4d1dcca5f2aba7daf61256a68a5816b1e4597d27cfe27715b"
+    },
+    "accepted-r43b/AUTHORIZATION.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-2.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-2-MANIFEST.json",
+      "member": "payload/23ee92d72bcff631680b325ced6d1ddc71b610e5f3b4d68f2c2c1565bd730a7c",
+      "bytes": 3493,
+      "sha256": "23ee92d72bcff631680b325ced6d1ddc71b610e5f3b4d68f2c2c1565bd730a7c"
+    },
+    "accepted-r43b/B-PROSPECTIVE-CAPACITY.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-d.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-d-MANIFEST.json",
+      "member": "payload/d4a5bbb360388fff1df63faa10ef4cd2c21b6a2b75445f9a067158a14df4d3bd",
+      "bytes": 804,
+      "sha256": "d4a5bbb360388fff1df63faa10ef4cd2c21b6a2b75445f9a067158a14df4d3bd"
+    },
+    "accepted-r43b/CAPACITY-START.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-c.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-c-MANIFEST.json",
+      "member": "payload/c75c92037b9419fb3434e7d027deb22619d41e271afec216e1985f815ce25d86",
+      "bytes": 402,
+      "sha256": "c75c92037b9419fb3434e7d027deb22619d41e271afec216e1985f815ce25d86"
+    },
+    "accepted-r43b/CHECKPOINT.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-1.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-1-MANIFEST.json",
+      "member": "payload/1ae6ee2e739e9d249cde257b0a8bdfe82d1231d40c270b79755781a1e798cc08",
+      "bytes": 442,
+      "sha256": "1ae6ee2e739e9d249cde257b0a8bdfe82d1231d40c270b79755781a1e798cc08"
+    },
+    "accepted-r43b/FIRST-LAUNCH-BARRIER.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-c.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-c-MANIFEST.json",
+      "member": "payload/c5315fcfd0af0a5dbdbb20b98c199a511c657f1e2d00af8ce49f0581aa53267d",
+      "bytes": 512,
+      "sha256": "c5315fcfd0af0a5dbdbb20b98c199a511c657f1e2d00af8ce49f0581aa53267d"
+    },
+    "accepted-r43b/FULL-DISPOSITION.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-7.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-7-MANIFEST.json",
+      "member": "payload/7e8f3e99a8618494ecc2641870ab5c26ed5a104b8dd0ac8704d9e459632efa37",
+      "bytes": 17337286,
+      "sha256": "7e8f3e99a8618494ecc2641870ab5c26ed5a104b8dd0ac8704d9e459632efa37"
+    },
+    "accepted-r43b/INHERITED-PORTABLE.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-0.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-0-MANIFEST.json",
+      "member": "payload/0b6d1b315aef88d02805ad96872c5c658b49e7fecc516b29ab7830764f85d26e",
+      "bytes": 7315,
+      "sha256": "0b6d1b315aef88d02805ad96872c5c658b49e7fecc516b29ab7830764f85d26e"
+    },
+    "accepted-r43b/O6-L2R43B-FULL-PREFIX-AUDIT.md": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-7.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-7-MANIFEST.json",
+      "member": "payload/7735e862ca85f0e6b08544b50502dab80c0fa2fae49220004071bb69bb9c72d2",
+      "bytes": 5361,
+      "sha256": "7735e862ca85f0e6b08544b50502dab80c0fa2fae49220004071bb69bb9c72d2"
+    },
+    "accepted-r43b/ORIGINAL-PREFIX-VERIFIED.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-0.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-0-MANIFEST.json",
+      "member": "payload/0096b8d7e6208c14633cbabf8017b75128247d241d35c9741894b0c030d37beb",
+      "bytes": 21279,
+      "sha256": "0096b8d7e6208c14633cbabf8017b75128247d241d35c9741894b0c030d37beb"
+    },
+    "accepted-r43b/PREFIX-PREFLIGHT.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-7.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-7-MANIFEST.json",
+      "member": "payload/7eb03579c9fad820890e73eb9a2f738ecd1d0ce1376ed7b6d80d50605ef36d0f",
+      "bytes": 69657,
+      "sha256": "7eb03579c9fad820890e73eb9a2f738ecd1d0ce1376ed7b6d80d50605ef36d0f"
+    },
+    "accepted-r43b/PREFIX-PROPOSAL.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-0.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-0-MANIFEST.json",
+      "member": "payload/004843926dda40cf8a7cfed1cf37c66a544472e66258a609c4857394987a927f",
+      "bytes": 2013,
+      "sha256": "004843926dda40cf8a7cfed1cf37c66a544472e66258a609c4857394987a927f"
+    },
+    "accepted-r43b/PRIOR-PORTABLE-READBACK.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-0.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-0-MANIFEST.json",
+      "member": "payload/03a4062e00589e2ddede3a04527c309cd3242df7d5a1610929717c29ddb30eb2",
+      "bytes": 2769,
+      "sha256": "03a4062e00589e2ddede3a04527c309cd3242df7d5a1610929717c29ddb30eb2"
+    },
+    "accepted-r43b/R43C-ORIGINAL-ORDINAL-HANDOFF.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-b.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-b-MANIFEST.json",
+      "member": "payload/b6dc27b476df00237874f16dcc825e55be4aec6653b4aa5eb4e7175b7d9c26f1",
+      "bytes": 23756,
+      "sha256": "b6dc27b476df00237874f16dcc825e55be4aec6653b4aa5eb4e7175b7d9c26f1"
+    },
+    "accepted-r43b/READBACK.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-d.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-d-MANIFEST.json",
+      "member": "payload/ddc74a8cf4672898ed550f8add89ff8b73a6ad1c33500284b3f9873ec0865cc6",
+      "bytes": 29473,
+      "sha256": "ddc74a8cf4672898ed550f8add89ff8b73a6ad1c33500284b3f9873ec0865cc6"
+    },
+    "accepted-r43b/SEGMENT.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-b.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-b-MANIFEST.json",
+      "member": "payload/b0c5fbbb27ee6aaf45c68294e9daeac1264ac04a9e06bce91793508420d505e7",
+      "bytes": 349703,
+      "sha256": "b0c5fbbb27ee6aaf45c68294e9daeac1264ac04a9e06bce91793508420d505e7"
+    },
+    "accepted-r43b/TARGET-DATES.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-d.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-d-MANIFEST.json",
+      "member": "payload/d9893974341cc7ccc96f1d4ce23044209b44127716b7a1baa98db9586dd72a8f",
+      "bytes": 338850,
+      "sha256": "d9893974341cc7ccc96f1d4ce23044209b44127716b7a1baa98db9586dd72a8f"
+    },
+    "accepted-r43b/V0-FRONTIER.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-a.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-a-MANIFEST.json",
+      "member": "payload/afa0d544a10075ae62ad1003e7dcf1fd84fa1beed8fb267d0645fede73fdd8cb",
+      "bytes": 4363780,
+      "sha256": "afa0d544a10075ae62ad1003e7dcf1fd84fa1beed8fb267d0645fede73fdd8cb"
+    },
+    "accepted-r43b/VERIFIED-QUALIFICATIONS.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-a.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-a-MANIFEST.json",
+      "member": "payload/ae322d9b155bf9390564f1241efd576f8980b7296dd1f2671fe55a2fc5755b9d",
+      "bytes": 6869446,
+      "sha256": "ae322d9b155bf9390564f1241efd576f8980b7296dd1f2671fe55a2fc5755b9d"
+    },
+    "accepted-r43b/WATCHDOG-TERMINAL.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/R43B-DIGEST-5.tar.gz",
+      "manifestFile": "accepted-r43b/R43B-DIGEST-5-MANIFEST.json",
+      "member": "payload/50fc0cd04a1702be2bfd7f113e707cdbc417c855923da4d0ebd6dcc8ffc0e190",
+      "bytes": 1987,
+      "sha256": "50fc0cd04a1702be2bfd7f113e707cdbc417c855923da4d0ebd6dcc8ffc0e190"
+    },
+    "accepted-r43b/accepted-r43/AUTHORIZATION.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/14732d5e66b6f10120271f06058031ead058baee49398a8eee4135deddc490ca",
+      "bytes": 2977,
+      "sha256": "14732d5e66b6f10120271f06058031ead058baee49398a8eee4135deddc490ca"
+    },
+    "accepted-r43b/accepted-r43/CHECKPOINT.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/fe27e7ae24e7ab3967d28104a692755839ce317b9354d1dc6a6532e53f1675f7",
+      "bytes": 410,
+      "sha256": "fe27e7ae24e7ab3967d28104a692755839ce317b9354d1dc6a6532e53f1675f7"
+    },
+    "accepted-r43b/accepted-r43/FIRST-LAUNCH-BARRIER.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/c2bd2d917fa54cff5e467661289c6c1e1d299b7a643faf69ba22b0018c5829f3",
+      "bytes": 486,
+      "sha256": "c2bd2d917fa54cff5e467661289c6c1e1d299b7a643faf69ba22b0018c5829f3"
+    },
+    "accepted-r43b/accepted-r43/FULL-DISPOSITION.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/6c459217a14569dad06900cbf17494b56011f3294b901e07b37dbc57f5a8365e",
+      "bytes": 17044887,
+      "sha256": "6c459217a14569dad06900cbf17494b56011f3294b901e07b37dbc57f5a8365e"
+    },
+    "accepted-r43b/accepted-r43/FULL-PLAN.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/ae01597e5711f04e992496e41862b78b39673fda068a22df7ec54e14b46a8f54",
+      "bytes": 23714218,
+      "sha256": "ae01597e5711f04e992496e41862b78b39673fda068a22df7ec54e14b46a8f54"
+    },
+    "accepted-r43b/accepted-r43/O6-L2R43-FULL-PREFIX-AUDIT.md": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/81e1d0c972482e71051fa356d352fbc74fe3b920f7ecce10b7f7ca839262d90e",
+      "bytes": 6903,
+      "sha256": "81e1d0c972482e71051fa356d352fbc74fe3b920f7ecce10b7f7ca839262d90e"
+    },
+    "accepted-r43b/accepted-r43/PREFIX-PREFLIGHT.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/1504d348f160beb6da150dd1ac2380f1bdd1ab6179a2ff5caef00d7ca8343acc",
+      "bytes": 63739,
+      "sha256": "1504d348f160beb6da150dd1ac2380f1bdd1ab6179a2ff5caef00d7ca8343acc"
+    },
+    "accepted-r43b/accepted-r43/PREFIX-PROPOSAL.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/4d7841c05984e2b4d52cc350f17612c945b66e62f9bc8fcc896ab819516f87eb",
+      "bytes": 1427,
+      "sha256": "4d7841c05984e2b4d52cc350f17612c945b66e62f9bc8fcc896ab819516f87eb"
+    },
+    "accepted-r43b/accepted-r43/R43B-ORIGINAL-ORDINAL-HANDOFF.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/4566dc4574eb66afac555d76b484b075a9743c398e9e2288c1017675b74de448",
+      "bytes": 1700,
+      "sha256": "4566dc4574eb66afac555d76b484b075a9743c398e9e2288c1017675b74de448"
+    },
+    "accepted-r43b/accepted-r43/READBACK.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/b21fa95734283afedae10de8f77f263916937efa849af8bf57b6e9e1bc77b8b0",
+      "bytes": 29760,
+      "sha256": "b21fa95734283afedae10de8f77f263916937efa849af8bf57b6e9e1bc77b8b0"
+    },
+    "accepted-r43b/accepted-r43/REVIEW-RELAY.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/d201dbbab8cff59643857bc3250ce0c63761825314a0b01f588b5fc259ffd3bf",
+      "bytes": 926,
+      "sha256": "d201dbbab8cff59643857bc3250ce0c63761825314a0b01f588b5fc259ffd3bf"
+    },
+    "accepted-r43b/accepted-r43/SEGMENT.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/47a49a515453af71e54a19c0c8688336442ff5c10632e889ec39ddfda2e4e8fe",
+      "bytes": 6012,
+      "sha256": "47a49a515453af71e54a19c0c8688336442ff5c10632e889ec39ddfda2e4e8fe"
+    },
+    "accepted-r43b/accepted-r43/TARGET-DATES.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/bbdf09458bef6c8f2ab86a5c30812b42cb59f6cdf97597847d52dda77f140af6",
+      "bytes": 377651,
+      "sha256": "bbdf09458bef6c8f2ab86a5c30812b42cb59f6cdf97597847d52dda77f140af6"
+    },
+    "accepted-r43b/accepted-r43/VERIFIED-QUALIFICATIONS.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/d162ec6966e407057a77f347b65fe9b5816e26a954b7bc96ff686595d3b97f88",
+      "bytes": 8369428,
+      "sha256": "d162ec6966e407057a77f347b65fe9b5816e26a954b7bc96ff686595d3b97f88"
+    },
+    "accepted-r43b/accepted-r43/WATCHDOG-TERMINAL.json": {
+      "kind": "member of exact retained raw Git stream",
+      "archiveFile": "accepted-r43b/accepted-r43/R43-RAW-controls.tar.gz",
+      "manifestFile": "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json",
+      "member": "payload/0a1c5675759b1a1fd1e3368f12b60831680ec62c6147fa0423b4f6a7f0fd8649",
+      "bytes": 1869,
+      "sha256": "0a1c5675759b1a1fd1e3368f12b60831680ec62c6147fa0423b4f6a7f0fd8649"
+    },
+    "ARCHIVE-CAPACITY.jsonl": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/f9c2552b71ecbcad58650ceee2c909aad54563a4a9dc965034580e3d36e7e327",
+      "bytes": 6976,
+      "sha256": "f9c2552b71ecbcad58650ceee2c909aad54563a4a9dc965034580e3d36e7e327"
+    },
+    "FINAL-PROPOSAL.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/723061fb73758ed6e58bb743aabb7a38a36824c780e1f112044c913ae211f1c1",
+      "bytes": 86039,
+      "sha256": "723061fb73758ed6e58bb743aabb7a38a36824c780e1f112044c913ae211f1c1"
+    },
+    "R43C-DIGEST-0-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/93b2dda5ccf8f60defd0b9447d6c34e391797239adae52b7a804aa6650d78cd8",
+      "bytes": 176011,
+      "sha256": "93b2dda5ccf8f60defd0b9447d6c34e391797239adae52b7a804aa6650d78cd8"
+    },
+    "R43C-DIGEST-1-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/e2850a4aeb1fa54c21f875f4bfb547ef306390d6293111ff0c899ac3f135543d",
+      "bytes": 168310,
+      "sha256": "e2850a4aeb1fa54c21f875f4bfb547ef306390d6293111ff0c899ac3f135543d"
+    },
+    "R43C-DIGEST-2-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/42720e65a440af92effcbf47e666a18b7445f6bf27eaecf888ed20e2905e4225",
+      "bytes": 190624,
+      "sha256": "42720e65a440af92effcbf47e666a18b7445f6bf27eaecf888ed20e2905e4225"
+    },
+    "R43C-DIGEST-3-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/0e03178de7360dd9b38f69651dbf89e34e69a89c912e2663c53e28f27ae8a3f7",
+      "bytes": 193804,
+      "sha256": "0e03178de7360dd9b38f69651dbf89e34e69a89c912e2663c53e28f27ae8a3f7"
+    },
+    "R43C-DIGEST-4-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/783f9cb7ddc1b9e438f713b61b2854c3571588ab83441f4e91f7a3f6657de3e4",
+      "bytes": 186403,
+      "sha256": "783f9cb7ddc1b9e438f713b61b2854c3571588ab83441f4e91f7a3f6657de3e4"
+    },
+    "R43C-DIGEST-5-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/5467617e3fc91b78b90739e34b344239157fdb1e89028e5e90930de008afe836",
+      "bytes": 175541,
+      "sha256": "5467617e3fc91b78b90739e34b344239157fdb1e89028e5e90930de008afe836"
+    },
+    "R43C-DIGEST-6-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/b6cf5f61b8f07cc91e7edabbc9d18e69b98afceecdea14d8fdea9b1cfd1372d2",
+      "bytes": 194092,
+      "sha256": "b6cf5f61b8f07cc91e7edabbc9d18e69b98afceecdea14d8fdea9b1cfd1372d2"
+    },
+    "R43C-DIGEST-7-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/a3ee43505154a4f92c5c12b2e3f492cdd29b781fa5c641dec750b9409b68f5c1",
+      "bytes": 154014,
+      "sha256": "a3ee43505154a4f92c5c12b2e3f492cdd29b781fa5c641dec750b9409b68f5c1"
+    },
+    "R43C-DIGEST-8-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/ccf9af33d21e514595b0b6d52c8e31f08b92afd56a807be2487c7dfdffd03286",
+      "bytes": 190369,
+      "sha256": "ccf9af33d21e514595b0b6d52c8e31f08b92afd56a807be2487c7dfdffd03286"
+    },
+    "R43C-DIGEST-9-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/90771cc075d677d6aa848c68e92a51db37fb3cf1eaf275bbfa9f6ed881bb0fd8",
+      "bytes": 192437,
+      "sha256": "90771cc075d677d6aa848c68e92a51db37fb3cf1eaf275bbfa9f6ed881bb0fd8"
+    },
+    "R43C-DIGEST-a-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/a2af2fbb25ab404e330e373a4396cfd38df35461b36cc3286550200af10463a4",
+      "bytes": 171403,
+      "sha256": "a2af2fbb25ab404e330e373a4396cfd38df35461b36cc3286550200af10463a4"
+    },
+    "R43C-DIGEST-b-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/a056ce6be8ef57aff8c4b133d8356519f00080cf752759fd082c1b646036cf0c",
+      "bytes": 207903,
+      "sha256": "a056ce6be8ef57aff8c4b133d8356519f00080cf752759fd082c1b646036cf0c"
+    },
+    "R43C-DIGEST-c-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/73c8478ffab51226fd3a5b5acc11c752f81ac4dfeabc090729a5220fc489c570",
+      "bytes": 180141,
+      "sha256": "73c8478ffab51226fd3a5b5acc11c752f81ac4dfeabc090729a5220fc489c570"
+    },
+    "R43C-DIGEST-d-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/dd82eda68bfd44be0bf050cf39436e00e314e927e9d7228581e67f18ec017bd9",
+      "bytes": 182954,
+      "sha256": "dd82eda68bfd44be0bf050cf39436e00e314e927e9d7228581e67f18ec017bd9"
+    },
+    "R43C-DIGEST-e-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/e15a54762574dccba047681f44b4fec31adb6dc5da9234d929b9f87e34894cf2",
+      "bytes": 190049,
+      "sha256": "e15a54762574dccba047681f44b4fec31adb6dc5da9234d929b9f87e34894cf2"
+    },
+    "R43C-DIGEST-f-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/ac6d0427fcb961cc1b7c45d6114472d489e62bcde6b453c5a0b1daaa50b222b7",
+      "bytes": 169489,
+      "sha256": "ac6d0427fcb961cc1b7c45d6114472d489e62bcde6b453c5a0b1daaa50b222b7"
+    },
+    "accepted-r43b/ARCHIVE-CAPACITY.jsonl": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/b53a623c54dee4b2e7ec6e2475c1404c7caa9d9891f0582e3df5d281a8d7486c",
+      "bytes": 7335,
+      "sha256": "b53a623c54dee4b2e7ec6e2475c1404c7caa9d9891f0582e3df5d281a8d7486c"
+    },
+    "accepted-r43b/FINAL-PROPOSAL.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/758e86173bb7a087265abdae6c4d33d7fb34e9226c5a2a56d23142ec17d66bc3",
+      "bytes": 60518,
+      "sha256": "758e86173bb7a087265abdae6c4d33d7fb34e9226c5a2a56d23142ec17d66bc3"
+    },
+    "accepted-r43b/R43B-DIGEST-0-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/1e8e145eac3fa160bbbb484dd6379e60847b7110ffcfbc945392be784e407e76",
+      "bytes": 42574,
+      "sha256": "1e8e145eac3fa160bbbb484dd6379e60847b7110ffcfbc945392be784e407e76"
+    },
+    "accepted-r43b/R43B-DIGEST-1-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/29ec1ae77b71cc071e732526a1a8f7c5f1e94618b6e5ebd43360583bc91f476f",
+      "bytes": 53731,
+      "sha256": "29ec1ae77b71cc071e732526a1a8f7c5f1e94618b6e5ebd43360583bc91f476f"
+    },
+    "accepted-r43b/R43B-DIGEST-2-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/52a78affafa12cf4a2ae173bd6df4c77b2ff06f32dbb7019a7fb252078898972",
+      "bytes": 55602,
+      "sha256": "52a78affafa12cf4a2ae173bd6df4c77b2ff06f32dbb7019a7fb252078898972"
+    },
+    "accepted-r43b/R43B-DIGEST-3-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/b30c9b8024c769e42156cb8754ffc05e9d7c9d8df82b49a9f15f8112a5f9ed43",
+      "bytes": 54957,
+      "sha256": "b30c9b8024c769e42156cb8754ffc05e9d7c9d8df82b49a9f15f8112a5f9ed43"
+    },
+    "accepted-r43b/R43B-DIGEST-4-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/7c10e3dfc160667b9b089f41c2cd995f955deaab916fbd2a6d77dfb72a2ad820",
+      "bytes": 45761,
+      "sha256": "7c10e3dfc160667b9b089f41c2cd995f955deaab916fbd2a6d77dfb72a2ad820"
+    },
+    "accepted-r43b/R43B-DIGEST-5-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/ad48443084796407a84874a74852af8640f6d153cf5009ce71bd23000aebc60c",
+      "bytes": 49070,
+      "sha256": "ad48443084796407a84874a74852af8640f6d153cf5009ce71bd23000aebc60c"
+    },
+    "accepted-r43b/R43B-DIGEST-6-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/8bf2cb990a20726000e2bf5d99ad4ffc57f059030b3194359fcf6163027c552c",
+      "bytes": 47603,
+      "sha256": "8bf2cb990a20726000e2bf5d99ad4ffc57f059030b3194359fcf6163027c552c"
+    },
+    "accepted-r43b/R43B-DIGEST-7-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/31ac92431429916b0adc8fd94f517f8e870e7259cdf464e3fa6c35127c4a2bcd",
+      "bytes": 41879,
+      "sha256": "31ac92431429916b0adc8fd94f517f8e870e7259cdf464e3fa6c35127c4a2bcd"
+    },
+    "accepted-r43b/R43B-DIGEST-8-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/b79ccc6a60fa17ddb50ceded31283e6c4a87474cb2cc3754338c3a64bf6dc1c3",
+      "bytes": 48932,
+      "sha256": "b79ccc6a60fa17ddb50ceded31283e6c4a87474cb2cc3754338c3a64bf6dc1c3"
+    },
+    "accepted-r43b/R43B-DIGEST-9-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/5e74dc33eedada05bf583e42c2d289ac5f98d01f45a333ecfcc8581a8103307c",
+      "bytes": 55596,
+      "sha256": "5e74dc33eedada05bf583e42c2d289ac5f98d01f45a333ecfcc8581a8103307c"
+    },
+    "accepted-r43b/R43B-DIGEST-a-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/da694b91e81b9f2554825f96bfa40f1ecb0355942dc07e64c240129b0a78d479",
+      "bytes": 61058,
+      "sha256": "da694b91e81b9f2554825f96bfa40f1ecb0355942dc07e64c240129b0a78d479"
+    },
+    "accepted-r43b/R43B-DIGEST-b-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/4c932d3f06e58bd0bb426bc891f5a265be8dcc34e27a28610c14905921a64db6",
+      "bytes": 44407,
+      "sha256": "4c932d3f06e58bd0bb426bc891f5a265be8dcc34e27a28610c14905921a64db6"
+    },
+    "accepted-r43b/R43B-DIGEST-c-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/2d7be3db4cccdfc65cf0686228840027eeab4f9607171400d6794535ffbb35cc",
+      "bytes": 52471,
+      "sha256": "2d7be3db4cccdfc65cf0686228840027eeab4f9607171400d6794535ffbb35cc"
+    },
+    "accepted-r43b/R43B-DIGEST-d-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/597db7ccc24b90866e10dd4821044c55b9076ceb20ee76fb1951b3ca845e43d3",
+      "bytes": 65765,
+      "sha256": "597db7ccc24b90866e10dd4821044c55b9076ceb20ee76fb1951b3ca845e43d3"
+    },
+    "accepted-r43b/R43B-DIGEST-e-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/8da7f13b0c36f1d4976ca7904790a3176ed3cbfc5aa0a8fb347a50be8a88ff81",
+      "bytes": 47907,
+      "sha256": "8da7f13b0c36f1d4976ca7904790a3176ed3cbfc5aa0a8fb347a50be8a88ff81"
+    },
+    "accepted-r43b/R43B-DIGEST-f-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/70cf376f3ab058e0083b7b97fadba09cc9a3d80062d9cde4fa798304a7903c94",
+      "bytes": 47619,
+      "sha256": "70cf376f3ab058e0083b7b97fadba09cc9a3d80062d9cde4fa798304a7903c94"
+    },
+    "accepted-r43b/accepted-r43/ARCHIVE-CAPACITY.jsonl": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/7a8e7c0f829c48108da1c905113ff0cca3dbbf8dc5b6d46c437a7e6cc94279f0",
+      "bytes": 3268,
+      "sha256": "7a8e7c0f829c48108da1c905113ff0cca3dbbf8dc5b6d46c437a7e6cc94279f0"
+    },
+    "accepted-r43b/accepted-r43/FINAL-PROPOSAL.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/658287b80e96ddb4dc0649fb466cff10e088c964ccb3d8f7b289ad8bdfeb9249",
+      "bytes": 17487,
+      "sha256": "658287b80e96ddb4dc0649fb466cff10e088c964ccb3d8f7b289ad8bdfeb9249"
+    },
+    "accepted-r43b/accepted-r43/PRIOR-R40-FRONT-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/83c6a67f0d8d7eb45f8bee13996afc34cfe41bd869b04cf356cc19ebe8e717fd",
+      "bytes": 4901,
+      "sha256": "83c6a67f0d8d7eb45f8bee13996afc34cfe41bd869b04cf356cc19ebe8e717fd"
+    },
+    "accepted-r43b/accepted-r43/PRIOR-R41-FRONT-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/8fb28a23b3724dcc6a5ba05308fe42ce7cf1a87a65998a8a75fb0550f862b352",
+      "bytes": 6268,
+      "sha256": "8fb28a23b3724dcc6a5ba05308fe42ce7cf1a87a65998a8a75fb0550f862b352"
+    },
+    "accepted-r43b/accepted-r43/PRIOR-R42-FRONT-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/04eb6c45a83d9dce0c7389f840fd4a87b149e6c599ac20b3fbecf25a303a5cd8",
+      "bytes": 6261,
+      "sha256": "04eb6c45a83d9dce0c7389f840fd4a87b149e6c599ac20b3fbecf25a303a5cd8"
+    },
+    "accepted-r43b/accepted-r43/R43-RAW-controls-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/a8f94e8342b4891e24de6140de51d51150e8dc6670aa849d4f913773bb478bd8",
+      "bytes": 89080,
+      "sha256": "a8f94e8342b4891e24de6140de51d51150e8dc6670aa849d4f913773bb478bd8"
+    },
+    "accepted-r43b/accepted-r43/R43-RAW-jobs-01-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/7de9e7614600939f71467ccde4fa6a1f295f02c5ac53f4209b76eebef88b984a",
+      "bytes": 704314,
+      "sha256": "7de9e7614600939f71467ccde4fa6a1f295f02c5ac53f4209b76eebef88b984a"
+    },
+    "accepted-r43b/accepted-r43/R43-RAW-jobs-02-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/094c2129d80685fc833f45538b5723098a36f2cacf4c9de3f0ded2875ed81e72",
+      "bytes": 726926,
+      "sha256": "094c2129d80685fc833f45538b5723098a36f2cacf4c9de3f0ded2875ed81e72"
+    },
+    "accepted-r43b/accepted-r43/R43-RAW-jobs-03-MANIFEST.json": {
+      "kind": "member of exact Git supplement",
+      "path": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT.tar.gz",
+      "manifestPath": "research-tests/O6-L2R43-Validation/FRONT-SUPPLEMENT-MANIFEST.json",
+      "member": "payload/9a1a6f308ba6acb81d3284aaea7a642541ea4172baf6069d5daa035381692526",
+      "bytes": 421923,
+      "sha256": "9a1a6f308ba6acb81d3284aaea7a642541ea4172baf6069d5daa035381692526"
+    }
+  },
+  "portableReconstruction": "For each relativeFiles key: read seal path or existing commit:path; for member modes stream the named retained archive and validate the tar member against manifest and expected bytes/SHA. The outside tree, including exact terminal proposal, is reconstructible by this map. Archive scope includes R40c nested provenance, R42 P2/V precedence, Q3 forensic-only and both historical capacity latches/refusals. No cache payload files.",
+  "r39ForensicRecord": {
+    "recordSHA256": "7e6d07e2be61d67034e828edd1e3af22a041e704a07068cb90d72602993a7611",
+    "path": "research-tests/O6-L2R39-Sources/DGamma/L2R39BindingReadback.idr",
+    "module": "DGamma.L2R39BindingReadback",
+    "notTrackedNotImportable": true,
+    "terminal": "ed7fc346c612603fe53cfb7a01183fbf0c01d5ce38b87a4250005a8ecbd53a66",
+    "receipt": "e9bb58af39cb742ee24677449c3980fcb60d30099f4e4b99ebc33e4d227b09f7",
+    "revert": "2863b37cefe64cb5e801c1cae90b1f970465a1262e32f5dfd6a207318c9ad71f",
+    "originalStop": {
+      "unit": "Q3-2",
+      "path": "research-tests/O6-L2R39-Sources/DGamma/L2R39BindingReadback.idr",
+      "utc": "2026-12-10T21:45:43.374387+00:00",
+      "start": "2026-12-10T21:45:42.907725+00:00",
+      "proc": 72700,
+      "verifiedLauncher": true,
+      "handedOff": true,
+      "exitBeforeSignal": null,
+      "observedWaitExit": -15,
+      "stopReason": "ownership fail-closed RuntimeError(('cannot authenticate exact executable path', 72708, 0, 3))",
+      "signals": [
+        [
+          "2026-12-10T21:45:43.372751+00:00",
+          "SIGTERM",
+          72700
+        ]
+      ],
+      "closeProblem": null,
+      "observedNativeRSSKiB": null,
+      "rawSHA256": "51df421fe7cd0289111da223f003e52bd3c69f65d959c3d9a76736ee9de6ee0f",
+      "rawBytes": 152,
+      "predecessorChanges": [],
+      "sampleCount": 2,
+      "anchors": []
+    },
+    "finalAbsences": {
+      "unit": "Q3-2",
+      "observations": [
+        {
+          "utc": "2026-12-10T21:45:43.422236+00:00",
+          "pending": [],
+          "unknown": [],
+          "foreignTimestampRequired": false,
+          "anchoredNotListed": [],
+          "launcherNotListed": true,
+          "groupEmpty": true
+        }
+      ],
+      "requiredEmptyOwnGroup": true,
+      "verifiedAbsent": true,
+      "terminalProblem": null,
+      "elapsed": 0.0470120832324028,
+      "rawPrimarySHA256": "264348b1548b4101977188ad33cb95c85f37f58f48c0e0d053bd77c3488ef8c0",
+      "preciseInJobComplete": false
+    },
+    "readOnlyForensicPair": {
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/build/ttc/2025081600/DGamma/L2R39BindingReadback.ttc": {
+        "identity": [
+          16777234,
+          148724588,
+          51572,
+          1796939143220893500,
+          1796939143220893500
+        ],
+        "sha256": "e36aa421106380c2090a706670f24bc3cfee50c21c25defe54dfd20dabe65168"
+      },
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/build/ttc/2025081600/DGamma/L2R39BindingReadback.ttm": {
+        "identity": [
+          16777234,
+          148724590,
+          57768,
+          1796939143222970805,
+          1796939143222970805
+        ],
+        "sha256": "7d34599e76ead65ae620f79997846c5695d6bba3c28063f68e88bf3f2b779b70"
+      }
+    },
+    "sourceRoots": [
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R10-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R11-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R12-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R13-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R14-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R15-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R16-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R17-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R18-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R19-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R2-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R20-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R21-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R22-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R23-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R24-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R25-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R26-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R27-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R28-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R29-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R3-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R30-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R31-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R32-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R33-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R34-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R35-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R36-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R37-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R38-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R39-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R4-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R5-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R6-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R7-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R8-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/research-tests/O6-L2R9-Sources",
+      "/Users/vyacheslavshebanov/Work/dgamma-lane2/src"
+    ],
+    "noInstalledAlias": "/opt/homebrew/Cellar/idris2/0.8.0_2/libexec",
+    "noEnvironmentAliases": {},
+    "utc": "2026-12-10T21:48:06.260539+00:00",
+    "noVNoRetryNoCleanup": true
+  },
+  "r39OriginalGitArchive": {
+    "commit": "c50228a28c6382aeec04044c70b4916292eea03d",
+    "path": "research-tests/O6-L2R39-RAW-EVIDENCE.tar.gz",
+    "bytes": 26024868,
+    "sha256": "bc3b9fb97412df502870f9e396ec399025778998371546e1a54aa0f9c13a4bc2"
+  },
+  "provisionalNoSeal": true
+}

@@ -1,0 +1,86 @@
+{
+  "utc": "2026-12-08T03:43:52.598091+00:00",
+  "sourceHead": "52627e48d42c837fa0d659a1a2eee7f9e8fffa89",
+  "upstreamAtProposal": "1e5aeaa7113c4f4918de3e79fe06fac7868ba95e",
+  "proposedDisposition": "CHECKED-PARTIAL",
+  "changedActiveSources": [
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23ArbitraryDistanceBounds.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23CandidateWord.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23ChainWord.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23ChildPlan.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23GroupPassage.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23GroupRanks.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23GuardFrame.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23MeasuredReach.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23SelectedMaximum.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23SelectedPhase.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23TailReplay.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23TripleMeasurements.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23TripleMotion.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23TripleReached.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23TwoDelay.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23TwoDelayMeasure.idr",
+    "research-tests/O6-L2R23-Sources/DGamma/L2R23TwoDelayPhases.idr"
+  ],
+  "proofAccepted": 89,
+  "proofRejected": 47,
+  "cacheRefreshes": 2,
+  "nativeChecks": 156,
+  "archiveSHA256": "9f54c87b1bb32fb9bffa2659caa4293afb90cfd99041a8c190a3dfc5b97935e5",
+  "archiveMembers": 2080,
+  "closure": 17,
+  "inventory": 835,
+  "edges": 9394,
+  "inheritedFullPins": 627,
+  "inheritedBroken": 3,
+  "inheritedBlocked": 139,
+  "retiredDescendants": 34,
+  "productionSeeded": 207,
+  "productionBuilding": 0,
+  "awaitingIndependentReview": true,
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "protected": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "namedHoles": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "CP4SupportSolution": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  }
+}

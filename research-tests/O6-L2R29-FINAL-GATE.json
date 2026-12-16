@@ -1,0 +1,178 @@
+{
+  "shift": "L2R29",
+  "utc": "2026-12-08T15:18:32.375209+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "c5e0479139198e3b6982a3826e8f64088699c7c5",
+  "upstreamAtSeal": "dd9b4a910767c3c1f592ffc3cbbcdd720aec2929",
+  "authorityVerbatim": "L2R29 FINAL ACCEPT CHECKED-PARTIAL source c5e04791; both special reviews f1c2e3d7 & 9c4971b7 ACCEPT, regular ca4f817f ACCEPT-WITH-NOTES/no P1 with P2 corrected in exact proposed audit/status. House independently verified 43 source bindings/12 reverts/1 V/73 native, 16/16 fresh closure, 924 paths/10973 edges, 207 seeds separate, all 1392 archive hashes, protected/census unchanged. Authorize ONE guarded docs/evidence-only seal of exactly ten proposed O6-L2R29-* files/bytes/sizes bound by af428ac38e79cb24ef971dde80abbd5677532f9211ce89d7b61a1ba64e234394 plus ONE NEW research-tests/O6-L2R29-FINAL-GATE.json authority receipt. Keep all reviewed qualifications: K9/K10 exact lane auxiliaries refuted not paper/main; N4 named target excluded; C7 local snapshot and pointwise agreement, C16–C18 framed endpoint extensional, source conditions and failed C4 remain explicit. No more source edits/compiles/push/fetch/merge. Return SHA and stand down.",
+  "workerMechanicalVerification": "33d115b9cf00b16cba6f40d3c8cf2c80ee0cd6625d97008451cfc740b2fcdcc4",
+  "houseMechanicalVerification": "independently verified by supervisor in verbatim authority",
+  "specialOldAuxiliaryReview": {
+    "id": "f1c2e3d7",
+    "source": "866e0b871c6488b72a0533cd5e33cb32a7470653",
+    "verdict": "ACCEPT",
+    "P1": [],
+    "scope": "Both exact K9+K10 old phase-terminal type negations on the registered source; no findings."
+  },
+  "specialSeparationReview": {
+    "id": "9c4971b7",
+    "source": "b709122eeea9480d32158df9ff9ef6b347f31dc8",
+    "verdict": "ACCEPT",
+    "P1": [],
+    "distinctSpecialScope": true,
+    "scope": "Separate exact R28 True endpoint old DistanceIteration exclusion via binary Root insertion/all other projection; no other reachability or sufficiency result."
+  },
+  "regularReview": {
+    "id": "ca4f817f",
+    "source": "c5e0479139198e3b6982a3826e8f64088699c7c5",
+    "verdict": "ACCEPT-WITH-NOTES",
+    "P1": [],
+    "scope": "Read-only immutable final source; both local snapshot and extensional fields, framed C16–C18 export only extensional endpoint; no placed/phase/discipline transport. C18 requires reached-cut validity and aligned original RootBirthSuffix.",
+    "docResolution": "New proposed audit and Tier 2 status corrected, no source changes."
+  },
+  "reviewQualifications": [
+    "K9/K10 refute only the exact old phase-bearing iteration types at the registered original; actual scalar descent still exists; no production/main/paper/Thm73 refutation.",
+    "N4 excludes only the specified R28 B-before-A target under old root slides; this partition is not SameExternalOrchestration and offers no sufficiency.",
+    "C7 local two-Remove square has exact RuntimeSnapshot and pointwise agreement under stated source restrictions. C16–C18 whole endpoint extensional only. No placement/phases or discipline cast; Remove/Retire C4 exhausted."
+  ],
+  "proposalSHA256": "af428ac38e79cb24ef971dde80abbd5677532f9211ce89d7b61a1ba64e234394",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R29-CLOSURE-DISPOSITION.json": "1e5428e50cbf5e73aeb5e03dd0e3f9be3ad3f0d4c4dd4b3d1c230f17ede5eb5e",
+    "research-tests/O6-L2R29-CLOSURE-PLAN.json": "5f62d45ab0fc78b30a7d928f6040dbeeab7143e01c16b92299406613b5f138da",
+    "research-tests/O6-L2R29-FINAL-SUMMARY.json": "19c8f6bd08cad4bc78ea0f32c5d50e34065cf11af4adfe46932b7795ea74d3da",
+    "research-tests/O6-L2R29-GRIND-SHIFT-AUDIT.md": "702aaacdd3d6d0501ad5d2a81fa853241e08de8adf06465968d4ec86b118e57f",
+    "research-tests/O6-L2R29-PER-MODULE-COSTS.tsv": "8d04992fab6eaa20a2cde5859b90c860dbca6a6c787ef6c019955385a585b0cd",
+    "research-tests/O6-L2R29-RAW-EVIDENCE-MANIFEST.json": "e8ba5d3eb125ddf9c9d5b14758140ab87d41775259dbcd519a9a9203d1586a73",
+    "research-tests/O6-L2R29-RAW-EVIDENCE.tar.gz": "00936f75805971b4da38efab30fd4ef680f8508676967fba4976ea3858322245",
+    "research-tests/O6-L2R29-SOURCE-RECEIPTS.json": "996d1fc85804d17255a8fc63fcb4db36b8a03d239c3df13d43b7322e094e7695",
+    "research-tests/O6-L2R29-TIER2-STATUS.md": "545a3937a8daeea3bdeb552980e5565a929fdd0048165e7fa3c44ececb02adf5",
+    "research-tests/O6-L2R29-VERIFICATION.json": "82d4152ba98122178dbdc321e61abcc4561bf0fcdc188875edeea9c88a7d8da1"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R29-CLOSURE-DISPOSITION.json": 2088022,
+    "research-tests/O6-L2R29-CLOSURE-PLAN.json": 2204377,
+    "research-tests/O6-L2R29-FINAL-SUMMARY.json": 4102,
+    "research-tests/O6-L2R29-GRIND-SHIFT-AUDIT.md": 11513,
+    "research-tests/O6-L2R29-PER-MODULE-COSTS.tsv": 4201,
+    "research-tests/O6-L2R29-RAW-EVIDENCE-MANIFEST.json": 229365,
+    "research-tests/O6-L2R29-RAW-EVIDENCE.tar.gz": 6769470,
+    "research-tests/O6-L2R29-SOURCE-RECEIPTS.json": 28239,
+    "research-tests/O6-L2R29-TIER2-STATUS.md": 4469,
+    "research-tests/O6-L2R29-VERIFICATION.json": 20064
+  },
+  "selfPath": "research-tests/O6-L2R29-FINAL-GATE.json",
+  "summary": {
+    "utc": "2026-12-08T15:17:13.412693+00:00",
+    "sourceHead": "c5e0479139198e3b6982a3826e8f64088699c7c5",
+    "upstreamAtProposal": "dd9b4a910767c3c1f592ffc3cbbcdd720aec2929",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29ChildRemovals.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29ChildSquare.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29FrameInternalRun.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29LicensedRemovalSquare.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29LinkedSiblingRun.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29MoveCut.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29Occupancy.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29OldTerminal.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29PhysicalWord.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29Projection.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29Rise.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29RootSuffix.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29ScheduleSeparation.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29Survivor.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29TwoCuts.idr",
+      "research-tests/O6-L2R29-Sources/DGamma/L2R29TwoHopElim.idr"
+    ],
+    "proofAccepted": 43,
+    "proofRejected": 12,
+    "cacheRefreshes": 1,
+    "nativeChecks": 73,
+    "archiveSHA256": "00936f75805971b4da38efab30fd4ef680f8508676967fba4976ea3858322245",
+    "archiveMembers": 1392,
+    "closure": 16,
+    "inventory": 924,
+    "edges": 10973,
+    "inheritedPinnedTTCs": 717,
+    "inheritedLatestFullPins": 717,
+    "inheritedExactNegatives": 36,
+    "inheritedBroken": 3,
+    "inheritedBlocked": 139,
+    "retiredDescendants": 34,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "specialReview": {
+      "id": "f1c2e3d7",
+      "source": "866e0b871c6488b72a0533cd5e33cb32a7470653",
+      "verdict": "ACCEPT",
+      "P1": [],
+      "scope": "Both exact K9+K10 old phase-terminal type negations on the registered source; no findings."
+    },
+    "regularReview": {
+      "id": "ca4f817f",
+      "source": "c5e0479139198e3b6982a3826e8f64088699c7c5",
+      "verdict": "ACCEPT-WITH-NOTES",
+      "P1": [],
+      "scope": "Read-only immutable final source; both local snapshot and extensional fields, framed C16–C18 export only extensional endpoint; no placed/phase/discipline transport. C18 requires reached-cut validity and aligned original RootBirthSuffix.",
+      "docResolution": "New proposed audit and Tier 2 status corrected, no source changes."
+    },
+    "separationReview": {
+      "id": "9c4971b7",
+      "source": "b709122eeea9480d32158df9ff9ef6b347f31dc8",
+      "verdict": "ACCEPT",
+      "P1": [],
+      "distinctSpecialScope": true,
+      "scope": "Separate exact R28 True endpoint old DistanceIteration exclusion via binary Root insertion/all other projection; no other reachability or sufficiency result."
+    },
+    "predecessorReview": {
+      "scope": "R28 FULL",
+      "id": "house mechanical spot check"
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    }
+  },
+  "scope": "one exact docs/evidence-only seal, no push"
+}

@@ -1,0 +1,122 @@
+{
+  "utc": "2026-12-08T20:01:00.916814+00:00",
+  "sourceHead": "fe08647d0b7db21b47fe376aeefc46fa821435ca",
+  "upstreamAtProposal": "f3a352ad2e2ca1c596fffd491cb5049fedf8d427",
+  "proposedDisposition": "CHECKED-PARTIAL",
+  "changedActiveSources": [
+    "research-tests/O6-L2R31-Sources/DGamma/L2R31CausalAnchor.idr",
+    "research-tests/O6-L2R31-Sources/DGamma/L2R31EpisodePhases.idr",
+    "research-tests/O6-L2R31-Sources/DGamma/L2R31EpisodePlacement.idr",
+    "research-tests/O6-L2R31-Sources/DGamma/L2R31EpisodeScan.idr",
+    "research-tests/O6-L2R31-Sources/DGamma/L2R31QuietPrefix.idr",
+    "research-tests/O6-L2R31-Sources/DGamma/L2R31ScheduledPlacement.idr",
+    "research-tests/O6-L2R31-Sources/DGamma/L2R31TerminalCatalog.idr",
+    "research-tests/O6-L2R31-Sources/DGamma/L2R31TerminalMeasure.idr"
+  ],
+  "proofAccepted": 43,
+  "proofRejected": 8,
+  "cacheRefreshes": 1,
+  "nativeChecks": 641,
+  "archiveSHA256": "29b035e0a225e1c471f66df2a1842c1d0c7d75af6510a5c3c1e2578b62ccf0df",
+  "archiveMembers": 6173,
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "protected": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "namedHoles": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "CP4SupportSolution": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  },
+  "regularIndependentReview": {
+    "id": "270ee167",
+    "source": "fe08647d0b7db21b47fe376aeefc46fa821435ca",
+    "disposition": "ACCEPT",
+    "findings": [],
+    "authority": "Supervisor relay of independent regular read-only review",
+    "utc": "2026-12-08T16:55:49.379758+00:00",
+    "scope": "Actual exact cut fiber and placed/forced terminal group on the same returned tape; per-member zero only. Quiet-prefix excludes ALL prior ORemove, even unrelated/keyless; neither R30 two-child A-last nor three-child branch meets that restrictive ancillary whole-phase hypothesis on its full tape; zero-sibling case can if its entire earlier tape is clean. No third licensed yield, general whole-input placement, arbitrary registration, or confluence."
+  },
+  "inheritedBaselineUsableTTCs": 748,
+  "inheritedR28FullPins": 717,
+  "inheritedR29ClosurePins": 16,
+  "inheritedR30ClosurePins": 15,
+  "productionSeeded": 207,
+  "productionBuilding": 0,
+  "inventory": 947,
+  "edges": 11393,
+  "changedClosure": 8,
+  "validationCounts": {
+    "seeded production (package verified; not individually re-elaborated)": 207,
+    "fresh own positive PASS": 549,
+    "fresh own BROKEN": 3,
+    "fresh expected-negative contract PASS": 36,
+    "retired source; execute neither moved file nor old TTC": 1,
+    "blocked by untrusted/missing import": 139,
+    "legacy not applicable; standing gate": 11,
+    "pre-existing R137 BROKEN (record only; standing gate)": 1
+  },
+  "unvisitedOrCutoff": 0,
+  "newFreshBroken": [],
+  "newlyBlocked": [],
+  "policyRejects": [],
+  "historicalBrokenReproduced": [
+    "research-tests/DGamma/R18ExternalOrderProducerPositive.idr",
+    "research/DGamma/CP5O19OriginalBlockClassSpike.idr",
+    "research/DGamma/CP5O20RightOpeningTransportSpike.idr"
+  ],
+  "retiredRoot": "research-tests/DGamma/R172O17OpenParentRootReuseCandidate.idr",
+  "retiredDescendantCount": 34,
+  "exactWarningCheckedInvocations": [
+    "D349",
+    "D351",
+    "D372",
+    "D385",
+    "D540",
+    "D541",
+    "D700",
+    "D703",
+    "D710",
+    "D714",
+    "D739"
+  ],
+  "planSHA256": "8760a1c6d5b75d36b3819ca813029e3b626ada847c61f83a9fdf526cb56254a6",
+  "dispositionSHA256": "1cb02e2fea5a5bfe4cb2c549d0ee3a1c5d96d8489265659af7afc7531fc24a28",
+  "stopReason": null
+}

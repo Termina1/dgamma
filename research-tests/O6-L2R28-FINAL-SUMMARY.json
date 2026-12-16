@@ -1,0 +1,114 @@
+{
+  "utc": "2026-12-08T14:31:18.713038+00:00",
+  "sourceHead": "adb1cc680bf6258c4932ba589d85a810d3d0f3b3",
+  "upstreamAtProposal": "f6e59b5cca26f544994895ff3a3b5202fb496a7e",
+  "proposedDisposition": "CHECKED-PARTIAL",
+  "changedActiveSources": [
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28ExactWords.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalLicense.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalObservations.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalPhases.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalSchedules.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28IntervalObstruction.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28IterationLength.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28RawSecondHop.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28ReleaseEpisode.idr",
+    "research-tests/O6-L2R28-Sources/DGamma/L2R28SecondIteration.idr"
+  ],
+  "proofAccepted": 41,
+  "proofRejected": 21,
+  "cacheRefreshes": 2,
+  "nativeChecks": 614,
+  "archiveSHA256": "eca1518309153e7720c9dbfad411af9933f47d537a6bf02c62e22c3e4436e321",
+  "archiveMembers": 5433,
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "protected": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "namedHoles": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "CP4SupportSolution": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  },
+  "productionSeeded": 207,
+  "productionBuilding": 0,
+  "inventory": 908,
+  "edges": 10776,
+  "changedClosure": 13,
+  "validationCounts": {
+    "seeded production (package verified; not individually re-elaborated)": 207,
+    "fresh own positive PASS": 510,
+    "fresh own BROKEN": 3,
+    "fresh expected-negative contract PASS": 36,
+    "retired source; execute neither moved file nor old TTC": 1,
+    "blocked by untrusted/missing import": 139,
+    "legacy not applicable; standing gate": 11,
+    "pre-existing R137 BROKEN (record only; standing gate)": 1
+  },
+  "unvisitedOrCutoff": 0,
+  "newFreshBroken": [],
+  "newlyBlocked": [],
+  "policyRejects": [],
+  "historicalBrokenReproduced": [
+    "research-tests/DGamma/R18ExternalOrderProducerPositive.idr",
+    "research/DGamma/CP5O19OriginalBlockClassSpike.idr",
+    "research/DGamma/CP5O20RightOpeningTransportSpike.idr"
+  ],
+  "retiredRoot": "research-tests/DGamma/R172O17OpenParentRootReuseCandidate.idr",
+  "retiredDescendantCount": 34,
+  "exactWarningCheckedInvocations": [
+    "D341",
+    "D345",
+    "D393",
+    "D406",
+    "D509",
+    "D510",
+    "D661",
+    "D672",
+    "D674",
+    "D681",
+    "D690"
+  ],
+  "planSHA256": "ca77aa72f34b4589c5d8b9e7a7e478748f49079bfb383fc4f7c280a90abbe308",
+  "dispositionSHA256": "a3bcd1b4c860df1b050ca26df19759de97dcecc350a1511976fb436eed9d0562",
+  "stopReason": null
+}
