@@ -168,6 +168,39 @@ record PaperApproxBy (chi : NameBijection Nat) (left, right : CounterState) wher
     bindings (effectTables (counterProjection right) n)
 
 public export
+0 counterApproxFromAmbient : {0 left, right : CounterState} ->
+  (chi : NameBijection Nat) -> worldState left = worldState right -> PaperApproxBy chi left right
+counterApproxFromAmbient {left} {right} chi ambient = MkPaperApproxBy ambient $ \n =>
+  trans (noCounterBindings (effectTables (counterProjection left) (renameBackward chi n)))
+        (sym (noCounterBindings (effectTables (counterProjection right) n)))
+
+||| Definition 48 at either actor. The writes clause is stronger than
+||| confinement (even the owner's table is untouched). With no keys, the
+||| only remaining input to the reads clause is ambient state. This is
+||| respect for ≈ by each individual map, not commutation of two maps at ≈.
+public export
+record CounterConfinement (actor : RootActor) where
+  constructor MkCounterConfinement
+  0 confinedForwardWrites : (state : CounterState) -> SameRegistry (iteratorForward actor state) state
+  0 confinedInverseWrites : (origin, state : CounterState) -> SameRegistry (iteratorUndo actor origin state) state
+  0 confinedForwardReads : (left, right : CounterState) -> worldState left = worldState right ->
+    PaperApproxBy identityNameBijection (iteratorForward actor left) (iteratorForward actor right)
+  0 confinedInverseReads : (origin, left, right : CounterState) -> worldState left = worldState right ->
+    PaperApproxBy identityNameBijection (iteratorUndo actor origin left) (iteratorUndo actor origin right)
+
+public export
+0 counterConfined : (actor : RootActor) -> CounterConfinement actor
+counterConfined actor = MkCounterConfinement forwardWrites (\_ => forwardWrites)
+  forwardReads (\_ => forwardReads)
+  where
+    0 forwardWrites : (state : CounterState) -> SameRegistry (paperSwap actor state) state
+    forwardWrites (MkSystemState _ _) = Refl
+    0 forwardReads : (left, right : CounterState) -> worldState left = worldState right ->
+      PaperApproxBy identityNameBijection (paperSwap actor left) (paperSwap actor right)
+    forwardReads (MkSystemState l _) (MkSystemState r _) agree =
+      counterApproxFromAmbient identityNameBijection (cong (swapAmbient actor) agree)
+
+public export
 0 counterNotApprox : (chi : NameBijection Nat) ->
   PaperApproxBy chi (DPair.fst runAB) (DPair.fst runBA) -> Void
 counterNotApprox chi related = exactAmbientImpossible {left = DPair.fst runAB} {right = DPair.fst runBA}
@@ -218,9 +251,8 @@ public export
 0 adjacentCannotKeepEndpoint : (premises : AdjacentFinishes) -> SameAdjacentEndpoint -> Void
 adjacentCannotKeepEndpoint premises (mid ** (bFirst', aSecond')) =
   case justInjective (trans (sym (bFirst premises)) bFirst') of
-    Refl => counterNotApprox identityNameBijection $ MkPaperApproxBy
+    Refl => counterNotApprox identityNameBijection $ counterApproxFromAmbient identityNameBijection
       (cong (worldState . snd) (justInjective (trans (sym aSecond') (thenA premises))))
-      (\n => trans (noCounterBindings _) (sym (noCounterBindings _)))
 
 ||| Exact equality (also ≈) is the missing half of the swap. Equation 53
 ||| alone does hold at both reached endpoints, even with no renaming at all.

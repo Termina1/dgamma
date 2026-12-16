@@ -190,6 +190,10 @@ record PaperTraceFamily (end : CounterState) (trace : Transitions emptyRegistryS
   0 actorAt : (n : Nat) -> Elem n (map snd (counterRuleActors trace)) ->
     (actor : RootActor ** rawActor actor = n)
   0 everyEffectWitnessed : (actor : RootActor) -> PaperEStar actor
+  0 everyEffectConfined : (actor : RootActor) -> CounterConfinement actor
+  0 everyLiftRecovers : (actor : RootActor) -> (old : CounterState -> CounterState) -> (state : CounterState) ->
+    (iteratorUndo actor state (iteratorForward actor state) = state,
+     (input : CounterState) -> old (iteratorUndo actor state (iteratorForward actor input)) = old input)
   0 pairwiseIndependent : (n, m : Nat) -> (seenN : Elem n (map snd (counterRuleActors trace))) ->
     (seenM : Elem m (map snd (counterRuleActors trace))) -> Not (n = m) ->
     PaperIndependent (DPair.fst (actorAt n seenN)) (DPair.fst (actorAt m seenM))
@@ -198,7 +202,7 @@ record PaperTraceFamily (end : CounterState) (trace : Transitions emptyRegistryS
   CounterCanonical end trace -> OccursIn counterInsertA trace -> OccursIn counterInsertB trace ->
   NativeIteratorCorrespondence end trace -> PaperTraceFamily end trace
 makeTraceFamily {trace} canonical a b stages = MkPaperTraceFamily a b stages
-  singletonDoesNotRegister roster swapEStar
+  singletonDoesNotRegister roster swapEStar counterConfined paperSwapLiftRecovers
   (\n, m, seenN, seenM, _ => paperIndependence (DPair.fst (roster n seenN)) (DPair.fst (roster m seenM)))
   where
     0 roster : (n : Nat) -> Elem n (map snd (counterRuleActors trace)) ->
