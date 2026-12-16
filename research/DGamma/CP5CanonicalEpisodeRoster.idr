@@ -174,7 +174,7 @@ pairedSupportedActivation {ne} {endL} inputs cap actor supported =
   pair (l3r65ReadActiveRow ne endL actor (trans (sym (replaySupportMatchesActive (nativeLeftReplay cap) actor)) supported))
   where
     0 pair : L3R65ActiveRow ne endL actor -> PairedSupportedActivation inputs actor
-    pair row = pack row (nativeActiveEpisodePair inputs (nativeMatched cap) (nativeLeftUnique cap) (nativeRightUnique cap)
+    pair row = pack row (nativeActiveEpisodePair inputs (nativePaired cap) (nativeLeftUnique cap) (nativeRightUnique cap)
       (nativeLeftReplay cap) (nativeRightReplay cap) actor row)
       where
         0 pack : (row : L3R65ActiveRow ne endL actor) ->
@@ -230,7 +230,7 @@ referenceActiveAtSupport {ne} {endL} inputs cap actor supported =
   opened (l3r65ReadActiveRow ne endL actor (trans (sym (replaySupportMatchesActive (nativeLeftReplay cap) actor)) supported))
   where
     0 opened : L3R65ActiveRow ne endL actor -> L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
-    opened row = build row (nativeActiveEpisodePair inputs (nativeMatched cap) (nativeLeftUnique cap) (nativeRightUnique cap)
+    opened row = build row (nativeActiveEpisodePair inputs (nativePaired cap) (nativeLeftUnique cap) (nativeRightUnique cap)
       (nativeLeftReplay cap) (nativeRightReplay cap) actor row)
       where
         0 build : (row : L3R65ActiveRow ne endL actor) ->
