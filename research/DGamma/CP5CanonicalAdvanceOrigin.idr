@@ -5,6 +5,8 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalOccurrenceCapital
 import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalEpisodeRoster
+
 import DGamma.CP5CanonicalCheckedWord
 
 import DGamma.CP5L3R48AdvanceRead
@@ -289,3 +291,93 @@ nativeSupportedAdvanceCapital ne ke actor source aligned wf empty independent {c
   case checkedAdvanceOrigin ne ke actor tag ran site safe component parent bit table undo view (step :: rest) found of
     (candidate ** Refl) => nativeYieldOriginCapital ne ke source aligned wf empty independent
       (originalYieldAtSuffix original (cursors actor (MkFiber component parent bit table (Reloading (step :: rest) undo view)) found)) candidate
+
+private
+0 emptySpineOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
+  {view : View name (dependencies (componentDependencies component))} ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {prior, later : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)} ->
+  (parent : Parent name) -> (bit : Bool) -> (table : OwnedTable key value (componentProvisions component)) ->
+  L3R48UndoSpine ne ke actor component view trace [] prior later -> AlignedTransitions name key world error value ne ke trace ->
+  lookupFiber @{ne} actor (registry first) = Just (MkFiber component parent bit table (Reloading [] prior view)) ->
+  NativeAdvanceOrigin ne ke actor trace component []
+emptySpineOrigin {ne} {ke} {actor} parent bit table (L3R48SpineFrame _ _ _ _ _ role rest)
+  (AlignedStep action tag checked _ aligned) found = case emptyFrameLookup ne ke actor parent bit table action tag checked role found of
+    (nextBit ** ready) => embedAdvanceOrigin (\_, member => OccursLater member) (emptySpineOrigin parent nextBit table rest aligned ready)
+emptySpineOrigin {first} {prior} {view} parent bit table (L3R48SpineEmptyFinish _ _ _ _ _ {middle} checked _ _ _) _ found =
+  MkNativeAdvanceOrigin first middle LFinishTag Refl checked OccursHere parent bit table prior view found
+emptySpineOrigin parent bit table (L3R48SpineDone _ _ _ _ _ _ active _) _ waiting =
+  void (disjoint (justInjective (trans (sym waiting) active)) Refl Refl)
+  where
+    0 disjoint : {a, b : Fiber name key value world error} -> a = b ->
+      isActive (fiberLifecycle a) = False -> isActive (fiberLifecycle b) = True -> Void
+    disjoint Refl no yes = absurd (trans (sym no) yes)
+
+||| Read the checked empty-program finish. Zero callback effects do not
+||| permit dropping either the real Begin or the terminal marker.
+export
+0 originalEmptyAdvanceOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {initial, end : SystemState name key value world error} -> {trace : Transitions initial end} ->
+  {component : Component key value world error} -> {parent : Parent name} -> {bit : Bool} ->
+  {table : OwnedTable key value (componentProvisions component)} ->
+  {undo : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)} ->
+  {view : View name (dependencies (componentDependencies component))} ->
+  L3R48OriginalUndo ne ke actor trace component parent bit table undo view -> componentProgram component = [] ->
+  NativeAdvanceOrigin ne ke actor trace component []
+originalEmptyAdvanceOrigin {name} {key} {world} {error} {value} {ne} {ke} {actor} {trace} {component} {parent} {undo} {view} original empty =
+  locate (nativeOpening original) (nativeSeedTable original)
+    (replace {p = \program => lookupFiber @{ne} actor (registry (openingStart (nativeOpening original))) =
+      Just (MkFiber component parent False (nativeSeedTable original) (Reloading program id view))} empty (nativeOpeningLookup original))
+    (replace {p = \program => L3R48UndoSpine ne ke actor component view (traceAfterLastOpening (nativeOpening original)) program id undo}
+      empty (originalUndoSpine original))
+  where
+    0 locate : (opening : LastOpeningResult name key world error value ne ke actor trace) ->
+      (seed : OwnedTable key value (componentProvisions component)) ->
+      lookupFiber @{ne} actor (registry (openingStart opening)) = Just (MkFiber component parent False seed (Reloading [] id view)) ->
+      L3R48UndoSpine ne ke actor component view (traceAfterLastOpening opening) [] id undo ->
+      NativeAdvanceOrigin ne ke actor trace component []
+    locate (MkLastOpeningResult _ _ before edge afterState same installed) seed ready spine =
+      replace {p = \tape => NativeAdvanceOrigin ne ke actor tape component []} same
+        (embedAdvanceOrigin (\_, member => occurrenceAppendRight before (MoreTransitions (beginTransition edge) afterState)
+          (OccursLater member)) (emptySpineOrigin parent False seed spine (installedAlignment installed) ready))
+
+private
+0 emptyCursor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {component : Component key value world error} ->
+  (old : NativeAdvanceOrigin ne ke actor trace component []) -> EmptyAdvanceCursor ne actor (advanceBefore old)
+emptyCursor {component} (MkNativeAdvanceOrigin _ _ _ _ _ _ parent bit table undo view found) =
+  MkEmptyAdvanceCursor component parent bit table undo view found
+
+private
+0 atExpectedEmptyTags : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {initial, end, beforeL, afterL, beforeR, afterR : SystemState name key value world error} ->
+  {source : Transitions initial end} -> (tagL, tagR : RuleTag) -> tagL = LFinishTag -> tagR = LFinishTag ->
+  (ranL : checkedApplyAction @{ne} @{ke} (LAdvance actor) beforeL = Just (tagL, afterL)) ->
+  (ranR : checkedApplyAction @{ne} @{ke} (LAdvance actor) beforeR = Just (tagR, afterR)) ->
+  OccursIn (Fired {before = beforeL} {afterState = afterL} ne ke (LAdvance actor) tagL ranL) source ->
+  EmptyAdvanceCursor ne actor beforeL -> EmptyAdvanceCursor ne actor beforeR ->
+  OccurrenceCapital source (Fired {before = beforeR} {afterState = afterR} ne ke (LAdvance actor) tagR ranR)
+atExpectedEmptyTags ne ke actor {beforeL} {afterL} LFinishTag LFinishTag Refl Refl ranL ranR occurs left right =
+  MkOccurrenceCapital beforeL afterL (Fired ne ke (LAdvance actor) LFinishTag ranL) occurs
+    (recheckedEmptyFinishReplay ne ke actor ranL ranR left right)
+
+||| Empty Finish replays as identity, unlike a nonempty iterator. In
+||| particular, a valid empty-program episode may declare dependencies.
+export
+0 nativeEmptyOriginCapital : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {actor : name} ->
+  {initial, end, start, finalState : SystemState name key value world error} ->
+  {source : Transitions initial end} -> {target : Transitions start finalState} ->
+  {component : Component key value world error} ->
+  (old : NativeAdvanceOrigin ne ke actor source component []) ->
+  (new : NativeAdvanceOrigin ne ke actor target component []) ->
+  OccurrenceCapital source (Fired {before = advanceBefore new} {afterState = advanceAfter new} ne ke (LAdvance actor)
+    (advanceRule new) (advanceCheck new))
+nativeEmptyOriginCapital ne ke {actor} old new = atExpectedEmptyTags ne ke actor
+  (advanceRule old) (advanceRule new) (advanceTagExact old) (advanceTagExact new) (advanceCheck old) (advanceCheck new) (advanceSite old)
+  (emptyCursor old) (emptyCursor new)

@@ -73,7 +73,7 @@ yieldedSubword {program = _ :: _} (L3R48SpineFrame _ _ _ _ _ _ suffix) = SkipSub
 yieldedSubword {program = _ :: _} (L3R48SpineYield _ _ _ _ _ lifted suffix) =
   TakeSubword (cong transitionAction (nativeEdgeExact lifted)) (yieldedSubword suffix)
 
-private
+export
 0 emptyFrameLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
   {first, cut : SystemState name key value world error} ->
@@ -114,7 +114,7 @@ emptyFinishSubword parent bit table (L3R48SpineDone _ _ _ _ _ _ source _) aligne
       isActive (fiberLifecycle a) = False -> isActive (fiberLifecycle b) = True -> Void
     disjoint Refl no yes = absurd (trans (sym no) yes)
 
-private
+export
 0 installedAlignment : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {first, end : SystemState name key value world error} ->
   {trace : Transitions first end} -> InstalledTrace name key world error value ne ke actor trace ->

@@ -391,3 +391,61 @@ recheckedAdvanceReplay {name} {key} {world} {error} {value} ne ke actor tag {bef
       (sym (cursorMapExact ne ke actor (MkAdvanceCursorPair c p q r s a b rem undoL undoR view foundL foundR) tag x))
       (replayTraceGeneratorMapRespects ke (ActualForwardGenerator beforeR afterR ne ke (LAdvance actor) tag ranR
         (the (OccursIn (Fired ne ke (LAdvance actor) tag ranR) (MoreTransitions (Fired {before = beforeR} {afterState = afterR} ne ke (LAdvance actor) tag ranR) NoTransitions)) OccursHere) Refl) inputs)
+
+public export
+record EmptyAdvanceCursor {name, key, world, error : Type} {value : key -> Type}
+  (ne : DecEq name) (actor : name) (before : SystemState name key value world error) where
+  constructor MkEmptyAdvanceCursor
+  emptyComponent : Component key value world error
+  emptyParent : Parent name
+  emptyBit : Bool
+  emptyTable : OwnedTable key value (componentProvisions emptyComponent)
+  emptyUndo : LocalState key value world (componentProvisions emptyComponent) -> LocalState key value world (componentProvisions emptyComponent)
+  emptyView : View name (dependencies (componentDependencies emptyComponent))
+  0 emptyFound : lookupFiber @{ne} actor (registry before) =
+    Just (MkFiber emptyComponent emptyParent emptyBit emptyTable (Reloading [] emptyUndo emptyView))
+
+private
+0 emptyFinishIdentity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) -> {before : SystemState name key value world error} ->
+  EmptyAdvanceCursor ne actor before -> (point : EffectState name key value world) ->
+  partialEffectMapFor ne ke (LAdvance actor) LFinishTag before point = Just point
+emptyFinishIdentity ne ke actor (MkEmptyAdvanceCursor _ _ _ _ _ _ found) point = rewrite found in Refl
+
+private
+0 noStageAtEmptyFinish : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) -> {before, afterState : SystemState name key value world error} ->
+  (ran : checkedApplyAction @{ne} @{ke} (LAdvance actor) before = Just (LFinishTag, afterState)) ->
+  EmptyAdvanceCursor ne actor before -> {selected : name} -> IteratorStage name key world error value selected
+    (MoreTransitions (Fired {before} {afterState} ne ke (LAdvance actor) LFinishTag ran) NoTransitions) -> Void
+noStageAtEmptyFinish ne ke actor ran (MkEmptyAdvanceCursor _ _ _ _ _ _ found)
+  (StageFromAdvance _ _ _ _ _ OccursHere _ foundStage remaining accum view phase step rest suffix) =
+  case justInjective (trans (sym found) foundStage) of
+    Refl => emptySuffix (replace {p = \program => ReachableSuffix program (step :: rest)} (sym (cong (\life => case life of Reloading program _ _ => program; _ => []) phase)) suffix)
+  where
+    0 emptySuffix : ReachableSuffix [] (step :: rest) -> Void
+    emptySuffix SuffixHere impossible
+    emptySuffix (SuffixLater _) impossible
+noStageAtEmptyFinish ne ke actor ran cursor (StageFromAdvance _ _ _ _ _ (OccursLater none) _ _ _ _ _ _ _ _ _) = void (noOccurrenceInEmpty none)
+
+||| Empty-program Finish has no iterator stage, and its actual forward map is
+||| identity even if the two native installed views are not empty or equal.
+export
+0 recheckedEmptyFinishReplay : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {beforeL, afterL, beforeR, afterR : SystemState name key value world error} ->
+  (ranL : checkedApplyAction @{ne} @{ke} (LAdvance actor) beforeL = Just (LFinishTag, afterL)) ->
+  (ranR : checkedApplyAction @{ne} @{ke} (LAdvance actor) beforeR = Just (LFinishTag, afterR)) ->
+  EmptyAdvanceCursor ne actor beforeL -> EmptyAdvanceCursor ne actor beforeR ->
+  RelationalReplayCorrespondence name key world error value
+    (MoreTransitions (Fired {before = beforeL} {afterState = afterL} ne ke (LAdvance actor) LFinishTag ranL) NoTransitions)
+    (MoreTransitions (Fired {before = beforeR} {afterState = afterR} ne ke (LAdvance actor) LFinishTag ranR) NoTransitions)
+recheckedEmptyFinishReplay {name} {key} {world} {error} {value} ne ke actor {beforeL} {afterL} {beforeR} {afterR} ranL ranR left right =
+  singletonAdvanceRAR ne ke actor LFinishTag beforeL afterL beforeR afterR ranL ranR
+    (MkSingletonAdvanceStageReplayFamily (\_, stage => void (noStageAtEmptyFinish ne ke actor ranR right stage))) same
+  where
+    0 same : PartialMapsRelated (EffectStateEquivalence ke)
+      (partialEffectMapFor ne ke (LAdvance actor) LFinishTag beforeL)
+      (partialEffectMapFor ne ke (LAdvance actor) LFinishTag beforeR)
+    same {x} {y} related = rewrite emptyFinishIdentity ne ke actor left x in
+      rewrite emptyFinishIdentity ne ke actor right y in PartialDefined related
