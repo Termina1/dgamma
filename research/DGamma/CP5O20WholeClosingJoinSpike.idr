@@ -8,7 +8,7 @@ import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5O20DeletionRetainedUnloadSpike
 import DGamma.CP5O20DeletionRetainedBirthSpike
-import DGamma.CP5O20NativeInsertEnvironmentSpike
+import DGamma.CP5O20NativeGenerationScanSpike
 import DGamma.CP5O20DiscardedSelectionCoverageSpike
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5O19GridCertificationSpike

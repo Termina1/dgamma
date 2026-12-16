@@ -15,7 +15,7 @@ import DGamma.CP5O20SupportedEndpointCapitalSpike
 import DGamma.CP5O20HistoryNameTransportSpike
 import DGamma.CP5O20RootOrdinalBoundarySpike
 import DGamma.CP5O20RootReplayLawProducerSpike
-import DGamma.CP5O20NativeInsertEnvironmentSpike
+import DGamma.CP5O20NativeGenerationScanSpike
 import DGamma.CP5O20StampedOrdinalNecessitySpike
 import DGamma.CP5O20ChainCurrentDisappearanceSpike
 import Data.List

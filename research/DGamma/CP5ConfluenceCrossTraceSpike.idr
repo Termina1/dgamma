@@ -2,6 +2,7 @@ module DGamma.CP5ConfluenceCrossTraceSpike
 
 import public DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19OperationalAssemblySpike
+import DGamma.CP5O19OriginalBlockClassSpike
 import DGamma.Core
 import DGamma.Calculus
 import DGamma.Coeffects
@@ -22,10 +23,9 @@ import Decidable.Equality
 
 %default total
 
-||| Exact one-step operational producer.  Its proof must enumerate the finite
-||| Cartesian crossing of the two located blocks, derive early applicability and
-||| orientation-specific premises from the current bundle/safety, invoke the
-||| four local diamonds, and splice every `AdjacentSwapResult`.
+||| Literal-name one-step replay for actor-only bodies, by the finite
+||| Cartesian crossing. This is the restricted case of Lemma 71; blocks
+||| with attached roots cannot in general be exchanged at literal names.
 public export
 0 operationalAdjacentBlockSwapSpike :
   (nameEq : DecEq name) -> (keyEq : DecEq key) ->
@@ -41,10 +41,12 @@ public export
   (0 sourceUnique : UniqueRawNameInsertions name key world error value nameEq keyEq sourceTrace) ->
   (applicableSafety : AdjacentActorSwapSafety name key world error value protocol nameEq
     keyEq orderSwap sourceTrace sourceBlocks sourcePremises) ->
+  ((selected : name) -> (member : Elem selected sourceOrder) ->
+    LegacyActorOnly selected (blockBody (decomposedBlock sourceBlocks selected member))) ->
   OperationalAdjacentBlockSwap name key world error value protocol nameEq keyEq
     orderSwap sourceTrace sourceBlocks sourcePremises applicableSafety
-operationalAdjacentBlockSwapSpike nameEq keyEq protocol orderSwap sourceTrace sourceBlocks sourcePremises sourceUnique applicableSafety =
-  o19ActualOperationalBlockSwap nameEq keyEq protocol orderSwap sourceTrace sourceBlocks sourcePremises applicableSafety sourceUnique
+operationalAdjacentBlockSwapSpike nameEq keyEq protocol orderSwap sourceTrace sourceBlocks sourcePremises sourceUnique applicableSafety actorOnly =
+  o19ActualOperationalBlockSwap nameEq keyEq protocol orderSwap sourceTrace sourceBlocks sourcePremises applicableSafety sourceUnique actorOnly
 
 public export
 0 operationalPermutationReplayCorrespondence :

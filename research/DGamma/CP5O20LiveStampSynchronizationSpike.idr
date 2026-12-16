@@ -1,5 +1,6 @@
 module DGamma.CP5O20LiveStampSynchronizationSpike
 
+import DGamma.Coeffects
 import DGamma.Calculus
 import DGamma.Metatheory
 import DGamma.CP3
@@ -7,6 +8,7 @@ import DGamma.CP4DeletionInactiveInvariant
 import DGamma.CP4DeletionGenerationUnique
 import DGamma.CP5O20OccurrenceStampedHistorySpike
 import DGamma.CP5O20StampedHistoryFoldSpike
+import DGamma.CP5O20AllNameSynchronizationSpike
 import Decidable.Equality
 
 %default total
@@ -121,3 +123,36 @@ export
   LiveStampsMatch nameEq mapping (moduloBijection synchronization)
     (moduloLeftLive synchronization) (moduloRightLive synchronization)
 o20ModuloLiveStampsMatch synchronization = historyLiveStampsMatch (moduloStages synchronization) (\selected => Refl)
+
+0 historyFixedRuntimeCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {mapping : RegistrationGenerationBijection name} -> {renaming : NameBijection name} ->
+  {wordInitial, leftWordFinal, rightWordFinal : SystemState name key value world error} ->
+  {leftWord : Transitions wordInitial leftWordFinal} -> {rightWord : Transitions wordInitial rightWordFinal} ->
+  {leftLive, rightLive, leftFinalLive, rightFinalLive : GenerationEnvironment name} ->
+  {leftBefore, rightBefore, leftAfter, rightAfter : SystemState name key value world error} ->
+  O20OccurrenceStampedHistory name key world error value nameEq keyEq mapping renaming
+    leftWord rightWord leftLive rightLive leftFinalLive rightFinalLive leftBefore rightBefore leftAfter rightAfter ->
+  O20StampedCut name key world error value nameEq mapping renaming leftLive rightLive leftBefore rightBefore ->
+  O20AllNameCut name key world error value nameEq renaming leftAfter rightAfter
+historyFixedRuntimeCut OccurrenceHistoryEnd known = stampedRuntime known
+historyFixedRuntimeCut (OccurrenceHistoryMore stage _ _ _ _ _ _ rest) known =
+  historyFixedRuntimeCut rest (o20StampedStageCut stage known)
+
+||| Retain the checked synchronization's very same raw-name index through the
+||| runtime fold, alongside the exact live generation matching above.
+export
+0 o20ModuloFixedRuntimeCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, leftFinal, rightFinal : SystemState name key value world error} ->
+  {leftWord : Transitions initial leftFinal} -> {rightWord : Transitions initial rightFinal} ->
+  {mapping : RegistrationGenerationBijection name} ->
+  (synchronization : O20HistorySynchronizationModulo name key world error value nameEq keyEq mapping leftWord rightWord) ->
+  bindings (registry initial) = [] ->
+  O20AllNameCut name key world error value nameEq (moduloBijection synchronization) leftFinal rightFinal
+o20ModuloFixedRuntimeCut {nameEq} {initial} synchronization empty =
+  historyFixedRuntimeCut (moduloStages synchronization)
+    (MkO20StampedCut (o20AllNameEmptyOrigin nameEq (moduloBijection synchronization) initial empty)
+      (\selected, stamp, found => absurd found) (\selected, stamp, found => absurd found))
