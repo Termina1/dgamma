@@ -15,7 +15,10 @@ import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalRetainedInputs
 import DGamma.CP5CanonicalRootProjection
 import DGamma.CP5CanonicalSelectedMetadata
+import DGamma.CP5CanonicalStableBirth
+import DGamma.CP5CanonicalPhysicalClasses
 import DGamma.CP5ConfluenceCanonicalSortSpike
+import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5L3R13ControlHead
 import DGamma.CP5L3R13ControlRoster
 import DGamma.CP5L3R65ActiveRow
@@ -47,6 +50,7 @@ import DGamma.R220NormalFormTape
 import DGamma.R220OrderFreeInputs
 import DGamma.R220PairInputCorrespondence
 import DGamma.Section3Example
+import Decidable.Decidable
 import Decidable.Equality
 
 %default total
@@ -252,3 +256,227 @@ readAuditedPair first rest keys winner perm ordered word audit (CommonNonemptyWo
               (allOccurrenceOrders (numberSlots 0 (length (first :: rest)))) ** selectedWord known = winner) ->
               selectedWord best = winner
             againstAudit (known ** readback) = trans (leastCheckedIDsUnique best known) readback
+
+||| Check a single proposed permutation by consuming IDs, not by opening
+||| the exhaustive search domain.
+private
+0 checkAuditPermutation : (pool, word : List Nat) -> Maybe (Reorders pool word)
+checkAuditPermutation [] [] = Just EmptyReorder
+checkAuditPermutation [] (_ :: _) = Nothing
+checkAuditPermutation (id :: pool) word = case takeID id word of
+  Nothing => Nothing
+  Just (suffix ** removed) => map (\tail => InsertReorder tail removed) (checkAuditPermutation pool suffix)
+  where
+    0 takeID : (wanted : Nat) -> (word : List Nat) -> Maybe (suffix : List Nat ** InsertOccurrence wanted suffix word)
+    takeID wanted [] = Nothing
+    takeID wanted (head :: tail) = case decEq @{pairNames} wanted head of
+      Yes Refl => Just (tail ** OccurrenceFirst)
+      No _ => case takeID wanted tail of
+        Nothing => Nothing
+        Just (suffix ** removed) => Just (head :: suffix ** OccurrenceLater removed)
+
+private
+supportWord : Bool -> List Nat
+supportWord True = [4,0]
+supportWord False = [0,4]
+
+private
+0 fixtureBirths : Bool -> List PairBirth
+fixtureBirths True = abBirths
+fixtureBirths False = pairRightBirths
+
+private
+fixtureControlScan : Bool -> List (Nat, Bool, RegistrationGeneration Nat)
+fixtureControlScan True =
+  [(4, False, MkRegistrationGeneration 5 3), (6, True, MkRegistrationGeneration 5 3),
+   (12, False, MkRegistrationGeneration 1 11), (14, True, MkRegistrationGeneration 1 11)]
+fixtureControlScan False =
+  [(4, False, MkRegistrationGeneration 1 3), (6, True, MkRegistrationGeneration 1 3),
+   (12, False, MkRegistrationGeneration 5 11), (14, True, MkRegistrationGeneration 5 11)]
+
+private
+0 fixtureActivation : Nat -> List Nat -> List PairSlot
+fixtureActivation position [] = []
+fixtureActivation position (actor :: tail) =
+  map (MkGuardSlot (ActivationSlot position) (S position)) [LBegin actor, LAdvance actor] ++
+  fixtureActivation (S position) tail
+
+private
+0 fixtureTail : Bool -> Bool -> List PairSlot
+fixtureTail fromAB fourFirst = map (MkGuardSlot RootInputSlot 0) (drop 1 pairLiteralRootWord) ++
+  map (controlEntry pairNames born support)
+    (referenceControlRows (retainedControlWord pairNames (birthStamps born) id (fixtureControlScan fromAB))) ++
+  map (birthEntry pairNames support) born ++ fixtureActivation 0 support
+  where
+    0 born : List PairBirth
+    born = fixtureBirths fromAB
+
+    support : List Nat
+    support = supportWord fourFirst
+
+private
+0 fixtureAnchors : Bool -> List (RegistrationGeneration Nat)
+fixtureAnchors _ = [MkRegistrationGeneration 4 0, MkRegistrationGeneration 0 1,
+  MkRegistrationGeneration 6 7, MkRegistrationGeneration 2 15]
+
+private
+0 fixtureABAnchors : rootBirthAnchors 0 pairAB = fixtureAnchors True
+fixtureABAnchors = Refl
+
+private
+0 fixtureBAAnchors : rootBirthAnchors 0 pairBA = fixtureAnchors False
+fixtureBAAnchors = Refl
+
+private
+0 fixtureKeys : Bool -> Bool -> List (List Nat)
+fixtureKeys fromAB fourFirst = stableSlotKeys pairNames r174ProvisionProtocol (r213PairCut 18)
+  (fixtureAnchors fromAB) (fixtureBirths fromAB) 18 (pairNormalFirst :: fixtureTail fromAB fourFirst)
+
+private
+fixtureWinner : Bool -> Bool -> List Nat
+fixtureWinner fromAB fourFirst = [0,1,2,3,4,5,6,7, begin4, birth5, retire5, remove5, S begin4,
+  begin0, birth1, retire1, remove1, S begin0]
+  where
+    begin4, begin0, birth5, birth1, retire5, remove5, retire1, remove1 : Nat
+    begin4 = if fourFirst then 14 else 16
+    begin0 = if fourFirst then 16 else 14
+    birth5 = if fromAB then 12 else 13
+    birth1 = if fromAB then 13 else 12
+    retire5 = if fromAB then 8 else 10
+    remove5 = S retire5
+    retire1 = if fromAB then 10 else 8
+    remove1 = S retire1
+
+private
+0 fixtureLiteral : (fromAB, fourFirst : Bool) ->
+  map (slotLabel pairNormalFirst (fixtureTail fromAB fourFirst)) (fixtureWinner fromAB fourFirst) = pairNormalActions
+fixtureLiteral True True = Refl
+fixtureLiteral True False = Refl
+fixtureLiteral False True = Refl
+fixtureLiteral False False = Refl
+
+private
+0 fixtureWord : (fromAB, fourFirst : Bool) ->
+  CanonicalWord pairNames pairKeys (map (slotLabel pairNormalFirst (fixtureTail fromAB fourFirst)) (fixtureWinner fromAB fourFirst))
+    (licensedTrace licensedPairNormalPlan)
+fixtureWord fromAB fourFirst = replace {p = \actions => CanonicalWord pairNames pairKeys actions (licensedTrace licensedPairNormalPlan)}
+  (sym (fixtureLiteral fromAB fourFirst)) licensedPairPlanWord
+
+||| Evaluate only the known route's cuts, without normalizing any dependent
+||| tape proof or calling the permutation search. The equation below ties
+||| this scalar computation to the audit on the already certified word.
+private
+0 auditKnownRoute : (Nat -> Nat) -> (Nat -> PairAction) -> PairState -> List Nat -> List Nat -> Bool
+auditKnownRoute _ _ _ _ [] = True
+auditKnownRoute rank label cut pool (head :: tail) = inPool head pool && (boundAt rank label cut pool head &&
+  case checkedApplyAction @{pairNames} @{pairKeys} (label head) cut of
+    Nothing => False
+    Just (_, next) => auditKnownRoute rank label next (stripVertex head pool) tail)
+
+private
+0 auditOnCheckedRoute : (rank : Nat -> Nat) -> (label : Nat -> PairAction) -> (pool, ids : List Nat) ->
+  {0 start, end : PairState} -> {0 trace : Transitions start end} ->
+  (word : CanonicalWord pairNames pairKeys (map label ids) trace) ->
+  prefixAudit rank label pool ids word = auditKnownRoute rank label start pool ids
+auditOnCheckedRoute rank label pool [] WordEnd = Refl
+auditOnCheckedRoute rank label pool (head :: tail) (WordStep {first} _ _ checked _ later) =
+  rewrite checked in cong (\ok => inPool head pool && (boundAt rank label first pool head && ok))
+    (auditOnCheckedRoute rank label (stripVertex head pool) tail later)
+
+private
+fixtureKeyTable : Bool -> Bool -> List (List Nat)
+fixtureKeyTable fromAB fourFirst = map (\i => [0,i]) (numberSlots 0 8) ++
+  (if fromAB then controls 0 ++ controls 1 ++ [birth 0, birth 1]
+     else controls 1 ++ controls 0 ++ [birth 1, birth 0]) ++
+  (if fourFirst then activation 0 ++ activation 1 else activation 1 ++ activation 0)
+  where
+    birth : Nat -> List Nat
+    birth owner = [1,3,0,owner,1,5,1,0,0,owner,0]
+
+    controls : Nat -> List (List Nat)
+    controls owner = [[1,3,0,owner,2,5,1,0,0,owner,0], [1,3,0,owner,3,5,1,0,0,owner,0]]
+
+    activation : Nat -> List (List Nat)
+    activation owner = [[1,3,0,owner,4,3,0,owner,0], [1,3,0,owner,4,3,0,owner,1]]
+
+private
+0 fixtureKeysExact : (fromAB, fourFirst : Bool) -> fixtureKeys fromAB fourFirst = fixtureKeyTable fromAB fourFirst
+fixtureKeysExact True True = Refl
+fixtureKeysExact True False = Refl
+fixtureKeysExact False True = Refl
+fixtureKeysExact False False = Refl
+
+private
+0 fixtureRoutePassesAudit : (fromAB, fourFirst : Bool) ->
+  auditKnownRoute (stableSlotPriority (fixtureKeyTable fromAB fourFirst)) (slotLabel pairNormalFirst (fixtureTail fromAB fourFirst))
+    (r213PairCut 0) (numberSlots 0 (length (pairNormalFirst :: fixtureTail fromAB fourFirst))) (fixtureWinner fromAB fourFirst) = True
+fixtureRoutePassesAudit True True = Refl
+fixtureRoutePassesAudit True False = Refl
+fixtureRoutePassesAudit False True = Refl
+fixtureRoutePassesAudit False False = Refl
+
+private
+0 auditPrecedence : (Nat -> Nat -> Bool) -> List Nat -> Bool
+auditPrecedence edge [] = True
+auditPrecedence edge (head :: tail) = allList (\from => not (edge from head)) (head :: tail) && auditPrecedence edge tail
+
+private
+0 auditedChronology : (edge : Nat -> Nat -> Bool) -> (word : List Nat) -> auditPrecedence edge word = True -> Chronology edge word
+auditedChronology edge [] _ = ChronologyEnd
+auditedChronology edge (head :: tail) good = ChronologyStep
+  (noIncoming (head :: tail) (boolAndLeft _ _ good)) (auditedChronology edge tail (boolAndRight _ _ good))
+  where
+    0 noIncoming : (pool : List Nat) -> allList (\from => not (edge from head)) pool = True -> ReadyIn edge pool head
+    noIncoming (first :: rest) ok _ Here = invert (edge first head) (boolAndLeft _ _ ok)
+      where
+        0 invert : (b : Bool) -> not b = True -> b = False
+        invert False _ = Refl
+        invert True Refl impossible
+    noIncoming (_ :: rest) ok from (There at) = noIncoming rest (boolAndRight _ _ ok) from at
+
+private
+0 readFixtureWord : (fromAB, fourFirst : Bool) ->
+  (picked : CommonCheckedWord pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) (pairNormalFirst :: fixtureTail fromAB fourFirst)) ->
+  checkedSelectionRanking picked = stableSlotPriority (fixtureKeys fromAB fourFirst) ->
+  allNativeActions (certifiedTrace (checkedCommonExecution picked)) = pairNormalActions
+readFixtureWord fromAB fourFirst picked ranking = readAuditedPair pairNormalFirst (fixtureTail fromAB fourFirst)
+  (fixtureKeys fromAB fourFirst) (fixtureWinner fromAB fourFirst) (positive test permutes)
+  (auditedChronology edge (fixtureWinner fromAB fourFirst) chronological) (fixtureWord fromAB fourFirst)
+  (trans (auditOnCheckedRoute (stableSlotPriority (fixtureKeys fromAB fourFirst)) (slotLabel pairNormalFirst (fixtureTail fromAB fourFirst))
+    domain (fixtureWinner fromAB fourFirst) (fixtureWord fromAB fourFirst))
+    (replace {p = \keys => auditKnownRoute (stableSlotPriority keys) (slotLabel pairNormalFirst (fixtureTail fromAB fourFirst))
+      (r213PairCut 0) domain (fixtureWinner fromAB fourFirst) = True}
+      (sym (fixtureKeysExact fromAB fourFirst)) (fixtureRoutePassesAudit fromAB fourFirst))) picked ranking
+  where
+    0 domain : List Nat
+    domain = numberSlots 0 (length (pairNormalFirst :: fixtureTail fromAB fourFirst))
+
+    0 edge : Nat -> Nat -> Bool
+    edge = guardRosterEdge pairNames (pairNormalFirst :: fixtureTail fromAB fourFirst)
+
+    0 test : Maybe (Reorders domain (fixtureWinner fromAB fourFirst))
+    test = checkAuditPermutation domain (fixtureWinner fromAB fourFirst)
+
+    0 positive : {a : Type} -> (seen : Maybe a) -> isJust seen = True -> a
+    positive Nothing Refl impossible
+    positive (Just value) _ = value
+
+    0 checkPermutation : (ab, support : Bool) -> isJust (checkAuditPermutation
+      (numberSlots 0 (length (pairNormalFirst :: fixtureTail ab support))) (fixtureWinner ab support)) = True
+    checkPermutation True True = Refl
+    checkPermutation True False = Refl
+    checkPermutation False True = Refl
+    checkPermutation False False = Refl
+
+    0 permutes : isJust test = True
+    permutes = checkPermutation fromAB fourFirst
+
+    0 checkPrecedence : (ab, support : Bool) ->
+      auditPrecedence (guardRosterEdge pairNames (pairNormalFirst :: fixtureTail ab support)) (fixtureWinner ab support) = True
+    checkPrecedence True True = Refl
+    checkPrecedence True False = Refl
+    checkPrecedence False True = Refl
+    checkPrecedence False False = Refl
+
+    0 chronological : auditPrecedence edge (fixtureWinner fromAB fourFirst) = True
+    chronological = checkPrecedence fromAB fourFirst

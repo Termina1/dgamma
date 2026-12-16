@@ -16,7 +16,7 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-export
+public export
 0 generationDictionary : {name : Type} -> DecEq name => DecEq (RegistrationGeneration name)
 generationDictionary = %search
 
