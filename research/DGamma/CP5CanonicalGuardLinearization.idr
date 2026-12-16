@@ -18,11 +18,11 @@ data Prefer : (rank : Nat -> Nat) -> Nat -> Nat -> Type where
   LowerRank : {rank : Nat -> Nat} -> {x, y : Nat} -> LT (rank x) (rank y) -> Prefer rank x y
   EarlierID : {rank : Nat -> Nat} -> {x, y : Nat} -> rank x = rank y -> LTE x y -> Prefer rank x y
 
-private
+export
 0 preferReflexive : (rank : Nat -> Nat) -> (x : Nat) -> Prefer rank x x
 preferReflexive rank x = EarlierID Refl reflexive
 
-private
+export
 0 preferTransitive : {rank : Nat -> Nat} -> {x, y, z : Nat} -> Prefer rank x y -> Prefer rank y z -> Prefer rank x z
 preferTransitive (LowerRank first) (LowerRank second) = LowerRank (transitive first (lteSuccLeft second))
 preferTransitive {rank} {x} (LowerRank smaller) (EarlierID equal _) =
@@ -31,7 +31,7 @@ preferTransitive {rank} {z} (EarlierID equal _) (LowerRank smaller) =
   LowerRank (replace {p = \r => LTE (S r) (rank z)} (sym equal) smaller)
 preferTransitive (EarlierID first left) (EarlierID second right) = EarlierID (trans first second) (transitive left right)
 
-private
+export
 0 preferUnique : {rank : Nat -> Nat} -> {x, y : Nat} -> Prefer rank x y -> Prefer rank y x -> x = y
 preferUnique (LowerRank first) (LowerRank second) = void (succNotLTEpred (transitive first (lteSuccLeft second)))
 preferUnique {rank} {x} (LowerRank first) (EarlierID second _) =
@@ -40,7 +40,7 @@ preferUnique {rank} {y} (EarlierID first _) (LowerRank second) =
   void (succNotLTEpred (replace {p = LTE (S (rank y))} first second))
 preferUnique (EarlierID _ left) (EarlierID _ right) = antisymmetric left right
 
-private
+export
 preferTotal : (rank : Nat -> Nat) -> (x, y : Nat) -> Either (Prefer rank x y) (Prefer rank y x)
 preferTotal rank x y = case isLT (rank x) (rank y) of
   Yes first => Left (LowerRank first)
@@ -387,3 +387,15 @@ priorityRoute edge pool unique topo (PriorityStep pick later) = GuardRouteThen
   (pullReady edge (bestID pick) pool unique topo (bestListed pick) (bestReady pick))
   (GuardRouteUnder (priorityRoute edge (stripVertex (bestID pick) pool)
     (stripUnique (bestID pick) pool unique) (stripChronology (bestID pick) pool topo) later))
+
+||| A candidate may choose a new reuse orientation. Only input-determined
+||| scope/order edges are supplied here; native guards recheck effective key
+||| availability in the chosen orientation separately.
+export
+0 checkChronology : (edge : Nat -> Nat -> Bool) -> (word : List Nat) -> Maybe (Chronology edge word)
+checkChronology edge [] = Just ChronologyEnd
+checkChronology edge (head :: tail) = case checkReady edge (head :: tail) head of
+  Left _ => Nothing
+  Right ready => case checkChronology edge tail of
+    Nothing => Nothing
+    Just later => Just (ChronologyStep ready later)
