@@ -3,20 +3,28 @@ module DGamma.CP5CanonicalSelectedObstructions
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP4DeletionSelectedOwn
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedObstruction
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5CanonicalGuardNormalForm
 import DGamma.CP5CanonicalGuardSearch
+import DGamma.CP5CanonicalOccurrencePositions
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalReleaseOrder
 import DGamma.CP5CanonicalScopeOrder
 import DGamma.CP5CanonicalSelectedMetadata
 import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceSortPlacement
+import DGamma.CP5RetiredFlagEvaluationSpike
+import DGamma.CP5RetirementHistorySpike
+import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
 import Data.List
 import Data.List.Elem
+import Data.Nat
 import Decidable.Equality
 
 %default total
@@ -228,3 +236,306 @@ checkFreshWindowInsert {name} {key} {world} {error} {value} {ne} {ke} {label} {w
       fresh (replace {p = \a => checkedApplyAction @{ne} @{ke} a (earlyCut window) = Nothing} exact refused)
       (windowTag window) (replace {p = \a => checkedApplyAction @{ne} @{ke} a (lateCut window) = Just (windowTag window, afterOccurrence window)}
         exact (windowFires window)), refused)
+
+||| A later insertion of a unique raw name on the selected tape is fresh
+||| at every earlier cut on that tape: a resident at the earlier cut would
+||| provide a distinct physical birth in the prefix from the empty registry.
+export
+0 freshBeforeWindowBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, end : SystemState name key value world error} -> {whole : Transitions initial end} ->
+  {label : Nat -> Action name key value world error} -> {leading, skipped, tail : List Nat} -> {wanted : Nat} ->
+  (window : GuardOccurrenceWindow ne ke whole label leading skipped wanted tail) ->
+  (actor : name) -> (parent : Parent name) -> (component : Component key value world error) ->
+  label wanted = OInsert actor parent component -> bindings (registry initial) = [] ->
+  UniqueRawNameInsertions name key world error value ne ke whole ->
+  lookupFiber {key} {value} {world} {error} @{ne} actor (registry (earlyCut window)) = Nothing
+freshBeforeWindowBirth {name} {key} {world} {error} {value} {ne} {ke} {label} {wanted} window actor parent component exact empty unique =
+  look (lookupFiber {key} {value} {world} {error} @{ne} actor (registry (earlyCut window))) Refl
+  where
+    0 suffixTape : Transitions (earlyCut window) end
+    suffixTape = appendTransitions (skippedTape window)
+      (MoreTransitions (Fired ne ke (label wanted) (windowTag window) (windowFires window)) (remainingTape window))
+
+    0 laterBirth : LocatedActionOccurrence (OInsert actor parent component) suffixTape
+    laterBirth = MkLocatedActionOccurrence (lateCut window) (afterOccurrence window) (skippedTape window)
+      (Fired ne ke (label wanted) (windowTag window) (windowFires window)) (remainingTape window) exact Refl
+
+    0 look : (observed : Maybe (Fiber name key value world error)) ->
+      lookupFiber {key} {value} {world} {error} @{ne} actor (registry (earlyCut window)) = observed ->
+      lookupFiber {key} {value} {world} {error} @{ne} actor (registry (earlyCut window)) = Nothing
+    look Nothing absent = absent
+    look (Just incumbent) found = void (uniqueBirthsAcrossCutImpossible name key world error value ne ke
+      (leadingTape window) suffixTape
+      (replace {p = UniqueRawNameInsertions name key world error value ne ke} (sym (windowDecomposition window)) unique)
+      actor (fiberParent incumbent) parent (fiberComponent incumbent) component
+      (sortStaticBirthFromEmpty ne ke (leadingTape window) (wordAligned (leadingEvidence window)) empty actor incumbent found) laterBirth)
+
+||| Identify the precise skipped ID of a forced scope birth, not just a
+||| matching birth label somewhere on the tape. Its ordinal is relative to
+||| the checked skipped segment.
+export
+0 scopeBlockerSlot :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} ->
+  {early, late : SystemState name key value world error} -> {span : Transitions early late} ->
+  (label : Nat -> Action name key value world error) -> (ids : List Nat) ->
+  CanonicalWord ne ke (map label ids) span -> FirstScopeBirth ne owner span ->
+  (id : Nat ** at : Elem id ids ** parent : Parent name ** component : Component key value world error **
+    occurrence : LocatedActionOccurrence (OInsert owner parent component) span **
+    (label id = OInsert owner parent component, locatedActionOrdinal occurrence = memberIndex at))
+scopeBlockerSlot label [] WordEnd (ScopeBirthHere _ _ _ _ _ _) impossible
+scopeBlockerSlot label [] WordEnd (ScopeBirthLater _ _ _ _) impossible
+scopeBlockerSlot {ne} {ke} label (id :: ids) (WordStep {first} {middle} _ tag checked rest next)
+    (ScopeBirthHere _ _ absent parent component inserted) =
+  (id ** Here ** parent ** component **
+    MkLocatedActionOccurrence first middle NoTransitions (Fired ne ke (label id) tag checked) rest inserted Refl ** (inserted, Refl))
+scopeBlockerSlot {ne} {ke} label (id :: ids) (WordStep _ tag checked rest next) (ScopeBirthLater _ _ absent later) =
+  case scopeBlockerSlot label ids next later of
+    (hit ** at ** parent ** component ** MkLocatedActionOccurrence before afterState history picked future act shape ** (exact, time)) =>
+      (hit ** There at ** parent ** component ** MkLocatedActionOccurrence before afterState
+        (MoreTransitions (Fired ne ke (label id) tag checked) history) picked future act
+        (cong (MoreTransitions (Fired ne ke (label id) tag checked)) shape) ** (exact, cong S time))
+
+||| Read back the ID and exact native edge of the first physical deletion
+||| forced by a shared key. The release certifies deletion of the incumbent
+||| binding at that edge, not just retirement or emptying of its table.
+export
+0 releaseBlockerSlot :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {shared : key} ->
+  {early, late : SystemState name key value world error} -> {span : Transitions early late} ->
+  (label : Nat -> Action name key value world error) -> (ids : List Nat) ->
+  CanonicalWord ne ke (map label ids) span -> FirstDeclarationRelease ne owner shared span ->
+  (id : Nat ** at : Elem id ids ** occurrence : LocatedActionOccurrence (label id) span **
+    (DeclarationRelease ne owner shared (locatedTransition occurrence), locatedActionOrdinal occurrence = memberIndex at))
+releaseBlockerSlot label [] WordEnd (DeclarationReleaseHere _ _ _) impossible
+releaseBlockerSlot label [] WordEnd (DeclarationReleaseLater _ _ _ _ _) impossible
+releaseBlockerSlot {ne} {ke} label (id :: ids) (WordStep {first} {middle} _ tag checked rest next)
+    (DeclarationReleaseHere _ _ released) =
+  (id ** Here ** MkLocatedActionOccurrence first middle NoTransitions (Fired ne ke (label id) tag checked) rest Refl Refl ** (released, Refl))
+releaseBlockerSlot {ne} {ke} label (id :: ids) (WordStep _ tag checked rest next) (DeclarationReleaseLater _ _ _ _ later) =
+  case releaseBlockerSlot label ids next later of
+    (hit ** at ** MkLocatedActionOccurrence before afterState history picked future act shape ** (released, time)) =>
+      (hit ** There at ** MkLocatedActionOccurrence before afterState
+        (MoreTransitions (Fired ne ke (label id) tag checked) history) picked future act
+        (cong (MoreTransitions (Fired ne ke (label id) tag checked)) shape) ** (released, cong S time))
+
+private
+0 lifecycleKeepsOwner :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (action : Action name key value world error) ->
+  isLifecycleAction action = True ->
+  (before, afterState : SystemState name key value world error) -> (tag : RuleTag) ->
+  (fiber : Fiber name key value world error) ->
+  lookupFiber @{ne} (actionOwner action) (registry before) = Just fiber ->
+  lookupFiber {key} {value} {world} {error} @{ne} (actionOwner action) (registry afterState) = Nothing ->
+  applyAction @{ne} @{ke} action before = Just (tag, afterState) -> Void
+lifecycleKeepsOwner {name} {key} {world} {error} {value} ne ke action lifecycle before afterState tag fiber from gone raw =
+  case rawLifecycleRetiredFlags name key world error value ne ke action lifecycle before afterState tag fiber from raw of
+    (next ** (remains, _)) => nothingIsNotJust (trans (sym gone) remains)
+
+private
+0 lostOwnerMustRemove :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (action : Action name key value world error) ->
+  (before, afterState : SystemState name key value world error) -> (tag : RuleTag) ->
+  (fiber : Fiber name key value world error) ->
+  lookupFiber @{ne} (actionOwner action) (registry before) = Just fiber ->
+  lookupFiber {key} {value} {world} {error} @{ne} (actionOwner action) (registry afterState) = Nothing ->
+  applyAction @{ne} @{ke} action before = Just (tag, afterState) -> action = ORemove (actionOwner action)
+lostOwnerMustRemove ne ke (OInsert actor parent component) before afterState tag fiber from gone raw =
+  void (nothingIsNotJust (trans (sym gone) (oInsertResultLookup ne ke actor parent component before afterState tag raw)))
+lostOwnerMustRemove ne ke (ORetire actor) before afterState tag fiber from gone raw =
+  case oRetireResultLookup ne ke actor fiber before afterState tag from raw of
+    (next ** (remains, _)) => void (nothingIsNotJust (trans (sym gone) remains))
+lostOwnerMustRemove ne ke (ORemove actor) before afterState tag fiber from gone raw = Refl
+lostOwnerMustRemove ne ke (LBegin actor) before afterState tag fiber from gone raw =
+  void (lifecycleKeepsOwner ne ke (LBegin actor) Refl before afterState tag fiber from gone raw)
+lostOwnerMustRemove ne ke (LAdvance actor) before afterState tag fiber from gone raw =
+  void (lifecycleKeepsOwner ne ke (LAdvance actor) Refl before afterState tag fiber from gone raw)
+lostOwnerMustRemove ne ke (LDivert actor) before afterState tag fiber from gone raw =
+  void (lifecycleKeepsOwner ne ke (LDivert actor) Refl before afterState tag fiber from gone raw)
+lostOwnerMustRemove ne ke (LLeave actor) before afterState tag fiber from gone raw =
+  void (lifecycleKeepsOwner ne ke (LLeave actor) Refl before afterState tag fiber from gone raw)
+lostOwnerMustRemove ne ke (LUnload actor) before afterState tag fiber from gone raw =
+  void (lifecycleKeepsOwner ne ke (LUnload actor) Refl before afterState tag fiber from gone raw)
+
+||| Native physical release can only be O-Remove of the incumbent. This
+||| distinguishes the forced label from O-Retire, L-Unload, or an arbitrary
+||| action whose program happens to stop providing the key.
+export
+0 releaseIsRemove :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {owner : name} -> {shared : key} ->
+  {before, afterState : SystemState name key value world error} ->
+  (step : Transition before afterState) -> DeclarationRelease ne owner shared step -> transitionAction step = ORemove owner
+releaseIsRemove {name} {key} {world} {error} {value} {ne} {owner} {before} {afterState} (Fired checkedNe ke action tag checked) released =
+  trans (lostOwnerMustRemove checkedNe ke action before afterState tag (declaringFiber (declarationBeforeRelease released))
+    (trans (atOwner before) (declarationFound (declarationBeforeRelease released))) (trans (atOwner afterState) gone)
+    (checkedActionProjects checkedNe ke action before afterState tag checked)) (cong ORemove (releaseOwner released))
+  where
+    0 atOwner : (state : SystemState name key value world error) ->
+      lookupFiber {key} {value} {world} {error} @{checkedNe} (actionOwner action) (registry state) = lookupFiber @{ne} owner (registry state)
+    atOwner state = trans (lookupFiberDecEqCoherent checkedNe ne (actionOwner action) (registry state))
+      (cong (\actor => lookupFiber @{ne} actor (registry state)) (releaseOwner released))
+
+    0 gone : lookupFiber {key} {value} {world} {error} @{ne} owner (registry afterState) = Nothing
+    gone = trans (cong (lookupFiber @{ne} owner) (releaseDeleted released))
+      (DGamma.CP4DeletionSelectedOwn.lookupDeleteSelf @{ne} owner (registry before))
+
+||| The first forced deletion in a numbered window is an actual O-Remove
+||| slot. Both the membership and the label refer to that physical copy.
+export
+0 releaseControlSlot :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {owner : name} -> {shared : key} ->
+  {early, late : SystemState name key value world error} -> {span : Transitions early late} ->
+  (label : Nat -> Action name key value world error) -> (ids : List Nat) ->
+  CanonicalWord ne ke (map label ids) span -> FirstDeclarationRelease ne owner shared span ->
+  (id : Nat ** at : Elem id ids ** occurrence : LocatedActionOccurrence (ORemove owner) span **
+    (label id = ORemove owner, locatedActionOrdinal occurrence = memberIndex at))
+releaseControlSlot {owner} label ids word firstRelease = case releaseBlockerSlot label ids word firstRelease of
+  (id ** at ** MkLocatedActionOccurrence before afterState history picked future act shape ** (released, time)) =>
+    let 0 remove : (transitionAction picked = ORemove owner)
+        remove = releaseIsRemove picked released
+    in (id ** at ** MkLocatedActionOccurrence before afterState history picked future remove shape ** (trans (sym act) remove, time))
+
+||| In any proposed chronology, two births claiming the same key force an
+||| intervening O-Remove of the first owner. The orientation is local to the
+||| proposal; the opposite orientation may work if it has its own release.
+||| If no such ID occurs between the births, the word cannot be native,
+||| even when it does not share a prefix with the selected tape.
+export
+0 conflictingBirthsForceRemove :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, end : SystemState name key value world error} -> {whole : Transitions initial end} ->
+  (label : Nat -> Action name key value world error) -> (leading : List Nat) ->
+  (earlier : Nat) -> (between : List Nat) -> (later : Nat) -> (tail : List Nat) ->
+  CanonicalWord ne ke (map label (leading ++ earlier :: between ++ later :: tail)) whole ->
+  (incumbent, incoming : name) -> (beforeParent, afterParent : Parent name) ->
+  (beforeComponent, afterComponent : Component key value world error) ->
+  label earlier = OInsert incumbent beforeParent beforeComponent -> label later = OInsert incoming afterParent afterComponent ->
+  (shared : key) -> Elem shared (dependencies (componentProvisions beforeComponent)) ->
+  Elem shared (dependencies (componentProvisions afterComponent)) ->
+  (id : Nat ** (Elem id between, label id = ORemove incumbent))
+conflictingBirthsForceRemove {ne} {ke} {whole} label leading earlier between later tail word incumbent incoming
+    beforeParent afterParent beforeComponent afterComponent birthA birthB shared claimsA claimsB =
+  case splitCanonicalWord (map label leading) (label earlier :: map label (between ++ later :: tail))
+      (replace {p = \xs => CanonicalWord ne ke xs whole} (labelsAppend label leading (earlier :: between ++ later :: tail)) word) of
+    (before ** _ ** _ ** (_, _, WordStep {middle = inserted} _ firstTag fired rest afterBirth)) =>
+      case splitCanonicalWord (map label between) (label later :: map label tail)
+          (replace {p = \xs => CanonicalWord ne ke xs rest} (labelsAppend label between (later :: tail)) afterBirth) of
+        (nextCut ** skipped ** _ ** (_, skippedWord, WordStep {middle = nextBorn} _ nextTag checked _ _)) =>
+          case releaseControlSlot label between skippedWord (declarationReleaseBeforeBirth ne ke incumbent shared skipped
+              (wordAligned skippedWord) (declarationAfterBirth ne ke incumbent shared before inserted beforeParent beforeComponent firstTag claimsA
+                (replace {p = \a => checkedApplyAction @{ne} @{ke} a before = Just (firstTag, inserted)} birthA fired))
+              incoming afterParent afterComponent nextTag claimsB
+              (replace {p = \a => checkedApplyAction @{ne} @{ke} a nextCut = Just (nextTag, nextBorn)} birthB checked)) of
+            (id ** at ** hit ** (isRemove, _)) => (id ** (at, isRemove))
+
+private
+0 scopeNameSelf : {name : Type} -> (ne : DecEq name) -> (owner : name) -> sameName ne owner owner = True
+scopeNameSelf ne owner with (decEq @{ne} owner owner)
+  scopeNameSelf ne owner | Yes _ = Refl
+  scopeNameSelf ne owner | No distinct = void (distinct Refl)
+
+private
+0 requiredScopeEdge :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (owner : name) -> (parent : Parent name) -> (component : Component key value world error) ->
+  (action : Action name key value world error) -> RequiresResident owner action -> birthScope ne (OInsert owner parent component) action = True
+requiredScopeEdge ne owner parent component (OInsert _ (ChildOf owner) _) NeedsParent = scopeNameSelf ne owner
+requiredScopeEdge ne owner parent component (ORetire owner) NeedsRetireTarget = scopeNameSelf ne owner
+requiredScopeEdge ne owner parent component (ORemove owner) NeedsRemoveTarget = scopeNameSelf ne owner
+requiredScopeEdge ne owner parent component (LBegin owner) NeedsBeginTarget = scopeNameSelf ne owner
+requiredScopeEdge ne owner parent component (LAdvance owner) NeedsAdvanceTarget = scopeNameSelf ne owner
+requiredScopeEdge ne owner parent component (LDivert owner) NeedsDivertTarget = scopeNameSelf ne owner
+requiredScopeEdge ne owner parent component (LLeave owner) NeedsLeaveTarget = scopeNameSelf ne owner
+requiredScopeEdge ne owner parent component (LUnload owner) NeedsUnloadTarget = scopeNameSelf ne owner
+
+private
+0 orTrueRight : (left, right : Bool) -> right = True -> (left || right) = True
+orTrueRight True _ _ = Refl
+orTrueRight False _ Refl = Refl
+
+||| Scope is a forced roster edge, unlike a proposed orientation of key
+||| reuse. In particular a shape cannot move a root birth required by an
+||| episode to a suffix after that episode, even with disjoint keys.
+export
+0 requiredRosterScopeEdge :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (roster : List (GuardSlot name key world error value)) ->
+  (birthID, useID : Nat) -> (birth, use : GuardSlot name key world error value) ->
+  slotAt roster birthID = Just birth -> slotAt roster useID = Just use ->
+  (owner : name) -> (parent : Parent name) -> (component : Component key value world error) ->
+  slotAction birth = OInsert owner parent component -> RequiresResident owner (slotAction use) ->
+  guardRosterEdge ne roster birthID useID = True
+requiredRosterScopeEdge ne roster birthID useID birth use birthAt useAt owner parent component born needs =
+  orTrueRight (lt birthID useID && inInputChain RootChain roster birthID && inInputChain RootChain roster useID)
+    (localSlotEdge ne birthID useID (slotAt roster birthID) (slotAt roster useID))
+    (rewrite birthAt in rewrite useAt in rewrite born in
+      rewrite requiredScopeEdge ne owner parent component (slotAction use) needs in Refl)
+
+||| A complete candidate placing a forced predecessor at or after its use
+||| fails the static chronology check, even before running native guards.
+export
+0 chronologyDeniesBackward :
+  {edge : Nat -> Nat -> Bool} -> {word : List Nat} -> {source, target : Nat} ->
+  Chronology edge word -> (from : Elem source word) -> (to : Elem target word) ->
+  LTE (memberIndex to) (memberIndex from) -> edge source target = False
+chronologyDeniesBackward ChronologyEnd from _ _ = void (uninhabited from)
+chronologyDeniesBackward {source} (ChronologyStep ready _) from Here _ = ready source from
+chronologyDeniesBackward (ChronologyStep _ _) Here (There _) reversed = void (succNotLTEzero reversed)
+chronologyDeniesBackward (ChronologyStep _ later) (There from) (There to) (LTESucc reversed) =
+  chronologyDeniesBackward later from to reversed
+
+private
+0 mustRefuse : {a : Type} -> (result : Maybe a) -> (a -> Void) -> result = Nothing
+mustRefuse Nothing _ = Refl
+mustRefuse (Just admitted) reject = void (reject admitted)
+
+||| Reject the whole proposed order if it reverses a forced roster edge
+||| (e.g. a root birth used by an earlier-placed lifecycle core).
+export
+0 licensedBackwardEdgeRefused :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) ->
+  (ids : List Nat) -> (source, target : Nat) -> (from : Elem source ids) -> (to : Elem target ids) ->
+  LTE (memberIndex to) (memberIndex from) -> edge source target = True ->
+  checkLicensedGuardCandidate ne ke protocol initial empty edge label permits ids = Nothing
+licensedBackwardEdgeRefused ne ke protocol initial empty edge label permits ids source target from to reversed exists =
+  mustRefuse (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits ids) (\accepted =>
+    void (absurd (trans (sym exists) (chronologyDeniesBackward (chosenChronology (nativeGuardWord accepted)) from to reversed))))
+
+||| Reject the whole proposed order if it puts two conflicting births in
+||| this orientation without the first owner's O-Remove in between. This
+||| obstruction needs no checked prefix shared with Part (1)'s result and
+||| no rank/ID comparison, catalogue law, or endpoint hypothesis.
+export
+0 licensedUnreleasedBirthsRefused :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) ->
+  (leading : List Nat) -> (earlier : Nat) -> (between : List Nat) -> (later : Nat) -> (tail : List Nat) ->
+  (incumbent, incoming : name) -> (beforeParent, afterParent : Parent name) ->
+  (beforeComponent, afterComponent : Component key value world error) ->
+  label earlier = OInsert incumbent beforeParent beforeComponent -> label later = OInsert incoming afterParent afterComponent ->
+  (shared : key) -> Elem shared (dependencies (componentProvisions beforeComponent)) ->
+  Elem shared (dependencies (componentProvisions afterComponent)) ->
+  ((id : Nat) -> Elem id between -> Not (label id = ORemove incumbent)) ->
+  checkLicensedGuardCandidate ne ke protocol initial empty edge label permits (leading ++ earlier :: between ++ later :: tail) = Nothing
+licensedUnreleasedBirthsRefused ne ke protocol initial empty edge label permits leading earlier between later tail
+    incumbent incoming beforeParent afterParent beforeComponent afterComponent birthA birthB shared claimsA claimsB noRelease =
+  mustRefuse (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits (leading ++ earlier :: between ++ later :: tail))
+    (\accepted => case conflictingBirthsForceRemove label leading earlier between later tail
+        (wordEvidence (checkedWordRun (nativeGuardWord accepted))) incumbent incoming beforeParent afterParent beforeComponent afterComponent
+        birthA birthB shared claimsA claimsB of
+      (id ** (inside, removed)) => noRelease id inside removed)
