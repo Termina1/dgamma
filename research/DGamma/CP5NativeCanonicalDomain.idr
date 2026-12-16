@@ -9,6 +9,8 @@ import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5CurrentGenerationBirthSpike
+import DGamma.CP5ImmutableBirthMetadataSpike
+import DGamma.CP5L3R1ClassifiedBirth
 import DGamma.CP5L3R23NativeGenerationProjection
 import DGamma.CP5L3R23PhysicalClassification
 import DGamma.CP5L3R26ClosingCutDiscardMember
@@ -122,3 +124,19 @@ nativeCanonicalCurrentRetained {name} {key} {world} {error} {value} nameEq keyEq
 nativeRetainedEvent scan birth retained = case l3r39ClassifyExactBirth scan birth of
   Left member => member
   Right closed => absurd (retained (l3r26ClosingCutDiscardMember scan closed))
+
+||| A root's actual insertion excludes a classified generated birth at its
+||| current stamp. Raw uniqueness applies to the two real Insert occurrences.
+0 nativeRootRejectsClassification :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial, finalState : SystemState name key value world error} -> {trace : Transitions initial finalState} ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
+  {stamp : RegistrationGeneration name} -> (component : Component key value world error) ->
+  LocatedActionOccurrence (OInsert (generationName stamp) Root component) trace ->
+  Not (DeletedGenerationClassification name key world error value nameEq trace stamp)
+nativeRootRejectsClassification {name} {key} {world} {error} {value} nameEq keyEq {trace} unique {stamp} component root classified =
+  case l3r1ClassifiedInsertOccurrence classified of
+    (child ** _) => case cong fst (uniqueRawBirthMetadata name key world error value nameEq keyEq trace unique
+      (generationName stamp) Root (ChildOf (deletedParent classified)) component (deletedComponent classified) root child) of
+      Refl impossible
