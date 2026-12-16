@@ -1119,3 +1119,134 @@ nativeRosterShape {name} {key} {world} {error} {value} ne {right} {inputs} (MkCo
     rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
     controlPart = map (controlEntry ne births reference) controls
     birthPart = map (birthEntry ne reference) births
+
+public export
+0 catalogueAtMember : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (slots : List (GuardSlot name key world error value)) ->
+  WordCatalogEntries protocol (map slotAction slots) -> {slot : GuardSlot name key world error value} ->
+  Elem slot slots -> ActionCatalogEntries protocol (slotAction slot)
+catalogueAtMember (_ :: _) (here, _) Here = here
+catalogueAtMember (_ :: rest) (_, tail) (There later) = catalogueAtMember rest tail later
+
+private
+0 readAfterAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (before, after : List (GuardSlot name key world error value)) ->
+  (first : WordCatalogEntries protocol (map slotAction before)) -> (second : WordCatalogEntries protocol (map slotAction after)) ->
+  {slot : GuardSlot name key world error value} -> (member : Elem slot (before ++ after)) ->
+  catalogueAtMember {protocol} (before ++ after) (entriesAppend {protocol} before after first second) member =
+    either (catalogueAtMember {protocol} before first) (catalogueAtMember {protocol} after second) (readSlotAppend before member)
+readAfterAppend [] after first second member = Refl
+readAfterAppend (_ :: rest) after (here, later) second Here = Refl
+readAfterAppend (_ :: rest) after (here, later) second (There member) with (readSlotAppend rest member) proof split
+  readAfterAppend (_ :: rest) after (here, later) second (There member) | Left inside =
+    trans (readAfterAppend rest after later second member) (cong (either (catalogueAtMember rest later) (catalogueAtMember after second)) split)
+  readAfterAppend (_ :: rest) after (here, later) second (There member) | Right outside =
+    trans (readAfterAppend rest after later second member) (cong (either (catalogueAtMember rest later) (catalogueAtMember after second)) split)
+
+private
+0 readGeneratedBirthPermit : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (ne : DecEq name) -> (support : List name) ->
+  (events : List (RegistrationEvent name key world error value)) ->
+  (permits : (event : RegistrationEvent name key world error value) -> Elem event events -> List (CatalogEntry protocol (eventComponent event))) ->
+  {slot : GuardSlot name key world error value} -> (member : Elem slot (map (birthEntry ne support) events)) ->
+  (event : RegistrationEvent name key world error value ** at : Elem event events **
+    (label : slotAction slot = OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event) **
+      catalogueAtMember {protocol} (map (birthEntry ne support) events) (generatedBirthCatalog protocol ne support events permits) member =
+        replace {p = ActionCatalogEntries protocol} (sym label) (permits event at)))
+readGeneratedBirthPermit ne support (event :: rest) permits Here = (event ** Here ** Refl ** Refl)
+readGeneratedBirthPermit ne support (event :: rest) permits (There member) =
+  case readGeneratedBirthPermit ne support rest (\later, at => permits later (There at)) member of
+    (chosen ** at ** label ** exact) => (chosen ** There at ** label ** exact)
+
+||| Read the annotated birth at its exact physical slot, including its
+||| typed catalogue equation; a non-birth role cannot supply this result.
+export
+0 commonGuardBirthPermitReadback : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) ->
+  (permits : (event : RegistrationEvent name key world error value) -> Elem event (rightChronology (retainedBirthChronologies (orchestrationSlots roster))) ->
+    List (CatalogEntry protocol (eventComponent event))) -> {slot : GuardSlot name key world error value} ->
+  (member : Elem slot (commonGuardSlots ne roster)) -> (parent : name) -> (site : Nat) -> slotRole slot = RegistrationSlot parent site ->
+  (event : RegistrationEvent name key world error value ** at : Elem event (rightChronology (retainedBirthChronologies (orchestrationSlots roster))) **
+    (label : slotAction slot = OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event) **
+      catalogueAtMember {protocol} (commonGuardSlots ne roster) (commonGuardCatalogFromBirths ne roster permits) member =
+        replace {p = ActionCatalogEntries protocol} (sym label) (permits event at)))
+commonGuardBirthPermitReadback {name} {key} {world} {error} {value} ne {protocol} {right} {inputs}
+    (MkCommonGuardRoster orchestration activation) permits {slot} member parent site role =
+  pickRoot (readSlotAppend roots member) Refl
+  where
+    0 births : List (RegistrationEvent name key world error value)
+    births = rightChronology (retainedBirthChronologies orchestration)
+
+    0 support, reference : List name
+    support = orderedSupportNames (rosterSupportOrder activation)
+    reference = map (renameForward (currentNameBijection (endpointRenaming inputs))) support
+
+    0 controlRows : List (Bool, RegistrationGeneration name)
+    controlRows = referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))
+
+    0 roots, controls, born, life : List (GuardSlot name key world error value)
+    roots = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
+    controls = map (controlEntry ne births reference) controlRows
+    born = map (birthEntry ne reference) births
+    life = collectActivations support (rosterActivation activation) 0
+
+    0 rootTable : WordCatalogEntries protocol (map slotAction roots)
+    rootTable = rootCatalog protocol ne right
+    0 controlTable : WordCatalogEntries protocol (map slotAction controls)
+    controlTable = controlCatalog protocol ne births reference controlRows
+    0 birthTable : WordCatalogEntries protocol (map slotAction born)
+    birthTable = generatedBirthCatalog protocol ne reference births permits
+    0 lifeTable : WordCatalogEntries protocol (map slotAction life)
+    lifeTable = episodesCatalog protocol support (rosterActivation activation) 0
+    0 afterControl : WordCatalogEntries protocol (map slotAction (born ++ life))
+    afterControl = entriesAppend {protocol} born life birthTable lifeTable
+    0 afterRoot : WordCatalogEntries protocol (map slotAction (controls ++ born ++ life))
+    afterRoot = entriesAppend {protocol} controls (born ++ life) controlTable afterControl
+
+    0 rejectRoot : Not (the (SlotRole name) RootInputSlot = RegistrationSlot parent site)
+    rejectRoot Refl impossible
+
+    0 rejectControl : (row : (Bool, RegistrationGeneration name)) -> Not (slotRole (controlEntry ne births reference row) = RegistrationSlot parent site)
+    rejectControl (False, _) = \Refl impossible
+    rejectControl (True, _) = \Refl impossible
+
+    0 readApp : (earlier, later : List (GuardSlot name key world error value)) ->
+      (first : WordCatalogEntries protocol (map slotAction earlier)) -> (second : WordCatalogEntries protocol (map slotAction later)) ->
+      (member : Elem slot (earlier ++ later)) -> (which : Either (Elem slot earlier) (Elem slot later)) -> readSlotAppend earlier member = which ->
+      catalogueAtMember {protocol} (earlier ++ later) (entriesAppend {protocol} earlier later first second) member =
+        either (catalogueAtMember {protocol} earlier first) (catalogueAtMember {protocol} later second) which
+    readApp earlier later first second member which agrees = trans (readAfterAppend earlier later first second member)
+      (cong (either (catalogueAtMember {protocol} earlier first) (catalogueAtMember {protocol} later second)) agrees)
+
+    0 result : Type
+    result = (event : RegistrationEvent name key world error value ** at : Elem event births **
+      (label : slotAction slot = OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event) **
+        catalogueAtMember {protocol} (roots ++ controls ++ born ++ life) (entriesAppend {protocol} roots (controls ++ born ++ life) rootTable afterRoot) member =
+          replace {p = ActionCatalogEntries protocol} (sym label) (permits event at)))
+
+    0 pickBirth : (noRoot : Elem slot (controls ++ born ++ life)) -> readSlotAppend roots member = Right noRoot ->
+      (noControl : Elem slot (born ++ life)) -> readSlotAppend controls noRoot = Right noControl ->
+      (which : Either (Elem slot born) (Elem slot life)) -> readSlotAppend born noControl = which -> result
+    pickBirth noRoot rootSide noControl controlSide (Right notBirth) birthSide =
+      void (activationNotBirthRole support (rosterActivation activation) 0 notBirth parent site role)
+    pickBirth noRoot rootSide noControl controlSide (Left generated) birthSide =
+      case readGeneratedBirthPermit {protocol} ne reference births permits generated of
+        (ev ** here ** label ** exact) => (ev ** here ** label ** trans
+          (readApp roots (controls ++ born ++ life) rootTable afterRoot member (Right noRoot) rootSide)
+          (trans (readApp controls (born ++ life) controlTable afterControl noRoot (Right noControl) controlSide)
+            (trans (readApp born life birthTable lifeTable noControl (Left generated) birthSide) exact)))
+
+    0 pickControl : (noRoot : Elem slot (controls ++ born ++ life)) -> readSlotAppend roots member = Right noRoot ->
+      (which : Either (Elem slot controls) (Elem slot (born ++ life))) -> readSlotAppend controls noRoot = which -> result
+    pickControl noRoot rootSide (Left ctrl) controlSide = case sourceOfMap (controlEntry ne births reference) controlRows ctrl of
+      (row ** (_, equal)) => void (rejectControl row (trans (cong slotRole equal) role))
+    pickControl noRoot rootSide (Right noControl) controlSide =
+      pickBirth noRoot rootSide noControl controlSide (readSlotAppend born noControl) Refl
+
+    0 pickRoot : (which : Either (Elem slot roots) (Elem slot (controls ++ born ++ life))) -> readSlotAppend roots member = which -> result
+    pickRoot (Left rooted) rootSide = case sourceOfMap (MkGuardSlot RootInputSlot 0) (rootProjection ne right) rooted of
+      (_ ** (_, equal)) => void (rejectRoot (trans (cong slotRole equal) role))
+    pickRoot (Right noRoot) rootSide = pickControl noRoot rootSide (readSlotAppend controls noRoot) Refl

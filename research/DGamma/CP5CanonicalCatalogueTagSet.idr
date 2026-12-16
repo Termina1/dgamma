@@ -168,3 +168,40 @@ canonicalCatalogueIgnoresPresentation left right same = commonSortedTags
   (ascendingEntries (canonicalCatalogue left)) (ascendingEntries (canonicalCatalogue right))
   (\tag => (fst (sameTags (canonicalCatalogue right) tag) . fst (same tag) . snd (sameTags (canonicalCatalogue left) tag),
             fst (sameTags (canonicalCatalogue left) tag) . snd (same tag) . snd (sameTags (canonicalCatalogue right) tag)))
+
+||| Sorted authenticated permit tables are literally equal once their tag
+||| sets agree. Equality of the certificate proofs is not a new premise.
+export
+0 ascendingCatalogueSameTags : {key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {component : Component key value world error} ->
+  (left, right : List (CatalogEntry protocol component)) -> AscendingCatalogue left -> AscendingCatalogue right ->
+  ((tag : Nat) -> (HasCatalogueTag tag left -> HasCatalogueTag tag right, HasCatalogueTag tag right -> HasCatalogueTag tag left)) -> left = right
+ascendingCatalogueSameTags = commonSortedTags
+
+public export
+0 ActionTagsSubset : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (action : Action name key value world error) ->
+  ActionCatalogEntries protocol action -> ActionCatalogEntries protocol action -> Type
+ActionTagsSubset protocol (OInsert _ (ChildOf _) _) xs ys = (tag : Nat) -> HasCatalogueTag tag xs -> HasCatalogueTag tag ys
+ActionTagsSubset protocol _ _ _ = Unit
+
+public export
+0 WordTagsSubset : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (actions : List (Action name key value world error)) ->
+  WordCatalogEntries protocol actions -> WordCatalogEntries protocol actions -> Type
+WordTagsSubset protocol [] _ _ = Unit
+WordTagsSubset protocol (x :: xs) (a, as) (b, bs) = (ActionTagsSubset protocol x a b, WordTagsSubset protocol xs as bs)
+
+public export
+0 ActionCatalogueSorted : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (action : Action name key value world error) ->
+  ActionCatalogEntries protocol action -> Type
+ActionCatalogueSorted protocol (OInsert _ (ChildOf _) _) es = AscendingCatalogue es
+ActionCatalogueSorted protocol _ _ = Unit
+
+public export
+0 WordCatalogueSorted : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (actions : List (Action name key value world error)) ->
+  WordCatalogEntries protocol actions -> Type
+WordCatalogueSorted protocol [] _ = Unit
+WordCatalogueSorted protocol (x :: xs) (e, es) = (ActionCatalogueSorted protocol x e, WordCatalogueSorted protocol xs es)

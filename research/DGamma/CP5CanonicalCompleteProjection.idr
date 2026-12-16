@@ -360,4 +360,3 @@ pairedReducedClassProjection {name} {key} {world} {error} {value} ne ke protocol
           (cong (map (renamedInputLabel (tapeNameBijection tapeMap) want) . map snd) (dropInvalidNativeClass ne (reducedTrace reductionL) want invalid))
           (sym (cong (map snd) (dropInvalidNativeClass ne (reducedTrace reductionR) (renamedInputClass (tapeNameBijection tapeMap) want)
             (\renamed => invalid (classUnrenameValidity (tapeNameBijection tapeMap) want renamed)))))
-

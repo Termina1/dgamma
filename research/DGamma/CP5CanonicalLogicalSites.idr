@@ -1,5 +1,9 @@
 module DGamma.CP5CanonicalLogicalSites
 
+import DGamma.Calculus
+import DGamma.CP3
+import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalInterleavingDecode
 import DGamma.CP5CanonicalPhysicalClasses
 import DGamma.CP5CanonicalStableSlots
@@ -191,3 +195,40 @@ export
   WordSite i xs x -> WordSite i xs y -> x = y
 wordSiteItemUnique WordSiteHere WordSiteHere = Refl
 wordSiteItemUnique (WordSiteLater first) (WordSiteLater second) = wordSiteItemUnique first second
+
+export
+0 siteSlotLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {slots : List (GuardSlot name key world error value)} -> {x : GuardSlot name key world error value} -> {i : Nat} ->
+  WordSite i slots x -> slotAt slots i = Just x
+siteSlotLookup WordSiteHere = Refl
+siteSlotLookup (WordSiteLater later) = siteSlotLookup later
+
+private
+0 readCatalogueAtSite : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {slots : List (GuardSlot name key world error value)} ->
+  (catalogue : WordCatalogEntries protocol (map slotAction slots)) -> {i : Nat} -> {row : GuardSlot name key world error value} ->
+  (site : WordSite i slots row) ->
+  readSlotCatalog {protocol} slots catalogue i (siteSlotLookup site) = catalogueAtMember {protocol} slots catalogue (siteInWord site)
+readCatalogueAtSite (current, _) WordSiteHere = Refl
+readCatalogueAtSite (_, tail) (WordSiteLater later) = readCatalogueAtSite tail later
+
+export
+0 indexedCatalogueAtSite : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
+  (rest : List (GuardSlot name key world error value)) -> (catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))) ->
+  {i : Nat} -> {row : GuardSlot name key world error value} -> (site : WordSite i (first :: rest) row) ->
+  replace {p = ActionCatalogEntries protocol} (slotLabelPresent first rest i row (siteSlotLookup site))
+    (catalogueAtID protocol first rest catalogue i) = catalogueAtMember {protocol} (first :: rest) catalogue (siteInWord site)
+indexedCatalogueAtSite {name} {key} {world} {error} {value} protocol first rest catalogue {i} {row} site =
+  trans (cong (\entry => replace {p = ActionCatalogEntries protocol} (slotLabelPresent first rest i row (siteSlotLookup site)) entry)
+    (cutWrite (Just row) (siteSlotLookup site))) (trans
+      (cancelCast (slotLabelPresent first rest i row (siteSlotLookup site)) (readSlotCatalog {protocol} (first :: rest) catalogue i (siteSlotLookup site)))
+      (readCatalogueAtSite {protocol} catalogue site))
+  where
+    0 cutWrite : (seen : Maybe (GuardSlot name key world error value)) -> (witness : slotAt (first :: rest) i = seen) ->
+      catalogueAtID protocol first rest catalogue i = catalogueAtCut protocol first rest catalogue i seen witness
+    cutWrite _ Refl = Refl
+
+    0 cancelCast : {a, b : Action name key value world error} -> (same : a = b) -> (entries : ActionCatalogEntries protocol b) ->
+      replace {p = ActionCatalogEntries protocol} same (replace {p = ActionCatalogEntries protocol} (sym same) entries) = entries
+    cancelCast Refl entries = Refl

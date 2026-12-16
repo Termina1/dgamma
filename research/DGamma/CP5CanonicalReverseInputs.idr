@@ -3,6 +3,7 @@ module DGamma.CP5CanonicalReverseInputs
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5NativeEpisodeAlignment
 import Decidable.Equality
@@ -190,3 +191,27 @@ public export
   NativeEpisodeInputs protocol (reverseOrchestrationInputs inputs)
 reverseEpisodeInputs (MkSameOrchestrationModuloGenerated _ _ _ _ _) (MkNativeEpisodeInputs left right freshL freshR controls) =
   MkNativeEpisodeInputs right left freshR freshL (reversePairedControls controls)
+
+export
+0 reverseMatchedRegistration : {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) -> {a, b : RegistrationEvent name key world error value} ->
+  RegistrationEventMatch (generatedGenerationBijection inputs) a b ->
+  RegistrationEventMatch (generatedGenerationBijection (reverseOrchestrationInputs inputs)) b a
+reverseMatchedRegistration (MkSameOrchestrationModuloGenerated rho _ _ _ _) {a} {b} matched = inverseRegistrationEventMatch rho a b matched
+
+export
+0 reverseEpisodeLeftReplay : {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) -> (cap : NativeEpisodeInputs protocol inputs) ->
+  nativeLeftReplay (reverseEpisodeInputs inputs cap) = nativeRightReplay cap
+reverseEpisodeLeftReplay (MkSameOrchestrationModuloGenerated _ _ _ _ _) (MkNativeEpisodeInputs _ _ _ _ _) = Refl
+
+export
+0 reverseEpisodeRightReplay : {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) -> (cap : NativeEpisodeInputs protocol inputs) ->
+  nativeRightReplay (reverseEpisodeInputs inputs cap) = nativeLeftReplay cap
+reverseEpisodeRightReplay (MkSameOrchestrationModuloGenerated _ _ _ _ _) (MkNativeEpisodeInputs _ _ _ _ _) = Refl
