@@ -641,3 +641,19 @@ export
     (certifiedTrace (controlExecution False)) (certifiedTrace (controlExecution True)) history names)
 controlConfluenceImpossible protocol history names result =
   case exactRenamedAmbient (finalEndpointsEquivalent result) of Refl impossible
+
+||| The substantive Definition-60 commutation in this example is independent
+||| of what the parent calls to register/retire. Even a guarded registry map
+||| (including all birth and retirement guards) commutes exactly with a map
+||| of the ambient bit. These lifts also close under composition in their own
+||| factors, so the argument covers all generated monoid elements, not just
+||| callbacks at the two observed worlds.
+export
+0 registryAndBitCommute : {registry : Type} ->
+  (changeRegistry : registry -> Maybe registry) -> (changeBit : Bool -> Bool) ->
+  (bit : Bool) -> (state : registry) ->
+  ((changeRegistry state >>= \next => Just (changeBit bit, next)) =
+   (Just (changeBit bit) >>= \nextBit => map (\newRegistry => (nextBit, newRegistry)) (changeRegistry state)))
+registryAndBitCommute changeRegistry changeBit bit state with (changeRegistry state)
+  registryAndBitCommute changeRegistry changeBit bit state | Nothing = Refl
+  registryAndBitCommute changeRegistry changeBit bit state | Just next = Refl
