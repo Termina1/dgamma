@@ -31,3 +31,4 @@ PROVED selectOperationalCanonicalPermutationSpike: derives bilateral support mat
 PROVED canonicalSchedulesConvergeSpike: composes the licensed local diamonds and the co-renamed lockstep episode laws to derive both canonical endpoint observations; the native episode denotations and local laws are explicit inputs, not extracted here.
 
 PROVED sortClosingFreeTraceSpike: ranked local progress yields a total checked sort, transporting replay, endpoint, input placement, and registration accounting; strategy production is not proved.
+PROVED replayedCanonicalToOriginalEndpointSpike: compose original effects and controls through canonical replay, using exact discarded-generation certificates for vestigial omissions and explicit birth metadata alignment for childful pairs.

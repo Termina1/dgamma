@@ -14,9 +14,12 @@ import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceCanonicalSortSpike
+import DGamma.CP5L3R1InertEndpoint
+import DGamma.CP5L3R5CleanInactiveRelated
 import Data.List
 import Data.List.Elem
 import Data.Nat
+import Data.Maybe
 import Decidable.Equality
 
 %hide Data.List.index
@@ -2693,49 +2696,6 @@ replayedCanonicalOuterTableSpike nameEq keyEq leftEndpoint replayed
             (tablesExact rightEndpoint
               (renameForward currentRenaming selected))))))
 
-||| Corrected O21 boundary.  Scanner classifications remain indexed by the two
-||| original canonical schedules, while operational convergence may pass through
-||| a noncanonical target actor order.  The source→replay correspondence,
-||| relational endpoint quotient, and exact replay→right bridge expose every
-||| composition step instead of pretending the replay is another left
-||| `CanonicalSchedule`.
-public export
-0 replayedCanonicalToOriginalEndpointSpike :
-  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
-  (protocol : RegistrationProtocol key value world error) ->
-  {initial, leftFinal, rightFinal, replayedLeftFinal :
-    SystemState name key value world error} ->
-  (leftTrace : Transitions initial leftFinal) ->
-  (rightTrace : Transitions initial rightFinal) ->
-  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace
-    rightTrace) ->
-  (leftCapital : IndependentCanonicalSchedule name key world error value protocol
-    nameEq keyEq leftTrace) ->
-  (rightCapital : IndependentCanonicalSchedule name key world error value protocol
-    nameEq keyEq rightTrace) ->
-  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->
-  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->
-  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq
-    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->
-  AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq
-    leftTrace rightTrace sameInputs leftCapital rightCapital ->
-  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->
-  RelationalReplayCorrespondence name key world error value
-    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace ->
-  RelationalReplayEndpoint name key world error value nameEq keyEq
-    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal ->
-  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world
-    error value (canonicalTrace (canonicalSchedule leftCapital))
-      replayedLeftTrace) ->
-  ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq
-    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace
-      replayedOccurrences rightCapital ->
-  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq
-    keyEq (generatedRegistrationTree sameInputs)
-    (currentNameBijection (endpointRenaming sameInputs))
-replayedCanonicalToOriginalEndpointSpike =
-  ?replayedCanonicalToOriginalEndpointSpike_rhs
-
 ||| Exact live-environment projection of the observed L-Begin scanner update.
 0 registrationBeginLiveObserved :
   (name, key, world, error : Type) -> (value : key -> Type) -> (nameEq : DecEq name) ->
@@ -3519,3 +3479,337 @@ acceptedSupportedGeneratedRightCoverage name key world error value nameEq keyEq 
         (replace {p = \owner => LocatedActionOccurrence (OInsert selected owner (fiberComponent fiber)) right} parentExact
           (rawMetadataBirthAtPrefix name key world error value nameEq keyEq right right NoTransitions
             (currentBirthTraceAppendEmpty name key world error value right) aligned empty selected fiber found)))
+
+||| Replay only compares surviving entries. If two original entries at mapped
+||| names were both withdrawn but at least one still has a child, Lemma 57
+||| cannot excuse the pair: the original registrations must have matching
+||| components and parent names under the Lemma 56 bijection. This contract
+||| concerns exact original birth occurrences, not endpoint control equality.
+public export
+0 ClosingBirthMetadataAligned :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (renaming : NameBijection name) ->
+  {initial, leftFinal, rightFinal : SystemState name key value world error} ->
+  (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
+  (leftDeleted, rightDeleted : List (RegistrationGeneration name)) -> Type
+ClosingBirthMetadataAligned {name} {key} {world} {error} {value}
+  nameEq renaming {leftFinal} {rightFinal} left right leftDeleted rightDeleted =
+  (actor, leftParent, rightParent : name) ->
+  (leftComponent, rightComponent : Component key value world error) ->
+  (leftBirth : LocatedGeneratedRegistration actor leftParent leftComponent left) ->
+  (rightBirth : LocatedGeneratedRegistration (renameForward renaming actor)
+    rightParent rightComponent right) ->
+  Elem (registrationGeneration leftBirth) leftDeleted ->
+  Elem (registrationGeneration rightBirth) rightDeleted ->
+  (leftFiber, rightFiber : Fiber name key value world error) ->
+  lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = Just leftFiber ->
+  lookupFiber {name} {key} {world} {error} {value} @{nameEq} (renameForward renaming actor)
+    (registry rightFinal) = Just rightFiber ->
+  Either (hasChild {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = True)
+    (hasChild {name} {key} {world} {error} {value} @{nameEq} (renameForward renaming actor)
+      (registry rightFinal) = True) ->
+  (renameForward renaming leftParent = rightParent, leftComponent = rightComponent)
+
+0 closingRegistrationAction :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, finalState : SystemState name key value world error} ->
+  {trace : Transitions initial finalState} ->
+  {actor, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedGeneratedRegistration actor parent component trace) ->
+  (occurrence : LocatedActionOccurrence (OInsert actor (ChildOf parent) component) trace **
+    locatedRegistrationGeneration occurrence = registrationGeneration birth)
+closingRegistrationAction (MkLocatedGeneratedRegistration before afterState pre edge post exact split) =
+  (MkLocatedActionOccurrence before afterState pre edge post exact split ** Refl)
+
+||| Follow a withdrawn original birth to the actual original endpoint row.
+||| Uniqueness is local to this trace, and the current stamp comes from the
+||| accepted scanner rather than from canonical absence.
+0 closingRegistrationReadback :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial, finalState : SystemState name key value world error} ->
+  (trace : Transitions initial finalState) ->
+  AlignedTransitions name key world error value nameEq keyEq trace ->
+  bindings (registry initial) = [] ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
+  (actor, parent : name) -> (component : Component key value world error) ->
+  (birth : LocatedGeneratedRegistration actor parent component trace) ->
+  {current : RegistrationGeneration name} ->
+  (authenticated : CurrentGenerationBirth name key world error value trace actor current) ->
+  (fiber : Fiber name key value world error) ->
+  lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry finalState) = Just fiber ->
+  (current = registrationGeneration birth,
+   (ChildOf parent, component) = (fiberParent fiber, fiberComponent fiber))
+closingRegistrationReadback {name} {key} {world} {error} {value} nameEq keyEq
+  trace aligned empty unique actor parent component birth authenticated fiber found =
+    case closingRegistrationAction birth of
+      (occurrence ** stamp) =>
+        (trans (currentBirthStampExact authenticated)
+          (trans (cong (MkRegistrationGeneration actor)
+            (uniqueInsertionPosition unique actor (currentBirthParent authenticated) (ChildOf parent)
+              (currentBirthComponent authenticated) component (currentLocatedBirth authenticated) occurrence)) stamp),
+         uniqueRawBirthMetadata name key world error value nameEq keyEq trace unique
+           actor (ChildOf parent) (fiberParent fiber) component (fiberComponent fiber) occurrence
+           (rawMetadataBirthAtPrefix name key world error value nameEq keyEq trace trace NoTransitions
+             (currentBirthTraceAppendEmpty name key world error value trace) aligned empty actor fiber found))
+
+||| Corrected O21 boundary.  Scanner classifications remain indexed by the two
+||| original canonical schedules, while operational convergence may pass through
+||| a noncanonical target actor order.  The source→replay correspondence,
+||| relational endpoint quotient, and exact replay→right bridge expose every
+||| composition step instead of pretending the replay is another left
+||| `CanonicalSchedule`.
+public export
+0 replayedCanonicalToOriginalEndpointSpike :
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, leftFinal, rightFinal, replayedLeftFinal :
+    SystemState name key value world error} ->
+  (leftTrace : Transitions initial leftFinal) ->
+  (rightTrace : Transitions initial rightFinal) ->
+  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace
+    rightTrace) ->
+  (leftCapital : IndependentCanonicalSchedule name key world error value protocol
+    nameEq keyEq leftTrace) ->
+  (rightCapital : IndependentCanonicalSchedule name key world error value protocol
+    nameEq keyEq rightTrace) ->
+  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->
+  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->
+  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq
+    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->
+  AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq
+    leftTrace rightTrace sameInputs leftCapital rightCapital ->
+  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->
+  RelationalReplayCorrespondence name key world error value
+    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace ->
+  RelationalReplayEndpoint name key world error value nameEq keyEq
+    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal ->
+  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world
+    error value (canonicalTrace (canonicalSchedule leftCapital))
+      replayedLeftTrace) ->
+  ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq
+    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace
+      replayedOccurrences rightCapital ->
+  (0 closingAligned : ClosingBirthMetadataAligned nameEq (expectedBridgeBijection sameInputs)
+    leftTrace rightTrace
+    (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule leftCapital)))
+    (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule rightCapital)))) ->
+  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq
+    keyEq (generatedRegistrationTree sameInputs)
+    (currentNameBijection (endpointRenaming sameInputs))
+replayedCanonicalToOriginalEndpointSpike {name} {key} {world} {error} {value}
+  nameEq keyEq protocol {initial} {leftFinal} {rightFinal} {replayedLeftFinal}
+  leftTrace rightTrace sameInputs leftCapital rightCapital leftUnique rightUnique
+  generatedMatched scanner replayedTrace correspondence replay occurrences bridge closingAligned =
+    MkSystemEquivalentByRenamingModuloVestigial
+      (replayedCanonicalOuterAmbientSpike nameEq keyEq
+        (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule leftCapital))) (replayedEffects replay)
+        (replayBridgeAmbient bridge) (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule rightCapital))))
+      (replayedCanonicalOuterTableSpike nameEq keyEq
+        (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule leftCapital))) (replayedEffects replay) (expectedBridgeBijection sameInputs)
+        (replayBridgeTables bridge) (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule rightCapital))))
+      (\actor => choose actor (isElem @{nameEq} actor
+        (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule leftCapital))))
+        (isElem @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule rightCapital)))))
+  where
+    0 absentPair : (actor : name) -> lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor
+      (registry leftFinal) = Nothing ->
+      lookupFiber {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal) = Nothing -> EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+      (generatedRegistrationTree sameInputs) (expectedBridgeBijection sameInputs) actor
+    absentPair actor absentL absentR = MkEndpointFiberRelatedModuloVestigial
+      (Left (renamedAbsentFromEqualitiesSpike (expectedBridgeBijection sameInputs) absentL absentR))
+
+    0 leftOnlyPresent : (actor : name) -> (fiber : Fiber name key value world error) ->
+      lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = Just fiber ->
+        lookupFiber {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal) = Nothing -> EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+      (generatedRegistrationTree sameInputs) (expectedBridgeBijection sameInputs) actor
+    leftOnlyPresent actor fiber found absent =
+      case acceptedLeftEndpointCurrent name key world error value nameEq keyEq leftTrace rightTrace (generatedGenerationBijection sameInputs) (generatedRegistrationTree sameInputs)
+        (replayAligned (chainReplayCapital (capitalPremises leftCapital)))
+          (replayInitialEmpty (chainReplayCapital (capitalPremises leftCapital))) actor fiber found of
+        (generation ** current) =>
+          case leftCurrentGenerationMapped (endpointRenaming sameInputs) actor generation current of
+            Left vestigial => MkEndpointFiberRelatedModuloVestigial (Right (Left (vestigial, absent)))
+            Right (other ** (_, otherCurrent)) =>
+              case acceptedRightCurrentFiber name key world error value nameEq keyEq leftTrace rightTrace (generatedGenerationBijection sameInputs) (generatedRegistrationTree sameInputs)
+                (replayAligned (chainReplayCapital (capitalPremises rightCapital))) (renameForward (expectedBridgeBijection sameInputs) actor) other otherCurrent of
+                (_ ** otherFound) => absurd (nothingIsNotJust (trans (sym absent) otherFound))
+
+    0 rightOnlyPresent : (actor : name) -> (fiber : Fiber name key value world error) ->
+      lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = Nothing ->
+        lookupFiber {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal) = Just fiber -> EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+      (generatedRegistrationTree sameInputs) (expectedBridgeBijection sameInputs) actor
+    rightOnlyPresent actor fiber absent found =
+      case acceptedRightEndpointCurrent name key world error value nameEq keyEq leftTrace rightTrace (generatedGenerationBijection sameInputs) (generatedRegistrationTree sameInputs)
+        (replayAligned (chainReplayCapital (capitalPremises rightCapital)))
+          (replayInitialEmpty (chainReplayCapital (capitalPremises rightCapital))) (renameForward (expectedBridgeBijection sameInputs) actor) fiber found of
+        (generation ** current) =>
+          case rightCurrentGenerationMapped (endpointRenaming sameInputs) (renameForward (expectedBridgeBijection sameInputs) actor) generation current of
+            Left vestigial => MkEndpointFiberRelatedModuloVestigial (Right (Right (Left (absent, vestigial))))
+            Right (other ** (_, otherCurrent)) =>
+              case acceptedLeftCurrentFiber name key world error value nameEq keyEq leftTrace rightTrace (generatedGenerationBijection sameInputs) (generatedRegistrationTree sameInputs)
+                (replayAligned (chainReplayCapital (capitalPremises leftCapital))) (renameBackward (expectedBridgeBijection sameInputs) (renameForward (expectedBridgeBijection sameInputs) actor)) other otherCurrent of
+                (otherFiber ** otherFound) => absurd (nothingIsNotJust (trans (sym absent)
+                  (replace {p = \at => lookupFiber {name} {key} {world} {error} {value} @{nameEq} at
+                    (registry leftFinal) = Just otherFiber}
+                    (renameLeftInverse (expectedBridgeBijection sameInputs) actor) otherFound)))
+
+    0 bothPresent : (actor : name) ->
+      Elem actor (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule leftCapital))) ->
+      Elem (renameForward (expectedBridgeBijection sameInputs) actor)
+        (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule rightCapital))) ->
+      (lf, rf : Fiber name key value world error) -> (foundL : lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = Just lf) -> (foundR : lookupFiber {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal) = Just rf) ->
+      retired lf = True -> retired rf = True ->
+      installed (fiberLifecycle lf) = False -> installed (fiberLifecycle rf) = False ->
+      bindings (ownedValues (fiberTable lf)) = [] -> bindings (ownedValues (fiberTable rf)) = [] ->
+      EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+      (generatedRegistrationTree sameInputs) (expectedBridgeBijection sameInputs) actor
+    bothPresent actor inL inR lf rf foundL foundR retiredL retiredR inactiveL inactiveR emptyL emptyR =
+      case endpointNameHasWithdrawnGeneration (canonicalEndpoint (canonicalSchedule leftCapital)) actor inL of
+        (ordinalL ** memberL) =>
+          case endpointNameHasWithdrawnGeneration (canonicalEndpoint (canonicalSchedule rightCapital)) (renameForward (expectedBridgeBijection sameInputs) actor) inR of
+            (ordinalR ** memberR) =>
+              classify ordinalL ordinalR memberL memberR
+                (hasChild {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal))
+                  (hasChild {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal))
+                Refl Refl
+      where
+        0 cleanL : fiberLifecycle lf = Inactive Nothing
+        cleanL = l3r1WithdrawnFiberCleanInactive nameEq leftFinal (replayNoFailure (chainReplayCapital (capitalPremises leftCapital)))
+          actor lf foundL inactiveL
+
+        0 cleanR : fiberLifecycle rf = Inactive Nothing
+        cleanR = l3r1WithdrawnFiberCleanInactive nameEq rightFinal (replayNoFailure (chainReplayCapital (capitalPremises rightCapital)))
+          (renameForward (expectedBridgeBijection sameInputs) actor) rf foundR inactiveR
+
+        0 finish : (ordinalL, ordinalR : Nat) ->
+          (memberL : Elem (MkRegistrationGeneration actor ordinalL)
+            (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule leftCapital)))) ->
+          (memberR : Elem (MkRegistrationGeneration
+            (renameForward (expectedBridgeBijection sameInputs) actor) ordinalR) (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule rightCapital)))) ->
+          Either (hasChild {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = False,
+            hasChild {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal) = False)
+            (Either (hasChild {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = True)
+              (hasChild {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal) = True)) ->
+          EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+            (generatedRegistrationTree sameInputs) (expectedBridgeBijection sameInputs) actor
+        finish ordinalL ordinalR memberL memberR children =
+          case ( leftDeletedClosingClassification scanner (MkRegistrationGeneration actor ordinalL) memberL
+               , rightDeletedClosingClassification scanner
+                   (MkRegistrationGeneration (renameForward (expectedBridgeBijection sameInputs) actor) ordinalR) memberR
+               ) of
+            (MkDeletedGenerationClassification parentL componentL birthL stampL _,
+             MkDeletedGenerationClassification parentR componentR birthR stampR _) =>
+              case ( acceptedLeftEndpointCurrent name key world error value nameEq keyEq
+                       leftTrace rightTrace (generatedGenerationBijection sameInputs) (generatedRegistrationTree sameInputs)
+                       (replayAligned (chainReplayCapital (capitalPremises leftCapital)))
+                       (replayInitialEmpty (chainReplayCapital (capitalPremises leftCapital))) actor lf foundL
+                   , acceptedRightEndpointCurrent name key world error value nameEq keyEq
+                       leftTrace rightTrace (generatedGenerationBijection sameInputs) (generatedRegistrationTree sameInputs)
+                       (replayAligned (chainReplayCapital (capitalPremises rightCapital)))
+                       (replayInitialEmpty (chainReplayCapital (capitalPremises rightCapital)))
+                       (renameForward (expectedBridgeBijection sameInputs) actor) rf foundR
+                   ) of
+                ((currentL ** readL), (currentR ** readR)) =>
+                  case ( closingRegistrationReadback nameEq keyEq leftTrace
+                           (replayAligned (chainReplayCapital (capitalPremises leftCapital)))
+                           (replayInitialEmpty (chainReplayCapital (capitalPremises leftCapital)))
+                           leftUnique actor parentL componentL birthL
+                           (acceptedLeftCurrentBirth name key world error value nameEq leftTrace rightTrace
+                             (generatedGenerationBijection sameInputs) (generatedRegistrationTree sameInputs)
+                             actor currentL readL) lf foundL
+                       , closingRegistrationReadback nameEq keyEq rightTrace
+                           (replayAligned (chainReplayCapital (capitalPremises rightCapital)))
+                           (replayInitialEmpty (chainReplayCapital (capitalPremises rightCapital)))
+                           rightUnique (renameForward (expectedBridgeBijection sameInputs) actor) parentR componentR birthR
+                           (acceptedRightCurrentBirth name key world error value nameEq leftTrace rightTrace
+                             (generatedGenerationBijection sameInputs) (generatedRegistrationTree sameInputs)
+                             (renameForward (expectedBridgeBijection sameInputs) actor) currentR readR) rf foundR
+                       ) of
+                    ((birthOfL, metadataL), (birthOfR, metadataR)) => case children of
+                      Left (noChildL, noChildR) =>
+                        MkEndpointFiberRelatedModuloVestigial (Right (Right (Right
+                          ( MkVestigialEndpointGeneration (MkRegistrationGeneration actor ordinalL)
+                              (trans readL (cong Just (trans birthOfL stampL)))
+                              (leftWithdrawnInAcceptedScanner scanner (MkRegistrationGeneration actor ordinalL) memberL)
+                              lf foundL retiredL cleanL emptyL noChildL
+                              (l3r1WithdrawnFiberUnsupported name key world error value nameEq keyEq
+                                leftFinal actor lf foundL retiredL)
+                          , MkVestigialEndpointGeneration
+                              (MkRegistrationGeneration (renameForward (expectedBridgeBijection sameInputs) actor) ordinalR)
+                              (trans readR (cong Just (trans birthOfR stampR)))
+                              (rightWithdrawnInAcceptedScanner scanner
+                                (MkRegistrationGeneration (renameForward (expectedBridgeBijection sameInputs) actor) ordinalR) memberR)
+                              rf foundR retiredR cleanR emptyR noChildR
+                              (l3r1WithdrawnFiberUnsupported name key world error value nameEq keyEq
+                                rightFinal (renameForward (expectedBridgeBijection sameInputs) actor) rf foundR retiredR)
+                          ))))
+                      Right child => case closingAligned actor parentL parentR componentL componentR birthL birthR
+                        (replace {p = \generation => Elem generation
+                          (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule leftCapital)))} (sym stampL) memberL)
+                        (replace {p = \generation => Elem generation
+                          (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule rightCapital)))} (sym stampR) memberR)
+                        lf rf foundL foundR child of
+                          (parents, components) => MkEndpointFiberRelatedModuloVestigial (Left
+                            (replace {p = \rows => MaybeFiberRelatedBy (expectedBridgeBijection sameInputs) (fst rows) (snd rows)}
+                              (sym (cong2 (,) foundL foundR))
+                              (RenamedPresent (l3r5CleanInactiveRelated (expectedBridgeBijection sameInputs) lf rf
+                                (trans (sym (cong snd metadataL)) (trans components (cong snd metadataR)))
+                                (replace {p = \pair => ParentRelatedBy (expectedBridgeBijection sameInputs) (fst pair) (snd pair)}
+                                  (cong2 (,) (cong fst metadataL) (cong fst metadataR)) (ChildrenRelated parents))
+                                (trans retiredL (sym retiredR)) cleanL cleanR))))
+
+        0 classify : (ordinalL, ordinalR : Nat) ->
+          Elem (MkRegistrationGeneration actor ordinalL)
+            (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule leftCapital))) ->
+          Elem (MkRegistrationGeneration
+            (renameForward (expectedBridgeBijection sameInputs) actor) ordinalR) (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule rightCapital))) ->
+          (childL, childR : Bool) ->
+          hasChild {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = childL ->
+          hasChild {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal) = childR -> EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+            (generatedRegistrationTree sameInputs) (expectedBridgeBijection sameInputs) actor
+        classify l r inLeft inRight True _ childL _ = finish l r inLeft inRight (Right (Left childL))
+        classify l r inLeft inRight False True _ childR = finish l r inLeft inRight (Right (Right childR))
+        classify l r inLeft inRight False False childL childR = finish l r inLeft inRight (Left (childL, childR))
+
+    0 choose : (actor : name) ->
+      Dec (Elem actor (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule leftCapital)))) ->
+      Dec (Elem (renameForward (expectedBridgeBijection sameInputs) actor)
+        (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule rightCapital)))) -> EndpointFiberRelatedModuloVestigial name key world error value nameEq keyEq
+      (generatedRegistrationTree sameInputs) (expectedBridgeBijection sameInputs) actor
+    choose actor (No outsideL) (No outsideR) = MkEndpointFiberRelatedModuloVestigial (Left
+      (replayedCanonicalOuterControlOutsideSpike nameEq (expectedBridgeBijection sameInputs)
+        (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule leftCapital))) (endpointWithdrawnNames (canonicalEndpoint (canonicalSchedule rightCapital)))
+        (endpointControlsOutside (canonicalEndpoint (canonicalSchedule leftCapital))) (replayedControls replay)
+        (replayBridgeControls bridge) (endpointControlsOutside (canonicalEndpoint (canonicalSchedule rightCapital))) actor outsideL outsideR))
+    choose actor (Yes inL) (No outsideR) =
+      case endpointNamesWithdrawn (canonicalEndpoint (canonicalSchedule leftCapital)) actor inL of
+        NameAlreadyAbsent absentL canonicalAbsent => absentPair actor absentL (rightMissing canonicalAbsent)
+        VestigialNameWithdrawn fiber found _ _ _ canonicalAbsent =>
+          leftOnlyPresent actor fiber found (rightMissing canonicalAbsent)
+      where
+        0 rightMissing : lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor
+          (registry (canonicalFinal (canonicalSchedule leftCapital))) =
+          Nothing -> lookupFiber {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry rightFinal) = Nothing
+        rightMissing absent = outerRightAbsentFromLeftCanonicalAbsentSpike (expectedBridgeBijection sameInputs) absent
+          (controlPointwise (replayedControls replay) actor) (replayBridgeControls bridge actor)
+          (endpointControlsOutside (canonicalEndpoint (canonicalSchedule rightCapital)) (renameForward (expectedBridgeBijection sameInputs) actor) outsideR)
+    choose actor (No outsideL) (Yes inR) =
+      case endpointNamesWithdrawn (canonicalEndpoint (canonicalSchedule rightCapital)) (renameForward (expectedBridgeBijection sameInputs) actor) inR of
+        NameAlreadyAbsent absentR canonicalAbsent => absentPair actor (leftMissing canonicalAbsent) absentR
+        VestigialNameWithdrawn fiber found _ _ _ canonicalAbsent =>
+          rightOnlyPresent actor fiber (leftMissing canonicalAbsent) found
+      where
+        0 leftMissing : lookupFiber {name} {key} {world} {error} {value} @{nameEq} (renameForward (expectedBridgeBijection sameInputs) actor) (registry (canonicalFinal (canonicalSchedule rightCapital))) =
+          Nothing -> lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry leftFinal) = Nothing
+        leftMissing absent = outerLeftAbsentFromRightCanonicalAbsentSpike (expectedBridgeBijection sameInputs) absent
+          (replayBridgeControls bridge actor) (controlPointwise (replayedControls replay) actor)
+          (endpointControlsOutside (canonicalEndpoint (canonicalSchedule leftCapital)) actor outsideL)
+    choose actor (Yes inL) (Yes inR) =
+      case (endpointNamesWithdrawn (canonicalEndpoint (canonicalSchedule leftCapital)) actor inL, endpointNamesWithdrawn (canonicalEndpoint (canonicalSchedule rightCapital)) (renameForward (expectedBridgeBijection sameInputs) actor) inR) of
+        (NameAlreadyAbsent absentL _, NameAlreadyAbsent absentR _) => absentPair actor absentL absentR
+        (VestigialNameWithdrawn lf foundL _ _ _ _, NameAlreadyAbsent absentR _) => leftOnlyPresent actor lf foundL absentR
+        (NameAlreadyAbsent absentL _, VestigialNameWithdrawn rf foundR _ _ _ _) => rightOnlyPresent actor rf absentL foundR
+        (VestigialNameWithdrawn lf foundL retiredL inactiveL emptyL _,
+         VestigialNameWithdrawn rf foundR retiredR inactiveR emptyR _) =>
+           bothPresent actor inL inR lf rf foundL foundR retiredL retiredR inactiveL inactiveR emptyL emptyR

@@ -621,11 +621,15 @@ public export
       rightCapital matching} ->
   CanonicalConvergenceResult name key world error value protocol nameEq keyEq
     leftTrace rightTrace sameInputs leftCapital rightCapital operational ->
+  (0 closingAligned : ClosingBirthMetadataAligned nameEq (expectedBridgeBijection sameInputs)
+    leftTrace rightTrace
+    (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule leftCapital)))
+    (endpointWithdrawnGenerations (canonicalEndpoint (canonicalSchedule rightCapital)))) ->
   SystemEquivalentByRenamingModuloVestigial name key world error value nameEq
     keyEq (generatedRegistrationTree sameInputs)
     (currentNameBijection (endpointRenaming sameInputs))
 originalEndpointsConvergeSpike nameEq keyEq protocol leftTrace rightTrace
-  sameInputs leftCapital rightCapital leftUnique rightUnique leftRightGeneratedMatched convergence =
+  sameInputs leftCapital rightCapital leftUnique rightUnique leftRightGeneratedMatched convergence closingAligned =
     replayedCanonicalToOriginalEndpointSpike nameEq keyEq protocol leftTrace
       rightTrace sameInputs leftCapital rightCapital leftUnique rightUnique leftRightGeneratedMatched
       (acceptedDeletionScannerCapitalSpike nameEq keyEq protocol leftTrace
@@ -634,7 +638,7 @@ originalEndpointsConvergeSpike nameEq keyEq protocol leftTrace rightTrace
       (permutationReplayCorrespondence (permutedLeftExecution convergence))
       (composedPermutationEndpoint (permutedLeftExecution convergence))
       (permutationOccurrenceCorrespondence (permutedLeftExecution convergence))
-      (convergenceBridge convergence)
+      (convergenceBridge convergence) closingAligned
 
 ||| Once the two schedules and exact original endpoint bridge are available,
 ||| the accepted result is direct constructor assembly.
