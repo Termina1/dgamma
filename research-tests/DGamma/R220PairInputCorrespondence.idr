@@ -192,3 +192,7 @@ export
 0 pairReferenceBirthScan : rightChronology (o20AcceptedChronologyPairing pairNames pairAB pairBA
   (generatedGenerationBijection pairInputs) (generatedRegistrationTree pairInputs)) = pairRightBirths
 pairReferenceBirthScan = Refl
+
+export
+0 pairEndpointNamesIdentity : currentNameBijection (endpointRenaming pairInputs) = identityNameBijection
+pairEndpointNamesIdentity = Refl
