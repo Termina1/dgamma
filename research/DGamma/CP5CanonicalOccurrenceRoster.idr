@@ -94,7 +94,7 @@ controlParent ne stamp (event :: tail) = case decEq @{ne} (generationName stamp)
     No _ => controlParent ne stamp tail
     Yes _ => Just (eventParent event)
 
-private
+public export
 0 collectActivations : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} ->
@@ -108,13 +108,13 @@ collectActivations {inputs} (actor :: tail) physical position =
       (componentProgram (activationComponent (physical actor Here)))) ++
   collectActivations tail (\other, later => physical other (There later)) (S position)
 
-private
+public export
 birthEntry : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   List name -> RegistrationEvent name key world error value -> GuardSlot name key world error value
 birthEntry ne ordered event = MkGuardSlot (RegistrationSlot (eventParent event) (eventChildPosition event))
   (S (supportPosition ne (eventParent event) ordered)) (OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event))
 
-private
+public export
 controlEntry : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   List (RegistrationEvent name key world error value) -> List name -> (Bool, RegistrationGeneration name) -> GuardSlot name key world error value
 controlEntry {name} {key} {world} {error} {value} ne available ordered (kind, stamp) = MkGuardSlot GeneratedControlSlot
@@ -127,7 +127,7 @@ controlEntry {name} {key} {world} {error} {value} ne available ordered (kind, st
 ||| namespace. Only root inputs are a chronological chain.
 ||| Support positions provide preferred ranks; the list positions are fixed
 ||| ties, not the physical order prescribed to the evaluator.
-export
+public export
 0 commonGuardSlots : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} ->

@@ -167,7 +167,7 @@ stampedControlPositions ne kind stamp ((site, observed, current) :: rest) =
   if thisPacket ne kind stamp observed current then site :: stampedControlPositions ne kind stamp rest
   else stampedControlPositions ne kind stamp rest
 
-private
+export
 0 packetHits : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
   thisPacket ne kind stamp kind stamp = True
 packetHits ne kind stamp with (decEq @{packetDec @{ne}} (kind, stamp) (kind, stamp))

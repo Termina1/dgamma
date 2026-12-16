@@ -38,7 +38,7 @@ export
 stampOccurs Here = Here
 stampOccurs (There rest) = There (stampOccurs rest)
 
-private
+export
 0 stampAtEvent : {name, key, world, error : Type} -> {value : key -> Type} ->
   (events : List (RegistrationEvent name key world error value)) -> {stamp : RegistrationGeneration name} ->
   Elem stamp (birthStamps events) ->
@@ -327,7 +327,7 @@ retainedControlActionOccurs {name} {key} {world} {error} {value} ne trace stamps
     0 actionAt : (Nat, Bool, RegistrationGeneration name) -> Type
     actionAt (_, remove, generation) = ActionOccurs (generatedOrchestrationAction name key world error value remove (generationName generation)) trace
 
-private
+public export
 tick : Bool -> Nat -> Nat
 tick True n = S n
 tick False n = n
@@ -404,3 +404,33 @@ retainedScanControlCount {name} ne kind stamp roster inRoster ((site, observed, 
           length (stampedControlPositions ne kind stamp ((site, observed, current) :: rest))
         chooseKept False omitted = rewrite omitted in rewrite other in retainedScanControlCount ne kind stamp roster inRoster rest
         chooseKept True kept = rewrite kept in rewrite other in retainedScanControlCount ne kind stamp roster inRoster rest
+
+private
+0 retainedByFlag : {name : Type} -> (ne : DecEq name) -> (stamp : RegistrationGeneration name) ->
+  (roster : List (RegistrationGeneration name)) -> inStamps @{ne} stamp roster = True -> Elem stamp roster
+retainedByFlag ne stamp roster seen with (isElem @{%search} stamp roster)
+  retainedByFlag ne stamp roster seen | Yes here = here
+  retainedByFlag ne stamp roster Refl | No _ impossible
+
+||| The current-generation stamp of a reference control really belongs to
+||| the retained birth roster. Dropped generations cannot regain an ID when
+||| sorting the control occurrences.
+export
+0 retainedControlStampListed : {name : Type} -> (ne : DecEq name) -> (roster : List (RegistrationGeneration name)) ->
+  (rows : List (Nat, Bool, RegistrationGeneration name)) -> {query : (Bool, RegistrationGeneration name)} ->
+  Elem query (retainedControlWord ne roster id rows) -> Elem (snd query) roster
+retainedControlStampListed ne roster [] none = void (uninhabited none)
+retainedControlStampListed ne roster ((site, removal, generation) :: rest) {query} member =
+  case splitElemRetained (retainedHead ne roster id (site, removal, generation)) member of
+    Right later => retainedControlStampListed ne roster rest later
+    Left first => inspect (inStamps @{ne} generation roster) Refl first
+  where
+    0 inspect : (seen : Bool) -> inStamps @{ne} generation roster = seen ->
+      Elem query (retainedHead ne roster id (site, removal, generation)) -> Elem (snd query) roster
+    inspect False missing present = void (uninhabited (replace
+      {p = \flag => Elem query (selectOne flag (removal, generation))} missing present))
+    inspect True yes present = one (replace {p = \flag => Elem query (selectOne flag (removal, generation))} yes present)
+      where
+        0 one : {entry : (Bool, RegistrationGeneration name)} -> Elem entry [(removal, generation)] -> Elem (snd entry) roster
+        one Here = retainedByFlag ne generation roster yes
+        one (There none) = void (uninhabited none)

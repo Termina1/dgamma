@@ -80,7 +80,7 @@ export
 weakenFloor _ NoOrdinals = NoOrdinals
 weakenFloor lower (NextOrdinal bound rest) = NextOrdinal (transitive lower bound) rest
 
-private
+export
 0 ordinalBound : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {rows : List a} -> {row : a} ->
   ByOrdinal at floor rows -> Elem row rows -> LTE floor (at row)
 ordinalBound (NextOrdinal here _) Here = here
@@ -159,7 +159,7 @@ orderedPairing {a} {b} {atL} {atR} peer along back (NextOrdinal {head = x} {tail
     tailBackward head to = case g (There to) of
       (from ** (member, related)) => (from ** (afterHeadInTail {at = atL} (back head related (ordinalBound rs to)) member, related))
 
-private
+export
 0 ordinalIdentifiesRow : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {rows : List a} -> {x, y : a} ->
   ByOrdinal at floor rows -> Elem x rows -> Elem y rows -> at x = at y -> x = y
 ordinalIdentifiesRow (NextOrdinal _ _) Here Here same = Refl
