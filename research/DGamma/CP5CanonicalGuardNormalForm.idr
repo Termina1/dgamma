@@ -68,7 +68,8 @@ private
   bindings (registry initial) = [] -> NoClosingEpisodes name key world error value ne ke (NoTransitions {state = initial})
 noCloseEmpty ne ke initial empty = safeWordExcludesClose {ne} {ke} WordEnd Refl (literalCursorsEmpty ne initial empty)
 
-private
+||| Seal an already-proved least checked word without running the enumeration.
+export
 0 certifyFoundCommon : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
   (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->

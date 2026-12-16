@@ -535,7 +535,7 @@ record LicensedGuardWord (name, key, world, error : Type) (value : key -> Type)
   0 nativeWordCursorSafety : cursorWordSafe (wordEvidence (checkedWordRun nativeGuardWord)) = True
   0 nativeWordDiscipline : RegistrationDiscipline protocol ne (certifiedTrace (wordExecution (checkedWordRun nativeGuardWord)))
 
-private
+public export
 0 readWordCatalog : {name, key, world, error : Type} -> {value : key -> Type} -> {protocol : RegistrationProtocol key value world error} ->
   (label : Nat -> Action name key value world error) -> ((id : Nat) -> ActionCatalogEntries protocol (label id)) ->
   (ids : List Nat) -> WordCatalogEntries protocol (map label ids)

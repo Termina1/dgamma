@@ -71,20 +71,20 @@ export
 commonGuardRoster ne ke protocol left right inputs native = MkCommonGuardRoster
   (guardInputRoster ne left right inputs (nativePaired native)) (pairedActivationRoster ne ke protocol left inputs native)
 
-private
+public export
 supportPosition : {name : Type} -> (ne : DecEq name) -> (actor : name) -> List name -> Nat
 supportPosition ne actor [] = Z
 supportPosition ne actor (head :: tail) = case decEq @{ne} actor head of
   Yes _ => Z
   No _ => S (supportPosition ne actor tail)
 
-private
+public export
 sameName : {name : Type} -> (ne : DecEq name) -> (a, b : name) -> Bool
 sameName ne a b = case decEq @{ne} a b of
   Yes _ => True
   No _ => False
 
-private
+public export
 controlParent : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> RegistrationGeneration name -> List (RegistrationEvent name key world error value) -> Maybe name
 controlParent ne stamp [] = Nothing
@@ -94,7 +94,7 @@ controlParent ne stamp (event :: tail) = case decEq @{ne} (generationName stamp)
     No _ => controlParent ne stamp tail
     Yes _ => Just (eventParent event)
 
-private
+public export
 0 collectActivations : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} ->
@@ -108,13 +108,13 @@ collectActivations {inputs} (actor :: tail) physical position =
       (componentProgram (activationComponent (physical actor Here)))) ++
   collectActivations tail (\other, later => physical other (There later)) (S position)
 
-private
+public export
 birthEntry : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   List name -> RegistrationEvent name key world error value -> GuardSlot name key world error value
 birthEntry ne ordered event = MkGuardSlot (RegistrationSlot (eventParent event) (eventChildPosition event))
   (S (supportPosition ne (eventParent event) ordered)) (OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event))
 
-private
+public export
 controlEntry : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   List (RegistrationEvent name key world error value) -> List name -> (Bool, RegistrationGeneration name) -> GuardSlot name key world error value
 controlEntry {name} {key} {world} {error} {value} ne available ordered (kind, stamp) = MkGuardSlot GeneratedControlSlot
@@ -127,7 +127,7 @@ controlEntry {name} {key} {world} {error} {value} ne available ordered (kind, st
 ||| namespace. Only root inputs are a chronological chain.
 ||| Support positions provide preferred ranks; the list positions are fixed
 ||| ties, not the physical order prescribed to the evaluator.
-export
+public export
 0 commonGuardSlots : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} ->
@@ -188,7 +188,7 @@ slotLabel first rest n = case slotAt (first :: rest) n of
 public export
 data InputChain = RootChain | A9Chain
 
-private
+public export
 chainRole : {name : Type} -> InputChain -> SlotRole name -> Bool
 chainRole RootChain RootInputSlot = True
 chainRole A9Chain GeneratedControlSlot = True
@@ -201,7 +201,7 @@ inInputChain chain roster n = case slotAt roster n of
   Nothing => False
   Just row => chainRole chain (slotRole row)
 
-private
+public export
 birthScope : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   Action name key value world error -> Action name key value world error -> Bool
 birthScope ne (OInsert earlier _ _) (OInsert _ Root _) = False
@@ -209,7 +209,7 @@ birthScope ne (OInsert earlier _ _) (OInsert _ (ChildOf parent) _) = sameName ne
 birthScope ne (OInsert earlier _ _) other = sameName ne earlier (actionOwner other)
 birthScope ne _ _ = False
 
-private
+public export
 localSlotEdge : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   (beforeID, afterID : Nat) -> Maybe (GuardSlot name key world error value) -> Maybe (GuardSlot name key world error value) -> Bool
 localSlotEdge ne beforeID afterID (Just earlier) (Just later) =
