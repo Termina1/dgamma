@@ -4,6 +4,9 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalCompleteProjection
+import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP4SupportQuiescence
+import DGamma.Metatheory
 import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5CanonicalGuardNormalForm
@@ -172,26 +175,11 @@ independentMinimumForKeyPermutation {name} {key} {world} {error} {value} {ne} {k
             (trans agrees (trans idsRead (trans (cong (map (stableSlotPriority keys)) rankRead)
               (sym (cong (map (stableSlotPriority keys) . checkedSelectionIDs) exact)))))
 
-||| The alternate inventory is read in the actual Lemma-72 LEFT execution
-||| order. Only the interpretation of the names and semantic ranks is taken
-||| in the shared accepted namespace. No slot enumeration from the right
-||| selected word appears in this definition.
-public export
-0 leftNativeProjectedKeys : {name, key, world, error : Type} -> {value : key -> Type} ->
-  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
-  {initial, finalL, finalR : SystemState name key value world error} -> {left : Transitions initial finalL} ->
-  (right : Transitions initial finalR) -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
-  (roster : CommonGuardRoster inputs) -> (reduction : ClosingFreeReduction name key world error value protocol ne ke left) ->
-  StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster)) -> List (List Nat)
-leftNativeProjectedKeys ne {protocol} {finalR} right roster reduction map = stableKeysByClass ne
-  (stableClassPrefix ne protocol finalR (rootBirthAnchors 0 right) (rightChronology (retainedBirthChronologies (orchestrationSlots roster))) (transitionCount right)) []
-  (Prelude.map fst (Prelude.map (renamedInputLetter (tapeNameBijection map)) (classedNativeWord ne (reducedTrace reduction))))
-
-||| Unconditional native Part (1) with a second separately sourced search.
-||| Both reductions are computed. An actual alternative enumeration is read
-||| from the left native tape and exhaustively searched against the same
-||| interpreted inputs; it yields exactly the stable selected IDs from the
-||| right witness, not just another minimum on its chosen physical roster.
+||| Unconditional native Part (1) with a separately sourced search.
+||| Both reductions are computed. The left deck reads its own ranks, rooted
+||| addresses, and occurrence copies, and is exhaustively searched against
+||| the fixed interpreted inputs. The accepted map is used in the proof of
+||| equality, not in computing the left numeric priorities.
 export
 0 nativeTheorem73Part1BothPresentations : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
@@ -203,7 +191,7 @@ export
     tapeMap : StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster)) **
     selected : StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
       (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)) **
-    IndependentDeckMinimum (projectedDeck (leftNativeProjectedKeys ne right roster leftReduction tapeMap)) selected)
+    IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) selected)
 nativeTheorem73Part1BothPresentations {name} {key} {world} {error} {value} ne ke protocol initial left right inputs premises =
   prepare (commonGuardRoster ne ke protocol left right inputs premises)
     (deleteAllClosingEpisodesSpike ne ke protocol left (MkCanonicalizationPremises (nativeLeftReplay premises)))
@@ -216,12 +204,19 @@ nativeTheorem73Part1BothPresentations {name} {key} {world} {error} {value} ne ke
         tapeMap : StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster)) **
         selected : StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
           (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)) **
-        IndependentDeckMinimum (projectedDeck (leftNativeProjectedKeys ne right roster leftReduction tapeMap)) selected)
+        IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) selected)
     prepare roster reductionL reductionR =
       seal (nativeStableTapeRenaming ne ke left right inputs (retainedBirthChronologies (orchestrationSlots roster))
         (nativeLeftUnique premises) (nativeRightUnique premises))
         (normalizeStableReferenceReduction ne ke protocol initial right inputs roster premises reductionR)
       where
+        0 keyInventory : (map : StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster))) ->
+          Permutation (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) reductionL)
+            (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster))
+        keyInventory map = replace {p = \keys => Permutation keys (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster))}
+          (sym (pairedNativeRanksAndKeys ne ke protocol left right inputs (retainedBirthChronologies (orchestrationSlots roster)) premises reductionL reductionR map))
+          (pairedReducedStableKeyInventory ne ke protocol left right inputs roster premises reductionL reductionR map)
+
         0 seal : (map : StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster))) ->
           (plan : StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
             (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster))) ->
@@ -229,7 +224,32 @@ nativeTheorem73Part1BothPresentations {name} {key} {world} {error} {value} ne ke
             tapeMap : StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster)) **
             selected : StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
               (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)) **
-            IndependentDeckMinimum (projectedDeck (leftNativeProjectedKeys ne right roster leftReduction tapeMap)) selected)
+            IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) selected)
         seal map plan = (roster ** reductionL ** map ** plan ** independentMinimumForKeyPermutation plan
-          (leftNativeProjectedKeys ne right roster reductionL map)
-          (pairedReducedStableKeyInventory ne ke protocol left right inputs roster premises reductionL reductionR map))
+          (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) reductionL) (keyInventory map))
+
+||| Equality covers the entire actually reached native action word, not just
+||| the abstract key lists. Both witnesses start from the same initial state
+||| and interpret names in the shared accepted namespace.
+export
+0 independentNativeNormalWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} -> {keys : List (List Nat)} ->
+  {deck : List Nat} -> {normal : StableNativeCommonCandidate ne ke protocol initial slots keys} ->
+  IndependentDeckMinimum deck normal ->
+  (actual : CertifiedActionTrace name key world error value ne ke initial **
+    allNativeActions (certifiedTrace actual) = allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate normal)))))
+independentNativeNormalWord {name} {key} {world} {error} {value} {ne} {ke} {protocol} {initial} {normal} (EmptyIndependentMinimum exact) =
+  (MkCertifiedActionTrace initial NoTransitions TraceComponentsTotalEnd **
+    justWordInjective _ _ (trans (sym (cong (map (map DPair.fst . projectedStableSlotAt normal)) exact)) (selectedStableIDsReadback normal)))
+independentNativeNormalWord {name} {key} {world} {error} {value} {ne} {ke} {protocol} {initial} {keys} {deck} {normal}
+    {slots = first :: rest} (CheckedIndependentMinimum {empty} {table} picked interpreted alternate exact) =
+  (wordExecution (checkedWordRun (nativeGuardWord (selectedWitness alternate))) ** justWordInjective _ _
+    (trans (cong (map Just) (canonicalActionsMatch (wordEvidence (checkedWordRun (nativeGuardWord (selectedWitness alternate))))))
+    (trans (sym (interprets (selectedWord alternate)))
+      (trans (cong (map (map DPair.fst . projectedStableSlotAt normal)) exact) (selectedStableIDsReadback normal)))))
+  where
+    0 interprets : (ids : List Nat) -> map (map DPair.fst . projectedStableSlotAt normal) ids = map Just (map (slotLabel first rest) (map (decodeStableSlotID keys) ids))
+    interprets [] = Refl
+    interprets (i :: ids) = cong2 (::)
+      (nonemptyStableSlotLabel (checkedSelection (stableNativeCandidate normal)) (decodeStableSlotID keys i)) (interprets ids)

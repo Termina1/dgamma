@@ -65,7 +65,7 @@ renamedChildRow births tapeMap x y px py paired =
     (trans (tapeBirthMapped tapeMap (eventChildGeneration x) (Right (stampOccurs px)))
       (trans (cong generationName (matchedChildGeneration paired)) (eventStampOwnsChild (rightChronologyScan births) y py)))
 
-private
+export
 0 transportRetainedClass : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {ke : DecEq key} -> {initial, finalL, finalR : SystemState name key value world error} ->
   {left : Transitions initial finalL} -> {right : Transitions initial finalR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
@@ -91,7 +91,7 @@ transportRetainedClass {name} {key} {world} {error} {value} ne {inputs} births t
       (x ** (px, matched)) => absent x px (rawImageInjective (tapeNameBijection tapeMap) (eventChild x) actor
         (trans (renamedChildRow births tapeMap x y px py matched) image))
 
-private
+export
 0 absentBirthClass : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
   {initial, final : SystemState name key value world error} -> (source : Transitions initial final) ->

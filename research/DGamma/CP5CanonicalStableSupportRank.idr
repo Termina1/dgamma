@@ -7,6 +7,8 @@ import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalBilateralClassReadback
 import DGamma.CP5CanonicalBilateralProjection
 import DGamma.CP5CanonicalClassAlphabet
+import DGamma.CP5CanonicalDecodeReduced
+import DGamma.CP5CanonicalReducedClasses
 import DGamma.CP5CanonicalPhysicalClasses
 import DGamma.CP5CanonicalRetainedInputs
 import DGamma.CP5CanonicalStableSlotsExact
@@ -226,3 +228,67 @@ pairedRetainedInputPriority ne ke protocol {finalL} {finalR} left right inputs b
         stableClassPrefix ne protocol finalR (rootBirthAnchors 0 right) (rightChronology births) (transitionCount right) (classForRetainedInput sort (eventChild target))
     compare (sameRank, sameAddress) = core (trans sameRank (cong (rankAtName ne protocol finalR) parentNameMapped))
       (trans sameAddress (cong (slotAddressByOwner ne (rootBirthAnchors 0 right) (rightChronology births) (transitionCount right)) parentNameMapped))
+
+||| Native semantic prefixes agree on every inhabited class. Empty classes
+||| need no address or rank, and cannot introduce a fallback tie key.
+export
+0 pairedInhabitedNativePrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  (left : Transitions initial finalL) -> (right : Transitions initial finalR) -> (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (births : O20PairedNativeChronologies name key world error value ne (generatedGenerationBijection inputs) left right
+    (leftFinalIndex (generatedRegistrationTree inputs)) (rightFinalIndex (generatedRegistrationTree inputs))) ->
+  (capital : NativeEpisodeInputs protocol inputs) ->
+  (reductionL : ClosingFreeReduction name key world error value protocol ne ke left) ->
+  (reductionR : ClosingFreeReduction name key world error value protocol ne ke right) ->
+  (tapeMap : StableTapeRenaming inputs births) -> (group : DecodeClass name) -> ValidClass group ->
+  Not (nativeClassLabels ne group (reducedTrace reductionL) = []) ->
+  stableClassPrefix ne protocol finalL (rootBirthAnchors 0 left) (leftChronology births) (transitionCount left) group =
+  stableClassPrefix ne protocol finalR (rootBirthAnchors 0 right) (rightChronology births) (transitionCount right)
+    (fst group, map (renameForward (tapeNameBijection tapeMap)) (snd group))
+pairedInhabitedNativePrefix {name} {key} {world} {error} {value} ne ke protocol {finalL} {finalR} left right inputs births capital reductionL reductionR tapeMap group valid notEmpty =
+  route group valid notEmpty
+  where
+    0 prefixL, prefixR : DecodeClass name -> List Nat
+    prefixL = stableClassPrefix ne protocol finalL (rootBirthAnchors 0 left) (leftChronology births) (transitionCount left)
+    prefixR = stableClassPrefix ne protocol finalR (rootBirthAnchors 0 right) (rightChronology births) (transitionCount right)
+
+    0 image : name -> name
+    image = renameForward (tapeNameBijection tapeMap)
+
+    0 emptyGenerated : (sort : RetainedInputClass) -> (actor : name) ->
+      ((event : RegistrationEvent name key world error value) -> Elem event (leftChronology births) -> Not (eventChild event = actor)) ->
+      nativeClassLabels ne (classForRetainedInput sort actor) (reducedTrace reductionL) = []
+    emptyGenerated ChildInputBirth actor absent = absentBirthClass ne ke protocol left (leftChronologyScan births)
+      (MkCanonicalizationPremises (nativeLeftReplay capital)) reductionL (nativeLeftUnique capital) actor absent
+    emptyGenerated ChildInputRetire actor absent = cong (map snd) (reducedUnretainedControlClassEmpty ne ke protocol left
+      (leftChronologyScan births) (MkCanonicalizationPremises (nativeLeftReplay capital)) reductionL False actor absent)
+    emptyGenerated ChildInputRemove actor absent = cong (map snd) (reducedUnretainedControlClassEmpty ne ke protocol left
+      (leftChronologyScan births) (MkCanonicalizationPremises (nativeLeftReplay capital)) reductionL True actor absent)
+
+    0 generated : (sort : RetainedInputClass) -> (actor : name) ->
+      Not (nativeClassLabels ne (classForRetainedInput sort actor) (reducedTrace reductionL) = []) ->
+      prefixL (classForRetainedInput sort actor) = prefixR (classForRetainedInput sort (image actor))
+    generated sort actor present = case transportRetainedClass ne births tapeMap actor of
+      Left (absent, _) => void (present (emptyGenerated sort actor absent))
+      Right (source ** target ** (inL, inR, rawL, rawR, paired)) => trans (cong (prefixL . classForRetainedInput sort) (sym rawL))
+        (trans (pairedRetainedInputPriority ne ke protocol left right inputs births capital reductionL reductionR tapeMap source target inL inR paired sort)
+          (cong (prefixR . classForRetainedInput sort) rawR))
+
+    0 activation : (actor : name) ->
+      Not (nativeClassLabels ne (activationClass actor) (reducedTrace reductionL) = []) ->
+      prefixL (activationClass actor) = prefixR (activationClass (image actor))
+    activation actor present = check (isSupported @{ne} @{ke} actor finalL) Refl
+      where
+        0 check : (bit : Bool) -> isSupported @{ne} @{ke} actor finalL = bit -> prefixL (activationClass actor) = prefixR (activationClass (image actor))
+        check False absent = void (present (cong (map snd) (reducedUnsupportedClassEmpty ne ke protocol reductionL (nativeLeftReplay capital) actor absent)))
+        check True supported = case pairedSupportRankAndAddress ne ke protocol left right inputs births capital reductionL reductionR tapeMap actor supported of
+          (rank, address) => cong2 (::) (cong S rank) (cong (\as => optionalAddress as ++ (4 :: optionalAddress as)) address)
+
+    0 route : (group : DecodeClass name) -> ValidClass group -> Not (nativeClassLabels ne group (reducedTrace reductionL) = []) ->
+      prefixL group = prefixR (fst group, map image (snd group))
+    route _ RootInputClass present = Refl
+    route _ (ChildBirthClass owner) present = generated ChildInputBirth owner present
+    route _ (ChildRetireClass owner) present = generated ChildInputRetire owner present
+    route _ (ChildRemoveClass owner) present = generated ChildInputRemove owner present
+    route _ (EpisodeActorClass owner) present = activation owner present

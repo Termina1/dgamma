@@ -11,6 +11,8 @@ import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalStableBirth
 import DGamma.CP5CanonicalRetainedInputs
 import DGamma.CP5CanonicalStableSlots
+import DGamma.CP5CanonicalStableSupportRank
+import Data.List.Elem
 import DGamma.CP5CanonicalStableClassPermutation
 import DGamma.CP5CanonicalPhysicalClasses
 import DGamma.CP5CanonicalStableRenaming
@@ -247,3 +249,69 @@ pairedReducedStableKeyInventory ne ke protocol {finalR} left right inputs roster
     0 prefixOf : DecodeClass name -> List Nat
     prefixOf = stableClassPrefix ne protocol finalR (rootBirthAnchors 0 right)
       (rightChronology (retainedBirthChronologies (orchestrationSlots roster))) (transitionCount right)
+
+private
+0 labelsNonempty : {g, a : Type} -> (eq : DecEq g) -> (group : g) -> (word : List (g, a)) ->
+  Elem group (map fst word) -> Not (map snd (classWord eq fst group word) = [])
+labelsNonempty eq group ((group, label) :: rest) Here with (decEq @{eq} group group)
+  labelsNonempty eq group ((group, label) :: rest) Here | Yes _ = \case Refl impossible
+  labelsNonempty eq group ((group, label) :: rest) Here | No disagree = void (disagree Refl)
+labelsNonempty eq group ((actual, label) :: rest) (There later) with (decEq @{eq} actual group)
+  labelsNonempty eq group ((actual, label) :: rest) (There later) | Yes _ = \case Refl impossible
+  labelsNonempty eq group ((actual, label) :: rest) (There later) | No _ = labelsNonempty eq group rest later
+
+private
+0 renamedClasses : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (mapNames : NameBijection name) -> (word : List (DecodeClass name, Action name key value world error)) ->
+  map (renamedInputClass mapNames) (map fst word) = map fst (map (renamedInputLetter mapNames) word)
+renamedClasses mapNames [] = Refl
+renamedClasses mapNames (((tag, owner), label) :: rest) = cong (renamedInputClass mapNames (tag, owner) ::) (renamedClasses mapNames rest)
+
+||| Compute the entire semantic deck from the original source's own support
+||| rows, root anchors and retained registration paths, enumerated in its
+||| Lemma-72 tape order. No other source or name map is used in this function.
+public export
+0 nativeReducedKeys : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, final : SystemState name key value world error} -> (source : Transitions initial final) ->
+  List (RegistrationEvent name key world error value) -> ClosingFreeReduction name key world error value protocol ne ke source -> List (List Nat)
+nativeReducedKeys ne {protocol} {final} source events reduction = stableKeysByClass ne
+  (stableClassPrefix ne protocol final (rootBirthAnchors 0 source) events (transitionCount source)) []
+  (map fst (classedNativeWord ne (reducedTrace reduction)))
+
+||| Both sources independently compute the same semantic tie keys, without
+||| one borrowing the other's ranks, original registry order, birth ordinals,
+||| root addresses, or copy numbering. Interpretation in the common namespace
+||| is needed for labels, but the numeric keys themselves do not use the map.
+export
+0 pairedNativeRanksAndKeys : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  (left : Transitions initial finalL) -> (right : Transitions initial finalR) -> (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (births : O20PairedNativeChronologies name key world error value ne (generatedGenerationBijection inputs) left right
+    (leftFinalIndex (generatedRegistrationTree inputs)) (rightFinalIndex (generatedRegistrationTree inputs))) ->
+  (capital : NativeEpisodeInputs protocol inputs) ->
+  (reductionL : ClosingFreeReduction name key world error value protocol ne ke left) ->
+  (reductionR : ClosingFreeReduction name key world error value protocol ne ke right) -> (tapeMap : StableTapeRenaming inputs births) ->
+  nativeReducedKeys ne left (leftChronology births) reductionL =
+  stableKeysByClass ne (stableClassPrefix ne protocol finalR (rootBirthAnchors 0 right) (rightChronology births) (transitionCount right)) []
+    (map fst (map (renamedInputLetter (tapeNameBijection tapeMap)) (classedNativeWord ne (reducedTrace reductionL))))
+pairedNativeRanksAndKeys {name} {key} {world} {error} {value} ne ke protocol {finalL} {finalR} left right inputs births capital reductionL reductionR tapeMap =
+  trans (stableKeysRespectClassRenaming ne ne (renamedInputClass (tapeNameBijection tapeMap)) (inputClassInjective (tapeNameBijection tapeMap))
+    prefixL prefixR [] (map fst word) samePrefix)
+    (cong (stableKeysByClass ne prefixR []) (renamedClasses (tapeNameBijection tapeMap) word))
+  where
+    0 word : List (DecodeClass name, Action name key value world error)
+    word = classedNativeWord ne (reducedTrace reductionL)
+
+    0 prefixL, prefixR : DecodeClass name -> List Nat
+    prefixL = stableClassPrefix ne protocol finalL (rootBirthAnchors 0 left) (leftChronology births) (transitionCount left)
+    prefixR = stableClassPrefix ne protocol finalR (rootBirthAnchors 0 right) (rightChronology births) (transitionCount right)
+
+    0 samePrefix : (group : DecodeClass name) -> Elem group (map fst word) ->
+      prefixL group = prefixR (renamedInputClass (tapeNameBijection tapeMap) group)
+    samePrefix (tag, owner) inWord = case classDecision (tag, owner) of
+      Yes valid => pairedInhabitedNativePrefix ne ke protocol left right inputs births capital reductionL reductionR tapeMap (tag, owner) valid
+        (labelsNonempty (classEquality @{ne}) (tag, owner) word inWord)
+      No invalid => void (labelsNonempty (classEquality @{ne}) (tag, owner) word inWord
+        (cong (map snd) (dropInvalidNativeClass ne (reducedTrace reductionL) (tag, owner) invalid)))

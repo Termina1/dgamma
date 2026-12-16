@@ -133,7 +133,7 @@ projectedLicensedChecksAgree ne ke protocol initial emptyL emptyR decodeL decode
         (map labelR (map decodeR word)) (readWordCatalog {protocol} labelR permitsR (map decodeR word))) (sameEqualityProof emptyL emptyR))
         (sym (licensedCheckProjects ne ke protocol initial emptyR edgeR labelR permitsR (map decodeR word)))))
 
-private
+export
 0 readStableSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} ->
@@ -149,6 +149,14 @@ public export
   StableNativeCommonCandidate ne ke protocol initial slots keys -> Nat ->
   Maybe (action : Action name key value world error ** ActionCatalogEntries protocol action)
 projectedStableSlotAt {keys} best i = readStableSlot (checkedSelection (stableNativeCandidate best)) (decodeStableSlotID keys i)
+
+export
+0 nonemptyStableSlotLabel : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial : SystemState name key value world error} -> {first : GuardSlot name key world error value} -> {rest : List (GuardSlot name key world error value)} ->
+  (found : CommonCheckedWord ne ke protocol initial (first :: rest)) -> (i : Nat) ->
+  map DPair.fst (readStableSlot found i) = Just (slotLabel first rest i)
+nonemptyStableSlotLabel (CommonNonemptyWord _) i = Refl
 
 public export
 0 projectedStableEdge : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -291,7 +299,7 @@ selectedStableIDsReadback {name} {key} {world} {error} {value} {slots} {keys} {n
           (cong (Just . slotLabel first rest) (decodesID coding head (inside head Here)))
           (walk suffix (\id, at => inside id (There at)))
 
-private
+export
 0 justWordInjective : {a : Type} -> (left, right : List a) -> map Just left = map Just right -> left = right
 justWordInjective [] [] _ = Refl
 justWordInjective [] (_ :: _) Refl impossible
