@@ -8,22 +8,32 @@ import DGamma.CP5L3R6CurrentCanonicalWithdrawal
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceRenamingCompositionSpike
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5L3R1ClassifiedBirth
+import DGamma.CP5L3R22MatchDomains
+import DGamma.CP5L3R22PairedNativeScan
+import DGamma.CP5L3R22ProjectPairedScan
+import DGamma.CP5L3R23CurrentNativeFiber
 import DGamma.CP5L3R23NativeGenerationProjection
 import DGamma.CP5L3R23PhysicalClassification
 import DGamma.CP5L3R25RetainedNotDiscarded
 import DGamma.CP5L3R26ClosingCutDiscardMember
 import DGamma.CP5L3R26DiscardAtCheckedSplit
 import DGamma.CP5L3R39ClassifyExactBirth
+import DGamma.CP5MatchedBirthMetadataSpike
+import DGamma.CP5RawClosingRankSpike
+import DGamma.CP5RootBirthCoverageSpike
 import DGamma.CP5O20ChainCurrentDisappearanceSpike
 import DGamma.CP5O20CurrentNameRebaseSpike
 import DGamma.CP5O20DiscardedBirthOriginSpike
 import DGamma.CP5O20GlobalActivationHistorySpike
 import DGamma.CP5O20DeletionDisappearanceSpike
 import DGamma.CP5UniqueRawNameInsertions
+import DGamma.Metatheory
 import Data.List.Elem
+import Data.Maybe
 import Decidable.Equality
 
 %default total
@@ -193,3 +203,83 @@ nativeMappedCurrentNotClosing {name} {key} {world} {error} {value} nameEq keyEq 
         (l3r26DiscardAtCheckedSplit prior inserted suffix (generationName to) owner program inserts closes
           (replace {p = \tape => O20NativeActivationScan nameEq Z emptyRegistrationIndex tape indexR eventsR}
             (sym decomposes) scanR))
+
+||| Canonical presence is preserved by the accepted current image, including
+||| for never activated and retired-but-retained entries. The actual original
+||| peer and exact birth are read before excluding its withdrawal.
+export
+0 nativeCanonicalPresentForward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (capitalL : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (capitalR : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (actor : name) -> (cell : Fiber name key value world error) ->
+  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))) = Just cell ->
+  (peer : Fiber name key value world error **
+    lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+      (registry (canonicalFinal (canonicalSchedule capitalR))) = Just peer)
+nativeCanonicalPresentForward {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
+    {left} {right} {finalL} {finalR} inputs capitalL capitalR uniqueL uniqueR actor cell present =
+  case nativeCanonicalCurrentRetained nameEq keyEq protocol left (nativeLeft scans) capitalL uniqueL actor cell present of
+    (stamp ** (live, retained)) => case leftCurrentGenerationMapped (endpointRenaming inputs) actor stamp live of
+      Left packet => absurd (retained (replace {p = \generation => Elem generation (leftDeletedGenerations (generatedRegistrationTree inputs))}
+        (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
+      Right (other ** (mapped, otherLive)) =>
+        case l3r23CurrentNativeFiber (nativeLeft scans) (replayAligned (chainReplayCapital (capitalPremises capitalL))) actor stamp live of
+          (origin ** found) => case acceptedLeftEndpointMetadataBirth name key world error value nameEq keyEq left right
+            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
+            (replayAligned (chainReplayCapital (capitalPremises capitalL))) (replayInitialEmpty (chainReplayCapital (capitalPremises capitalL)))
+            uniqueL actor stamp live origin found of
+            (birth ** exact) => case l3r23CurrentNativeFiber (nativeRight scans)
+              (replayAligned (chainReplayCapital (capitalPremises capitalR)))
+              (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive of
+              (opposite ** oppositeFound) => finish stamp other retained mapped otherLive origin found birth exact opposite oppositeFound
+  where
+    0 scans : L3R22PairedNativeScan nameEq (generatedGenerationBijection inputs)
+      Z emptyRegistrationIndex left (leftFinalIndex (generatedRegistrationTree inputs))
+      Z emptyRegistrationIndex right (rightFinalIndex (generatedRegistrationTree inputs)) [] []
+    scans = l3r22ProjectPairedScan (generationTraceCorrespondence (generatedRegistrationTree inputs))
+
+    0 matchEvent : (event : RegistrationEvent name key world error value) -> Elem event (leftEvents scans) ->
+      (peer : RegistrationEvent name key world error value **
+        (Elem peer (rightEvents scans), generationForward (generatedGenerationBijection inputs) (eventChildGeneration event) = eventChildGeneration peer))
+    matchEvent event member = case matchForward (domains scans) event (Right member) of
+      (peer ** (Left unqueued, _)) => absurd unqueued
+      (peer ** (Right peerMember, matched)) => (peer ** (peerMember, matchedChildGeneration matched))
+
+    0 sharedRoot : (root : name) -> (component : Component key value world error) ->
+      LocatedActionOccurrence (OInsert root Root component) left -> LocatedActionOccurrence (OInsert root Root component) right
+    sharedRoot root component birth = rootBirthForwardObserved name key world error value
+      (generatedGenerationBijection inputs) Z Z left right (externalRootGenerationsCoupled inputs)
+      root component (locatedActionOrdinal birth) (rawClosingActionAtLocated name key world error value left _ birth)
+
+    0 finish : (stamp, other : RegistrationGeneration name) -> Not (Elem stamp (leftDeletedGenerations (generatedRegistrationTree inputs))) ->
+      generationForward (generatedGenerationBijection inputs) stamp = other ->
+      (live : lookupCurrentGeneration @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+        (rightFinalGenerations (generatedRegistrationTree inputs)) = Just other) ->
+      (origin : Fiber name key value world error) -> lookupFiber @{nameEq} actor (registry finalL) = Just origin ->
+      (birth : LocatedActionOccurrence (OInsert actor (fiberParent origin) (fiberComponent origin)) left) ->
+      stamp = MkRegistrationGeneration actor (locatedActionOrdinal birth) ->
+      (opposite : Fiber name key value world error) ->
+      lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR) = Just opposite ->
+      (peer : Fiber name key value world error **
+        lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+          (registry (canonicalFinal (canonicalSchedule capitalR))) = Just peer)
+    finish stamp other retained mapped live origin found birth exact opposite oppositeFound =
+      case nativeUnclassifiedCanonicalPresent capitalR uniqueR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+        opposite oppositeFound other (acceptedRightCurrentBirth name key world error value nameEq left right
+          (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
+          (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other live)
+        (nativeMappedCurrentNotClosing nameEq keyEq (nativeLeft scans) (nativeRight scans) uniqueR
+          (generationForward (generatedGenerationBijection inputs)) matchEvent sharedRoot actor (fiberParent origin) (fiberComponent origin)
+          birth stamp other exact mapped
+          (\isRoot => trans (sym (leftLiveRootFixed (endpointRenaming inputs) actor origin found isRoot))
+            (sym (cong generationName (currentBirthStampExact (acceptedRightCurrentBirth name key world error value nameEq left right
+              (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
+              (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other live))))) retained) of
+        MkForeignRelatedFiberFound peer peerFound _ => (peer ** peerFound)

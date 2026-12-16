@@ -74,3 +74,4 @@ PROVED nativeCanonicalCurrentRetained: any actual canonical resident owns a curr
 PROVED nativeRetainedEvent: exact originating position of a non-discarded generated birth selects an actual member of the accepted retained registration word.
 PROVED nativeRootRejectsClassification: unique actual root birth and a classified generated birth cannot share a raw name.
 PROVED nativeMappedCurrentNotClosing: a matched root or retained generated current generation cannot map to an actual classified closing birth.
+PROVED nativeCanonicalPresentForward: every actual canonical left resident has a right canonical peer at the accepted raw image, including inactive residents.
