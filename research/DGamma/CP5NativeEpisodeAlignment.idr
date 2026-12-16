@@ -12,6 +12,7 @@ import DGamma.CP5L3R47ActiveAtLookup
 import DGamma.CP5L3R48OriginalUndoPair
 import DGamma.CP5L3R48ReadOriginalUndo
 import DGamma.CP5L3R65ActiveRow
+import DGamma.CP5L3R65ReadActiveRow
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
 import Decidable.Equality
@@ -92,3 +93,33 @@ nativeActiveEpisodePair {name} {key} {world} {error} {value} {nameEq} {keyEq}
     extract (MkFiber _ _ _ _ (Inactive _)) _ _ _ Refl impossible
     extract (MkFiber _ _ _ _ (Reloading _ _ _)) _ _ _ Refl impossible
     extract (MkFiber _ _ _ _ (Unloading _ _ _)) _ _ _ Refl impossible
+
+||| Exhaustion of a grouped effect word needs support reflection, even if a
+||| generated actor on the right was never mentioned in the left word so far.
+export
+0 nativeActiveFromRight :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {tapeL : Transitions initial endL} -> {tapeR : Transitions initial endR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq tapeL tapeR) ->
+  GeneratedOrchestrationMatched name key world error value nameEq tapeL tapeR
+    (generatedGenerationBijection inputs) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq tapeL ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq tapeR ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq tapeL ->
+  ReplayInvariantBundle name key world error value protocol nameEq keyEq tapeR ->
+  (actor : name) -> L3R65ActiveRow nameEq endR actor ->
+  L3R65ActiveRow nameEq endL (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
+nativeActiveFromRight {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
+    {endL} {endR} {tapeL} {tapeR} inputs matched uniqueL uniqueR bundleL bundleR actor
+    (MkL3R65ActiveRow component parent bit table undo view found) =
+  l3r65ReadActiveRow nameEq endL (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
+    (trans (sym (replaySupportMatchesActive bundleL
+      (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)))
+      (acceptedSupportedTruthBackward name key world error value nameEq keyEq protocol tapeL tapeR inputs matched
+        (replayAligned bundleL) (replayAligned bundleR) (replayDiscipline bundleR)
+        (replayInitialEmpty bundleR) uniqueL uniqueR actor
+        (trans (replaySupportMatchesActive bundleR actor)
+          (l3r47ActiveAtLookup nameEq endR actor (MkFiber component parent bit table (Active undo view)) found))))
