@@ -1028,3 +1028,94 @@ betterRosterCandidateRefused ne ke protocol initial first rest selected other re
     0 mustRefuse : {a : Type} -> (checked : Maybe a) -> isJust checked = False -> checked = Nothing
     mustRefuse Nothing _ = Refl
     mustRefuse (Just _) Refl impossible
+
+||| Semantic shape of a physical roster slot. In particular a Generated
+||| Control slot never falls through to the default activation classifier.
+public export
+data NativeRosterShape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (roots : List (Action name key value world error)) -> SlotRole name -> Action name key value world error -> Type where
+  NativeRootSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {roots : List (Action name key value world error)} -> {action : Action name key value world error} ->
+    (0 input : Elem action roots) -> NativeRosterShape roots RootInputSlot action
+  NativeRetireSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {roots : List (Action name key value world error)} -> {owner : name} -> NativeRosterShape roots GeneratedControlSlot (ORetire owner)
+  NativeRemoveSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {roots : List (Action name key value world error)} -> {owner : name} -> NativeRosterShape roots GeneratedControlSlot (ORemove owner)
+  NativeBirthSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {roots : List (Action name key value world error)} -> {owner, parent : name} -> {site : Nat} ->
+    {component : Component key value world error} -> NativeRosterShape roots (RegistrationSlot parent site) (OInsert owner (ChildOf parent) component)
+  NativeBeginSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {roots : List (Action name key value world error)} -> {owner : name} -> {support : Nat} ->
+    NativeRosterShape roots (ActivationSlot support) (LBegin owner)
+  NativeAdvanceSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {roots : List (Action name key value world error)} -> {owner : name} -> {support : Nat} ->
+    NativeRosterShape roots (ActivationSlot support) (LAdvance owner)
+
+private
+0 nativeActivationSlotShape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (support : List name) -> (activation : (actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) ->
+  (position : Nat) -> {roots : List (Action name key value world error)} -> {slot : GuardSlot name key world error value} ->
+  Elem slot (collectActivations support activation position) -> NativeRosterShape roots (slotRole slot) (slotAction slot)
+nativeActivationSlotShape [] _ _ absent = void (uninhabited absent)
+nativeActivationSlotShape {name} {key} {world} {error} {value} {inputs} (actor :: tail) activation position member =
+  case readSlotAppend block member of
+    Left inside => case sourceOfMap (MkGuardSlot (ActivationSlot position) (S position))
+        (activationWord owner (componentProgram (activationComponent (activation actor Here)))) inside of
+      (_ ** (labelAt, exact)) => replace {p = \row => NativeRosterShape roots (slotRole row) (slotAction row)} exact
+        (labelShape owner (componentProgram (activationComponent (activation actor Here))) labelAt)
+    Right later => nativeActivationSlotShape tail (\other, there => activation other (There there)) (S position) later
+  where
+    0 owner : name
+    owner = renameForward (currentNameBijection (endpointRenaming inputs)) actor
+
+    0 block : List (GuardSlot name key world error value)
+    block = map (MkGuardSlot (ActivationSlot position) (S position))
+      (activationWord owner (componentProgram (activationComponent (activation actor Here))))
+
+    0 advanceShape : {stage : Type} -> (owner : name) -> (program : List stage) -> {label : Action name key value world error} ->
+      Elem label (yieldWord owner program) -> NativeRosterShape roots (ActivationSlot position) label
+    advanceShape _ [] none = void (uninhabited none)
+    advanceShape _ (_ :: _) Here = NativeAdvanceSlot
+    advanceShape owner (_ :: rest) (There later) = advanceShape owner rest later
+
+    0 labelShape : {stage : Type} -> (owner : name) -> (program : List stage) -> {label : Action name key value world error} ->
+      Elem label (activationWord owner program) -> NativeRosterShape roots (ActivationSlot position) label
+    labelShape _ [] Here = NativeBeginSlot
+    labelShape owner [] (There later) = advanceShape owner [()] later
+    labelShape _ (_ :: _) Here = NativeBeginSlot
+    labelShape owner (step :: rest) (There later) = advanceShape owner (step :: rest) later
+
+export
+0 nativeRosterShape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> {slot : GuardSlot name key world error value} ->
+  Elem slot (commonGuardSlots ne roster) -> NativeRosterShape (rootProjection ne right) (slotRole slot) (slotAction slot)
+nativeRosterShape {name} {key} {world} {error} {value} ne {right} {inputs} (MkCommonGuardRoster orchestration activation) member =
+  case readSlotAppend rootPart member of
+    Left roots => case sourceOfMap (MkGuardSlot RootInputSlot 0) (rootProjection ne right) roots of
+      (_ ** (inside, exact)) => replace {p = \row => NativeRosterShape (rootProjection ne right) (slotRole row) (slotAction row)} exact
+        (NativeRootSlot inside)
+    Right next => case readSlotAppend controlPart next of
+      Left ctrl => case sourceOfMap (controlEntry ne births reference) controls ctrl of
+        ((False, stamp) ** (_, exact)) => replace {p = \row => NativeRosterShape (rootProjection ne right) (slotRole row) (slotAction row)} exact NativeRetireSlot
+        ((True, stamp) ** (_, exact)) => replace {p = \row => NativeRosterShape (rootProjection ne right) (slotRole row) (slotAction row)} exact NativeRemoveSlot
+      Right remaining => case readSlotAppend birthPart remaining of
+        Left born => case sourceOfMap (birthEntry ne reference) births born of
+          (_ ** (_, exact)) => replace {p = \row => NativeRosterShape (rootProjection ne right) (slotRole row) (slotAction row)} exact NativeBirthSlot
+        Right life => nativeActivationSlotShape support (rosterActivation activation) 0 life
+  where
+    0 births : List (RegistrationEvent name key world error value)
+    births = rightChronology (retainedBirthChronologies orchestration)
+    0 support : List name
+    support = orderedSupportNames (rosterSupportOrder activation)
+    0 reference : List name
+    reference = map (renameForward (currentNameBijection (endpointRenaming inputs))) support
+    0 controls : List (Bool, RegistrationGeneration name)
+    controls = referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))
+    0 rootPart, controlPart, birthPart : List (GuardSlot name key world error value)
+    rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
+    controlPart = map (controlEntry ne births reference) controls
+    birthPart = map (birthEntry ne reference) births
