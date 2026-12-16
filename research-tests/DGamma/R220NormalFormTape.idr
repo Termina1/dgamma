@@ -4,7 +4,10 @@ import DGamma.Calculus
 import DGamma.CalculusChecks
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalCursor
+import DGamma.Metatheory
 import DGamma.Core
 import DGamma.Unified
 import DGamma.R174O17ProvisionCollisionCandidate
@@ -15,6 +18,7 @@ import DGamma.R213TwoProvisionPlan
 import DGamma.R220OrderFreeInputs
 import DGamma.Section3Example
 import Data.List
+import Data.List.Elem
 import Data.Maybe
 import Decidable.Equality
 
@@ -166,3 +170,108 @@ planCanonical (LicensedHead action tag fires _ rest) = WordStep action tag fires
 export
 0 licensedPairPlanWord : CanonicalWord pairNames pairKeys pairNormalActions (licensedTrace licensedPairNormalPlan)
 licensedPairPlanWord = planCanonical licensedPairNormalPlan
+
+export
+0 licensedPairPlanSafe : cursorWordSafe licensedPairPlanWord = True
+licensedPairPlanSafe = Refl
+
+export
+0 licensedPairPlanTotal : TraceComponentsTotal pairNames pairKeys (licensedTrace licensedPairNormalPlan)
+licensedPairPlanTotal = positive (checkTraceComponentsTotal pairNames pairKeys (licensedTrace licensedPairNormalPlan)) Refl
+  where
+    0 positive : (test : Maybe (TraceComponentsTotal pairNames pairKeys (licensedTrace licensedPairNormalPlan))) ->
+      isJust test = True -> TraceComponentsTotal pairNames pairKeys (licensedTrace licensedPairNormalPlan)
+    positive Nothing Refl impossible
+    positive (Just totality) _ = totality
+
+||| Only a child's entry can depend on the catalog, and the actual yield in
+||| this fixture has tag zero. All other slots are trivially annotated.
+public export
+0 ZeroTagEntry : (action : PairAction) -> ActionCatalogEntries r174ProvisionProtocol action -> Type
+ZeroTagEntry (OInsert _ (ChildOf _) _) allowed = Elem 0 (map catalogTag allowed)
+ZeroTagEntry _ _ = Unit
+
+public export
+0 ZeroTagEntries : (actions : List PairAction) -> WordCatalogEntries r174ProvisionProtocol actions -> Type
+ZeroTagEntries [] _ = Unit
+ZeroTagEntries (action :: rest) entries = (ZeroTagEntry action (fst entries), ZeroTagEntries rest (snd entries))
+
+private
+0 LicensesApproved : {0 start, end : PairState} ->
+  (plan : LicensedActions r174ProvisionProtocol pairNames pairKeys start end) ->
+  WordCatalogEntries r174ProvisionProtocol (planActions plan) -> Type
+LicensesApproved LicensedEnd _ = Unit
+LicensesApproved (LicensedHead {first} action _ _ actual rest) entries =
+  (ActualTagApproved r174ProvisionProtocol pairNames action {cut = first} (fst entries) actual, LicensesApproved rest (snd entries))
+
+private
+0 exactTags : {0 start, end : PairState} ->
+  (plan : LicensedActions r174ProvisionProtocol pairNames pairKeys start end) ->
+  (catalogue : WordCatalogEntries r174ProvisionProtocol (planActions plan)) -> LicensesApproved plan catalogue ->
+  WordTagsApproved r174ProvisionProtocol (planCanonical plan) catalogue
+exactTags LicensedEnd _ _ = ()
+exactTags {end} (LicensedHead {first} {next} action tag fires actual rest) entries approved = unpack entries approved
+  where
+    0 unpack : (both : (ActionCatalogEntries r174ProvisionProtocol action, WordCatalogEntries r174ProvisionProtocol (planActions rest))) ->
+      (ActualTagApproved r174ProvisionProtocol pairNames action {cut = first} (fst both) actual, LicensesApproved rest (snd both)) ->
+      WordTagsApproved r174ProvisionProtocol (planCanonical {start = first} {end}
+        (LicensedHead {protocol = r174ProvisionProtocol} {nameEq = pairNames} {keyEq = pairKeys}
+          {first} {next} {last = end} action tag fires actual rest)) both
+    unpack (_, others) (here, later) = (actual ** (here, exactTags rest others later))
+
+private
+0 actualTag : {0 cut : PairState} -> (action : PairAction) ->
+  RegistrationStepProvenance r174ProvisionProtocol pairNames action cut -> Nat
+actualTag (OInsert _ (ChildOf _) _) actual = yieldTag actual
+actualTag _ _ = 0
+
+private
+0 approveZero : {0 cut : PairState} -> (action : PairAction) ->
+  (actual : RegistrationStepProvenance r174ProvisionProtocol pairNames action cut) ->
+  (permits : ActionCatalogEntries r174ProvisionProtocol action) ->
+  actualTag {cut} action actual = 0 -> ZeroTagEntry action permits ->
+  ActualTagApproved r174ProvisionProtocol pairNames action {cut} permits actual
+approveZero (OInsert _ (ChildOf _) _) actual permits zero present =
+  replace {p = \tag => Elem tag (map catalogTag permits)} (sym zero) present
+approveZero (OInsert _ Root _) _ _ _ _ = ()
+approveZero (ORetire _) _ _ _ _ = ()
+approveZero (ORemove _) _ _ _ _ = ()
+approveZero (LBegin _) _ _ _ _ = ()
+approveZero (LAdvance _) _ _ _ _ = ()
+approveZero (LLeave _) _ _ _ _ = ()
+approveZero (LDivert _) _ _ _ _ = ()
+approveZero (LUnload _) _ _ _ _ = ()
+
+private
+0 allPlanTags : {0 start, end : PairState} -> LicensedActions r174ProvisionProtocol pairNames pairKeys start end -> List Nat
+allPlanTags LicensedEnd = []
+allPlanTags (LicensedHead {first} action _ _ actual rest) = actualTag {cut = first} action actual :: allPlanTags rest
+
+private
+0 allZero : List Nat -> Bool
+allZero [] = True
+allZero (0 :: rest) = allZero rest
+allZero (S _ :: _) = False
+
+private
+0 allZeroHead : (tag : Nat) -> (tail : List Nat) -> allZero (tag :: tail) = True -> (tag = 0, allZero tail = True)
+allZeroHead 0 tail good = (Refl, good)
+allZeroHead (S _) _ Refl impossible
+
+private
+0 assembleApprovals : {0 start, end : PairState} ->
+  (plan : LicensedActions r174ProvisionProtocol pairNames pairKeys start end) -> allZero (allPlanTags plan) = True ->
+  (entries : WordCatalogEntries r174ProvisionProtocol (planActions plan)) -> ZeroTagEntries (planActions plan) entries -> LicensesApproved plan entries
+assembleApprovals LicensedEnd _ _ _ = ()
+assembleApprovals (LicensedHead {first} action _ _ actual rest) zero both approved =
+  case allZeroHead (actualTag {cut = first} action actual) (allPlanTags rest) zero of
+    (here, later) => (approveZero {cut = first} action actual (fst both) here (fst approved),
+      assembleApprovals rest later (snd both) (snd approved))
+
+||| The two concrete child source licenses use tag zero at their checked
+||| cuts. This works for any annotations containing that tag.
+export
+0 licensedPairPlanTags : (entries : WordCatalogEntries r174ProvisionProtocol pairNormalActions) ->
+  ZeroTagEntries pairNormalActions entries -> WordTagsApproved r174ProvisionProtocol licensedPairPlanWord entries
+licensedPairPlanTags entries approved = exactTags licensedPairNormalPlan entries
+  (assembleApprovals licensedPairNormalPlan Refl entries approved)

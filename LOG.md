@@ -167,3 +167,4 @@ PROVED licensedPairNormalPlan: the two root reservations can be checked as early
 PROVED commonGuardRoster (order-free A9): actual kind/current-generation control sites are paired without requiring relative order; selected IDs cover every copy and root projection keeps its literal order, with deterministic control tie IDs by reference birth and kind.
 PROVED licensedPairCheckedWord and licensedPairPermutation: the reached eighteen native edges spell the explicit candidate ID permutation, with control blocks exchanged and every literal root action retained.
 PROVED preferAuditedWord: a prefix audit bounds all licensed permutations by their first differing ID, using an incoming edge or the missing actual Reloading cursor, without enumerating any candidate tails.
+PROVED licensedPairPlanTags: the reached candidate is component-total, cursor-safe, and both actual generated registrations use catalog tag zero at their native source cuts.
