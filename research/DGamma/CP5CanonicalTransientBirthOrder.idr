@@ -10,6 +10,7 @@ import DGamma.CP5CanonicalLeafProtocol
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5ConfluenceSortPlacement
+import DGamma.CP5UniqueRawNameInsertions
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -415,3 +416,160 @@ private
 0 noTransientRecovery : wordNeverRecovers (transientWordEvidence False) = True
 noTransientRecovery = Refl
 
+
+public export
+data TransientAdvanceStamp : Bool -> Nat -> Nat -> Type where
+  TransientFirstIter : TransientAdvanceStamp False 0 3
+  PackedFirstIter : TransientAdvanceStamp True 0 6
+  TransientFinish : {packed : Bool} -> TransientAdvanceStamp packed 0 10
+
+public export
+0 transientAdvanceFiber : {packed : Bool} -> {actor, ordinal : Nat} ->
+  TransientAdvanceStamp packed actor ordinal -> Fiber Nat Bool (const Unit) Unit Unit
+transientAdvanceFiber {ordinal} _ = transientRootFiber (equalNat ordinal 10)
+
+private
+0 readTransientAdvance : (packed : Bool) -> {actor, ordinal : Nat} ->
+  (stamp : TransientAdvanceStamp packed actor ordinal) ->
+  lookupFiber @{transientNames} actor (registry (wordSourceAt ordinal (certifiedTrace (transientTape packed)))) =
+    Just (transientAdvanceFiber stamp)
+readTransientAdvance False TransientFirstIter = Refl
+readTransientAdvance True PackedFirstIter = Refl
+readTransientAdvance False TransientFinish = Refl
+readTransientAdvance True TransientFinish = Refl
+
+private
+advanceOnly : Action Nat Bool (const Unit) Unit Unit -> Maybe Nat
+advanceOnly (LAdvance n) = Just n
+advanceOnly _ = Nothing
+
+private
+0 stampOfAdvance : (packed : Bool) -> (ordinal, actor : Nat) ->
+  (wordActionAt ordinal (traceWord packed) >>= advanceOnly) = Just actor -> TransientAdvanceStamp packed actor ordinal
+stampOfAdvance False Z _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S Z) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S Z)) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S Z))) _ read = replace {p = \n => TransientAdvanceStamp False n 3} (justInjective read) TransientFirstIter
+stampOfAdvance False (S (S (S (S Z)))) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S (S (S Z))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S (S (S (S Z)))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S (S (S (S (S Z))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S (S (S (S (S (S Z)))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S (S (S (S (S (S (S Z))))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S (S (S (S (S (S (S (S Z)))))))))) _ read = replace {p = \n => TransientAdvanceStamp False n 10} (justInjective read) TransientFinish
+stampOfAdvance False (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance False (S (S (S (S (S (S (S (S (S (S (S (S (S more))))))))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True Z _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S Z) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S Z)) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S Z))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S (S Z)))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S (S (S Z))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S (S (S (S Z)))))) _ read = replace {p = \n => TransientAdvanceStamp True n 6} (justInjective read) PackedFirstIter
+stampOfAdvance True (S (S (S (S (S (S (S Z))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S (S (S (S (S (S Z)))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S (S (S (S (S (S (S Z))))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S (S (S (S (S (S (S (S Z)))))))))) _ read = replace {p = \n => TransientAdvanceStamp True n 10} (justInjective read) TransientFinish
+stampOfAdvance True (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))) _ read = void (nothingIsNotJust read)
+stampOfAdvance True (S (S (S (S (S (S (S (S (S (S (S (S (S more))))))))))))) _ read = void (nothingIsNotJust read)
+
+export
+0 inspectTransientAdvance : (packed : Bool) -> (ne : DecEq Nat) -> (ke : DecEq Bool) ->
+  {before, after : TransientState} -> (actor : Nat) -> (tag : RuleTag) ->
+  (0 checked : checkedApplyAction @{ne} @{ke} (LAdvance actor) before = Just (tag, after)) ->
+  OccursIn (Fired {before} {afterState = after} ne ke (LAdvance actor) tag checked)
+    (certifiedTrace (transientTape packed)) ->
+  (ordinal : Nat ** stamp : TransientAdvanceStamp packed actor ordinal **
+    lookupFiber @{ne} actor (registry before) = Just (transientAdvanceFiber stamp))
+inspectTransientAdvance packed ne ke {before} {after} actor tag checked occurs =
+  case locateWordOccurrence {first = transientStart} {end = certifiedFinal (transientTape packed)}
+    {tape = certifiedTrace (transientTape packed)} {word = traceWord packed}
+    (Fired {before} {afterState = after} ne ke (LAdvance actor) tag checked) occurs (transientWordEvidence packed) of
+      (ordinal ** (site, located)) => observe ordinal located
+        (stampOfAdvance packed ordinal actor (cong (\maybeAction => maybeAction >>= advanceOnly) site))
+  where
+    0 observe : (ordinal : Nat) -> wordSourceAt ordinal (certifiedTrace (transientTape packed)) = before ->
+      (stamp : TransientAdvanceStamp packed actor ordinal) -> (i : Nat ** s : TransientAdvanceStamp packed actor i **
+        lookupFiber @{ne} actor (registry before) = Just (transientAdvanceFiber s))
+    observe ordinal located stamp = (ordinal ** stamp **
+      trans (lookupFiberDecEqCoherent ne transientNames actor (registry before))
+        (trans (cong (\state => lookupFiber @{transientNames} actor (registry state)) (sym located))
+          (readTransientAdvance packed stamp)))
+
+private
+0 noTransientUnloadLabels : (packed : Bool) -> nonUnloadWord (traceWord packed) = True
+noTransientUnloadLabels False = Refl
+noTransientUnloadLabels True = Refl
+
+export
+0 transientNoUnload : (packed : Bool) -> (actor : Nat) -> NoParentUnload actor (certifiedTrace (transientTape packed))
+transientNoUnload packed actor = wordNoUnload {first = transientStart} {end = certifiedFinal (transientTape packed)}
+  {trace = certifiedTrace (transientTape packed)} {actions = traceWord packed} actor
+  (transientWordEvidence packed) (noTransientUnloadLabels packed)
+
+export
+0 transientDiscipline : RegistrationDiscipline transientProtocol transientNames (certifiedTrace (transientTape False))
+transientDiscipline = disciplineFromOccurrences {first = transientStart} {end = certifiedFinal (transientTape False)}
+  {tape = certifiedTrace (transientTape False)} {actions = traceWord False} {nameEq = transientNames} {keyEq = transientKeys}
+  transientProtocol (transientWordEvidence False) licenseTransientOccurrence noTransientRecovery
+
+export
+0 transientAlignment : (packed : Bool) -> AlignedTransitions Nat Bool Unit Unit (const Unit)
+  transientNames transientKeys (certifiedTrace (transientTape packed))
+transientAlignment packed = wordAligned {actions = traceWord packed}
+  {tape = certifiedTrace (transientTape packed)} (transientWordEvidence packed)
+
+private
+0 transientBirthOrdinal : Bool -> Nat -> Nat
+transientBirthOrdinal _ Z = 0
+transientBirthOrdinal packed (S Z) = if packed then 5 else 2
+transientBirthOrdinal packed (S (S Z)) = if packed then 1 else 6
+transientBirthOrdinal _ (S (S (S Z))) = 9
+transientBirthOrdinal _ (S (S (S (S _)))) = 0
+
+private
+0 transientRawBirthAt : (packed : Bool) -> (actor, ordinal : Nat) ->
+  rawInsertionNameAt Nat Bool Unit Unit (const Unit) ordinal (certifiedTrace (transientTape packed)) = Just actor ->
+  ordinal = transientBirthOrdinal packed actor
+transientRawBirthAt False _ Z seen = case seen of Refl => Refl
+transientRawBirthAt False _ (S Z) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S Z)) seen = case seen of Refl => Refl
+transientRawBirthAt False _ (S (S (S Z))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S (S (S Z)))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S (S (S (S Z))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S (S (S (S (S Z)))))) seen = case seen of Refl => Refl
+transientRawBirthAt False _ (S (S (S (S (S (S (S Z))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S (S (S (S (S (S (S Z)))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S (S (S (S (S (S (S (S Z))))))))) seen = case seen of Refl => Refl
+transientRawBirthAt False _ (S (S (S (S (S (S (S (S (S (S Z)))))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt False _ (S (S (S (S (S (S (S (S (S (S (S (S (S more))))))))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ Z seen = case seen of Refl => Refl
+transientRawBirthAt True _ (S Z) seen = case seen of Refl => Refl
+transientRawBirthAt True _ (S (S Z)) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S Z))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S (S Z)))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S (S (S Z))))) seen = case seen of Refl => Refl
+transientRawBirthAt True _ (S (S (S (S (S (S Z)))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S (S (S (S (S Z))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S (S (S (S (S (S Z)))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S (S (S (S (S (S (S Z))))))))) seen = case seen of Refl => Refl
+transientRawBirthAt True _ (S (S (S (S (S (S (S (S (S (S Z)))))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S (S (S (S (S (S (S (S (S Z))))))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S (S (S (S (S (S (S (S (S (S Z)))))))))))) seen = void (nothingIsNotJust seen)
+transientRawBirthAt True _ (S (S (S (S (S (S (S (S (S (S (S (S (S more))))))))))))) seen = void (nothingIsNotJust seen)
+
+export
+0 transientUniqueNames : (packed : Bool) ->
+  UniqueRawNameInsertions Nat Bool Unit Unit (const Unit) transientNames transientKeys (certifiedTrace (transientTape packed))
+transientUniqueNames packed = MkUniqueRawNameInsertions
+  (\n, leftParent, rightParent, leftComponent, rightComponent, left, right =>
+    trans (transientRawBirthAt packed n (locatedActionOrdinal left)
+      (rawInsertionNameAtLocated Nat Bool Unit Unit (const Unit) (certifiedTrace (transientTape packed))
+        n leftParent leftComponent left))
+      (sym (transientRawBirthAt packed n (locatedActionOrdinal right)
+        (rawInsertionNameAtLocated Nat Bool Unit Unit (const Unit) (certifiedTrace (transientTape packed))
+          n rightParent rightComponent right))))

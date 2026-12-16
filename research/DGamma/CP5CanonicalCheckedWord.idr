@@ -166,3 +166,52 @@ locateWordOccurrence _ OccursHere (WordStep _ _ _ _ _) = (Z ** (Refl, Refl))
 locateWordOccurrence step (OccursLater later) (WordStep _ _ _ _ labels) =
   case locateWordOccurrence step later labels of
     (ordinal ** (observed, cut)) => (S ordinal ** (observed, cut))
+
+public export
+nonUnloadWord : List (Action name key value world error) -> Bool
+nonUnloadWord [] = True
+nonUnloadWord (LUnload _ :: _) = False
+nonUnloadWord (_ :: tail) = nonUnloadWord tail
+
+private
+0 unloadTail : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (action : Action name key value world error) -> (tail : List (Action name key value world error)) ->
+  nonUnloadWord (action :: tail) = True -> nonUnloadWord tail = True
+unloadTail (LUnload _) _ Refl impossible
+unloadTail (OInsert _ _ _) _ yes = yes
+unloadTail (ORetire _) _ yes = yes
+unloadTail (ORemove _) _ yes = yes
+unloadTail (LBegin _) _ yes = yes
+unloadTail (LAdvance _) _ yes = yes
+unloadTail (LDivert _) _ yes = yes
+unloadTail (LLeave _) _ yes = yes
+
+export
+0 wordNoUnload : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actions : List (Action name key value world error)} ->
+  (actor : name) -> CanonicalWord nameEq keyEq actions trace -> nonUnloadWord actions = True -> NoParentUnload actor trace
+wordNoUnload actor WordEnd yes = NoParentUnloadEnd
+wordNoUnload {nameEq} {keyEq} actor (WordStep {actions} action tag checked rest evidence) yes = NoParentUnloadStep
+  (Fired nameEq keyEq action tag checked) rest
+  (\label => void (absurd (trans (sym (cong (\a => nonUnloadWord (a :: actions)) label)) yes)))
+  (wordNoUnload actor evidence (unloadTail action actions yes))
+
+export
+0 unloadAbsentAtOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {actor : name} -> {first, end, before, after : SystemState name key value world error} -> {trace : Transitions first end} ->
+  (step : Transition before after) -> transitionAction step = LUnload actor -> NoParentUnload actor trace ->
+  OccursIn step trace -> Void
+unloadAbsentAtOccurrence step label (NoParentUnloadStep _ _ reject _) OccursHere = reject label
+unloadAbsentAtOccurrence step label (NoParentUnloadStep _ _ _ tail) (OccursLater later) = unloadAbsentAtOccurrence step label tail later
+
+export
+0 disciplineFromOccurrences : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {tape : Transitions first end} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actions : List (Action name key value world error)} ->
+  (protocol : RegistrationProtocol key value world error) -> (evidence : CanonicalWord nameEq keyEq actions tape) ->
+  ({before, after : SystemState name key value world error} -> (step : Transition before after) ->
+    OccursIn step tape -> RegistrationStepProvenance protocol nameEq (transitionAction step) before) ->
+  wordNeverRecovers evidence = True -> RegistrationDiscipline protocol nameEq tape
+disciplineFromOccurrences protocol evidence license safe = wordDiscipline protocol evidence
+  (licensesByOccurrence protocol evidence license) safe

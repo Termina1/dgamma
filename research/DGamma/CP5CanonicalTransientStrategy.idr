@@ -5,6 +5,13 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.Metatheory
 import DGamma.CP4SupportQuiescence
+import DGamma.CP4Support
+import DGamma.CP4SupportSolution
+import DGamma.CP4DeletionSelectedForeignLifecycleAnchorEndpoint
+import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalTransientIndependent
+import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5CanonicalTransientBirthOrder
 import DGamma.CP5CanonicalTransientBlock
 import DGamma.CP5ConfluenceCanonicalSortSpike
@@ -39,3 +46,111 @@ noTransientSortedTrace protocol ordering sorted =
     (sortedTrace sorted) (replayAligned (sortedPremises sorted)) (replayProvenance (sortedPremises sorted)) Refl
     (sortedBlock sorted 0 (orderComplete (orderedSupportLinearization ordering) 0 parentSupported))
     (trans (sym (keyedLabelInvariant False (birthRole transientNames 0) (sortingAdjacentDerivation sorted))) sourceBirthRoles)
+
+private
+0 assembleReplayCapital : {lastState : TransientState} ->
+  (trace : Transitions transientStart lastState) ->
+  AlignedTransitions Nat Bool Unit Unit (const Unit) transientNames transientKeys trace ->
+  RegistrationDiscipline transientProtocol transientNames trace ->
+  quiet @{transientNames} @{transientKeys} lastState = True -> noFailedFibers lastState = True ->
+  TraceComponentsTotal transientNames transientKeys trace ->
+  TraceIndependent Nat Bool Unit Unit (const Unit) transientKeys trace ->
+  ReplayInvariantBundle Nat Bool Unit Unit (const Unit) transientProtocol transientNames transientKeys trace
+assembleReplayCapital {lastState} trace aligned discipline quietEnd healthy totality independent =
+  MkReplayInvariantBundle aligned discipline Refl Refl
+    (alignedTraceWellFormedEnd transientNames transientKeys trace aligned Refl)
+    quietEnd healthy totality independent provenance ranked parentRanks
+    (disciplinedEndpointPrecedenceAcyclic transientProtocol transientNames transientKeys lastState reached discipline)
+    (supportCombinedWellFounded transientProtocol transientNames lastState ranked parentRanks)
+    (deletionPremisesGiveSupportMatchesActive transientProtocol transientNames transientKeys transientStart lastState
+      trace aligned discipline Refl Refl quietEnd healthy totality)
+  where
+    0 reached : ReachedFromEmpty Nat Bool Unit Unit (const Unit) transientNames transientKeys lastState
+    reached = MkReachedFromEmpty transientStart trace aligned Refl Refl
+
+    0 provenance : RegistrationProvenance transientProtocol transientNames trace
+    provenance = registrationDisciplineProvenance transientProtocol transientNames trace discipline
+
+    0 ranked : RegistryProtocolRanked transientProtocol transientNames lastState
+    ranked = reachedRegistryProtocolRanked transientProtocol transientNames transientKeys reached provenance
+
+    0 parentRanks : RegistryParentRanksIncrease transientProtocol transientNames lastState
+    parentRanks = reachedRegistryParentRanksIncrease transientProtocol transientNames transientKeys reached provenance
+
+export
+0 transientReplayCapital : ReplayInvariantBundle Nat Bool Unit Unit (const Unit) transientProtocol transientNames transientKeys transientSource
+transientReplayCapital = assembleReplayCapital {lastState = transientFinal} transientSource
+  (transientAlignment False) transientDiscipline (cong (fst . snd) (transientEndpoints False))
+  (cong (snd . snd) (transientEndpoints False)) (certifiedTotality (transientTape False)) (transientIndependent False)
+
+private
+0 occurUnder : {first, cut, end, before, after : TransientState} ->
+  (prior : Transitions first cut) -> {tail : Transitions cut end} ->
+  {step : Transition before after} -> OccursIn step tail -> OccursIn step (appendTransitions prior tail)
+occurUnder NoTransitions occurrence = occurrence
+occurUnder (MoreTransitions _ rest) occurrence = OccursLater (occurUnder rest occurrence)
+
+private
+0 closedUnloadOccurrence : {first, end : TransientState} -> {actor : Nat} ->
+  {global : Transitions first end} ->
+  (located : LocatedClosedEpisode Nat Bool Unit Unit (const Unit) transientNames transientKeys actor global) ->
+  OccursIn (unloadTransition (closing (locatedEpisode located))) global
+closedUnloadOccurrence located = replace {p = OccursIn (unloadTransition (closing (locatedEpisode located)))}
+  (locatedDecomposition located)
+  (occurUnder (traceBeforeOpening located) (OccursLater insideThenAfter))
+  where
+    0 insideThenAfter : OccursIn (unloadTransition (closing (locatedEpisode located)))
+      (appendTransitions (closedTransitions (locatedEpisode located)) (traceAfterClosing located))
+    insideThenAfter = replace {p = OccursIn (unloadTransition (closing (locatedEpisode located)))}
+      (sym (appendTransitionsAssociative (closedInside (locatedEpisode located))
+        (MoreTransitions (unloadTransition (closing (locatedEpisode located))) NoTransitions) (traceAfterClosing located)))
+      (occurUnder (closedInside (locatedEpisode located))
+        {tail = MoreTransitions (unloadTransition (closing (locatedEpisode located))) (traceAfterClosing located)} OccursHere)
+
+export
+0 transientClosingFree : NoClosingEpisodes Nat Bool Unit Unit (const Unit) transientNames transientKeys transientSource
+transientClosingFree actor located = unloadAbsentAtOccurrence (unloadTransition (closing (locatedEpisode located))) Refl
+  (transientNoUnload False actor) (closedUnloadOccurrence located)
+
+export
+0 transientShape : ClosingFreeTraceShape Nat Bool Unit Unit (const Unit) transientNames transientKeys transientSource
+transientShape = closingFreeTraceShapeSpike transientNames transientKeys transientProtocol {initial = transientStart}
+  {finalState = transientFinal} transientSource transientClosingFree transientReplayCapital
+
+export
+0 transientOrdering : SupportOrderingCapital Nat Bool Unit Unit (const Unit) transientNames transientKeys transientFinal
+transientOrdering = MkSupportOrderingCapital [0] (MkLinearizesSupport (UniqueCons uninhabited UniqueNil)
+  sound complete paths)
+  where
+    0 sound : (actor : Nat) -> Elem actor [0] -> isSupported @{transientNames} @{transientKeys} actor transientFinal = True
+    sound _ Here = parentSupported
+    sound _ (There no) = void (uninhabited no)
+
+    0 complete : (actor : Nat) -> isSupported @{transientNames} @{transientKeys} actor transientFinal = True -> Elem actor [0]
+    complete Z _ = Here
+    complete (S actor) supported = void (absurd
+      (trans (sym (cong (listMember @{transientNames} (S actor)) (cong fst (transientEndpoints False)))) supported))
+
+    0 paths : (lower, upper : Nat) -> SupportPath transientNames transientFinal lower upper ->
+      Elem lower [0] -> Elem upper [0] -> BeforeIn lower upper [0]
+    paths _ _ path Here Here = void (replaySupportWellFounded transientReplayCapital 0 path)
+    paths _ _ path (There never) _ = void (uninhabited never)
+    paths _ _ path _ (There never) = void (uninhabited never)
+
+||| Non-vacuous failure of strategy production from the sorting antecedents.
+||| Every argument to the existing sorter is supplied here for the same
+||| reached tape, including the complete native equation-55 independence
+||| witness and exact raw-name uniqueness. Only the proposed strategy is
+||| abstract, and it would produce a universally excluded sorted result.
+export
+0 noTransientSortStrategy :
+  (ordering : SupportOrderingCapital Nat Bool Unit Unit (const Unit) transientNames transientKeys transientFinal) ->
+  Not (ClosingFreeSortStrategy Nat Bool Unit Unit (const Unit) transientProtocol transientNames transientKeys transientSource ordering)
+noTransientSortStrategy ordering strategy = noTransientSortedTrace transientProtocol ordering
+  (sortClosingFreeTraceSpike transientNames transientKeys transientProtocol {initial = transientStart} {finalState = transientFinal}
+    transientSource transientReplayCapital transientShape ordering (transientUniqueNames False) strategy)
+
+export
+0 transientSingletonHasNoSortStrategy :
+  Not (ClosingFreeSortStrategy Nat Bool Unit Unit (const Unit) transientProtocol transientNames transientKeys transientSource transientOrdering)
+transientSingletonHasNoSortStrategy = noTransientSortStrategy transientOrdering
