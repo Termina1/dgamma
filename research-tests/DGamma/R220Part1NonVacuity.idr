@@ -17,6 +17,7 @@ import DGamma.R213TwoProvisionPlan
 import DGamma.R220BATrajectory
 import DGamma.R220NormalFormAlphabet
 import DGamma.R220NormalFormInputs
+import DGamma.R220NormalFormRoster
 import DGamma.R220NormalFormSelection
 import DGamma.R220NormalFormWord
 import DGamma.R220OrderFreeInputs
@@ -82,3 +83,39 @@ export
   pairSelectedIDs (checkedSelection (fst licensedPairNormalFormReadback))
 licensedPairGeneralMinimumReadback = trans (licensedPairSearchIDs licensedPairViaGeneralMinimum)
   (sym (fst (snd licensedPairNormalFormReadback)))
+
+public export
+0 PairAuditedForm : {endL, endR : PairState} ->
+  {left : Transitions (r213PairCut 0) endL} -> {right : Transitions (r213PairCut 0) endR} ->
+  (inputs : SameOrchestrationModuloGenerated pairNames pairKeys left right) ->
+  NativeEpisodeInputs r174ProvisionProtocol inputs -> Type
+PairAuditedForm inputs cap = (form : PairCanonicalForm inputs cap **
+  (pairSelectedIDs (checkedSelection (fst (snd form))) = pairNormalIDs,
+   checkedCommonExecution (checkedSelection (fst (snd form))) = pairExplicitExecution))
+
+private
+0 observeAuditedPair : {endL, endR : PairState} ->
+  {left : Transitions (r213PairCut 0) endL} -> {right : Transitions (r213PairCut 0) endR} ->
+  (inputs : SameOrchestrationModuloGenerated pairNames pairKeys left right) ->
+  (cap : NativeEpisodeInputs r174ProvisionProtocol inputs) -> (roster : CommonGuardRoster inputs) ->
+  (slots : List PairSlot) -> commonGuardSlots pairNames roster = slots -> PairSealed slots -> PairAuditedForm inputs cap
+observeAuditedPair {left} {right} inputs cap roster _ Refl (picked ** readback) =
+  ((roster ** picked ** observeNativeCommonCandidate pairNames pairKeys r174ProvisionProtocol left right inputs cap roster
+    (deleteAllClosingEpisodesSpike pairNames pairKeys r174ProvisionProtocol left
+      (MkCanonicalizationPremises (nativeLeftReplay cap)))
+    (deleteAllClosingEpisodesSpike pairNames pairKeys r174ProvisionProtocol right
+      (MkCanonicalizationPremises (nativeRightReplay cap))) picked) ** readback)
+
+private
+0 observeLicensedPair : (roster : CommonGuardRoster pairInputs) ->
+  (slots : List PairSlot) -> commonGuardSlots pairNames roster = slots -> PairSealed slots ->
+  PairAuditedForm pairInputs licensedPairNormalFormInputs
+observeLicensedPair roster slots exact found =
+  observeAuditedPair {endL = r213PairCut 18} {endR = fst r220BAPlan} {left = pairAB} {right = pairBA}
+    pairInputs licensedPairNormalFormInputs roster slots exact found
+
+||| Both general endpoint observations also hold on the exact symbolic
+||| winning tape. The readback is retained when transporting its slot index.
+export
+0 licensedPairAuditedCanonicalForm : PairAuditedForm pairInputs licensedPairNormalFormInputs
+licensedPairAuditedCanonicalForm = observeLicensedPair pairSharedRoster pairNormalSlots pairSharedAlphabet licensedPairNormalFormReadback
