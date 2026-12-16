@@ -173,3 +173,4 @@ PROVED licensedPairPrefixAudit and pairLeastFromAudit: each of the eighteen exac
 PROVED pairReferenceBirthScan: the actual retained BA birth scan has exactly child 1 at birth 3 and child 5 at birth 11, both at slot zero in their actual parent activations.
 PROVED pairSharedRoster: both original traces supply the common [4,0] activation roster, literal-root word and actual retained BA births; four controls are scanned at their native current generations and paired by the existing order-free A9.
 PROVED certifyFoundCommon visibility: concrete proofs may reduce the existing finite slot/precedence/catalog projections and seal a symbolically certified least word without evaluating the permutation search.
+PROVED catalogueAtID visibility: the existing roster annotation lookup reduces to the witnessed catalog entries at concrete numbered child slots.
