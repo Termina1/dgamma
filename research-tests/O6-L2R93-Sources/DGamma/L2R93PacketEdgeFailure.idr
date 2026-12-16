@@ -10,15 +10,15 @@ import DGamma.L2R93ChildPayloadFailure
 %unbound_implicits off
 
 public export
-data PacketEdgeFailure : {a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
+data PacketEdgeFailure : {0 a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
   PacketSlot -> Transition a b -> Type where
-  WrongPacketAction : {a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
-    {slot : PacketSlot} -> {edge : Transition a b} ->
+  WrongPacketAction : {0 a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
+    {0 slot : PacketSlot} -> {0 edge : Transition a b} ->
     (0 other : Not (PacketActionForm slot (transitionAction edge))) -> PacketEdgeFailure slot edge
-  WrongPacketTag : {a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
-    {slot : PacketSlot} -> {edge : Transition a b} ->
+  WrongPacketTag : {0 a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
+    {0 slot : PacketSlot} -> {0 edge : Transition a b} ->
     (0 other : Not (transitionTag edge = packetExpectedTag slot)) -> PacketEdgeFailure slot edge
-  WrongChildPayload : {a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
-    {edge : Transition a b} -> {child : Component Bool (\_ => Unit) Unit String} ->
+  WrongChildPayload : {0 a, b : SystemState Nat Bool (\_ => Unit) Unit String} ->
+    {0 edge : Transition a b} -> {0 child : Component Bool (\_ => Unit) Unit String} ->
     (0 action : transitionAction edge = OInsert 5 (ChildOf 2) child) ->
     ChildPayloadFailure child -> PacketEdgeFailure ChildBirth edge
