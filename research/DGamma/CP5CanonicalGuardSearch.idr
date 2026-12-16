@@ -532,6 +532,7 @@ record LicensedGuardWord (name, key, world, error : Type) (value : key -> Type)
   (edge : Nat -> Nat -> Bool) (label : Nat -> Action name key value world error) (ids : List Nat) where
   constructor MkLicensedGuardWord
   nativeGuardWord : GuardCheckedWord name key world error value ne ke initial edge label ids
+  0 nativeWordCursorSafety : cursorWordSafe (wordEvidence (checkedWordRun nativeGuardWord)) = True
   0 nativeWordDiscipline : RegistrationDiscipline protocol ne (certifiedTrace (wordExecution (checkedWordRun nativeGuardWord)))
 
 private
@@ -551,9 +552,11 @@ export
 checkLicensedGuardCandidate ne ke protocol initial empty edge label permits ids =
   case checkGuardCandidate ne ke initial edge label ids of
     Nothing => Nothing
-    Just native => case checkWordDiscipline protocol (wordEvidence (checkedWordRun native)) empty (readWordCatalog label permits ids) of
-      Nothing => Nothing
-      Just actualDiscipline => Just (MkLicensedGuardWord native actualDiscipline)
+    Just native => case decEq (cursorWordSafe (wordEvidence (checkedWordRun native))) True of
+      No _ => Nothing
+      Yes safe => case checkWordDiscipline protocol (wordEvidence (checkedWordRun native)) empty (readWordCatalog label permits ids) of
+        Nothing => Nothing
+        Just actualDiscipline => Just (MkLicensedGuardWord native safe actualDiscipline)
 
 ||| Same deterministic finite minimization, now only over actually licensed
 ||| words. A no-result proof still concerns exactly this finite candidate

@@ -20,6 +20,8 @@ import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5L3R13ControlRoster
 import DGamma.CP5L3R22RetainedCut
+import DGamma.CP5L3R65ActiveRow
+
 
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5O20ChronologyPairingSpike
@@ -707,3 +709,108 @@ readNumberedSlot [] n none = void (uninhabited none)
 readNumberedSlot (first :: rest) Z member = (first ** (Here, Refl))
 readNumberedSlot (first :: rest) (S n) (There later) = case readNumberedSlot rest n (unpackSuccessorSlots 0 (length rest) later) of
   (slot ** (present, exact)) => (slot ** (There present, exact))
+
+private
+0 yieldWordOwner : {name, key, world, error : Type} -> {value : key -> Type} -> {stage : Type} ->
+  (actor : name) -> (program : List stage) -> {action : Action name key value world error} ->
+  Elem action (yieldWord actor program) -> actionOwner action = actor
+yieldWordOwner actor [] none = void (uninhabited none)
+yieldWordOwner actor (_ :: _) Here = Refl
+yieldWordOwner actor (_ :: tail) (There later) = yieldWordOwner actor tail later
+
+private
+0 activationWordOwner : {name, key, world, error : Type} -> {value : key -> Type} -> {stage : Type} ->
+  (actor : name) -> (program : List stage) -> {action : Action name key value world error} ->
+  Elem action (activationWord actor program) -> actionOwner action = actor
+activationWordOwner actor [] Here = Refl
+activationWordOwner {name} {key} {world} {error} {value} actor [] (There later) = oneAdvance later
+  where
+    0 oneAdvance : {a : Action name key value world error} -> Elem a [LAdvance actor] -> actionOwner a = actor
+    oneAdvance Here = Refl
+    oneAdvance (There none) = void (uninhabited none)
+activationWordOwner actor (_ :: _) Here = Refl
+activationWordOwner actor (head :: tail) (There later) = yieldWordOwner actor (head :: tail) later
+
+private
+0 activationEntryActive : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (support : List name) -> (physical : (actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) ->
+  ((actor : name) -> Elem actor support -> L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)) ->
+  (position : Nat) -> {slot : GuardSlot name key world error value} -> Elem slot (collectActivations support physical position) ->
+  L3R65ActiveRow ne endR (actionOwner (slotAction slot))
+activationEntryActive [] physical active position none = void (uninhabited none)
+activationEntryActive {inputs} {ne} {endR} (actor :: tail) physical active position {slot} member =
+  case readSlotAppend (map (MkGuardSlot (ActivationSlot position) (S position))
+     (activationWord reference (componentProgram (activationComponent (physical actor Here))))) member of
+    Left first => case sourceOfMap (MkGuardSlot (ActivationSlot position) (S position))
+      (activationWord reference (componentProgram (activationComponent (physical actor Here)))) first of
+        (action ** (actual, exact)) => replace {p = L3R65ActiveRow ne endR}
+          (trans (sym (activationWordOwner reference (componentProgram (activationComponent (physical actor Here))) actual))
+            (cong (actionOwner . slotAction) exact)) (active actor Here)
+    Right next => activationEntryActive tail (\other, later => physical other (There later)) (\other, later => active other (There later)) (S position) next
+  where
+    0 reference : name
+    reference = renameForward (currentNameBijection (endpointRenaming inputs)) actor
+
+private
+0 controlRosterNotLife : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (births : List (RegistrationEvent name key world error value)) -> (support : List name) ->
+  (row : (Bool, RegistrationGeneration name)) -> isLifecycleAction (slotAction (controlEntry ne births support row)) = False
+controlRosterNotLife ne births support (False, _) = Refl
+controlRosterNotLife ne births support (True, _) = Refl
+
+private
+0 flattenedLifecycleActive : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (births : List (RegistrationEvent name key world error value)) -> (support : List name) ->
+  (physical : (actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) ->
+  ((actor : name) -> Elem actor support -> L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)) ->
+  {slot : GuardSlot name key world error value} ->
+  Elem slot (map (MkGuardSlot RootInputSlot 0) (rootProjection ne right) ++
+    map (controlEntry ne births (map (renameForward (currentNameBijection (endpointRenaming inputs))) support))
+      (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)) ++
+    map (birthEntry ne (map (renameForward (currentNameBijection (endpointRenaming inputs))) support)) births ++
+    collectActivations support physical 0) -> isLifecycleAction (slotAction slot) = True ->
+  L3R65ActiveRow ne endR (actionOwner (slotAction slot))
+flattenedLifecycleActive {name} {key} {world} {error} {value} ne {right} {inputs} births support physical active {slot} member life =
+  case readSlotAppend rootPart member of
+    Left first => case sourceOfMap (MkGuardSlot RootInputSlot 0) (rootProjection ne right) first of
+      (_ ** (actual, exact)) => conflict exact (rootProjectionOnlyCommands ne right actual)
+    Right rest => case readSlotAppend controlPart rest of
+      Left control => case sourceOfMap (controlEntry ne births referenceSupport) controlRows control of
+        (row ** (_, exact)) => conflict exact (controlRosterNotLife ne births referenceSupport row)
+      Right later => case readSlotAppend birthPart later of
+        Left birth => case sourceOfMap (birthEntry ne referenceSupport) births birth of
+          (_ ** (_, exact)) => conflict exact Refl
+        Right next => activationEntryActive support physical active 0 next
+  where
+    0 referenceSupport : List name
+    referenceSupport = map (renameForward (currentNameBijection (endpointRenaming inputs))) support
+    0 controlRows : List (Bool, RegistrationGeneration name)
+    controlRows = retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)
+    0 rootPart : List (GuardSlot name key world error value)
+    rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
+    0 controlPart : List (GuardSlot name key world error value)
+    controlPart = map (controlEntry ne births referenceSupport) controlRows
+    0 birthPart : List (GuardSlot name key world error value)
+    birthPart = map (birthEntry ne referenceSupport) births
+    0 conflict : {actual : GuardSlot name key world error value} -> actual = slot -> isLifecycleAction (slotAction actual) = False ->
+      L3R65ActiveRow ne endR (actionOwner (slotAction slot))
+    conflict exact notLife = void (absurd (trans (sym (trans (sym (cong (isLifecycleAction . slotAction) exact)) notLife)) life))
+
+||| A lifecycle ID is tied to an actual supported open reference episode,
+||| not merely to a once-present raw owner or a discarded activation.
+export
+0 commonGuardLifecycleActive : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {inputs : SameOrchestrationModuloGenerated ne ke left right} -> NativeEpisodeInputs protocol inputs ->
+  (roster : CommonGuardRoster inputs) -> {slot : GuardSlot name key world error value} ->
+  Elem slot (commonGuardSlots ne roster) -> isLifecycleAction (slotAction slot) = True -> L3R65ActiveRow ne endR (actionOwner (slotAction slot))
+commonGuardLifecycleActive ne {inputs} native (MkCommonGuardRoster orchestration activation) member life =
+  flattenedLifecycleActive ne (rightChronology (retainedBirthChronologies orchestration))
+    (orderedSupportNames (rosterSupportOrder activation)) (rosterActivation activation)
+    (\actor, present => referenceActiveAtSupport inputs native actor (orderSound (orderedSupportLinearization (rosterSupportOrder activation)) actor present))
+    member life

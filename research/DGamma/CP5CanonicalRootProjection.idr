@@ -200,3 +200,26 @@ rootProjectionOccurs ne (MoreTransitions {first} step rest) member with (rootCom
   rootProjectionOccurs ne (MoreTransitions step rest) Here | True = ActionOccursHere step rest Refl
   rootProjectionOccurs ne (MoreTransitions step rest) (There later) | True = ActionOccursLater step rest (rootProjectionOccurs ne rest later)
   rootProjectionOccurs ne (MoreTransitions step rest) member | False = ActionOccursLater step rest (rootProjectionOccurs ne rest member)
+
+private
+0 rootNotLifecycle : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
+  (state : SystemState name key value world error) -> (action : Action name key value world error) ->
+  rootCommand ne state action = True -> isLifecycleAction action = False
+rootNotLifecycle ne state (OInsert _ _ _) _ = Refl
+rootNotLifecycle ne state (ORetire _) _ = Refl
+rootNotLifecycle ne state (ORemove _) _ = Refl
+rootNotLifecycle ne state (LBegin _) Refl impossible
+rootNotLifecycle ne state (LAdvance _) Refl impossible
+rootNotLifecycle ne state (LDivert _) Refl impossible
+rootNotLifecycle ne state (LLeave _) Refl impossible
+rootNotLifecycle ne state (LUnload _) Refl impossible
+
+export
+0 rootProjectionOnlyCommands : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  {action : Action name key value world error} -> Elem action (rootProjection ne trace) -> isLifecycleAction action = False
+rootProjectionOnlyCommands ne NoTransitions none = void (uninhabited none)
+rootProjectionOnlyCommands ne (MoreTransitions {first} step rest) member with (rootCommand ne first (transitionAction step)) proof observed
+  rootProjectionOnlyCommands ne (MoreTransitions {first} step rest) Here | True = rootNotLifecycle ne first (transitionAction step) observed
+  rootProjectionOnlyCommands ne (MoreTransitions step rest) (There later) | True = rootProjectionOnlyCommands ne rest later
+  rootProjectionOnlyCommands ne (MoreTransitions step rest) member | False = rootProjectionOnlyCommands ne rest member

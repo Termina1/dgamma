@@ -217,3 +217,24 @@ nativeSubwordMember EndSubword none = void (uninhabited none)
 nativeSubwordMember (SkipSubword {edge} {tail} later) member = ActionOccursLater edge tail (nativeSubwordMember later member)
 nativeSubwordMember (TakeSubword {edge} {tail} exact later) Here = ActionOccursHere edge tail exact
 nativeSubwordMember (TakeSubword {edge} {tail} _ later) (There member) = ActionOccursLater edge tail (nativeSubwordMember later member)
+
+||| The reference namespace's actual Active row at a common support slot.
+export
+0 referenceActiveAtSupport : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) -> NativeEpisodeInputs protocol inputs ->
+  (actor : name) -> isSupported @{ne} @{ke} actor endL = True ->
+  L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+referenceActiveAtSupport {ne} {endL} inputs cap actor supported =
+  opened (l3r65ReadActiveRow ne endL actor (trans (sym (replaySupportMatchesActive (nativeLeftReplay cap) actor)) supported))
+  where
+    0 opened : L3R65ActiveRow ne endL actor -> L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+    opened row = build row (nativeActiveEpisodePair inputs (nativeMatched cap) (nativeLeftUnique cap) (nativeRightUnique cap)
+      (nativeLeftReplay cap) (nativeRightReplay cap) actor row)
+      where
+        0 build : (row : L3R65ActiveRow ne endL actor) ->
+          L3R48OriginalUndoPair inputs actor (activeComponent row) (activeParent row) (activeBit row) (activeTable row) (activeUndo row) (activeView row) ->
+          L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+        build row pair = MkL3R65ActiveRow (activeComponent row) (peerUndoParent pair) (peerUndoBit pair)
+          (peerUndoTable pair) (peerStoredUndo pair) (peerUndoView pair) (originalUndoLookup (rightOriginalUndo pair))

@@ -3,6 +3,7 @@ module DGamma.CP5CanonicalOccurrenceCapital
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5CanonicalCursor
 import DGamma.Core
 
 import DGamma.CP5ConfluenceLocalDiamondSpike
@@ -474,3 +475,55 @@ capitalOfRecheckedControlOccurrence ne ke action control
       (recheckedControlReplay ne ke action actualTag tag ranOld ran control)
 capitalOfRecheckedControlOccurrence ne ke action control (AlignedStep _ _ _ _ aligned) (ActionOccursLater _ _ later) tag ran =
   widenOccurrenceCapital (\_, occurs => OccursLater occurs) (capitalOfRecheckedControlOccurrence ne ke action control aligned later tag ran)
+
+private
+0 beginNotAdvance : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (actor, other : name) -> Not (the (Action name key value world error) (LBegin actor) = LAdvance other)
+beginNotAdvance actor other Refl impossible
+
+private
+0 recheckedBeginCapital : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {initial, end, beforeL, afterL, beforeR, afterR : SystemState name key value world error} -> {source : Transitions initial end} ->
+  (tagL, tagR : RuleTag) -> (ranL : checkedApplyAction @{ne} @{ke} (LBegin actor) beforeL = Just (tagL, afterL)) ->
+  (ranR : checkedApplyAction @{ne} @{ke} (LBegin actor) beforeR = Just (tagR, afterR)) ->
+  OccursIn (Fired {before = beforeL} {afterState = afterL} ne ke (LBegin actor) tagL ranL) source ->
+  OccurrenceCapital source (Fired {before = beforeR} {afterState = afterR} ne ke (LBegin actor) tagR ranR)
+recheckedBeginCapital ne ke actor {beforeL} {afterL} {beforeR} {afterR} {source} tagL tagR ranL ranR occurs =
+  verify tagL tagR (same beforeL afterL tagL ranL) (same beforeR afterR tagR ranR) ranL ranR occurs
+  where
+    0 same : (b, a : SystemState name key value world error) -> (tag : RuleTag) ->
+      checkedApplyAction @{ne} @{ke} (LBegin actor) b = Just (tag, a) -> tag = LBeginTag
+    same b a tag ran = rawBeginTag ne ke actor b a tag (checkedActionProjects ne ke (LBegin actor) b a tag ran)
+
+    0 verify : (t, u : RuleTag) -> t = LBeginTag -> u = LBeginTag ->
+      (ranOld : checkedApplyAction @{ne} @{ke} (LBegin actor) beforeL = Just (t, afterL)) ->
+      (ranNew : checkedApplyAction @{ne} @{ke} (LBegin actor) beforeR = Just (u, afterR)) ->
+      OccursIn (Fired {before = beforeL} {afterState = afterL} ne ke (LBegin actor) t ranOld) source ->
+      OccurrenceCapital source (Fired {before = beforeR} {afterState = afterR} ne ke (LBegin actor) u ranNew)
+    verify LBeginTag LBeginTag Refl Refl ranOld ranNew present =
+      MkOccurrenceCapital beforeL afterL (Fired ne ke (LBegin actor) LBeginTag ranOld) present
+        (singletonNonAdvanceRAR ne ke (LBegin actor) LBeginTag beforeL afterL beforeR afterR ranOld ranNew
+          (beginNotAdvance actor) PartialDefined)
+
+||| L-Begin is a native control-only edit. Its chosen run inherits the
+||| original native generator, even if the scope/opening cuts differ.
+export
+0 capitalOfRecheckedBeginOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {initial, end, before, afterState : SystemState name key value world error} -> {source : Transitions initial end} ->
+  AlignedTransitions name key world error value ne ke source -> ActionOccurs (LBegin actor) source ->
+  (tag : RuleTag) -> (ran : checkedApplyAction @{ne} @{ke} (LBegin actor) before = Just (tag, afterState)) ->
+  OccurrenceCapital source (Fired {before} {afterState} ne ke (LBegin actor) tag ran)
+capitalOfRecheckedBeginOccurrence ne ke actor
+  (AlignedStep {first} {middle} actual actualTag checked tail _) (ActionOccursHere _ _ exact) tag ran = finish actual exact checked OccursHere
+  where
+    0 finish : (label : Action name key value world error) -> label = LBegin actor ->
+      (ranOld : checkedApplyAction @{ne} @{ke} label first = Just (actualTag, middle)) ->
+      OccursIn (Fired {before = first} {afterState = middle} ne ke label actualTag ranOld)
+        (MoreTransitions (Fired {before = first} {afterState = middle} ne ke actual actualTag checked) tail) ->
+      OccurrenceCapital (MoreTransitions (Fired {before = first} {afterState = middle} ne ke actual actualTag checked) tail)
+        (Fired {before} {afterState} ne ke (LBegin actor) tag ran)
+    finish _ Refl ranOld present = recheckedBeginCapital ne ke actor actualTag tag ranOld ran present
+capitalOfRecheckedBeginOccurrence ne ke actor (AlignedStep _ _ _ _ aligned) (ActionOccursLater _ _ later) tag ran =
+  widenOccurrenceCapital (\_, occurs => OccursLater occurs) (capitalOfRecheckedBeginOccurrence ne ke actor aligned later tag ran)

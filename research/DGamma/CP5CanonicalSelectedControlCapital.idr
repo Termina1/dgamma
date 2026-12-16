@@ -73,3 +73,50 @@ selectedControlOccurrenceCapital {name} {key} {world} {error} {value} ne ke prot
     read perm id member = case readNumberedSlot (first :: rest) id (snd (reordersSameVertices perm id) member) of
       (slot ** (inRoster, observed)) => rewrite observed in commonGuardSlotOrigin ne roster
         (replace {p = Elem slot} (sym exact) inRoster)
+
+private
+0 readNativeWordMember : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {action : Action name key value world error} -> {word : List (Action name key value world error)} ->
+  CanonicalWord ne ke word trace -> ActionOccurs action trace -> Elem action word
+readNativeWordMember (WordStep {actions} action tag checked rest next) (ActionOccursHere _ _ exact) =
+  replace {p = \a => Elem a (action :: actions)} exact Here
+readNativeWordMember (WordStep _ _ _ _ next) (ActionOccursLater _ _ tail) = There (readNativeWordMember next tail)
+
+private
+0 readLabelID : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (label : Nat -> Action name key value world error) -> (ids : List Nat) -> {action : Action name key value world error} ->
+  Elem action (map label ids) -> (id : Nat ** (Elem id ids, label id = action))
+readLabelID label [] none = void (uninhabited none)
+readLabelID label (head :: _) Here = (head ** (Here, Refl))
+readLabelID label (_ :: rest) (There later) = case readLabelID label rest later of
+  (id ** (member, exact)) => (id ** (There member, exact))
+
+||| Interpret an actual candidate action using the common roster. The
+||| endpoint and static-source proofs use this, not a component comparison.
+export
+0 decodedSelectedAction : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) ->
+  (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) ->
+  commonGuardSlots ne roster = first :: rest ->
+  {0 empty : bindings (registry initial) = []} -> {0 catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))} ->
+  (selected : SelectedFromGuardSlots name key world error value ne ke protocol initial first rest empty catalogue) ->
+  {action : Action name key value world error} ->
+  ActionOccurs action (certifiedTrace (wordExecution (checkedWordRun (nativeGuardWord (selectedWitness (selectedFromSlots selected)))))) ->
+  (slot : GuardSlot name key world error value ** (Elem slot (commonGuardSlots ne roster), slotAction slot = action))
+decodedSelectedAction {name} {key} {world} {error} {value} ne ke protocol initial roster first rest exact selected actual = collect
+  (readLabelID (slotLabel first rest) (selectedWord (selectedFromSlots selected))
+    (readNativeWordMember (wordEvidence (checkedWordRun (nativeGuardWord (selectedWitness (selectedFromSlots selected))))) actual))
+  where
+    0 atLabel : (id : Nat) -> (slot : GuardSlot name key world error value) ->
+      slotAt (first :: rest) id = Just slot -> slotLabel first rest id = slotAction slot
+    atLabel id slot found = rewrite found in Refl
+
+    0 collect : (id : Nat ** (Elem id (selectedWord (selectedFromSlots selected)), slotLabel first rest id = action)) ->
+      (slot : GuardSlot name key world error value ** (Elem slot (commonGuardSlots ne roster), slotAction slot = action))
+    collect (id ** (member, label)) = case readNumberedSlot (first :: rest) id
+      (snd (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated (selectedFromSlots selected))) id) member) of
+      (slot ** (present, observed)) => (slot ** (replace {p = Elem slot} (sym exact) present, trans (sym (atLabel id slot observed)) label))

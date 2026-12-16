@@ -290,7 +290,7 @@ export
 nativeSupportedAdvanceCapital ne ke actor source aligned wf empty independent {component} original tag ran site safe parent bit table undo view step rest found cursors =
   case checkedAdvanceOrigin ne ke actor tag ran site safe component parent bit table undo view (step :: rest) found of
     (candidate ** Refl) => nativeYieldOriginCapital ne ke source aligned wf empty independent
-      (originalYieldAtSuffix original (cursors actor (MkFiber component parent bit table (Reloading (step :: rest) undo view)) found)) candidate
+      (originalYieldAtSuffix original (literalSuffix (cursors actor (MkFiber component parent bit table (Reloading (step :: rest) undo view)) found))) candidate
 
 private
 0 emptySpineOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -381,3 +381,37 @@ export
 nativeEmptyOriginCapital ne ke {actor} old new = atExpectedEmptyTags ne ke actor
   (advanceRule old) (advanceRule new) (advanceTagExact old) (advanceTagExact new) (advanceCheck old) (advanceCheck new) (advanceSite old)
   (emptyCursor old) (emptyCursor new)
+
+public export
+record ReloadingAt {name, key, world, error : Type} {value : key -> Type}
+  (ne : DecEq name) (actor : name) (before : SystemState name key value world error) where
+  constructor MkReloadingAt
+  0 reloadingComponent : Component key value world error
+  0 reloadingParent : Parent name
+  0 reloadingBit : Bool
+  0 reloadingTable : OwnedTable key value (componentProvisions reloadingComponent)
+  0 reloadingProgram : List (StepEffect key value world error (dependencies (componentDependencies reloadingComponent)) (componentProvisions reloadingComponent))
+  0 reloadingUndo : LocalState key value world (componentProvisions reloadingComponent) -> LocalState key value world (componentProvisions reloadingComponent)
+  0 reloadingView : View name (dependencies (componentDependencies reloadingComponent))
+  0 reloadingFound : lookupFiber @{ne} actor (registry before) =
+    Just (MkFiber reloadingComponent reloadingParent reloadingBit reloadingTable (Reloading reloadingProgram reloadingUndo reloadingView))
+
+||| Native evaluator inversion: any checked advance has a real Reloading
+||| source, independently of whether that source will succeed or divert.
+export
+0 readAdvanceSource : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {before, afterState : SystemState name key value world error} -> (tag : RuleTag) ->
+  checkedApplyAction @{ne} @{ke} (LAdvance actor) before = Just (tag, afterState) -> ReloadingAt ne actor before
+readAdvanceSource {name} {key} {world} {error} {value} ne ke actor {before} {afterState} tag checked =
+  read (lookupFiber @{ne} actor (registry before)) Refl
+  where
+    0 reject : applyAction @{ne} @{ke} (LAdvance actor) before = Nothing -> ReloadingAt ne actor before
+    reject absent = void (nothingIsNotJust (trans (sym absent) (checkedActionProjects ne ke (LAdvance actor) before afterState tag checked)))
+
+    0 read : (seen : Maybe (Fiber name key value world error)) -> lookupFiber @{ne} actor (registry before) = seen -> ReloadingAt ne actor before
+    read Nothing found = reject (rewrite found in Refl)
+    read (Just (MkFiber _ _ _ _ (Inactive _))) found = reject (rewrite found in Refl)
+    read (Just (MkFiber _ _ _ _ (Active _ _))) found = reject (rewrite found in Refl)
+    read (Just (MkFiber _ _ _ _ (Unloading _ _ _))) found = reject (rewrite found in Refl)
+    read (Just (MkFiber c p bit table (Reloading remaining undo view))) found = MkReloadingAt c p bit table remaining undo view found

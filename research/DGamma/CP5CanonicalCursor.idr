@@ -21,9 +21,17 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
+||| L-Iter consumes a non-last stage; only a genuinely empty component can
+||| be Reloading with no steps. A nonempty last yield goes straight to Active.
+public export
+record LiteralProgramSuffix {stage : Type} (full, remaining : List stage) where
+  constructor MkLiteralProgramSuffix
+  0 literalSuffix : ReachableSuffix full remaining
+  0 emptyCursorStartsEmpty : remaining = [] -> full = []
+
 public export
 0 LiteralCursor : {name, key, world, error : Type} -> {value : key -> Type} -> Fiber name key value world error -> Type
-LiteralCursor (MkFiber component _ _ _ (Reloading rest _ _)) = ReachableSuffix (componentProgram component) rest
+LiteralCursor (MkFiber component _ _ _ (Reloading rest _ _)) = LiteralProgramSuffix (componentProgram component) rest
 LiteralCursor _ = Unit
 
 public export
@@ -82,7 +90,7 @@ private
 noRemovedFiber ne actor (MkCoeffectContext entries unique) = unboundLookup ne actor (deleteEntries @{ne} actor entries)
   (deletedKeyNotElem @{ne} actor entries unique)
 
-private
+export
 0 rawBeginTag : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) -> (ke : DecEq key) ->
   (actor : name) -> (cut, target : SystemState name key value world error) -> (tag : RuleTag) ->
   applyAction @{ne} @{ke} (LBegin actor) cut = Just (tag, target) -> tag = LBeginTag
@@ -108,7 +116,11 @@ beginCursor ne ke actor cut target tag checked cell observed =
       (rawBeginTag ne ke actor cut target tag (checkedActionProjects ne ke (LBegin actor) cut target tag checked)) checked)) of
     (component ** parent ** table ** view ** (_, _, found)) =>
       cursorLookup ne actor target (MkFiber component parent False table (Reloading (componentProgram component) id view)) found
-        SuffixHere cell observed
+        (MkLiteralProgramSuffix SuffixHere id) cell observed
+
+private
+0 consIsNotEmpty : {a : Type} -> {x : a} -> {xs : List a} -> Not (x :: xs = [])
+consIsNotEmpty Refl impossible
 
 private
 0 advanceCursor : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) -> (ke : DecEq key) ->
@@ -142,11 +154,12 @@ advanceCursor {name} {key} {world} {error} {value} ne ke actor cut target tag ch
         Right (Right (step ** rest ** yielded ** (_, Left (_, _, active)))) =>
           cursorLookup ne actor target (MkFiber component parent bit (localTable (stageAfter yielded))
             (Active (pushLocalUndo @{ke} (componentProvisions component) undo (stageInverse yielded)) view)) active () cell observed
-        Right (Right (step ** rest ** yielded ** (suffix, Right (_ ** _ ** (_, _, waiting))))) =>
+        Right (Right (step ** rest ** yielded ** (suffix, Right (next ** more ** (nonempty, _, waiting))))) =>
           cursorLookup ne actor target (MkFiber component parent bit (localTable (stageAfter yielded))
             (Reloading rest (pushLocalUndo @{ke} (componentProvisions component) undo (stageInverse yielded)) view)) waiting
-            (appendSuffix (replace {p = ReachableSuffix (componentProgram component)} suffix (cursor actor (MkFiber component parent bit table (Reloading remaining undo view)) found))
-              (SuffixLater SuffixHere)) cell observed
+            (MkLiteralProgramSuffix (appendSuffix (replace {p = ReachableSuffix (componentProgram component)} suffix
+               (literalSuffix (cursor actor (MkFiber component parent bit table (Reloading remaining undo view)) found)))
+               (SuffixLater SuffixHere)) (\isEmpty => void (consIsNotEmpty (trans (sym nonempty) isEmpty)))) cell observed
 
 public export
 cursorSafeLabel : {name, key, world, error : Type} -> {value : key -> Type} -> Action name key value world error -> RuleTag -> Bool
@@ -254,7 +267,7 @@ checkActionLicense {name} {key} {world} {error} {value} protocol ne (OInsert chi
           Nothing => Nothing
           Just cataloged => Just (MkParentRegistrationYield (MkFiber parentComponent p bit table (Reloading (step :: rest) undo view))
             found step rest undo view Refl
-            (reloadHeadMember (known parent (MkFiber parentComponent p bit table (Reloading (step :: rest) undo view)) found))
+            (reloadHeadMember (literalSuffix (known parent (MkFiber parentComponent p bit table (Reloading (step :: rest) undo view)) found)))
             parentRank childRank parentRanked childRanked tag exact cataloged)
     inspect _ _ = Nothing
 checkActionLicense protocol ne (ORetire _) cut known _ = Just ()
@@ -315,3 +328,26 @@ checkWordDiscipline {ne} {initial} protocol tape empty entries =
   case checkLicensedSpine protocol tape entries (literalCursorsEmpty ne initial empty) of
     Nothing => Nothing
     Just (licenses, noRecovery) => Just (wordDiscipline protocol tape licenses noRecovery)
+
+public export
+0 cursorWordSafe : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} -> CanonicalWord ne ke actions trace -> Bool
+cursorWordSafe WordEnd = True
+cursorWordSafe (WordStep action tag checked rest later) = cursorSafeLabel action tag && cursorWordSafe later
+
+||| Read back the candidate's actual prefix cursor invariant at an occurrence.
+export
+0 cursorAtOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end, before, afterState : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} ->
+  (word : CanonicalWord ne ke actions trace) -> cursorWordSafe word = True -> LiteralCursors ne initial ->
+  (step : Transition before afterState) -> OccursIn step trace ->
+  (cursorSafeLabel (transitionAction step) (transitionTag step) = True, LiteralCursors ne before)
+cursorAtOccurrence WordEnd safe cursors step none = void (noOccurrenceInEmpty none)
+cursorAtOccurrence (WordStep action tag checked tail later) safe cursors _ OccursHere =
+  (boolAndLeft (cursorSafeLabel action tag) (cursorWordSafe later) safe, cursors)
+cursorAtOccurrence {ne} {ke} {initial} (WordStep {middle} action tag checked tail later) safe cursors step (OccursLater present) =
+  cursorAtOccurrence later (boolAndRight (cursorSafeLabel action tag) (cursorWordSafe later) safe)
+    (literalCursorsStep ne ke action tag initial middle checked (boolAndLeft (cursorSafeLabel action tag) (cursorWordSafe later) safe) cursors)
+    step present
