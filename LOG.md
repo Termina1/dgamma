@@ -48,3 +48,6 @@ PROVED openSupportOrder and repairedOpenReaches: the original checked trace has 
 PROVED forestRejectEveryMap: if a childful withdrawn registration changes between two different external root parents, the checked forest pair has no original modulo-vestigial endpoint bijection, even without requiring roots fixed.
 PROVED forestInputs and forestA9: the divergent closing forests have the same external input sequence, an authenticated discard scan and native bilateral generated controls at the same generation stamps.
 PROVED forestDiscipline, forestIndependent and forestUnique: both checked forest originals meet the native registration, Definition 60 and raw freshness obligations.
+PROVED forestCanonical and forestReplay: both independent schedules use checked earliest root placement with empty support and their exact canonical replay endpoints agree at the accepted map.
+FALSE RepairedO21Producer: two native-independent, A9-matched closing forests with authentic canonical schedules and replay have no original modulo-vestigial endpoint bijection; the childful middle forces two differently programmed external roots to correspond (CP5L3R70O21ExistentialRefuted).
+PROVED repairedClosingAlignmentRefuted: the same repaired-premise instance contradicts ClosingBirthMetadataAligned at its accepted map without assuming an original endpoint relation.

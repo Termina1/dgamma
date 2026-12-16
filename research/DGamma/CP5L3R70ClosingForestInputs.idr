@@ -99,3 +99,11 @@ forestInputs = MkSameOrchestrationModuloGenerated identityRegistrationGeneration
   (l3r12PairExternalWords (forestExternal False) (forestExternal True))
   (l3r12CoupleExternalBirths (forestExternal False) (forestExternal True) (\_, _, _, _ => Refl))
   forestTree forestEndpointNames
+
+export
+0 forestInputMap : currentNameBijection (endpointRenaming forestInputs) = identityNameBijection
+forestInputMap = Refl
+
+export
+0 forestHistoryMap : generatedGenerationBijection forestInputs = identityRegistrationGenerationBijection
+forestHistoryMap = Refl
