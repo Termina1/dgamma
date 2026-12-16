@@ -10,6 +10,9 @@ import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5L3R23NativeGenerationProjection
+import DGamma.CP5L3R23PhysicalClassification
+import DGamma.CP5L3R26ClosingCutDiscardMember
+import DGamma.CP5L3R39ClassifyExactBirth
 import DGamma.CP5O20ChainCurrentDisappearanceSpike
 import DGamma.CP5O20CurrentNameRebaseSpike
 import DGamma.CP5O20DiscardedBirthOriginSpike
@@ -102,3 +105,20 @@ nativeCanonicalCurrentRetained {name} {key} {world} {error} {value} nameEq keyEq
             (o20DiscardedOriginClassified name key world error value nameEq trace stamp
               (o20NativeDiscardedOrigin name key world error value nameEq Z emptyRegistrationIndex
                 trace index events scan stamp member))))))
+
+||| A non-discarded generated birth is represented in the native retained
+||| word at its exact ordinal, not merely by an event of the same raw name.
+0 nativeRetainedEvent :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} ->
+  {initial, finalState : SystemState name key value world error} -> {trace : Transitions initial finalState} ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  (scan : O20NativeActivationScan nameEq Z emptyRegistrationIndex trace index events) ->
+  {actor, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedGeneratedRegistration actor parent component trace) ->
+  Not (Elem (registrationGeneration birth) (indexedDeletedGenerations index)) ->
+  (event : RegistrationEvent name key world error value **
+    (Elem event events, eventChild event = actor, eventParent event = parent,
+     eventComponent event = component, eventChildGeneration event = registrationGeneration birth))
+nativeRetainedEvent scan birth retained = case l3r39ClassifyExactBirth scan birth of
+  Left member => member
+  Right closed => absurd (retained (l3r26ClosingCutDiscardMember scan closed))

@@ -71,3 +71,4 @@ PROVED nativeOriginalOrdinaryFiber: at any aligned static pair, actual quiet end
 PROVED nativeClassifiedCanonicalAbsent: any classified closing current birth disappears after actual deletion and guard-preserving sorting, not only already-childless originals.
 PROVED nativeUnclassifiedCanonicalPresent: an original resident whose exact current birth cannot be closing has actual canonical presence and preserved full control.
 PROVED nativeCanonicalCurrentRetained: any actual canonical resident owns a current stamp excluded from its accepted original discard history, even without a vestigial packet.
+PROVED nativeRetainedEvent: exact originating position of a non-discarded generated birth selects an actual member of the accepted retained registration word.
