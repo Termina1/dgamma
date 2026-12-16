@@ -215,3 +215,60 @@ export
   wordNeverRecovers evidence = True -> RegistrationDiscipline protocol nameEq tape
 disciplineFromOccurrences protocol evidence license safe = wordDiscipline protocol evidence
   (licensesByOccurrence protocol evidence license) safe
+
+export
+0 splitCanonicalWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {ne : DecEq name} -> {ke : DecEq key} ->
+  (priorWord, laterWord : List (Action name key value world error)) -> CanonicalWord ne ke (priorWord ++ laterWord) trace ->
+  (cut : SystemState name key value world error ** before : Transitions first cut ** after : Transitions cut end **
+    (appendTransitions before after = trace, CanonicalWord ne ke priorWord before, CanonicalWord ne ke laterWord after))
+splitCanonicalWord [] _ execution = (_ ** NoTransitions ** _ ** (Refl, WordEnd, execution))
+splitCanonicalWord {ne} {ke} (head :: priorWord) laterWord (WordStep head tag checked rest next) =
+  case splitCanonicalWord priorWord laterWord next of
+    (cut ** before ** after ** (shape, prior, later)) =>
+      (cut ** MoreTransitions (Fired ne ke head tag checked) before ** after **
+        (cong (MoreTransitions (Fired ne ke head tag checked)) shape, WordStep head tag checked before prior, later))
+
+public export
+0 allNativeActions : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> Transitions first end -> List (Action name key value world error)
+allNativeActions NoTransitions = []
+allNativeActions (MoreTransitions step rest) = transitionAction step :: allNativeActions rest
+
+export
+0 canonicalActionsMatch : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {word : List (Action name key value world error)} ->
+  CanonicalWord ne ke word trace -> allNativeActions trace = word
+canonicalActionsMatch WordEnd = Refl
+canonicalActionsMatch (WordStep action tag checked rest next) = cong (action ::) (canonicalActionsMatch next)
+
+export
+0 nativeActionsAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, end : SystemState name key value world error} ->
+  (prior : Transitions first cut) -> (later : Transitions cut end) ->
+  allNativeActions (appendTransitions prior later) = allNativeActions prior ++ allNativeActions later
+nativeActionsAppend NoTransitions _ = Refl
+nativeActionsAppend (MoreTransitions step rest) later = cong (transitionAction step ::) (nativeActionsAppend rest later)
+
+export
+0 appendCanonicalWords : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, end : SystemState name key value world error} -> {left : Transitions first cut} -> {right : Transitions cut end} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {xs, ys : List (Action name key value world error)} ->
+  CanonicalWord ne ke xs left -> CanonicalWord ne ke ys right -> CanonicalWord ne ke (xs ++ ys) (appendTransitions left right)
+appendCanonicalWords WordEnd right = right
+appendCanonicalWords {right} (WordStep action tag checked rest next) tail =
+  WordStep action tag checked (appendTransitions rest right) (appendCanonicalWords next tail)
+
+||| Native checked execution determinism for a fixed action word, independent
+||| of proof terms attached to the individual fired transitions.
+export
+0 canonicalWordSameEnd : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} ->
+  {right : Transitions initial endR} -> {ne : DecEq name} -> {ke : DecEq key} -> {word : List (Action name key value world error)} ->
+  CanonicalWord ne ke word left -> CanonicalWord ne ke word right -> endL = endR
+canonicalWordSameEnd WordEnd right = case right of WordEnd => Refl
+canonicalWordSameEnd (WordStep h tagL firedL restL nextL) right = case right of
+  WordStep _ tagR firedR restR nextR => case justInjective (trans (sym firedL) firedR) of
+    Refl => canonicalWordSameEnd nextL nextR

@@ -39,11 +39,11 @@ rootFiberAt Nothing Refl impossible
 rootFiberAt (Just (MkFiber component Root retired table life)) _ = (_ ** (Refl, Refl))
 rootFiberAt (Just (MkFiber component (ChildOf _) retired table life)) Refl impossible
 
-private
-0 reflectRootStep : {name, key, world, error : Type} -> {value : key -> Type} ->
+export
+0 rootStepFromFlag : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {first, cut : SystemState name key value world error} -> (step : Transition first cut) ->
   rootCommand ne first (transitionAction step) = True -> RootOrchestrationStep ne step
-reflectRootStep ne {first} step = check (transitionAction step) Refl
+rootStepFromFlag ne {first} step = check (transitionAction step) Refl
   where
     0 check : (action : Action name key value world error) -> transitionAction step = action ->
       rootCommand ne first action = True -> RootOrchestrationStep ne step
@@ -97,7 +97,7 @@ rootView ne (MoreTransitions {first} step tail) = observe (rootCommand ne first 
     observe False checked later = rewrite checked in RootWordSkip step tail
       (\known => absurd (trans (sym checked) (readRootStep ne step known))) later
     observe True checked later = rewrite checked in RootWordKeep step tail (transitionAction step) Refl
-      (reflectRootStep ne step checked) later
+      (rootStepFromFlag ne step checked) later
 
 private
 0 matchRootViews : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -140,3 +140,25 @@ rootWordByFlags WordEnd = Refl
 rootWordByFlags {ne} {first} (WordStep action tag checked rest next) with (rootCommand ne first action)
   rootWordByFlags {ne} {first} (WordStep action tag checked rest next) | True = cong (action ::) (rootWordByFlags next)
   rootWordByFlags {ne} {first} (WordStep action tag checked rest next) | False = rootWordByFlags next
+
+export
+0 rootProjectionAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, cut, end : SystemState name key value world error} ->
+  (left : Transitions first cut) -> (right : Transitions cut end) ->
+  rootProjection ne (appendTransitions left right) = rootProjection ne left ++ rootProjection ne right
+rootProjectionAppend ne NoTransitions right = Refl
+rootProjectionAppend ne (MoreTransitions {first} step rest) right with (rootCommand ne first (transitionAction step))
+  rootProjectionAppend ne (MoreTransitions step rest) right | False = rootProjectionAppend ne rest right
+  rootProjectionAppend ne (MoreTransitions step rest) right | True = cong (transitionAction step ::) (rootProjectionAppend ne rest right)
+
+export
+0 noRootProjection : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, end : SystemState name key value world error} -> (tape : Transitions first end) ->
+  NoRootOrchestration ne tape -> rootProjection ne tape = []
+noRootProjection ne NoTransitions NoRootOrchestrationEnd = Refl
+noRootProjection ne (MoreTransitions {first} step tail) (NoRootOrchestrationStep step tail reject next)
+  with (rootCommand ne first (transitionAction step)) proof observed
+  noRootProjection ne (MoreTransitions step tail) (NoRootOrchestrationStep step tail reject next) | False =
+    noRootProjection ne tail next
+  noRootProjection ne (MoreTransitions step tail) (NoRootOrchestrationStep step tail reject next) | True =
+    void (reject (rootStepFromFlag ne step observed))
