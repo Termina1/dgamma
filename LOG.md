@@ -102,3 +102,4 @@ PROVED reductionPruningActorStamp: each physical prune action has the authentic 
 PROVED theorem73Confluence: the paper-facing Thm. 73(2) wrapper names its native premises and returns exact original effects and the actual Lemma-57 leaf-pruned controls at one Lemma-56 bijection.
 PROVED decideOccurrenceEarly: the actual checked evaluator decides exact early action/tag applicability; a failed check refutes every exact early edge at that cut (Lemma 71 and O-Insert guard).
 PROVED decideOccurrenceRoot: exact native source classification distinguishes external inserts, retires and removes from the generated-input projection by the current fiber parent (Def. 47, Thm. 73).
+PROVED preserveOccurrenceExternal: independent of block policy, a distinct-owner diamond with at most one external occurrence preserves exactly the external projection; actual foreign updates preserve the root classification in both directions.
