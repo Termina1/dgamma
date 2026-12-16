@@ -15,11 +15,9 @@ public export
   {name : Type} -> (leading : List name) -> (left, right : name) -> (trailing : List name) ->
   {selected : name} -> O19SwapSite leading left right trailing selected ->
   Elem selected (leading ++ (right :: left :: trailing))
-r279NativeSiteMember leading left right trailing (O19SiteBefore member) = include leading member
-  where
-    0 include : (front : List name) -> Elem selected front -> Elem selected (front ++ (right :: left :: trailing))
-    include (_ :: _) Here = Here
-    include (_ :: rest) (There later) = There (include rest later)
+r279NativeSiteMember (_ :: _) left right trailing (O19SiteBefore Here) = Here
+r279NativeSiteMember (_ :: rest) left right trailing (O19SiteBefore (There later)) =
+  There (r279NativeSiteMember rest left right trailing (O19SiteBefore later))
 r279NativeSiteMember leading left right trailing O19SiteRight =
   r278PrependTailMember leading {trailing = right :: left :: trailing} Here
 r279NativeSiteMember leading left right trailing O19SiteLeft =
