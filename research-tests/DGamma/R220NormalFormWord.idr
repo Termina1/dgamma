@@ -7,10 +7,13 @@ import DGamma.CP3
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5CanonicalOccurrenceRoster
+import DGamma.CP5CanonicalRootProjection
 import DGamma.R174O17ProvisionCollisionCandidate
 import DGamma.R174O17ProvisionProtocol
+import DGamma.R213ProvisionSource
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
+import DGamma.R220BATrajectory
 import DGamma.R220NormalFormTape
 import DGamma.R220OrderFreeInputs
 import DGamma.Section3Example
@@ -97,3 +100,18 @@ licensedPairPermutation = front8
       (InsertReorder (InsertReorder rest OccurrenceFirst) OccurrenceFirst) OccurrenceFirst) OccurrenceFirst)
       OccurrenceFirst) OccurrenceFirst) OccurrenceFirst) OccurrenceFirst
 
+||| Pair the genuinely classified root edges despite their different
+||| physical positions on the three tapes.
+export
+0 licensedPairNormalRoots :
+  (SameExternalOrchestration pairNames pairAB (licensedTrace licensedPairNormalPlan),
+   SameExternalOrchestration pairNames pairBA (licensedTrace licensedPairNormalPlan))
+licensedPairNormalRoots =
+  (sameRootsFromProjection pairNames pairAB (licensedTrace licensedPairNormalPlan) (sym licensedPairPlanRoots),
+   sameRootsFromProjection pairNames pairBA (licensedTrace licensedPairNormalPlan) (sym licensedPairPlanRoots))
+
+||| The two concrete originals reach the literal same endpoint; in the
+||| fixture the accepted endpoint bijection is itself the identity.
+export
+0 licensedPairNormalEnd : fst r220BAPlan = r213PairCut 18
+licensedPairNormalEnd = Refl

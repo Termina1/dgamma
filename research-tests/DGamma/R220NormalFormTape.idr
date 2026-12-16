@@ -7,6 +7,7 @@ import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalRootProjection
 import DGamma.Metatheory
 import DGamma.Core
 import DGamma.Unified
@@ -275,3 +276,17 @@ export
   ZeroTagEntries pairNormalActions entries -> WordTagsApproved r174ProvisionProtocol licensedPairPlanWord entries
 licensedPairPlanTags entries approved = exactTags licensedPairNormalPlan entries
   (assembleApprovals licensedPairNormalPlan Refl entries approved)
+
+public export
+pairLiteralRootWord : List PairAction
+pairLiteralRootWord =
+  [ OInsert 4 Root r174ProvisionParent, OInsert 0 Root r174ProvisionParent
+  , OInsert 6 Root providerComponent, ORetire 6, ORemove 6
+  , OInsert 2 Root providerComponent, ORetire 2, ORemove 2
+  ]
+
+||| Classification at the reached cuts excludes all generated controls,
+||| including those moved to the earlier Reloading interval.
+export
+0 licensedPairPlanRoots : rootProjection pairNames (licensedTrace licensedPairNormalPlan) = pairLiteralRootWord
+licensedPairPlanRoots = Refl

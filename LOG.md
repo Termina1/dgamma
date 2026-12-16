@@ -168,3 +168,4 @@ PROVED commonGuardRoster (order-free A9): actual kind/current-generation control
 PROVED licensedPairCheckedWord and licensedPairPermutation: the reached eighteen native edges spell the explicit candidate ID permutation, with control blocks exchanged and every literal root action retained.
 PROVED preferAuditedWord: a prefix audit bounds all licensed permutations by their first differing ID, using an incoming edge or the missing actual Reloading cursor, without enumerating any candidate tails.
 PROVED licensedPairPlanTags: the reached candidate is component-total, cursor-safe, and both actual generated registrations use catalog tag zero at their native source cuts.
+PROVED licensedPairNormalRoots and licensedPairNormalEnd: the candidate has both actual SameExternalOrchestration relations, and its indexed endpoint is literally both original endpoints.
