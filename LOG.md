@@ -136,3 +136,4 @@ PROVED reorderedLeafPrunedConfluence: instantiate nativeTheorem73Part2LeafPruned
 PROVED matchedRootProjection: actual SameExternalOrchestration fixes the chronological root-command word, reading retire/remove status at their native source cuts.
 PROVED matchedGeneratedPositions and matchedGuardInputWords: strict A9 zips the actual chronological control scans by slot at both physical sites and gives a common kind/stamp word, independently of the exact root-input word.
 PROVED guardInputRoster and rightGuardBirthAt: the actual bilateral retained-birth scan supplies both physical birth cuts and their metadata; restricting A9 by that common generation domain preserves the exact retained generated-control word.
+PROVED normalizeGuardFromSource: an actual aligned source word, certified chronology and native total/quiet/healthy proof suffice for deterministic guard-search existence; decoder completeness reuses the exact source tape.

@@ -399,3 +399,18 @@ checkChronology edge (head :: tail) = case checkReady edge (head :: tail) head o
   Right ready => case checkChronology edge tail of
     Nothing => Nothing
     Just later => Just (ChronologyStep ready later)
+
+||| The admitted native source order is not discarded by the chronology test.
+export
+0 checkChronologyAccepts : {edge : Nat -> Nat -> Bool} -> {word : List Nat} ->
+  Chronology edge word -> (accepted : Chronology edge word ** checkChronology edge word = Just accepted)
+checkChronologyAccepts ChronologyEnd = (ChronologyEnd ** Refl)
+checkChronologyAccepts {edge} (ChronologyStep {first} {later} ready tail) =
+  finish (checkReady edge (first :: later) first) Refl (checkChronologyAccepts tail)
+  where
+    0 finish : (seen : Either (BlocksReady edge (first :: later) first) (ReadyIn edge (first :: later) first)) ->
+      checkReady edge (first :: later) first = seen ->
+      (accepted : Chronology edge later ** checkChronology edge later = Just accepted) ->
+      (accepted : Chronology edge (first :: later) ** checkChronology edge (first :: later) = Just accepted)
+    finish (Left blocked) _ _ = void (absurd (trans (sym (ready (blocker blocked) (blockerInPool blocked))) (blockingEdge blocked)))
+    finish (Right actual) seen (accepted ** exact) = (ChronologyStep actual accepted ** (rewrite seen in rewrite exact in Refl))

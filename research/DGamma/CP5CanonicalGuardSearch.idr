@@ -1,6 +1,8 @@
 module DGamma.CP5CanonicalGuardSearch
 
 import DGamma.Calculus
+import DGamma.Coeffects
+
 import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
@@ -291,3 +293,36 @@ occurrenceEnumerationSound [] Here = EmptyReorder
 occurrenceEnumerationSound [] (There none) = void (uninhabited none)
 occurrenceEnumerationSound (node :: roster) member = case readExtensions node (allOccurrenceOrders roster) member of
   (tail ** (prior, inserted)) => InsertReorder (occurrenceEnumerationSound roster prior) inserted
+
+||| Native completeness of the guard verifier: an actual source tape in the
+||| input chronology supplies a successful attempt without hypothesizing that
+||| the verifier succeeds. Neither source licenses nor independence are decided
+||| by this function; those are proof transport obligations on the result.
+export
+0 guardCandidateAccepts : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, end : SystemState name key value world error} ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) -> (ids : List Nat) ->
+  {trace : Transitions initial end} -> Chronology edge ids -> CanonicalWord ne ke (map label ids) trace ->
+  TraceComponentsTotal ne ke trace -> quiet @{ne} @{ke} end = True -> noFailedFibers end = True ->
+  isJust (checkGuardCandidate ne ke initial edge label ids) = True
+guardCandidateAccepts ne ke edge label ids topo tape admitted quietEnd healthyEnd =
+  case checkChronologyAccepts topo of
+    (_ ** topoExact) => case checkCanonicalWordAccepts tape admitted of
+      (_ ** nativeExact) => rewrite topoExact in rewrite nativeExact in rewrite quietEnd in rewrite healthyEnd in Refl
+
+||| Once occurrence indexing authenticates a reached source tape, that tape
+||| itself supplies inhabitation of the deterministic guard search. There is
+||| no extra assumed `isJust` observation of the evaluator.
+export
+0 normalizeGuardFromSource : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, end : SystemState name key value world error} ->
+  (edge : Nat -> Nat -> Bool) -> (rank : Nat -> Nat) -> (label : Nat -> Action name key value world error) ->
+  (roster, sourceWord : List Nat) -> {trace : Transitions initial end} ->
+  Reorders roster sourceWord -> Chronology edge sourceWord -> CanonicalWord ne ke (map label sourceWord) trace ->
+  TraceComponentsTotal ne ke trace -> quiet @{ne} @{ke} end = True -> noFailedFibers end = True ->
+  LeastCheckedWord rank (GuardCheckedWord name key world error value ne ke initial edge label)
+    (checkGuardCandidate ne ke initial edge label) (allOccurrenceOrders roster)
+normalizeGuardFromSource ne ke edge rank label roster sourceWord enumerates topo tape admitted quietEnd healthyEnd =
+  checkedChoiceFromOne roster sourceWord enumerates
+    (guardCandidateAccepts ne ke edge label sourceWord topo tape admitted quietEnd healthyEnd)
+    (normalizeGuardChecked ne ke initial edge rank label roster)
