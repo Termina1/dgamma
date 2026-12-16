@@ -623,3 +623,33 @@ nativeOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq} {key
       nativeOriginalRetainedGenerated inputs cap scans actor parent (fiberComponent origin)
         (MkLocatedGeneratedRegistration before afterState earlier edge later shape split)
         stamp other live otherLive mapped exact retained
+
+||| Change only the physical endpoints of the control observation. The
+||| canonicalization proofs preserve exact same-name control outside their
+||| withdrawals; the central relation is in Lemma 56's named coordinates.
+0 nativeControlTransport :
+  {name, key, world, error : Type} -> {value : key -> Type} -> (raw : NameBijection name) ->
+  {a, b, c, d : Maybe (Fiber name key value world error)} ->
+  FiberControlMaybeRelated a b -> MaybeFiberRelatedBy raw b c -> FiberControlMaybeRelated c d ->
+  MaybeFiberRelatedBy raw a d
+nativeControlTransport _ NoControlFibers RenamedAbsent NoControlFibers = RenamedAbsent
+nativeControlTransport {key} {value} {world} {error} {name} raw
+    (SomeControlFibers (FibersControlRelated parentL _ bitL bitB tableL _ lifeL lifeB Refl bitLB lifeLB))
+    (RenamedPresent (RenamedFibers _ _ _ bitC _ _ _ lifeC parentMapped bitBC lifeBC))
+    (SomeControlFibers (FibersControlRelated _ parentR _ bitR _ tableR _ lifeR Refl bitCR lifeCR)) =
+  RenamedPresent (RenamedFibers parentL parentR bitL bitR tableL tableR lifeL lifeR parentMapped
+    (trans bitLB (trans bitBC bitCR)) (phases lifeLB lifeBC lifeCR))
+  where
+    0 phases : {deps : List key} -> {provision : CoeffectSpec key} ->
+      {l, b, c, r : Lifecycle key value world error name deps provision} ->
+      LifecycleControlRelated l b -> LifecycleRelatedBy raw b c -> LifecycleControlRelated c r ->
+      LifecycleRelatedBy raw l r
+    phases (InactiveControls x) (RenamedInactive y) (InactiveControls z) = RenamedInactive (trans x (trans y z))
+    phases (ReloadingControls x f Refl) (RenamedReloading y g view) (ReloadingControls z h Refl) =
+      RenamedReloading (trans x (trans y z))
+        (\state => localStateRuntimeTransitive (f state) (localStateRuntimeTransitive (g state) (h state))) view
+    phases (ActiveControls f Refl) (RenamedActive g view) (ActiveControls h Refl) =
+      RenamedActive {error} (\state => localStateRuntimeTransitive (f state) (localStateRuntimeTransitive (g state) (h state))) view
+    phases (UnloadingControls f Refl x) (RenamedUnloading g view y) (UnloadingControls h Refl z) =
+      RenamedUnloading (\state => localStateRuntimeTransitive (f state) (localStateRuntimeTransitive (g state) (h state)))
+        view (trans x (trans y z))
