@@ -181,7 +181,7 @@ packetReflect ne kind seen stamp current flag with (decEq @{packetDec @{ne}} (se
   packetReflect ne kind seen stamp current flag | Yes exact = exact
   packetReflect ne kind seen stamp current Refl | No _ impossible
 
-private
+export
 0 scanSiteIn : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
   (rows : List (Nat, Bool, RegistrationGeneration name)) -> {i : Nat} ->
   Elem (i, kind, stamp) rows -> Elem i (stampedControlPositions ne kind stamp rows)
@@ -190,7 +190,7 @@ scanSiteIn ne kind stamp ((site, seen, current) :: rest) (There later) with (thi
   scanSiteIn ne kind stamp ((site, seen, current) :: rest) (There later) | False = scanSiteIn ne kind stamp rest later
   scanSiteIn ne kind stamp ((site, seen, current) :: rest) (There later) | True = There (scanSiteIn ne kind stamp rest later)
 
-private
+export
 0 scanSiteOut : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
   (rows : List (Nat, Bool, RegistrationGeneration name)) -> {i : Nat} ->
   Elem i (stampedControlPositions ne kind stamp rows) -> Elem (i, kind, stamp) rows
@@ -201,7 +201,7 @@ scanSiteOut ne kind stamp ((site, seen, current) :: rest) member with (thisPacke
     replace {p = \pair => Elem (site, pair) ((site, seen, current) :: rest)} (packetReflect ne kind seen stamp current selected) Here
   scanSiteOut ne kind stamp ((site, seen, current) :: rest) (There later) | True = There (scanSiteOut ne kind stamp rest later)
 
-private
+export
 0 orderStampedSites : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
   (rows : List (Nat, Bool, RegistrationGeneration name)) -> {floor : Nat} -> ByOrdinal fst floor rows ->
   ByOrdinal id floor (stampedControlPositions ne kind stamp rows)
