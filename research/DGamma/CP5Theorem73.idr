@@ -11,6 +11,7 @@ import DGamma.CP5NativeReplayFromTrace
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5VestigialPruning
 import DGamma.Metatheory
+import Data.Nat
 import Decidable.Equality
 
 %default total
@@ -116,3 +117,49 @@ export
         (MkSystemState (worldState gammaTR) (prunedRegistry pruningR)),
        L3R64MappedProjectedCut chi (projectEffectState @{nameEq} gammaTL) (projectEffectState @{nameEq} gammaTR)))
 theorem73ConfluenceOrderFree = CP5NativeConfluence.nativeTheorem73Part2LeafPrunedOriginals
+
+||| One control from each reversed block suffices. For each selected left
+||| control, its kind and mapped current generation pin the right ordinal;
+||| uniqueness concerns physical positions, not equality of proof tokens.
+|||
+||| In R214/R220, literal external inputs fix the parent births of 4 and 0.
+||| Their only generated births are children 5 and 1, respectively, so
+||| parent-local birth matching cannot exchange the two child generations.
+||| At zero-based action ordinals, child 5's (Retire, Remove) goes from
+||| (4, 6) in AB to (12, 14) in BA; child 1's goes the other way. Either
+||| control kind witnesses the inversion. Swapping the forced root names
+||| 6 and 2 in the replay keeps the external input word fixed; it does not
+||| undo this generated-control inversion under the accepted input map.
+export
+0 strictA9ExcludesReversedGeneratedBlocks :
+  {0 name, key, world, error : Type} -> {0 value : key -> Type} ->
+  {0 nameEq : DecEq name} ->
+  {0 initial, leftFinal, rightFinal : SystemState name key value world error} ->
+  {0 left : Transitions initial leftFinal} -> {0 right : Transitions initial rightFinal} ->
+  {0 renaming : RegistrationGenerationBijection name} ->
+  (0 leftA, leftB : LocatedGeneratedOrchestration name key world error value nameEq left) ->
+  (0 rightA, rightB : LocatedGeneratedOrchestration name key world error value nameEq right) ->
+  (0 uniqueA : (candidate : LocatedGeneratedOrchestration name key world error value nameEq right) ->
+    generatedRemoval candidate = generatedRemoval leftA ->
+    generationForward renaming (generatedCurrent leftA) = generatedCurrent candidate ->
+    locatedActionOrdinal (generatedOccurrence candidate) = locatedActionOrdinal (generatedOccurrence rightA)) ->
+  (0 uniqueB : (candidate : LocatedGeneratedOrchestration name key world error value nameEq right) ->
+    generatedRemoval candidate = generatedRemoval leftB ->
+    generationForward renaming (generatedCurrent leftB) = generatedCurrent candidate ->
+    locatedActionOrdinal (generatedOccurrence candidate) = locatedActionOrdinal (generatedOccurrence rightB)) ->
+  (0 leftOrder : LT (locatedActionOrdinal (generatedOccurrence leftA))
+    (locatedActionOrdinal (generatedOccurrence leftB))) ->
+  (0 rightOrder : LT (locatedActionOrdinal (generatedOccurrence rightB))
+    (locatedActionOrdinal (generatedOccurrence rightA))) ->
+  (0 strict : GeneratedOrchestrationMatched name key world error value nameEq left right renaming) -> Void
+strictA9ExcludesReversedGeneratedBlocks leftA leftB rightA rightB uniqueA uniqueB leftOrder rightOrder strict =
+  LTEImpliesNotGT (lteSuccLeft forwardOrder) rightOrder
+  where
+    0 forwardOrder : LT (locatedActionOrdinal (generatedOccurrence rightA))
+      (locatedActionOrdinal (generatedOccurrence rightB))
+    forwardOrder =
+      rewrite sym (uniqueA (generatedForward strict leftA)
+        (generatedForwardKind strict leftA) (generatedForwardGeneration strict leftA)) in
+      rewrite sym (uniqueB (generatedForward strict leftB)
+        (generatedForwardKind strict leftB) (generatedForwardGeneration strict leftB)) in
+      generatedOrderPreserved strict leftA leftB leftOrder
