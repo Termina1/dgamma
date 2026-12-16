@@ -58,3 +58,4 @@ PROVED openSupportOrder and repairedOpenReaches: the original checked trace has 
 PROVED nativeActiveEpisodePair: accepted support transport yields bilateral actual final Active program/undo spines without any alignment of original discarded fibers.
 PROVED nativeActiveFromRight: authentic right Active lookup implies an actual left Active lookup under the inverse accepted name map without discarded metadata.
 PROVED nativePairedSelectionLength: the chosen retained words for corresponding Active owners have equal length by their common actual component program.
+PROVED nativeComparePeel: corresponding actual retained subruns preserve the exact renamed projection using the bilateral Active pair producer and native independence.
