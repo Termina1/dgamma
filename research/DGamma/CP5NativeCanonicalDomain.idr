@@ -13,6 +13,7 @@ import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5NativeEpisodeAlignment
+import DGamma.CP5NativeEpisodeControls
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5L3R1ClassifiedBirth
@@ -428,3 +429,106 @@ nativeOriginalGeneratedRetirement {name} {key} {world} {error} {value} {nameEq} 
   L3R22RetainedCut nameEq trace event -> generationName (eventChildGeneration event) = eventChild event
 nativeRetainedEventName (MkL3R22RetainedCut _ (MkRegistrationIndexState _ _ _ _) _ _ _ _ _ _ indexed _) =
   cong (generationName . eventChildGeneration) indexed
+
+||| Compare the actual original controls for a retained, current generated
+||| birth. Unlike the closed-birth obligation on original discarded cells,
+||| the retained event's matched component and parent generation are owned
+||| by the accepted native scanner (Thm 73(2), lines 2354–2361).
+0 nativeOriginalRetainedGenerated :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> NativeEpisodeInputs protocol inputs ->
+  (scans : L3R22PairedNativeScan nameEq (generatedGenerationBijection inputs)
+    Z emptyRegistrationIndex left (leftFinalIndex (generatedRegistrationTree inputs))
+    Z emptyRegistrationIndex right (rightFinalIndex (generatedRegistrationTree inputs)) [] []) ->
+  (actor, parent : name) -> (component : Component key value world error) ->
+  (birth : LocatedGeneratedRegistration actor parent component left) ->
+  (stampL, stampR : RegistrationGeneration name) ->
+  lookupCurrentGeneration @{nameEq} actor (leftFinalGenerations (generatedRegistrationTree inputs)) = Just stampL ->
+  lookupCurrentGeneration @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+    (rightFinalGenerations (generatedRegistrationTree inputs)) = Just stampR ->
+  generationForward (generatedGenerationBijection inputs) stampL = stampR ->
+  stampL = registrationGeneration birth ->
+  Not (Elem stampL (leftDeletedGenerations (generatedRegistrationTree inputs))) ->
+  MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalL))
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+      (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
+nativeOriginalRetainedGenerated {name} {key} {world} {error} {value} {nameEq} {keyEq} {left} {right} {finalL} {finalR}
+    inputs cap scans actor parent component birth stampL stampR liveL liveR image exact retained =
+  case nativeRetainedEvent (nativeLeft scans) birth (\discarded => retained
+      (replace {p = \stamp => Elem stamp (leftDeletedGenerations (generatedRegistrationTree inputs))} (sym exact) discarded)) of
+    (eL ** (mL, nameL, _, _, atL)) => case matchForward (domains scans) eL (Right mL) of
+      (_ ** (Left unqueued, _)) => absurd unqueued
+      (eR ** (Right mR, matched)) => compare eL eR mL mR matched nameL (trans atL (sym exact))
+        (trans (sym (matchedChildGeneration matched)) (trans (cong (generationForward (generatedGenerationBijection inputs))
+          (trans atL (sym exact))) image)) (l3r22LocateRetainedCut (nativeLeft scans) eL mL)
+        (l3r22LocateRetainedCut (nativeRight scans) eR mR)
+  where
+    0 birthL : CurrentGenerationBirth name key world error value left actor stampL
+    birthL = acceptedLeftCurrentBirth name key world error value nameEq left right (generatedGenerationBijection inputs)
+      (generatedRegistrationTree inputs) actor stampL liveL
+
+    0 birthR : CurrentGenerationBirth name key world error value right
+      (renameForward (currentNameBijection (endpointRenaming inputs)) actor) stampR
+    birthR = acceptedRightCurrentBirth name key world error value nameEq left right (generatedGenerationBijection inputs)
+      (generatedRegistrationTree inputs) (renameForward (currentNameBijection (endpointRenaming inputs)) actor) stampR liveR
+
+    0 finish : (eL, eR : RegistrationEvent name key world error value) ->
+      (nameL : eventChild eL = actor) ->
+      (nameR : eventChild eR = renameForward (currentNameBijection (endpointRenaming inputs)) actor) ->
+      renameForward (currentNameBijection (endpointRenaming inputs)) (eventParent eL) = eventParent eR ->
+      eventComponent eL = eventComponent eR -> (cellL, cellR : Fiber name key value world error) ->
+      lookupFiber @{nameEq} (eventChild eL) (registry finalL) = Just cellL ->
+      lookupFiber @{nameEq} (eventChild eR) (registry finalR) = Just cellR ->
+      fiberComponent cellL = eventComponent eL -> fiberComponent cellR = eventComponent eR ->
+      fiberParent cellL = ChildOf (eventParent eL) -> fiberParent cellR = ChildOf (eventParent eR) ->
+      MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+        (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalL))
+        (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+          (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
+    finish eL eR nameL nameR parentMapped programs cellL cellR foundL foundR compL compR pL pR =
+      atLookups (replace {p = \child => lookupFiber @{nameEq} child (registry finalL) = Just cellL} nameL foundL)
+        (replace {p = \child => lookupFiber @{nameEq} child (registry finalR) = Just cellR} nameR foundR)
+      where
+        0 parents : {a, b : Parent name} -> a = ChildOf (eventParent eL) -> b = ChildOf (eventParent eR) ->
+          ParentRelatedBy (currentNameBijection (endpointRenaming inputs)) a b
+        parents Refl Refl = ChildrenRelated parentMapped
+
+        0 atLookups : (observedL : lookupFiber @{nameEq} actor (registry finalL) = Just cellL) ->
+          (observedR : lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+            (registry finalR) = Just cellR) ->
+          MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+            (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalL))
+            (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+              (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
+        atLookups observedL observedR = rewrite observedL in rewrite observedR in RenamedPresent
+          (nativeOriginalOrdinaryFiber inputs cap actor cellL cellR observedL observedR (trans compL (trans programs (sym compR)))
+            (parents pL pR) (nativeOriginalGeneratedRetirement inputs cap actor
+              (renameForward (currentNameBijection (endpointRenaming inputs)) actor) stampL stampR birthL birthR image
+              cellL cellR observedL observedR (eventParent eL) (eventParent eR) pL pR))
+
+    0 compare : (eL, eR : RegistrationEvent name key world error value) ->
+      Elem eL (leftEvents scans) -> Elem eR (rightEvents scans) -> RegistrationEventMatch (generatedGenerationBijection inputs) eL eR ->
+      eventChild eL = actor -> eventChildGeneration eL = stampL -> eventChildGeneration eR = stampR ->
+      L3R22RetainedCut nameEq left eL -> L3R22RetainedCut nameEq right eR ->
+      MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+        (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalL))
+        (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+          (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
+    compare eL eR mL mR matched nameL atL atR cutL cutR =
+      let 0 nameR = trans (sym (nativeRetainedEventName cutR)) (trans (cong generationName atR) (cong generationName (currentBirthStampExact birthR))) in
+      let 0 eventLiveL = trans (cong (\owner => lookupCurrentGeneration @{nameEq} owner (leftFinalGenerations (generatedRegistrationTree inputs))) nameL)
+                          (trans liveL (cong Just (sym atL))) in
+      let 0 eventLiveR = trans (cong (\owner => lookupCurrentGeneration @{nameEq} owner (rightFinalGenerations (generatedRegistrationTree inputs))) nameR)
+                          (trans liveR (cong Just (sym atR))) in
+      case l3r39FrameRetainedBirthParent (nativeLeft scans) (replayAligned (nativeLeftReplay cap))
+          cutL eventLiveL (leftMatchedActivation matched) (leftActivationPresent matched) of
+        (cellL ** (foundL, compL, pL, _)) => case l3r39FrameRetainedBirthParent (nativeRight scans) (replayAligned (nativeRightReplay cap))
+          cutR eventLiveR (rightMatchedActivation matched) (rightActivationPresent matched) of
+          (cellR ** (foundR, compR, pR, _)) => finish eL eR nameL nameR
+            (fst (l3r39MatchedBirthParentCoordinates (endpointRenaming inputs) scans (replayAligned (nativeLeftReplay cap))
+              (replayAligned (nativeRightReplay cap)) eL eR mL mR matched eventLiveL eventLiveR))
+            (matchedComponent matched) cellL cellR foundL foundR compL compR pL pR
