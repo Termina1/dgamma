@@ -73,7 +73,7 @@ export
 commonGuardRoster ne ke protocol left right inputs native = MkCommonGuardRoster
   (guardInputRoster ne left right inputs (nativePaired native)) (pairedActivationRoster ne ke protocol left inputs native)
 
-private
+public export
 supportPosition : {name : Type} -> (ne : DecEq name) -> (actor : name) -> List name -> Nat
 supportPosition ne actor [] = Z
 supportPosition ne actor (head :: tail) = case decEq @{ne} actor head of
@@ -86,7 +86,7 @@ sameName ne a b = case decEq @{ne} a b of
   Yes _ => True
   No _ => False
 
-private
+public export
 controlParent : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> RegistrationGeneration name -> List (RegistrationEvent name key world error value) -> Maybe name
 controlParent ne stamp [] = Nothing
@@ -485,7 +485,7 @@ commonGuardCatalog {name} {key} {world} {error} {value} ne {protocol} {right} {i
         (entriesAppend (map (birthEntry ne (rightSupport support)) births) (collectActivations support physical 0)
           (generatedBirthCatalog protocol ne (rightSupport support) births native) (episodesCatalog protocol support physical 0)))
 
-private
+public export
 0 readSlotCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
   {protocol : RegistrationProtocol key value world error} -> (slots : List (GuardSlot name key world error value)) ->
   WordCatalogEntries protocol (map slotAction slots) -> (n : Nat) -> {entry : GuardSlot name key world error value} ->
@@ -495,20 +495,20 @@ readSlotCatalog (head :: rest) (current, later) Z found = replace {p = \e => Act
   (justInjective found) current
 readSlotCatalog (_ :: rest) (_, later) (S n) found = readSlotCatalog rest later n found
 
-export
+public export
 0 slotLabelPresent : {name, key, world, error : Type} -> {value : key -> Type} ->
   (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) ->
   (index : Nat) -> (slot : GuardSlot name key world error value) -> slotAt (first :: rest) index = Just slot ->
   slotLabel first rest index = slotAction slot
 slotLabelPresent first rest index slot found = rewrite found in Refl
 
-private
+public export
 0 slotLabelMissing : {name, key, world, error : Type} -> {value : key -> Type} ->
   (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) -> (n : Nat) ->
   slotAt (first :: rest) n = Nothing -> slotLabel first rest n = slotAction first
 slotLabelMissing first rest n absent = rewrite absent in Refl
 
-private
+public export
 0 catalogueAtCut : {name, key, world, error : Type} -> {value : key -> Type} ->
   (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
   (rest : List (GuardSlot name key world error value)) -> WordCatalogEntries protocol (map slotAction (first :: rest)) ->
@@ -519,7 +519,7 @@ catalogueAtCut protocol first rest catalogue n Nothing absent = replace {p = Act
 catalogueAtCut protocol first rest catalogue n (Just slot) found = replace {p = ActionCatalogEntries protocol}
   (sym (slotLabelPresent first rest n slot found)) (readSlotCatalog {protocol} (first :: rest) catalogue n found)
 
-export
+public export
 0 catalogueAtID : {name, key, world, error : Type} -> {value : key -> Type} ->
   (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
   (rest : List (GuardSlot name key world error value)) -> WordCatalogEntries protocol (map slotAction (first :: rest)) ->

@@ -6,6 +6,7 @@ import DGamma.Core
 import DGamma.Unified
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5O20ChronologyPairingSpike
 import DGamma.Metatheory
 import DGamma.R174O17ProvisionProtocol
 import DGamma.R174O17ProvisionCollisionCandidate
@@ -171,3 +172,27 @@ public export
 0 pairInputs : SameOrchestrationModuloGenerated pairNames pairKeys pairAB pairBA
 pairInputs = MkSameOrchestrationModuloGenerated pairGenerations r220LiteralSameInputs
   pairRootBirths pairTree pairEndpointNames
+
+public export
+PairBirth : Type
+PairBirth = RegistrationEvent Nat ToyKey ToyRuntime String ToyValue
+
+||| The concrete reference births are the retained ones in the original
+||| native BA scan. Neither later explicit removal ends its parent's episode.
+public export
+pairRightBirths : List PairBirth
+pairRightBirths =
+  [ MkRegistrationEvent 1 0 providerComponent (MkRegistrationGeneration 1 3)
+      (Just (MkRegistrationActivation (MkRegistrationGeneration 0 1) 2)) 0
+  , MkRegistrationEvent 5 4 providerComponent (MkRegistrationGeneration 5 11)
+      (Just (MkRegistrationActivation (MkRegistrationGeneration 4 0) 10)) 0
+  ]
+
+export
+0 pairReferenceBirthScan : rightChronology (o20AcceptedChronologyPairing pairNames pairAB pairBA
+  (generatedGenerationBijection pairInputs) (generatedRegistrationTree pairInputs)) = pairRightBirths
+pairReferenceBirthScan = Refl
+
+export
+0 pairEndpointNamesIdentity : currentNameBijection (endpointRenaming pairInputs) = identityNameBijection
+pairEndpointNamesIdentity = Refl

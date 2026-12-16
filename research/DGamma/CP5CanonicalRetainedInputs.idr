@@ -75,7 +75,7 @@ retainedStampTransport {mapping} {ls} {rs} paired stamp = (forward, backward)
         (peer ** (to, matched)) => replace {p = \seen => Elem seen (birthStamps ls)}
           (equalPreimages (trans (matchedChildGeneration matched) exact)) (stampOccurs to)
 
-private
+public export
 inStamps : {name : Type} -> DecEq name => RegistrationGeneration name -> List (RegistrationGeneration name) -> Bool
 inStamps stamp roster = isYes (isElem stamp roster)
 
@@ -103,12 +103,12 @@ retainedAtMappedStamp ne {mapping} {ls} {rs} paired stamp = sameMembership
   (stampDecision @{ne} stamp (birthStamps ls)) (stampDecision @{ne} (generationForward mapping stamp) (birthStamps rs))
   (retainedStampTransport paired stamp)
 
-private
+public export
 selectOne : {a : Type} -> Bool -> a -> List a
 selectOne False _ = []
 selectOne True value = [value]
 
-private
+public export
 retainedHead : {name : Type} -> (ne : DecEq name) -> List (RegistrationGeneration name) ->
   (RegistrationGeneration name -> RegistrationGeneration name) -> (Nat, Bool, RegistrationGeneration name) ->
   List (Bool, RegistrationGeneration name)
@@ -121,12 +121,12 @@ public export
 retainedControlWord ne roster move [] = []
 retainedControlWord ne roster move (head :: tail) = retainedHead ne roster move head ++ retainedControlWord ne roster move tail
 
-private
+public export
 controlRank : {name : Type} -> (Bool, RegistrationGeneration name) -> Nat
 controlRank (remove, stamp) = let site = generationBirthOrdinal stamp in
   (site + site) + (if remove then 1 else 0)
 
-private
+public export
 insertControl : {name : Type} -> (Bool, RegistrationGeneration name) ->
   List (Bool, RegistrationGeneration name) -> List (Bool, RegistrationGeneration name)
 insertControl row [] = [row]
