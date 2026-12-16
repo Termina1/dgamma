@@ -4,14 +4,10 @@ For the authors of *A Programming Paradigm for Spatiotemporal Composability*. Li
 
 ## 73(1): root-first canonical form need not exist (`bb6b86753`)
 
-**Printed claim (2298–2305).** The common premises are a quiescent final state with no failed fiber, pairwise independent steps (Def. 60), and components total on their provisions (Def. 69);
-`A` is the support of Def. 67. Part (1) says:
+**Printed claim (2298–2305).** The common premises are a quiescent final state with no failed fiber, pairwise independent steps (Def. 60), and components total on their provisions (Def. 69); `A` is the support of Def. 67. Part (1) says:
 
-> γT is reached, up to the names whose entries the reduction withdraws,
-> from γ0 by a sequence that takes the same orchestration steps in their original order,
-> those at a fiber the orchestrator inserted preceding every lifecycle step and each of the rest
-> following the step that registered the fiber it acts on, and that takes, for an enumeration
-> n₁, …, nₖ of A linearizing ⊲, one episode of each nᵢ in that order.
+> γT is reached, up to the names whose entries the reduction withdraws, from γ0 by a sequence that takes the same orchestration steps in their original order,
+> those at a fiber the orchestrator inserted preceding every lifecycle step and each of the rest following the step that registered the fiber it acts on, and that takes, for an enumeration n₁, …, nₖ of A linearizing ⊲, one episode of each nᵢ in that order.
 
 **Scenario.** From an empty registry, insert a root registrar. In its sole iteration (L-Finish) it registers a child C declaring provision key `k`. C cannot activate: it requires a different,
 unavailable key. Retire and remove C, then insert root P, which declares the same `k`, and retire P without removing it. All three raw names are distinct. The registrar stays active, with the
@@ -41,15 +37,13 @@ acyclicity, the sole episode and no licensed withdrawal. `.paperThm73Part1Refute
 before any conflicting birth (including births inside iterations). Later inputs may inherit that barrier. `DGamma.CP5L3R69PaperEndpointRefuted.checkedOpenCommandScope` and
 `.repairedOpenReaches` show that this witness can retain its original tape and exact endpoint; they do not prove a general normalizer. This option admits late inputs and changes the
 block-sorting argument. To retain root-first, restrict the theorem to traces with admissible hoists (in particular, no required child-control/release-before-root ordering); this excludes legal
-service replacement traces. Changing O-Insert to ignore retired declarations would instead change the single-source rule. Part (2) is vacuous **on this witness** if “such sequences” means
-canonical sequences.
+service replacement traces. Changing O-Insert to ignore retired declarations would instead change the single-source rule. Part (2) is vacuous **on this witness** if “such sequences” means canonical sequences.
 
 ## 73(2): independence does not give exact confluence (`3b69d94d8`)
 
 **Printed claim (2298–2300, 2306–2307).** Under the same common premises:
 
-> Any two such sequences from γ0 taking the same orchestration steps reach
-> states related, after a renaming as in Lemma 56, by ≃ and by ≈.
+> Any two such sequences from γ0 taking the same orchestration steps reach states related, after a renaming as in Lemma 56, by ≃ and by ≈.
 
 **Scenario.** Starting at ambient value 0 with an empty registry, both traces insert the same two roots in the same order. Both components have no dependencies or provisions. A's sole
 iteration swaps ambient values 0 and 1; B's swaps 1 and 2. Each is its own exact inverse and has no continuation. Run the two full episodes in order A then B or B then A. Both orders are
@@ -89,11 +83,6 @@ Part (1) already says “up to the names whose entries the reduction withdraws�
 withdrawn entries by Lemma 57 (1783–1793), checking retired, `Inactive(⊥)`, empty table and no child **at each deletion**. Do not erase a childful entry in one step or infer
 invisibility to future inputs. Keep ambient state and tables exact on the originals (1664–1667). This is a necessary clarification, not a third bug unless the literal reading is intended.
 
-**Checked native result.** `DGamma.CP5NativeConfluence.nativeTheorem73Part2LeafPrunedOriginals` takes aligned, registration-disciplined native traces from a common well-formed empty registry,
-with quiet, failure-free endpoints, provision totality, exact native `TraceIndependent`, raw-name uniqueness, `SameOrchestrationModuloGenerated` and order-free `GeneratedOrchestrationPaired`. It returns Lemma 57 leaf-pruning
-certificates from both original registries indexed by their exact computed withdrawal lists, direct `≃` on the two certified pruned states, and exact original ambient/ordered-table `≈`.
-Both observations use the single Lemma 56 map from the input correspondence. The strict variant is `nativeTheorem73Part2LeafPrunedOriginalsStrict`; neither requires a supplied reduction or sorter or gives literal original `≃`.
-
 ## Earlier mechanization findings relevant to the definitions
 
 - **A8 — occupancy is not installedness.** `DGamma.R174O17SortedProvisionGuard.r174SortedProvisionGuardChecks` is the earlier key-guard probe generalized by item 1 above.
@@ -111,10 +100,19 @@ Both observations use the single Lemma 56 map from the input correspondence. The
   the accepted historical map pairs child programs of lengths 2 and 1 although identity works at the endpoint. Choosing a map later is insufficient: a child with descendants has no compatible
   peer under any map (`DGamma.CP5L3R29RejectChosenObligation.l3r29RejectChosenObligation`). Birth matching alone admits a one-sided O-Retire of a still-resident child and opposite final retired
   bits (`DGamma.CP5L3R33LengthCandidateRefuted.l3r33LengthCandidateRefuted`, `DGamma.CP5L3R35RejectFixedObligation.l3r35RejectFixedObligation`).
-- **A9 — specify “same orchestration steps” for generated fibers.** In the native example (`52efee821`), a registrar draws 1 and 2 for a toggler and an identity component in opposite orders.
-  Both literally retire 1, but retire different current generations. The surviving child runs and leaves different bits despite native independence (`DGamma.CP5CanonicalLiteralNativeRefuted.literalNativeEndpointRefuted`).
-  Beyond the external word and matched births, match commanded generated Retire/Remove bilaterally by kind and current generation (preserving occurrence order), not the retirement inside an
-  effect inverse (2354–2363). This motivates the extra host premise `GeneratedOrchestrationMatched`; it is not an additional paper refutation.
+- **A9 — match the targets of generated controls.** In `DGamma.CP5CanonicalLiteralNativeRefuted.literalNativeEndpointRefuted` (`52efee821`), a registrar draws 1 and 2 for a toggler and an identity component in opposite orders. Both runs retire 1, but that retires different current generations. The surviving children leave different ambient bits despite native independence.
+  Strict A9 (`GeneratedOrchestrationMatched`) permits lifecycle reorderings but excludes the R214/R220 root-bearing swap and L2R50 sibling-release pair because they reverse matched generated controls. The paper arguably permits these reversals (2306–2307, 2354–2363). The order-free version keeps the pairing, not its chronology.
 
-**Strict A9 scope.** It covers lifecycle reordering but excludes the R214/R220 two root-bearing blocks and the L2R50 sibling-release pair: their matched generated Retire/Remove controls
-are reordered. The paper arguably allows this (2306–2307, 2354–2363); order-free matching keeps the same generation bijection without requiring chronological agreement.
+## What the mechanization proves
+
+Both results in `DGamma.CP5Theorem73` concern two finite native traces. Neither assumes a canonical schedule, a successful search, or an endpoint equation.
+- **Origin and registrations.** The traces start from the same state with a well-formed empty registry (Defs. 53, 58). `AlignedTransitions` uses the chosen name/key equalities. `RegistrationDiscipline` checks the ranked protocol for Def. 47 and Lemma 68; `UniqueRawNameInsertions` forbids raw-name reuse within each trace. Support (Def. 67) is derived.
+- **Endpoints.** Both are quiet and failure-free (Thm. 73, 2298–2300), and `TraceComponentsTotal` requires provision totality (Def. 69).
+- **Independence.** `TraceIndependent` is strictly stronger than Def. 60. The ambient counterexample above shows why commutation only up to `≃` cannot establish exact `≈`.
+- **Same inputs.** `SameOrchestrationModuloGenerated` matches the ordered external commands and generated births. Order-free A9 (`GeneratedOrchestrationPaired`) additionally pairs generated Retire/Remove occurrences bijectively by kind and current generation under that same birth map, without fixing their relative order.
+
+**Part (1), `theorem73CanonicalFormOrderFree` (`5cd47584d`).** Both traces share one least licensed, guard-checked native execution. Support rank and stable occurrence IDs guide selection; scope and key release can prevent root-first placement. The selected endpoint agrees with both sources as below. Determinism is relative to the interpreted common roster built from the shared inputs, not proved for independently rebuilt catalogues.
+
+**Part (2), `theorem73ConfluenceOrderFree` (`4981bb975`).** One Lemma 56 map gives `≃` on the original registries after certified leaf-first Lemma 57 pruning of exactly the reduction’s withdrawals, and `≈` on the **original** ambient state and ordered owner tables. It does not assert literal control equality before pruning.
+
+**Non-vacuity.** The licensed 18-edge R214/R220 traces exchange two root-bearing blocks and their generated controls while retaining all eight external commands. `DGamma.R220Part1NonVacuity.licensedPairCanonicalForm` and `DGamma.R220OrderFreeNonVacuity.licensedPairLeafPrunedConfluence` instantiate the respective native theorems with checked premises and extract their conclusions.
