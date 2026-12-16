@@ -169,3 +169,5 @@ PROVED licensedPairCheckedWord and licensedPairPermutation: the reached eighteen
 PROVED preferAuditedWord: a prefix audit bounds all licensed permutations by their first differing ID, using an incoming edge or the missing actual Reloading cursor, without enumerating any candidate tails.
 PROVED licensedPairPlanTags: the reached candidate is component-total, cursor-safe, and both actual generated registrations use catalog tag zero at their native source cuts.
 PROVED licensedPairNormalRoots and licensedPairNormalEnd: the candidate has both actual SameExternalOrchestration relations, and its indexed endpoint is literally both original endpoints.
+PROVED licensedPairPrefixAudit and pairLeastFromAudit: each of the eighteen exact prefix cuts passes the polynomial priority audit; its only preferred bypasses fail actual resident or yield-source prerequisites, and one checked attempt yields the unique least word without factorial enumeration.
+PROVED pairReferenceBirthScan: the actual retained BA birth scan has exactly child 1 at birth 3 and child 5 at birth 11, both at slot zero in their actual parent activations.

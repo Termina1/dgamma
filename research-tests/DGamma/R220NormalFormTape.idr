@@ -7,6 +7,8 @@ import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalGuardLinearization
+import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalRootProjection
 import DGamma.Metatheory
 import DGamma.Core
@@ -16,11 +18,14 @@ import DGamma.R174O17ProvisionProtocol
 import DGamma.R213ProvisionSource
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
+import DGamma.R220NormalFormAlphabet
+import DGamma.R220NormalFormPriority
 import DGamma.R220OrderFreeInputs
 import DGamma.Section3Example
 import Data.List
 import Data.List.Elem
 import Data.Maybe
+import Data.Nat
 import Decidable.Equality
 
 %default total
@@ -290,3 +295,10 @@ pairLiteralRootWord =
 export
 0 licensedPairPlanRoots : rootProjection pairNames (licensedTrace licensedPairNormalPlan) = pairLiteralRootWord
 licensedPairPlanRoots = Refl
+
+||| Perform just the eighteen local audits of the certified route. At the
+||| two Begin cuts, both cheaper child controls lack a resident child and
+||| the cheaper child registration lacks a Reloading parent.
+export
+0 licensedPairPrefixAudit : prefixAudit pairRank pairLabel pairNormalDomain pairNormalIDs licensedPairPlanWord = True
+licensedPairPrefixAudit = Refl
