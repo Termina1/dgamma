@@ -355,3 +355,36 @@ nativeTheorem73Part2Pruned {name} {key} {world} {error} {value} nameEq keyEq pro
     0 exact : L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
       (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR)
     exact = nativeOriginalProjectedCut inputs episodes
+
+||| Transport the reduced comparison back to the actual Lemma-57 prunings
+||| of the originals. The original effect cut supplies the coeffect observation.
+0 nativeObservePrunedOriginals :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (rho : NameBijection name) ->
+  {0 finalL, finalR, reachedL, reachedR : SystemState name key value world error} ->
+  (0 endpointL : CanonicalEndpointRelation name key world error value nameEq keyEq finalL reachedL) ->
+  (0 endpointR : CanonicalEndpointRelation name key world error value nameEq keyEq finalR reachedR) ->
+  (0 pruningL : NativeReductionPruning name key world error value nameEq keyEq finalL reachedL endpointL) ->
+  (0 pruningR : NativeReductionPruning name key world error value nameEq keyEq finalR reachedR endpointR) ->
+  (0 reduced : SystemEquivalentByRenaming name key world error value nameEq keyEq rho reachedL reachedR) ->
+  (0 exact : L3R64MappedProjectedCut rho (projectEffectState @{nameEq} finalL)
+    (projectEffectState @{nameEq} finalR)) ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq rho
+    (MkSystemState (worldState finalL) (prunedRegistry (reductionPruned pruningL)))
+    (MkSystemState (worldState finalR) (prunedRegistry (reductionPruned pruningR)))
+nativeObservePrunedOriginals {name} {key} {world} {error} {value} nameEq keyEq rho
+    endpointL endpointR pruningL pruningR reduced exact =
+  nativeConfluenceObserved nameEq keyEq rho exact (toPruned endpointL pruningL) (toPruned endpointR pruningR)
+    (\actor => nativeControlTransport rho (reductionPrunedControls pruningL actor)
+      (renamedControls reduced actor)
+      (fiberControlMaybeSymmetric (reductionPrunedControls pruningR (renameForward rho actor))))
+  where
+    0 toPruned :
+      {0 original, reached : SystemState name key value world error} ->
+      (0 endpoint : CanonicalEndpointRelation name key world error value nameEq keyEq original reached) ->
+      (0 pruning : NativeReductionPruning name key world error value nameEq keyEq original reached endpoint) ->
+      EffectStateRelated keyEq (projectEffectState @{nameEq} original)
+        (projectEffectState {error} @{nameEq} (MkSystemState (worldState original) (prunedRegistry (reductionPruned pruning))))
+    toPruned endpoint pruning = MkEffectStateRelated Refl
+      (\actor => trans (tablesExact (endpointEffectsEquivalent endpoint) actor)
+        (tablesExact (effectsEquivalent (nativeBridgeToPruning endpoint pruning)) actor))
