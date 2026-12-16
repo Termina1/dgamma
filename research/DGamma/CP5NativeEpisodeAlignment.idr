@@ -7,7 +7,7 @@ import DGamma.CP5AcceptedSupportTruthSpike
 import DGamma.CP5AllSupportedMetadataSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5CurrentGenerationBirthSpike
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R47ActiveAtLookup
 import DGamma.CP5L3R48OriginalUndoPair
 import DGamma.CP5L3R48ReadOriginalUndo
@@ -32,7 +32,7 @@ export
   {initial, endL, endR : SystemState name key value world error} ->
   {tapeL : Transitions initial endL} -> {tapeR : Transitions initial endR} ->
   (inputs : SameOrchestrationModuloGenerated nameEq keyEq tapeL tapeR) ->
-  GeneratedOrchestrationMatched name key world error value nameEq tapeL tapeR
+  GeneratedOrchestrationPaired name key world error value nameEq tapeL tapeR
     (generatedGenerationBijection inputs) ->
   UniqueRawNameInsertions name key world error value nameEq keyEq tapeL ->
   UniqueRawNameInsertions name key world error value nameEq keyEq tapeR ->
@@ -61,7 +61,7 @@ nativeActiveEpisodePair {name} {key} {world} {error} {value} {nameEq} {keyEq}
 
     0 supportedR : isSupported @{nameEq} @{keyEq}
       (renameForward (currentNameBijection (endpointRenaming inputs)) actor) endR = True
-    supportedR = acceptedSupportedTruthForward name key world error value nameEq keyEq protocol tapeL tapeR inputs matched
+    supportedR = acceptedSupportedTruthForwardPaired name key world error value nameEq keyEq protocol tapeL tapeR inputs matched
       (replayAligned bundleL) (replayAligned bundleR) (replayDiscipline bundleL)
       (replayInitialEmpty bundleL) uniqueL uniqueR actor supportedL
 
@@ -104,7 +104,7 @@ export
   {initial, endL, endR : SystemState name key value world error} ->
   {tapeL : Transitions initial endL} -> {tapeR : Transitions initial endR} ->
   (inputs : SameOrchestrationModuloGenerated nameEq keyEq tapeL tapeR) ->
-  GeneratedOrchestrationMatched name key world error value nameEq tapeL tapeR
+  GeneratedOrchestrationPaired name key world error value nameEq tapeL tapeR
     (generatedGenerationBijection inputs) ->
   UniqueRawNameInsertions name key world error value nameEq keyEq tapeL ->
   UniqueRawNameInsertions name key world error value nameEq keyEq tapeR ->
@@ -118,7 +118,7 @@ nativeActiveFromRight {name} {key} {world} {error} {value} {nameEq} {keyEq} {pro
   l3r65ReadActiveRow nameEq endL (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
     (trans (sym (replaySupportMatchesActive bundleL
       (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)))
-      (acceptedSupportedTruthBackward name key world error value nameEq keyEq protocol tapeL tapeR inputs matched
+      (acceptedSupportedTruthBackwardPaired name key world error value nameEq keyEq protocol tapeL tapeR inputs matched
         (replayAligned bundleL) (replayAligned bundleR) (replayDiscipline bundleR)
         (replayInitialEmpty bundleR) uniqueL uniqueR actor
         (trans (replaySupportMatchesActive bundleR actor)
@@ -140,5 +140,5 @@ record NativeEpisodeInputs
   0 nativeRightReplay : ReplayInvariantBundle name key world error value protocol nameEq keyEq tapeR
   0 nativeLeftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq tapeL
   0 nativeRightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq tapeR
-  0 nativeMatched : GeneratedOrchestrationMatched name key world error value nameEq tapeL tapeR
+  0 nativePaired : GeneratedOrchestrationPaired name key world error value nameEq tapeL tapeR
     (generatedGenerationBijection inputs)

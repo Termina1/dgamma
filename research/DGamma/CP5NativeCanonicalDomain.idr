@@ -9,7 +9,7 @@ import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceRenamingCompositionSpike
 import DGamma.CP5CurrentGenerationBirthSpike
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5NativeEndpointFrame
 import DGamma.CP5NativeEpisodeAlignment
@@ -383,7 +383,7 @@ export
 nativeCanonicalPresentBackward inputs capitalL capitalR uniqueL uniqueR =
   nativeFramePresentBackward inputs (nativeSortedFrame capitalL uniqueL) (nativeSortedFrame capitalR uniqueR) uniqueL uniqueR
 
-||| Retirement travels with the actual current child generation. A9's kind
+||| Retirement travels with the actual current child generation. Order-free A9's kind
 ||| test excludes substituting a Remove when transporting a retired bit.
 0 nativeOriginalGeneratedRetirement :
   {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -409,8 +409,8 @@ nativeOriginalGeneratedRetirement {name} {key} {world} {error} {value} {nameEq} 
       (replayAligned (nativeRightReplay cap)) (replayInitialEmpty (nativeRightReplay cap)) (nativeRightUnique cap)
       actorR parentR cellR foundR ownsR (retiredEndpointHasRetirement name key world error value nameEq keyEq right
         (replayAligned (nativeRightReplay cap)) (replayInitialEmpty (nativeRightReplay cap)) actorR cellR foundR active) of
-      (packet ** (actorExact, kind)) => generatedRetirementBackwardAtBirths name key world error value nameEq keyEq left right
-        (generatedGenerationBijection inputs) (nativeMatched cap) (nativeRightUnique cap)
+      (packet ** (actorExact, kind)) => generatedRetirementBackwardAtBirthsPaired name key world error value nameEq keyEq left right
+        (generatedGenerationBijection inputs) (nativePaired cap) (nativeRightUnique cap)
         actorL actorR stampL stampR birthL birthR mapped packet actorExact kind
 
     0 toRight : retired cellL = True -> LocatedActionOccurrence (ORetire actorR) right
@@ -418,8 +418,8 @@ nativeOriginalGeneratedRetirement {name} {key} {world} {error} {value} {nameEq} 
       (replayAligned (nativeLeftReplay cap)) (replayInitialEmpty (nativeLeftReplay cap)) (nativeLeftUnique cap)
       actorL parentL cellL foundL ownsL (retiredEndpointHasRetirement name key world error value nameEq keyEq left
         (replayAligned (nativeLeftReplay cap)) (replayInitialEmpty (nativeLeftReplay cap)) actorL cellL foundL active) of
-      (packet ** (actorExact, kind)) => generatedRetirementForwardAtBirths name key world error value nameEq keyEq left right
-        (generatedGenerationBijection inputs) (nativeMatched cap) (nativeLeftUnique cap)
+      (packet ** (actorExact, kind)) => generatedRetirementForwardAtBirthsPaired name key world error value nameEq keyEq left right
+        (generatedGenerationBijection inputs) (nativePaired cap) (nativeLeftUnique cap)
         actorL actorR stampL stampR birthL birthR
         (trans (cong (generationBackward (generatedGenerationBijection inputs)) (sym mapped))
           (generationLeftInverse (generatedGenerationBijection inputs) stampL)) packet actorExact kind

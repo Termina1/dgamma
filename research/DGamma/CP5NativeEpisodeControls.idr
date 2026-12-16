@@ -105,7 +105,7 @@ nativeOriginalProviderAgreement {name} {key} {world} {error} {value} {nameEq} {k
     0 activeForward : (actor : name) -> supportedActiveAt @{nameEq} actor endL = True ->
       supportedActiveAt @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor) endR = True
     activeForward actor active = trans (sym (replaySupportMatchesActive (nativeRightReplay cap) _))
-      (acceptedSupportedTruthForward name key world error value nameEq keyEq protocol tapeL tapeR inputs (nativeMatched cap)
+      (acceptedSupportedTruthForwardPaired name key world error value nameEq keyEq protocol tapeL tapeR inputs (nativePaired cap)
         (replayAligned (nativeLeftReplay cap)) (replayAligned (nativeRightReplay cap))
         (replayDiscipline (nativeLeftReplay cap)) (replayInitialEmpty (nativeLeftReplay cap))
         (nativeLeftUnique cap) (nativeRightUnique cap) actor
@@ -114,7 +114,7 @@ nativeOriginalProviderAgreement {name} {key} {world} {error} {value} {nameEq} {k
     0 activeBackward : (actor : name) -> supportedActiveAt @{nameEq} actor endR = True ->
       supportedActiveAt @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) endL = True
     activeBackward actor active = trans (sym (replaySupportMatchesActive (nativeLeftReplay cap) _))
-      (acceptedSupportedTruthBackward name key world error value nameEq keyEq protocol tapeL tapeR inputs (nativeMatched cap)
+      (acceptedSupportedTruthBackwardPaired name key world error value nameEq keyEq protocol tapeL tapeR inputs (nativePaired cap)
         (replayAligned (nativeLeftReplay cap)) (replayAligned (nativeRightReplay cap))
         (replayDiscipline (nativeRightReplay cap)) (replayInitialEmpty (nativeRightReplay cap))
         (nativeLeftUnique cap) (nativeRightUnique cap) actor
@@ -168,7 +168,7 @@ nativeOriginalGuardedAccumulator {name} {key} {world} {error} {value} {nameEq} {
         (registry endR) = Just (MkFiber component parentR bitR tableR (Active uR vR)) ->
       AccumulatorRelated uL uR
     readPeer uL uR vL vR activeL activeR =
-      readPair uR vR activeR (nativeActiveEpisodePair inputs (nativeMatched cap)
+      readPair uR vR activeR (nativeActiveEpisodePair inputs (nativePaired cap)
         (nativeLeftUnique cap) (nativeRightUnique cap) (nativeLeftReplay cap) (nativeRightReplay cap) actor
           (MkL3R65ActiveRow component parentL bitL tableL uL vL activeL))
       where

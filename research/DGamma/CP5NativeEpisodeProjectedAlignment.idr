@@ -16,7 +16,7 @@ import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceCanonicalSortSpike
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5L3R65ProgramLength
 import Data.List
@@ -99,7 +99,7 @@ nativePairedSelectionLength {nameEq} {keyEq} {inputs} cap actor pair inventoryL 
   (Not (selectedR = []), L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs)) outL outR)
 nativeComparePeel {nameEq} inputs cap actor row member inventoryL inventoryR ledger partL partR inL inR outL outR runL runR prior =
   case l3r65RecoverSelections actor ledger partL partR (Left (\empty => l3r65MemberPositive member (cong length empty))) of
-    (_ ** _ ** (beforeL, beforeR)) => case nativeActiveEpisodePair inputs (nativeMatched cap) (nativeLeftUnique cap) (nativeRightUnique cap)
+    (_ ** _ ** (beforeL, beforeR)) => case nativeActiveEpisodePair inputs (nativePaired cap) (nativeLeftUnique cap) (nativeRightUnique cap)
         (nativeLeftReplay cap) (nativeRightReplay cap) actor row of
       pair => case l3r64CompareActiveSelections actor pair (replayInitialEmpty (nativeLeftReplay cap)) (replayAligned (nativeLeftReplay cap)) (replayAligned (nativeRightReplay cap))
           (replayIndependent (nativeLeftReplay cap)) inventoryL inventoryR beforeL beforeR inL inR outL outR runL runR
@@ -181,7 +181,7 @@ nativeEmptyLeft {name} {nameEq} {keyEq} {endL} {tapeL} {tapeR} inputs cap {origi
     reject {selected} part member readback = case l3r65RecoverSelections actor ledger L3R61PartitionNil part
           (Right (\empty => l3r65MemberPositive member (cong length empty))) of
       (_ ** _ ** (beforeL, beforeR)) => count beforeL beforeR
-        (nativeActiveFromRight inputs (nativeMatched cap) (nativeLeftUnique cap) (nativeRightUnique cap)
+        (nativeActiveFromRight inputs (nativePaired cap) (nativeLeftUnique cap) (nativeRightUnique cap)
           (nativeLeftReplay cap) (nativeRightReplay cap) (forwardActor head) (MkL3R65ActiveRow (quietComponent readback)
           (quietParent readback) (quietBit readback) (quietTable readback) (quietUndo readback) (quietView readback) (quietLookup readback)))
       where
@@ -190,7 +190,7 @@ nativeEmptyLeft {name} {nameEq} {keyEq} {endL} {tapeL} {tapeR} inputs cap {origi
           L3R61Partition (renameForward (currentNameBijection (endpointRenaming inputs)) actor) originalR selected priorR ->
           L3R65ActiveRow nameEq endL actor -> Void
         count beforeL beforeR row = l3r65MemberPositive member
-          (sym (nativePairedSelectionLength cap actor {row} (nativeActiveEpisodePair inputs (nativeMatched cap) (nativeLeftUnique cap)
+          (sym (nativePairedSelectionLength cap actor {row} (nativeActiveEpisodePair inputs (nativePaired cap) (nativeLeftUnique cap)
             (nativeRightUnique cap) (nativeLeftReplay cap) (nativeRightReplay cap) actor row) inventoryL inventoryR beforeL beforeR))
 %unbound_implicits off
 
@@ -295,5 +295,5 @@ export
 nativeCanonicalProjectedCut inputs matched uniqueL uniqueR left right =
   nativeFrameProjectedCut inputs
     (MkNativeEpisodeInputs (chainReplayCapital (capitalPremises left))
-      (chainReplayCapital (capitalPremises right)) uniqueL uniqueR matched)
+      (chainReplayCapital (capitalPremises right)) uniqueL uniqueR (generatedOrchestrationForgetOrder matched))
     (nativeSortedFrame left uniqueL) (nativeSortedFrame right uniqueR)

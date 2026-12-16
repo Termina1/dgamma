@@ -66,7 +66,7 @@ PrunedComparison leftEnd rightEnd rho =
   PrunedComparison leftEnd rightEnd (currentNameBijection (endpointRenaming inputs))
 compareOriginals left right alignedL alignedR disciplineL disciplineR quietL quietR goodL goodR
     totalL totalR independentL independentR inputs uniqueL uniqueR a9 =
-  case nativeTheorem73Part2LeafPrunedOriginals forestNames forestKeys forestProtocol left right
+  case nativeTheorem73Part2LeafPrunedOriginalsStrict forestNames forestKeys forestProtocol left right
     alignedL alignedR disciplineL disciplineR Refl Refl quietL quietR goodL goodR totalL totalR
     independentL independentR inputs uniqueL uniqueR a9 of
       (prunedL ** prunedR ** observations) => (_ ** _ ** prunedL ** prunedR ** observations)

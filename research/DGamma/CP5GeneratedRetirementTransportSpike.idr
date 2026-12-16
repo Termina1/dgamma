@@ -5,7 +5,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5UniqueRawNameInsertions
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5RetirementHistorySpike
@@ -135,6 +135,61 @@ generatedPacketRetirementLocation name key world error value nameEq trace packet
 ||| Backward A9 transport is tied to BOTH authenticated current births. The
 ||| returned raw actor is proved, not guessed from an historical generation name.
 export
+0 generatedRetirementBackwardAtBirthsPaired :
+  (name, key, world, error : Type) -> (value : key -> Type) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial, leftFinal, rightFinal : SystemState name key value world error} ->
+  (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
+  (renaming : RegistrationGenerationBijection name) -> GeneratedOrchestrationPaired name key world error value nameEq left right renaming ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (leftName, rightName : name) -> (leftGeneration, rightGeneration : RegistrationGeneration name) ->
+  CurrentGenerationBirth name key world error value left leftName leftGeneration ->
+  CurrentGenerationBirth name key world error value right rightName rightGeneration ->
+  (generationForward renaming leftGeneration = rightGeneration) ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq right) ->
+  (generatedActor packet = rightName) -> (generatedRemoval packet = False) ->
+  LocatedActionOccurrence (ORetire leftName) left
+generatedRetirementBackwardAtBirthsPaired name key world error value nameEq keyEq left right renaming matched rightUnique
+  leftName rightName leftGeneration rightGeneration leftBirth rightBirth generationMapped packet actorExact kind =
+    generatedPacketRetirementLocation name key world error value nameEq left (pairedBackward matched packet)
+      (trans (pairedBackwardKind matched packet) kind) leftName
+      (authenticatedGenerationNamesSame name key world error value left (generatedActor (pairedBackward matched packet)) leftName
+        (generatedCurrent (pairedBackward matched packet)) leftGeneration
+        (generatedPacketCurrentBirth name key world error value nameEq left (pairedBackward matched packet)) leftBirth
+        (trans (sym (pairedBackwardGeneration matched packet))
+          (trans (cong (generationBackward renaming)
+            (generatedPacketMatchesCurrentBirth name key world error value nameEq keyEq right rightUnique packet rightName actorExact rightGeneration rightBirth))
+            (trans (cong (generationBackward renaming) (sym generationMapped)) (generationLeftInverse renaming leftGeneration)))))
+
+export
+0 generatedRetirementForwardAtBirthsPaired :
+  (name, key, world, error : Type) -> (value : key -> Type) ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial, leftFinal, rightFinal : SystemState name key value world error} ->
+  (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
+  (renaming : RegistrationGenerationBijection name) -> GeneratedOrchestrationPaired name key world error value nameEq left right renaming ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left ->
+  (leftName, rightName : name) -> (leftGeneration, rightGeneration : RegistrationGeneration name) ->
+  CurrentGenerationBirth name key world error value left leftName leftGeneration ->
+  CurrentGenerationBirth name key world error value right rightName rightGeneration ->
+  (generationBackward renaming rightGeneration = leftGeneration) ->
+  (packet : LocatedGeneratedOrchestration name key world error value nameEq left) ->
+  (generatedActor packet = leftName) -> (generatedRemoval packet = False) ->
+  LocatedActionOccurrence (ORetire rightName) right
+generatedRetirementForwardAtBirthsPaired name key world error value nameEq keyEq left right renaming matched leftUnique
+  leftName rightName leftGeneration rightGeneration leftBirth rightBirth generationMapped packet actorExact kind =
+    generatedPacketRetirementLocation name key world error value nameEq right (pairedForward matched packet)
+      (trans (pairedForwardKind matched packet) kind) rightName
+      (authenticatedGenerationNamesSame name key world error value right (generatedActor (pairedForward matched packet)) rightName
+        (generatedCurrent (pairedForward matched packet)) rightGeneration
+        (generatedPacketCurrentBirth name key world error value nameEq right (pairedForward matched packet)) rightBirth
+        (trans (sym (pairedForwardGeneration matched packet))
+          (trans (cong (generationForward renaming)
+            (generatedPacketMatchesCurrentBirth name key world error value nameEq keyEq left leftUnique packet leftName actorExact leftGeneration leftBirth))
+            (trans (cong (generationForward renaming) (sym generationMapped)) (generationRightInverse renaming rightGeneration)))))
+
+||| Strict-A9 specialization for existing clients.
+export
 0 generatedRetirementBackwardAtBirths :
   (name, key, world, error : Type) -> (value : key -> Type) ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) ->
@@ -149,17 +204,9 @@ export
   (packet : LocatedGeneratedOrchestration name key world error value nameEq right) ->
   (generatedActor packet = rightName) -> (generatedRemoval packet = False) ->
   LocatedActionOccurrence (ORetire leftName) left
-generatedRetirementBackwardAtBirths name key world error value nameEq keyEq left right renaming matched rightUnique
-  leftName rightName leftGeneration rightGeneration leftBirth rightBirth generationMapped packet actorExact kind =
-    generatedPacketRetirementLocation name key world error value nameEq left (generatedBackward matched packet)
-      (trans (generatedBackwardKind matched packet) kind) leftName
-      (authenticatedGenerationNamesSame name key world error value left (generatedActor (generatedBackward matched packet)) leftName
-        (generatedCurrent (generatedBackward matched packet)) leftGeneration
-        (generatedPacketCurrentBirth name key world error value nameEq left (generatedBackward matched packet)) leftBirth
-        (trans (sym (generatedBackwardGeneration matched packet))
-          (trans (cong (generationBackward renaming)
-            (generatedPacketMatchesCurrentBirth name key world error value nameEq keyEq right rightUnique packet rightName actorExact rightGeneration rightBirth))
-            (trans (cong (generationBackward renaming) (sym generationMapped)) (generationLeftInverse renaming leftGeneration)))))
+generatedRetirementBackwardAtBirths name key world error value nameEq keyEq left right renaming matched rightUnique =
+  generatedRetirementBackwardAtBirthsPaired name key world error value nameEq keyEq left right renaming
+    (generatedOrchestrationForgetOrder matched) rightUnique
 
 export
 0 generatedRetirementForwardAtBirths :
@@ -176,14 +223,6 @@ export
   (packet : LocatedGeneratedOrchestration name key world error value nameEq left) ->
   (generatedActor packet = leftName) -> (generatedRemoval packet = False) ->
   LocatedActionOccurrence (ORetire rightName) right
-generatedRetirementForwardAtBirths name key world error value nameEq keyEq left right renaming matched leftUnique
-  leftName rightName leftGeneration rightGeneration leftBirth rightBirth generationMapped packet actorExact kind =
-    generatedPacketRetirementLocation name key world error value nameEq right (generatedForward matched packet)
-      (trans (generatedForwardKind matched packet) kind) rightName
-      (authenticatedGenerationNamesSame name key world error value right (generatedActor (generatedForward matched packet)) rightName
-        (generatedCurrent (generatedForward matched packet)) rightGeneration
-        (generatedPacketCurrentBirth name key world error value nameEq right (generatedForward matched packet)) rightBirth
-        (trans (sym (generatedForwardGeneration matched packet))
-          (trans (cong (generationForward renaming)
-            (generatedPacketMatchesCurrentBirth name key world error value nameEq keyEq left leftUnique packet leftName actorExact leftGeneration leftBirth))
-            (trans (cong (generationForward renaming) (sym generationMapped)) (generationRightInverse renaming rightGeneration)))))
+generatedRetirementForwardAtBirths name key world error value nameEq keyEq left right renaming matched leftUnique =
+  generatedRetirementForwardAtBirthsPaired name key world error value nameEq keyEq left right renaming
+    (generatedOrchestrationForgetOrder matched) leftUnique

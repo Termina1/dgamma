@@ -6,7 +6,7 @@ import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5CurrentGenerationBirthSpike
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5RootOrchestrationTransportSpike
 import DGamma.CP5RetirementHistorySpike
@@ -17,14 +17,14 @@ import Decidable.Equality
 %unbound_implicits off
 
 ||| Root and generated cases both use ACTUAL retirement source authentication.
-||| The accepted live-root law fixes root names; A9 correlates generated stamps.
+||| The accepted live-root law fixes root names; order-free A9 correlates generated stamps.
 0 acceptedRetirementBackwardByParent :
   (name, key, world, error : Type) -> (value : key -> Type) ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) ->
   {initial, leftFinal, rightFinal : SystemState name key value world error} ->
   (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
   (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
-  GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
+  GeneratedOrchestrationPaired name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
   AlignedTransitions name key world error value nameEq keyEq right -> (bindings (registry initial) = []) ->
   UniqueRawNameInsertions name key world error value nameEq keyEq right ->
   (selected : name) -> (leftGeneration, rightGeneration : RegistrationGeneration name) ->
@@ -51,7 +51,7 @@ acceptedRetirementBackwardByParent name key world error value nameEq keyEq left 
   leftGeneration rightGeneration leftBirth rightBirth generationMapped rightFiber rightFound occurrence (ChildOf parent) parentExact =
     case generatedEndpointRetirementPacket name key world error value nameEq keyEq right aligned empty unique
       (renameForward (currentNameBijection (endpointRenaming sameInputs)) selected) parent rightFiber rightFound parentExact occurrence of
-      (packet ** (actorExact, kind)) => generatedRetirementBackwardAtBirths name key world error value nameEq keyEq left right
+      (packet ** (actorExact, kind)) => generatedRetirementBackwardAtBirthsPaired name key world error value nameEq keyEq left right
         (generatedGenerationBijection sameInputs) matched unique selected (renameForward (currentNameBijection (endpointRenaming sameInputs)) selected)
         leftGeneration rightGeneration leftBirth rightBirth generationMapped packet actorExact kind
 
@@ -61,7 +61,7 @@ acceptedRetirementBackwardByParent name key world error value nameEq keyEq left 
   {initial, leftFinal, rightFinal : SystemState name key value world error} ->
   (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
   (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
-  GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
+  GeneratedOrchestrationPaired name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
   AlignedTransitions name key world error value nameEq keyEq left -> (bindings (registry initial) = []) ->
   UniqueRawNameInsertions name key world error value nameEq keyEq left ->
   (selected : name) -> (leftGeneration, rightGeneration : RegistrationGeneration name) ->
@@ -88,7 +88,7 @@ acceptedRetirementForwardByParent name key world error value nameEq keyEq left r
   leftGeneration rightGeneration leftBirth rightBirth generationMapped leftFiber leftFound occurrence (ChildOf parent) parentExact =
     case generatedEndpointRetirementPacket name key world error value nameEq keyEq left aligned empty unique
       (renameBackward (currentNameBijection (endpointRenaming sameInputs)) selected) parent leftFiber leftFound parentExact occurrence of
-      (packet ** (actorExact, kind)) => generatedRetirementForwardAtBirths name key world error value nameEq keyEq left right
+      (packet ** (actorExact, kind)) => generatedRetirementForwardAtBirthsPaired name key world error value nameEq keyEq left right
         (generatedGenerationBijection sameInputs) matched unique (renameBackward (currentNameBijection (endpointRenaming sameInputs)) selected) selected
         leftGeneration rightGeneration leftBirth rightBirth generationMapped packet actorExact kind
 
@@ -99,7 +99,7 @@ export
   {initial, leftFinal, rightFinal : SystemState name key value world error} ->
   (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
   (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
-  GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
+  GeneratedOrchestrationPaired name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
   AlignedTransitions name key world error value nameEq keyEq left -> AlignedTransitions name key world error value nameEq keyEq right ->
   (bindings (registry initial) = []) -> UniqueRawNameInsertions name key world error value nameEq keyEq left ->
   UniqueRawNameInsertions name key world error value nameEq keyEq right -> (selected : name) ->
@@ -132,7 +132,7 @@ export
   {initial, leftFinal, rightFinal : SystemState name key value world error} ->
   (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
   (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
-  GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
+  GeneratedOrchestrationPaired name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
   AlignedTransitions name key world error value nameEq keyEq left -> AlignedTransitions name key world error value nameEq keyEq right ->
   (bindings (registry initial) = []) -> UniqueRawNameInsertions name key world error value nameEq keyEq left ->
   UniqueRawNameInsertions name key world error value nameEq keyEq right -> (selected : name) ->
@@ -170,7 +170,7 @@ export
   {initial, leftFinal, rightFinal : SystemState name key value world error} ->
   (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
   (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
-  GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
+  GeneratedOrchestrationPaired name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
   AlignedTransitions name key world error value nameEq keyEq left -> AlignedTransitions name key world error value nameEq keyEq right ->
   (bindings (registry initial) = []) -> UniqueRawNameInsertions name key world error value nameEq keyEq left ->
   UniqueRawNameInsertions name key world error value nameEq keyEq right -> (selected : name) ->
@@ -185,7 +185,7 @@ acceptedSupportedForwardNotRetired name key world error value nameEq keyEq left 
       (acceptedSupportedForwardRejectsTargetRetired name key world error value nameEq keyEq left right sameInputs matched
         leftAligned rightAligned empty leftUnique rightUnique selected supported rightFiber rightFound)
 
-||| All-supported backward retirement agreement from the SAME accepted A9 matching.
+||| All-supported backward retirement agreement from the SAME accepted A9 pairing.
 export
 0 acceptedSupportedBackwardNotRetired :
   (name, key, world, error : Type) -> (value : key -> Type) ->
@@ -193,7 +193,7 @@ export
   {initial, leftFinal, rightFinal : SystemState name key value world error} ->
   (left : Transitions initial leftFinal) -> (right : Transitions initial rightFinal) ->
   (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
-  GeneratedOrchestrationMatched name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
+  GeneratedOrchestrationPaired name key world error value nameEq left right (generatedGenerationBijection sameInputs) ->
   AlignedTransitions name key world error value nameEq keyEq left -> AlignedTransitions name key world error value nameEq keyEq right ->
   (bindings (registry initial) = []) -> UniqueRawNameInsertions name key world error value nameEq keyEq left ->
   UniqueRawNameInsertions name key world error value nameEq keyEq right -> (selected : name) ->
