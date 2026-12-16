@@ -124,7 +124,8 @@ private
   bindings (registry initial) = [] -> NoClosingEpisodes name key world error value ne ke (NoTransitions {state = initial})
 noCloseEmpty ne ke initial empty = safeWordExcludesClose {ne} {ke} WordEnd Refl (literalCursorsEmpty ne initial empty)
 
-private
+||| Seal an already-proved least checked word without running the enumeration.
+export
 0 certifyFoundCommon : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
   (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
@@ -163,6 +164,20 @@ certifyFoundCommon {name} {key} {world} {error} {value} ne ke protocol initial r
             (selectedCommonIndependent ne ke protocol initial roster capital first rest exact selected))
           (safeWordExcludesClose (wordEvidence (checkedWordRun (nativeGuardWord (selectedWitness (selectedFromSlots selected)))))
             safe (literalCursorsEmpty ne initial empty))
+
+||| Sealing adds replay and closing-freedom without changing the chosen
+||| checked word or its indexed native execution.
+export
+0 certifiedCommonSelection : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> (capital : NativeEpisodeInputs protocol inputs) ->
+  (slots : List (GuardSlot name key world error value)) -> (exact : commonGuardSlots ne roster = slots) ->
+  (found : CommonCheckedWord ne ke protocol initial slots) ->
+  checkedSelection (certifyFoundCommon ne ke protocol initial roster capital slots exact found) = found
+certifiedCommonSelection ne ke protocol initial roster capital [] exact (CommonEmptyWord _ _) = Refl
+certifiedCommonSelection ne ke protocol initial roster capital (first :: rest) exact (CommonNonemptyWord _) = Refl
 
 ||| Joint search from the native matched inputs, including the empty support
 ||| and empty tape case. A success is independently licensed, ranked,

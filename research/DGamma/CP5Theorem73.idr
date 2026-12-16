@@ -3,10 +3,16 @@ module DGamma.CP5Theorem73
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP4SupportQuiescence
+import DGamma.CP5CanonicalGuardNormalForm
+import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R64MappedProjectedCut
+import DGamma.CP5NativeChosenRoster
 import DGamma.CP5NativeConfluence
+import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5NativeReplayFromTrace
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5VestigialPruning
@@ -16,6 +22,65 @@ import Decidable.Equality
 
 %default total
 %unbound_implicits off
+
+||| Repaired native Theorem 73(1) (lines 2302–2305, 2333–2350), with
+||| exactly the raw trace, freshness, and order-free A9 premises of
+||| `theorem73ConfluenceOrderFree`. The two tapes share one selected native
+||| execution in the right-hand reference namespace. Root order and native
+||| guards replace an unconditional root-first, contiguous episode order.
+||| `checkedSelection` certifies the support-rank/ID least licensed word
+||| over the full occurrence roster (or the empty tape); `selectedCapital`
+||| and `selectedClosingFree` certify the same checked execution.
+||| Both observations are on that execution's endpoint: exact original
+||| ambient and ordered coeffect tables, and renamed control and coeffect
+||| lookups on each original's certified Lemma-57 leaf pruning.
+export
+0 theorem73CanonicalFormOrderFree :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {gamma0, gammaTL, gammaTR : SystemState name key value world error} ->
+  (stepsL : Transitions gamma0 gammaTL) -> (stepsR : Transitions gamma0 gammaTR) ->
+  (0 alignedL : AlignedTransitions name key world error value nameEq keyEq stepsL) ->
+  (0 alignedR : AlignedTransitions name key world error value nameEq keyEq stepsR) ->
+  (0 rankedRegistrationsL : RegistrationDiscipline protocol nameEq stepsL) ->
+  (0 rankedRegistrationsR : RegistrationDiscipline protocol nameEq stepsR) ->
+  (0 wellFormed0 : registryWellFormed @{nameEq} @{keyEq} gamma0 = True) ->
+  (0 empty0 : bindings (registry gamma0) = []) ->
+  (0 quietL : quiet @{nameEq} @{keyEq} gammaTL = True) ->
+  (0 quietR : quiet @{nameEq} @{keyEq} gammaTR = True) ->
+  (0 noFailureL : noFailedFibers gammaTL = True) ->
+  (0 noFailureR : noFailedFibers gammaTR = True) ->
+  (0 totalOnProvisionL : TraceComponentsTotal nameEq keyEq stepsL) ->
+  (0 totalOnProvisionR : TraceComponentsTotal nameEq keyEq stepsR) ->
+  (0 pairwiseIndependentL : TraceIndependent name key world error value keyEq stepsL) ->
+  (0 pairwiseIndependentR : TraceIndependent name key world error value keyEq stepsR) ->
+  (sameOrchestration : SameOrchestrationModuloGenerated nameEq keyEq stepsL stepsR) ->
+  (0 rawFreshL : UniqueRawNameInsertions name key world error value nameEq keyEq stepsL) ->
+  (0 rawFreshR : UniqueRawNameInsertions name key world error value nameEq keyEq stepsR) ->
+  (0 sameGeneratedControls : GeneratedOrchestrationPaired name key world error value nameEq stepsL stepsR
+    (generatedGenerationBijection sameOrchestration)) ->
+  let replayL = nativeReplayFromTrace nameEq keyEq protocol stepsL
+        alignedL rankedRegistrationsL wellFormed0 empty0 quietL noFailureL totalOnProvisionL pairwiseIndependentL
+      replayR = nativeReplayFromTrace nameEq keyEq protocol stepsR
+        alignedR rankedRegistrationsR wellFormed0 empty0 quietR noFailureR totalOnProvisionR pairwiseIndependentR
+  in (roster : CommonGuardRoster sameOrchestration **
+      picked : NativeCommonCandidate nameEq keyEq protocol gamma0 (commonGuardSlots nameEq roster) **
+      CommonCandidateEndpointAgreement sameOrchestration
+        (deleteAllClosingEpisodesSpike nameEq keyEq protocol stepsL (MkCanonicalizationPremises replayL))
+        (deleteAllClosingEpisodesSpike nameEq keyEq protocol stepsR (MkCanonicalizationPremises replayR))
+        (certifiedFinal (checkedCommonExecution (checkedSelection picked))))
+theorem73CanonicalFormOrderFree nameEq keyEq protocol {gamma0} stepsL stepsR alignedL alignedR
+    rankedRegistrationsL rankedRegistrationsR wellFormed0 empty0 quietL quietR noFailureL noFailureR
+    totalOnProvisionL totalOnProvisionR pairwiseIndependentL pairwiseIndependentR sameOrchestration
+    rawFreshL rawFreshR sameGeneratedControls =
+  nativeTheorem73Part1 nameEq keyEq protocol gamma0 stepsL stepsR sameOrchestration
+    (MkNativeEpisodeInputs
+      (nativeReplayFromTrace nameEq keyEq protocol stepsL alignedL rankedRegistrationsL wellFormed0 empty0
+        quietL noFailureL totalOnProvisionL pairwiseIndependentL)
+      (nativeReplayFromTrace nameEq keyEq protocol stepsR alignedR rankedRegistrationsR wellFormed0 empty0
+        quietR noFailureR totalOnProvisionR pairwiseIndependentR)
+      rawFreshL rawFreshR sameGeneratedControls)
 
 ||| Native Theorem 73(2) (lines 2301–2307), with the Lemma 72 withdrawals.
 ||| `stepsL/R` are rule sequences from `gamma0` (Defs. 47/53);
