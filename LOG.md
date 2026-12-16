@@ -99,3 +99,5 @@ PROVED nativeTheorem73Part2Pruned: original native traces, raw uniqueness, SameO
 PROVED nativeObservePrunedOriginals: same-name Lemma 57 bridges carry the reached renamed controls back to the actual original leaf-pruned registries; exact original rows give their coeffect observations.
 PROVED nativeTheorem73Part2LeafPrunedOriginals: directly returns renamed ≃ on the two actual certified Lemma 57 prunings of the original registries and exact original ambient/ordered-table ≈ at the same accepted map, under unchanged native trace, uniqueness, CP3 input and A9 premises.
 PROVED reductionPruningActorStamp: each physical prune action has the authentic current stamp in the same reduction history under native raw freshness; each selected original resident is physically pruned once, and absent names are never deleted.
+
+PROVED reorderedInversion: two checked 16-edge nested-closing tapes with identical action words up to one adjacent transposition place actor 2 L-Unload and actor 0 L-Divert in opposite physical orders.
