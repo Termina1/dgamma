@@ -5,6 +5,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5ConfluenceRenamingCompositionSpike
 import DGamma.CP5L3R64MappedProjectedCut
 import DGamma.CP5NativeCanonicalDomain
 import DGamma.CP5NativeEndpointFrame
@@ -14,6 +15,7 @@ import DGamma.CP5NativeReductionPruning
 import DGamma.CP5O20WholeClosingJoinSpike
 import DGamma.CP5VestigialPruning
 import DGamma.Metatheory
+import Data.List
 import Data.List.Elem
 import Decidable.Equality
 
@@ -189,3 +191,85 @@ nativeCandidateThroughReduction {name} {key} {world} {error} {value} ne ke proto
     0 exact : L3R64MappedProjectedCut rho (projectEffectState @{ne} (reducedFinal reduction))
       (projectEffectState @{ne} selectedEnd)
     exact = nativeOriginalProjectedCut inputs retained
+
+private
+0 composeCandidateLifecycle : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {deps : List key} -> {provision : CoeffectSpec key} -> (ab, bc : NameBijection name) ->
+  {a, b, c : Lifecycle key value world error name deps provision} ->
+  LifecycleRelatedBy ab a b -> LifecycleRelatedBy bc b c -> LifecycleRelatedBy (composeNameBijection ab bc) a c
+composeCandidateLifecycle _ _ (RenamedInactive x) (RenamedInactive y) = RenamedInactive (trans x y)
+composeCandidateLifecycle ab bc (RenamedReloading {leftView} p f v) (RenamedReloading q g w) =
+  RenamedReloading (trans p q) (\state => localStateRuntimeTransitive (f state) (g state))
+    (trans (sym (mapFusion (renameForward bc) (renameForward ab) (viewProviders leftView)))
+      (trans (cong (map (renameForward bc)) v) w))
+composeCandidateLifecycle {error} ab bc (RenamedActive {leftView} f v) (RenamedActive g w) =
+  RenamedActive {error} (\state => localStateRuntimeTransitive (f state) (g state))
+    (trans (sym (mapFusion (renameForward bc) (renameForward ab) (viewProviders leftView)))
+      (trans (cong (map (renameForward bc)) v) w))
+composeCandidateLifecycle ab bc (RenamedUnloading {leftView} f v p) (RenamedUnloading g w q) =
+  RenamedUnloading (\state => localStateRuntimeTransitive (f state) (g state))
+    (trans (sym (mapFusion (renameForward bc) (renameForward ab) (viewProviders leftView)))
+      (trans (cong (map (renameForward bc)) v) w)) (trans p q)
+
+private
+0 composeCandidateControl : {name, key, world, error : Type} -> {value : key -> Type} -> (ab, bc : NameBijection name) ->
+  {a, b, c : Maybe (Fiber name key value world error)} ->
+  MaybeFiberRelatedBy ab a b -> MaybeFiberRelatedBy bc b c -> MaybeFiberRelatedBy (composeNameBijection ab bc) a c
+composeCandidateControl ab bc RenamedAbsent RenamedAbsent = RenamedAbsent
+composeCandidateControl {name} {key} {world} {error} {value} ab bc
+    (RenamedPresent (RenamedFibers ap bp ax bx at bt al bl parentsL bitL lifeL))
+    (RenamedPresent (RenamedFibers _ cp _ cx _ ct _ cl parentsR bitR lifeR)) =
+  RenamedPresent (RenamedFibers ap cp ax cx at ct al cl (parents parentsL parentsR) (trans bitL bitR)
+    (composeCandidateLifecycle ab bc lifeL lifeR))
+  where
+    0 parents : {p, q, r : Parent name} -> ParentRelatedBy ab p q -> ParentRelatedBy bc q r ->
+      ParentRelatedBy (composeNameBijection ab bc) p r
+    parents RootsRelated RootsRelated = RootsRelated
+    parents (ChildrenRelated p) (ChildrenRelated q) = ChildrenRelated (trans (cong (renameForward bc) p) q)
+
+||| A single native candidate need only be decoded and compared in the
+||| reference (right) namespace. The original order-free Part (2) comparison
+||| transports both observations to the other original at the composed
+||| Lemma-56 map. Withdrawn originals are never compared as if still live.
+export
+0 nativeCandidateOtherEndpoint :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, endL, endR, selectedEnd : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) -> (cap : NativeEpisodeInputs protocol inputs) ->
+  (reductionL : ClosingFreeReduction name key world error value protocol ne ke left) ->
+  (reductionR : ClosingFreeReduction name key world error value protocol ne ke right) ->
+  (rhoR : NameBijection name) -> NativeCandidatePreserves rhoR selectedEnd reductionR ->
+  NativeCandidatePreserves (composeNameBijection (currentNameBijection (endpointRenaming inputs)) rhoR) selectedEnd reductionL
+nativeCandidateOtherEndpoint {name} {key} {world} {error} {value} ne ke protocol {endL} {endR} {selectedEnd}
+    left right inputs cap reductionL reductionR rhoR matchedR =
+  sealCandidateEndpoint ne ke protocol left premisesL reductionL (composeNameBijection rho rhoR)
+    (MkL3R64MappedProjectedCut (trans (cutAmbient exactOriginal) (cutAmbient (originalAgreement matchedR)))
+      (\actor => trans (cutRows exactOriginal actor) (cutRows (originalAgreement matchedR) (renameForward rho actor))))
+    controls
+  where
+    0 rho : NameBijection name
+    rho = currentNameBijection (endpointRenaming inputs)
+
+    0 premisesL : CanonicalizationPremises name key world error value protocol ne ke left
+    premisesL = MkCanonicalizationPremises (nativeLeftReplay cap)
+
+    0 premisesR : CanonicalizationPremises name key world error value protocol ne ke right
+    premisesR = MkCanonicalizationPremises (nativeRightReplay cap)
+
+    0 exactOriginal : L3R64MappedProjectedCut rho (projectEffectState @{ne} endL) (projectEffectState @{ne} endR)
+    exactOriginal = nativeOriginalProjectedCut inputs cap
+
+    0 controls : (actor : name) -> MaybeFiberRelatedBy (composeNameBijection rho rhoR)
+      (lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry (reducedFinal reductionL)))
+      (lookupFiber {name} {key} {world} {error} {value} @{ne} (renameForward rhoR (renameForward rho actor)) (registry selectedEnd))
+    controls actor = composeCandidateControl rho rhoR
+      (nativeFrameControls inputs cap
+        (nativeReductionFrame ne ke protocol left premisesL reductionL (nativeLeftUnique cap))
+        (nativeReductionFrame ne ke protocol right premisesR reductionR (nativeRightUnique cap)) actor)
+      (nativeControlTransport rhoR
+        (fiberControlMaybeSymmetric (reductionPrunedControls (sourcePruning matchedR) (renameForward rho actor)))
+        (renamedControls (prunedAgreement matchedR) (renameForward rho actor))
+        (fiberControlMaybeReflexive (lookupFiber {name} {key} {world} {error} {value} @{ne}
+          (renameForward rhoR (renameForward rho actor)) (registry selectedEnd))))
