@@ -1,0 +1,132 @@
+module DGamma.CP5CanonicalCheckedWord
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.CP4SupportQuiescence
+import DGamma.Metatheory
+import Data.List.Elem
+import Decidable.Equality
+
+%default total
+
+||| Literal word and dictionary alignment for the same native edges.
+public export
+data CanonicalWord : (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {first, lastState : SystemState name key value world error} ->
+  List (Action name key value world error) -> Transitions first lastState -> Type where
+  WordEnd : CanonicalWord nameEq keyEq [] NoTransitions
+  WordStep : {first, middle, lastState : SystemState name key value world error} ->
+    (action : Action name key value world error) -> (tag : RuleTag) ->
+    (0 checked : checkedApplyAction @{nameEq} @{keyEq} action first = Just (tag, middle)) ->
+    (rest : Transitions middle lastState) ->
+    CanonicalWord nameEq keyEq actions rest ->
+    CanonicalWord nameEq keyEq (action :: actions) (MoreTransitions {first} {middle} {finalState = lastState} (Fired {before = first} {afterState = middle} nameEq keyEq action tag checked) rest)
+
+public export
+record CanonicalWordRun (nameEq : DecEq name) (keyEq : DecEq key)
+  (start : SystemState name key value world error) (actions : List (Action name key value world error)) where
+  constructor MkCanonicalWordRun
+  wordExecution : CertifiedActionTrace name key world error value nameEq keyEq start
+  0 wordEvidence : CanonicalWord nameEq keyEq actions (certifiedTrace wordExecution)
+
+public export
+0 runCanonicalWord : (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (start : SystemState name key value world error) -> (actions : List (Action name key value world error)) ->
+  Maybe (end : SystemState name key value world error ** tape : Transitions start end ** CanonicalWord nameEq keyEq actions tape)
+runCanonicalWord nameEq keyEq start [] = Just (start ** NoTransitions ** WordEnd)
+runCanonicalWord nameEq keyEq start (action :: actions)
+  with (checkedApplyAction @{nameEq} @{keyEq} action start) proof fires
+  runCanonicalWord nameEq keyEq start (action :: actions) | Nothing = Nothing
+  runCanonicalWord nameEq keyEq start (action :: actions) | Just (tag, middle) =
+    case runCanonicalWord nameEq keyEq middle actions of
+      Nothing => Nothing
+      Just (end ** rest ** evidence) => Just (end ** MoreTransitions (Fired nameEq keyEq action tag fires) rest **
+        WordStep action tag fires rest evidence)
+
+public export
+0 checkCanonicalWord : (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (start : SystemState name key value world error) -> (actions : List (Action name key value world error)) ->
+  Maybe (CanonicalWordRun nameEq keyEq start actions)
+checkCanonicalWord nameEq keyEq start actions = case runCanonicalWord nameEq keyEq start actions of
+  Nothing => Nothing
+  Just (end ** tape ** evidence) => case checkTraceComponentsTotal nameEq keyEq tape of
+    Nothing => Nothing
+    Just totality => Just (MkCanonicalWordRun (MkCertifiedActionTrace end tape totality) evidence)
+
+export
+0 wordAligned : CanonicalWord nameEq keyEq actions tape -> AlignedTransitions name key world error value nameEq keyEq tape
+wordAligned WordEnd = AlignedEnd
+wordAligned (WordStep action tag checked rest evidence) = AlignedStep action tag checked rest (wordAligned evidence)
+
+public export
+0 WordLicenses : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {tape : Transitions first end} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actions : List (Action name key value world error)} ->
+  (protocol : RegistrationProtocol key value world error) -> CanonicalWord nameEq keyEq actions tape -> Type
+WordLicenses protocol WordEnd = Unit
+WordLicenses {first} {nameEq} protocol (WordStep action tag checked rest evidence) =
+  (RegistrationStepProvenance protocol nameEq action first, WordLicenses protocol evidence)
+
+public export
+noRecoveryLabel : Action name key value world error -> RuleTag -> Bool
+noRecoveryLabel (LLeave _) _ = False
+noRecoveryLabel (LDivert _) _ = False
+noRecoveryLabel (LAdvance _) LDivertTag = False
+noRecoveryLabel (LAdvance _) LRaiseTag = False
+noRecoveryLabel _ _ = True
+
+public export
+0 wordNeverRecovers : CanonicalWord nameEq keyEq actions tape -> Bool
+wordNeverRecovers WordEnd = True
+wordNeverRecovers (WordStep action tag checked rest evidence) = noRecoveryLabel action tag && wordNeverRecovers evidence
+
+private
+0 notRecovery : (nameEq : DecEq name) -> (keyEq : DecEq key) -> (actor : name) ->
+  {first, middle : SystemState name key value world error} ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (0 checked : checkedApplyAction @{nameEq} @{keyEq} action first = Just (tag, middle)) ->
+  noRecoveryLabel action tag = True -> Not (ParentRecoveryStep actor (Fired {before = first} {afterState = middle} nameEq keyEq action tag checked))
+notRecovery nameEq keyEq actor _ actualTag checked yes (ParentLeaves label) =
+  absurd (trans (sym (cong (\a => noRecoveryLabel a actualTag) label)) yes)
+notRecovery nameEq keyEq actor _ actualTag checked yes (ParentDivertsBefore label) =
+  absurd (trans (sym (cong (\a => noRecoveryLabel a actualTag) label)) yes)
+notRecovery nameEq keyEq actor _ _ checked yes (ParentDivertsAfter label tag) =
+  absurd (trans (sym (cong2 noRecoveryLabel label tag)) yes)
+notRecovery nameEq keyEq actor _ _ checked yes (ParentRaises label tag) =
+  absurd (trans (sym (cong2 noRecoveryLabel label tag)) yes)
+
+export
+0 wordDiscipline : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {tape : Transitions first end} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actions : List (Action name key value world error)} ->
+  (protocol : RegistrationProtocol key value world error) -> (evidence : CanonicalWord nameEq keyEq actions tape) ->
+  WordLicenses protocol evidence -> wordNeverRecovers evidence = True -> RegistrationDiscipline protocol nameEq tape
+wordDiscipline protocol WordEnd _ _ = RegistrationDisciplineEnd
+wordDiscipline {name} {key} {world} {error} {value} {first} {nameEq} {keyEq} protocol (WordStep action tag checked rest evidence) (license, licenses) safe =
+  RegistrationDisciplineStep (Fired nameEq keyEq action tag checked) rest (addRetirement action license)
+    (wordDiscipline protocol evidence licenses tailSafe)
+  where
+    0 tailSafe : wordNeverRecovers evidence = True
+    tailSafe = boolAndRight (noRecoveryLabel action tag) (wordNeverRecovers evidence) safe
+
+    0 noRecovery : {from, to : SystemState name key value world error} -> {trace : Transitions from to} ->
+      {word : List (Action name key value world error)} -> (actor : name) -> (tail : CanonicalWord nameEq keyEq word trace) ->
+      wordNeverRecovers tail = True -> NoParentRecovery actor trace
+    noRecovery actor WordEnd _ = NoParentRecoveryEnd
+    noRecovery actor (WordStep a t fires later words) allSafe =
+      NoParentRecoveryStep (Fired nameEq keyEq a t fires) later
+        (notRecovery nameEq keyEq actor a t fires (boolAndLeft (noRecoveryLabel a t) (wordNeverRecovers words) allSafe))
+        (noRecovery actor words (boolAndRight (noRecoveryLabel a t) (wordNeverRecovers words) allSafe))
+
+    0 addRetirement : (a : Action name key value world error) -> RegistrationStepProvenance protocol nameEq a first ->
+      RegistrationStepDiscipline protocol nameEq a first rest
+    addRetirement (OInsert n Root c) rank = rank
+    addRetirement (OInsert n (ChildOf p) c) yielded = (yielded, ParentDoesNotRecover (noRecovery p evidence tailSafe))
+    addRetirement (ORetire _) x = x
+    addRetirement (ORemove _) x = x
+    addRetirement (LBegin _) x = x
+    addRetirement (LAdvance _) x = x
+    addRetirement (LDivert _) x = x
+    addRetirement (LLeave _) x = x
+    addRetirement (LUnload _) x = x

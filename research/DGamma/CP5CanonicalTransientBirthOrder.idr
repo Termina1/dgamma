@@ -5,6 +5,8 @@ import DGamma.Coeffects
 import DGamma.CP4SupportQuiescence
 import DGamma.CP3
 import DGamma.Metatheory
+import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalLeafProtocol
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5ConfluenceSortPlacement
@@ -281,10 +283,14 @@ traceWord True =
    OInsert 3 (ChildOf 0) reservoir, LAdvance 0, ORetire 3, ORemove 3]
 
 public export
+0 transientWordRun : (packed : Bool) -> CanonicalWordRun transientNames transientKeys transientStart (traceWord packed)
+transientWordRun False = getChecked (checkCanonicalWord transientNames transientKeys transientStart (traceWord False)) Refl
+transientWordRun True = getChecked (checkCanonicalWord transientNames transientKeys transientStart (traceWord True)) Refl
+
+public export
 0 transientTape : (packed : Bool) ->
   CertifiedActionTrace Nat Bool Unit Unit (const Unit) transientNames transientKeys transientStart
-transientTape False = getChecked (buildCertifiedActionTrace transientNames transientKeys (traceWord False) transientStart) Refl
-transientTape True = getChecked (buildCertifiedActionTrace transientNames transientKeys (traceWord True) transientStart) Refl
+transientTape packed = wordExecution (transientWordRun packed)
 
 ||| Only 0 runs lifecycle steps. The other three names are inert reservations,
 ||| not competing active providers, and all three are absent at both endpoints.
@@ -330,3 +336,14 @@ birthRoles nameEq keyEq selected shared = keyedLabelWord keyEq shared (birthRole
 export
 0 sourceBirthRoles : birthRoles transientNames transientKeys 0 False (certifiedTrace (transientTape False)) = [False, True, False]
 sourceBirthRoles = Refl
+
+public export
+transientCatalog : (tag : Nat) -> Maybe (component : Component Bool (const Unit) Unit Unit **
+  (dependencies (componentDependencies component) = [], untaggedProgram (componentProgram component) = True))
+transientCatalog 0 = Just (reservoir ** (Refl, Refl))
+transientCatalog (S _) = Nothing
+
+public export
+transientProtocol : RegistrationProtocol Bool (const Unit) Unit Unit
+transientProtocol = leafRegistrationProtocol transientCatalog
+
