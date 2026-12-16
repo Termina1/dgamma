@@ -4,6 +4,8 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalEpisodeRoster
+import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
@@ -19,6 +21,9 @@ import DGamma.CP5L3R48NoUnloadingSuffix
 import DGamma.CP5L3R48OpeningSeed
 import DGamma.CP5L3R48ReadUndoSpine
 import DGamma.CP5L3R48UndoSpine
+import DGamma.CP5L3R65ActiveRow
+import DGamma.CP5L3R65ReadActiveRow
+
 import DGamma.Metatheory
 import Data.List
 import Decidable.Equality
@@ -172,6 +177,37 @@ reloadFrameLookup ne ke actor {first} {cut} {component} {view} {undo} {program} 
     (replace {p = \label => checkedApplyAction @{ne} @{ke} label first = Just (tag, cut)} same checked))
 
 private
+0 OwnedCursorSafe : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> name -> {first, end : SystemState name key value world error} -> Transitions first end -> Type
+OwnedCursorSafe ne actor NoTransitions = Unit
+OwnedCursorSafe ne actor (MoreTransitions step rest) =
+  (ownedLifecycle ne actor (transitionAction step) = True -> cursorSafeLabel (transitionAction step) (transitionTag step) = True,
+   OwnedCursorSafe ne actor rest)
+
+private
+0 emptyLifecycleSafe : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (actor : name) -> {first, end : SystemState name key value world error} ->
+  (trace : Transitions first end) -> ownedLifecycleWord ne actor trace = [] -> OwnedCursorSafe ne actor trace
+emptyLifecycleSafe ne actor NoTransitions _ = ()
+emptyLifecycleSafe ne actor (MoreTransitions step rest) empty = inspect (ownedLifecycle ne actor (transitionAction step)) Refl
+  where
+    0 inspect : (seen : Bool) -> ownedLifecycle ne actor (transitionAction step) = seen ->
+      OwnedCursorSafe ne actor (MoreTransitions step rest)
+    inspect True same = void (impossibleCons (trans (sym (visible same)) empty))
+      where
+        0 visible : ownedLifecycle ne actor (transitionAction step) = True ->
+          ownedLifecycleWord ne actor (MoreTransitions step rest) = transitionAction step :: ownedLifecycleWord ne actor rest
+        visible kept = rewrite kept in Refl
+        0 impossibleCons : {a : Type} -> {x : a} -> {xs : List a} -> Not (x :: xs = [])
+        impossibleCons Refl impossible
+    inspect False same = (\present => void (absurd (trans (sym same) present)),
+      emptyLifecycleSafe ne actor rest (trans (sym (invisible same)) empty))
+      where
+        0 invisible : ownedLifecycle ne actor (transitionAction step) = False ->
+          ownedLifecycleWord ne actor (MoreTransitions step rest) = ownedLifecycleWord ne actor rest
+        invisible notKept = rewrite notKept in Refl
+
+private
 0 decodeReloading : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
   {view : View name (dependencies (componentDependencies component))} ->
@@ -184,28 +220,50 @@ private
   lookupFiber @{ne} actor (registry first) = Just (MkFiber component parent bit table (Reloading program undo view)) ->
   (finalFiber : Fiber name key value world error) ->
   lookupFiber @{ne} actor (registry end) = Just finalFiber -> isActive (fiberLifecycle finalFiber) = True ->
-  ownedLifecycleWord ne actor tape = reloadWord actor program
+  (ownedLifecycleWord ne actor tape = reloadWord actor program, OwnedCursorSafe ne actor tape)
 decodeReloading {ne} {ke} {actor} (L3R48SpineFrame _ _ _ _ _ role next)
     (InstalledStep action tag checked rest _ later) parent bit table ready finalFiber endpoint active =
   case reloadFrameLookup ne ke actor parent bit table action tag checked role ready of
-    (nextBit ** found) => rewrite frameNotOwnLifecycle ne actor action role in
-      decodeReloading next later parent nextBit table found finalFiber endpoint active
+    (nextBit ** found) => case decodeReloading next later parent nextBit table found finalFiber endpoint active of
+      (decoded, safe) =>
+        (rewrite frameNotOwnLifecycle ne actor action role in decoded,
+          (\present => void (absurd (trans (sym (frameNotOwnLifecycle ne actor action role)) present)), safe))
 decodeReloading {name} {key} {world} {error} {value} {ne} {ke} {actor} {component} {view} {undo}
-    (L3R48SpineEmptyFinish _ _ _ _ _ checked _ target _) (InstalledStep _ _ _ _ _ later)
+    (L3R48SpineEmptyFinish _ _ _ _ _ checked _ target _) (InstalledStep _ _ _ rest _ later)
     parent bit table ready finalFiber endpoint active =
-  rewrite ownLifecycleYes {name} {key} {world} {error} {value} ne actor (LAdvance actor) Refl Refl in
-    cong (LAdvance actor ::) (activeLifecycleEmpty ne ke actor later component _ _ _ undo view target finalFiber endpoint active)
+  (rewrite ownLifecycleYes {name} {key} {world} {error} {value} ne actor (LAdvance actor) Refl Refl in
+    cong (LAdvance actor ::) finished,
+   (\_ => Refl, emptyLifecycleSafe ne actor rest finished))
+  where
+    0 finished : ownedLifecycleWord ne actor rest = []
+    finished = activeLifecycleEmpty ne ke actor later component _ _ _ undo view target finalFiber endpoint active
 decodeReloading {name} {key} {world} {error} {value} {ne} {ke} {actor} {component} {view} {undo}
     (L3R48SpineYield _ _ _ _ _ yielded next) (InstalledStep action tag checked rest _ later)
     parent bit table ready finalFiber endpoint active =
-  rewrite cong transitionAction (nativeEdgeExact yielded) in
-  rewrite ownLifecycleYes {name} {key} {world} {error} {value} ne actor (LAdvance actor) Refl Refl in
-  cong (LAdvance actor ::) (case nativeDestination yielded of
-    Left (Refl, _, target) => activeLifecycleEmpty ne ke actor later component (nativeParent yielded) (nativeBit yielded)
-      (localTable (stageAfter (nativeEvaluation yielded))) (pushLocalUndo @{ke} (componentProvisions component) undo (stageInverse (nativeEvaluation yielded)))
-      view target finalFiber endpoint active
-    Right (nextStage ** moreStages ** (Refl, _, target)) => decodeReloading next later (nativeParent yielded) (nativeBit yielded)
-      (localTable (stageAfter (nativeEvaluation yielded))) target finalFiber endpoint active)
+  case nativeDestination yielded of
+    Left (Refl, stops, target) =>
+      case activeLifecycleEmpty ne ke actor later component (nativeParent yielded) (nativeBit yielded)
+        (localTable (stageAfter (nativeEvaluation yielded))) (pushLocalUndo @{ke} (componentProvisions component) undo (stageInverse (nativeEvaluation yielded)))
+        view target finalFiber endpoint active of
+        finished =>
+          (rewrite exactAction in
+            rewrite ownLifecycleYes {name} {key} {world} {error} {value} ne actor (LAdvance actor) Refl Refl in
+            cong (LAdvance actor ::) finished,
+           (\_ => rewrite exactAction in rewrite trans exactTag stops in Refl, emptyLifecycleSafe ne actor rest finished))
+    Right (nextStage ** moreStages ** (Refl, iterates, target)) =>
+      case decodeReloading next later (nativeParent yielded) (nativeBit yielded)
+        (localTable (stageAfter (nativeEvaluation yielded))) target finalFiber endpoint active of
+        (decoded, safe) =>
+          (rewrite exactAction in
+            rewrite ownLifecycleYes {name} {key} {world} {error} {value} ne actor (LAdvance actor) Refl Refl in
+            cong (LAdvance actor ::) decoded,
+           (\_ => rewrite exactAction in rewrite trans exactTag iterates in Refl, safe))
+  where
+    0 exactAction : action = LAdvance actor
+    exactAction = cong transitionAction (nativeEdgeExact yielded)
+
+    0 exactTag : tag = nativeTag yielded
+    exactTag = cong transitionTag (nativeEdgeExact yielded)
 decodeReloading (L3R48SpineDone _ _ _ _ _ _ readyActive _) installed parent bit table ready finalFiber endpoint active =
   void (disjoint (justInjective (trans (sym ready) readyActive)) Refl Refl)
   where
@@ -246,8 +304,78 @@ decodeOpenLifecycle {name} {key} {world} {error} {value} ne ke actor
           rewrite ownedLifecycleAppend ne actor earlier (MoreTransitions (Fired ne ke (LBegin actor) LBeginTag checked) later) in
           rewrite noOwnedLifecycle ne actor noEarlier in
           rewrite ownLifecycleYes {name} {key} {world} {error} {value} ne actor (LBegin actor) Refl Refl in
-          trans (cong (LBegin actor ::) (decodeReloading spine installed seedParent False seedTable source
-            (MkFiber component parent bit table (Active undo view)) endpoint Refl))
+          trans (cong (LBegin actor ::) (fst (decodeReloading spine installed seedParent False seedTable source
+            (MkFiber component parent bit table (Active undo view)) endpoint Refl)))
             (trans (beginReloadWord actor (componentProgram seedComponent))
               (cong (\c => activationWord actor (componentProgram c))
                 (cong fiberComponent (justInjective (trans (sym finalFound) endpoint)))))
+
+private
+0 ownedSafetyAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (actor : name) -> {first, cut, end : SystemState name key value world error} ->
+  (before : Transitions first cut) -> (after : Transitions cut end) ->
+  OwnedCursorSafe ne actor before -> OwnedCursorSafe ne actor after -> OwnedCursorSafe ne actor (appendTransitions before after)
+ownedSafetyAppend ne actor NoTransitions after _ safe = safe
+ownedSafetyAppend ne actor (MoreTransitions step rest) after (here, later) safe = (here, ownedSafetyAppend ne actor rest after later safe)
+
+private
+0 openOwnedSafety : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) ->
+  {first, end : SystemState name key value world error} -> {tape : Transitions first end} ->
+  LocatedInterleavedOpenEpisode name key world error value ne ke actor tape -> L3R65ActiveRow ne end actor -> OwnedCursorSafe ne actor tape
+openOwnedSafety ne ke actor (MkLocatedInterleavedOpenEpisode before opened earlier (MkBeginStep checked) later installed noEarlier _ split)
+    (MkL3R65ActiveRow component parent bit table undo view endpoint) =
+  case l3r48OpeningSeed ne ke actor before opened (MkBeginStep checked) of
+    (seedComponent ** seedParent ** seedTable ** seedView ** (_, _, source)) =>
+      case l3r48ReadUndoSpine ne ke actor installed seedComponent seedParent False seedTable id seedView (componentProgram seedComponent)
+        source (MkFiber component parent bit table (Active undo view)) endpoint Refl of
+        (quiescent ** finalBit ** finalTable ** (spine, finalFound)) =>
+          rewrite sym split in ownedSafetyAppend ne actor earlier (MoreTransitions (Fired ne ke (LBegin actor) LBeginTag checked) later)
+            (emptyLifecycleSafe ne actor earlier (noOwnedLifecycle ne actor noEarlier))
+            (\_ => Refl, snd (decodeReloading spine installed seedParent False seedTable source
+              (MkFiber component parent bit table (Active undo view)) endpoint Refl))
+
+private
+0 nonLifeCursorSafe : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (action : Action name key value world error) -> (tag : RuleTag) -> isLifecycleAction action = False -> cursorSafeLabel action tag = True
+nonLifeCursorSafe (OInsert _ _ _) _ _ = Refl
+nonLifeCursorSafe (ORetire _) _ _ = Refl
+nonLifeCursorSafe (ORemove _) _ _ = Refl
+nonLifeCursorSafe (LBegin _) _ Refl impossible
+nonLifeCursorSafe (LAdvance _) _ Refl impossible
+nonLifeCursorSafe (LDivert _) _ Refl impossible
+nonLifeCursorSafe (LLeave _) _ Refl impossible
+nonLifeCursorSafe (LUnload _) _ Refl impossible
+
+private
+0 allOwnersSafe : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {first, end : SystemState name key value world error} ->
+  {tape : Transitions first end} -> {actions : List (Action name key value world error)} ->
+  (word : CanonicalWord ne ke actions tape) -> ((actor : name) -> OwnedCursorSafe ne actor tape) -> cursorWordSafe word = True
+allOwnersSafe WordEnd _ = Refl
+allOwnersSafe {name} {key} {world} {error} {value} {ne} (WordStep action tag checked tape next) all =
+  rewrite current (isLifecycleAction action) Refl in allOwnersSafe next (\actor => snd (all actor))
+  where
+    0 current : (seen : Bool) -> isLifecycleAction action = seen -> cursorSafeLabel action tag = True
+    current False exact = nonLifeCursorSafe action tag exact
+    current True exact = fst (all (actionOwner action)) (ownLifecycleYes ne (actionOwner action) action exact Refl)
+
+||| Native closing-free quiet tapes from the empty registry pass the cursor
+||| safety recheck. Both the actual nonempty stages and literal empty Finish
+||| are accounted for; no additional non-recovery law is imposed.
+export
+0 closingFreeCursorSafe : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {actions : List (Action name key value world error)} ->
+  (word : CanonicalWord ne ke actions trace) -> ReplayInvariantBundle name key world error value protocol ne ke trace ->
+  NoClosingEpisodes name key world error value ne ke trace -> cursorWordSafe word = True
+closingFreeCursorSafe ne ke protocol {end} {trace} word replay noClosing =
+  allOwnersSafe word (\actor => decode actor (isSupported @{ne} @{ke} actor end) Refl)
+  where
+    0 decode : (actor : name) -> (seen : Bool) -> isSupported @{ne} @{ke} actor end = seen -> OwnedCursorSafe ne actor trace
+    decode actor False absent = emptyLifecycleSafe ne actor trace (noOwnedLifecycle ne actor
+      (unsupportedTakesNoLifecycle (closingFreeTraceShapeSpike ne ke protocol trace noClosing replay) actor absent))
+    decode actor True supported = openOwnedSafety ne ke actor
+      (supportedOpenEpisode (closingFreeTraceShapeSpike ne ke protocol trace noClosing replay) actor supported)
+      (l3r65ReadActiveRow ne end actor (trans (sym (replaySupportMatchesActive replay actor)) supported))
