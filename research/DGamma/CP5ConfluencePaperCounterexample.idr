@@ -188,10 +188,12 @@ runCounterWord (action :: rest) before = do
   (end ** tail) <- runCounterWord rest (transitionAfter step)
   Just (end ** MoreTransitions (checkedTransition step) tail)
 
+public export
 CounterEndpointFacts : (end : CounterState) -> Ambient -> Type
 CounterEndpointFacts end expected =
   (quiet end = True, noFailedFibers end = True, worldState end = expected)
 
+public export
 CounterRun : (initial : CounterState) -> Ambient -> Type
 CounterRun initial expected =
   (end : CounterState ** (Transitions initial end, CounterEndpointFacts end expected))
@@ -225,7 +227,7 @@ quietAB = Refl
 0 cleanAB : observeRun noFailedFibers (runCounterWord (canonicalWord A B) emptyRegistryStart) = Just True
 cleanAB = Refl
 
-public export
+export
 0 runAB : CounterRun emptyRegistryStart Two
 runAB = observedRun (runCounterWord (canonicalWord A B) emptyRegistryStart) quietAB cleanAB ambientAB
 
@@ -238,7 +240,7 @@ quietBA = Refl
 0 cleanBA : observeRun noFailedFibers (runCounterWord (canonicalWord B A) emptyRegistryStart) = Just True
 cleanBA = Refl
 
-public export
+export
 0 runBA : CounterRun emptyRegistryStart One
 runBA = observedRun (runCounterWord (canonicalWord B A) emptyRegistryStart) quietBA cleanBA ambientBA
 
@@ -263,3 +265,38 @@ public export
 noCanonicalRenaming renaming related =
   exactAmbientImpossible {left = DPair.fst runAB} {right = DPair.fst runBA}
     (snd (DPair.snd runAB)) (snd (DPair.snd runBA)) (renamedAmbient related)
+
+public export
+0 counterActions : {initial, end : CounterState} ->
+  Transitions initial end -> List CounterAction
+counterActions NoTransitions = []
+counterActions (MoreTransitions step rest) = transitionAction step :: counterActions rest
+
+export
+0 wordAB : counterActions (fst (DPair.snd runAB)) = canonicalWord A B
+wordAB = Refl
+
+export
+0 wordBA : counterActions (fst (DPair.snd runBA)) = canonicalWord B A
+wordBA = Refl
+
+public export
+counterNameEq : DecEq Nat
+counterNameEq = %search
+
+public export
+counterKeyEq : DecEq Void
+counterKeyEq = %search
+
+public export
+0 scanInput : {initial, end : CounterState} -> Nat -> RegistrationIndexState Nat ->
+  Transitions initial end -> RegistrationIndexState Nat
+scanInput ordinal index NoTransitions = index
+scanInput ordinal index (MoreTransitions step rest) =
+  scanInput (S ordinal) (advanceRegistrationIndex @{counterNameEq} ordinal (transitionAction step) index) rest
+
+export
+0 sameCurrentNames :
+  indexedLiveGenerations (scanInput 0 DGamma.CP3.emptyRegistrationIndex (fst (DPair.snd runAB))) =
+  indexedLiveGenerations (scanInput 0 DGamma.CP3.emptyRegistrationIndex (fst (DPair.snd runBA)))
+sameCurrentNames = Refl
