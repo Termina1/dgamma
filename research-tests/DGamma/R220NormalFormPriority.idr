@@ -238,3 +238,15 @@ leastFromAuditedWord edge rank label start empty permits pool wish word domainUn
         compare (MkLicensedGuardWord native _ disciplined) reordered =
           preferAuditedWord rank label pool wish candidate word audit (wordEvidence (checkedWordRun native)) disciplined
             (reordersSameVertices reordered) (reordersUnique reordered domainUnique)
+
+||| Keep a supplied native witness at the proved winning word. This avoids
+||| unfolding the verifier to read the witness's concrete endpoint.
+export
+0 keepAuditedWitness : {rank : Nat -> Nat} -> {valid : List Nat -> Type} ->
+  {check : (ids : List Nat) -> Maybe (valid ids)} -> {attempts : List (List Nat)} ->
+  (word : List Nat) -> (witness : valid word) ->
+  (best : LeastCheckedWord rank valid check attempts ** selectedWord best = word) ->
+  (best : LeastCheckedWord rank valid check attempts ** exact : selectedWord best = word **
+    replace {p = valid} exact (selectedWitness best) = witness)
+keepAuditedWitness _ witness (MkLeastCheckedWord word _ occurs accepted least ** Refl) =
+  (MkLeastCheckedWord word witness occurs accepted least ** Refl ** Refl)

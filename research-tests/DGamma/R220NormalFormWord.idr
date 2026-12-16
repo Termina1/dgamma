@@ -6,6 +6,8 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalGuardSearch
+import DGamma.CP5CanonicalGuardLinearization
+import DGamma.Metatheory
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalRootProjection
 import DGamma.R174O17ProvisionCollisionCandidate
@@ -19,6 +21,9 @@ import DGamma.R220NormalFormTape
 import DGamma.R220OrderFreeInputs
 import DGamma.Section3Example
 import Data.List
+import Data.List.Elem
+import Data.Nat
+import Data.Nat.Order.Properties
 import Decidable.Equality
 
 %default total
@@ -64,3 +69,44 @@ licensedPairNormalRoots =
 export
 0 licensedPairNormalEnd : fst r220BAPlan = r213PairCut 18
 licensedPairNormalEnd = Refl
+
+private
+0 certifyReady : (edge : Nat -> Nat -> Bool) -> (pool : List Nat) -> (node : Nat) ->
+  allList (\from => not (edge from node)) pool = True -> ReadyIn edge pool node
+certifyReady edge (from :: rest) node allGood _ Here =
+  notTrueMeansFalse (edge from node) (boolAndLeft _ _ allGood)
+  where
+    notTrueMeansFalse : (x : Bool) -> not x = True -> x = False
+    notTrueMeansFalse False _ = Refl
+    notTrueMeansFalse True Refl impossible
+certifyReady edge (from :: rest) node allGood other (There later) =
+  certifyReady edge rest node (boolAndRight _ _ allGood) other later
+
+private
+0 chronologyCheck : (Nat -> Nat -> Bool) -> List Nat -> Bool
+chronologyCheck edge [] = True
+chronologyCheck edge (first :: rest) = allList (\from => not (edge from first)) (first :: rest) && chronologyCheck edge rest
+
+private
+0 certifyChronology : (edge : Nat -> Nat -> Bool) -> (ids : List Nat) -> chronologyCheck edge ids = True -> Chronology edge ids
+certifyChronology edge [] _ = ChronologyEnd
+certifyChronology edge (first :: rest) both = ChronologyStep
+  (certifyReady edge (first :: rest) first (boolAndLeft _ _ both))
+  (certifyChronology edge rest (boolAndRight _ _ both))
+
+export
+0 licensedPairChronology : Chronology pairEdge pairNormalIDs
+licensedPairChronology = certifyChronology pairEdge pairNormalIDs Refl
+
+export
+0 licensedPairRootSlots : chainSlots RootChain pairNormalSlots pairNormalDomain =
+  chainSlots RootChain pairNormalSlots pairNormalIDs
+licensedPairRootSlots = Refl
+
+export
+0 licensedPairControlSlots : chainSlots A9Chain pairNormalSlots pairNormalDomain = [8, 9, 10, 11]
+licensedPairControlSlots = Refl
+
+export
+0 licensedPairReorderedControls : chainSlots A9Chain pairNormalSlots pairNormalIDs = [10, 11, 8, 9]
+licensedPairReorderedControls = Refl

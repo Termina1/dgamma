@@ -12,6 +12,7 @@ import DGamma.CP5L3R13ControlHead
 import DGamma.CP5L3R13ControlRoster
 import DGamma.CP5O20ChronologyPairingSpike
 import DGamma.CP5ConfluenceCanonicalSortSpike
+import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.Metatheory
 import DGamma.R174O17ProvisionCollisionCandidate
 import DGamma.R174O17ProvisionProtocol
@@ -19,6 +20,7 @@ import DGamma.R213ProvisionSource
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import DGamma.R220BATrajectory
+import DGamma.R220NormalFormAlphabet
 import DGamma.R220NormalFormInputs
 import DGamma.R220OrderFreeInputs
 import DGamma.R220PairInputCorrespondence
@@ -27,6 +29,7 @@ import Data.List
 import Data.List.Elem
 import Data.Maybe
 import Data.Nat
+import Decidable.Decidable
 import Decidable.Equality
 
 %default total
@@ -169,3 +172,9 @@ export
   [(4, False, MkRegistrationGeneration 1 3), (6, True, MkRegistrationGeneration 1 3),
    (12, False, MkRegistrationGeneration 5 11), (14, True, MkRegistrationGeneration 5 11)]
 pairSharedControls = Refl
+
+||| The explicit IDs used by the priority proof are exactly the authentic
+||| roster's numbering, including support ranks and both birth ordinals.
+export
+0 pairSharedAlphabet : commonGuardSlots pairNames pairSharedRoster = pairNormalSlots
+pairSharedAlphabet = rewrite pairSharedBirths in rewrite pairEndpointNamesIdentity in Refl

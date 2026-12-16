@@ -182,6 +182,10 @@ export
 licensedPairPlanSafe = Refl
 
 export
+0 licensedPairPlanDiscipline : RegistrationDiscipline r174ProvisionProtocol pairNames (licensedTrace licensedPairNormalPlan)
+licensedPairPlanDiscipline = checkedLicensedDiscipline licensedPairNormalPlan Refl
+
+export
 0 licensedPairPlanTotal : TraceComponentsTotal pairNames pairKeys (licensedTrace licensedPairNormalPlan)
 licensedPairPlanTotal = positive (checkTraceComponentsTotal pairNames pairKeys (licensedTrace licensedPairNormalPlan)) Refl
   where

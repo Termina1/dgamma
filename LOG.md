@@ -174,3 +174,4 @@ PROVED pairReferenceBirthScan: the actual retained BA birth scan has exactly chi
 PROVED pairSharedRoster: both original traces supply the common [4,0] activation roster, literal-root word and actual retained BA births; four controls are scanned at their native current generations and paired by the existing order-free A9.
 PROVED certifyFoundCommon visibility: concrete proofs may reduce the existing finite slot/precedence/catalog projections and seal a symbolically certified least word without evaluating the permutation search.
 PROVED catalogueAtID visibility: the existing roster annotation lookup reduces to the witnessed catalog entries at concrete numbered child slots.
+PROVED pairSharedAlphabet and pairConcreteLeast: the exact roster flattens to all eighteen annotated IDs, the licensed verifier accepts the explicit guarded interleaving, and the audited minimum is that exact concrete native tape with literal root order and every order-free A9 slot.

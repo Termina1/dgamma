@@ -1,15 +1,19 @@
 module DGamma.R220NormalFormSelection
 
 import DGamma.Calculus
+import DGamma.CalculusChecks
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5CanonicalOccurrenceRoster
+import DGamma.R174O17ProvisionCollisionCandidate
 import DGamma.Metatheory
 import DGamma.R174O17ProvisionProtocol
+import DGamma.R213ProvisionSource
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import DGamma.R220NormalFormPriority
@@ -44,3 +48,70 @@ export
 pairLeastFromAudit permits accepted = leastFromAuditedWord pairEdge pairRank pairLabel (r213PairCut 0) Refl permits
   pairNormalDomain pairNormalIDs licensedPairPlanWord (numberSlotsDistinct 0 (length pairNormalSlots))
   licensedPairPermutation licensedPairPrefixAudit accepted
+
+private
+0 entryAtActualYield : {0 cut : PairState} -> {0 actor : Nat} ->
+  ParentRegistrationYield r174ProvisionProtocol pairNames actor providerComponent cut -> CatalogEntry r174ProvisionProtocol providerComponent
+entryAtActualYield yield = MkCatalogEntry (yieldTag yield) (catalogYieldsComponent yield)
+
+public export
+0 pairSlotCatalogue : WordCatalogEntries r174ProvisionProtocol (map slotAction pairNormalSlots)
+pairSlotCatalogue = ((), ((), ((), ((), ((), ((), ((), ((), ((), ((), ((), ((), (child1, (child5, ((), ((), ((), ((), ()))))))))))))))))))
+  where
+    0 child1 : List (CatalogEntry r174ProvisionProtocol providerComponent)
+    child1 = [entryAtActualYield (r213YieldAt 0 (r213PairCut 11) Refl)]
+    0 child5 : List (CatalogEntry r174ProvisionProtocol providerComponent)
+    child5 = [entryAtActualYield (r213YieldAt 4 (r213PairCut 3) Refl)]
+
+public export
+0 pairConcretePermit : (id : Nat) -> ActionCatalogEntries r174ProvisionProtocol (pairLabel id)
+pairConcretePermit = catalogueAtID r174ProvisionProtocol pairNormalFirst pairNormalRest pairSlotCatalogue
+
+||| Only this one known native schedule is submitted to the verifier.
+export
+0 pairAttemptAccepted : isJust (pairCheck pairConcretePermit pairNormalIDs) = True
+pairAttemptAccepted = licensedCandidateAccepts pairNames pairKeys r174ProvisionProtocol Refl pairEdge pairLabel
+  pairConcretePermit pairNormalIDs licensedPairChronology licensedPairPlanWord licensedPairPlanTotal Refl Refl licensedPairPlanSafe
+  (licensedPairPlanTags _ ((), ((), ((), ((), ((), ((), ((), ((), ((), (Here, ((), ((), ((), ((), (Here, ((), ((), ((), ())))))))))))))))))))
+
+public export
+0 pairConcreteWitness : PairLicensed pairNormalIDs
+pairConcreteWitness = MkLicensedGuardWord
+  (MkGuardCheckedWord licensedPairChronology
+    (MkCanonicalWordRun (MkCertifiedActionTrace (r213PairCut 18) (licensedTrace licensedPairNormalPlan) licensedPairPlanTotal)
+      licensedPairPlanWord) Refl Refl)
+  licensedPairPlanSafe licensedPairPlanDiscipline
+
+public export
+0 PairLeast : Type
+PairLeast = LeastCheckedWord pairRank PairLicensed (pairCheck pairConcretePermit) (allOccurrenceOrders pairNormalDomain)
+
+export
+0 pairConcreteLeast : (best : PairLeast ** exact : selectedWord best = pairNormalIDs **
+  replace {p = PairLicensed} exact (selectedWitness best) = pairConcreteWitness)
+pairConcreteLeast = keepAuditedWitness pairNormalIDs pairConcreteWitness (pairLeastFromAudit pairConcretePermit pairAttemptAccepted)
+
+public export
+0 PairSelected : Type
+PairSelected = SelectedFromGuardSlots Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys r174ProvisionProtocol
+  (r213PairCut 0) pairNormalFirst pairNormalRest Refl pairSlotCatalogue
+
+private
+0 rotatedControls : Reorders [8,9,10,11] [10,11,8,9]
+rotatedControls = InsertReorder (InsertReorder (InsertReorder (InsertReorder EmptyReorder OccurrenceFirst) OccurrenceFirst)
+  (OccurrenceLater (OccurrenceLater OccurrenceFirst))) (OccurrenceLater (OccurrenceLater OccurrenceFirst))
+
+private
+0 checkedRootOrder : (word : List Nat) -> word = pairNormalIDs ->
+  chainSlots RootChain pairNormalSlots pairNormalDomain = chainSlots RootChain pairNormalSlots word
+checkedRootOrder _ Refl = licensedPairRootSlots
+
+private
+0 checkedControlCover : (word : List Nat) -> word = pairNormalIDs ->
+  SameVertices (chainSlots A9Chain pairNormalSlots pairNormalDomain) (chainSlots A9Chain pairNormalSlots word)
+checkedControlCover _ Refl = reordersSameVertices rotatedControls
+
+export
+0 pairCheckedSelection : (best : PairLeast) -> selectedWord best = pairNormalIDs -> PairSelected
+pairCheckedSelection best exact = MkSelectedFromGuardSlots best
+  (checkedRootOrder (selectedWord best) exact) (checkedControlCover (selectedWord best) exact)
