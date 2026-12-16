@@ -64,9 +64,11 @@ public export
 CounterLocal : Type
 CounterLocal = LocalState Void NoValues Ambient noKeys
 
+public export
 localSwap : RootActor -> CounterLocal -> CounterLocal
 localSwap actor (MkLocalState w table) = MkLocalState (swapAmbient actor w) table
 
+public export
 runSwap : RootActor -> DepValues Void NoValues [] -> CounterLocal ->
   Either Void (CounterLocal, CounterLocal -> CounterLocal)
 runSwap actor NoDepValues local = Right (localSwap actor local, localSwap actor)
@@ -92,9 +94,12 @@ swapWitness @{keyEq} actor NoDepValues (MkLocalState w table) after undo ran can
                   (doubledSwap actor (MkLocalState w table))
 
 public export
+swapStep : RootActor -> StepEffect Void NoValues Ambient Void [] noKeys
+swapStep actor = MkStepEffect Nothing (runSwap actor) (swapWitness actor)
+
+public export
 swapComponent : RootActor -> Component Void NoValues Ambient Void
-swapComponent actor = MkComponent noKeys noKeys
-  [MkStepEffect Nothing (runSwap actor) (swapWitness actor)]
+swapComponent actor = MkComponent noKeys noKeys [swapStep actor]
 
 ||| Equality of registries implies paper ≃ (Defs. 33 and 53). In particular
 ||| this preserves every control, every table, and every committed view, but
