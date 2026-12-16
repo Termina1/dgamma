@@ -12,9 +12,13 @@ import DGamma.CP5L3R7ReverseExternalBirths
 import DGamma.CP5NativeCandidateBirths
 import DGamma.CP5NativeCandidateControls
 import DGamma.CP5NativeCandidateGenerations
+import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5NativeCandidateRegistrations
 import DGamma.CP5NativeCandidateRemoval
 import DGamma.CP5NativeCandidateRootBirths
+import DGamma.CP5NativeCandidateSiteControls
+import DGamma.CP5NativeCandidateSiteMap
+import DGamma.CP5NativeCandidateSiteRegistrations
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5O20ChronologyPairingSpike
 import DGamma.CP5O20GlobalActivationHistorySpike
@@ -159,3 +163,44 @@ nativeCandidateInputRows ne ke protocol left right capL capR noCloseL noCloseR u
           (replace {p = \env => GenerationTraceScan ne 0 [] right siteR env} (sym (cong indexedLiveGenerations finalRightExact)) domainR)
           external (candidateRootBirthsCoupled 0 0 external mapping rootRows)
           (candidateGeneratedPaired ne left right mapping controls) rawL rawR
+
+||| Native input capital for two admitted words of the same reference IDs.
+||| Raw coordinates are literally identical. Closing-free replay capital,
+||| root-command chronology and the parent-local birth position law suffice:
+||| uniqueness, birth generations and both generated-control directions are
+||| all read back from the common physical slot IDs.
+export
+0 nativeCandidateInputFromIDs :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) ->
+  (capL : ReplayInvariantBundle name key world error value protocol ne ke left) ->
+  (capR : ReplayInvariantBundle name key world error value protocol ne ke right) ->
+  NoClosingEpisodes name key world error value ne ke left -> NoClosingEpisodes name key world error value ne ke right ->
+  (uniqueL : UniqueRawNameInsertions name key world error value ne ke left) ->
+  (ids : NativeCandidateIDs ne ke left right) -> rootProjection ne left = rootProjection ne right ->
+  {indexL, indexR : RegistrationIndexState name} -> {eventsL, eventsR : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex left indexL eventsL ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex right indexR eventsR ->
+  CandidateRegistrationPositions (generationThroughSites (literalSiteMap (literalSiteReplayFromIDs ids))) eventsL eventsR ->
+  NativeCandidateInputMatch ne ke protocol left right identityNameBijection
+nativeCandidateInputFromIDs {name} {key} {world} {error} {value} ne ke protocol left right capL capR noCloseL noCloseR uniqueL ids external
+    {indexL} {indexR} {eventsL} {eventsR} scanL scanR local =
+  case candidateRegistrationTreeFromSites sites uniqueR capL capR noCloseL noCloseR scanL scanR local of
+    (tree ** (indexLExact, indexRExact)) => case candidateScanGenerations scanL of
+      (siteL ** domainL) => case candidateScanGenerations scanR of
+        (siteR ** domainR) => nativeCandidateInputCapital ne ke protocol left right capL capR noCloseL noCloseR uniqueL uniqueR
+          identityNameBijection (generationThroughSites (literalSiteMap sites)) tree
+          (replace {p = \env => GenerationTraceScan ne 0 [] left siteL env} (sym (cong indexedLiveGenerations indexLExact)) domainL)
+          (replace {p = \env => GenerationTraceScan ne 0 [] right siteR env} (sym (cong indexedLiveGenerations indexRExact)) domainR)
+          (sameRootsFromProjection ne left right external)
+          (candidateRootBirthsFromSites sites uniqueR (sameRootsFromProjection ne left right external))
+          (candidateGeneratedPairedFromSites ne ke left right (replayAligned capL) (replayAligned capR)
+            (replayInitialEmpty capL) uniqueL uniqueR sites) (\_, _, _, _ => Refl) (\_, _, _, _ => Refl)
+  where
+    0 sites : LiteralSiteReplay left right
+    sites = literalSiteReplayFromIDs ids
+
+    0 uniqueR : UniqueRawNameInsertions name key world error value ne ke right
+    uniqueR = candidateUniqueFromIDs ids uniqueL

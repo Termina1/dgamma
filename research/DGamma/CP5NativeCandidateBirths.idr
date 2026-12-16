@@ -138,3 +138,22 @@ export
 candidateRootCoordinatesFixed mapping raw roots coord actor component born =
   case l3r68RootBirthImage roots (MkCurrentGenerationBirth Root component born Refl) Refl of
     (peer ** mapped) => trans (sym (coord actor Root component born)) (cong generationName mapped)
+
+||| Reify an actual child insertion as its precise row of a closing-free
+||| native scan. The result includes its physical birth stamp.
+export
+0 candidateRegistrationRow : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, end : SystemState name key value world error} -> {tape : Transitions initial end} ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  ReplayInvariantBundle name key world error value protocol ne ke tape -> NoClosingEpisodes name key world error value ne ke tape ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex tape index events ->
+  {actor, parent : name} -> {component : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert actor (ChildOf parent) component) tape) ->
+  (event : RegistrationEvent name key world error value **
+    (Elem event events, eventChild event = actor, eventParent event = parent,
+     eventComponent event = component, eventChildGeneration event = locatedRegistrationGeneration birth))
+candidateRegistrationRow cap noClose scan born = case actionToGenerated born of
+  (birth ** stamped) => case allRetained cap noClose scan birth of
+    (event ** (found, actorExact, parentExact, componentExact, exact)) =>
+      (event ** (found, actorExact, parentExact, componentExact, trans exact stamped))

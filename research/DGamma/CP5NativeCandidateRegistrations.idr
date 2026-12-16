@@ -184,3 +184,67 @@ candidateRegistrationTree {finalL} {finalR} {ls} left right len covered =
     (\_ => consumeRight right (queue [] ls) (trans (queueLength [] ls) len)
       (\event, member => case covered event member of
         (peer ** (found, matched)) => (peer ** (queueMember [] ls (Right found), matched))))) ** (Refl, Refl))
+
+private
+0 mappedMember : {a, b : Type} -> (f : a -> b) -> (xs : List a) -> {y : b} -> Elem y (map f xs) ->
+  (x : a ** (Elem x xs, f x = y))
+mappedMember f (_ :: _) Here = (_ ** (Here, Refl))
+mappedMember f (_ :: rest) (There later) = case mappedMember f rest later of
+  (x ** (member, exact)) => (x ** (There member, exact))
+
+||| Each scanner-retained birth has its own physical transition ordinal.
+export
+0 nativeBirthOrdinalsDistinct :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} ->
+  {ordinal : Nat} -> {index, finalIndex : RegistrationIndexState name} ->
+  {start, end : SystemState name key value world error} -> {tape : Transitions start end} ->
+  {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne ordinal index tape finalIndex events -> UniqueKeys (map (generationBirthOrdinal . eventChildGeneration) events)
+nativeBirthOrdinalsDistinct O20ActivationScanEnd = UniqueNil
+nativeBirthOrdinalsDistinct (O20ActivationScanOrdinary _ _ _ _ _ rest) = nativeBirthOrdinalsDistinct rest
+nativeBirthOrdinalsDistinct (O20ActivationScanDeleted _ _ _ _ rest) = nativeBirthOrdinalsDistinct rest
+nativeBirthOrdinalsDistinct {ordinal} {index = MkRegistrationIndexState _ _ _ _}
+    (O20ActivationScanRetained {events = restEvents} _ _ _ _ rest) =
+  UniqueCons reject (nativeBirthOrdinalsDistinct rest)
+  where
+    0 reject : Elem ordinal (map (generationBirthOrdinal . eventChildGeneration) restEvents) -> Void
+    reject found = case mappedMember (generationBirthOrdinal . eventChildGeneration) restEvents found of
+      (event ** (member, equal)) => succNotLTEpred (replace {p = LTE (S ordinal)} equal (ordinalFromScan rest event member))
+
+private
+0 deleteFromUnique : {a : Type} -> {x : a} -> (prior, later : List a) ->
+  UniqueKeys (prior ++ (x :: later)) -> UniqueKeys (prior ++ later)
+deleteFromUnique [] _ (UniqueCons _ tail) = tail
+deleteFromUnique {x} (head :: prior) later (UniqueCons outside tail) =
+  UniqueCons (outside . include prior later) (deleteFromUnique prior later tail)
+  where
+    0 include : (pre, post : List a) -> Elem head (pre ++ post) -> Elem head (pre ++ (x :: post))
+    include [] post found = There found
+    include (_ :: _) post Here = Here
+    include (_ :: pre) post (There member) = There (include pre post member)
+
+||| Inclusion of a duplicate-free finite word into another duplicate-free
+||| word bounds its length. This proves cardinality without assuming an
+||| executable comparison for the (possibly dependent) row payloads.
+export
+0 nativeFiniteLengthBound : {a : Type} -> (xs, ys : List a) -> UniqueKeys xs -> UniqueKeys ys ->
+  ((item : a) -> Elem item xs -> Elem item ys) -> LTE (length xs) (length ys)
+nativeFiniteLengthBound [] _ UniqueNil _ _ = LTEZero
+nativeFiniteLengthBound (head :: rest) ys (UniqueCons fresh uniqueL) uniqueR covers =
+  case splitMember ys (covers head Here) of
+    (prior ** later ** split) => replace {p = LTE (S (length rest))}
+      (trans (sym (o20ChronologyRotationLength prior head later)) (sym (cong length split)))
+      (LTESucc (nativeFiniteLengthBound rest (prior ++ later) uniqueL
+        (deleteFromUnique prior later (replace {p = UniqueKeys} split uniqueR))
+        (\item, inside => removeUnchosen prior later (\same => fresh (replace {p = \key => Elem key rest} same inside))
+          (replace {p = Elem item} split (covers item (There inside))))))
+
+export
+0 nativeFiniteMapDistinct : {a, b : Type} -> (f : a -> b) ->
+  ({0 l, r : a} -> f l = f r -> l = r) -> (xs : List a) -> UniqueKeys xs -> UniqueKeys (map f xs)
+nativeFiniteMapDistinct f injective [] UniqueNil = UniqueNil
+nativeFiniteMapDistinct f injective (head :: tail) (UniqueCons fresh rest) = UniqueCons reject (nativeFiniteMapDistinct f injective tail rest)
+  where
+    0 reject : Elem (f head) (map f tail) -> Void
+    reject seen = case mappedMember f tail seen of
+      (x ** (member, exact)) => fresh (replace {p = \key => Elem key tail} (injective exact) member)
