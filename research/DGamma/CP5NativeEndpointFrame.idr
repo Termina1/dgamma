@@ -120,3 +120,47 @@ nativeFrameWithdrawalClassifies {name} {key} {world} {error} {value} {nameEq} {o
         (sym (trans (currentBirthStampExact current) (trans (cong (MkRegistrationGeneration actor)
           (uniqueInsertionPosition unique actor (currentBirthParent current) (ChildOf (deletedParent classified))
             (currentBirthComponent current) (deletedComponent classified) (currentLocatedBirth current) birth)) exact))) classified
+
+||| Use a separately proved same-name effect/control bridge to read a frame
+||| at another endpoint. Both the exact withdrawal list and the underlying
+||| history remain the ones certified by the original frame.
+public export
+0 nativeRetargetFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalState : SystemState name key value world error} ->
+  {original : Transitions initial finalState} ->
+  (source : NativeEndpointFrame {protocol} {nameEq} {keyEq} original) ->
+  (target : SystemState name key value world error) ->
+  SystemEquivalent name key world error value nameEq keyEq (frameFinal source) target ->
+  NativeEndpointFrame {protocol} {nameEq} {keyEq} original
+nativeRetargetFrame {name} {key} {world} {error} {value} {nameEq} {keyEq} {finalState} source target bridge =
+  MkNativeEndpointFrame target (frameReplay source)
+    (MkCanonicalEndpointRelation (endpointWithdrawnNames (frameEndpoint source))
+      (endpointWithdrawnGenerations (frameEndpoint source))
+      (MkEffectStateRelated
+        (trans (ambientExact (endpointEffectsEquivalent (frameEndpoint source))) (ambientExact (effectsEquivalent bridge)))
+        (\actor => trans (tablesExact (endpointEffectsEquivalent (frameEndpoint source)) actor)
+          (tablesExact (effectsEquivalent bridge) actor)))
+      (\actor, outside => fiberControlMaybeTransitive
+        (endpointControlsOutside (frameEndpoint source) actor outside) (controlPointwise (controlsEquivalent bridge) actor))
+      (\actor, member => keepWithdrawal actor (endpointNamesWithdrawn (frameEndpoint source) actor member))
+      (endpointNameHasWithdrawnGeneration (frameEndpoint source)))
+    (frameWithdrawnClassified source)
+    (\stamp, classified => keepAbsence (generationName stamp) (frameClassifiedAbsent source stamp classified))
+  where
+    0 absence : {a, b : Maybe (Fiber name key value world error)} ->
+      a = Nothing -> FiberControlMaybeRelated a b -> b = Nothing
+    absence Refl NoControlFibers = Refl
+
+    0 keepAbsence : (actor : name) ->
+      lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry (frameFinal source)) = Nothing ->
+      lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry target) = Nothing
+    keepAbsence actor absent = absence absent (controlPointwise (controlsEquivalent bridge) actor)
+
+    0 keepWithdrawal : (actor : name) -> WithdrawnNameResult nameEq actor finalState (frameFinal source) ->
+      WithdrawnNameResult nameEq actor finalState target
+    keepWithdrawal actor (NameAlreadyAbsent originalAbsent reachedAbsent) =
+      NameAlreadyAbsent originalAbsent (keepAbsence actor reachedAbsent)
+    keepWithdrawal actor (VestigialNameWithdrawn fiber found retiredFlag inactive empty reachedAbsent) =
+      VestigialNameWithdrawn fiber found retiredFlag inactive empty (keepAbsence actor reachedAbsent)

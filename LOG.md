@@ -85,3 +85,4 @@ PROVED nativeClosingFreeEndpointConfluence: actual closing-deletion endpoints sa
 PROVED nativeReplayFromTrace: the original aligned, disciplined, quiet, failure-free, provision-total, native-independent tape from well-formed empty origin derives its full replay capital, including Lemma-70 support and both rank-foundedness laws.
 PROVED nativeTheorem73Part2OriginalEffects: CP3 original trace premises plus already-required raw uniqueness and explicit A9 produce exact original ambient and ordered rows at the accepted Lemma-56 map, without either sorting or deletion inputs.
 PROVED nativeConfluenceObserved: Lemma-72 exact effect frames transport the original mapped cut to exact coeffect lookups at the reached endpoints, combining with their mapped controls.
+PROVED nativeRetargetFrame: a separately proved same-name effect/control bridge moves the native frame to a new endpoint without changing the deletion history or withdrawal footprint.
