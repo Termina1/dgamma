@@ -185,13 +185,6 @@ eqClassOrder ne {x} {y} sx sy same = trans (logicalCopyOrder (classEquality @{ne
     (cong (\group => wordCopy (classEquality @{ne}) classifySlot group sy) same))
 
 private
-0 siteSlotLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
-  {slots : List (GuardSlot name key world error value)} -> {x : GuardSlot name key world error value} -> {i : Nat} ->
-  WordSite i slots x -> slotAt slots i = Just x
-siteSlotLookup WordSiteHere = Refl
-siteSlotLookup (WordSiteLater later) = siteSlotLookup later
-
-private
 0 edgeAtSites : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   {slots : List (GuardSlot name key world error value)} -> {x, y : GuardSlot name key world error value} -> {i, j : Nat} ->
   WordSite i slots x -> WordSite j slots y -> guardRosterEdge ne slots i j =

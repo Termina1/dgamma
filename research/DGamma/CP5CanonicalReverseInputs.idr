@@ -215,3 +215,11 @@ export
   (inputs : SameOrchestrationModuloGenerated ne ke left right) -> (cap : NativeEpisodeInputs protocol inputs) ->
   nativeRightReplay (reverseEpisodeInputs inputs cap) = nativeLeftReplay cap
 reverseEpisodeRightReplay (MkSameOrchestrationModuloGenerated _ _ _ _ _) (MkNativeEpisodeInputs _ _ _ _ _) = Refl
+
+public export
+0 reverseGeneratedControls : {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  GeneratedOrchestrationPaired name key world error value ne left right (generatedGenerationBijection inputs) ->
+  GeneratedOrchestrationPaired name key world error value ne right left (generatedGenerationBijection (reverseOrchestrationInputs inputs))
+reverseGeneratedControls (MkSameOrchestrationModuloGenerated _ _ _ _ _) controls = reversePairedControls controls

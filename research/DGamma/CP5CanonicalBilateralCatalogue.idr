@@ -327,3 +327,15 @@ export
   reducedEventTag scanA reduction event atA = reducedEventTag scanB reduction event atB
 reducedEventTagUnique scanA scanB reduction unique event atA atB =
   cong catalogTag (presentReductionTagUnique scanA scanB reduction unique event atA atB)
+
+export
+0 bilateralCatalogueDefinition : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> (cap : NativeEpisodeInputs protocol inputs) ->
+  (redL : ClosingFreeReduction name key world error value protocol ne ke left) ->
+  (redR : ClosingFreeReduction name key world error value protocol ne ke right) ->
+  bilateralReductionCatalogue ne roster cap redL redR = commonGuardCatalogFromBirths ne roster
+    (bilateralReductionBirthEntries (orchestrationSlots roster) cap redL redR)
+bilateralCatalogueDefinition ne roster cap redL redR = Refl

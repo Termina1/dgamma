@@ -2,6 +2,7 @@ module DGamma.CP5CanonicalLogicalSites
 
 import DGamma.Calculus
 import DGamma.CP3
+import DGamma.Metatheory
 import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalInterleavingDecode
@@ -232,3 +233,22 @@ indexedCatalogueAtSite {name} {key} {world} {error} {value} protocol first rest 
     0 cancelCast : {a, b : Action name key value world error} -> (same : a = b) -> (entries : ActionCatalogEntries protocol b) ->
       replace {p = ActionCatalogEntries protocol} same (replace {p = ActionCatalogEntries protocol} (sym same) entries) = entries
     cancelCast Refl entries = Refl
+
+export
+0 slotLookupSite : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (slots : List (GuardSlot name key world error value)) -> (i : Nat) -> {x : GuardSlot name key world error value} ->
+  slotAt slots i = Just x -> WordSite i slots x
+slotLookupSite [] _ exact = void (nothingIsNotJust exact)
+slotLookupSite (first :: rest) 0 exact = replace {p = WordSite 0 (first :: rest)} (justInjective exact) WordSiteHere
+slotLookupSite (first :: rest) (S i) exact = WordSiteLater (slotLookupSite rest i exact)
+
+private
+0 nextNumberedMember : (start, count : Nat) -> {i : Nat} -> Elem i (numberSlots start count) -> Elem (S i) (numberSlots (S start) count)
+nextNumberedMember start (S n) Here = Here
+nextNumberedMember start (S n) (There later) = There (nextNumberedMember (S start) n later)
+
+export
+0 siteInNumberedSlots : {a : Type} -> {slots : List a} -> {row : a} -> {i : Nat} -> WordSite i slots row ->
+  Elem i (numberSlots 0 (length slots))
+siteInNumberedSlots WordSiteHere = Here
+siteInNumberedSlots (WordSiteLater {tail} later) = There (nextNumberedMember 0 (length tail) (siteInNumberedSlots later))

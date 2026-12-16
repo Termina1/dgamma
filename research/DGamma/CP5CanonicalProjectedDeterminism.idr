@@ -3,6 +3,7 @@ module DGamma.CP5CanonicalProjectedDeterminism
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5CanonicalBilateralApproval
 import DGamma.CP5CanonicalCursor
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
@@ -56,7 +57,7 @@ private
 chronologyCheckIf topo = case checkChronologyAccepts topo of
   (_ ** success) => cong isJust success
 
-private
+export
 0 projectedChronologyAgrees : (decodeL, decodeR : Nat -> Nat) -> (edgeL, edgeR : Nat -> Nat -> Bool) -> (word : List Nat) ->
   ((a, b : Nat) -> Elem a word -> Elem b word -> edgeL (decodeL a) (decodeL b) = edgeR (decodeR a) (decodeR b)) ->
   isJust (checkChronology edgeL (map decodeL word)) = isJust (checkChronology edgeR (map decodeR word))
@@ -181,13 +182,13 @@ export
 stableIDWitness {keys} plan = replace {p = \size => StableIDPresentation (numberSlots 0 size) (stableSlotPriority keys) (decodeStableSlotID keys)}
   (semanticSlotCount plan) (priorityIDsPresentStableKeys keys (semanticSlotsDistinct plan))
 
-private
+export
 0 priorityRebase : {valid : List Nat -> Type} -> {check : (ids : List Nat) -> Maybe (valid ids)} -> {attempts : List (List Nat)} ->
   {before, after : Nat -> Nat} -> (same : before = after) -> (word : LeastCheckedWord before valid check attempts) ->
   (rebased : LeastCheckedWord after valid check attempts ** selectedWord rebased = selectedWord word)
 priorityRebase Refl word = (word ** Refl)
 
-private
+export
 0 permLength : {a : Type} -> {xs, ys : List a} -> Permutation xs ys -> length xs = length ys
 permLength PermutationDone = Refl
 permLength (PermutationStep turn later) = trans (swapLength turn) (permLength later)
@@ -252,7 +253,7 @@ nativeStableNormalFormFromSameProjections {name} {key} {world} {error} {value} n
                 (\i, j, pi, pj => edges i j (snd (reordersSameVertices fitsLeft i) pi) (snd (reordersSameVertices fitsLeft j) pj))) stableL stableR)
               (cong (map (stableSlotPriority keysR)) atR))
 
-private
+export
 0 selectedInStableDomain : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} -> {keys : List (List Nat)} ->
@@ -400,3 +401,15 @@ export
 nativeTheorem73Part1Projected ne ke protocol initial left right inputs premises =
   case normalizeNativeStableCandidate ne ke protocol initial left right inputs premises of
     (roster ** computed) => (roster ** certifyProjectedNormalForm ne ke protocol initial computed)
+
+export
+0 projectedStableSlotIsChoiceCell : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} -> {keys : List (List Nat)} ->
+  (plan : StableNativeCommonCandidate ne ke protocol initial slots keys) -> (i : Nat) ->
+  projectedStableSlotAt plan i = guardChoiceCell (checkedSelection (stableNativeCandidate plan)) (decodeStableSlotID keys i)
+projectedStableSlotIsChoiceCell {keys} plan i = read (checkedSelection (stableNativeCandidate plan))
+  where
+    0 read : {rows : List (GuardSlot name key world error value)} -> (pick : CommonCheckedWord ne ke protocol initial rows) -> readStableSlot pick (decodeStableSlotID keys i) = guardChoiceCell pick (decodeStableSlotID keys i)
+    read (CommonEmptyWord _ _) = Refl
+    read (CommonNonemptyWord _) = Refl
