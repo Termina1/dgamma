@@ -12,7 +12,7 @@ import DGamma.L2R105TrialSuccess
 
 ||| Re-express a stored success as the exact R103 constructor. There is
 ||| no evaluator call; the guards and certificate are the originals.
-export
+public export
 0 successAsResult : {0 a, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
   {0 ne : DecEq Nat} -> {0 ke : DecEq Bool} -> {0 slot : Nat} ->
   (original : Transitions a z) -> TrialSuccess ne ke original slot -> PhysicalDiscoveryResult ne ke original slot
