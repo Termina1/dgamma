@@ -75,3 +75,4 @@ PROVED nativeRetainedEvent: exact originating position of a non-discarded genera
 PROVED nativeRootRejectsClassification: unique actual root birth and a classified generated birth cannot share a raw name.
 PROVED nativeMappedCurrentNotClosing: a matched root or retained generated current generation cannot map to an actual classified closing birth.
 PROVED nativeCanonicalPresentForward: every actual canonical left resident has a right canonical peer at the accepted raw image, including inactive residents.
+PROVED nativeCanonicalPresentBackward: every actual canonical right resident has a left canonical peer at its accepted raw preimage.

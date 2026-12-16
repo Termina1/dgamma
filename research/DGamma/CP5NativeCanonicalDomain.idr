@@ -283,3 +283,82 @@ nativeCanonicalPresentForward {name} {key} {world} {error} {value} {nameEq} {key
               (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
               (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other live))))) retained) of
         MkForeignRelatedFiberFound peer peerFound _ => (peer ** peerFound)
+
+||| The same retention criterion reflects canonical presence at the raw preimage.
+export
+0 nativeCanonicalPresentBackward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (capitalL : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (capitalR : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (actor : name) -> (cell : Fiber name key value world error) ->
+  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalR))) = Just cell ->
+  (peer : Fiber name key value world error **
+    lookupFiber @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
+      (registry (canonicalFinal (canonicalSchedule capitalL))) = Just peer)
+nativeCanonicalPresentBackward {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
+    {left} {right} {finalL} {finalR} inputs capitalL capitalR uniqueL uniqueR actor cell present =
+  case nativeCanonicalCurrentRetained nameEq keyEq protocol right (nativeRight scans) capitalR uniqueR actor cell present of
+    (stamp ** (live, retained)) => case rightCurrentGenerationMapped (endpointRenaming inputs) actor stamp live of
+      Left packet => absurd (retained (replace {p = \generation => Elem generation (rightDeletedGenerations (generatedRegistrationTree inputs))}
+        (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
+      Right (other ** (mapped, otherLive)) =>
+        case l3r23CurrentNativeFiber (nativeRight scans) (replayAligned (chainReplayCapital (capitalPremises capitalR))) actor stamp live of
+          (origin ** found) => case acceptedRightEndpointMetadataBirth name key world error value nameEq keyEq left right
+            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
+            (replayAligned (chainReplayCapital (capitalPremises capitalR))) (replayInitialEmpty (chainReplayCapital (capitalPremises capitalR)))
+            uniqueR actor stamp live origin found of
+            (birth ** exact) => case l3r23CurrentNativeFiber (nativeLeft scans)
+              (replayAligned (chainReplayCapital (capitalPremises capitalL)))
+              (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive of
+              (opposite ** oppositeFound) => finish stamp other retained mapped otherLive origin found birth exact opposite oppositeFound
+  where
+    0 scans : L3R22PairedNativeScan nameEq (generatedGenerationBijection inputs)
+      Z emptyRegistrationIndex left (leftFinalIndex (generatedRegistrationTree inputs))
+      Z emptyRegistrationIndex right (rightFinalIndex (generatedRegistrationTree inputs)) [] []
+    scans = l3r22ProjectPairedScan (generationTraceCorrespondence (generatedRegistrationTree inputs))
+
+    0 matchEvent : (event : RegistrationEvent name key world error value) -> Elem event (rightEvents scans) ->
+      (peer : RegistrationEvent name key world error value **
+        (Elem peer (leftEvents scans), generationBackward (generatedGenerationBijection inputs) (eventChildGeneration event) = eventChildGeneration peer))
+    matchEvent event member = case matchBackward (domains scans) event (Right member) of
+      (peer ** (Left unqueued, _)) => absurd unqueued
+      (peer ** (Right peerMember, matched)) => (peer ** (peerMember, trans (sym (cong (generationBackward (generatedGenerationBijection inputs)) (matchedChildGeneration matched)))
+        (generationLeftInverse (generatedGenerationBijection inputs) (eventChildGeneration peer))))
+
+    0 sharedRoot : (root : name) -> (component : Component key value world error) ->
+      LocatedActionOccurrence (OInsert root Root component) right -> LocatedActionOccurrence (OInsert root Root component) left
+    sharedRoot root component birth = rootBirthBackwardObserved name key world error value
+      (generatedGenerationBijection inputs) Z Z left right (externalRootGenerationsCoupled inputs)
+      root component (locatedActionOrdinal birth) (rawClosingActionAtLocated name key world error value right _ birth)
+
+    0 finish : (stamp, other : RegistrationGeneration name) -> Not (Elem stamp (rightDeletedGenerations (generatedRegistrationTree inputs))) ->
+      generationBackward (generatedGenerationBijection inputs) stamp = other ->
+      (live : lookupCurrentGeneration @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
+        (leftFinalGenerations (generatedRegistrationTree inputs)) = Just other) ->
+      (origin : Fiber name key value world error) -> lookupFiber @{nameEq} actor (registry finalR) = Just origin ->
+      (birth : LocatedActionOccurrence (OInsert actor (fiberParent origin) (fiberComponent origin)) right) ->
+      stamp = MkRegistrationGeneration actor (locatedActionOrdinal birth) ->
+      (opposite : Fiber name key value world error) ->
+      lookupFiber @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalL) = Just opposite ->
+      (peer : Fiber name key value world error **
+        lookupFiber @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
+          (registry (canonicalFinal (canonicalSchedule capitalL))) = Just peer)
+    finish stamp other retained mapped live origin found birth exact opposite oppositeFound =
+      case nativeUnclassifiedCanonicalPresent capitalL uniqueL (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
+        opposite oppositeFound other (acceptedLeftCurrentBirth name key world error value nameEq left right
+          (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
+          (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) other live)
+        (nativeMappedCurrentNotClosing nameEq keyEq (nativeRight scans) (nativeLeft scans) uniqueL
+          (generationBackward (generatedGenerationBijection inputs)) matchEvent sharedRoot actor (fiberParent origin) (fiberComponent origin)
+          birth stamp other exact mapped
+          (\isRoot => trans (sym (rightLiveRootFixed (endpointRenaming inputs) actor origin found isRoot))
+            (sym (cong generationName (currentBirthStampExact (acceptedLeftCurrentBirth name key world error value nameEq left right
+              (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
+              (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) other live))))) retained) of
+        MkForeignRelatedFiberFound peer peerFound _ => (peer ** peerFound)
