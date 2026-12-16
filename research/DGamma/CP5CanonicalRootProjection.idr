@@ -5,6 +5,8 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalCheckedWord
 import Data.Maybe
+import Data.List.Elem
+
 import Decidable.Equality
 
 %default total
@@ -187,3 +189,14 @@ matchedRootProjection {ne} (SkipRightInternal step rest reject matched) =
 matchedRootProjection {ne} (MatchExternalInput input left ls rootL right rs rootR labelL labelR matched) =
   rewrite readRootStep ne left rootL in rewrite readRootStep ne right rootR in
   rewrite labelL in rewrite labelR in cong (input ::) (matchedRootProjection matched)
+
+||| Each projected root-command slot comes from a physical source edge.
+export
+0 rootProjectionOccurs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  {action : Action name key value world error} -> Elem action (rootProjection ne trace) -> ActionOccurs action trace
+rootProjectionOccurs ne NoTransitions none = void (uninhabited none)
+rootProjectionOccurs ne (MoreTransitions {first} step rest) member with (rootCommand ne first (transitionAction step))
+  rootProjectionOccurs ne (MoreTransitions step rest) Here | True = ActionOccursHere step rest Refl
+  rootProjectionOccurs ne (MoreTransitions step rest) (There later) | True = ActionOccursLater step rest (rootProjectionOccurs ne rest later)
+  rootProjectionOccurs ne (MoreTransitions step rest) member | False = ActionOccursLater step rest (rootProjectionOccurs ne rest member)

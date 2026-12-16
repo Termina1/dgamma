@@ -19,6 +19,8 @@ import DGamma.CP5CanonicalRootProjection
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5L3R13ControlRoster
+import DGamma.CP5L3R22RetainedCut
+
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5O20ChronologyPairingSpike
 import DGamma.Metatheory
@@ -586,3 +588,104 @@ export
   Maybe (CommonCheckedWord ne ke protocol initial (commonGuardSlots ne roster))
 checkCommonGuardRoster ne ke protocol initial roster capital = selectFromSlots ne ke protocol initial
   (replayInitialEmpty (nativeLeftReplay capital)) (commonGuardSlots ne roster) (commonGuardCatalog ne roster capital)
+
+private
+0 readSlotAppend : {a : Type} -> {x : a} -> (xs : List a) -> {ys : List a} -> Elem x (xs ++ ys) -> Either (Elem x xs) (Elem x ys)
+readSlotAppend [] member = Right member
+readSlotAppend (_ :: _) Here = Left Here
+readSlotAppend (_ :: rest) (There later) = case readSlotAppend rest later of
+  Left start => Left (There start)
+  Right end => Right end
+
+private
+0 sourceOfMap : {a, b : Type} -> (f : a -> b) -> (xs : List a) -> {y : b} -> Elem y (map f xs) ->
+  (x : a ** (Elem x xs, f x = y))
+sourceOfMap f [] none = void (uninhabited none)
+sourceOfMap f (head :: _) Here = (head ** (Here, Refl))
+sourceOfMap f (_ :: rest) (There later) = case sourceOfMap f rest later of
+  (x ** (member, exact)) => (x ** (There member, exact))
+
+private
+0 activationSlotOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (support : List name) -> (physical : (actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) ->
+  (position : Nat) -> {slot : GuardSlot name key world error value} -> Elem slot (collectActivations support physical position) ->
+  ActionOccurs (slotAction slot) right
+activationSlotOrigin [] physical position none = void (uninhabited none)
+activationSlotOrigin {name} {key} {world} {error} {value} {inputs} {right} (actor :: tail) physical position {slot} member =
+  fromCase (readSlotAppend (map (MkGuardSlot (ActivationSlot position) (S position))
+    (activationWord (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+      (componentProgram (activationComponent (physical actor Here))))) member)
+  where
+    0 fromCase : Either (Elem slot (map (MkGuardSlot (ActivationSlot position) (S position))
+      (activationWord (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+        (componentProgram (activationComponent (physical actor Here))))))
+      (Elem slot (collectActivations tail (\other, later => physical other (There later)) (S position))) -> ActionOccurs (slotAction slot) right
+    fromCase (Left found) = case sourceOfMap (MkGuardSlot (ActivationSlot position) (S position))
+        (activationWord (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+          (componentProgram (activationComponent (physical actor Here)))) found of
+      (_ ** (slotMember, exact)) => replace {p = \e => ActionOccurs (slotAction e) right} exact
+        (nativeSubwordMember (rightPhysicalActivation (physical actor Here)) slotMember)
+    fromCase (Right later) = activationSlotOrigin tail (\other, there => physical other (There there)) (S position) later
+
+private
+0 readFlattenedOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (births : List (RegistrationEvent name key world error value)) -> (support : List name) ->
+  (physical : (actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) ->
+  ((event : RegistrationEvent name key world error value) -> Elem event births -> L3R22RetainedCut ne right event) ->
+  {slot : GuardSlot name key world error value} ->
+  Elem slot (map (MkGuardSlot RootInputSlot 0) (rootProjection ne right) ++
+    map (controlEntry ne births (map (renameForward (currentNameBijection (endpointRenaming inputs))) support))
+      (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)) ++
+    map (birthEntry ne (map (renameForward (currentNameBijection (endpointRenaming inputs))) support)) births ++
+    collectActivations support physical 0) -> ActionOccurs (slotAction slot) right
+readFlattenedOrigin {name} {key} {world} {error} {value} ne {right} {inputs} births support physical native {slot} member =
+  case readSlotAppend rootPart member of
+    Left first => case sourceOfMap (MkGuardSlot RootInputSlot 0) (rootProjection ne right) first of
+      (_ ** (actual, exact)) => move exact (rootProjectionOccurs ne right actual)
+    Right rest => case readSlotAppend controlPart rest of
+      Left control => case sourceOfMap (controlEntry ne births referenceSupport) controlRows control of
+        (row ** (actual, exact)) => move exact (controlSource row actual)
+      Right later => case readSlotAppend birthPart later of
+        Left birth => case sourceOfMap (birthEntry ne referenceSupport) births birth of
+          (event ** (appears, exact)) => move exact (retainedBirthActionOccurs (native event appears))
+        Right next => activationSlotOrigin support physical 0 next
+  where
+    0 referenceSupport : List name
+    referenceSupport = map (renameForward (currentNameBijection (endpointRenaming inputs))) support
+    0 controlRows : List (Bool, RegistrationGeneration name)
+    controlRows = retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)
+    0 rootPart : List (GuardSlot name key world error value)
+    rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
+    0 controlPart : List (GuardSlot name key world error value)
+    controlPart = map (controlEntry ne births referenceSupport) controlRows
+    0 birthPart : List (GuardSlot name key world error value)
+    birthPart = map (birthEntry ne referenceSupport) births
+
+    0 move : {actual : GuardSlot name key world error value} -> actual = slot -> ActionOccurs (slotAction actual) right -> ActionOccurs (slotAction slot) right
+    move exact found = replace {p = \e => ActionOccurs (slotAction e) right} exact found
+
+    0 controlSource : (row : (Bool, RegistrationGeneration name)) -> Elem row controlRows ->
+      ActionOccurs (slotAction (controlEntry ne births referenceSupport row)) right
+    controlSource (kind, stamp) appears = retainedControlActionOccurs ne right (birthStamps births) appears
+
+||| Every slot label in the common alphabet has an authentic right original
+||| occurrence. The lookup is by slot membership, so repeated commands are
+||| not silently collapsed to a single input choice.
+export
+0 commonGuardSlotOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> {slot : GuardSlot name key world error value} ->
+  Elem slot (commonGuardSlots ne roster) -> ActionOccurs (slotAction slot) right
+commonGuardSlotOrigin {name} {key} {world} {error} {value} ne {right} (MkCommonGuardRoster orchestration activation) member =
+  readFlattenedOrigin ne (rightChronology (retainedBirthChronologies orchestration))
+    (orderedSupportNames (rosterSupportOrder activation)) (rosterActivation activation) birthOrigin member
+  where
+    0 birthOrigin : (event : RegistrationEvent name key world error value) ->
+      Elem event (rightChronology (retainedBirthChronologies orchestration)) -> L3R22RetainedCut ne right event
+    birthOrigin event present = case rightGuardBirthAt orchestration event present of
+      (_ ** (_, actual, _)) => actual

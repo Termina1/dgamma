@@ -5,6 +5,11 @@ import DGamma.CP3
 import DGamma.CP5CanonicalInputRoster
 import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5L3R22LocateRetainedCut
+import DGamma.CP5L3R22IndexPrefix
+import DGamma.CP5L3R24EmptyScanStampOwner
+import DGamma.CP5L3R13ReifyControlPacket
+import DGamma.CP5L3R36NativeActionOccurs
+
 import DGamma.CP5L3R22RetainedCut
 import DGamma.CP5L3R13ControlRoster
 import DGamma.CP5L3R13PacketRow
@@ -193,3 +198,82 @@ rightGuardBirthAt (MkGuardInputRoster births _ _) event member =
   case o20ChronologyRightCovered (chronologyPairing births) event member of
     (peer ** (present, matched)) => (peer ** (l3r22LocateRetainedCut (leftChronologyScan births) peer present,
       l3r22LocateRetainedCut (rightChronologyScan births) event member, matched))
+
+private
+0 splitElemRetained : {a : Type} -> {x : a} -> (left : List a) -> {right : List a} ->
+  Elem x (left ++ right) -> Either (Elem x left) (Elem x right)
+splitElemRetained [] member = Right member
+splitElemRetained (_ :: _) Here = Left Here
+splitElemRetained (_ :: rest) (There later) = case splitElemRetained rest later of
+  Left found => Left (There found)
+  Right found => Right found
+
+||| Filtering closing generations cannot invent a control slot. Recover the
+||| original physical site before interpreting the stamp's raw name.
+export
+0 retainedControlSite : {name : Type} -> (ne : DecEq name) -> (roster : List (RegistrationGeneration name)) ->
+  (observed : List (Nat, Bool, RegistrationGeneration name)) -> {kind : Bool} -> {stamp : RegistrationGeneration name} ->
+  Elem (kind, stamp) (retainedControlWord ne roster id observed) ->
+  (site : Nat ** Elem (site, kind, stamp) observed)
+retainedControlSite ne roster [] none = void (uninhabited none)
+retainedControlSite ne roster ((site, removal, generation) :: rest) {kind} {stamp} member =
+  case splitElemRetained (retainedHead ne roster id (site, removal, generation)) member of
+    Right later => case retainedControlSite ne roster rest later of
+      (there ** appears) => (there ** There appears)
+    Left current => read (inStamps @{ne} generation roster) Refl current
+  where
+    0 read : (kept : Bool) -> inStamps @{ne} generation roster = kept ->
+      Elem (kind, stamp) (retainedHead ne roster id (site, removal, generation)) ->
+      (there : Nat ** Elem (there, kind, stamp) ((site, removal, generation) :: rest))
+    read False absent present = void (uninhabited (replace {p = \flag => Elem (kind, stamp) (selectOne flag (removal, generation))} absent present))
+    read True seen present = atSingleton (replace {p = \flag => Elem (kind, stamp) (selectOne flag (removal, generation))} seen present)
+      where
+        0 atSingleton : {x : (Bool, RegistrationGeneration name)} -> Elem x [(removal, generation)] ->
+          (there : Nat ** Elem (there, x) ((site, removal, generation) :: rest))
+        atSingleton Here = (site ** Here)
+        atSingleton (There empty) = void (uninhabited empty)
+
+private
+0 retainedCutOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {start, cut, end : SystemState name key value world error} ->
+  {source : Transitions start end} -> {tail : Transitions cut end} -> {site : Nat} -> {index : RegistrationIndexState name} ->
+  {action : Action name key value world error} ->
+  L3R22IndexPrefix ne source tail site index -> ActionOccurs action tail -> ActionOccurs action source
+retainedCutOccurrence (L3R22AtOrigin _) member = member
+retainedCutOccurrence (L3R22PastOrdinary _ step tail _ _ prior) member = retainedCutOccurrence prior (ActionOccursLater step tail member)
+retainedCutOccurrence (L3R22PastRetained step tail _ _ prior) member = retainedCutOccurrence prior (ActionOccursLater step tail member)
+retainedCutOccurrence (L3R22PastDeleted step tail _ _ prior) member = retainedCutOccurrence prior (ActionOccursLater step tail member)
+
+export
+0 retainedBirthActionOccurs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {event : RegistrationEvent name key world error value} -> L3R22RetainedCut ne trace event ->
+  ActionOccurs (OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event)) trace
+retainedBirthActionOccurs (MkL3R22RetainedCut _ _ _ _ edge rest prior exact _ _) =
+  retainedCutOccurrence prior (ActionOccursHere edge rest exact)
+
+private
+0 packetOwnerOccurs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  (event : LocatedGeneratedOrchestration name key world error value ne trace) ->
+  ActionOccurs (generatedOrchestrationAction name key world error value (generatedRemoval event) (generationName (generatedCurrent event))) trace
+packetOwnerOccurs {name} {key} {world} {error} {value} {trace} event = replace
+  {p = \actor => ActionOccurs (generatedOrchestrationAction name key world error value (generatedRemoval event) actor) trace}
+  (sym (l3r24EmptyScanStampOwner (generatedScan event) (generatedActor event) (generatedCurrent event) (generatedCurrentExact event)))
+  (l3r36NativeActionOccurs (generatedOccurrence event))
+
+||| The canonical control action uses the generation's raw name; its packet
+||| stamp is proved to carry exactly the native ORetire/ORemove lookup key.
+export
+0 retainedControlActionOccurs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  (stamps : List (RegistrationGeneration name)) -> {kind : Bool} -> {stamp : RegistrationGeneration name} ->
+  Elem (kind, stamp) (retainedControlWord ne stamps id (l3r13ControlRoster ne 0 [] trace)) ->
+  ActionOccurs (generatedOrchestrationAction name key world error value kind (generationName stamp)) trace
+retainedControlActionOccurs {name} {key} {world} {error} {value} ne trace stamps member =
+  case retainedControlSite ne stamps (l3r13ControlRoster ne 0 [] trace) member of
+    (site ** appears) => case l3r13ReifyControlPacket ne trace appears of
+      (event ** exact) => replace {p = actionAt} exact (packetOwnerOccurs event)
+  where
+    0 actionAt : (Nat, Bool, RegistrationGeneration name) -> Type
+    actionAt (_, remove, generation) = ActionOccurs (generatedOrchestrationAction name key world error value remove (generationName generation)) trace

@@ -206,3 +206,14 @@ pairedActivationRoster {name} {key} {world} {error} {value} ne ke protocol {endL
     0 pack : (ordered : SupportOrderingCapital name key world error value ne ke endL) -> PairedActivationRoster inputs
     pack ordered = MkPairedActivationRoster ordered (\actor, member =>
       pairedSupportedActivation inputs cap actor (orderSound (orderedSupportLinearization ordered) actor member))
+
+||| Read one selected lifecycle slot back to the original physical tape.
+export
+0 nativeSubwordMember : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {word : List (Action name key value world error)} -> {action : Action name key value world error} ->
+  NativeSubword trace word -> Elem action word -> ActionOccurs action trace
+nativeSubwordMember EndSubword none = void (uninhabited none)
+nativeSubwordMember (SkipSubword {edge} {tail} later) member = ActionOccursLater edge tail (nativeSubwordMember later member)
+nativeSubwordMember (TakeSubword {edge} {tail} exact later) Here = ActionOccursHere edge tail exact
+nativeSubwordMember (TakeSubword {edge} {tail} _ later) (There member) = ActionOccursLater edge tail (nativeSubwordMember later member)
