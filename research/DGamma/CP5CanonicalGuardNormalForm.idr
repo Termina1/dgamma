@@ -14,6 +14,7 @@ import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5CanonicalOccurrenceCapital
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalSelectedMetadata
+import DGamma.CP5CanonicalStableSlots
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5GeneratedOrchestrationPaired
@@ -169,9 +170,10 @@ normalizeReferenceReduction {name} {key} {world} {error} {value} ne ke protocol 
       case catalogueForDecodedNativeWord ne ke protocol first rest ids permutation word (replayDiscipline replay)
           (replace {p = \slots => WordCatalogEntries protocol (map slotAction slots)} exact (commonGuardCatalog ne roster capital)) of
         (table ** approved) => certifyFoundCommon ne ke protocol initial roster capital (first :: rest) exact
-          (selectedSlotWord ne ke protocol initial (replayInitialEmpty replay) first rest table
+          (selectedSlotWordWithRanking ne ke protocol initial (replayInitialEmpty replay) first rest table
+            (commonInputStablePriority ne protocol roster (first :: rest))
             (normalizeLicensedFromSource ne ke protocol (replayInitialEmpty replay) (guardRosterEdge ne (first :: rest))
-              (slotPriority (first :: rest)) (slotLabel first rest) (catalogueAtID protocol first rest table)
+              (commonInputStablePriority ne protocol roster (first :: rest)) (slotLabel first rest) (catalogueAtID protocol first rest table)
               (numberSlots 0 (length (first :: rest))) ids permutation
               (rightDecodedGuardChronology ne ke protocol roster capital reduction first rest exact ids permutation word preserves)
               word (replayTotal replay) (replayQuiet replay) (replayNoFailure replay)

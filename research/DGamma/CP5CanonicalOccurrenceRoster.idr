@@ -536,7 +536,8 @@ record SelectedFromGuardSlots (name, key, world, error : Type) (value : key -> T
   (rest : List (GuardSlot name key world error value)) (0 empty : bindings (registry initial) = [])
   (0 catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))) where
   constructor MkSelectedFromGuardSlots
-  0 selectedFromSlots : LeastCheckedWord (slotPriority (first :: rest))
+  0 selectedRanking : Nat -> Nat
+  0 selectedFromSlots : LeastCheckedWord selectedRanking
     (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
     (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
       (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest))))
@@ -563,7 +564,27 @@ data CommonCheckedWord : {name, key, world, error : Type} -> {value : key -> Typ
     CommonCheckedWord ne ke protocol initial (first :: rest)
 
 ||| Attach exact root order and the full set of generated control IDs to a
-||| least verified word over the complete occurrence domain.
+||| least verified word over the complete physical occurrence domain, with
+||| its separately supplied semantic priority.
+export
+0 selectedSlotWordWithRanking : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) ->
+  (catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))) -> (rank : Nat -> Nat) ->
+  LeastCheckedWord rank
+    (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
+    (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
+      (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest)))) ->
+  CommonCheckedWord ne ke protocol initial (first :: rest)
+selectedSlotWordWithRanking ne ke protocol initial empty first rest catalogue rank best = CommonNonemptyWord (MkSelectedFromGuardSlots rank best
+  (preservesInputChain ne (first :: rest) (selectedWord best)
+    (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
+    (chosenChronology (nativeGuardWord (selectedWitness best))))
+  (filterSameVertices (inInputChain A9Chain (first :: rest)) (numberSlots 0 (length (first :: rest))) (selectedWord best)
+    (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best)))))
+
+||| Compatibility for callers using the forensic reference roster priority.
 export
 0 selectedSlotWord : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
@@ -575,12 +596,8 @@ export
     (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
       (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest)))) ->
   CommonCheckedWord ne ke protocol initial (first :: rest)
-selectedSlotWord ne ke protocol initial empty first rest catalogue best = CommonNonemptyWord (MkSelectedFromGuardSlots best
-  (preservesInputChain ne (first :: rest) (selectedWord best)
-    (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
-    (chosenChronology (nativeGuardWord (selectedWitness best))))
-  (filterSameVertices (inInputChain A9Chain (first :: rest)) (numberSlots 0 (length (first :: rest))) (selectedWord best)
-    (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best)))))
+selectedSlotWord ne ke protocol initial empty first rest catalogue =
+  selectedSlotWordWithRanking ne ke protocol initial empty first rest catalogue (slotPriority (first :: rest))
 
 private
 0 selectFromSlots : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -990,7 +1007,7 @@ export
   {0 catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))} ->
   (selected : SelectedFromGuardSlots name key world error value ne ke protocol initial first rest empty catalogue) ->
   (other : List Nat) -> Reorders (numberSlots 0 (length (first :: rest))) other ->
-  LexPriority (slotPriority (first :: rest)) other (selectedWord (selectedFromSlots selected)) ->
+  LexPriority (selectedRanking selected) other (selectedWord (selectedFromSlots selected)) ->
   Not (other = selectedWord (selectedFromSlots selected)) ->
   checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
     (catalogueAtID protocol first rest catalogue) other = Nothing
