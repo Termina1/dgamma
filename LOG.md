@@ -80,3 +80,4 @@ PROVED nativeOriginalGeneratedRetirement: actual paired current child residents 
 PROVED nativeOriginalRetainedGenerated: the exact retained matched child events produce component, renamed parent, retired bit, and full native lifecycle control at the original queried residents.
 PROVED nativeOriginalRetainedControl: canonical presence now derives full original renamed controls for both roots and retained generated names, with no obligation to align withdrawn original entries.
 PROVED nativeCanonicalControls: every mapped canonical registry query has exact renamed controls, including retired residents and absence in both directions.
+PROVED nativeTheorem73Part2: guard-preserving canonical endpoints satisfy exact renamed registry/coeffect controls and native ambient/ordered-table ≈ at one Lemma 56 bijection under the existing independent canonical capital, A9, and raw uniqueness.
