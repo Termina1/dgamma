@@ -11,6 +11,8 @@ import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5ConfluenceSortPlacement
 import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5L3R13ControlHead
+import DGamma.CP5L3R13ControlRoster
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -573,3 +575,96 @@ transientUniqueNames packed = MkUniqueRawNameInsertions
       (sym (transientRawBirthAt packed n (locatedActionOrdinal right)
         (rawInsertionNameAtLocated Nat Bool Unit Unit (const Unit) (certifiedTrace (transientTape packed))
           n rightParent rightComponent right))))
+
+private
+0 packedCut : Nat -> TransientState
+packedCut at = wordSourceAt at (certifiedTrace (transientTape True))
+
+private
+0 packedFirstYield : lookupFiber @{transientNames} 0 (registry (packedCut 5)) = Just (transientRootFiber False)
+packedFirstYield = Refl
+
+private
+0 packedSecondYield : lookupFiber @{transientNames} 0 (registry (packedCut 9)) = Just (transientRootFiber True)
+packedSecondYield = Refl
+
+private
+0 licenseObservedPacked : (ordinal : Nat) -> Maybe (Action Nat Bool (const Unit) Unit Unit) -> Type
+licenseObservedPacked ordinal Nothing = Unit
+licenseObservedPacked ordinal (Just action) = RegistrationStepProvenance transientProtocol transientNames action (packedCut ordinal)
+
+private
+0 packedLicenseFirst : licenseObservedPacked 5 (wordActionAt 5 (traceWord True))
+packedLicenseFirst = MkParentRegistrationYield {state = packedCut 5} (transientRootFiber False) packedFirstYield
+  parentYield [parentYield] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
+
+private
+0 secondTransientLicense : {state : TransientState} ->
+  lookupFiber @{transientNames} 0 (registry state) = Just (transientRootFiber True) ->
+  ParentRegistrationYield transientProtocol transientNames 0 reservoir state
+secondTransientLicense {state} found = MkParentRegistrationYield {state} (transientRootFiber True) found
+  parentYield [] (pushLocalUndo @{transientKeys} emptySpec id id) EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
+
+private
+0 packedLicenseSecond : licenseObservedPacked 9 (wordActionAt 9 (traceWord True))
+packedLicenseSecond = secondTransientLicense {state = packedCut 9} packedSecondYield
+
+private
+0 packedLicensesAt : (ordinal : Nat) -> licenseObservedPacked ordinal (wordActionAt ordinal (traceWord True))
+packedLicensesAt 0 = (0 ** Refl)
+packedLicensesAt 1 = (1 ** Refl)
+packedLicensesAt 2 = ()
+packedLicensesAt 3 = ()
+packedLicensesAt 4 = ()
+packedLicensesAt 5 = packedLicenseFirst
+packedLicensesAt 6 = ()
+packedLicensesAt 7 = ()
+packedLicensesAt 8 = ()
+packedLicensesAt 9 = packedLicenseSecond
+packedLicensesAt 10 = ()
+packedLicensesAt 11 = ()
+packedLicensesAt 12 = ()
+packedLicensesAt (S (S (S (S (S (S (S (S (S (S (S (S (S _))))))))))))) = ()
+
+private
+0 licensePackedOccurrence : {before, after : TransientState} -> (step : Transition before after) ->
+  OccursIn step (certifiedTrace (transientTape True)) ->
+  RegistrationStepProvenance transientProtocol transientNames (transitionAction step) before
+licensePackedOccurrence step occurs = case locateWordOccurrence
+  {first = transientStart} {end = certifiedFinal (transientTape True)} {tape = certifiedTrace (transientTape True)}
+  {word = traceWord True} step occurs (transientWordEvidence True) of
+    (ordinal ** (site, cut)) => transfer ordinal site cut
+  where
+    0 transfer : (ordinal : Nat) -> wordActionAt ordinal (traceWord True) = Just (transitionAction step) ->
+      packedCut ordinal = before -> RegistrationStepProvenance transientProtocol transientNames (transitionAction step) before
+    transfer ordinal site cut = replace
+      {p = RegistrationStepProvenance transientProtocol transientNames (transitionAction step)} cut
+      (replace {p = licenseObservedPacked ordinal} site (packedLicensesAt ordinal))
+
+private
+0 noPackedRecovery : wordNeverRecovers (transientWordEvidence True) = True
+noPackedRecovery = Refl
+
+export
+0 packedDiscipline : RegistrationDiscipline transientProtocol transientNames (certifiedTrace (transientTape True))
+packedDiscipline = disciplineFromOccurrences {first = transientStart} {end = certifiedFinal (transientTape True)}
+  {tape = certifiedTrace (transientTape True)} {actions = traceWord True} {nameEq = transientNames} {keyEq = transientKeys}
+  transientProtocol (transientWordEvidence True) licensePackedOccurrence noPackedRecovery
+
+export
+0 packedBirthRoles : birthRoles transientNames transientKeys 0 False (certifiedTrace (transientTape True)) = [True, False, False]
+packedBirthRoles = Refl
+
+public export
+transientRows : Bool -> List (Nat, Bool, RegistrationGeneration Nat)
+transientRows False = [(4, False, MkRegistrationGeneration 1 2), (5, True, MkRegistrationGeneration 1 2),
+  (11, False, MkRegistrationGeneration 3 9), (12, True, MkRegistrationGeneration 3 9)]
+transientRows True = [(7, False, MkRegistrationGeneration 1 5), (8, True, MkRegistrationGeneration 1 5),
+  (11, False, MkRegistrationGeneration 3 9), (12, True, MkRegistrationGeneration 3 9)]
+
+export
+0 transientRoster : (packed : Bool) ->
+  l3r13ControlRoster transientNames 0 [] (certifiedTrace (transientTape packed)) = transientRows packed
+transientRoster False = Refl
+transientRoster True = Refl
+
