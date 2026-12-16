@@ -565,3 +565,87 @@ checkWordDisciplineChildPermits {ne} {initial} protocol tape empty entries accep
   checkWordDisciplineChildPermits protocol tape empty entries Refl | Nothing impossible
   checkWordDisciplineChildPermits {ne} {initial} protocol tape empty entries _ | Just _ =
     spinePermitReadback protocol tape entries (literalCursorsEmpty ne initial empty) (cong isJust exact)
+
+private
+0 readEntrySound : {key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {component : Component key value world error} ->
+  (tag : Nat) -> (entries : List (CatalogEntry protocol component)) ->
+  isJust (readEntry tag entries) = True -> Elem tag (map catalogTag entries)
+readEntrySound tag [] Refl impossible
+readEntrySound tag (MkCatalogEntry first known :: rest) accepts with (decEq first tag)
+  readEntrySound tag (MkCatalogEntry tag known :: rest) accepts | Yes Refl = Here
+  readEntrySound tag (MkCatalogEntry first known :: rest) accepts | No _ = There (readEntrySound tag rest accepts)
+
+private
+0 checkActionLicenseApproves : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (ne : DecEq name) ->
+  (action : Action name key value world error) -> (cut : SystemState name key value world error) ->
+  (cursor : LiteralCursors ne cut) -> (entries : ActionCatalogEntries protocol action) ->
+  isJust (checkActionLicense protocol ne action cut cursor entries) = True ->
+  (actual : RegistrationStepProvenance protocol ne action cut ** ActualTagApproved protocol ne action {cut} entries actual)
+checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries accepted with (lookupFiber @{ne} parent (registry cut)) proof found
+  checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Nothing impossible
+  checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Just (MkFiber _ _ _ _ (Inactive _)) impossible
+  checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Just (MkFiber _ _ _ _ (Reloading [] _ _)) impossible
+  checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Just (MkFiber _ _ _ _ (Active _ _)) impossible
+  checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Just (MkFiber _ _ _ _ (Unloading _ _ _)) impossible
+  checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries accepted | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) with (readRank protocol body)
+    checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) | Nothing impossible
+    checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries accepted | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) | Just (parentRank ** parentRanked) with (readRank protocol component)
+      checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) | Just (parentRank ** parentRanked) | Nothing impossible
+      checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries accepted | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) | Just (parentRank ** parentRanked) | Just (childRank ** childRanked)
+          with (registrationYieldTag stage) proof tagged
+        checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) | Just (parentRank ** parentRanked) | Just (childRank ** childRanked) | Nothing impossible
+        checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries accepted | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) | Just (parentRank ** parentRanked) | Just (childRank ** childRanked) | Just tag
+            with (readEntry tag entries) proof entry
+          checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries Refl | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) | Just (parentRank ** parentRanked) | Just (childRank ** childRanked) | Just tag | Nothing impossible
+          checkActionLicenseApproves protocol ne (OInsert child (ChildOf parent) component) cut cursor entries accepted | Just (MkFiber body p bit table (Reloading (stage :: rest) undo view)) | Just (parentRank ** parentRanked) | Just (childRank ** childRanked) | Just tag | Just cataloged =
+            (MkParentRegistrationYield (MkFiber body p bit table (Reloading (stage :: rest) undo view))
+              found stage rest undo view Refl
+              (reloadHeadMember (literalSuffix (cursor parent (MkFiber body p bit table (Reloading (stage :: rest) undo view)) found)))
+              parentRank childRank parentRanked childRanked tag tagged cataloged ** readEntrySound tag entries (cong isJust entry))
+checkActionLicenseApproves protocol ne (OInsert owner Root component) cut cursor entries accepted =
+  case justReadback (readRank protocol component) accepted of (actual ** _) => (actual ** ())
+checkActionLicenseApproves protocol ne (ORetire _) cut cursor entries accepted = (() ** ())
+checkActionLicenseApproves protocol ne (ORemove _) cut cursor entries accepted = (() ** ())
+checkActionLicenseApproves protocol ne (LBegin _) cut cursor entries accepted = (() ** ())
+checkActionLicenseApproves protocol ne (LAdvance _) cut cursor entries accepted = (() ** ())
+checkActionLicenseApproves protocol ne (LDivert _) cut cursor entries accepted = (() ** ())
+checkActionLicenseApproves protocol ne (LLeave _) cut cursor entries accepted = (() ** ())
+checkActionLicenseApproves protocol ne (LUnload _) cut cursor entries accepted = (() ** ())
+
+private
+0 spineApproves : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} ->
+  (protocol : RegistrationProtocol key value world error) -> (tape : CanonicalWord ne ke actions trace) ->
+  (entries : WordCatalogEntries protocol actions) -> (cursor : LiteralCursors ne initial) ->
+  isJust (checkLicensedSpine protocol tape entries cursor) = True -> WordTagsApproved protocol tape entries
+spineApproves protocol WordEnd entries cursor accepted = ()
+spineApproves {ne} {ke} {initial} protocol (WordStep {middle} action tag checked tape later) (entries, entriesLater) cursor accepted
+    with (decEq (cursorSafeLabel action tag) True)
+  spineApproves protocol (WordStep action tag checked tape later) (entries, entriesLater) cursor Refl | No _ impossible
+  spineApproves {ne} {ke} {initial} protocol (WordStep {middle} action tag checked tape later) (entries, entriesLater) cursor accepted | Yes safe
+      with (checkActionLicense protocol ne action initial cursor entries) proof licensed
+    spineApproves protocol (WordStep action tag checked tape later) (entries, entriesLater) cursor Refl | Yes safe | Nothing impossible
+    spineApproves protocol (WordStep action tag checked tape later) (entries, entriesLater) cursor accepted | Yes safe | Just license
+        with (checkLicensedSpine protocol later entriesLater (literalCursorsStep ne ke action tag initial middle checked safe cursor)) proof restLicensed
+      spineApproves protocol (WordStep action tag checked tape later) (entries, entriesLater) cursor Refl | Yes safe | Just license | Nothing impossible
+      spineApproves protocol (WordStep action tag checked tape later) (entries, entriesLater) cursor accepted | Yes safe | Just license | Just _ =
+        case checkActionLicenseApproves protocol ne action initial cursor entries (cong isJust licensed) of
+          (actual ** approved) => (actual ** (approved,
+            spineApproves protocol later entriesLater (literalCursorsStep ne ke action tag initial middle checked safe cursor) (cong isJust restLicensed)))
+
+||| Read back the exact permitted tag at each actual checked registration cut.
+export
+0 checkWordDisciplineApproves : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} ->
+  (protocol : RegistrationProtocol key value world error) -> (tape : CanonicalWord ne ke actions trace) ->
+  (empty : bindings (registry initial) = []) -> (entries : WordCatalogEntries protocol actions) ->
+  isJust (checkWordDiscipline protocol tape empty entries) = True -> WordTagsApproved protocol tape entries
+checkWordDisciplineApproves {ne} {initial} protocol tape empty entries accepted with
+    (checkLicensedSpine protocol tape entries (literalCursorsEmpty ne initial empty)) proof exact
+  checkWordDisciplineApproves protocol tape empty entries Refl | Nothing impossible
+  checkWordDisciplineApproves {ne} {initial} protocol tape empty entries _ | Just _ =
+    spineApproves protocol tape entries (literalCursorsEmpty ne initial empty) (cong isJust exact)
