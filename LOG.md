@@ -60,3 +60,4 @@ PROVED nativeActiveFromRight: authentic right Active lookup implies an actual le
 PROVED nativePairedSelectionLength: the chosen retained words for corresponding Active owners have equal length by their common actual component program.
 PROVED nativeComparePeel: corresponding actual retained subruns preserve the exact renamed projection using the bilateral Active pair producer and native independence.
 PROVED nativeGroupHead: peel a named owner bilaterally from two defined effect runs, with native commutation and exact ambient/row agreement at the new cut.
+PROVED nativeEmptyLeft: the retained words exhaust together; support reflection and literal program length exclude a residual right head after the left empties.
