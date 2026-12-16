@@ -165,3 +165,4 @@ PROVED licensedPairNormalFormInputs: the actual R214/R220 originals derive both 
 PROVED licensedPairSupportOrder: both actual eighteen-edge endpoints compute support [4,0], retaining the same support tie order despite opposite activation chronology.
 PROVED licensedPairNormalPlan: the two root reservations can be checked as early native loops, then each ranked parent admits its child birth/retire/remove between Begin and Finish, with exactly the original AB endpoint.
 PROVED commonGuardRoster (order-free A9): actual kind/current-generation control sites are paired without requiring relative order; selected IDs cover every copy and root projection keeps its literal order, with deterministic control tie IDs by reference birth and kind.
+PROVED licensedPairCheckedWord and licensedPairPermutation: the reached eighteen native edges spell the explicit candidate ID permutation, with control blocks exchanged and every literal root action retained.

@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.CalculusChecks
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5CanonicalCheckedWord
 import DGamma.Core
 import DGamma.Unified
 import DGamma.R174O17ProvisionCollisionCandidate
@@ -138,3 +139,30 @@ public export
 0 licensedPairNormalPlan : LicensedActions r174ProvisionProtocol pairNames pairKeys (r213PairCut 0) (r213PairCut 18)
 licensedPairNormalPlan = licensedAppend r213PairPrefix (licensedAppend root6 (licensedAppend root2
   (licensedAppend activate4 activate0)))
+
+public export
+pairNormalActions : List PairAction
+pairNormalActions =
+  [ OInsert 4 Root r174ProvisionParent, OInsert 0 Root r174ProvisionParent
+  , OInsert 6 Root providerComponent, ORetire 6, ORemove 6
+  , OInsert 2 Root providerComponent, ORetire 2, ORemove 2
+  , LBegin 4, OInsert 5 (ChildOf 4) providerComponent, ORetire 5, ORemove 5, LAdvance 4
+  , LBegin 0, OInsert 1 (ChildOf 0) providerComponent, ORetire 1, ORemove 1, LAdvance 0
+  ]
+
+private
+0 planActions : {0 start, end : PairState} -> LicensedActions r174ProvisionProtocol pairNames pairKeys start end -> List PairAction
+planActions LicensedEnd = []
+planActions (LicensedHead action _ _ _ rest) = action :: planActions rest
+
+private
+0 planCanonical : {0 start, end : PairState} -> (plan : LicensedActions r174ProvisionProtocol pairNames pairKeys start end) ->
+  CanonicalWord pairNames pairKeys (planActions plan) (licensedTrace plan)
+planCanonical LicensedEnd = WordEnd
+planCanonical (LicensedHead action tag fires _ rest) = WordStep action tag fires (licensedTrace rest) (planCanonical rest)
+
+||| The canonical-word witness is projected at the plan producer, so no
+||| module has to elaborate a second evaluator run to authenticate its list.
+export
+0 licensedPairPlanWord : CanonicalWord pairNames pairKeys pairNormalActions (licensedTrace licensedPairNormalPlan)
+licensedPairPlanWord = planCanonical licensedPairNormalPlan
