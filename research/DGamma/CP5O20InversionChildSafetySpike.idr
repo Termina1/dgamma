@@ -5,6 +5,7 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP5O19SurfaceSpike
+import DGamma.CP5O19AttachedPairsSpike
 import DGamma.CP5O20SupportedReferenceSpike
 import DGamma.CP5O20ReferenceDescentSpike
 import DGamma.CP5O20SafeBlockSelectionSpike
@@ -161,28 +162,62 @@ o20GeneratedBirthInBlock {child} {parent} {component} block birth =
       (o20GeneratedBirthPrepend (beginTransition (blockOpening block)) (appendTransitions (blockBody block) (traceAfterBlock block))
         (o20GeneratedBirthAppend (blockBody block) (traceAfterBlock block) birth)))
 
-||| The actor-only body grammar fixes every child-registration parent to the
-||| selected actor. Structural induction turns excluded located births into
-||| the complete NoGeneratedChild certificate demanded by actual O19 safety.
+0 o20AttachedHeadExclusion :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {actor, forbidden : name} ->
+  {nameEq : DecEq name} ->
+  {coreFirst, coreLast, first, middle, finalState : SystemState name key value world error} ->
+  {core : Transitions coreFirst coreLast} ->
+  (step : Transition first middle) -> (rest : Transitions middle finalState) ->
+  O19AttachedEdge name key world error value nameEq actor core step ->
+  ((component : Component key value world error) -> LocatedGeneratedRegistration forbidden actor component (MoreTransitions step rest) -> Void) ->
+  (parent : name) -> (component : Component key value world error) ->
+  transitionAction step = OInsert forbidden (ChildOf parent) component -> Void
+o20AttachedHeadExclusion step rest (AttachedLifecycle lifecycle owned) excluded parent component same =
+  absurd (trans (sym (cong isLifecycleAction same)) lifecycle)
+o20AttachedHeadExclusion step rest (AttachedChildInsert child birthComponent yielded) excluded parent component same =
+  case trans (sym yielded) same of
+    Refl => excluded component (MkLocatedGeneratedRegistration _ _ NoTransitions step rest same Refl)
+o20AttachedHeadExclusion step rest (AttachedChildRetire child fiber found owned controlled) excluded parent component same =
+  case trans (sym controlled) same of Refl impossible
+o20AttachedHeadExclusion step rest (AttachedChildRemove child fiber found owned controlled) excluded parent component same =
+  case trans (sym controlled) same of Refl impossible
+o20AttachedHeadExclusion step rest (AttachedRootInsert root birthComponent prior inserted forced) excluded parent component same =
+  case trans (sym inserted) same of Refl impossible
+o20AttachedHeadExclusion step rest (AttachedRootRetire root fiber prior bundled found owned controlled) excluded parent component same =
+  case trans (sym controlled) same of Refl impossible
+o20AttachedHeadExclusion step rest (AttachedRootRemove root fiber prior bundled found owned controlled) excluded parent component same =
+  case trans (sym controlled) same of Refl impossible
+
+0 o20NoGeneratedFromAttachedScan :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {actor, forbidden : name} ->
+  {nameEq : DecEq name} ->
+  {coreFirst, coreLast, first, finalState : SystemState name key value world error} ->
+  {core : Transitions coreFirst coreLast} ->
+  (trace : Transitions first finalState) -> O19AttachedScan name key world error value nameEq actor core trace ->
+  ((component : Component key value world error) -> LocatedGeneratedRegistration forbidden actor component trace -> Void) ->
+  NoGeneratedChild forbidden trace
+o20NoGeneratedFromAttachedScan NoTransitions AttachedScanEnd excluded = NoGeneratedChildEnd
+o20NoGeneratedFromAttachedScan (MoreTransitions step rest) (AttachedScanStep _ _ edge later) excluded =
+  NoGeneratedChildStep step rest (o20AttachedHeadExclusion step rest edge excluded)
+    (o20NoGeneratedFromAttachedScan rest later
+      (\component, birth => excluded component (o20GeneratedBirthPrepend step rest birth)))
+
+||| Only a yielded child insertion can register a child of the selected actor.
+||| Controls and attached root insertions are checked but cannot supply that
+||| birth. Scan the complete production body, not a coerced legacy body.
 export
 0 o20NoGeneratedFromActorBirth :
   {name, key, world, error : Type} -> {value : key -> Type} -> {actor, forbidden : name} ->
+  {nameEq : DecEq name} ->
   {first, finalState : SystemState name key value world error} ->
-  (trace : Transitions first finalState) -> ActorLifecycleOnly actor trace ->
+  (trace : Transitions first finalState) -> ActorLifecycleOnly nameEq actor trace ->
   ((component : Component key value world error) -> LocatedGeneratedRegistration forbidden actor component trace -> Void) ->
   NoGeneratedChild forbidden trace
-o20NoGeneratedFromActorBirth NoTransitions ActorLifecycleEnd excluded = NoGeneratedChildEnd
-o20NoGeneratedFromActorBirth (MoreTransitions step rest) (ActorLifecycleStep step rest lifecycle owned only) excluded =
-  NoGeneratedChildStep step rest
-    (\parent, component, same => absurd (trans (sym (cong isLifecycleAction same)) lifecycle))
-    (o20NoGeneratedFromActorBirth rest only
-      (\component, birth => excluded component (o20GeneratedBirthPrepend step rest birth)))
-o20NoGeneratedFromActorBirth (MoreTransitions step rest) (ActorYieldedRegistrationStep step rest yielded only) excluded =
-  NoGeneratedChildStep step rest
-    (\parent, component, same => case trans (sym yielded) same of
-      Refl => excluded component (MkLocatedGeneratedRegistration _ _ NoTransitions step rest same Refl))
-    (o20NoGeneratedFromActorBirth rest only
-      (\component, birth => excluded component (o20GeneratedBirthPrepend step rest birth)))
+o20NoGeneratedFromActorBirth {nameEq} {actor} trace only excluded =
+  case o19ObserveAttachedBody nameEq actor trace only of
+    ObservedCoreBody core scan => o20NoGeneratedFromAttachedScan core scan excluded
+    ObservedBundledBody core bundle scan =>
+      o20NoGeneratedFromAttachedScan (appendTransitions core bundle) scan excluded
 
 ||| Supported incomparability now PRODUCES one physical block's complete
 ||| child-exclusion clause, using actual body grammar and both origin maps.

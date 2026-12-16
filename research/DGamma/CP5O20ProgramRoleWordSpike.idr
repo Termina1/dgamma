@@ -6,6 +6,8 @@ import DGamma.Coeffects
 import DGamma.Metatheory
 import DGamma.CP3
 import DGamma.CP4DeletionSelectedForeignOrchestration
+import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP5O19AttachedPairsSpike
 import DGamma.CP5O20OwnCutSafetySpike
 import DGamma.CP4ProgressPotential
 import DGamma.CP5ConfluenceLocalDiamondSpike
@@ -291,20 +293,47 @@ o20ActualPaperRoleConsumption {name} {key} {value} {world} {error}
           (checkedActionProjects nameEq keyEq (LAdvance actor) before afterState LFinishTag (trans (sym (cong (\observedAction => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} observedAction before) actionExact))
           (trans checked (cong (\observedTag => Just (observedTag, afterState)) tagExact)))) (Right Refl))))
 
-||| The complete lifecycle-tag subsequence of ONE actual actor-only body.
-||| Genuine yielded Insert edges are omitted from this projection, NOT from
-||| the native trace and NOT declared zero transitions. No decider is used.
+0 o20AttachedHeadRoleWord :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {selected : name} ->
+  {coreStart, coreEnd, before, afterState : SystemState name key value world error} ->
+  {core : Transitions coreStart coreEnd} ->
+  (step : Transition before afterState) ->
+  O19AttachedEdge name key world error value nameEq selected core step -> List RuleTag
+o20AttachedHeadRoleWord step (AttachedLifecycle lifecycle owner) = [transitionTag step]
+o20AttachedHeadRoleWord _ _ = []
+
+0 o20AttachedRoleWord :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {selected : name} ->
+  {coreStart, coreEnd, first, finalState : SystemState name key value world error} ->
+  {core : Transitions coreStart coreEnd} -> {trace : Transitions first finalState} ->
+  O19AttachedScan name key world error value nameEq selected core trace -> List RuleTag
+o20AttachedRoleWord AttachedScanEnd = []
+o20AttachedRoleWord (AttachedScanStep step rest edge later) =
+  o20AttachedHeadRoleWord step edge ++ o20AttachedRoleWord later
+
+0 o20ObservedRoleWord :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {selected : name} ->
+  {first, finalState : SystemState name key value world error} ->
+  {trace : Transitions first finalState} ->
+  O19AttachedBody name key world error value nameEq selected trace -> List RuleTag
+o20ObservedRoleWord (ObservedCoreBody core scan) = o20AttachedRoleWord scan
+o20ObservedRoleWord (ObservedBundledBody core bundle scan) = o20AttachedRoleWord scan
+
+||| Native lifecycle-tag projection of the complete production body. Neither
+||| yielded registrations, control steps nor attached root orchestration are
+||| lifecycle roles; all still remain in the native trace.
 public export
 0 o20ActorLifecycleRoleWord :
   {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {selected : name} ->
   {first, finalState : SystemState name key value world error} ->
-  {selected : name} -> {trace : Transitions first finalState} ->
-  ActorLifecycleOnly selected trace -> List RuleTag
-o20ActorLifecycleRoleWord ActorLifecycleEnd = []
-o20ActorLifecycleRoleWord (ActorLifecycleStep step rest lifecycle owner later) =
-  transitionTag step :: o20ActorLifecycleRoleWord later
-o20ActorLifecycleRoleWord (ActorYieldedRegistrationStep step rest inserted later) =
-  o20ActorLifecycleRoleWord later
+  {trace : Transitions first finalState} ->
+  ActorLifecycleOnly nameEq selected trace -> List RuleTag
+o20ActorLifecycleRoleWord {nameEq} {selected} {trace} only =
+  o20ObservedRoleWord (o19ObserveAttachedBody nameEq selected trace only)
 
 ||| Native orchestration role evidence determines the primitive lifecycle
 ||| discriminator. No action/tag equality is eliminated in the patterns.
@@ -376,6 +405,29 @@ o20InsertPreservesPresentRole {name} {key} {value} {world} {error}
           (MkSystemState ambient fibers) afterState tag
           (checkedActionProjects nameEq keyEq (OInsert child parent component) (MkSystemState ambient fibers) afterState tag checked))))
 
+0 o20BodyInsertRoleFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected, child : name) ->
+  (parent : Parent name) -> (component : Component key value world error) ->
+  (before, afterState : SystemState name key value world error) ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq}
+    action before = Just (tag, afterState)) ->
+  (action = OInsert child parent component) ->
+  (installedAt {name} {key} {value} {world} {error} @{nameEq} selected before = True) ->
+  (o20FiberRoleRemainder
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry before)) =
+   o20FiberRoleRemainder
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry afterState)))
+o20BodyInsertRoleFrame {name} {key} {value} {world} {error}
+  nameEq keyEq selected child parent component before afterState action tag checked inserted installed =
+    o20InsertPreservesPresentRole nameEq keyEq selected child parent component before afterState tag
+      (trans (sym (cong (\observedAction => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} observedAction before) inserted)) checked)
+      (presentFiber (o20InstalledEndPresentLookup nameEq keyEq selected
+        (the (Transitions before before) NoTransitions) (InstalledEnd installed)))
+      (presentFound (o20InstalledEndPresentLookup nameEq keyEq selected
+        (the (Transitions before before) NoTransitions) (InstalledEnd installed)))
+
 ||| A native actor-body yielded insertion leaves that installed actor's
 ||| remainder unchanged. Source presence, child distinctness and the frame
 ||| are all produced; no target lookup or role equation enters as a premise.
@@ -394,52 +446,178 @@ export
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry before)) =
    o20FiberRoleRemainder
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry afterState)))
-o20YieldedInsertRoleFrame {name} {key} {value} {world} {error}
-  nameEq keyEq selected child component before afterState action tag checked inserted installed =
-    o20InsertPreservesPresentRole nameEq keyEq selected child (ChildOf selected) component before afterState tag
-      (trans (sym (cong (\observedAction => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} observedAction before) inserted)) checked)
-      (presentFiber (o20InstalledEndPresentLookup nameEq keyEq selected
-        (the (Transitions before before) NoTransitions) (InstalledEnd installed)))
-      (presentFound (o20InstalledEndPresentLookup nameEq keyEq selected
-        (the (Transitions before before) NoTransitions) (InstalledEnd installed)))
+o20YieldedInsertRoleFrame nameEq keyEq selected child =
+  o20BodyInsertRoleFrame nameEq keyEq selected child (ChildOf selected)
 
-||| Whole actual installed actor-body induction: its native lifecycle word
-||| followed by its ACTUAL endpoint remainder equals its source remainder.
-||| Each head is handled simultaneously with the certificates of that same
-||| native node. Lifecycle consumption and yielded-insert frames are produced
-||| internally; no successor word/equation or arbitrary skip is assumed.
+0 o20RoleIgnoresRetirement :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (fiber : Fiber name key value world error) ->
+  o20FiberRoleRemainder (Just fiber) = o20FiberRoleRemainder (Just (retireFiber fiber))
+o20RoleIgnoresRetirement (MkFiber component parent retired table (Inactive outcome)) = Refl
+o20RoleIgnoresRetirement (MkFiber component parent retired table (Reloading rest accumulator view)) = Refl
+o20RoleIgnoresRetirement (MkFiber component parent retired table (Active accumulator view)) = Refl
+o20RoleIgnoresRetirement (MkFiber component parent retired table (Unloading accumulator view outcome)) = Refl
+
+0 o20RetireKeepsRole :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected, actor : name) ->
+  (before, afterState : SystemState name key value world error) -> (tag : RuleTag) ->
+  (checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORetire actor) before = Just (tag, afterState)) ->
+  o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry before)) =
+  o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry afterState))
+o20RetireKeepsRole {name} {key} {world} {error} {value} nameEq keyEq selected actor (MkSystemState ambient source) afterState tag checked =
+  case decEq @{nameEq} selected actor of
+    Yes same => case retireSuccessView nameEq keyEq actor ambient source tag afterState
+      (checkedActionProjects nameEq keyEq (ORetire actor) (MkSystemState ambient source) afterState tag checked) of
+        MkRetireSuccessView old found =>
+          replace {p = \wanted =>
+            o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} wanted source) =
+            o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} wanted
+              (replaceBinding @{nameEq} actor (retireFiber old) source))} (sym same)
+            (trans (cong o20FiberRoleRemainder found)
+              (trans (o20RoleIgnoresRetirement old)
+                (sym (cong o20FiberRoleRemainder (lookupReplacedFiber @{nameEq} actor old (retireFiber old) source found)))))
+    No different => sym (cong o20FiberRoleRemainder
+      (systemLocalUpdateForeign nameEq selected actor different (MkSystemState ambient source) afterState
+        (applyActionLocalUpdate nameEq keyEq (ORetire actor) (MkSystemState ambient source) afterState tag
+          (checkedActionProjects nameEq keyEq (ORetire actor) (MkSystemState ambient source) afterState tag checked))))
+
+0 o20InactiveNotInstalled :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {deps : List key} -> {provision : CoeffectSpec key} ->
+  (life : Lifecycle key value world error name deps provision) ->
+  isInactive life = True -> installed life = True -> Void
+o20InactiveNotInstalled (Inactive outcome) inactive present = absurd present
+o20InactiveNotInstalled (Reloading rest accumulator view) inactive present = absurd inactive
+o20InactiveNotInstalled (Active accumulator view) inactive present = absurd inactive
+o20InactiveNotInstalled (Unloading accumulator view outcome) inactive present = absurd inactive
+
+0 o20RemovalNeedsInactive : (flag, inactive, children : Bool) ->
+  flag && inactive && not children = True -> inactive = True
+o20RemovalNeedsInactive False inactive children guard = void (absurd guard)
+o20RemovalNeedsInactive True False children guard = void (absurd guard)
+o20RemovalNeedsInactive True True children guard = Refl
+
+0 o20RemoveKeepsInstalledRole :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected, actor : name) ->
+  (before, afterState : SystemState name key value world error) -> (tag : RuleTag) ->
+  (checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} (ORemove actor) before = Just (tag, afterState)) ->
+  (installedAt {name} {key} {value} {world} {error} @{nameEq} selected before = True) ->
+  o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry before)) =
+  o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry afterState))
+o20RemoveKeepsInstalledRole {name} {key} {world} {error} {value} nameEq keyEq selected actor (MkSystemState ambient source) afterState tag checked present =
+  case decEq @{nameEq} selected actor of
+    Yes same => case removeSuccessView nameEq keyEq actor ambient source tag afterState
+      (checkedActionProjects nameEq keyEq (ORemove actor) (MkSystemState ambient source) afterState tag checked) of
+        MkRemoveSuccessView old found removable noChild =>
+          void (o20InactiveNotInstalled (fiberLifecycle old)
+            (o20RemovalNeedsInactive (retired old) (isInactive (fiberLifecycle old))
+              (hasChild {name} {key} {value} {world} {error} @{nameEq} actor source) removable)
+            (trans (sym (installedAtFound nameEq actor (MkSystemState ambient source) old found))
+              (trans (cong (\wanted => installedAt {name} {key} {value} {world} {error} @{nameEq} wanted (MkSystemState ambient source)) (sym same)) present)))
+    No different => sym (cong o20FiberRoleRemainder
+      (systemLocalUpdateForeign nameEq selected actor different (MkSystemState ambient source) afterState
+        (applyActionLocalUpdate nameEq keyEq (ORemove actor) (MkSystemState ambient source) afterState tag
+          (checkedActionProjects nameEq keyEq (ORemove actor) (MkSystemState ambient source) afterState tag checked))))
+
+0 o20AttachedHeadRoleConsumption :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected : name) ->
+  {coreStart, coreEnd, before, afterState : SystemState name key value world error} ->
+  {core : Transitions coreStart coreEnd} ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (checked : checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} action before = Just (tag, afterState)) ->
+  (edge : O19AttachedEdge name key world error value nameEq selected core (Fired {name} {key} {value} {world} {error} {before} {afterState} nameEq keyEq action tag checked)) ->
+  Either (PaperActivationStep (Fired {name} {key} {value} {world} {error} {before} {afterState} nameEq keyEq action tag checked))
+    (PaperOrchestrationStep (Fired {name} {key} {value} {world} {error} {before} {afterState} nameEq keyEq action tag checked)) ->
+  installedAt {name} {key} {value} {world} {error} @{nameEq} selected before = True ->
+  (o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry before)) =
+   o20AttachedHeadRoleWord (Fired {name} {key} {value} {world} {error} {before} {afterState} nameEq keyEq action tag checked) edge ++
+     o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry afterState)))
+o20AttachedHeadRoleConsumption {name} {key} {world} {error} {value} nameEq keyEq selected {before} {afterState}
+  action tag checked (AttachedLifecycle lifecycle owner) role installed =
+    replace {p = \actor =>
+      (o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry before)) =
+       tag :: o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry afterState)))}
+      (trans (sym (o19TransitionActorOwner (Fired {name} {key} {value} {world} {error}
+        {before} {afterState} nameEq keyEq action tag checked))) owner)
+      (o20CanonicalLifecycleRoleConsumption nameEq keyEq before afterState action tag checked role lifecycle)
+o20AttachedHeadRoleConsumption nameEq keyEq selected {before} {afterState} action tag checked
+  (AttachedChildInsert child component inserted) role installed =
+    o20YieldedInsertRoleFrame nameEq keyEq selected child component before afterState action tag checked inserted installed
+o20AttachedHeadRoleConsumption nameEq keyEq selected {before} {afterState} action tag checked
+  (AttachedRootInsert root component prior inserted forced) role installed =
+    o20BodyInsertRoleFrame nameEq keyEq selected root Root component before afterState action tag checked inserted installed
+o20AttachedHeadRoleConsumption {name} {key} {world} {error} {value} nameEq keyEq selected {before} {afterState} action tag checked
+  (AttachedChildRetire controlled fiber found owned exact) role installed =
+    o20RetireKeepsRole nameEq keyEq selected controlled before afterState tag
+      (replace {p = \action => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} action before = Just (tag, afterState)} exact checked)
+o20AttachedHeadRoleConsumption {name} {key} {world} {error} {value} nameEq keyEq selected {before} {afterState} action tag checked
+  (AttachedChildRemove controlled fiber found owned exact) role installed =
+    o20RemoveKeepsInstalledRole nameEq keyEq selected controlled before afterState tag
+      (replace {p = \action => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} action before = Just (tag, afterState)} exact checked) installed
+o20AttachedHeadRoleConsumption {name} {key} {world} {error} {value} nameEq keyEq selected {before} {afterState} action tag checked
+  (AttachedRootRetire controlled fiber prior bundled found owned exact) role installed =
+    o20RetireKeepsRole nameEq keyEq selected controlled before afterState tag
+      (replace {p = \action => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} action before = Just (tag, afterState)} exact checked)
+o20AttachedHeadRoleConsumption {name} {key} {world} {error} {value} nameEq keyEq selected {before} {afterState} action tag checked
+  (AttachedRootRemove controlled fiber prior bundled found owned exact) role installed =
+    o20RemoveKeepsInstalledRole nameEq keyEq selected controlled before afterState tag
+      (replace {p = \action => checkedApplyAction {name} {key} {value} {world} {error} @{nameEq} @{keyEq} action before = Just (tag, afterState)} exact checked) installed
+
+0 o20AttachedRoleWordInvariant :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected : name) ->
+  {coreStart, coreEnd, first, finalState : SystemState name key value world error} ->
+  {core : Transitions coreStart coreEnd} ->
+  (trace : Transitions first finalState) ->
+  (scan : O19AttachedScan name key world error value nameEq selected core trace) ->
+  O20CanonicalTraceRoles trace ->
+  InstalledTrace name key world error value nameEq keyEq selected trace ->
+  (o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry first)) =
+   o20AttachedRoleWord scan ++
+     o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry finalState)))
+o20AttachedRoleWordInvariant nameEq keyEq selected _ AttachedScanEnd O20RolesEnd (InstalledEnd installed) = Refl
+o20AttachedRoleWordInvariant {name} {key} {world} {error} {value} {first} {finalState}
+  nameEq keyEq selected _ (AttachedScanStep _ _ edge later) (O20RolesStep role roleLater)
+  (InstalledStep {middle} action tag checked rest installed installedLater) =
+    trans (o20AttachedHeadRoleConsumption nameEq keyEq selected action tag checked edge role installed)
+      (trans (cong (o20AttachedHeadRoleWord (Fired {before = first} {afterState = middle} nameEq keyEq action tag checked) edge ++) (o20AttachedRoleWordInvariant nameEq keyEq selected rest later roleLater installedLater))
+        (appendAssociative (o20AttachedHeadRoleWord (Fired {before = first} {afterState = middle} nameEq keyEq action tag checked) edge) (o20AttachedRoleWord later)
+          (o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry finalState)))))
+
+0 o20ObservedRoleWordInvariant :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected : name) ->
+  {first, finalState : SystemState name key value world error} -> {trace : Transitions first finalState} ->
+  (observed : O19AttachedBody name key world error value nameEq selected trace) ->
+  O20CanonicalTraceRoles trace -> InstalledTrace name key world error value nameEq keyEq selected trace ->
+  (o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry first)) =
+   o20ObservedRoleWord observed ++
+     o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry finalState)))
+o20ObservedRoleWordInvariant nameEq keyEq selected (ObservedCoreBody core scan) roles installed =
+  o20AttachedRoleWordInvariant nameEq keyEq selected core scan roles installed
+o20ObservedRoleWordInvariant nameEq keyEq selected (ObservedBundledBody core bundle scan) roles installed =
+  o20AttachedRoleWordInvariant nameEq keyEq selected (appendTransitions core bundle) scan roles installed
+
+||| Native activation word followed by the actual endpoint remainder equals
+||| the source remainder. Every orchestration edge has its own role frame.
 export
 0 o20ActorRoleWordInvariant :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected : name) ->
   {first, finalState : SystemState name key value world error} ->
   (trace : Transitions first finalState) ->
-  (actors : ActorLifecycleOnly selected trace) ->
+  (actors : ActorLifecycleOnly nameEq selected trace) ->
   O20CanonicalTraceRoles trace ->
   InstalledTrace name key world error value nameEq keyEq selected trace ->
   (o20FiberRoleRemainder
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry first)) =
    o20ActorLifecycleRoleWord actors ++ o20FiberRoleRemainder
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected (registry finalState)))
-o20ActorRoleWordInvariant nameEq keyEq selected _ ActorLifecycleEnd O20RolesEnd (InstalledEnd installed) = Refl
-o20ActorRoleWordInvariant {name} {key} {value} {world} {error} {first}
-  nameEq keyEq selected _ (ActorLifecycleStep _ _ lifecycle owner actorLater)
-  (O20RolesStep role roleLater)
-  (InstalledStep {middle} action tag checked rest installed installedLater) =
-    trans
-      (replace {p = \actor =>
-        (o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry first)) =
-         tag :: o20FiberRoleRemainder (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry middle)))}
-        (trans (sym (o19TransitionActorOwner (Fired {name} {key} {value} {world} {error}
-          {before = first} {afterState = middle} nameEq keyEq action tag checked))) owner)
-        (o20CanonicalLifecycleRoleConsumption nameEq keyEq first middle action tag checked role lifecycle))
-      (cong (tag ::) (o20ActorRoleWordInvariant nameEq keyEq selected rest actorLater roleLater installedLater))
-o20ActorRoleWordInvariant {first}
-  nameEq keyEq selected _ (ActorYieldedRegistrationStep {child} {childComponent} _ _ inserted actorLater)
-  (O20RolesStep role roleLater)
-  (InstalledStep {middle} action tag checked rest installed installedLater) =
-    trans (o20YieldedInsertRoleFrame nameEq keyEq selected child childComponent first middle action tag checked inserted installed)
-      (o20ActorRoleWordInvariant nameEq keyEq selected rest actorLater roleLater installedLater)
+o20ActorRoleWordInvariant nameEq keyEq selected trace only roles installed =
+  o20ObservedRoleWordInvariant nameEq keyEq selected (o19ObserveAttachedBody nameEq selected trace only) roles installed
 
 ||| Split complete role certificates at a supplied ACTUAL trace cut. Both
 ||| segment certificates are produced by structural head/tail induction.

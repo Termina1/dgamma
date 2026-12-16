@@ -20,9 +20,9 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-||| Actual finite operational descent to a checked blocked choice. Each
+||| Actual finite literal-name descent to a checked blocked choice. Each
 ||| recursive tail is on the SAME produced O19 trace/blocks/full bundle/unique.
-||| Blocked is deliberately NOT named canonical: completeness is still owed.
+||| The actor-only check can block this search without ruling out a renamed step.
 public export
 data O20OperationalDescent :
   (name, key, world, error : Type) -> (value : key -> Type) ->
@@ -243,10 +243,9 @@ o20DescentStoppedPermutation nameEq keyEq protocol sourceOrder goalOrder goalUni
     (o20DescentStoppedPermutation nameEq keyEq protocol (chosenTargetOrder (orientedChoice (progressChoice progress))) goalOrder goalUnique
       (blockSwapTrace (progressStep progress)) (blockSwapBlocks (progressStep progress)) (blockSwapPremises (progressStep progress)) (progressUnique progress) rest)
 
-||| Full no-oracle operational SEARCH result. Selection, actual O19 replay,
-||| reached reselection, measure termination and final certificate are proved.
-||| The missing theorem is that this blocked order equals the fixed goal under
-||| the accepted canonical hypotheses; this function does NOT assert that.
+||| Literal-name operational search, with actual O19 replay, reached
+||| reselection, measure termination and a final certificate. Stopping does
+||| not imply the goal order; the roster check may reject a reached trace.
 export
 0 o20RunOperationalSearch :
   {name, key, world, error : Type} -> {value : key -> Type} ->

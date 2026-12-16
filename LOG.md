@@ -32,3 +32,6 @@ PROVED canonicalSchedulesConvergeSpike: composes the licensed local diamonds and
 
 PROVED sortClosingFreeTraceSpike: ranked local progress yields a total checked sort, transporting replay, endpoint, input placement, and registration accounting; strategy production is not proved.
 PROVED replayedCanonicalToOriginalEndpointSpike: compose original effects and controls through canonical replay, using exact discarded-generation certificates for vestigial omissions and explicit birth metadata alignment for childful pairs.
+PROVED o20SelectOperationalProgress: every selected literal-name step passes the actual actor-only roster check and reuses the same O19 replay for reached uniqueness and inversion decrease.
+PROVED o20StoppedOrderEqualsGoalZeroGap: a stopped reference search is at its goal if the stopped roster passes the actor-only check and its target inversions have zero physical gap.
+PROVED o20NoGeneratedFromActorBirth and o20ActorRoleWordInvariant: both inspect full native bodies, retaining attached orchestration without mistaking root births for child registrations or controls for activation roles.
