@@ -57,3 +57,4 @@ PROVED openNotAdjacent71 and lateRootCrossingRemovalBlocked: the actual Thm. 73 
 PROVED openSupportOrder and repairedOpenReaches: the original checked trace has sole support episode 0 and reaches the exact endpoint with no withdrawals under a guard-preserving rather than root-first policy; canonical Part (2) is vacuous on this input, not a second counterexample.
 PROVED nativeActiveEpisodePair: accepted support transport yields bilateral actual final Active program/undo spines without any alignment of original discarded fibers.
 PROVED nativeActiveFromRight: authentic right Active lookup implies an actual left Active lookup under the inverse accepted name map without discarded metadata.
+PROVED nativePairedSelectionLength: the chosen retained words for corresponding Active owners have equal length by their common actual component program.
