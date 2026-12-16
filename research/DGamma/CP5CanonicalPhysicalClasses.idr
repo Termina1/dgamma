@@ -9,8 +9,12 @@ import DGamma.CP5CanonicalLifecycleDecode
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalReducedCatalogue
 import DGamma.CP5CanonicalRootProjection
+import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
 import Data.List
+import Data.List.Elem
+import Data.Nat
 import Decidable.Equality
 
 %default total
@@ -361,3 +365,246 @@ export
 decodeRosterByPhysicalClasses ne first rest trace exact = decodeRosterInterleaving ne first rest trace
   (\group => trans (classedFilterCoherent ne group first rest (numberSlots 0 (length (first :: rest))))
     (trans (cong (classWord (classEquality @{ne}) fst group) (classedIDsReadRoster first rest)) (exact group)))
+
+private
+0 birthShape : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (cut : SystemState name key value world error) -> (actor : name) -> (action : Action name key value world error) ->
+  classifyNative ne cut action = birthClass actor ->
+  (parent : name ** component : Component key value world error ** action = OInsert actor (ChildOf parent) component)
+birthShape ne cut actor (OInsert _ Root _) exact = void (successorNotZero (sym (cong fst exact)))
+birthShape ne cut actor (OInsert child (ChildOf parent) component) exact =
+  (parent ** component ** cong (\n => OInsert n (ChildOf parent) component) (justInjective (cong snd exact)))
+birthShape {name} {key} {world} {error} {value} ne cut actor (ORetire other) exact =
+  inspect (rootCommand ne cut (the (Action name key value world error) (ORetire other))) Refl exact
+  where
+    0 inspect : (seen : Bool) -> rootCommand ne cut (the (Action name key value world error) (ORetire other)) = seen ->
+      classifyNative ne cut (the (Action name key value world error) (ORetire other)) = birthClass actor ->
+      (parent : name ** component : Component key value world error ** ORetire other = OInsert actor (ChildOf parent) component)
+    inspect True root same = void (successorNotZero (sym (cong fst (trans (sym (rewrite root in Refl)) same))))
+    inspect False root same = void (notTwoOne (cong fst (trans (sym (rewrite root in Refl)) same)))
+      where
+        0 notTwoOne : Not (the Nat 2 = 1)
+        notTwoOne Refl impossible
+birthShape {name} {key} {world} {error} {value} ne cut actor (ORemove other) exact =
+  inspect (rootCommand ne cut (the (Action name key value world error) (ORemove other))) Refl exact
+  where
+    0 inspect : (seen : Bool) -> rootCommand ne cut (the (Action name key value world error) (ORemove other)) = seen ->
+      classifyNative ne cut (the (Action name key value world error) (ORemove other)) = birthClass actor ->
+      (parent : name ** component : Component key value world error ** ORemove other = OInsert actor (ChildOf parent) component)
+    inspect True root same = void (successorNotZero (sym (cong fst (trans (sym (rewrite root in Refl)) same))))
+    inspect False root same = void (disjoint (cong fst (trans (sym (rewrite root in Refl)) same)))
+      where
+        0 disjoint : Not (the Nat 3 = 1)
+        disjoint Refl impossible
+birthShape ne cut actor (LBegin _) same = void (lifeNotBirth (cong fst same))
+  where
+    0 lifeNotBirth : Not (the Nat 4 = 1)
+    lifeNotBirth Refl impossible
+birthShape ne cut actor (LAdvance _) same = void (lifeNotBirth (cong fst same))
+  where
+    0 lifeNotBirth : Not (the Nat 4 = 1)
+    lifeNotBirth Refl impossible
+birthShape ne cut actor (LDivert _) same = void (lifeNotBirth (cong fst same))
+  where
+    0 lifeNotBirth : Not (the Nat 4 = 1)
+    lifeNotBirth Refl impossible
+birthShape ne cut actor (LLeave _) same = void (lifeNotBirth (cong fst same))
+  where
+    0 lifeNotBirth : Not (the Nat 4 = 1)
+    lifeNotBirth Refl impossible
+birthShape ne cut actor (LUnload _) same = void (lifeNotBirth (cong fst same))
+  where
+    0 lifeNotBirth : Not (the Nat 4 = 1)
+    lifeNotBirth Refl impossible
+
+private
+0 prefixGeneratedBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, end : SystemState name key value world error} -> {tail : Transitions cut end} ->
+  {actor, parent : name} -> {component : Component key value world error} ->
+  (step : Transition first cut) -> LocatedGeneratedRegistration actor parent component tail ->
+  LocatedGeneratedRegistration actor parent component (MoreTransitions step tail)
+prefixGeneratedBirth step (MkLocatedGeneratedRegistration before afterState history insert rest label exact) =
+  MkLocatedGeneratedRegistration before afterState (MoreTransitions step history) insert rest label (cong (MoreTransitions step) exact)
+
+private
+0 classIncludedReflects : {name, a : Type} -> (ne : DecEq name) -> (classify : a -> DecodeClass name) ->
+  (group : DecodeClass name) -> (item : a) -> classMember (classEquality @{ne}) classify group item = True -> classify item = group
+classIncludedReflects ne classify group item flag with (decEq @{classEquality @{ne}} (classify item) group)
+  classIncludedReflects ne classify group item flag | Yes exact = exact
+  classIncludedReflects ne classify group item Refl | No _ impossible
+
+private
+0 nativeBirthClassMember : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (actor : name) -> {first, end : SystemState name key value world error} ->
+  (trace : Transitions first end) -> {row : (DecodeClass name, Action name key value world error)} ->
+  Elem row (classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne trace)) ->
+  (parent : name ** component : Component key value world error **
+    (LocatedGeneratedRegistration actor parent component trace, row = (birthClass actor, OInsert actor (ChildOf parent) component)))
+nativeBirthClassMember ne actor NoTransitions none = void (uninhabited none)
+nativeBirthClassMember {name} {key} {world} {error} {value} ne actor (MoreTransitions {first} step rest) {row} member =
+  observe (classMember (classEquality @{ne}) fst (birthClass actor) (classifyNative ne first (transitionAction step), transitionAction step)) Refl member
+  where
+    0 move : (parent : name ** component : Component key value world error **
+      (LocatedGeneratedRegistration actor parent component rest, row = (birthClass actor, OInsert actor (ChildOf parent) component))) ->
+      (parent : name ** component : Component key value world error **
+      (LocatedGeneratedRegistration actor parent component (MoreTransitions step rest), row = (birthClass actor, OInsert actor (ChildOf parent) component)))
+    move (parent ** component ** (birth, exact)) = (parent ** component ** (prefixGeneratedBirth step birth, exact))
+
+    0 atHead : {head : (DecodeClass name, Action name key value world error)} ->
+      head = (classifyNative ne first (transitionAction step), transitionAction step) ->
+      classifyNative ne first (transitionAction step) = birthClass actor ->
+      (parent : name ** component : Component key value world error **
+      (LocatedGeneratedRegistration actor parent component (MoreTransitions step rest), head = (birthClass actor, OInsert actor (ChildOf parent) component)))
+    atHead stepRow same = case birthShape ne first actor (transitionAction step) same of
+      (parent ** component ** label) => (parent ** component ** (MkLocatedGeneratedRegistration first _ NoTransitions step rest label Refl,
+        trans stepRow (cong2 (,) same label)))
+
+    0 observe : (kept : Bool) -> classMember (classEquality @{ne}) fst (birthClass actor)
+        (classifyNative ne first (transitionAction step), transitionAction step) = kept ->
+      Elem row (classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne (MoreTransitions step rest))) ->
+      (parent : name ** component : Component key value world error **
+      (LocatedGeneratedRegistration actor parent component (MoreTransitions step rest), row = (birthClass actor, OInsert actor (ChildOf parent) component)))
+    observe False no found = move (nativeBirthClassMember ne actor rest (replace {p = Elem row} (skip no) found))
+      where
+        0 skip : classMember (classEquality @{ne}) fst (birthClass actor) (classifyNative ne first (transitionAction step), transitionAction step) = False ->
+          classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne (MoreTransitions step rest)) =
+          classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne rest)
+        skip omitted = rewrite omitted in Refl
+    observe True yes found = checkHere (replace {p = Elem row} (keep yes) found)
+      where
+        0 keep : classMember (classEquality @{ne}) fst (birthClass actor) (classifyNative ne first (transitionAction step), transitionAction step) = True ->
+          classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne (MoreTransitions step rest)) =
+          (classifyNative ne first (transitionAction step), transitionAction step) :: classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne rest)
+        keep included = rewrite included in Refl
+
+        0 checkHere : {picked : (DecodeClass name, Action name key value world error)} -> Elem picked
+          ((classifyNative ne first (transitionAction step), transitionAction step) ::
+            classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne rest)) ->
+          (parent : name ** component : Component key value world error **
+          (LocatedGeneratedRegistration actor parent component (MoreTransitions step rest), picked = (birthClass actor, OInsert actor (ChildOf parent) component)))
+        checkHere Here = atHead Refl (classIncludedReflects ne fst (birthClass actor)
+          (classifyNative ne first (transitionAction step), transitionAction step) yes)
+        checkHere (There later) = case nativeBirthClassMember ne actor rest later of
+          (parent ** component ** (birth, exact)) => (parent ** component ** (prefixGeneratedBirth step birth, exact))
+
+private
+0 prefixLocated : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, end : SystemState name key value world error} -> {tail : Transitions cut end} ->
+  {action : Action name key value world error} -> (step : Transition first cut) -> LocatedActionOccurrence action tail ->
+  LocatedActionOccurrence action (MoreTransitions step tail)
+prefixLocated step (MkLocatedActionOccurrence before afterState history picked rest label exact) =
+  MkLocatedActionOccurrence before afterState (MoreTransitions step history) picked rest label (cong (MoreTransitions step) exact)
+
+private
+0 prefixLocatedOrdinal : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, end : SystemState name key value world error} -> {tail : Transitions cut end} ->
+  {action : Action name key value world error} -> (step : Transition first cut) -> (found : LocatedActionOccurrence action tail) ->
+  locatedActionOrdinal (prefixLocated step found) = S (locatedActionOrdinal found)
+prefixLocatedOrdinal step (MkLocatedActionOccurrence _ _ _ _ _ _ _) = Refl
+
+private
+0 tailUniqueBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {first, cut, end : SystemState name key value world error} ->
+  (step : Transition first cut) -> {tail : Transitions cut end} ->
+  UniqueRawNameInsertions name key world error value ne ke (MoreTransitions step tail) ->
+  UniqueRawNameInsertions name key world error value ne ke tail
+tailUniqueBirths step unique = MkUniqueRawNameInsertions (\actor, p, q, l, r, a, b =>
+  injective (trans (sym (prefixLocatedOrdinal step a))
+    (trans (uniqueInsertionPosition unique actor p q l r (prefixLocated step a) (prefixLocated step b)) (prefixLocatedOrdinal step b))))
+
+||| A complete generated-birth class is either empty or exactly its single
+||| checked physical birth, regardless of component equality decidability.
+export
+0 nativeBirthClassCensus : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> (actor : name) -> {first, end : SystemState name key value world error} ->
+  (trace : Transitions first end) -> UniqueRawNameInsertions name key world error value ne ke trace ->
+  Either (classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne trace) = [])
+    (parent : name ** component : Component key value world error **
+      (LocatedGeneratedRegistration actor parent component trace,
+       classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne trace) = [(birthClass actor, OInsert actor (ChildOf parent) component)]))
+nativeBirthClassCensus ne actor NoTransitions unique = Left Refl
+nativeBirthClassCensus {name} {key} {world} {error} {value} ne actor (MoreTransitions {first} step rest) unique =
+  observe (classMember (classEquality @{ne}) fst (birthClass actor) (classifyNative ne first (transitionAction step), transitionAction step)) Refl
+  where
+    0 tailEmpty : (parent : name) -> (component : Component key value world error) ->
+      transitionAction step = OInsert actor (ChildOf parent) component ->
+      (rows : List (DecodeClass name, Action name key value world error)) ->
+      classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne rest) = rows ->
+      classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne rest) = []
+    tailEmpty parent component atHead [] exact = exact
+    tailEmpty parent component atHead (head :: tail) exact =
+      case nativeBirthClassMember ne actor rest (replace {p = Elem head} (sym exact) Here) of
+        (p ** c ** (alsoBorn, _)) => void (successorNotZero
+          (trans (sym (prefixLocatedOrdinal step (generatedRegistrationActionOccurrence alsoBorn)))
+            (uniqueInsertionPosition unique actor (ChildOf p) (ChildOf parent) c component
+              (prefixLocated step (generatedRegistrationActionOccurrence alsoBorn))
+              (MkLocatedActionOccurrence first _ NoTransitions step rest atHead Refl))))
+
+    0 observe : (kept : Bool) -> classMember (classEquality @{ne}) fst (birthClass actor)
+        (classifyNative ne first (transitionAction step), transitionAction step) = kept ->
+      Either (classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne (MoreTransitions step rest)) = [])
+        (parent : name ** component : Component key value world error **
+          (LocatedGeneratedRegistration actor parent component (MoreTransitions step rest),
+           classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne (MoreTransitions step rest)) =
+            [(birthClass actor, OInsert actor (ChildOf parent) component)]))
+    observe False no = case nativeBirthClassCensus ne actor rest (tailUniqueBirths step unique) of
+      Left absent => Left (rewrite no in absent)
+      Right (parent ** component ** (birth, exact)) =>
+        Right (parent ** component ** (prefixGeneratedBirth step birth, rewrite no in exact))
+    observe True yes = case birthShape ne first actor (transitionAction step)
+        (classIncludedReflects ne fst (birthClass actor) (classifyNative ne first (transitionAction step), transitionAction step) yes) of
+      (parent ** component ** atHead) =>
+        Right (parent ** component ** (MkLocatedGeneratedRegistration first _ NoTransitions step rest atHead Refl,
+          rewrite yes in cong2 (::)
+            (cong2 (,) (classIncludedReflects ne fst (birthClass actor) (classifyNative ne first (transitionAction step), transitionAction step) yes) atHead)
+            (tailEmpty parent component atHead _ Refl)))
+
+private
+0 retainClassTail : {g, a : Type} -> (eq : DecEq g) -> (classify : a -> g) -> (group : g) ->
+  (head : a) -> (tail : List a) -> {item : a} -> Elem item (classWord eq classify group tail) ->
+  Elem item (classWord eq classify group (head :: tail))
+retainClassTail eq classify group head tail present with (classMember eq classify group head)
+  retainClassTail eq classify group head tail present | False = present
+  retainClassTail eq classify group head tail present | True = There present
+
+||| Conversely a checked located birth really consumes its generated-birth
+||| class slot. This proof visits the supplied physical prefix, not a search
+||| by component label or a presumed equality of birth provenance.
+export
+0 locatedInNativeBirthClass : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  {actor, parent : name} -> {component : Component key value world error} ->
+  LocatedGeneratedRegistration actor parent component trace ->
+  Elem (birthClass actor, OInsert actor (ChildOf parent) component)
+    (classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne trace))
+locatedInNativeBirthClass {name} {key} {world} {error} {value} ne {trace} {actor} {parent} {component}
+    (MkLocatedGeneratedRegistration before afterState history insert rest label exact) =
+  replace {p = \run => Elem (birthClass actor, OInsert actor (ChildOf parent) component)
+    (classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne run))} exact (through history)
+  where
+    0 through : {start : SystemState name key value world error} -> (prior : Transitions start before) ->
+      Elem (birthClass actor, OInsert actor (ChildOf parent) component)
+        (classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne (appendTransitions prior (MoreTransitions insert rest))))
+    through NoTransitions = rewrite label in
+      rewrite classIncluded ne fst (birthClass actor) (birthClass actor, OInsert actor (ChildOf parent) component) Refl in Here
+    through (MoreTransitions {first} step later) = retainClassTail (classEquality @{ne}) fst (birthClass actor)
+      (classifyNative ne first (transitionAction step), transitionAction step)
+      (classedNativeWord ne (appendTransitions later (MoreTransitions insert rest))) (through later)
+
+||| Read the exact native class from a real unique generated birth.
+export
+0 nativeBirthClassFromLocated : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {first, end : SystemState name key value world error} ->
+  (trace : Transitions first end) -> UniqueRawNameInsertions name key world error value ne ke trace ->
+  {actor, parent : name} -> {component : Component key value world error} ->
+  LocatedGeneratedRegistration actor parent component trace ->
+  classWord (classEquality @{ne}) fst (birthClass actor) (classedNativeWord ne trace) = [(birthClass actor, OInsert actor (ChildOf parent) component)]
+nativeBirthClassFromLocated {name} {key} {world} {error} {value} ne trace unique {actor} {parent} {component} birth =
+  case nativeBirthClassCensus ne actor trace unique of
+    Left empty => void (uninhabited (replace {p = Elem (birthClass actor, OInsert actor (ChildOf parent) component)} empty (locatedInNativeBirthClass ne birth)))
+    Right (p ** c ** (_, exact)) => trans exact (one (replace {p = Elem (birthClass actor, OInsert actor (ChildOf parent) component)} exact
+      (locatedInNativeBirthClass ne birth)))
+  where
+    0 one : {a : Type} -> {x, y : a} -> Elem x [y] -> [y] = [x]
+    one Here = Refl
+    one (There none) = void (uninhabited none)
