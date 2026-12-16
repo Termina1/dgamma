@@ -101,3 +101,4 @@ PROVED nativeTheorem73Part2LeafPrunedOriginals: directly returns renamed ≃ on 
 PROVED reductionPruningActorStamp: each physical prune action has the authentic current stamp in the same reduction history under native raw freshness; each selected original resident is physically pruned once, and absent names are never deleted.
 
 PROVED reorderedInversion: two checked 16-edge nested-closing tapes with identical action words up to one adjacent transposition place actor 2 L-Unload and actor 0 L-Divert in opposite physical orders.
+PROVED reorderedDiscipline and reorderedIndependent: both inverted tapes carry actual ranked registration yields, timely generated retirements, native effect commutation and iterator-outcome stability.
