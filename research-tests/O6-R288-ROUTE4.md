@@ -1,0 +1,10 @@
+# R288 — Option 4 research boundary
+
+| Surface | Checked R288 contribution | Boundary |
+|---|---|---|
+| Actual local stop | `r288IdentityTerminalReadback` retains the R286 observation and exact charged local residue. `R288TerminalReadback` analyzes that very value, at its own dependent right hit. | No flattening, no changed dispatchers, no `r285TryPhysical` branch equation. A01 exhausted; B unstarted. |
+| Actual inner call | For authentic original control and actual owned-paper right hit, `r288IdentityControlInner` and C06 give the original inner dispatcher's returned seal, with actual contact and guards. | The outer stopped value is not replaced or contradicted. No extra successful hop is charged. |
+| Original roster | `r288IdentityPaperRoster` gives an owned paper activation in the original block at every spent prefix ordinal. `r288RightGuardFromRoster` eliminates the strict-body orchestration arm of the **right guard** under a supplied original strict-body roster and at a supplied exact hit. | Does not eliminate the outer veto or guarantee a hit. No unconditional first obstruction, full scope, or all-cursor admission. |
+| Future design | Raw `FUTURE-FEASIBILITY.md`: a by-construction producer carrying the exact inner observation could hypothetically project to the same R285 signature. Direct current consumers mostly store or consume observations; preserving their dependent behavior requires a checked prototype and separately gated reverse-closure D. | Design only. No new dispatcher, old-body edit, semantic equivalence, or presumed client compatibility. |
+
+No Option 1 or frozen adoption. Under the Dec 11 owner delegation (“не надо ничего мне присылать никакого диффа”), research migration remains a later house gate: genuine intended-domain replacement, migrated or twinned consumers, FULL validation of both real closures, independent ACCEPT/no P1, unchanged/reduced census and house rebaseline. None took place here; production and every protected body stayed byte-identical.
