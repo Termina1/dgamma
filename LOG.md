@@ -21,3 +21,4 @@ DEAD-END elaborating big fixture certificates against computed runNative (elabor
 DEAD-END A15 two-path append equality via CP5O20OccurrenceStampedHistorySpike projections (opacity around l.218/241).
 DEAD-END pushing the 64-elementary-crossing decomposition through renaming (intermediate crossed pairs would need Remove<->Insert or a free ServiceA key): swap whole blocks instead.
 PROVED selectSupportedCanonicalPermutation: the two accepted enumerations are joined by fixed-goal transpositions of incomparable actors in the common supported reference (Thm 73 proof, lines 2363–2365); native realization is not part of this proof.
+PROVED o20RebaseWellFormedCut: a well-formed source runtime relation rebases across bijections agreeing only on present names; present parent/provider references and absent tables/controls require no additional assumptions (Def. 58; Lemma 56 lines 1763–1775).
