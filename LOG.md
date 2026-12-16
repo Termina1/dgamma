@@ -174,3 +174,5 @@ PROVED nativeCandidateInputRows: physical root, retained-birth, and control-row 
 PROVED extendCandidateBirthPairs: a finite pair list with unique raw owner columns extends to simultaneous Lemma-56 raw and physical generation bijections, coherent at every covered native birth.
 PROVED nativeCandidateOtherEndpoint: after proving the selected candidate only in the right reference namespace, order-free Part (2) transports exact original effects and certified pruned controls to the left source at the composite Lemma-56 map.
 PROVED candidateIDPeer and candidateUniqueFromIDs: identical numbered literal labels locate paired native occurrences by physical site, independently of chronology; distinct output IDs transport source raw insertion uniqueness.
+PROVED literalSiteReplayFromIDs: one finite Lemma-56 permutation of physical ordinals maps every paired native slot; generated stamps retain raw names and move the physical ordinal only.
+PROVED candidateGeneratedPairedFromSites and candidateRootBirthsFromSites: checked control and root input peers yield order-free A9 and historical root coupling from the ordinal permutation and native raw uniqueness.

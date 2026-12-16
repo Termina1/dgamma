@@ -30,19 +30,19 @@ private
 readIDFromWord label [] WordEnd site = Refl
 readIDFromWord label (head :: rest) (WordStep (label head) tag checked tail aligned) Z = Refl
 readIDFromWord label (head :: rest) (WordStep (label head) tag checked tail aligned) (S site) = readIDFromWord label rest aligned site
-private
+export
 0 readIDMember : (ids : List Nat) -> (site : Nat) -> {id : Nat} -> idAtSite ids site = Just id -> Elem id ids
 readIDMember [] site Refl impossible
 readIDMember (id :: _) Z Refl = Here
 readIDMember (_ :: tail) (S site) found = There (readIDMember tail site found)
 
-private
+export
 0 selectIDSite : (ids : List Nat) -> {id : Nat} -> Elem id ids -> (site : Nat ** idAtSite ids site = Just id)
 selectIDSite (_ :: _) Here = (Z ** Refl)
 selectIDSite (_ :: tail) (There member) = case selectIDSite tail member of
   (site ** found) => (S site ** found)
 
-private
+export
 0 sameIDSite : (ids : List Nat) -> UniqueKeys ids -> (x, y : Nat) -> {id : Nat} ->
   idAtSite ids x = Just id -> idAtSite ids y = Just id -> x = y
 sameIDSite [] UniqueNil x y Refl _ impossible
