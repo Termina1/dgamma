@@ -32,6 +32,9 @@ import DGamma.CP5L3R63ReadQuietLetter
 import DGamma.CP5L3R65Cursor
 import DGamma.CP5L3R65PeelLedger
 import DGamma.CP5L3R62PartitionWord
+import DGamma.CP5L3R65FinishCursor
+import DGamma.CP5L3R65HeadPeelBound
+import Data.Nat
 
 %default total
 %unbound_implicits off
@@ -181,3 +184,28 @@ nativeEmptyLeft {name} {nameEq} {keyEq} {endL} {tapeL} {tapeR} inputs cap {origi
         count beforeL beforeR row = l3r65MemberPositive member
           (sym (nativePairedSelectionLength cap actor {row} (nativeActiveEpisodePair inputs (nativeMatched cap) (nativeLeftUnique cap)
             (nativeRightUnique cap) (nativeLeftReplay cap) (nativeRightReplay cap) actor row) inventoryL inventoryR beforeL beforeR))
+%unbound_implicits off
+
+||| Iterate genuine bilateral peels by a structural bound on the left
+||| residual length. Zero left letters force simultaneous exhaustion.
+0 nativeFoldCommon :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {tapeL : Transitions initial endL} -> {tapeR : Transitions initial endR} ->
+  (fuel : Nat) -> (inputs : SameOrchestrationModuloGenerated nameEq keyEq tapeL tapeR) -> {protocol : RegistrationProtocol key value world error} -> NativeEpisodeInputs protocol inputs ->
+  {originalL, remainingL : List (L3R61Forward tapeL)} -> {originalR, remainingR : List (L3R61Forward tapeR)} ->
+  L3R62Inventory nameEq keyEq tapeL tapeL originalL -> L3R62Inventory nameEq keyEq tapeR tapeR originalR ->
+  L3R65Cursor nameEq keyEq (currentNameBijection (endpointRenaming inputs)) originalL originalR remainingL remainingR ->
+  LTE (length remainingL) fuel ->
+  L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
+    (projectEffectState @{nameEq} endL) (projectEffectState @{nameEq} endR)
+nativeFoldCommon {nameEq} {keyEq} _ inputs cap {originalL} {remainingL = []} {originalR} inventoryL inventoryR cursor _ =
+  l3r65FinishCursor (currentNameBijection (endpointRenaming inputs))
+    (replace {p = L3R65Cursor nameEq keyEq (currentNameBijection (endpointRenaming inputs)) originalL originalR []}
+      (nativeEmptyLeft inputs cap inventoryL inventoryR (cursorLedger cursor)) cursor)
+nativeFoldCommon Z _ _ {remainingL = _ :: _} _ _ _ LTEZero impossible
+nativeFoldCommon (S fuel) inputs cap {remainingL = head :: _} inventoryL inventoryR cursor (LTESucc bound) =
+  case nativeGroupHead inputs cap head inventoryL inventoryR cursor of
+    (_ ** _ ** _ ** _ ** (partL, _, _, _, next)) =>
+      nativeFoldCommon fuel inputs cap inventoryL inventoryR next (transitive (l3r65HeadPeelBound partL) bound)
