@@ -164,3 +164,4 @@ PROVED checkNativeCommonCandidate: a successful joint search in the actual commo
 
 PROVED licensedPairNormalFormInputs: the actual R214/R220 originals derive both full replay bundles and preserve raw uniqueness and order-free current-generation A9 at their accepted input map.
 PROVED licensedPairSupportOrder: both actual eighteen-edge endpoints compute support [4,0], retaining the same support tie order despite opposite activation chronology.
+PROVED licensedPairNormalPlan: the two root reservations can be checked as early native loops, then each ranked parent admits its child birth/retire/remove between Begin and Finish, with exactly the original AB endpoint.
