@@ -61,6 +61,28 @@ noBeginAcrossParentSpan (L3R22SpanExtend edge rest clear gap) quiet =
   noBeginAcrossParentSpan gap (StepNoBegin (\isBegin => clear
     (replace {p = L3R22ParentBoundary _} (sym isBegin) L3R22BoundaryBegin)) quiet)
 
+export
+0 retainedPostBirthInstalled : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {first, end : SystemState name key value world error} -> {trace : Transitions first end} ->
+  AlignedTransitions name key world error value ne ke trace -> RegistrationDiscipline protocol ne trace ->
+  {event : RegistrationEvent name key world error value} ->
+  (cut : L3R22RetainedCut ne trace event) -> InstalledTrace name key world error value ne ke (eventParent event) (MoreTransitions (birthEdge cut) (postBirthTape cut))
+retainedPostBirthInstalled {name} {key} {world} {error} {value} ne ke protocol aligned discipline {event} cut =
+  case l3r22ReadLivePrefix (retainedPrefix cut) of
+    (prior ** (split, _, _)) => o19InstalledNoUnloadTrace ne ke (eventParent event) (MoreTransitions (birthEdge cut) (postBirthTape cut))
+        (snd (alignedAppendSplit prior (MoreTransitions (birthEdge cut) (postBirthTape cut))
+          (replace {p = AlignedTransitions name key world error value ne ke} (sym split) aligned)))
+        (NoParentUnloadStep (birthEdge cut) (postBirthTape cut) (notUnload (birthAction cut))
+          (survivingParentEpisodeOpen (retainedAtCut cut)))
+        (o20ParentInstalledAtRegistrationCut name key world error value protocol ne prior (birthEdge cut) (postBirthTape cut)
+          (eventChild event) (eventParent event) (eventComponent event) (birthAction cut)
+          (replace {p = RegistrationDiscipline protocol ne} (sym split) discipline))
+  where
+    0 notUnload : {action : Action name key value world error} ->
+      action = OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event) -> Not (action = LUnload (eventParent event))
+    notUnload Refl Refl impossible
+
 private
 0 retainedPostBirthNoBegin : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
@@ -68,21 +90,8 @@ private
   AlignedTransitions name key world error value ne ke trace -> RegistrationDiscipline protocol ne trace ->
   {event : RegistrationEvent name key world error value} ->
   (cut : L3R22RetainedCut ne trace event) -> NoOwnerBegin (eventParent event) (MoreTransitions (birthEdge cut) (postBirthTape cut))
-retainedPostBirthNoBegin {name} {key} {world} {error} {value} ne ke protocol aligned discipline {event} cut =
-  case l3r22ReadLivePrefix (retainedPrefix cut) of
-    (prior ** (split, _, _)) => installedNoOwnerBegin ne ke (eventParent event)
-      (o19InstalledNoUnloadTrace ne ke (eventParent event) (MoreTransitions (birthEdge cut) (postBirthTape cut))
-        (snd (alignedAppendSplit prior (MoreTransitions (birthEdge cut) (postBirthTape cut))
-          (replace {p = AlignedTransitions name key world error value ne ke} (sym split) aligned)))
-        (NoParentUnloadStep (birthEdge cut) (postBirthTape cut) (notUnload (birthAction cut))
-          (survivingParentEpisodeOpen (retainedAtCut cut)))
-        (o20ParentInstalledAtRegistrationCut name key world error value protocol ne prior (birthEdge cut) (postBirthTape cut)
-          (eventChild event) (eventParent event) (eventComponent event) (birthAction cut)
-          (replace {p = RegistrationDiscipline protocol ne} (sym split) discipline)))
-  where
-    0 notUnload : {action : Action name key value world error} ->
-      action = OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event) -> Not (action = LUnload (eventParent event))
-    notUnload Refl Refl impossible
+retainedPostBirthNoBegin ne ke protocol aligned discipline {event} cut = installedNoOwnerBegin ne ke (eventParent event)
+  (retainedPostBirthInstalled ne ke protocol aligned discipline cut)
 
 private
 0 ownBeginAt : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->

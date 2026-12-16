@@ -165,7 +165,7 @@ bilateralReducedControlWord {name} {key} {world} {error} {value} ne ke protocol 
         (trans (tapeBirthMapped map (eventChildGeneration source) (Right (stampOccurs ps)))
           (trans (cong generationName (matchedChildGeneration paired)) (eventStampOwnsChild (rightChronologyScan births) target pt))))
 
-private
+export
 0 activeOriginInAddressDomain : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
   {initial, final : SystemState name key value world error} -> (original : Transitions initial final) ->

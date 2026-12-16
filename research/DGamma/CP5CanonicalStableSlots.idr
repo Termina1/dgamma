@@ -38,7 +38,7 @@ optionalAddress : Maybe BirthAddress -> List Nat
 optionalAddress Nothing = [0]
 optionalAddress (Just address) = let path = pathOfAddress address in S (length path) :: path
 
-private
+public export
 rankAtName : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> RegistrationProtocol key value world error -> SystemState name key value world error -> name -> Nat
 rankAtName {name} {key} {world} {error} {value} ne protocol end actor =

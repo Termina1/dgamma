@@ -179,7 +179,7 @@ data WordCheckSearch : (rank : Nat -> Nat) -> (valid : List Nat -> Type) ->
   FoundLeastWord : {rank : Nat -> Nat} -> {valid : List Nat -> Type} -> {check : (ids : List Nat) -> Maybe (valid ids)} ->
     {attempts : List (List Nat)} -> LeastCheckedWord rank valid check attempts -> WordCheckSearch rank valid check attempts
 
-private
+export
 0 leastChecked : (rank : Nat -> Nat) -> (valid : List Nat -> Type) -> (check : (ids : List Nat) -> Maybe (valid ids)) ->
   (attempts : List (List Nat)) -> WordCheckSearch rank valid check attempts
 leastChecked rank valid check [] = NoCheckedWord (\_, member, _ => void (uninhabited member))

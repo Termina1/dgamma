@@ -195,7 +195,7 @@ unpackAddressMember (_ :: xs) (There later) = case unpackAddressMember xs later 
   Left inLeft => Left (There inLeft)
   Right inRight => Right inRight
 
-private
+export
 0 nameStampExact : {name : Type} -> (ne : DecEq name) -> (roots : List (RegistrationGeneration name)) ->
   ((a, b : RegistrationGeneration name) -> Elem a roots -> Elem b roots -> generationName a = generationName b -> a = b) ->
   (stamp : RegistrationGeneration name) -> Elem stamp roots -> nameStamp ne (generationName stamp) roots = Just stamp

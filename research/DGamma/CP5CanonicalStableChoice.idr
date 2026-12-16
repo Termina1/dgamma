@@ -87,7 +87,7 @@ private
 injectiveHere keys {x} {y} px py equal = trans (sym (decodesID keys x px))
   (trans (cong decode equal) (decodesID keys y py))
 
-private
+export
 0 uniqueMapped : (roster : List Nat) -> (encode, decode : Nat -> Nat) ->
   StableIDPresentation roster encode decode -> UniqueKeys roster -> UniqueKeys (map encode roster)
 uniqueMapped [] encode decode keys UniqueNil = UniqueNil
@@ -138,7 +138,7 @@ lexOnStableIDs keys left right (SamePriorityHead later) = SamePriorityHead
 lexOnStableIDs keys left right (BetterPriorityHead distinct earlier) = BetterPriorityHead
   (\equal => distinct (injectiveHere keys (left _ Here) (right _ Here) equal)) (preferStableIDs earlier)
 
-private
+export
 0 liftSelectedToStableIDs : {valid : List Nat -> Type} -> {check : (ids : List Nat) -> Maybe (valid ids)} ->
   (roster : List Nat) -> (encode, decode : Nat -> Nat) -> StableIDPresentation roster encode decode ->
   (original : LeastCheckedWord encode valid check (allOccurrenceOrders roster)) ->

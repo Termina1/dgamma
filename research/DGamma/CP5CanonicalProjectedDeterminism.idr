@@ -164,7 +164,7 @@ public export
   StableNativeCommonCandidate ne ke protocol initial slots keys -> List Nat
 projectedStableDomain {slots} {keys} _ = map (stableSlotPriority keys) (numberSlots 0 (length slots))
 
-private
+export
 0 stableIDWitness : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} -> {keys : List (List Nat)} ->

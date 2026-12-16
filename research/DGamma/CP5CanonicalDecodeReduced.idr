@@ -36,7 +36,7 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-private
+public export
 data ValidClass : {name : Type} -> DecodeClass name -> Type where
   RootInputClass : {name : Type} -> ValidClass (rootClass {name})
   ChildBirthClass : {name : Type} -> (actor : name) -> ValidClass (birthClass actor)
@@ -44,7 +44,7 @@ data ValidClass : {name : Type} -> DecodeClass name -> Type where
   ChildRemoveClass : {name : Type} -> (actor : name) -> ValidClass (controlClass True actor)
   EpisodeActorClass : {name : Type} -> (actor : name) -> ValidClass (activationClass actor)
 
-private
+export
 0 classDecision : {name : Type} -> (group : DecodeClass name) -> Dec (ValidClass group)
 classDecision (0, Nothing) = Yes RootInputClass
 classDecision (1, Just actor) = Yes (ChildBirthClass actor)
@@ -98,7 +98,7 @@ nativeClassValid ne cut (LDivert actor) = EpisodeActorClass actor
 nativeClassValid ne cut (LLeave actor) = EpisodeActorClass actor
 nativeClassValid ne cut (LUnload actor) = EpisodeActorClass actor
 
-private
+export
 0 dropInvalidNativeClass : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
   (group : DecodeClass name) -> Not (ValidClass group) -> classWord (classEquality @{ne}) fst group (classedNativeWord ne trace) = []
