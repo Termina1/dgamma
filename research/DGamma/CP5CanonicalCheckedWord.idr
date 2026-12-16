@@ -143,3 +143,26 @@ licensesByOccurrence protocol WordEnd _ = ()
 licensesByOccurrence {nameEq} {keyEq} protocol (WordStep action tag checked rest evidence) license =
   (license (Fired nameEq keyEq action tag checked) OccursHere,
    licensesByOccurrence protocol evidence (\step, later => license step (OccursLater later)))
+
+public export
+wordActionAt : Nat -> List (Action name key value world error) -> Maybe (Action name key value world error)
+wordActionAt _ [] = Nothing
+wordActionAt Z (action :: _) = Just action
+wordActionAt (S next) (_ :: tail) = wordActionAt next tail
+
+public export
+0 wordSourceAt : {name, key, world, error : Type} -> {value : key -> Type} -> {first, end : SystemState name key value world error} -> Nat -> Transitions first end -> SystemState name key value world error
+wordSourceAt {first} _ NoTransitions = first
+wordSourceAt {first} Z (MoreTransitions _ _) = first
+wordSourceAt (S next) (MoreTransitions _ tail) = wordSourceAt next tail
+
+export
+0 locateWordOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end, before, after : SystemState name key value world error} -> {tape : Transitions first end} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {word : List (Action name key value world error)} ->
+  (step : Transition before after) -> OccursIn step tape -> CanonicalWord nameEq keyEq word tape ->
+  (ordinal : Nat ** (wordActionAt ordinal word = Just (transitionAction step), wordSourceAt ordinal tape = before))
+locateWordOccurrence _ OccursHere (WordStep _ _ _ _ _) = (Z ** (Refl, Refl))
+locateWordOccurrence step (OccursLater later) (WordStep _ _ _ _ labels) =
+  case locateWordOccurrence step later labels of
+    (ordinal ** (observed, cut)) => (S ordinal ** (observed, cut))

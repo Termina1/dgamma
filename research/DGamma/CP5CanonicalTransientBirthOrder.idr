@@ -347,3 +347,71 @@ public export
 transientProtocol : RegistrationProtocol Bool (const Unit) Unit Unit
 transientProtocol = leafRegistrationProtocol transientCatalog
 
+
+public export
+0 transientWordEvidence : (packed : Bool) -> CanonicalWord transientNames transientKeys (traceWord packed) (certifiedTrace (transientTape packed))
+transientWordEvidence packed = wordEvidence (transientWordRun packed)
+
+public export
+0 transientCut : Nat -> TransientState
+transientCut at = wordSourceAt at (certifiedTrace (transientTape False))
+
+public export
+0 transientRootFiber : Bool -> Fiber Nat Bool (const Unit) Unit Unit
+transientRootFiber False = MkFiber transientParent Root False emptyOwned
+  (Reloading [parentYield, parentYield] id EmptyView)
+transientRootFiber True = MkFiber transientParent Root False
+  (restrictOwnedPreservingOrder @{transientKeys} emptySpec emptyContext)
+  (Reloading [parentYield] (pushLocalUndo @{transientKeys} emptySpec id id) EmptyView)
+
+private
+0 readTransientFirstYield : lookupFiber @{transientNames} 0 (registry (transientCut 2)) = Just (transientRootFiber False)
+readTransientFirstYield = Refl
+
+private
+0 readTransientSecondYield : lookupFiber @{transientNames} 0 (registry (transientCut 9)) = Just (transientRootFiber True)
+readTransientSecondYield = Refl
+
+private
+0 licenseObservedTransient : (ordinal : Nat) -> Maybe (Action Nat Bool (const Unit) Unit Unit) -> Type
+licenseObservedTransient ordinal Nothing = Unit
+licenseObservedTransient ordinal (Just action) = RegistrationStepProvenance transientProtocol transientNames action (transientCut ordinal)
+
+private
+0 transientLicensesAt : (ordinal : Nat) -> licenseObservedTransient ordinal (wordActionAt ordinal (traceWord False))
+transientLicensesAt 0 = (0 ** Refl)
+transientLicensesAt 1 = ()
+transientLicensesAt 2 = MkParentRegistrationYield (transientRootFiber False) readTransientFirstYield
+  parentYield [parentYield] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
+transientLicensesAt 3 = ()
+transientLicensesAt 4 = ()
+transientLicensesAt 5 = ()
+transientLicensesAt 6 = (1 ** Refl)
+transientLicensesAt 7 = ()
+transientLicensesAt 8 = ()
+transientLicensesAt 9 = MkParentRegistrationYield (transientRootFiber True) readTransientSecondYield
+  parentYield [] (pushLocalUndo @{transientKeys} emptySpec id id) EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
+transientLicensesAt 10 = ()
+transientLicensesAt 11 = ()
+transientLicensesAt 12 = ()
+transientLicensesAt (S (S (S (S (S (S (S (S (S (S (S (S (S _))))))))))))) = ()
+
+private
+0 licenseTransientOccurrence : {before, after : TransientState} -> (step : Transition before after) ->
+  OccursIn step (certifiedTrace (transientTape False)) ->
+  RegistrationStepProvenance transientProtocol transientNames (transitionAction step) before
+licenseTransientOccurrence step occurs = case locateWordOccurrence
+  {first = transientStart} {end = certifiedFinal (transientTape False)} {tape = certifiedTrace (transientTape False)}
+  {word = traceWord False} step occurs (transientWordEvidence False) of
+    (ordinal ** (site, cut)) => transfer ordinal site cut
+  where
+    0 transfer : (ordinal : Nat) -> wordActionAt ordinal (traceWord False) = Just (transitionAction step) ->
+      transientCut ordinal = before -> RegistrationStepProvenance transientProtocol transientNames (transitionAction step) before
+    transfer ordinal site cut = replace
+      {p = RegistrationStepProvenance transientProtocol transientNames (transitionAction step)} cut
+      (replace {p = licenseObservedTransient ordinal} site (transientLicensesAt ordinal))
+
+private
+0 noTransientRecovery : wordNeverRecovers (transientWordEvidence False) = True
+noTransientRecovery = Refl
+
