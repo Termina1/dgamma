@@ -56,3 +56,10 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `rootStampAt` is reducible to the concrete R214/R220 non-vacuity proof, so literal external births supply their real anchors (Lemma 56, lines 1763–1775; Thm. 73(1), lines 2302–2305).
 - `keepRootStamp` is reducible to that anchor readback, which skips non-birth slots without changing the root-input order (Thm. 73(1), lines 2302–2305, 2322–2330).
 - `generationDictionary` is reducible to the finite audit, so the real stable-key calculation compares exact birth stamps rather than assigning a separate concrete priority (Lemma 56, lines 1763–1775; Thm. 73(1), lines 2333–2350).
+- `reverseOrchestrationNames` exposes that the reversed native input witness uses the inverse of the one accepted current-name map, rather than a second choice (Lemma 56, lines 1763–1775).
+- `pairSelectedInAB` runs the stable Part (1) normalizer on the independently built R214-reference roster and its own Lemma 72 reduction (lines 2262–2305, 2333–2350).
+- `pairSelectedInBA` runs the stable Part (1) normalizer on the independently built R220-reference roster and its own Lemma 72 reduction (lines 2262–2305, 2333–2350).
+- `pairSelectedNativeWordAB` identifies the actual R214-reference selected action word by its finite guard/priority audit, using permits recovered from that very selection (Def. 47, lines 1280–1288; Thm. 73(1), lines 2302–2305, 2333–2350).
+- `pairSelectedNativeWordBA` gives the same concrete native action readback on the independently ordered R220-reference roster (Def. 47, lines 1280–1288; Thm. 73(1), lines 2302–2305, 2333–2350).
+- `pairIndependentTapeRenaming` uses one Lemma 56 map derived from their accepted root and retained generation correspondence, including removed children (lines 1763–1775, 2354–2363).
+- `pairIndependentSelectedNativeWords` compares the actual action lists of both selected tapes under that one Lemma 56 map, not an equality of supplied candidate words (lines 1763–1775, 2302–2307).

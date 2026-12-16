@@ -190,3 +190,15 @@ public export
   NativeEpisodeInputs protocol (reverseOrchestrationInputs inputs)
 reverseEpisodeInputs (MkSameOrchestrationModuloGenerated _ _ _ _ _) (MkNativeEpisodeInputs left right freshL freshR controls) =
   MkNativeEpisodeInputs right left freshR freshL (reversePairedControls controls)
+
+||| Reversing the source orientation uses the inverse of the very same
+||| accepted current-name map, rather than choosing a second name map.
+export
+0 reverseOrchestrationNames : {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {startL, startR, endL, endR : SystemState name key value world error} ->
+  {left : Transitions startL endL} -> {right : Transitions startR endR} ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  currentNameBijection (endpointRenaming (reverseOrchestrationInputs inputs)) =
+    reverseNameMap (currentNameBijection (endpointRenaming inputs))
+reverseOrchestrationNames (MkSameOrchestrationModuloGenerated _ _ _
+  (MkRegistrationCorrespondenceByGeneration _ _ _) (MkCurrentEndpointRenaming _ _ _ _ _)) = Refl

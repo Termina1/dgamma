@@ -32,6 +32,8 @@ import Data.Nat
 import DGamma.CP5CanonicalReverseInputs
 import DGamma.CP5CanonicalGuardNormalForm
 import DGamma.CP5CanonicalStableSlots
+import DGamma.CP5CanonicalStableRenaming
+import DGamma.CP5CanonicalStableScope
 import DGamma.CP5CanonicalIndependentInventory
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5ConfluenceDeletionChainSpike
@@ -480,3 +482,198 @@ readFixtureWord fromAB fourFirst picked ranking = readAuditedPair pairNormalFirs
 
     0 chronological : auditPrecedence edge (fixtureWinner fromAB fourFirst) = True
     chronological = checkPrecedence fromAB fourFirst
+
+private
+0 readFixtureActivations : {0 endL, endR : PairState} ->
+  {0 left : Transitions (r213PairCut 0) endL} -> {0 right : Transitions (r213PairCut 0) endR} ->
+  {inputs : SameOrchestrationModuloGenerated pairNames pairKeys left right} ->
+  endL = r213PairCut 18 -> currentNameBijection (endpointRenaming inputs) = identityNameBijection ->
+  (owners : List Nat) -> (physical : (actor : Nat) -> Elem actor owners -> PairedSupportedActivation inputs actor) ->
+  ((actor : Nat) -> Elem actor owners -> Either (actor = 4) (actor = 0)) -> (position : Nat) ->
+  collectActivations owners physical position = fixtureActivation position owners
+readFixtureActivations _ _ [] _ _ _ = Refl
+readFixtureActivations {inputs} endExact names (actor :: tail) physical supported position = cong2 (++)
+  (cong (map (MkGuardSlot (ActivationSlot position) (S position))) (letterWord
+    (currentNameBijection (endpointRenaming inputs)) (activationComponent (physical actor Here)) names componentExact))
+  (readFixtureActivations endExact names tail (\other, at => physical other (There at))
+    (\other, at => supported other (There at)) (S position))
+  where
+    0 componentExact : activationComponent (physical actor Here) = r174ProvisionParent
+    componentExact = trans (sym (leftActivationComponent (physical actor Here)))
+      (readRow (leftActivationRow (physical actor Here)) endExact)
+      where
+        0 readRow : {0 end : PairState} -> (row : L3R65ActiveRow pairNames end actor) -> end = r213PairCut 18 ->
+          activeComponent row = r174ProvisionParent
+        readRow row Refl = readABProgram actor (supported actor Here) row
+
+    0 letterWord : (rho : NameBijection Nat) -> (component : Component ToyKey ToyValue ToyRuntime String) ->
+      rho = identityNameBijection -> component = r174ProvisionParent ->
+      activationWord (renameForward rho actor) (componentProgram component) = the (List PairAction) [LBegin actor, LAdvance actor]
+    letterWord _ _ Refl Refl = Refl
+
+private
+0 readSelectionThroughLayout : (fromAB, fourFirst : Bool) -> (slots : List PairSlot) -> (keys : List (List Nat)) ->
+  slots = pairNormalFirst :: fixtureTail fromAB fourFirst -> keys = fixtureKeys fromAB fourFirst ->
+  (plan : StableNativeCommonCandidate pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) slots keys) ->
+  allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate plan)))) = pairNormalActions
+readSelectionThroughLayout fromAB fourFirst _ _ Refl Refl plan = readFixtureWord fromAB fourFirst
+  (checkedSelection (stableNativeCandidate plan)) (selectedUsesSemanticPriority plan)
+
+private
+0 readRealRoster : {endL, endR : PairState} ->
+  {0 left : Transitions (r213PairCut 0) endL} -> {0 right : Transitions (r213PairCut 0) endR} ->
+  {inputs : SameOrchestrationModuloGenerated pairNames pairKeys left right} ->
+  (roster : CommonGuardRoster inputs) -> (fromAB : Bool) ->
+  endL = r213PairCut 18 -> endR = r213PairCut 18 ->
+  currentNameBijection (endpointRenaming inputs) = identityNameBijection ->
+  rootProjection pairNames right = pairLiteralRootWord ->
+  rightChronology (retainedBirthChronologies (orchestrationSlots roster)) = fixtureBirths fromAB ->
+  l3r13ControlRoster pairNames 0 [] right = fixtureControlScan fromAB ->
+  rootBirthAnchors 0 right = fixtureAnchors fromAB -> transitionCount right = 18 ->
+  (plan : StableNativeCommonCandidate pairNames pairKeys r174ProvisionProtocol (r213PairCut 0)
+    (commonGuardSlots pairNames roster) (commonInputStableKeys pairNames r174ProvisionProtocol roster (commonGuardSlots pairNames roster))) ->
+  allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate plan)))) = pairNormalActions
+readRealRoster {endL} {endR} {right} {inputs} (MkCommonGuardRoster orchestration activation) fromAB
+    leftEnd rightEnd names rootsExact birthsExact controlsExact anchorsExact countExact plan =
+  case actualSupportPair endL leftEnd order of
+    Left first4 => readWith True first4
+    Right first0 => readWith False first0
+  where
+    0 order : SupportOrderingCapital Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys endL
+    order = rosterSupportOrder activation
+
+    0 support : List Nat
+    support = orderedSupportNames order
+
+    0 permittedOwners : (actor : Nat) -> Elem actor support -> Either (actor = 4) (actor = 0)
+    permittedOwners actor at = supportedAB actor (replace {p = \state => isSupported @{pairNames} @{pairKeys} actor state = True}
+      leftEnd (orderSound (orderedSupportLinearization order) actor at))
+
+    0 mappedOwners : (rho : NameBijection Nat) -> rho = identityNameBijection -> (owners : List Nat) ->
+      map (renameForward rho) owners = owners
+    mappedOwners _ Refl [] = Refl
+    mappedOwners _ Refl (owner :: tail) = cong (owner ::) (mappedOwners identityNameBijection Refl tail)
+
+    0 slots : List PairSlot
+    slots = commonGuardSlots pairNames (MkCommonGuardRoster orchestration activation)
+
+    0 readWith : (fourFirst : Bool) -> support = supportWord fourFirst ->
+      allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate plan)))) = pairNormalActions
+    readWith fourFirst owners = readSelectionThroughLayout fromAB fourFirst slots
+      (commonInputStableKeys pairNames r174ProvisionProtocol (MkCommonGuardRoster orchestration activation) slots)
+      slotsExact (readKeys endR (rootBirthAnchors 0 right) (rightChronology (retainedBirthChronologies orchestration))
+        (transitionCount right) slots rightEnd anchorsExact birthsExact countExact slotsExact) plan
+      where
+        0 auditedSlots : List PairSlot
+        auditedSlots = pairNormalFirst :: fixtureTail fromAB fourFirst
+
+        0 readKeys : (end : PairState) -> (anchors : List (RegistrationGeneration Nat)) -> (births : List PairBirth) ->
+          (size : Nat) -> (rows : List PairSlot) -> end = r213PairCut 18 -> anchors = fixtureAnchors fromAB ->
+          births = fixtureBirths fromAB -> size = 18 -> rows = auditedSlots ->
+          stableSlotKeys pairNames r174ProvisionProtocol end anchors births size rows = fixtureKeys fromAB fourFirst
+        readKeys _ _ _ _ _ Refl Refl Refl Refl Refl = Refl
+
+        0 readRows : (roots : List PairAction) -> (births : List PairBirth) -> (referenceOwners : List Nat) ->
+          (controls : List (Nat, Bool, RegistrationGeneration Nat)) -> (episodes : List PairSlot) ->
+          roots = pairLiteralRootWord -> births = fixtureBirths fromAB -> referenceOwners = supportWord fourFirst ->
+          controls = fixtureControlScan fromAB -> episodes = fixtureActivation 0 (supportWord fourFirst) ->
+          map (MkGuardSlot RootInputSlot 0) roots ++
+            map (controlEntry pairNames births referenceOwners) (referenceControlRows (retainedControlWord pairNames (birthStamps births) id controls)) ++
+            map (birthEntry pairNames referenceOwners) births ++ episodes = auditedSlots
+        readRows _ _ _ _ _ Refl Refl Refl Refl Refl = Refl
+
+        0 slotsExact : slots = auditedSlots
+        slotsExact = readRows (rootProjection pairNames right) (rightChronology (retainedBirthChronologies orchestration))
+          (map (renameForward (currentNameBijection (endpointRenaming inputs))) support) (l3r13ControlRoster pairNames 0 [] right)
+          (collectActivations support (rosterActivation activation) 0) rootsExact birthsExact
+          (trans (mappedOwners (currentNameBijection (endpointRenaming inputs)) names support) owners) controlsExact
+          (trans (readFixtureActivations leftEnd names support (rosterActivation activation) permittedOwners 0)
+            (cong (fixtureActivation 0) owners))
+
+public export
+0 pairSelectedInAB : StableNativeCommonCandidate pairNames pairKeys r174ProvisionProtocol (r213PairCut 0)
+  (commonGuardSlots pairNames pairRosterInAB)
+  (commonInputStableKeys pairNames r174ProvisionProtocol pairRosterInAB (commonGuardSlots pairNames pairRosterInAB))
+pairSelectedInAB = normalizeStableReferenceReduction pairNames pairKeys r174ProvisionProtocol (r213PairCut 0)
+  pairAB pairInputsInAB pairRosterInAB pairCapitalInAB
+  (deleteAllClosingEpisodesSpike pairNames pairKeys r174ProvisionProtocol pairAB
+    (MkCanonicalizationPremises (nativeRightReplay pairCapitalInAB)))
+
+public export
+0 pairSelectedInBA : StableNativeCommonCandidate pairNames pairKeys r174ProvisionProtocol (r213PairCut 0)
+  (commonGuardSlots pairNames pairRosterInBA)
+  (commonInputStableKeys pairNames r174ProvisionProtocol pairRosterInBA (commonGuardSlots pairNames pairRosterInBA))
+pairSelectedInBA = normalizeStableReferenceReduction pairNames pairKeys r174ProvisionProtocol (r213PairCut 0)
+  pairBA pairInputs pairRosterInBA licensedPairNormalFormInputs
+  (deleteAllClosingEpisodesSpike pairNames pairKeys r174ProvisionProtocol pairBA
+    (MkCanonicalizationPremises (nativeRightReplay licensedPairNormalFormInputs)))
+
+private
+0 pairBABirths : rightChronology (retainedBirthChronologies (orchestrationSlots pairRosterInBA)) = fixtureBirths False
+pairBABirths = trans (nativeActivationScanWordUnique
+  (rightChronologyScan (retainedBirthChronologies (orchestrationSlots pairRosterInBA)))
+  (rightChronologyScan (retainedBirthChronologies (orchestrationSlots pairSharedRoster)))) pairSharedBirths
+
+export
+0 pairSelectedNativeWordAB :
+  allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate pairSelectedInAB)))) = pairNormalActions
+pairSelectedNativeWordAB = readRealRoster pairRosterInAB True licensedPairNormalEnd Refl
+  (trans (reverseOrchestrationNames pairInputs) (cong reverseNameMap pairEndpointNamesIdentity)) Refl
+  (trans (nativeActivationScanWordUnique
+    (rightChronologyScan (retainedBirthChronologies (orchestrationSlots pairRosterInAB)))
+    (rightChronologyScan (retainedBirthChronologies inputSlotsAB))) abBirthReadback)
+  Refl fixtureABAnchors Refl pairSelectedInAB
+
+export
+0 pairSelectedNativeWordBA :
+  allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate pairSelectedInBA)))) = pairNormalActions
+pairSelectedNativeWordBA = readRealRoster pairRosterInBA False Refl licensedPairNormalEnd pairEndpointNamesIdentity Refl
+  pairBABirths Refl fixtureBAAnchors Refl pairSelectedInBA
+
+||| Use the same historical extension as the two-presentation comparison;
+||| a current-endpoint map alone would say nothing about the removed children.
+public export
+0 pairIndependentTapeRenaming : StableTapeRenaming pairInputs (retainedBirthChronologies (orchestrationSlots pairRosterInBA))
+pairIndependentTapeRenaming = nativeStableTapeRenaming pairNames pairKeys pairAB pairBA pairInputs
+  (retainedBirthChronologies (orchestrationSlots pairRosterInBA))
+  (nativeLeftUnique licensedPairNormalFormInputs) (nativeRightUnique licensedPairNormalFormInputs)
+
+private
+0 pairRenamedAuditWord : map (renamedGuardAction (tapeNameBijection pairIndependentTapeRenaming)) pairNormalActions = pairNormalActions
+pairRenamedAuditWord = fixedWord (tapeNameBijection pairIndependentTapeRenaming)
+  (fixRoot (MkRegistrationGeneration 4 0) Here) (fixRoot (MkRegistrationGeneration 0 1) (There Here))
+  (fixRoot (MkRegistrationGeneration 6 7) (There (There Here))) (fixRoot (MkRegistrationGeneration 2 15) (There (There (There Here))))
+  (fixChild (MkRegistrationGeneration 5 3) Here Refl) (fixChild (MkRegistrationGeneration 1 11) (There Here) Refl)
+  where
+    0 fixRoot : (stamp : RegistrationGeneration Nat) -> Elem stamp (fixtureAnchors True) ->
+      renameForward (tapeNameBijection pairIndependentTapeRenaming) (generationName stamp) = generationName stamp
+    fixRoot stamp at = stableTapeKeepsLiteralRoot pairIndependentTapeRenaming stamp (replace {p = Elem stamp} (sym fixtureABAnchors) at)
+
+    0 abSourceBirths : leftChronology (retainedBirthChronologies (orchestrationSlots pairRosterInBA)) = fixtureBirths True
+    abSourceBirths = trans (nativeActivationScanWordUnique
+      (leftChronologyScan (retainedBirthChronologies (orchestrationSlots pairRosterInBA)))
+      (leftChronologyScan (retainedBirthChronologies (orchestrationSlots pairSharedRoster)))) pairABBirthScan
+
+    0 fixChild : (stamp : RegistrationGeneration Nat) -> Elem stamp (birthStamps (fixtureBirths True)) ->
+      generationName (generationForward (generatedGenerationBijection pairInputs) stamp) = generationName stamp ->
+      renameForward (tapeNameBijection pairIndependentTapeRenaming) (generationName stamp) = generationName stamp
+    fixChild stamp at fixed = trans (tapeBirthMapped pairIndependentTapeRenaming stamp
+      (Right (replace {p = \births => Elem stamp (birthStamps births)} (sym abSourceBirths) at))) fixed
+
+    0 fixedWord : (rho : NameBijection Nat) -> renameForward rho 4 = 4 -> renameForward rho 0 = 0 ->
+      renameForward rho 6 = 6 -> renameForward rho 2 = 2 -> renameForward rho 5 = 5 -> renameForward rho 1 = 1 ->
+      map (renamedGuardAction rho) pairNormalActions = pairNormalActions
+    fixedWord rho four zero six two five one = rewrite four in rewrite zero in rewrite six in rewrite two in
+      rewrite five in rewrite one in Refl
+
+||| Non-vacuity of independent-roster selection on the actual R214/R220
+||| originals. Both sides are the normalizer's selected native actions,
+||| not reconstructed words on a shared alphabet or hypothetical successes.
+export
+0 pairIndependentSelectedNativeWords :
+  map (renamedGuardAction (tapeNameBijection pairIndependentTapeRenaming))
+    (allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate pairSelectedInAB))))) =
+  allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate pairSelectedInBA))))
+pairIndependentSelectedNativeWords = trans
+  (cong (map (renamedGuardAction (tapeNameBijection pairIndependentTapeRenaming))) pairSelectedNativeWordAB)
+  (trans pairRenamedAuditWord (sym pairSelectedNativeWordBA))
