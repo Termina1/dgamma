@@ -35,3 +35,5 @@ PROVED replayedCanonicalToOriginalEndpointSpike: compose original effects and co
 PROVED o20SelectOperationalProgress: every selected literal-name step passes the actual actor-only roster check and reuses the same O19 replay for reached uniqueness and inversion decrease.
 PROVED o20StoppedOrderEqualsGoalZeroGap: a stopped reference search is at its goal if the stopped roster passes the actor-only check and its target inversions have zero physical gap.
 PROVED o20NoGeneratedFromActorBirth and o20ActorRoleWordInvariant: both inspect full native bodies, retaining attached orchestration without mistaking root births for child registrations or controls for activation roles.
+
+FALSE ClosingAlignmentProducer: R15 supplies SameOrchestrationModuloGenerated, authentic A9, uniqueness and both canonical schedules, but O21 alignment would produce the refuted accepted-map endpoint (CP5L3R69ClosingAlignmentRefuted).
