@@ -6,6 +6,7 @@ import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalGuardNormalForm
 import DGamma.CP5CanonicalOccurrenceRoster
+import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5NativeChosenRoster
@@ -14,9 +15,13 @@ import DGamma.R174O17ProvisionProtocol
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import DGamma.R220BATrajectory
+import DGamma.R220NormalFormAlphabet
 import DGamma.R220NormalFormInputs
+import DGamma.R220NormalFormSelection
+import DGamma.R220NormalFormWord
 import DGamma.R220OrderFreeInputs
 import DGamma.R220PairInputCorrespondence
+import DGamma.R220SharedGuardNormalForm
 import DGamma.Section3Example
 import Decidable.Equality
 
@@ -44,3 +49,36 @@ export
 licensedPairCanonicalForm = nativeTheorem73Part1 {name = Nat} {key = ToyKey} {world = ToyRuntime} {error = String} {value = ToyValue}
   pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) {endL = r213PairCut 18} {endR = fst r220BAPlan}
   pairAB pairBA pairInputs licensedPairNormalFormInputs
+
+private
+0 readMinimum : {rank : Nat -> Nat} -> {valid : List Nat -> Type} ->
+  {check : (word : List Nat) -> Maybe (valid word)} -> {attempts : List (List Nat)} -> {ids : List Nat} ->
+  (found : LeastCheckedWord rank valid check attempts) ->
+  (known : LeastCheckedWord rank valid check attempts ** selectedWord known = ids) -> selectedWord found = ids
+readMinimum found (known ** exact) = trans (leastCheckedIDsUnique found known) exact
+
+||| Specialize the general minimizer's uniqueness law to the same complete
+||| domain and licensed verifier as the symbolic native readback.
+export
+0 licensedPairSearchIDs : (found : PairLeast) -> selectedWord found = pairNormalIDs
+licensedPairSearchIDs found = readMinimum found (pairLeastFromAudit pairConcretePermit pairAttemptAccepted)
+
+||| Apply the same exhaustive licensed minimizer used in Part (1) to the
+||| exact fixture alphabet. One known accepted word supplies inhabitation;
+||| it does not prescribe which result the general minimizer may select.
+export
+0 licensedPairViaGeneralMinimum : PairLeast
+licensedPairViaGeneralMinimum = checkedChoiceFromOne
+  {rank = pairRank} {valid = PairLicensed} {check = pairCheck pairConcretePermit}
+  pairNormalDomain pairNormalIDs licensedPairPermutation pairAttemptAccepted
+  (normalizeLicensedGuardChecked pairNames pairKeys r174ProvisionProtocol (r213PairCut 0)
+    Refl pairEdge pairRank pairLabel pairConcretePermit pairNormalDomain)
+
+||| The general minimum on the authenticated alphabet reads back precisely
+||| the symbolic tape's eighteen IDs, without evaluating that search.
+export
+0 licensedPairGeneralMinimumReadback :
+  selectedWord licensedPairViaGeneralMinimum =
+  pairSelectedIDs (checkedSelection (fst licensedPairNormalFormReadback))
+licensedPairGeneralMinimumReadback = trans (licensedPairSearchIDs licensedPairViaGeneralMinimum)
+  (sym (fst (snd licensedPairNormalFormReadback)))
