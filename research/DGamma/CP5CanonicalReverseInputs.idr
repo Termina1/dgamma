@@ -6,6 +6,7 @@ import DGamma.CP3
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5NativeEpisodeAlignment
+import DGamma.CP5UniqueRawNameInsertions
 import Decidable.Equality
 
 %default total
@@ -234,3 +235,15 @@ export
     reverseNameMap (currentNameBijection (endpointRenaming inputs))
 reverseOrchestrationNames (MkSameOrchestrationModuloGenerated _ _ _
   (MkRegistrationCorrespondenceByGeneration _ _ _) (MkCurrentEndpointRenaming _ _ _ _ _)) = Refl
+
+export
+0 reverseEpisodeInputsReadback : {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} -> {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {protocol : RegistrationProtocol key value world error} -> (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (replayL : ReplayInvariantBundle name key world error value protocol ne ke left) ->
+  (replayR : ReplayInvariantBundle name key world error value protocol ne ke right) ->
+  (freshL : UniqueRawNameInsertions name key world error value ne ke left) -> (freshR : UniqueRawNameInsertions name key world error value ne ke right) ->
+  (paired : GeneratedOrchestrationPaired name key world error value ne left right (generatedGenerationBijection inputs)) ->
+  reverseEpisodeInputs inputs (MkNativeEpisodeInputs replayL replayR freshL freshR paired) =
+  MkNativeEpisodeInputs replayR replayL freshR freshL (reverseGeneratedControls inputs paired)
+reverseEpisodeInputsReadback (MkSameOrchestrationModuloGenerated _ _ _ _ _) replayL replayR freshL freshR paired = Refl

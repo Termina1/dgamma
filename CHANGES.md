@@ -73,3 +73,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `pairSelectedNativeWordBA` gives the same concrete native action readback on the independently ordered R220-reference roster (Def. 47, lines 1280–1288; Thm. 73(1), lines 2302–2305, 2333–2350).
 - `pairIndependentTapeRenaming` uses one Lemma 56 map derived from their accepted root and retained generation correspondence, including removed children (lines 1763–1775, 2354–2363).
 - `pairIndependentSelectedNativeWords` compares the actual action lists of both selected tapes under that one Lemma 56 map, not an equality of supplied candidate words (lines 1763–1775, 2302–2307).
+- `licensedPairPaperWordDeterminism` instantiates the public independent-word theorem on both licensed R214/R220 originals; the separate audited check identifies the same actual eighteen-edge word in both reference layouts (Lemma 56, lines 1763–1775; Thm. 73(1), lines 2302–2305 and 2333–2363).
