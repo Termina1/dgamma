@@ -178,3 +178,51 @@ paperUniqueBirths =
     0 noZero : Elem (the Nat 0) [1] -> Void
     noZero Here impossible
     noZero (There later) = uninhabited later
+
+-- A second paper obstruction, independent of comparing original vestiges:
+-- the registrar's episode stays OPEN. Its child C is explicitly retired and
+-- removed while inactive, then an external root P reserves C's former key.
+-- P is also retired, but not removed, so it still reserves the key. Neither
+-- endpoint entry is a withdrawn birth.
+-- Def. 47's inverse for C is not run anywhere in this trace.
+
+public export
+paperOpenExpansion : List PaperAction
+paperOpenExpansion =
+  [ OInsert 0 Root registrar, LBegin 0, OInsert 1 (ChildOf 0) plugin, LAdvance 0,
+    ORetire 1, ORemove 1, OInsert 2 Root plugin, ORetire 2 ]
+
+public export
+paperOpenRun : (end : PaperState ** Transitions paperEmpty end)
+paperOpenRun = accept (native paperEmpty paperOpenExpansion) Refl
+
+public export
+0 paperOpenHealth :
+  ( wellFormed (DPair.fst paperOpenRun) = True
+  , quiet (DPair.fst paperOpenRun) = True
+  , noFailedFibers (DPair.fst paperOpenRun) = True
+  , isSupported 0 (DPair.fst paperOpenRun) = True
+  , isSupported 2 (DPair.fst paperOpenRun) = False
+  , UniqueKeys (birthNames (DPair.snd paperOpenRun)) )
+paperOpenHealth = (Refl, Refl, Refl, Refl, Refl, UniqueCons noZero (UniqueCons noOne (UniqueCons uninhabited UniqueNil)))
+  where
+    0 noZero : Elem (the Nat 0) [1, 2] -> Void
+    noZero (There (There later)) = uninhabited later
+
+    0 noOne : Elem (the Nat 1) [2] -> Void
+    noOne (There later) = uninhabited later
+
+rootFrontRun : (end : PaperState ** Transitions paperEmpty end)
+rootFrontRun = accept (native paperEmpty
+  [OInsert 0 Root registrar, OInsert 2 Root plugin, ORetire 2, LBegin 0]) Refl
+
+||| Theorem 73(1), lines 2303–2305: moving orchestration on roots before all
+||| lifecycle steps forces this cut before the open registrar can finish.
+||| No operations on C can run before its birth. Even if its O-Retire and
+||| O-Remove are simply dropped, P is still resident at the cut, so every
+||| possible name for C fails O-Insert's disjoint-provision premise (1281).
+||| A Lemma 56 renaming substitutes names, not the reserved provision key.
+public export
+0 paperRootFrontRegistrationBlocked : (candidate : Nat) ->
+  checkedApplyAction (OInsert candidate (ChildOf 0) plugin) (DPair.fst rootFrontRun) = Nothing
+paperRootFrontRegistrationBlocked candidate = Refl

@@ -39,3 +39,5 @@ PROVED o20NoGeneratedFromActorBirth and o20ActorRoleWordInvariant: both inspect 
 FALSE ClosingAlignmentProducer: R15 supplies SameOrchestrationModuloGenerated, authentic A9, uniqueness and both canonical schedules, but O21 alignment would produce the refuted accepted-map endpoint (CP5L3R69ClosingAlignmentRefuted).
 
 FALSE Thm73(2) exact original endpoints (Def.53): identical root insert/retire plus optional closed registration yields a retired reserved-key plugin only on one side, with no explaining Lemma56 map (CP5L3R69PaperEndpointRefuted); canonical/pruned endpoints are not refuted.
+
+FALSE Thm73(1) root-first canonical form: an open registrar lawfully registers C reserving k, C is retired/removed, then root P reserves k; moving P to the front blocks C under every fresh-name choice, even if its controls are dropped (CP5L3R69PaperEndpointRefuted; O-Insert line 1281, Thm73 lines 2303–2305).
