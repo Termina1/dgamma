@@ -123,3 +123,22 @@ nativeActiveFromRight {name} {key} {world} {error} {value} {nameEq} {keyEq} {pro
         (replayInitialEmpty bundleR) uniqueL uniqueR actor
         (trans (replaySupportMatchesActive bundleR actor)
           (l3r47ActiveAtLookup nameEq endR actor (MkFiber component parent bit table (Active undo view)) found))))
+
+||| Only the already accepted trace capital. The grouped effect fold is not
+||| given a matched run, an endpoint agreement, or an alignment of discarded
+||| closing births.
+public export
+record NativeEpisodeInputs
+  {name, key, world, error : Type} {value : key -> Type}
+  {nameEq : DecEq name} {keyEq : DecEq key}
+  {initial, endL, endR : SystemState name key value world error}
+  {tapeL : Transitions initial endL} {tapeR : Transitions initial endR}
+  (protocol : RegistrationProtocol key value world error)
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq tapeL tapeR) where
+  constructor MkNativeEpisodeInputs
+  0 nativeLeftReplay : ReplayInvariantBundle name key world error value protocol nameEq keyEq tapeL
+  0 nativeRightReplay : ReplayInvariantBundle name key world error value protocol nameEq keyEq tapeR
+  0 nativeLeftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq tapeL
+  0 nativeRightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq tapeR
+  0 nativeMatched : GeneratedOrchestrationMatched name key world error value nameEq tapeL tapeR
+    (generatedGenerationBijection inputs)
