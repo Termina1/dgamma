@@ -388,3 +388,57 @@ nativeObservePrunedOriginals {name} {key} {world} {error} {value} nameEq keyEq r
     toPruned endpoint pruning = MkEffectStateRelated Refl
       (\actor => trans (tablesExact (endpointEffectsEquivalent endpoint) actor)
         (tablesExact (effectsEquivalent (nativeBridgeToPruning endpoint pruning)) actor))
+
+||| Native Thm. 73(2) on the actual Lemma-57 leaf-pruned originals.
+||| The certificates start at the original registries and prune exactly the
+||| reduction's current withdrawal lists. At the single accepted Lemma-56
+||| bijection, ≃ holds on the certified pruned states, and ≈ (ambient and
+||| ordered tables) holds on the originals. No canonical schedule is needed.
+export
+0 nativeTheorem73Part2LeafPrunedOriginals :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  (left : Transitions initial finalL) -> (right : Transitions initial finalR) ->
+  (0 alignedL : AlignedTransitions name key world error value nameEq keyEq left) ->
+  (0 alignedR : AlignedTransitions name key world error value nameEq keyEq right) ->
+  (0 disciplineL : RegistrationDiscipline protocol nameEq left) ->
+  (0 disciplineR : RegistrationDiscipline protocol nameEq right) ->
+  (0 wf : registryWellFormed @{nameEq} @{keyEq} initial = True) ->
+  (0 empty : bindings (registry initial) = []) ->
+  (0 quietL : quiet @{nameEq} @{keyEq} finalL = True) ->
+  (0 quietR : quiet @{nameEq} @{keyEq} finalR = True) ->
+  (0 noFailureL : noFailedFibers finalL = True) ->
+  (0 noFailureR : noFailedFibers finalR = True) ->
+  (0 totalL : TraceComponentsTotal nameEq keyEq left) ->
+  (0 totalR : TraceComponentsTotal nameEq keyEq right) ->
+  (0 independentL : TraceIndependent name key world error value keyEq left) ->
+  (0 independentR : TraceIndependent name key world error value keyEq right) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (0 uniqueL : UniqueRawNameInsertions name key world error value nameEq keyEq left) ->
+  (0 uniqueR : UniqueRawNameInsertions name key world error value nameEq keyEq right) ->
+  (0 matched : GeneratedOrchestrationMatched name key world error value nameEq left right
+    (generatedGenerationBijection inputs)) ->
+  let rho = currentNameBijection (endpointRenaming inputs)
+      withdrawnL = endpointWithdrawnNames (cumulativeEndpoint (deleteAllClosingEpisodesSpike nameEq keyEq protocol left
+        (MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol left
+          alignedL disciplineL wf empty quietL noFailureL totalL independentL))))
+      withdrawnR = endpointWithdrawnNames (cumulativeEndpoint (deleteAllClosingEpisodesSpike nameEq keyEq protocol right
+        (MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol right
+          alignedR disciplineR wf empty quietR noFailureR totalR independentR))))
+  in (pruningL : PrunedRegistry name key world error value nameEq withdrawnL withdrawnL (registry finalL) **
+      pruningR : PrunedRegistry name key world error value nameEq withdrawnR withdrawnR (registry finalR) **
+      (SystemEquivalentByRenaming name key world error value nameEq keyEq rho
+        (MkSystemState (worldState finalL) (prunedRegistry pruningL))
+        (MkSystemState (worldState finalR) (prunedRegistry pruningR)),
+       L3R64MappedProjectedCut rho (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR)))
+nativeTheorem73Part2LeafPrunedOriginals nameEq keyEq protocol
+    left right alignedL alignedR disciplineL disciplineR wf empty quietL quietR noFailureL noFailureR
+    totalL totalR independentL independentR inputs uniqueL uniqueR matched =
+  case nativeTheorem73Part2Pruned nameEq keyEq protocol left right alignedL alignedR disciplineL disciplineR
+    wf empty quietL quietR noFailureL noFailureR totalL totalR independentL independentR inputs uniqueL uniqueR matched of
+    (exact, reduced, pruningL, pruningR) =>
+      (reductionPruned pruningL ** reductionPruned pruningR **
+        (nativeObservePrunedOriginals nameEq keyEq (currentNameBijection (endpointRenaming inputs))
+          _ _ pruningL pruningR reduced exact, exact))

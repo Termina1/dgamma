@@ -1,7 +1,6 @@
 # Theorem 73: two counterexamples and an endpoint clarification
 
-For the authors of *A Programming Paradigm for Spatiotemporal Composability*. Line numbers refer to the extracted paper text (`cordis-paper.txt`); declaration names refer to the Idris 2
-mechanization. The two counterexamples are independent: one defeats the required placement of inputs, the other defeats exact effect equality even when both traces are already canonical.
+For the authors of *A Programming Paradigm for Spatiotemporal Composability*. Lines refer to `cordis-paper.txt`, identifiers to the Idris 2 mechanization. The placement and exact-effect counterexamples are independent.
 
 ## 73(1): root-first canonical form need not exist (`bb6b86753`)
 
@@ -19,16 +18,11 @@ unavailable key. Retire and remove C, then insert root P, which declares the sam
 sole open episode; no birth is eligible for withdrawal. A retired but resident P still reserves `k`: O-Insert checks declared provisions of all resident entries, not installed tables or
 retirement bits (1281–1297).
 
-**Typed instance.** In `research/DGamma/CP5L3R69PaperEndpointRefuted.idr`:
-
-- `DGamma.CP5L3R69PaperEndpointRefuted.checkedOpenEvents` checks the trace from the empty registry with the registration inside L-Finish, not as a separate input; `.checkedOpenOrchestration`
-  gives the exact input word. `.openAllCuts` checks well-formedness and absence of failure throughout, and final quiescence. `.openBirthsUnique` includes the internal birth.
-- `DGamma.CP5L3R69PaperEndpointRefuted.openDef60` checks both clauses of (55) for distinct fibers, including the two instances of the inert plugin. `.catalogProvisionTotal` covers all inputs
-  to the terminal iteration: the registrar declares nothing, and the plugin always raises if run, so a successful finish cannot omit a key. The trace never runs that iteration.
-  `.openRegistrationYields` and `.openRegistrationRecovery` check the concrete Def. 47 yield and its inverse on the exact effect projection; the inverse is not run in the trace.
-- `DGamma.CP5L3R69PaperEndpointRefuted.openSupportOrder` gives support `[0]` and its linearization; `.openPrecedenceAcyclic`, `.checkedOpenEpisodes`, and `.openWithdrawsNothing` check
-  acyclicity, the sole episode, and no licensed withdrawal. `.Paper73CanonicalResult` packages the printed placement and endpoint obligations. `.paperThm73Part1Refuted` rejects **every** such
-  result, even allowing Lemma 56 bijections fixing the external names.
+**Typed instance (`DGamma.CP5L3R69PaperEndpointRefuted`).** `.checkedOpenEvents` checks the empty-origin trace with registration inside L-Finish; `.checkedOpenOrchestration` gives the input word.
+`.openAllCuts` checks well-formedness, failure-freedom and final quiescence. `.openBirthsUnique` includes the internal birth. `.openDef60` checks both clauses of (55), including the plugin pair.
+`.catalogProvisionTotal` covers all terminal-iteration inputs: the registrar declares nothing, and the plugin always raises if run. `.openRegistrationYields` and `.openRegistrationRecovery`
+check the Def. 47 yield and its inverse on the exact projection. `.openSupportOrder` gives support `[0]`; `.openPrecedenceAcyclic`, `.checkedOpenEpisodes`, and `.openWithdrawsNothing` check
+acyclicity, the sole episode and no licensed withdrawal. `.paperThm73Part1Refuted` rejects **every** `.Paper73CanonicalResult`, even with a Lemma 56 bijection fixing external names.
 
 **Why the proof fails, in two distinct places.**
 
@@ -62,11 +56,9 @@ iteration swaps ambient values 0 and 1; B's swaps 1 and 2. Each is its own exact
 canonical (the two supported roots are incomparable); neither closes or fails. The endpoints have identical registries and empty tables, but ambient values **2** and **1**, respectively. Eq.
 (53) sees the same coeffects and controls; Def. 53's `≈` sees the ambient difference (1662–1673). Lemma 56 can rename fibers, not ambient values (1763–1775).
 
-**Typed instance.** The following modules are in `research/DGamma/`:
-
-- `DGamma.CP5ConfluencePaperCounterexample.traceAB`, `.traceBA`, and `.counterSameRegistry` give the checked tapes and equal final registries.
-  `DGamma.CP5ConfluencePaperCounterexampleInputs.counterSameInputs` supplies the actual `SameOrchestrationModuloGenerated` witness; `.counterUniqueAB`, `.counterUniqueBA`, and
-  `.counterProvisionsTotal` supply raw-name uniqueness and Def. 69 (empty provisions).
+**Typed instance (`research/DGamma/`).**
+- `DGamma.CP5ConfluencePaperCounterexample.traceAB`, `.traceBA`, and `.counterSameRegistry` give the checked tapes and equal final registries. `DGamma.CP5ConfluencePaperCounterexampleInputs`
+  provides `.counterSameInputs` (`SameOrchestrationModuloGenerated`), `.counterUniqueAB`, `.counterUniqueBA`, and `.counterProvisionsTotal` (Def. 69, empty provisions).
 - `DGamma.CP5ConfluencePaperCounterexampleRefutation.printedAB` and `.printedBA` package the empty start, all-cut well-formedness and failure-freedom, acyclicity, quiescence, provision
   totality, raw uniqueness, canonical episode order and the actual effects of the trace. `DGamma.CP5ConfluencePaperCounterexampleLaws.paperIndependence` checks both clauses of Def. 60 for the
   full generated monoids, with stable yields in both directions. `.swapEStar` and `.paperSwapLiftRecovers` check the Defs. 36/37/51 witnesses and exact recovery of the state and previous
@@ -81,10 +73,9 @@ unchanged (2250–2252). Separate control edits, confinement, and exact individu
 the paper's `≃` convention (1612–1615), that half survives this example; the later use to preserve both observations at 2361–2363 does not. The stronger native `TraceIndependent` already
 requires ambient-exact commutation and rejects these runs (`DGamma.CP5ConfluencePaperCounterexampleNative.counterNotTraceIndependent`).
 
-**Repair and cost.** Require commutation also modulo `≈` (or exact commutation), with congruence and yield conditions sufficient for composition; this preserves the intended exact conclusion
-at the cost of excluding effects allowed by Def. 60 today. Alternatively, restrict writes to owned keys and ensure the observations determine the full compared effect state on eligible cuts
-(in particular, no hidden ambient writes); confinement alone is too weak. Or keep Def. 60 and ask only for `≃` in Part (2), giving up equality of ambient state and exact tables. That removes
-this obstruction, not the independent placement problem or the need to revisit other exactness arguments.
+**Repair and cost.** Require `≈` (or exact) commutation plus sufficient congruence and yield laws, excluding some effects Def. 60 currently allows. Alternatively, restrict writes to owned keys
+and make the observations determine the full effect state on eligible cuts (no hidden ambient writes); confinement alone is too weak. Or keep Def. 60 and drop `≈` from Part (2), giving up
+exact ambient and table equality. None of these options resolves the independent placement problem.
 
 ## 3. Clarify which original endpoint controls are compared (`repairedO21Refuted`)
 
@@ -97,6 +88,11 @@ Their childful withdrawn middle entries force differently programmed external ro
 Part (1) already says “up to the names whose entries the reduction withdraws” (2302). If Part (2) is lifted to originals, state that qualification for **controls**: prune just those
 withdrawn entries by Lemma 57 (1783–1793), checking retired, `Inactive(⊥)`, empty table and no child **at each deletion**. Do not erase a childful entry in one step or infer
 invisibility to future inputs. Keep ambient state and tables exact on the originals (1664–1667). This is a necessary clarification, not a third bug unless the literal reading is intended.
+
+**Checked native result.** `DGamma.CP5NativeConfluence.nativeTheorem73Part2LeafPrunedOriginals` takes aligned, registration-disciplined native traces from a common well-formed empty registry,
+with quiet, failure-free endpoints, provision totality, exact native `TraceIndependent`, raw-name uniqueness, `SameOrchestrationModuloGenerated` and A9. It returns Lemma 57 leaf-pruning
+certificates from both original registries indexed by their exact computed withdrawal lists, direct `≃` on the two certified pruned states, and exact original ambient/ordered-table `≈`.
+Both observations use the single Lemma 56 map from the input correspondence. This needs no supplied reduction or canonical schedule and does not prove a general sorter or literal original `≃`.
 
 ## Earlier mechanization findings relevant to the definitions
 
@@ -111,7 +107,11 @@ invisibility to future inputs. Keep ambient state and tables exact on the origin
   (`DGamma.R214bPairClosed.r214bPairDeniesOperational`). The same pair has a checked reverse execution using the swap 6 ↔ 2 and keeping external inputs literal
   (`DGamma.R220BATrajectory.r220RenamedEndpoint`, `.r220LiteralSameInputs`, and `DGamma.R221BAInvariantFinal.r221BAReplayInvariantBundle`). This supports swapping up to Lemma 56, not
   unconditional literal replay. It does not repair noncommuting ambient effects.
-- **A9 — specify “same orchestration steps” for generated fibers.** In lane 2's native example (`52efee821`), a registrar draws 1 and 2 for a toggler and an identity component, then
-  draws them in the reverse order on the other run. Both literally retire 1, but that retires different current generations. The non-retired child runs, leaving different ambient bits,
-  despite full native independence on both runs (`DGamma.CP5CanonicalLiteralNativeRefuted.literalNativeEndpointRefuted`). Match generated controls bilaterally by action kind and current
-  generation, in addition to the external word and matched births (2354–2361). This motivates A9; it is not an additional paper refutation.
+- **CP3 same-inputs refutations (host statements, not the printed claim).** `DGamma.CP5L3R16ConfluenceCandidateRefuted.l3r16ConfluenceCandidateRefuted` refutes `DGamma.CP3.confluenceTheorem`:
+  the accepted historical map pairs child programs of lengths 2 and 1 although identity works at the endpoint. Choosing a map later is insufficient: a child with descendants has no compatible
+  peer under any map (`DGamma.CP5L3R29RejectChosenObligation.l3r29RejectChosenObligation`). Birth matching alone admits a one-sided O-Retire of a still-resident child and opposite final retired
+  bits (`DGamma.CP5L3R33LengthCandidateRefuted.l3r33LengthCandidateRefuted`, `DGamma.CP5L3R35RejectFixedObligation.l3r35RejectFixedObligation`).
+- **A9 — specify “same orchestration steps” for generated fibers.** In the native example (`52efee821`), a registrar draws 1 and 2 for a toggler and an identity component in opposite orders.
+  Both literally retire 1, but retire different current generations. The surviving child runs and leaves different bits despite native independence (`DGamma.CP5CanonicalLiteralNativeRefuted.literalNativeEndpointRefuted`).
+  Beyond the external word and matched births, match commanded generated Retire/Remove bilaterally by kind and current generation (preserving occurrence order), not the retirement inside an
+  effect inverse (2354–2363). This motivates the extra host premise `GeneratedOrchestrationMatched`; it is not an additional paper refutation.
