@@ -68,3 +68,4 @@ PROVED nativeProviderTransport: exact ordered projected rows and mapped Active m
 PROVED nativeOriginalProviderAgreement: every original endpoint provider scan commutes with the accepted bijection from exact native effects and support alone.
 PROVED nativeOriginalGuardedAccumulator: two actual mapped Active rows store pointwise related accumulators, by original matched spines and native outcome stability.
 PROVED nativeOriginalOrdinaryFiber: at any aligned static pair, actual quiet endpoint lifecycle, stable provider views and pointwise stored undo satisfy the exact renamed controls.
+PROVED nativeClassifiedCanonicalAbsent: any classified closing current birth disappears after actual deletion and guard-preserving sorting, not only already-childless originals.
