@@ -13,6 +13,7 @@ import DGamma.CP5NativeCandidateChronology
 import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5NativeCandidateInputs
 import DGamma.CP5NativeCandidatePositions
+import DGamma.CP5NativeCandidateRootWord
 import DGamma.CP5NativeCandidateScan
 import DGamma.CP5NativeCandidateSiteMap
 import DGamma.CP5NativeCandidateSiteRegistrations
@@ -99,3 +100,32 @@ nativeChosenEndpointsFromChronology {name} {key} {world} {error} {value} ne ke p
             (uniqueInsertionsAfterReduction name key world error value ne ke protocol reductionR (nativeRightUnique cap))
             (candidateUniqueFromIDs ids (uniqueInsertionsAfterReduction name key world error value ne ke protocol reductionR (nativeRightUnique cap)))
             scanR scanS localR localS)
+
+||| The endpoint proof consumes only occurrence-ID evidence from the
+||| guarded normalizer. It derives the literal root comparison from the
+||| decoded source flags and the retained root ID chain.
+export
+0 nativeChosenEndpointsFromRootChain :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, endL, endR, selectedEnd : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) -> (cap : NativeEpisodeInputs protocol inputs) ->
+  (reductionL : ClosingFreeReduction name key world error value protocol ne ke left) ->
+  (reductionR : ClosingFreeReduction name key world error value protocol ne ke right) ->
+  (selected : Transitions initial selectedEnd) ->
+  (selectedCap : ReplayInvariantBundle name key world error value protocol ne ke selected) -> NoClosingEpisodes name key world error value ne ke selected ->
+  (ids : NativeCandidateIDs ne ke (reducedTrace reductionR) selected) ->
+  (isRootID : Nat -> Bool) -> RootFlagsAtIDs ne (reducedTrace reductionR) (ownedIDsL ids) isRootID ->
+  filter isRootID (ownedIDsL ids) = filter isRootID (ownedIDsR ids) ->
+  {edge : Nat -> Nat -> Bool} -> Chronology edge (ownedIDsL ids) -> Chronology edge (ownedIDsR ids) ->
+  BirthIDComparability edge (sharedLabel ids) (ownedIDsL ids) ->
+  (NativeCandidatePreserves (composeNameBijection (currentNameBijection (endpointRenaming inputs)) identityNameBijection) selectedEnd reductionL,
+   NativeCandidatePreserves identityNameBijection selectedEnd reductionR)
+nativeChosenEndpointsFromRootChain {name} {key} {world} {error} {value} ne ke protocol left right inputs cap reductionL reductionR
+    selected selectedCap selectedOpen ids isRootID sourceFlags sameRootIDs topoL topoR compare =
+  nativeChosenEndpointsFromChronology ne ke protocol left right inputs cap reductionL reductionR selected selectedCap selectedOpen ids
+    (candidateRootWordFromIDs ne ke (reducedTrace reductionR) selected ids
+      (replayAligned (chainReplayCapital (reducedPremises reductionR))) (replayAligned selectedCap) (replayInitialEmpty selectedCap)
+      (uniqueInsertionsAfterReduction name key world error value ne ke protocol reductionR (nativeRightUnique cap))
+      isRootID sourceFlags sameRootIDs) topoL topoR compare

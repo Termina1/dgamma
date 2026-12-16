@@ -19,7 +19,7 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-private
+export
 0 controlSource :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> {initial, end : SystemState name key value world error} ->
