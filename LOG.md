@@ -88,3 +88,4 @@ PROVED nativeConfluenceObserved: Lemma-72 exact effect frames transport the orig
 PROVED nativeRetargetFrame: a separately proved same-name effect/control bridge moves the native frame to a new endpoint without changing the deletion history or withdrawal footprint.
 PROVED nativeObserveThroughFrames: read mapped controls on intermediate endpoint frames through certified same-name bridges, then return to the reached endpoints and combine with exact original effects.
 PROVED nativeReductionPruning: the exact reduction withdrawal names admit a child-first sequence of retired, clean Inactive, empty-table leaf deletions from the original registry; the resulting all-name controls agree with the reached reduction, without a schedule.
+PROVED nativeBridgeToPruning: exact ordered native tables are preserved at the actual Lemma-57 leaf-pruned registry; its lane-3 control bridge extends to full same-name endpoint agreement.

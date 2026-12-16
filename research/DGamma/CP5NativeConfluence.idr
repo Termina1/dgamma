@@ -11,10 +11,13 @@ import DGamma.CP5NativeCanonicalDomain
 import DGamma.CP5NativeEndpointFrame
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5NativeEpisodeProjectedAlignment
+import DGamma.CP5NativeReductionPruning
 import DGamma.CP5NativeReplayFromTrace
 
 import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5VestigialPruning
 import DGamma.Metatheory
+import Data.List.Elem
 import Decidable.Equality
 
 %default total
@@ -218,3 +221,54 @@ nativeObserveThroughFrames {nameEq} {keyEq} inputs episodes frameL frameR interm
         (nativeRetargetFrame frameL intermediateL bridgeL) (nativeRetargetFrame frameR intermediateR bridgeR) actor)
       (fiberControlMaybeSymmetric (controlPointwise (controlsEquivalent bridgeR)
         (renameForward (currentNameBijection (endpointRenaming inputs)) actor))))
+
+||| The actual Lemma-57 leaf removals preserve the original ordered tables:
+||| a selected resident has an empty row, and every other lookup is unchanged.
+||| Combine this with the deletion frame and the proved same-name control bridge.
+0 nativeBridgeToPruning :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {original, reached : SystemState name key value world error} ->
+  (endpoint : CanonicalEndpointRelation name key world error value nameEq keyEq original reached) ->
+  (pruning : NativeReductionPruning name key world error value nameEq keyEq original reached endpoint) ->
+  SystemEquivalent name key world error value nameEq keyEq reached
+    (MkSystemState (worldState original) (prunedRegistry (reductionPruned pruning)))
+nativeBridgeToPruning {name} {key} {world} {error} {value} {nameEq} {original} {reached} endpoint pruning =
+  MkSystemEquivalent
+    (MkEffectStateRelated (sym (ambientExact (endpointEffectsEquivalent endpoint)))
+      (\actor => trans (sym (tablesExact (endpointEffectsEquivalent endpoint) actor)) (rows actor)))
+    (MkControlEquivalent (\actor => fiberControlMaybeSymmetric (reductionPrunedControls pruning actor)))
+  where
+    0 pruned : SystemState name key value world error
+    pruned = MkSystemState (worldState original) (prunedRegistry (reductionPruned pruning))
+
+    0 stored : Maybe (Fiber name key value world error) -> List (Binding key value)
+    stored Nothing = []
+    stored (Just fiber) = bindings (ownedValues (fiberTable fiber))
+
+    0 rowAt : (state : SystemState name key value world error) -> (actor : name) ->
+      (seen : Maybe (Fiber name key value world error)) ->
+      lookupFiber @{nameEq} actor (registry state) = seen ->
+      bindings (effectTables (projectEffectState @{nameEq} state) actor) = stored seen
+    rowAt state actor Nothing found = rewrite found in Refl
+    rowAt state actor (Just fiber) found = rewrite found in Refl
+
+    0 emptyBefore : (actor : name) -> WithdrawnNameResult nameEq actor original reached ->
+      bindings (effectTables (projectEffectState @{nameEq} original) actor) = []
+    emptyBefore actor (NameAlreadyAbsent absent _) = rowAt original actor Nothing absent
+    emptyBefore actor (VestigialNameWithdrawn fiber found _ _ empty _) =
+      trans (rowAt original actor (Just fiber) found) empty
+
+    0 rows : (actor : name) -> bindings (effectTables (projectEffectState @{nameEq} original) actor) =
+      bindings (effectTables (projectEffectState @{nameEq} pruned) actor)
+    rows actor = case isElem @{nameEq} actor (endpointWithdrawnNames endpoint) of
+      Yes selected => trans (emptyBefore actor (endpointNamesWithdrawn endpoint actor selected))
+        (sym (rowAt pruned actor Nothing (prunedMissing (reductionPruned pruning) actor selected)))
+      No outside => compare actor outside (lookupFiber @{nameEq} actor (registry original)) Refl
+      where
+        0 compare : (actor : name) -> Not (Elem actor (endpointWithdrawnNames endpoint)) ->
+          (seen : Maybe (Fiber name key value world error)) -> lookupFiber @{nameEq} actor (registry original) = seen ->
+          bindings (effectTables (projectEffectState @{nameEq} original) actor) =
+            bindings (effectTables (projectEffectState @{nameEq} pruned) actor)
+        compare actor outside seen originalFound = trans (rowAt original actor seen originalFound)
+          (sym (rowAt pruned actor seen (trans (pruningLookupOutside (pruningSteps (reductionPruned pruning)) actor outside) originalFound)))
