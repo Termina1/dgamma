@@ -85,46 +85,38 @@ public export
 record NativeCandidatePreserves
   {name, key, world, error : Type} {value : key -> Type}
   {ne : DecEq name} {ke : DecEq key} {protocol : RegistrationProtocol key value world error}
-  {initial, sourceEnd, selectedEnd : SystemState name key value world error}
-  {source : Transitions initial sourceEnd} {selected : Transitions initial selectedEnd}
-  (inputs : SameOrchestrationModuloGenerated ne ke source selected)
+  {initial, sourceEnd : SystemState name key value world error}
+  {source : Transitions initial sourceEnd}
+  (rho : NameBijection name) (selectedEnd : SystemState name key value world error)
   (reduction : ClosingFreeReduction name key world error value protocol ne ke source) where
   constructor MkNativeCandidatePreserves
   0 sourcePruning : NativeReductionPruning name key world error value ne ke sourceEnd
     (reducedFinal reduction) (cumulativeEndpoint reduction)
   0 prunedAgreement : SystemEquivalentByRenaming name key world error value ne ke
-    (currentNameBijection (endpointRenaming inputs))
-    (MkSystemState (worldState sourceEnd) (prunedRegistry (reductionPruned sourcePruning))) selectedEnd
-  0 originalAgreement : L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
+    rho (MkSystemState (worldState sourceEnd) (prunedRegistry (reductionPruned sourcePruning))) selectedEnd
+  0 originalAgreement : L3R64MappedProjectedCut rho
     (projectEffectState @{ne} sourceEnd) (projectEffectState @{ne} selectedEnd)
 
-||| Use the order-free Part (2) proof on the asymmetric frames: the actual
-||| Lemma-72 withdrawal frame on the source, and zero withdrawals on the
-||| closing-free selected tape. No endpoint equality is an input.
-export
-0 nativeCandidatePreservesEndpoint :
+private
+0 sealCandidateEndpoint :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
   {initial, sourceEnd, selectedEnd : SystemState name key value world error} ->
-  (source : Transitions initial sourceEnd) -> (selected : Transitions initial selectedEnd) ->
-  (inputs : SameOrchestrationModuloGenerated ne ke source selected) -> (cap : NativeEpisodeInputs protocol inputs) ->
+  (source : Transitions initial sourceEnd) ->
+  CanonicalizationPremises name key world error value protocol ne ke source ->
   (reduction : ClosingFreeReduction name key world error value protocol ne ke source) ->
-  NoClosingEpisodes name key world error value ne ke selected -> NativeCandidatePreserves inputs reduction
-nativeCandidatePreservesEndpoint {name} {key} {world} {error} {value} ne ke protocol {sourceEnd} {selectedEnd}
-    source selected inputs cap reduction noClose = MkNativeCandidatePreserves pruning prunedExact exact
+  (rho : NameBijection name) ->
+  (0 exact : L3R64MappedProjectedCut rho (projectEffectState @{ne} sourceEnd) (projectEffectState @{ne} selectedEnd)) ->
+  (0 controls : (actor : name) -> MaybeFiberRelatedBy rho
+    (lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry (reducedFinal reduction)))
+    (lookupFiber {name} {key} {world} {error} {value} @{ne} (renameForward rho actor) (registry selectedEnd))) ->
+  NativeCandidatePreserves rho selectedEnd reduction
+sealCandidateEndpoint {name} {key} {world} {error} {value} ne ke protocol {sourceEnd} {selectedEnd}
+    source premises reduction rho exact controls = MkNativeCandidatePreserves pruning prunedExact exact
   where
-    0 rho : NameBijection name
-    rho = currentNameBijection (endpointRenaming inputs)
-
-    0 premises : CanonicalizationPremises name key world error value protocol ne ke source
-    premises = MkCanonicalizationPremises (nativeLeftReplay cap)
-
     0 pruning : NativeReductionPruning name key world error value ne ke sourceEnd
          (reducedFinal reduction) (cumulativeEndpoint reduction)
     pruning = nativeReductionPruning ne ke protocol source premises reduction
-
-    0 exact : L3R64MappedProjectedCut rho (projectEffectState @{ne} sourceEnd) (projectEffectState @{ne} selectedEnd)
-    exact = nativeOriginalProjectedCut inputs cap
 
     0 read : (wanted : key) -> (a, b : CoeffectContext key value) -> bindings a = bindings b ->
       lookupBinding @{ke} wanted a = lookupBinding @{ke} wanted b
@@ -138,9 +130,62 @@ nativeCandidatePreservesEndpoint {name} {key} {world} {error} {value} ne ke prot
       (\actor, wanted => read wanted (effectTables (projectEffectState @{ne} leafPruned) actor)
         (effectTables (projectEffectState @{ne} selectedEnd) (renameForward rho actor))
         (trans (sym (nativePrunedRows (cumulativeEndpoint reduction) (reductionPruned pruning) actor)) (cutRows exact actor)))
-      (\actor => nativeControlTransport rho (reductionPrunedControls pruning actor)
-        (nativeFrameControls inputs cap
-          (nativeReductionFrame ne ke protocol source premises reduction (nativeLeftUnique cap))
-          (candidateFrame ne ke protocol selected (nativeRightReplay cap) noClose) actor)
+      (\actor => nativeControlTransport rho (reductionPrunedControls pruning actor) (controls actor)
         (fiberControlMaybeReflexive (lookupFiber {name} {key} {world} {error} {value} @{ne}
           (renameForward rho actor) (registry selectedEnd))))
+
+||| Use the order-free Part (2) proof on the asymmetric frames: the actual
+||| Lemma-72 withdrawal frame on the source, and zero withdrawals on the
+||| closing-free selected tape. No endpoint equality is an input.
+export
+0 nativeCandidatePreservesEndpoint :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceEnd, selectedEnd : SystemState name key value world error} ->
+  (source : Transitions initial sourceEnd) -> (selected : Transitions initial selectedEnd) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke source selected) -> (cap : NativeEpisodeInputs protocol inputs) ->
+  (reduction : ClosingFreeReduction name key world error value protocol ne ke source) ->
+  NoClosingEpisodes name key world error value ne ke selected ->
+  NativeCandidatePreserves (currentNameBijection (endpointRenaming inputs)) selectedEnd reduction
+nativeCandidatePreservesEndpoint ne ke protocol source selected inputs cap reduction noClose =
+  sealCandidateEndpoint ne ke protocol source (MkCanonicalizationPremises (nativeLeftReplay cap)) reduction
+    (currentNameBijection (endpointRenaming inputs)) (nativeOriginalProjectedCut inputs cap)
+    (nativeFrameControls inputs cap
+      (nativeReductionFrame ne ke protocol source (MkCanonicalizationPremises (nativeLeftReplay cap)) reduction (nativeLeftUnique cap))
+      (candidateFrame ne ke protocol selected (nativeRightReplay cap) noClose))
+
+||| The useful Part (1) specialization: only the reduced source needs to
+||| have the candidate's inputs. Withdrawn generated controls need no peer.
+||| Lemma 72 restores the exact original effects, and Lemma 57 gives the
+||| control observation at the leaf-pruned original (lines 1783–1793,
+||| 2262–2302). The map is the accepted map for the retained inputs alone.
+export
+0 nativeCandidateThroughReduction :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, sourceEnd, selectedEnd : SystemState name key value world error} ->
+  (source : Transitions initial sourceEnd) -> (selected : Transitions initial selectedEnd) ->
+  CanonicalizationPremises name key world error value protocol ne ke source ->
+  (reduction : ClosingFreeReduction name key world error value protocol ne ke source) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke (reducedTrace reduction) selected) ->
+  NativeEpisodeInputs protocol inputs -> NoClosingEpisodes name key world error value ne ke selected ->
+  NativeCandidatePreserves (currentNameBijection (endpointRenaming inputs)) selectedEnd reduction
+nativeCandidateThroughReduction {name} {key} {world} {error} {value} ne ke protocol {sourceEnd} {selectedEnd}
+    source selected premises reduction inputs retained noClose =
+  sealCandidateEndpoint ne ke protocol source premises reduction rho
+    (MkL3R64MappedProjectedCut (trans (ambientExact reductionEffects) (cutAmbient exact))
+      (\actor => trans (tablesExact reductionEffects actor) (cutRows exact actor)))
+    (nativeFrameControls inputs retained
+      (candidateFrame ne ke protocol (reducedTrace reduction) (nativeLeftReplay retained) (reducedClosingFree reduction))
+      (candidateFrame ne ke protocol selected (nativeRightReplay retained) noClose))
+  where
+    0 rho : NameBijection name
+    rho = currentNameBijection (endpointRenaming inputs)
+
+    0 reductionEffects : EffectStateRelated ke (projectEffectState @{ne} sourceEnd)
+      (projectEffectState @{ne} (reducedFinal reduction))
+    reductionEffects = endpointEffectsEquivalent (cumulativeEndpoint reduction)
+
+    0 exact : L3R64MappedProjectedCut rho (projectEffectState @{ne} (reducedFinal reduction))
+      (projectEffectState @{ne} selectedEnd)
+    exact = nativeOriginalProjectedCut inputs retained
