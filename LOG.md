@@ -62,3 +62,4 @@ PROVED nativeComparePeel: corresponding actual retained subruns preserve the exa
 PROVED nativeGroupHead: peel a named owner bilaterally from two defined effect runs, with native commutation and exact ambient/row agreement at the new cut.
 PROVED nativeEmptyLeft: the retained words exhaust together; support reflection and literal program length exclude a residual right head after the left empties.
 PROVED nativeFoldCommon: structurally exhaust paired retained effect runs, deriving the exact renamed projection without static obligations at inactive or withdrawn names.
+PROVED nativeOriginalProjectedCut: original exact ambient and ordered rows now agree under the accepted map using only the two trace bundles, existing A9, and raw uniqueness; no portable-static demand.
