@@ -103,3 +103,4 @@ PROVED theorem73Confluence: the paper-facing Thm. 73(2) wrapper names its native
 PROVED decideOccurrenceEarly: the actual checked evaluator decides exact early action/tag applicability; a failed check refutes every exact early edge at that cut (Lemma 71 and O-Insert guard).
 PROVED decideOccurrenceRoot: exact native source classification distinguishes external inserts, retires and removes from the generated-input projection by the current fiber parent (Def. 47, Thm. 73).
 PROVED preserveOccurrenceExternal: independent of block policy, a distinct-owner diamond with at most one external occurrence preserves exactly the external projection; actual foreign updates preserve the root classification in both directions.
+PROVED nativeOccurrenceDiamond: every distinctly owned, licensing-safe adjacent A/A, A/O, O/A or O/O pair with a checked exact early edge has a native diamond derived from its actual reached replay bundle (Lemma 71 and Def. 60).
