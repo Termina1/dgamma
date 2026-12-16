@@ -3,6 +3,8 @@ module DGamma.CP5ConfluenceCrossTraceSpike
 import public DGamma.CP5O19SurfaceSpike
 import DGamma.CP5O19OperationalAssemblySpike
 import DGamma.CP5O19OriginalBlockClassSpike
+import DGamma.CP5O20OrientedPermutationSpike
+import DGamma.CP5CanonicalEpisodeAlgebra
 import DGamma.Core
 import DGamma.Calculus
 import DGamma.Coeffects
@@ -272,9 +274,10 @@ canonicalSupportOrdersMatchSpike {name} {key} {world} {error} {value} nameEq key
         (replayDiscipline (chainReplayCapital (capitalPremises rightCapital)))
         (replayInitialEmpty (chainReplayCapital (capitalPremises leftCapital))) leftUnique rightUnique)
 
-||| O19 must choose a permutation and realize it simultaneously.  This is the
-||| remaining existence risk when accepted support relations differ through
-||| withdrawn intermediates; the type no longer hides that risk in O20.
+||| Thm 73(2), lines 2356–2365: align the supported actors at the accepted
+||| name bijection and select adjacent transpositions of incomparable episodes.
+||| The certificate is in the common supported order; it does not prescribe a
+||| literal-native trace or any transient external-root names.
 public export
 0 selectOperationalCanonicalPermutationSpike :
   (nameEq : DecEq name) -> (keyEq : DecEq key) ->
@@ -292,14 +295,16 @@ public export
   (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->
   (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq
     leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->
-  (matching : MappedCanonicalSupportOrders name key world error value protocol
-    nameEq keyEq leftTrace rightTrace
-    (currentNameBijection (endpointRenaming sameInputs))
-    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)) ->
-  CertifiedOperationalCanonicalPermutation name key world error value protocol
-    nameEq keyEq leftTrace rightTrace sameInputs leftCapital rightCapital matching
-selectOperationalCanonicalPermutationSpike =
-  ?selectOperationalCanonicalPermutationSpike_rhs
+  LicensedActorPermutation name (SupportedIncomparable nameEq keyEq leftFinal)
+    (supportOrder (canonicalSchedule leftCapital))
+    (map (renameBackward (currentNameBijection (endpointRenaming sameInputs)))
+      (supportOrder (canonicalSchedule rightCapital)))
+selectOperationalCanonicalPermutationSpike nameEq keyEq protocol leftTrace rightTrace
+  sameInputs leftCapital rightCapital leftUnique rightUnique generatedMatched =
+    selectSupportedCanonicalPermutation nameEq keyEq protocol leftTrace rightTrace
+      sameInputs leftCapital rightCapital leftUnique rightUnique
+      (canonicalSupportOrdersMatchSpike nameEq keyEq protocol leftTrace rightTrace
+        sameInputs leftCapital rightCapital leftUnique rightUnique generatedMatched)
 
 ||| Honest revision-6 label: this is a static accepted-index interface test, not
 ||| a concrete reachable O19/O20 run.  It proves that the old full-path field is
@@ -533,35 +538,62 @@ canonicalConvergenceFromBridge nameEq keyEq operational bridge =
   MkCanonicalConvergenceResult
     (permutedCanonicalExecutionFromOperational nameEq keyEq operational) bridge
 
-||| O20 no longer quantifies over a public pure certificate.  It accepts only
-||| O19's package containing exact safety and finite local derivations.
+||| Thm 73(2), lines 2354–2365: compare the two canonical suffixes after
+||| their shared orchestration prefix and alignment of fresh names. A
+||| denotation of each suffix and the LOCAL episode laws are the premises;
+||| neither a permuted native execution nor a final-state bridge is assumed.
 public export
 0 canonicalSchedulesConvergeSpike :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) ->
   (protocol : RegistrationProtocol key value world error) ->
   {initial, leftFinal, rightFinal : SystemState name key value world error} ->
   (leftTrace : Transitions initial leftFinal) ->
   (rightTrace : Transitions initial rightFinal) ->
-  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace
-    rightTrace) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace rightTrace) ->
   (leftCapital : IndependentCanonicalSchedule name key world error value protocol
     nameEq keyEq leftTrace) ->
   (rightCapital : IndependentCanonicalSchedule name key world error value protocol
     nameEq keyEq rightTrace) ->
   (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->
   (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->
-  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq
-    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->
-  {matching : MappedCanonicalSupportOrders name key world error value protocol
-    nameEq keyEq leftTrace rightTrace
-    (currentNameBijection (endpointRenaming sameInputs))
-    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)} ->
-  (operational : CertifiedOperationalCanonicalPermutation name key world error
-    value protocol nameEq keyEq leftTrace rightTrace sameInputs leftCapital
-      rightCapital matching) ->
-  CanonicalConvergenceResult name key world error value protocol nameEq keyEq
-    leftTrace rightTrace sameInputs leftCapital rightCapital operational
-canonicalSchedulesConvergeSpike = ?canonicalSchedulesConvergeSpike_rhs
+  (0 generatedMatched : GeneratedOrchestrationMatched name key world error value nameEq
+    leftTrace rightTrace (generatedGenerationBijection inputs)) ->
+  (semantics : CanonicalEpisodeSemantics name key world error value nameEq keyEq
+    (currentNameBijection (endpointRenaming inputs)) (SupportedIncomparable nameEq keyEq leftFinal)) ->
+  (leftCut, rightCut : SystemState name key value world error) ->
+  (0 cutAgreement : SystemEquivalentByRenaming name key world error value nameEq keyEq
+    (currentNameBijection (endpointRenaming inputs)) leftCut rightCut) ->
+  (0 leftRun : runCanonicalEpisodes (leftEpisode semantics)
+    (supportOrder (canonicalSchedule leftCapital)) (Just leftCut) =
+      Just (canonicalFinal (canonicalSchedule leftCapital))) ->
+  (0 rightRun : runCanonicalEpisodes (rightEpisode semantics)
+    (supportOrder (canonicalSchedule rightCapital)) (Just rightCut) =
+      Just (canonicalFinal (canonicalSchedule rightCapital))) ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq
+    (currentNameBijection (endpointRenaming inputs))
+    (canonicalFinal (canonicalSchedule leftCapital)) (canonicalFinal (canonicalSchedule rightCapital))
+canonicalSchedulesConvergeSpike {name} {key} {world} {error} {value}
+  nameEq keyEq protocol leftTrace rightTrace inputs leftCapital rightCapital leftUnique rightUnique generatedMatched
+  semantics leftCut rightCut cutAgreement leftRun rightRun =
+    reached (rewrite sym leftRun in rewrite sym rightRun in
+      composeEpisodeObservations (canonicalCutThenRenamed nameEq keyEq renaming)
+        (canonicalPermutationPreserves (canonicalCutEquivalence nameEq keyEq)
+          (leftEpisode semantics) (episodeRespects semantics) (episodeDiamond semantics)
+          (selectOperationalCanonicalPermutationSpike nameEq keyEq protocol leftTrace rightTrace inputs
+            leftCapital rightCapital leftUnique rightUnique generatedMatched) (Just leftCut))
+        (runCanonicalEpisodesTogether (leftEpisode semantics) (rightEpisode semantics)
+          (renameBackward renaming) (episodeEquivariance semantics)
+          (supportOrder (canonicalSchedule rightCapital)) (PartialDefined cutAgreement)))
+  where
+    renaming : NameBijection name
+    renaming = currentNameBijection (endpointRenaming inputs)
+
+    0 reached : {l, r : SystemState name key value world error} ->
+      PartialRelated (SystemState name key value world error)
+        (SystemEquivalentByRenaming name key world error value nameEq keyEq renaming) (Just l) (Just r) ->
+      SystemEquivalentByRenaming name key world error value nameEq keyEq renaming l r
+    reached (PartialDefined related) = related
 
 public export
 0 originalEndpointsConvergeSpike :
