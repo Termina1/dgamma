@@ -11,9 +11,7 @@ import DGamma.L2R9OrdinalScan
 import DGamma.L2R26WordBirth
 import DGamma.L2R72PhysicalCut
 import DGamma.L2R74QuietExtension
-import DGamma.L2R74QuietOmegaConfinement
 import DGamma.L2R74QuietPrefixReleaseScan
-import DGamma.L2R81QuietOmegaPrefixScan
 import DGamma.L2R100ReachedWholeTape
 import DGamma.L2R93PacketEdgeDictionaries
 import DGamma.L2R100ExternalPacketTape
@@ -21,6 +19,8 @@ import DGamma.L2R100NativePacketTape
 import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R100RelocatedTape
 import DGamma.L2R100ReplayedSuffix
+import DGamma.L2R101NativeOmegaBound
+import DGamma.L2R101NativeQuietOmega
 
 %default total
 %unbound_implicits off
@@ -47,7 +47,12 @@ export
 literalReleaseScans ne ke original cut run oldQuiet newQuiet seed offset bound =
   (quietPrefixReleaseScan oldQuiet (nativeTrailOfChain (cutPrefix cut)) (nativeTrailOfChain original) seed offset bound,
    quietPrefixReleaseScan newQuiet (nativeTrailOfChain (cutPrefix cut)) (nativeTrailOfChain (reachedWholeTape cut run)) seed offset bound,
-   quietOmegaPrefixScan oldQuiet (nativeTrailOfChain (cutPrefix cut)) (nativeTrailOfChain original) seed,
-   quietOmegaPrefixScan newQuiet (nativeTrailOfChain (cutPrefix cut)) (nativeTrailOfChain (reachedWholeTape cut run)) seed,
-   \slot, hit => replace {p = LT slot} (cutCount cut) (quietOmegaConfinement oldQuiet (nativeTrailOfChain original) seed slot hit),
-   \slot, hit => replace {p = LT slot} (cutCount cut) (quietOmegaConfinement newQuiet (nativeTrailOfChain (reachedWholeTape cut run)) seed slot hit))
+   nativeQuietOmega oldQuiet (nativeTrailOfChain (cutPrefix cut)) (nativeTrailOfChain original) seed,
+   nativeQuietOmega newQuiet (nativeTrailOfChain (cutPrefix cut)) (nativeTrailOfChain (reachedWholeTape cut run)) seed,
+   \slot, hit => replace {p = LT slot} (cutCount cut)
+     (nativeOmegaBound ne ke seed (nativeTrailOfChain (cutPrefix cut)) slot
+       (replace {p = Elem slot} (nativeQuietOmega oldQuiet (nativeTrailOfChain (cutPrefix cut)) (nativeTrailOfChain original) seed) hit)),
+   \slot, hit => replace {p = LT slot} (cutCount cut)
+     (nativeOmegaBound ne ke seed (nativeTrailOfChain (cutPrefix cut)) slot
+       (replace {p = Elem slot} (nativeQuietOmega newQuiet (nativeTrailOfChain (cutPrefix cut))
+         (nativeTrailOfChain (reachedWholeTape cut run)) seed) hit)))
