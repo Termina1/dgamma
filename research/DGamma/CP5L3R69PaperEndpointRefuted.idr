@@ -58,9 +58,8 @@ public export
 plugin : Component Bool (const Unit) Unit Unit
 plugin = MkComponent pluginDependencies pluginProvisions [pluginStep]
 
-public export
-registrarStep : StepEffect Bool (const Unit) Unit Unit [] emptySpec
-registrarStep = MkStepEffect (Just 0) (\NoDepValues, before => Right (before, id))
+identityStep : Maybe Nat -> StepEffect Bool (const Unit) Unit Unit [] emptySpec
+identityStep label = MkStepEffect label (\NoDepValues, before => Right (before, id))
   (\NoDepValues, before, after, inverse, returned, canonical =>
     replace {p = \outcome => case outcome of
       Left _ => Unit
@@ -68,8 +67,13 @@ registrarStep = MkStepEffect (Just 0) (\NoDepValues, before => Right (before, id
       returned canonical)
 
 public export
+registrarStep : StepEffect Bool (const Unit) Unit Unit [] emptySpec
+registrarStep = identityStep (Just 0)
+
+public export
 registrar : Component Bool (const Unit) Unit Unit
 registrar = MkComponent emptySpec emptySpec [registrarStep]
+
 
 data PaperMove : Type where
   External : PaperAction -> PaperMove
@@ -239,33 +243,39 @@ public export
   checkedApplyAction (OInsert candidate (ChildOf 0) plugin) (DPair.fst rootFrontRun) = Nothing
 paperRootFrontRegistrationBlocked candidate = Refl
 
--- The closed catalog. The paper iterator for Registrar is the Def. 47
--- registration, not the identity StepEffect used for its host-local part.
+-- The open trace uses Registrar and Plugin. Marker is a separate,
+-- inert component used only in the literal Lemma 71(2) example. The
+-- paper iterator for Registrar is the Def. 47 registration, not the
+-- identity StepEffect used for its host-local part.
 public export
-data Catalog = Registrar | Plugin
+data Catalog = Registrar | Plugin | Marker
 
 public export
 componentOf : Catalog -> Component Bool (const Unit) Unit Unit
 componentOf Registrar = registrar
 componentOf Plugin = plugin
+componentOf Marker = MkComponent emptySpec emptySpec [identityStep Nothing]
 
 public export
 catalogTerminal : (c : Catalog) -> StepEffect Bool (const Unit) Unit Unit
   (dependencies (componentDependencies (componentOf c))) (componentProvisions (componentOf c))
 catalogTerminal Registrar = registrarStep
 catalogTerminal Plugin = pluginStep
+catalogTerminal Marker = identityStep Nothing
 
 public export
 0 catalogHasSoleIteration : (c : Catalog) -> componentProgram (componentOf c) = [catalogTerminal c]
 catalogHasSoleIteration Registrar = Refl
 catalogHasSoleIteration Plugin = Refl
+catalogHasSoleIteration Marker = Refl
 
 ||| Def. 69 (2214–2220), quantified over the inputs to the terminal
 ||| iteration itself. Foreign interleavings can supply arbitrary capabilities
 ||| and tables here. Each program has one iteration, and the Def. 47
 ||| registration in Registrar writes no provision table of its own.
 public export
-0 catalogProvisionTotal : (c : Catalog) ->
+TerminalProvisionTotal : Catalog -> Type
+TerminalProvisionTotal c =
   (capability : DepValues Bool (const Unit) (dependencies (componentDependencies (componentOf c)))) ->
   (before, afterState : LocalState Bool (const Unit) Unit (componentProvisions (componentOf c))) ->
   (undo : LocalState Bool (const Unit) Unit (componentProvisions (componentOf c)) ->
@@ -273,16 +283,21 @@ public export
   runStepEffect (catalogTerminal c) capability before = Right (afterState, undo) ->
   (k : Bool) -> Elem k (dependencies (componentProvisions (componentOf c))) ->
   isJust (lookupBinding k (ownedValues (localTable afterState))) = True
-catalogProvisionTotal Registrar _ _ _ _ _ _ absent = void (uninhabited absent)
-catalogProvisionTotal Plugin _ _ _ _ success _ _ = case success of Refl impossible
 
 public export
-data AtomIterator = RegistersPlugin Nat | Raises
+0 catalogProvisionTotal : (c : Catalog) -> TerminalProvisionTotal c
+catalogProvisionTotal Registrar _ _ _ _ _ _ absent = void (uninhabited absent)
+catalogProvisionTotal Plugin _ _ _ _ success _ _ = case success of Refl impossible
+catalogProvisionTotal Marker _ _ _ _ _ _ absent = void (uninhabited absent)
+
+public export
+data AtomIterator = RegistersPlugin Nat | Raises | PureIteration
 
 public export
 iteratorFor : Nat -> Catalog -> AtomIterator
 iteratorFor n Registrar = RegistersPlugin n
 iteratorFor n Plugin = Raises
+iteratorFor n Marker = PureIteration
 
 public export
 StateMap : Type
@@ -313,6 +328,7 @@ iterateAt (RegistersPlugin parent) drawn before = Right (Yielded
   (extendMap (OInsert drawn (ChildOf parent) plugin) before)
   (extendMap (ORetire drawn)) Nothing)
 iterateAt Raises _ _ = Left ()
+iterateAt PureIteration _ before = Right (Yielded before id Nothing)
 
 ||| Least continuation closure (Def. 60, (54)).
 public export
@@ -330,11 +346,14 @@ reachHere (FollowIterator {current = RegistersPlugin _} _ _ _ counter) =
   case counter of Refl impossible
 reachHere (FollowIterator {current = Raises} _ _ _ counter) =
   case counter of Refl impossible
+reachHere (FollowIterator {current = PureIteration} _ _ _ counter) =
+  case counter of Refl impossible
 
 public export
 forwardMap : AtomIterator -> Nat -> StateMap
 forwardMap (RegistersPlugin n) drawn = extendMap (OInsert drawn (ChildOf n) plugin)
 forwardMap Raises drawn = id
+forwardMap PureIteration drawn = id
 
 public export
 0 forwardIsProjection : (member : AtomIterator) -> (drawn : Nat) -> (before : PaperState) ->
@@ -342,6 +361,7 @@ public export
   forwardState result = forwardMap member drawn before
 forwardIsProjection (RegistersPlugin _) _ _ _ Refl = Refl
 forwardIsProjection Raises _ _ _ Refl impossible
+forwardIsProjection PureIteration _ _ _ Refl = Refl
 
 ||| The generated monoid (54). Forward projects the state on success;
 ||| an everywhere-raising iterator contributes no forward generator and
@@ -363,14 +383,23 @@ data IteratorMonoid : AtomIterator -> StateMap -> Type where
     iterateAt member drawn before = Right result ->
     IteratorMonoid iterator (yieldedInverse result)
 
-0 raisingMonoidIdentity : {0 f : StateMap} -> IteratorMonoid Raises f -> (s : PaperState) -> f s = s
-raisingMonoidIdentity MonoidUnit s = Refl
-raisingMonoidIdentity (MonoidCompose {g} first later) s =
-  trans (raisingMonoidIdentity first (g s)) (raisingMonoidIdentity later s)
-raisingMonoidIdentity (MonoidForward reached _ _ witness) s =
+data TrivialMaps : AtomIterator -> Type where
+  RaisingMaps : TrivialMaps Raises
+  PureMaps : TrivialMaps PureIteration
+
+0 trivialMapIdentity : {0 i : AtomIterator} -> {0 f : StateMap} -> TrivialMaps i ->
+  IteratorMonoid i f -> (s : PaperState) -> f s = s
+trivialMapIdentity _ MonoidUnit s = Refl
+trivialMapIdentity trivial (MonoidCompose {g} first later) s =
+  trans (trivialMapIdentity trivial first (g s)) (trivialMapIdentity trivial later s)
+trivialMapIdentity RaisingMaps (MonoidForward reached _ _ witness) s =
   case reachHere reached of Refl => case witness of Refl impossible
-raisingMonoidIdentity (MonoidInverse reached _ _ witness) s =
+trivialMapIdentity RaisingMaps (MonoidInverse reached _ _ witness) s =
   case reachHere reached of Refl => case witness of Refl impossible
+trivialMapIdentity PureMaps (MonoidForward reached _ _ witness) s =
+  case reachHere reached of Refl => Refl
+trivialMapIdentity PureMaps (MonoidInverse reached _ _ witness) s =
+  case reachHere reached of Refl => case witness of Refl => Refl
 
 ||| Def. 60 compares inverse maps extensionally and continuations by Def. 51.
 ||| For these terminal iterators, the continuation really is Nothing, and a
@@ -386,6 +415,7 @@ iterationYield i drawn before = case iterateAt i drawn before of
     registeredComponent : AtomIterator -> Maybe Catalog
     registeredComponent (RegistersPlugin _) = Just Plugin
     registeredComponent Raises = Nothing
+    registeredComponent PureIteration = Nothing
 
 public export
 record IteratorIndependent (left, right : AtomIterator) where
@@ -405,15 +435,17 @@ record IteratorIndependent (left, right : AtomIterator) where
   iterationYield i drawn a = iterationYield i drawn b
 yieldConstant (RegistersPlugin _) _ _ _ = Refl
 yieldConstant Raises _ _ _ = Refl
+yieldConstant PureIteration _ _ _ = Refl
 
-0 identityCommutes : {0 i : AtomIterator} -> {0 f, g : StateMap} -> IteratorMonoid i f ->
-  IteratorMonoid Raises g -> (s : PaperState) -> f (g s) = g (f s)
-identityCommutes {f} _ gIn s = trans (cong f (raisingMonoidIdentity gIn s))
-  (sym (raisingMonoidIdentity gIn (f s)))
+0 identityCommutes : {0 i, j : AtomIterator} -> {0 f, g : StateMap} ->
+  TrivialMaps j -> IteratorMonoid i f -> IteratorMonoid j g ->
+  (s : PaperState) -> f (g s) = g (f s)
+identityCommutes {f} trivial _ gIn s = trans (cong f (trivialMapIdentity trivial gIn s))
+  (sym (trivialMapIdentity trivial gIn (f s)))
 
-0 againstRaises : (i : AtomIterator) -> IteratorIndependent i Raises
-againstRaises i = MkIteratorIndependent
-  identityCommutes
+0 againstTrivial : {0 i, j : AtomIterator} -> TrivialMaps j -> IteratorIndependent i j
+againstTrivial trivial = MkIteratorIndependent
+  (identityCommutes trivial)
   (\member, g, _, _, drawn, s => yieldConstant member drawn (g s) s)
   (\member, f, _, _, drawn, s => yieldConstant member drawn (f s) s)
 
@@ -450,6 +482,7 @@ data PaperEvent
   = Input Command
   | BeginAt Nat
   | FinishWithRegistration Nat Nat
+  | FinishMarker Nat
   | AbortAt Nat
   | DivertWithRegistration Nat Nat
   | RaiseAt Nat
@@ -465,9 +498,9 @@ public export
 programAt : Nat -> Catalog -> PaperState -> Type
 programAt n c s = map fiberComponent (lookupFiber n (registry s)) = Just (componentOf c)
 
-||| Paper-level atomic boundaries. This catalog has no L-Iter: both
-||| programs are single applications. A finish must execute the registering
-||| iterator; L-Raise belongs to the failing iterator. An aborted divert
+||| Paper-level atomic boundaries. This catalog has no L-Iter: each
+||| program is a single application. Registrar’s finish must execute the
+||| registration; L-Raise belongs to the failing iterator. An aborted divert
 ||| takes no iteration. The optional landing divert is included as well.
 ||| The host's split registration and its finish are one paper event.
 public export
@@ -482,6 +515,9 @@ data PaperEdge : PaperEvent -> PaperState -> PaperState -> Type where
     Fires (OInsert child (ChildOf n) plugin) OInsertTag before middle ->
     Fires (LAdvance n) LFinishTag middle afterState ->
     PaperEdge (FinishWithRegistration n child) before afterState
+  FinishMarkerEdge : {0 n : Nat} -> {0 before, afterState : PaperState} ->
+    programAt n Marker before -> Fires (LAdvance n) LFinishTag before afterState ->
+    PaperEdge (FinishMarker n) before afterState
   AbortEdge : {0 n : Nat} -> {0 before, afterState : PaperState} ->
     Fires (LDivert n) LDivertTag before afterState -> PaperEdge (AbortAt n) before afterState
   DivertEdge : {0 n, child : Nat} -> {0 before, middle, afterState : PaperState} ->
@@ -581,6 +617,7 @@ FirstRegistrar : List (Nat, Catalog) -> Type
 FirstRegistrar [] = Unit
 FirstRegistrar ((n, Registrar) :: rest) = (n = 0, FirstRegistrar rest)
 FirstRegistrar ((n, Plugin) :: rest) = FirstRegistrar rest
+FirstRegistrar ((n, Marker) :: rest) = FirstRegistrar rest
 
 0 onlyOneRegistrar : (roster : List (Nat, Catalog)) -> FirstRegistrar roster ->
   (n : Nat) -> Elem (n, Registrar) roster -> n = 0
@@ -590,19 +627,27 @@ onlyOneRegistrar ((_, Registrar) :: rest) (_, tail) n (There later) =
   onlyOneRegistrar rest tail n later
 onlyOneRegistrar ((_, Plugin) :: rest) tail n (There later) =
   onlyOneRegistrar rest tail n later
+onlyOneRegistrar ((_, Marker) :: rest) tail n (There later) =
+  onlyOneRegistrar rest tail n later
 
-0 openOnlyRegistrar : (n : Nat) -> Elem (n, Registrar) (paperBirths openEvents) -> n = 0
-openOnlyRegistrar = onlyOneRegistrar (paperBirths openEvents) (Refl, ())
+||| (55) for distinct *names*, including self-commutation of a component
+||| instantiated at more than one name. There is only one registering actor.
+0 oneRegistrarIndependent : (roster : List (Nat, Catalog)) ->
+  FirstRegistrar roster -> PairwiseIndependent roster
+oneRegistrarIndependent roster sole n m Registrar Registrar left right distinct =
+  void (distinct (trans (onlyOneRegistrar roster sole n left) (sym (onlyOneRegistrar roster sole m right))))
+oneRegistrarIndependent _ _ _ _ Registrar Plugin _ _ _ = againstTrivial RaisingMaps
+oneRegistrarIndependent _ _ _ _ Registrar Marker _ _ _ = againstTrivial PureMaps
+oneRegistrarIndependent _ _ _ _ Plugin Registrar _ _ _ = flipIndependent (againstTrivial RaisingMaps)
+oneRegistrarIndependent _ _ _ _ Marker Registrar _ _ _ = flipIndependent (againstTrivial PureMaps)
+oneRegistrarIndependent _ _ _ _ Plugin Plugin _ _ _ = againstTrivial RaisingMaps
+oneRegistrarIndependent _ _ _ _ Plugin Marker _ _ _ = againstTrivial PureMaps
+oneRegistrarIndependent _ _ _ _ Marker Plugin _ _ _ = againstTrivial RaisingMaps
+oneRegistrarIndependent _ _ _ _ Marker Marker _ _ _ = againstTrivial PureMaps
 
-||| (55) for distinct *names*, including self-commutation of the component
-||| instantiated at both C and P. The generated child counts in the family.
 public export
 0 openDef60 : PairwiseIndependent (paperBirths openEvents)
-openDef60 n m Registrar Registrar left right distinct =
-  void (distinct (trans (openOnlyRegistrar n left) (sym (openOnlyRegistrar m right))))
-openDef60 n m Registrar Plugin _ _ _ = againstRaises _
-openDef60 n m Plugin Registrar _ _ _ = flipIndependent (againstRaises _)
-openDef60 n m Plugin Plugin _ _ _ = againstRaises _
+openDef60 = oneRegistrarIndependent (paperBirths openEvents) (Refl, ())
 
 public export
 0 paperCuts : {0 tape : List PaperEvent} -> {0 first, last : PaperState} ->
@@ -616,11 +661,15 @@ noRaise (RaiseAt _) = False
 noRaise _ = True
 
 public export
-0 openAllCuts :
+0 OpenCutsHealthy : Type
+OpenCutsHealthy =
   ( all (wellFormed {name = Nat} {key = Bool}) (paperCuts checkedOpenEvents) = True
   , all noFailedFibers (paperCuts checkedOpenEvents) = True
   , all noRaise openEvents = True
   , quiet (DPair.fst paperOpenRun) = True )
+
+public export
+0 openAllCuts : OpenCutsHealthy
 openAllCuts = (Refl, Refl, Refl, Refl)
 
 ||| From an empty registry, the starts of the maximal installed
@@ -716,6 +765,7 @@ noRegistrationsInCommands EmptyCommands = Refl
 noRegistrationsInCommands (MoreCommands {event = Input _} _ rest) = noRegistrationsInCommands rest
 noRegistrationsInCommands (MoreCommands {event = BeginAt _} Refl _) impossible
 noRegistrationsInCommands (MoreCommands {event = FinishWithRegistration _ _} Refl _) impossible
+noRegistrationsInCommands (MoreCommands {event = FinishMarker _} Refl _) impossible
 noRegistrationsInCommands (MoreCommands {event = AbortAt _} Refl _) impossible
 noRegistrationsInCommands (MoreCommands {event = DivertWithRegistration _ _} Refl _) impossible
 noRegistrationsInCommands (MoreCommands {event = RaiseAt _} Refl _) impossible
@@ -767,6 +817,8 @@ cutAtCommand (BeginAt n :: rest) earlier cmd later exact =
   liftPastLife (BeginAt n) (\_ => Refl) (cutAtCommand rest earlier cmd later exact)
 cutAtCommand (FinishWithRegistration n child :: rest) earlier cmd later exact =
   liftPastLife (FinishWithRegistration n child) (\_ => Refl) (cutAtCommand rest earlier cmd later exact)
+cutAtCommand (FinishMarker n :: rest) earlier cmd later exact =
+  liftPastLife (FinishMarker n) (\_ => Refl) (cutAtCommand rest earlier cmd later exact)
 cutAtCommand (AbortAt n :: rest) earlier cmd later exact =
   liftPastLife (AbortAt n) (\_ => Refl) (cutAtCommand rest earlier cmd later exact)
 cutAtCommand (DivertWithRegistration n child :: rest) earlier cmd later exact =
@@ -831,6 +883,7 @@ lifecycleActor : PaperEvent -> Maybe Nat
 lifecycleActor (Input _) = Nothing
 lifecycleActor (BeginAt n) = Just n
 lifecycleActor (FinishWithRegistration n _) = Just n
+lifecycleActor (FinishMarker n) = Just n
 lifecycleActor (AbortAt n) = Just n
 lifecycleActor (DivertWithRegistration n _) = Just n
 lifecycleActor (RaiseAt n) = Just n
@@ -930,7 +983,12 @@ isUnload (UnloadAt _ _) = True
 isUnload _ = False
 
 public export
-0 openNoClosingEpisode : any isUnload openEvents = False
+hasUnload : List PaperEvent -> Bool
+hasUnload [] = False
+hasUnload (event :: rest) = isUnload event || hasUnload rest
+
+public export
+0 openNoClosingEpisode : hasUnload openEvents = False
 openNoClosingEpisode = Refl
 
 ||| Thm. 73(1), lines 2303–2305, specialized to the typed open trace.
@@ -989,3 +1047,371 @@ paperThm73Part1Refuted result = openPlacementImpossible (renameForward (names re
   (trans (sameOrderedOrchestration result) (renamedCommandsShape (names result)
     (rootsFixedByNames result 0 Here) (rootsFixedByNames result 2 (There Here))))
   (rootsBeforeLife result) (otherAfterBirth result)
+
+-- Lemma 71(2), lines 2235–2260. The literal O-Insert rule at 1281
+-- allows a present non-root parent. Its parent-presence guard is omitted
+-- by the sentence about premises "read at n" or relaxed by a smaller
+-- registry. A smaller registry can LOSE the parent of the later insertion.
+-- Repair this local premise by requiring the O-Insert parent at the earlier
+-- cut, equivalently here forbidding the activation to generate that parent.
+-- A restriction to external root insertions makes the premise automatic;
+-- it does NOT fix the global root-hoisting phase of Theorem 73.
+public export
+registrationCut : PaperState
+registrationCut = extendMap (LBegin 0) (extendMap (OInsert 0 Root registrar) paperEmpty)
+
+public export
+afterOpenRegistration : PaperState
+afterOpenRegistration = extendMap (LAdvance 0)
+  (extendMap (OInsert 1 (ChildOf 0) plugin) registrationCut)
+
+public export
+parentGuardCommand : Command
+parentGuardCommand = InsertAt 2 (ChildOf 1) Marker
+
+public export
+parentGuardEnd : PaperState
+parentGuardEnd = extendMap (commandAction parentGuardCommand) afterOpenRegistration
+
+public export
+parentGuardEvents : List PaperEvent
+parentGuardEvents = [Input (InsertAt 0 Root Registrar), BeginAt 0,
+  FinishWithRegistration 0 1, Input parentGuardCommand]
+
+public export
+0 checkedParentGuardEvents : PaperRun parentGuardEvents paperEmpty parentGuardEnd
+checkedParentGuardEvents = PaperNext (CommandEdge Refl) (PaperNext (BeginEdge Refl)
+  (PaperNext (FinishEdge Refl Refl Refl) (PaperNext (CommandEdge Refl) PaperStop)))
+
+public export
+0 adjacentFinishEdge : PaperEdge (FinishWithRegistration 0 1) registrationCut afterOpenRegistration
+adjacentFinishEdge = FinishEdge {n = 0} {child = 1} {before = registrationCut}
+  {middle = extendMap (OInsert 1 (ChildOf 0) plugin) registrationCut}
+  {afterState = afterOpenRegistration} Refl Refl Refl
+
+public export
+0 adjacentInsertExists : (end : PaperState ** PaperEdge (Input parentGuardCommand) afterOpenRegistration end)
+adjacentInsertExists = (_ ** CommandEdge {c = parentGuardCommand} {before = afterOpenRegistration} Refl)
+
+public export
+0 adjacentParentGuardHypotheses :
+  ( PairwiseIndependent (paperBirths parentGuardEvents)
+  , wellFormed registrationCut = True
+  , Not ((the Nat 0) = commandActor parentGuardCommand)
+  , Not (registering (FinishWithRegistration 0 1) = Just (0, commandActor parentGuardCommand)) )
+adjacentParentGuardHypotheses =
+  (oneRegistrarIndependent (paperBirths parentGuardEvents) (Refl, ()), Refl, noSameActor, noSameBirth)
+  where
+    0 noSameActor : (the Nat 0) = 2 -> Void
+    noSameActor Refl impossible
+
+    0 noSameBirth : Just (the Nat 0, the Nat 1) = Just (the Nat 0, the Nat 2) -> Void
+    noSameBirth Refl impossible
+
+public export
+0 parentGuardChanges :
+  ( parentPresent {key = Bool} {value = const Unit} {world = Unit} {error = Unit}
+      (ChildOf (the Nat 1)) (registry registrationCut) = False
+  , parentPresent {key = Bool} {value = const Unit} {world = Unit} {error = Unit}
+      (ChildOf (the Nat 1)) (registry afterOpenRegistration) = True )
+parentGuardChanges = (Refl, Refl)
+
+0 cannotFire : {0 action : PaperAction} -> {0 before, afterState : PaperState} ->
+  {0 tag : RuleTag} -> checkedApplyAction action before = Nothing ->
+  Fires action tag before afterState -> Void
+cannotFire no yes = case trans (sym no) yes of Refl impossible
+
+||| Refutes the *forward applicability* conclusion of literal Lemma 71(2),
+||| hence also any swapped replay up to any endpoint equivalence. The two
+||| actual adjacent actors are 0 and 2, and the step of 0 registers 1, not 2.
+||| Not a counterexample to the root-insert-only restriction: this command
+||| expressly names a parent. The open trace above uses only root inserts.
+public export
+0 literalLemma71Part2Refuted : (cut : PaperState) ->
+  PaperEdge (Input parentGuardCommand) registrationCut cut -> Void
+literalLemma71Part2Refuted cut (CommandEdge fired) =
+  cannotFire {action = commandAction parentGuardCommand} {before = registrationCut}
+    {afterState = cut} {tag = OInsertTag} Refl fired
+
+public export
+activationActor : PaperEvent -> Maybe Nat
+activationActor (BeginAt n) = Just n
+activationActor (FinishWithRegistration n _) = Just n
+activationActor (FinishMarker n) = Just n
+activationActor _ = Nothing
+
+public export
+eligible71Second : PaperEvent -> PaperEvent -> Bool
+eligible71Second left (Input cmd) = case activationActor left of
+  Nothing => False
+  Just n => case decEq n (commandActor cmd) of
+    Yes _ => False
+    No _ => case registering left of
+      Nothing => True
+      Just (_, child) => case decEq child (commandActor cmd) of
+        Yes _ => False
+        No _ => True
+eligible71Second _ _ = False
+
+public export
+hasAdjacent71Second : List PaperEvent -> Bool
+hasAdjacent71Second [] = False
+hasAdjacent71Second [one] = False
+hasAdjacent71Second (first :: second :: rest) =
+  eligible71Second first second || hasAdjacent71Second (second :: rest)
+
+||| In the Theorem 73 trace there is *no* available Lemma 71(2) redex.
+||| Finish/Retire is adjacent, but Retire acts on the very birth of Finish.
+||| The late root insertion is adjacent to a removal, not to an activation.
+public export
+0 openNotAdjacent71 : hasAdjacent71Second openEvents = False
+openNotAdjacent71 = Refl
+
+public export
+0 parentGuardReallyAdjacent71 : hasAdjacent71Second parentGuardEvents = True
+parentGuardReallyAdjacent71 = Refl
+
+public export
+childRetiredCut : PaperState
+childRetiredCut = extendMap (ORetire 1) afterOpenRegistration
+
+||| The local crossing needed by "Orchestration steps go next" is not
+||| Lemma 71(2) here. Remove(1); Insert(2) are two orchestration steps;
+||| swapping them both breaks original order and fails O-Insert's guard.
+public export
+0 lateRootCrossingRemovalBlocked : checkedApplyAction (OInsert 2 Root plugin) childRetiredCut = Nothing
+lateRootCrossingRemovalBlocked = Refl
+
+public export
+0 lateCommandsAdjacentInOriginal : openEvents =
+  [Input (InsertAt 0 Root Registrar), BeginAt 0, FinishWithRegistration 0 1, Input (RetireAt 1)] ++
+  [Input (RemoveAt 1), Input (InsertAt 2 Root Plugin), Input (RetireAt 2)]
+lateCommandsAdjacentInOriginal = Refl
+
+0 keysFromLookup : (Component Bool (const Unit) Unit Unit -> CoeffectSpec Bool) ->
+  Maybe (Fiber Nat Bool (const Unit) Unit Unit) -> List Bool
+keysFromLookup spec Nothing = []
+keysFromLookup spec (Just fiber) = dependencies (spec (fiberComponent fiber))
+
+0 keysAt : (Component Bool (const Unit) Unit Unit -> CoeffectSpec Bool) ->
+  Nat -> PaperState -> List Bool
+keysAt spec n s = keysFromLookup spec (lookupFiber n (registry s))
+
+0 providesOnlyFalse : (n : Nat) -> (k : Bool) ->
+  Elem k (keysAt componentProvisions n openEnd) -> k = False
+providesOnlyFalse Z _ absent = void (uninhabited absent)
+providesOnlyFalse (S Z) _ absent = void (uninhabited absent)
+providesOnlyFalse (S (S Z)) _ Here = Refl
+providesOnlyFalse (S (S Z)) _ (There absent) = void (uninhabited absent)
+providesOnlyFalse (S (S (S _))) _ absent = void (uninhabited absent)
+
+0 declaresOnlyTrue : (n : Nat) -> (k : Bool) ->
+  Elem k (keysAt componentDependencies n openEnd) -> k = True
+declaresOnlyTrue Z _ absent = void (uninhabited absent)
+declaresOnlyTrue (S Z) _ absent = void (uninhabited absent)
+declaresOnlyTrue (S (S Z)) _ Here = Refl
+declaresOnlyTrue (S (S Z)) _ (There absent) = void (uninhabited absent)
+declaresOnlyTrue (S (S (S _))) _ absent = void (uninhabited absent)
+
+0 keyAtFromFound : (spec : Component Bool (const Unit) Unit Unit -> CoeffectSpec Bool) ->
+  (s : PaperState) -> (n : Nat) ->
+  (fiber : Fiber Nat Bool (const Unit) Unit Unit) ->
+  lookupFiber n (registry s) = Just fiber ->
+  keysAt spec n s = dependencies (spec (fiberComponent fiber))
+keyAtFromFound spec s n fiber found = cong (keysFromLookup spec) found
+
+0 falseNotTrueHere : False = True -> Void
+falseNotTrueHere Refl impossible
+
+0 openNoPrecedence : (m, n : Nat) ->
+  PrecedenceEdge (the (DecEq Nat) %search) m n openEnd -> Void
+openNoPrecedence m n (MkPrecedenceEdge key provider consumer providerHere consumerHere provides declares) =
+  falseNotTrueHere (trans
+    (sym (providesOnlyFalse m key (replace {p = Elem key}
+      (sym (keyAtFromFound componentProvisions openEnd m provider providerHere)) provides)))
+    (declaresOnlyTrue n key (replace {p = Elem key}
+      (sym (keyAtFromFound componentDependencies openEnd n consumer consumerHere)) declares)))
+
+0 paperParentAt : Nat -> PaperState -> Maybe (Parent Nat)
+paperParentAt n s = map fiberParent (lookupFiber {key = Bool} {value = const Unit}
+  {world = Unit} {error = Unit} n (registry s))
+
+0 parentAtOpenEnd : (n : Nat) ->
+  Either (paperParentAt n openEnd = Nothing) (paperParentAt n openEnd = Just Root)
+parentAtOpenEnd Z = Right Refl
+parentAtOpenEnd (S Z) = Left Refl
+parentAtOpenEnd (S (S Z)) = Right Refl
+parentAtOpenEnd (S (S (S _))) = Left Refl
+
+0 openNoSupportEdge : (m, n : Nat) ->
+  SupportEdge (the (DecEq Nat) %search) openEnd m n -> Void
+openNoSupportEdge m n (SupportPrecedence edge) = openNoPrecedence m n edge
+openNoSupportEdge m n (SupportParent (MkParentSupportEdge fiber found childOf)) =
+  case parentAtOpenEnd n of
+    Left absent => notPresent (trans (sym absent) parent)
+    Right root => notChild (trans (sym root) parent)
+  where
+    0 parent : paperParentAt n openEnd = Just (ChildOf m)
+    parent = trans (cong (map fiberParent) found) (cong Just childOf)
+
+    0 notPresent : Nothing = Just (ChildOf m) -> Void
+    notPresent Refl impossible
+
+    0 notChild : Just Root = Just (ChildOf m) -> Void
+    notChild Refl impossible
+
+public export
+0 openPrecedenceAcyclic : PrecedenceAcyclic (the (DecEq Nat) %search) openEnd
+openPrecedenceAcyclic n (PrecedenceOne edge) = openNoPrecedence n n edge
+openPrecedenceAcyclic n (PrecedenceMore {middle} edge _) = openNoPrecedence n middle edge
+
+0 openNoSupportPath : (m, n : Nat) ->
+  SupportPath (the (DecEq Nat) %search) openEnd m n -> Void
+openNoSupportPath m n (SupportPathOne edge) = openNoSupportEdge m n edge
+openNoSupportPath m n (SupportPathMore {middle} edge _) = openNoSupportEdge m middle edge
+
+public export
+0 openSupportWellFounded : SupportWellFounded (the (DecEq Nat) %search) openEnd
+openSupportWellFounded n = openNoSupportPath n n
+
+public export
+0 openSupportOrder : SupportEnumeration openEnd [0]
+openSupportOrder = MkSupportEnumeration {state = openEnd} {order = [0]}
+  (UniqueCons uninhabited UniqueNil) (\n => snd (openSupportRoster n))
+  (\n => fst (openSupportRoster n)) (\m, n, _, _, path => void (openNoSupportPath m n path))
+
+-- A repair to the *statement*: keep orchestration order and registration
+-- scopes, but replace unconditional root priority by guard-preserving
+-- local transpositions. In a precedence presentation, retain birth ->
+-- controls and Remove -> next conflicting birth edges (including births
+-- inside iterations). There is no global repaired confluence claim here.
+-- On this trace those edges admit the original schedule with one open
+-- episode in support order, and necessarily prohibit hoisting the late root.
+
+public export
+data CommandsScoped : List Nat -> List Nat -> List PaperEvent -> Type where
+  EndScope : {0 roots, seen : List Nat} -> CommandsScoped roots seen []
+  ScopedInput : {0 roots, seen : List Nat} -> {0 cmd : Command} -> {0 rest : List PaperEvent} ->
+    Either (Elem (commandActor cmd) roots) (Elem (commandActor cmd) seen) ->
+    CommandsScoped roots seen rest -> CommandsScoped roots seen (Input cmd :: rest)
+  ScopedLife : {0 roots, seen : List Nat} -> {0 event : PaperEvent} -> {0 rest : List PaperEvent} ->
+    isCommand event = False ->
+    CommandsScoped roots (registeredNames [event] ++ seen) rest -> CommandsScoped roots seen (event :: rest)
+
+public export
+0 checkedOpenCommandScope : CommandsScoped (externalBirths openCommands) [] openEvents
+checkedOpenCommandScope = ScopedInput (Left Here) (ScopedLife Refl (ScopedLife Refl
+  (ScopedInput (Right Here) (ScopedInput (Right Here)
+  (ScopedInput (Left (There Here)) (ScopedInput (Left (There Here)) EndScope))))))
+
+0 anyUnloadAt : (front, rest : List PaperEvent) -> (n : Nat) -> (child : Maybe Nat) ->
+  hasUnload (front ++ UnloadAt n child :: rest) = True
+anyUnloadAt [] _ _ _ = Refl
+anyUnloadAt (UnloadAt _ _ :: _) _ _ _ = Refl
+anyUnloadAt (Input _ :: front) rest n child = anyUnloadAt front rest n child
+anyUnloadAt (BeginAt _ :: front) rest n child = anyUnloadAt front rest n child
+anyUnloadAt (FinishWithRegistration _ _ :: front) rest n child = anyUnloadAt front rest n child
+anyUnloadAt (FinishMarker _ :: front) rest n child = anyUnloadAt front rest n child
+anyUnloadAt (AbortAt _ :: front) rest n child = anyUnloadAt front rest n child
+anyUnloadAt (DivertWithRegistration _ _ :: front) rest n child = anyUnloadAt front rest n child
+anyUnloadAt (RaiseAt _ :: front) rest n child = anyUnloadAt front rest n child
+anyUnloadAt (LeaveAt _ :: front) rest n child = anyUnloadAt front rest n child
+
+public export
+0 openAccumulatorProvenance : InversesFromOwnRegistration openEvents
+openAccumulatorProvenance front rest n child split = void (falseNotTrueHere
+  (trans (sym openNoClosingEpisode) (trans (cong hasUnload split) (anyUnloadAt front rest n child))))
+
+public export
+0 openRegistrarInverse : generatedInverseAt openEvents 0 = Just 1
+openRegistrarInverse = Refl
+
+0 sameParents : (parent : Parent Nat) ->
+  ParentRelatedBy (identityNameBijection {name = Nat}) parent parent
+sameParents Root = RootsRelated
+sameParents (ChildOf _) = ChildrenRelated Refl
+
+0 mapIdentityList : {0 a : Type} -> (xs : List a) -> map Prelude.id xs = xs
+mapIdentityList [] = Refl
+mapIdentityList (head :: tail) = cong (head ::) (mapIdentityList tail)
+
+0 sameLifecycle : {0 deps : List Bool} -> {0 p : CoeffectSpec Bool} ->
+  (life : Lifecycle Bool (const Unit) Unit Unit Nat deps p) ->
+  LifecycleRelatedBy (identityNameBijection {name = Nat}) life life
+sameLifecycle (Inactive _) = RenamedInactive Refl
+sameLifecycle (Reloading _ accumulator view) =
+  RenamedReloading Refl (\input => localStateRuntimeReflexive (accumulator input))
+    (mapIdentityList (viewProviders view))
+sameLifecycle (Active accumulator view) =
+  RenamedActive {error = Unit} (\input => localStateRuntimeReflexive (accumulator input))
+    (mapIdentityList (viewProviders view))
+sameLifecycle (Unloading accumulator view _) =
+  RenamedUnloading (\input => localStateRuntimeReflexive (accumulator input))
+    (mapIdentityList (viewProviders view)) Refl
+
+0 sameMaybeFiber : (fiber : Maybe (Fiber Nat Bool (const Unit) Unit Unit)) ->
+  MaybeFiberRelatedBy (identityNameBijection {name = Nat}) fiber fiber
+sameMaybeFiber Nothing = RenamedAbsent
+sameMaybeFiber (Just (MkFiber component parent retired table life)) = RenamedPresent
+  (RenamedFibers parent parent retired retired table table life life
+    (sameParents parent) Refl (sameLifecycle life))
+
+0 mapIdentityMaybe : {0 a : Type} -> (x : Maybe a) -> map Prelude.id x = x
+mapIdentityMaybe Nothing = Refl
+mapIdentityMaybe (Just _) = Refl
+
+public export
+0 repairedOpenReaches : EndpointAfterWithdrawal (withdrawnNames checkedOpenEvents)
+  identityNameBijection openEnd openEnd openEvents openEvents
+repairedOpenReaches = MkEndpointAfterWithdrawal
+  {dropped = withdrawnNames checkedOpenEvents} {rho = identityNameBijection}
+  {source = openEnd} {target = openEnd} {sourceTape = openEvents} {targetTape = openEvents}
+  Refl (\_, _ => Refl)
+  (\n, _ => sameMaybeFiber (lookupFiber n (registry openEnd)))
+  (\n, _ => mapIdentityMaybe (generatedInverseAt openEvents n))
+
+||| Part (2) on the literal "two such [canonical] sequences" reading has
+||| no pair on this input. This is not a refutation of canonical endpoint
+||| uniqueness: there is no canonical schedule to compare.
+public export
+0 literalPart2OnOpen : (left, right : Paper73CanonicalResult) ->
+  (rho : NameBijection Nat ** EndpointAfterWithdrawal [] rho (canonicalEnd left)
+    (canonicalEnd right) (canonicalTape left) (canonicalTape right))
+literalPart2OnOpen left right = void (paperThm73Part1Refuted left)
+
+-- On the exact-original-endpoint reading, the open example does not give
+-- divergence either. With these five literal commands, Retire(1) requires
+-- the one registrar to have begun and finished with draw 1. Nothing ever
+-- retires the registrar; no component can supply True, so neither plugin
+-- begins; and no further lifecycle step is enabled. Thus the same-input
+-- episode and the last three commands leave the same endpoint, with the
+-- same remembered generated inverse (openRegistrarInverse). This argument
+-- concerns only the open trace: paperEndpointRefuted above is the separate
+-- closed-episode counterexample to the global exact-original-endpoint claim.
+
+public export
+registrationLanded : PaperState
+registrationLanded = extendMap (OInsert 1 (ChildOf 0) plugin) registrationCut
+
+public export
+0 openRegistrationYields : iterateAt (iteratorFor 0 Registrar) 1 registrationCut =
+  Right (Yielded registrationLanded (extendMap (ORetire 1)) Nothing)
+openRegistrationYields = Refl
+
+0 registrationUndoTables : (n : Nat) ->
+  bindings (effectTables (projectEffectState (extendMap (ORetire 1) registrationLanded)) n) =
+  bindings (effectTables (projectEffectState registrationCut) n)
+registrationUndoTables Z = Refl
+registrationUndoTables (S Z) = Refl
+registrationUndoTables (S (S _)) = Refl
+
+||| Def. 47/51's inverse witness at the concrete application. It restores
+||| the exact effect projection, not the registry: the just-registered entry
+||| has become a retired vestige. The actual open trace never runs this inverse.
+public export
+0 openRegistrationRecovery : EffectStateRelated {name = Nat} {key = Bool} {value = const Unit}
+  {world = Unit} (the (DecEq Bool) %search)
+  (projectEffectState (extendMap (ORetire 1) registrationLanded)) (projectEffectState registrationCut)
+openRegistrationRecovery = MkEffectStateRelated
+  {left = projectEffectState (extendMap (ORetire 1) registrationLanded)}
+  {right = projectEffectState registrationCut} Refl registrationUndoTables
