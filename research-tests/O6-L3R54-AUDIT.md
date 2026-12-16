@@ -1,0 +1,15 @@
+# L3R54 — actual own Begin seeds (CHECKED-PARTIAL)
+
+**Basis.** L3R53 SPOT ACCEPT CHECKED-PARTIAL at 2026-12-16 03:34:45 UTC: source `c2e811396d5b37731417aa99789a5c33525972cb`, pushed/remote-verified seal `9562b9fc90a7e05a10f5357816493ce4065f78c1`, D22/22 and quiet seeded package/207. Prior P2 none. This shift started 03:35:46 UTC; checkpoint 07:20:46 UTC, deadline 07:35:46 UTC. Regular independent review due.
+
+**Source.** `7afd578e4defe9be3c6d2af813cecd0b7dc71446`, tree `2eb4153570c9c9d32e6636152fbbb9060f85fe75`. 18 new `research/DGamma/CP5L3R54*.idr` modules, 689 added lines, 4/10/4 guarded binds across A/B/C. No modification of an earlier path.
+
+| Unit | Checked result | Exact scope |
+|---|---|---|
+| A | `l3r54OriginalClosedRestore` | Genuine constructive Corollary 62 uses CP4RecoveryReplay's accumulator induction through the installed body and its actual checked `LUnload`. A01 projects only the selected actor's exact ordered entries through `ForeignReplay`; A04 includes the literal pre-Begin read. The closed subtrace has an occurrence embedding into the original independent tape. |
+| B | `l3r54TrackOriginal`, `l3r54InactiveEntriesFromEmpty` | Structural induction on the original aligned tape: empty projection at absent/inactive cuts, or an installed episode with empty pre-Begin projection and literal occurrence embedding. Insert/reinsert and Remove set the own projection empty; foreign edges frame it. A native close derives empty inactive entries by recovery, not by an unchecked clear. |
+| C | `l3r54LastOpeningOwnEntries`, `l3r54NativeSeedEmpty`, `l3r54OriginalPairSeeds`, `l3r54LowerLocalInputs` | Split the actual last Begin and read its R48 source lookup to get the literal empty own context on each original. This derives the exact seed field of the unchanged R53 lower-pair interface; its selected successful forward-output law remains an input. |
+
+**Limits.** Uses existing aligned, empty-origin, and `TraceIndependent` capital of the originals. No `NoRegisteredEpisode`, extra CP3/candidate/host premise, fresh host, counterexample class, O17, migration, or full Thm 73. The distinct R51 ambient/restricted own-input equality, forward law, stored-undo and endpoint/replay assembly remain open. R37 C02, R31's A9-conditioned chosen direction, and O21 provenance remain separate. A02's general arbitrary-context equality experiment was reverted after two diagnostics; no refutation claimed. Empty-specific `UniqueNil` suffices in C02. No inherited exhausted route or park reopened.
+
+**Validation.** 23 proof starts, 18 guarded binds, 5 uncredited diagnostics. D18/18 exact changed-plus-transitive-dependent closure (no historical dependents), and separate quiet seeded package/207; all 18 proof pins rechecked after D. Source import closure: 97 pinned repository sources; initial direct recovery/foreign-effect closure: 35. No protected deletion call or unsupported escape, no `CP4SupportSolution` re-elaboration. Production `452420c73c59a6af2d204cafa6e722b3a0fff995` identical, R205 six hashes/three spans/four verbatim hole declarations and census `[1,2,0,0,0,1,0]` unchanged. No FULL. Clean final source gate.
