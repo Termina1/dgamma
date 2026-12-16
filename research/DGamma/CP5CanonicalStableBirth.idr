@@ -9,6 +9,8 @@ import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
 import Data.List.Elem
 import Data.Maybe
+import Data.Nat
+import Data.Nat.Order.Properties
 import Decidable.Equality
 
 %default total
@@ -276,3 +278,183 @@ nativeBirthAddressesAgree {name} {key} {world} {error} {value} {left} {right} in
     rightStamp x y px py same = sameNamedRetainedEvent (rightChronologyScan births) uniqueR x y px py
       (trans (sym (eventStampOwnsChild (rightChronologyScan births) x px))
         (trans (cong generationName same) (eventStampOwnsChild (rightChronologyScan births) y py)))
+
+||| A finite path witnesses totality of lookup. `ordinal` is used only to
+||| justify recursion; positions in the result are the semantic coordinates.
+public export
+data RootedBirth : {name : Type} ->
+  (roots : RegistrationGeneration name -> Maybe Nat) ->
+  (links : RegistrationGeneration name -> Maybe (RegistrationGeneration name, Nat)) ->
+  RegistrationGeneration name -> BirthAddress -> Type where
+  AtExternalAnchor : {name : Type} -> {roots : RegistrationGeneration name -> Maybe Nat} ->
+    {links : RegistrationGeneration name -> Maybe (RegistrationGeneration name, Nat)} ->
+    {stamp : RegistrationGeneration name} -> {index : Nat} ->
+    (0 anchor : roots stamp = Just index) -> RootedBirth roots links stamp (RootAnchor index)
+  AtRegistrationSlot : {name : Type} -> {roots : RegistrationGeneration name -> Maybe Nat} ->
+    {links : RegistrationGeneration name -> Maybe (RegistrationGeneration name, Nat)} ->
+    {stamp, parent : RegistrationGeneration name} -> {address : BirthAddress} -> {position : Nat} ->
+    (0 notRoot : roots stamp = Nothing) -> (0 link : links stamp = Just (parent, position)) ->
+    (0 smaller : LT (generationBirthOrdinal parent) (generationBirthOrdinal stamp)) ->
+    RootedBirth roots links parent address -> RootedBirth roots links stamp (GeneratedAnchor address position)
+
+export
+0 rootedBirthReadsBack : {name : Type} -> {roots : RegistrationGeneration name -> Maybe Nat} ->
+  {links : RegistrationGeneration name -> Maybe (RegistrationGeneration name, Nat)} ->
+  {stamp : RegistrationGeneration name} -> {address : BirthAddress} ->
+  (fuel : Nat) -> LTE (generationBirthOrdinal stamp) fuel -> RootedBirth roots links stamp address ->
+  stableBirthAddress roots links fuel stamp = Just address
+rootedBirthReadsBack Z _ (AtExternalAnchor root) = cong (map RootAnchor) root
+rootedBirthReadsBack (S fuel) _ (AtExternalAnchor root) = rewrite root in Refl
+rootedBirthReadsBack Z enough (AtRegistrationSlot _ _ smaller _) = void (succNotLTEzero (transitive smaller enough))
+rootedBirthReadsBack (S fuel) enough (AtRegistrationSlot notRoot link smaller previous) =
+  rewrite notRoot in rewrite link in rewrite rootedBirthReadsBack fuel (fromLteSucc (transitive smaller enough)) previous in Refl
+
+export
+0 rootedBirthAddressInjective : {name : Type} -> {roots : RegistrationGeneration name -> Maybe Nat} ->
+  {links : RegistrationGeneration name -> Maybe (RegistrationGeneration name, Nat)} ->
+  ((a, b : RegistrationGeneration name) -> (site : Nat) -> roots a = Just site -> roots b = Just site -> a = b) ->
+  ((a, b, parent : RegistrationGeneration name) -> (slot : Nat) -> links a = Just (parent, slot) -> links b = Just (parent, slot) -> a = b) ->
+  {a, b : RegistrationGeneration name} -> {address : BirthAddress} ->
+  RootedBirth roots links a address -> RootedBirth roots links b address -> a = b
+rootedBirthAddressInjective root link {a} {b} (AtExternalAnchor {index} atA) (AtExternalAnchor atB) = root a b index atA atB
+rootedBirthAddressInjective root link {a} {b} (AtRegistrationSlot {parent} {position} _ atA _ upA)
+    (AtRegistrationSlot {parent = other} _ atB _ upB) = link a b parent position atA
+  (trans atB (cong (\owner => Just (owner, position)) (sym (rootedBirthAddressInjective root link upA upB))))
+
+export
+0 rootIndexInjective : {name : Type} -> (eq : DecEq (RegistrationGeneration name)) ->
+  (roots : List (RegistrationGeneration name)) -> (a, b : RegistrationGeneration name) -> (site : Nat) ->
+  rootAnchorIndex eq a roots = Just site -> rootAnchorIndex eq b roots = Just site -> a = b
+rootIndexInjective eq [] _ _ site Refl _ impossible
+rootIndexInjective eq (head :: tail) a b site atA atB with (decEq @{eq} a head)
+  rootIndexInjective eq (head :: tail) a b site atA atB | Yes sameA with (decEq @{eq} b head)
+    rootIndexInjective eq (head :: tail) a b site atA atB | Yes sameA | Yes sameB = trans sameA (sym sameB)
+    rootIndexInjective eq (head :: tail) a b site atA atB | Yes sameA | No _ = void (zeroNext _ (trans atB (sym atA)))
+      where
+        0 zeroNext : (found : Maybe Nat) -> map S found = Just Z -> Void
+        zeroNext Nothing Refl impossible
+        zeroNext (Just _) Refl impossible
+  rootIndexInjective eq (head :: tail) a b site atA atB | No _ with (decEq @{eq} b head)
+    rootIndexInjective eq (head :: tail) a b site atA atB | No _ | Yes _ = void (zeroNext _ (trans atA (sym atB)))
+      where
+        0 zeroNext : (found : Maybe Nat) -> map S found = Just Z -> Void
+        zeroNext Nothing Refl impossible
+        zeroNext (Just _) Refl impossible
+    rootIndexInjective eq (head :: tail) a b site atA atB | No _ | No _ =
+      case peel (rootAnchorIndex eq a tail) site atA of
+        (smaller ** (sameA, aFound)) => case peel (rootAnchorIndex eq b tail) site atB of
+          (other ** (sameB, bFound)) => rootIndexInjective eq tail a b smaller aFound
+            (trans bFound (cong (Just . pred) (trans sameB (sym sameA))))
+      where
+        0 peel : (seen : Maybe Nat) -> (site : Nat) -> map S seen = Just site ->
+          (earlier : Nat ** (S earlier = site, seen = Just earlier))
+        peel Nothing _ Refl impossible
+        peel (Just n) _ seen = (n ** (justInjective seen, Refl))
+
+export
+0 anchorIndexFromMember : {name : Type} -> (eq : DecEq (RegistrationGeneration name)) ->
+  (stamp : RegistrationGeneration name) -> (roots : List (RegistrationGeneration name)) ->
+  Elem stamp roots -> (index : Nat ** rootAnchorIndex eq stamp roots = Just index)
+anchorIndexFromMember _ _ [] none = void (uninhabited none)
+anchorIndexFromMember eq stamp (here :: later) member with (decEq @{eq} stamp here)
+  anchorIndexFromMember eq stamp (here :: later) member | Yes _ = (Z ** Refl)
+  anchorIndexFromMember eq stamp (stamp :: later) Here | No distinct = void (distinct Refl)
+  anchorIndexFromMember eq stamp (here :: later) (There member) | No _ =
+    case anchorIndexFromMember eq stamp later member of
+      (index ** found) => (S index ** cong (map S) found)
+
+export
+0 anchorIndexEmpty : {name : Type} -> (eq : DecEq (RegistrationGeneration name)) ->
+  (stamp : RegistrationGeneration name) -> (roots : List (RegistrationGeneration name)) ->
+  Not (Elem stamp roots) -> rootAnchorIndex eq stamp roots = Nothing
+anchorIndexEmpty _ _ [] _ = Refl
+anchorIndexEmpty eq stamp (here :: later) absent with (decEq @{eq} stamp here)
+  anchorIndexEmpty eq stamp (stamp :: later) absent | Yes Refl = void (absent Here)
+  anchorIndexEmpty eq stamp (here :: later) absent | No _ = cong (map S) (anchorIndexEmpty eq stamp later (absent . There))
+
+||| A root anchor is the exact O-Insert root occurrence, not a row guessed
+||| from the endpoint (which may already have removed it).
+export
+0 rootBirthAnchorSound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> (physical : Nat) ->
+  (trace : Transitions initial final) -> (stamp : RegistrationGeneration name) ->
+  Elem stamp (rootBirthAnchors physical trace) ->
+  (component : Component key value world error **
+    hit : LocatedActionOccurrence (OInsert (generationName stamp) Root component) trace **
+    generationBirthOrdinal stamp = physical + locatedActionOrdinal hit)
+rootBirthAnchorSound _ NoTransitions stamp none = void (uninhabited none)
+rootBirthAnchorSound {name} {key} {world} {error} {value} physical
+    (MoreTransitions {first} {middle} edge rest) stamp member = check (transitionAction edge) Refl stamp member
+  where
+    0 prepend : (stamp : RegistrationGeneration name) -> (component : Component key value world error) ->
+      (hit : LocatedActionOccurrence (OInsert (generationName stamp) Root component) rest) ->
+      generationBirthOrdinal stamp = S physical + locatedActionOrdinal hit ->
+      (out : LocatedActionOccurrence (OInsert (generationName stamp) Root component) (MoreTransitions edge rest) **
+        generationBirthOrdinal stamp = physical + locatedActionOrdinal out)
+    prepend stamp component (MkLocatedActionOccurrence before afterState prior found suffix shape split) exact =
+      (MkLocatedActionOccurrence before afterState (MoreTransitions edge prior) found suffix shape (cong (MoreTransitions edge) split) **
+        trans exact (plusSuccRightSucc physical (transitionCount prior)))
+
+    0 later : (stamp : RegistrationGeneration name) -> Elem stamp (rootBirthAnchors (S physical) rest) ->
+      (component : Component key value world error **
+       hit : LocatedActionOccurrence (OInsert (generationName stamp) Root component) (MoreTransitions edge rest) **
+       generationBirthOrdinal stamp = physical + locatedActionOrdinal hit)
+    later stamp member = case rootBirthAnchorSound (S physical) rest stamp member of
+      (component ** birth ** exact) => (component ** prepend stamp component birth exact)
+
+    0 check : (action : Action name key value world error) -> transitionAction edge = action ->
+      (stamp : RegistrationGeneration name) -> Elem stamp (keepRootStamp (rootStampAt physical action) (rootBirthAnchors (S physical) rest)) ->
+      (component : Component key value world error **
+       hit : LocatedActionOccurrence (OInsert (generationName stamp) Root component) (MoreTransitions edge rest) **
+       generationBirthOrdinal stamp = physical + locatedActionOrdinal hit)
+    check (OInsert actor Root component) exact (MkRegistrationGeneration actor _) Here =
+      (component ** MkLocatedActionOccurrence first middle NoTransitions edge rest exact Refl ** sym (plusZeroRightNeutral physical))
+    check (OInsert _ Root _) _ stamp (There member) = later stamp member
+    check (OInsert _ (ChildOf _) _) _ stamp member = later stamp member
+    check (ORetire _) _ stamp member = later stamp member
+    check (ORemove _) _ stamp member = later stamp member
+    check (LBegin _) _ stamp member = later stamp member
+    check (LAdvance _) _ stamp member = later stamp member
+    check (LDivert _) _ stamp member = later stamp member
+    check (LUnload _) _ stamp member = later stamp member
+    check (LLeave _) _ stamp member = later stamp member
+
+private
+0 keepRootMember : {name : Type} -> {stamp : RegistrationGeneration name} ->
+  (observed : Maybe (RegistrationGeneration name)) -> (later : List (RegistrationGeneration name)) ->
+  Elem stamp later -> Elem stamp (keepRootStamp observed later)
+keepRootMember Nothing later member = member
+keepRootMember (Just _) later member = There member
+
+export
+0 rootBirthAnchorComplete : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {initial, final : SystemState name key value world error} -> {trace : Transitions initial final} ->
+  (physical : Nat) -> {actor : name} -> {component : Component key value world error} ->
+  (birth : LocatedActionOccurrence (OInsert actor Root component) trace) ->
+  Elem (MkRegistrationGeneration actor (physical + locatedActionOrdinal birth)) (rootBirthAnchors physical trace)
+rootBirthAnchorComplete {name} {key} {world} {error} {value} physical {actor} {component}
+    (MkLocatedActionOccurrence cut afterState prior edge rest shape split) =
+  replace {p = \tape => Elem (MkRegistrationGeneration actor (physical + transitionCount prior)) (rootBirthAnchors physical tape)}
+    split (walk physical prior)
+  where
+    0 walk : {first : SystemState name key value world error} -> (start : Nat) -> (before : Transitions first cut) ->
+      Elem (MkRegistrationGeneration actor (start + transitionCount before))
+        (rootBirthAnchors start (appendTransitions before (MoreTransitions edge rest)))
+    walk start NoTransitions = rewrite plusZeroRightNeutral start in rewrite shape in Here
+    walk start (MoreTransitions head tail) = replace {p = \site => Elem (MkRegistrationGeneration actor site)
+      (rootBirthAnchors start (MoreTransitions head (appendTransitions tail (MoreTransitions edge rest))))}
+      (plusSuccRightSucc start (transitionCount tail))
+      (keepRootMember (rootStampAt start (transitionAction head)) _ (walk (S start) tail))
+
+export
+0 nativeRetainedEventRead : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final : SystemState name key value world error} ->
+  {trace : Transitions initial final} -> {events : List (RegistrationEvent name key world error value)} ->
+  {index : RegistrationIndexState name} -> (eq : DecEq (RegistrationGeneration name)) ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex trace index events ->
+  UniqueRawNameInsertions name key world error value ne ke trace ->
+  (event : RegistrationEvent name key world error value) -> Elem event events ->
+  retainedEventAt eq (eventChildGeneration event) events = Just event
+nativeRetainedEventRead eq scan unique event member = retainedEventRead eq _
+  (\x, y, px, py, same => sameNamedRetainedEvent scan unique x y px py
+    (trans (sym (eventStampOwnsChild scan x px)) (trans (cong generationName same) (eventStampOwnsChild scan y py)))) event member
