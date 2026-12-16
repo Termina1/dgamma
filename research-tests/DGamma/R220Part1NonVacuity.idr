@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP4SupportQuiescence
+import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalGuardNormalForm
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalGuardSearch
@@ -119,3 +120,38 @@ observeLicensedPair roster slots exact found =
 export
 0 licensedPairAuditedCanonicalForm : PairAuditedForm pairInputs licensedPairNormalFormInputs
 licensedPairAuditedCanonicalForm = observeLicensedPair pairSharedRoster pairNormalSlots pairSharedAlphabet licensedPairNormalFormReadback
+
+public export
+0 pairWitnessExecution : {ids : List Nat} -> PairLicensed ids ->
+  CertifiedActionTrace Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys (r213PairCut 0)
+pairWitnessExecution witness = wordExecution (checkedWordRun (nativeGuardWord witness))
+
+private
+0 endpointFromWinningIDs : {ids : List Nat} -> (found : PairLicensed ids) -> ids = pairNormalIDs ->
+  certifiedFinal (pairWitnessExecution found) = r213PairCut 18
+endpointFromWinningIDs found Refl = canonicalWordSameEnd
+  (wordEvidence (checkedWordRun (nativeGuardWord found))) licensedPairCheckedWord
+
+public export
+0 pairMinimumExecution : PairLeast -> CertifiedActionTrace Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys (r213PairCut 0)
+pairMinimumExecution found = pairWitnessExecution {ids = selectedWord found} (selectedWitness found)
+
+||| Equality of winning IDs fixes the actual endpoint, not just the
+||| priority score. The native evaluator is deterministic on their labels.
+export
+0 licensedPairSearchEndpoint : (found : PairLeast) -> certifiedFinal (pairMinimumExecution found) = r213PairCut 18
+licensedPairSearchEndpoint found = endpointFromWinningIDs {ids = selectedWord found} (selectedWitness found) (licensedPairSearchIDs found)
+
+||| The concrete reference minimizer's execution reaches both original
+||| endpoints literally; proving this does not evaluate that minimizer.
+export
+0 licensedPairGeneralMinimumEndpoints :
+  (certifiedFinal (pairMinimumExecution licensedPairViaGeneralMinimum) = r213PairCut 18,
+   certifiedFinal (pairMinimumExecution licensedPairViaGeneralMinimum) = fst r220BAPlan)
+licensedPairGeneralMinimumEndpoints = both (pairMinimumExecution licensedPairViaGeneralMinimum)
+  (licensedPairSearchEndpoint licensedPairViaGeneralMinimum) licensedPairNormalEnd
+  where
+    0 both : (tape : CertifiedActionTrace Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys (r213PairCut 0)) ->
+      certifiedFinal tape = r213PairCut 18 -> fst r220BAPlan = r213PairCut 18 ->
+      (certifiedFinal tape = r213PairCut 18, certifiedFinal tape = fst r220BAPlan)
+    both _ exact originals = (exact, trans exact (sym originals))
