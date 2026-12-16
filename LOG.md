@@ -35,6 +35,16 @@ PROVED replayedCanonicalToOriginalEndpointSpike: compose original effects and co
 PROVED o20SelectOperationalProgress: every selected literal-name step passes the actual actor-only roster check and reuses the same O19 replay for reached uniqueness and inversion decrease.
 PROVED o20StoppedOrderEqualsGoalZeroGap: a stopped reference search is at its goal if the stopped roster passes the actor-only check and its target inversions have zero physical gap.
 PROVED o20NoGeneratedFromActorBirth and o20ActorRoleWordInvariant: both inspect full native bodies, retaining attached orchestration without mistaking root births for child registrations or controls for activation roles.
+FALSE paper Theorem 73(2) with exact ≈ (lines 2306–2307, 1664–1667): CP5ConfluencePaperCounterexample checks two already-canonical, failure-free root-only schedules with identical inserts and distinct raw names; ambient swaps (0 1) and (1 2) satisfy literal Def. 60 (55) modulo ≃ but AB ends at 2 and BA at 1, which Lemma 56 cannot rename; native TraceIndependent instead requires ambient-exact commutation.
+PROVED counterSameInputs/counterInputsCannotConverge: the ambient counterexample has the actual SameOrchestrationModuloGenerated and both UniqueRawNameInsertions witnesses, vacuous provision totality, and refutes the vestigial-tolerant exact endpoint relation under every Lemma 56 bijection.
+PROVED counterSameRegistry: explicit checked native cuts and the original AB/BA rule words give literally identical endpoint registries, independently of their distinct ambient outcomes.
+PROVED paperIndependence/swapEStar/nativeAB/nativeBA: the singleton swaps satisfy Defs. 33/36/37/51/60 with exact Thm 15 inverses, and their forward, inverse, and termination observations agree with the actual native L-Finish occurrences at every input; the same forward generators violate the stronger native TraceIndependent.
+PROVED refutePrintedTheorem73Part2: both concrete canonical AB/BA traces satisfy the printed premises, and identity gives ≃ but no Lemma-56 bijection gives ≈; the conclusion with both observations yields Void.
+FALSE Lemma 71(1) as same-state/≈ diamond: after both begins the checked adjacent A/B finishes reach ambient 2, the checked B/A swap reaches 1, and Def. 60 proves only ≃; repairs are ≈-or-exact commutation, key-bound writes with exact-enough observations (≃⇒≈), or dropping ≈ from Theorem 73(2); the stronger native TraceIndependent is unchanged.
+PROVED counterConfined/everyLiftRecovers: both actual Def. 37/51 effects satisfy Def. 48 confinement and restore both state and the previous accumulator pointwise under Thm. 15; individual respect for ≈ is not mutual commutation modulo ≈.
+PROVED capturedNativeForwardsRun: the chronological fold of authenticated Table-1 effect generators yields the exact projected native endpoint, without replaying control guards or assuming root-first placement.
+PROVED runNativeEffectEpisodes: grouping every physical Table-1 effect occurrence by raw owner in any duplicate-free covering order gives the exact projected endpoint, using only existing TraceIndependent, even when the grouped order is not a native execution.
+PROVED independentStageHasNoDependencies: after an empty well-formed origin, each native reachable iterator stage under TraceIndependent has no declared dependencies; its actual foreign provider O-Insert would reset the read table, violating Def. 60 outcome stability. Empty-program dependency-bearing episodes are not excluded.
 
 FALSE ClosingAlignmentProducer: R15 supplies SameOrchestrationModuloGenerated, authentic A9, uniqueness and both canonical schedules, but O21 alignment would produce the refuted accepted-map endpoint (CP5L3R69ClosingAlignmentRefuted).
 
@@ -51,3 +61,29 @@ PROVED forestDiscipline, forestIndependent and forestUnique: both checked forest
 PROVED forestCanonical and forestReplay: both independent schedules use checked earliest root placement with empty support and their exact canonical replay endpoints agree at the accepted map.
 FALSE RepairedO21Producer: two native-independent, A9-matched closing forests with authentic canonical schedules and replay have no original modulo-vestigial endpoint bijection; the childful middle forces two differently programmed external roots to correspond (CP5L3R70O21ExistentialRefuted).
 PROVED repairedClosingAlignmentRefuted: the same repaired-premise instance contradicts ClosingBirthMetadataAligned at its accepted map without assuming an original endpoint relation.
+PROVED nativeActiveEpisodePair: accepted support transport yields bilateral actual final Active program/undo spines without any alignment of original discarded fibers.
+PROVED nativeActiveFromRight: authentic right Active lookup implies an actual left Active lookup under the inverse accepted name map without discarded metadata.
+PROVED nativePairedSelectionLength: the chosen retained words for corresponding Active owners have equal length by their common actual component program.
+PROVED nativeComparePeel: corresponding actual retained subruns preserve the exact renamed projection using the bilateral Active pair producer and native independence.
+PROVED nativeGroupHead: peel a named owner bilaterally from two defined effect runs, with native commutation and exact ambient/row agreement at the new cut.
+PROVED nativeEmptyLeft: the retained words exhaust together; support reflection and literal program length exclude a residual right head after the left empties.
+PROVED nativeFoldCommon: structurally exhaust paired retained effect runs, deriving the exact renamed projection without static obligations at inactive or withdrawn names.
+PROVED nativeOriginalProjectedCut: original exact ambient and ordered rows now agree under the accepted map using only the two trace bundles, existing A9, and raw uniqueness; no portable-static demand.
+PROVED nativeCanonicalProjectedCut: the two actual canonical endpoints have exactly equal ambient states and renamed ordered owner tables (native ≈ effects) without O19 replay, lockstep premises or O21.
+PROVED nativeProviderTransport: exact ordered projected rows and mapped Active membership suffice to transport any provider scan hit; inactive control equality is not used.
+PROVED nativeOriginalProviderAgreement: every original endpoint provider scan commutes with the accepted bijection from exact native effects and support alone.
+PROVED nativeOriginalGuardedAccumulator: two actual mapped Active rows store pointwise related accumulators, by original matched spines and native outcome stability.
+PROVED nativeOriginalOrdinaryFiber: at any aligned static pair, actual quiet endpoint lifecycle, stable provider views and pointwise stored undo satisfy the exact renamed controls.
+PROVED nativeClassifiedCanonicalAbsent: any classified closing current birth disappears after actual deletion and guard-preserving sorting, not only already-childless originals.
+PROVED nativeUnclassifiedCanonicalPresent: an original resident whose exact current birth cannot be closing has actual canonical presence and preserved full control.
+PROVED nativeCanonicalCurrentRetained: any actual canonical resident owns a current stamp excluded from its accepted original discard history, even without a vestigial packet.
+PROVED nativeRetainedEvent: exact originating position of a non-discarded generated birth selects an actual member of the accepted retained registration word.
+PROVED nativeRootRejectsClassification: unique actual root birth and a classified generated birth cannot share a raw name.
+PROVED nativeMappedCurrentNotClosing: a matched root or retained generated current generation cannot map to an actual classified closing birth.
+PROVED nativeCanonicalPresentForward: every actual canonical left resident has a right canonical peer at the accepted raw image, including inactive residents.
+PROVED nativeCanonicalPresentBackward: every actual canonical right resident has a left canonical peer at its accepted raw preimage.
+PROVED nativeOriginalGeneratedRetirement: actual paired current child residents have equal retired bits under existing A9, by matching authentic retire occurrences.
+PROVED nativeOriginalRetainedGenerated: the exact retained matched child events produce component, renamed parent, retired bit, and full native lifecycle control at the original queried residents.
+PROVED nativeOriginalRetainedControl: canonical presence now derives full original renamed controls for both roots and retained generated names, with no obligation to align withdrawn original entries.
+PROVED nativeCanonicalControls: every mapped canonical registry query has exact renamed controls, including retired residents and absence in both directions.
+PROVED nativeTheorem73Part2: guard-preserving canonical endpoints satisfy exact renamed registry/coeffect controls and native ambient/ordered-table ≈ at one Lemma 56 bijection under the existing independent canonical capital, A9, and raw uniqueness.
