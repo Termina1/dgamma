@@ -689,3 +689,21 @@ commonGuardSlotOrigin {name} {key} {world} {error} {value} ne {right} (MkCommonG
       Elem event (rightChronology (retainedBirthChronologies orchestration)) -> L3R22RetainedCut ne right event
     birthOrigin event present = case rightGuardBirthAt orchestration event present of
       (_ ** (_, actual, _)) => actual
+
+private
+0 unpackSuccessorSlots : (start, count : Nat) -> {n : Nat} ->
+  Elem (S n) (numberSlots (S start) count) -> Elem n (numberSlots start count)
+unpackSuccessorSlots start Z none = void (uninhabited none)
+unpackSuccessorSlots start (S n) Here = Here
+unpackSuccessorSlots start (S count) (There later) = There (unpackSuccessorSlots (S start) count later)
+
+||| A roster member is always in bounds; `slotLabel`'s arbitrary total
+||| outside-the-domain branch cannot be selected by the native search.
+export
+0 readNumberedSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (slots : List (GuardSlot name key world error value)) -> (n : Nat) -> Elem n (numberSlots 0 (length slots)) ->
+  (slot : GuardSlot name key world error value ** (Elem slot slots, slotAt slots n = Just slot))
+readNumberedSlot [] n none = void (uninhabited none)
+readNumberedSlot (first :: rest) Z member = (first ** (Here, Refl))
+readNumberedSlot (first :: rest) (S n) (There later) = case readNumberedSlot rest n (unpackSuccessorSlots 0 (length rest) later) of
+  (slot ** (present, exact)) => (slot ** (There present, exact))

@@ -449,3 +449,28 @@ recheckedEmptyFinishReplay {name} {key} {world} {error} {value} ne ke actor {bef
       (partialEffectMapFor ne ke (LAdvance actor) LFinishTag beforeR)
     same {x} {y} related = rewrite emptyFinishIdentity ne ke actor left x in
       rewrite emptyFinishIdentity ne ke actor right y in PartialDefined related
+
+||| The original label oracle is not a map-law premise: read the real
+||| occurrence and align its dictionaries, then derive the native generator
+||| correspondence at the two checked cuts.
+export
+0 capitalOfRecheckedControlOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (action : Action name key value world error) ->
+  isLifecycleAction action = False ->
+  {initial, end, before, afterState : SystemState name key value world error} -> {source : Transitions initial end} ->
+  AlignedTransitions name key world error value ne ke source -> ActionOccurs action source ->
+  (tag : RuleTag) -> (ran : checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState)) ->
+  OccurrenceCapital source (Fired {before} {afterState} ne ke action tag ran)
+capitalOfRecheckedControlOccurrence ne ke action control
+  (AlignedStep {first} {middle} actual actualTag checked tail _) (ActionOccursHere _ _ exact) tag ran = finish actual exact checked OccursHere
+  where
+    0 finish : (label : Action name key value world error) -> label = action ->
+      (ranOld : checkedApplyAction @{ne} @{ke} label first = Just (actualTag, middle)) ->
+      OccursIn (Fired {before = first} {afterState = middle} ne ke label actualTag ranOld)
+        (MoreTransitions (Fired {before = first} {afterState = middle} ne ke actual actualTag checked) tail) ->
+      OccurrenceCapital (MoreTransitions (Fired {before = first} {afterState = middle} ne ke actual actualTag checked) tail)
+        (Fired {before} {afterState} ne ke action tag ran)
+    finish _ Refl ranOld present = MkOccurrenceCapital first middle (Fired ne ke action actualTag ranOld) present
+      (recheckedControlReplay ne ke action actualTag tag ranOld ran control)
+capitalOfRecheckedControlOccurrence ne ke action control (AlignedStep _ _ _ _ aligned) (ActionOccursLater _ _ later) tag ran =
+  widenOccurrenceCapital (\_, occurs => OccursLater occurs) (capitalOfRecheckedControlOccurrence ne ke action control aligned later tag ran)
