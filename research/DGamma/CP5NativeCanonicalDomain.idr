@@ -4,7 +4,6 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP4DeletionSelectedForeignControlCore
-import DGamma.CP5L3R6CurrentCanonicalWithdrawal
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
@@ -12,6 +11,7 @@ import DGamma.CP5ConfluenceRenamingCompositionSpike
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5GeneratedRetirementTransportSpike
+import DGamma.CP5NativeEndpointFrame
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5NativeEpisodeControls
 import DGamma.CP5RetirementHistorySpike
@@ -36,11 +36,9 @@ import DGamma.CP5MatchedBirthMetadataSpike
 import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5RootBirthCoverageSpike
 import DGamma.CP5O20ChainCurrentDisappearanceSpike
-import DGamma.CP5O20CurrentNameRebaseSpike
 import DGamma.CP5O20DiscardedBirthOriginSpike
 import DGamma.CP5O20GlobalActivationHistorySpike
 import DGamma.CP5O20SupportedEndpointCapitalSpike
-import DGamma.CP5O20DeletionDisappearanceSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
 import Data.List.Elem
@@ -50,86 +48,59 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-||| For a current name, a classified closing birth cannot remain in the
-||| guard-preserving canonical registry. Selection is the actual deletion
-||| chain's, rather than a choice of cross-trace alignment.
-0 nativeClassifiedCanonicalAbsent :
+||| Exact same-name controls ensure a present original birth survives
+||| when the generation authenticated for it cannot be a classified one.
+0 nativeFrameUnclassifiedPresent :
   {name, key, world, error : Type} -> {value : key -> Type} ->
-  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
-  (protocol : RegistrationProtocol key value world error) ->
-  {initial, finalState : SystemState name key value world error} ->
-  (trace : Transitions initial finalState) ->
-  (capital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq trace) ->
-  UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
-  (actor : name) -> (stamp : RegistrationGeneration name) ->
-  CurrentGenerationBirth name key world error value trace actor stamp ->
-  DeletedGenerationClassification name key world error value nameEq trace stamp ->
-  lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor
-    (registry (canonicalFinal (canonicalSchedule capital))) = Nothing
-nativeClassifiedCanonicalAbsent {name} {key} {world} {error} {value} nameEq keyEq protocol trace capital unique actor stamp birth classified =
-  o20ReducedAbsenceSurvivesSorting nameEq keyEq trace capital actor
-    (replace {p = \selected => lookupFiber {name} {key} {value} {world} {error} @{nameEq} selected
-      (registry (reducedFinal (capitalReduction capital))) = Nothing}
-      (cong generationName (currentBirthStampExact birth))
-      (o20ClassifiedChainAbsent name key world error value protocol nameEq keyEq (the (DecEq (RegistrationGeneration name)) %search)
-        trace (reducedTrace (capitalReduction capital)) (capitalPremises capital)
-        (reductionDeletionDerivation (capitalReduction capital)) (reducedClosingFree (capitalReduction capital))
-        unique stamp classified))
-
-||| A present original birth survives at its actual canonical name unless
-||| that exact generation was classified closing. The raw-name exception in
-||| the endpoint relation is converted to a birth stamp by raw uniqueness.
-0 nativeUnclassifiedCanonicalPresent :
-  {name, key, world, error : Type} -> {value : key -> Type} ->
-  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
-  {protocol : RegistrationProtocol key value world error} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalState : SystemState name key value world error} ->
   {trace : Transitions initial finalState} ->
-  (capital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq trace) ->
+  (frame : NativeEndpointFrame {protocol} {nameEq} {keyEq} trace) ->
   UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
   (actor : name) -> (cell : Fiber name key value world error) ->
   lookupFiber @{nameEq} actor (registry finalState) = Just cell ->
-  (stamp : RegistrationGeneration name) ->
-  CurrentGenerationBirth name key world error value trace actor stamp ->
+  (stamp : RegistrationGeneration name) -> CurrentGenerationBirth name key world error value trace actor stamp ->
   Not (DeletedGenerationClassification name key world error value nameEq trace stamp) ->
-  ForeignRelatedFiberFound name key world error value nameEq actor (registry finalState)
-    (registry (canonicalFinal (canonicalSchedule capital))) cell
-nativeUnclassifiedCanonicalPresent {nameEq} {finalState} capital unique actor cell found stamp birth notClassified =
-  foreignControlLookupFound nameEq actor (registry finalState) (registry (canonicalFinal (canonicalSchedule capital)))
-    cell found (endpointControlsOutside (canonicalEndpoint (canonicalSchedule capital)) actor
-      (\withdrawn => notClassified (canonicalWithdrawnClassified capital stamp
-        (l3r6CurrentCanonicalWithdrawal capital unique actor withdrawn stamp birth))))
+  ForeignRelatedFiberFound name key world error value nameEq actor (registry finalState) (registry (frameFinal frame)) cell
+nativeFrameUnclassifiedPresent {nameEq} {finalState} frame unique actor cell found stamp birth notClassified =
+  foreignControlLookupFound nameEq actor (registry finalState) (registry (frameFinal frame)) cell found
+    (endpointControlsOutside (frameEndpoint frame) actor
+      (\withdrawn => notClassified (nativeFrameWithdrawalClassifies frame unique actor withdrawn stamp birth)))
 
-||| Canonical residence rules out every discarded current stamp in the
-||| actual original activation scan, whether or not its original fiber is
-||| childless enough for the vestigial packet.
-0 nativeCanonicalCurrentRetained :
+||| The deletion endpoint and any later exact sorting frame both expose the
+||| same current-stamp test. Canonical blocks are not used in this test.
+0 nativeFrameCurrentRetained :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
   {initial, finalState : SystemState name key value world error} ->
   (trace : Transitions initial finalState) ->
   {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
   O20NativeActivationScan nameEq Z emptyRegistrationIndex trace index events ->
-  (capital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq trace) ->
-  UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
+  (frame : NativeEndpointFrame {protocol} {nameEq} {keyEq} trace) ->
   (actor : name) -> (cell : Fiber name key value world error) ->
-  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capital))) = Just cell ->
+  lookupFiber @{nameEq} actor (registry (frameFinal frame)) = Just cell ->
   (stamp : RegistrationGeneration name **
     (lookupCurrentGeneration @{nameEq} actor (indexedLiveGenerations index) = Just stamp,
      Not (Elem stamp (indexedDeletedGenerations index))))
-nativeCanonicalCurrentRetained {name} {key} {world} {error} {value} nameEq keyEq protocol trace {index} {events} scan capital unique actor cell present =
-  case o20CanonicalPresentOriginalControl name key world error value nameEq keyEq protocol trace capital actor cell present of
+nativeFrameCurrentRetained {name} {key} {world} {error} {value} nameEq keyEq protocol {finalState}
+    trace {index} {events} scan frame actor cell present =
+  case foreignControlLookupFound nameEq actor (registry (frameFinal frame)) (registry finalState) cell present
+    (fiberControlMaybeSymmetric (endpointControlsOutside (frameEndpoint frame) actor
+      (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalState
+        (frameFinal frame) (frameEndpoint frame) actor cell present))) of
     MkForeignRelatedFiberFound origin found _ => case l3r23NativeGenerationProjection scan of
       (last ** indexed) => case currentDomainFromEmptyScan name key world error value nameEq keyEq trace last
-        (indexedLiveGenerations index) indexed (replayAligned (chainReplayCapital (capitalPremises capital)))
-        (replayInitialEmpty (chainReplayCapital (capitalPremises capital))) actor origin found of
+        (indexedLiveGenerations index) indexed (replayAligned (frameReplay frame))
+        (replayInitialEmpty (frameReplay frame)) actor origin found of
         (stamp ** live) => (stamp ** (live, \member => absurd (trans (sym present)
-          (nativeClassifiedCanonicalAbsent nameEq keyEq protocol trace capital unique actor stamp
-            (currentBirthFromGenerationScan name key world error value nameEq trace last (indexedLiveGenerations index)
-              indexed actor stamp live)
-            (o20DiscardedOriginClassified name key world error value nameEq trace stamp
-              (o20NativeDiscardedOrigin name key world error value nameEq Z emptyRegistrationIndex
-                trace index events scan stamp member))))))
+          (replace {p = \owner => lookupFiber {name} {key} {value} {world} {error} @{nameEq} owner
+            (registry (frameFinal frame)) = Nothing}
+            (cong generationName (currentBirthStampExact (currentBirthFromGenerationScan name key world error value
+              nameEq trace last (indexedLiveGenerations index) indexed actor stamp live)))
+            (frameClassifiedAbsent frame stamp
+              (o20DiscardedOriginClassified name key world error value nameEq trace stamp
+                (o20NativeDiscardedOrigin name key world error value nameEq Z emptyRegistrationIndex
+                  trace index events scan stamp member)))))))
 
 ||| A non-discarded generated birth is represented in the native retained
 ||| word at its exact ordinal, not merely by an event of the same raw name.
@@ -215,39 +186,39 @@ nativeMappedCurrentNotClosing {name} {key} {world} {error} {value} nameEq keyEq 
           (replace {p = \tape => O20NativeActivationScan nameEq Z emptyRegistrationIndex tape indexR eventsR}
             (sym decomposes) scanR))
 
-||| Canonical presence is preserved by the accepted current image, including
+||| Reduced or sorted endpoint presence is preserved by the accepted current image, including
 ||| for never activated and retired-but-retained entries. The actual original
 ||| peer and exact birth are read before excluding its withdrawal.
 export
-0 nativeCanonicalPresentForward :
+0 nativeFramePresentForward :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalL, finalR : SystemState name key value world error} ->
   {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
   (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
-  (capitalL : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
-  (capitalR : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  (capitalL : NativeEndpointFrame {protocol} {nameEq} {keyEq} left) ->
+  (capitalR : NativeEndpointFrame {protocol} {nameEq} {keyEq} right) ->
   UniqueRawNameInsertions name key world error value nameEq keyEq left ->
   UniqueRawNameInsertions name key world error value nameEq keyEq right ->
   (actor : name) -> (cell : Fiber name key value world error) ->
-  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))) = Just cell ->
+  lookupFiber @{nameEq} actor (registry (frameFinal capitalL)) = Just cell ->
   (peer : Fiber name key value world error **
     lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
-      (registry (canonicalFinal (canonicalSchedule capitalR))) = Just peer)
-nativeCanonicalPresentForward {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
+      (registry (frameFinal capitalR)) = Just peer)
+nativeFramePresentForward {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
     {left} {right} {finalL} {finalR} inputs capitalL capitalR uniqueL uniqueR actor cell present =
-  case nativeCanonicalCurrentRetained nameEq keyEq protocol left (nativeLeft scans) capitalL uniqueL actor cell present of
+  case nativeFrameCurrentRetained nameEq keyEq protocol left (nativeLeft scans) capitalL actor cell present of
     (stamp ** (live, retained)) => case leftCurrentGenerationMapped (endpointRenaming inputs) actor stamp live of
       Left packet => absurd (retained (replace {p = \generation => Elem generation (leftDeletedGenerations (generatedRegistrationTree inputs))}
         (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
       Right (other ** (mapped, otherLive)) =>
-        case l3r23CurrentNativeFiber (nativeLeft scans) (replayAligned (chainReplayCapital (capitalPremises capitalL))) actor stamp live of
+        case l3r23CurrentNativeFiber (nativeLeft scans) (replayAligned (frameReplay capitalL)) actor stamp live of
           (origin ** found) => case acceptedLeftEndpointMetadataBirth name key world error value nameEq keyEq left right
             (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
-            (replayAligned (chainReplayCapital (capitalPremises capitalL))) (replayInitialEmpty (chainReplayCapital (capitalPremises capitalL)))
+            (replayAligned (frameReplay capitalL)) (replayInitialEmpty (frameReplay capitalL))
             uniqueL actor stamp live origin found of
             (birth ** exact) => case l3r23CurrentNativeFiber (nativeRight scans)
-              (replayAligned (chainReplayCapital (capitalPremises capitalR)))
+              (replayAligned (frameReplay capitalR))
               (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive of
               (opposite ** oppositeFound) => finish stamp other retained mapped otherLive origin found birth exact opposite oppositeFound
   where
@@ -280,9 +251,9 @@ nativeCanonicalPresentForward {name} {key} {world} {error} {value} {nameEq} {key
       lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR) = Just opposite ->
       (peer : Fiber name key value world error **
         lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
-          (registry (canonicalFinal (canonicalSchedule capitalR))) = Just peer)
+          (registry (frameFinal capitalR)) = Just peer)
     finish stamp other retained mapped live origin found birth exact opposite oppositeFound =
-      case nativeUnclassifiedCanonicalPresent capitalR uniqueR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+      case nativeFrameUnclassifiedPresent capitalR uniqueR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
         opposite oppositeFound other (acceptedRightCurrentBirth name key world error value nameEq left right
           (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
           (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other live)
@@ -295,9 +266,8 @@ nativeCanonicalPresentForward {name} {key} {world} {error} {value} {nameEq} {key
               (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other live))))) retained) of
         MkForeignRelatedFiberFound peer peerFound _ => (peer ** peerFound)
 
-||| The same retention criterion reflects canonical presence at the raw preimage.
 export
-0 nativeCanonicalPresentBackward :
+0 nativeCanonicalPresentForward :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalL, finalR : SystemState name key value world error} ->
@@ -308,24 +278,44 @@ export
   UniqueRawNameInsertions name key world error value nameEq keyEq left ->
   UniqueRawNameInsertions name key world error value nameEq keyEq right ->
   (actor : name) -> (cell : Fiber name key value world error) ->
-  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalR))) = Just cell ->
+  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))) = Just cell ->
+  (peer : Fiber name key value world error **
+    lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+      (registry (canonicalFinal (canonicalSchedule capitalR))) = Just peer)
+nativeCanonicalPresentForward inputs capitalL capitalR uniqueL uniqueR =
+  nativeFramePresentForward inputs (nativeSortedFrame capitalL uniqueL) (nativeSortedFrame capitalR uniqueR) uniqueL uniqueR
+
+||| The same retention criterion reflects endpoint presence at the raw preimage.
+export
+0 nativeFramePresentBackward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (capitalL : NativeEndpointFrame {protocol} {nameEq} {keyEq} left) ->
+  (capitalR : NativeEndpointFrame {protocol} {nameEq} {keyEq} right) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (actor : name) -> (cell : Fiber name key value world error) ->
+  lookupFiber @{nameEq} actor (registry (frameFinal capitalR)) = Just cell ->
   (peer : Fiber name key value world error **
     lookupFiber @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
-      (registry (canonicalFinal (canonicalSchedule capitalL))) = Just peer)
-nativeCanonicalPresentBackward {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
+      (registry (frameFinal capitalL)) = Just peer)
+nativeFramePresentBackward {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
     {left} {right} {finalL} {finalR} inputs capitalL capitalR uniqueL uniqueR actor cell present =
-  case nativeCanonicalCurrentRetained nameEq keyEq protocol right (nativeRight scans) capitalR uniqueR actor cell present of
+  case nativeFrameCurrentRetained nameEq keyEq protocol right (nativeRight scans) capitalR actor cell present of
     (stamp ** (live, retained)) => case rightCurrentGenerationMapped (endpointRenaming inputs) actor stamp live of
       Left packet => absurd (retained (replace {p = \generation => Elem generation (rightDeletedGenerations (generatedRegistrationTree inputs))}
         (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
       Right (other ** (mapped, otherLive)) =>
-        case l3r23CurrentNativeFiber (nativeRight scans) (replayAligned (chainReplayCapital (capitalPremises capitalR))) actor stamp live of
+        case l3r23CurrentNativeFiber (nativeRight scans) (replayAligned (frameReplay capitalR)) actor stamp live of
           (origin ** found) => case acceptedRightEndpointMetadataBirth name key world error value nameEq keyEq left right
             (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
-            (replayAligned (chainReplayCapital (capitalPremises capitalR))) (replayInitialEmpty (chainReplayCapital (capitalPremises capitalR)))
+            (replayAligned (frameReplay capitalR)) (replayInitialEmpty (frameReplay capitalR))
             uniqueR actor stamp live origin found of
             (birth ** exact) => case l3r23CurrentNativeFiber (nativeLeft scans)
-              (replayAligned (chainReplayCapital (capitalPremises capitalL)))
+              (replayAligned (frameReplay capitalL))
               (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive of
               (opposite ** oppositeFound) => finish stamp other retained mapped otherLive origin found birth exact opposite oppositeFound
   where
@@ -359,9 +349,9 @@ nativeCanonicalPresentBackward {name} {key} {world} {error} {value} {nameEq} {ke
       lookupFiber @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalL) = Just opposite ->
       (peer : Fiber name key value world error **
         lookupFiber @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
-          (registry (canonicalFinal (canonicalSchedule capitalL))) = Just peer)
+          (registry (frameFinal capitalL)) = Just peer)
     finish stamp other retained mapped live origin found birth exact opposite oppositeFound =
-      case nativeUnclassifiedCanonicalPresent capitalL uniqueL (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
+      case nativeFrameUnclassifiedPresent capitalL uniqueL (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
         opposite oppositeFound other (acceptedLeftCurrentBirth name key world error value nameEq left right
           (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
           (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) other live)
@@ -373,6 +363,25 @@ nativeCanonicalPresentBackward {name} {key} {world} {error} {value} {nameEq} {ke
               (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
               (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) other live))))) retained) of
         MkForeignRelatedFiberFound peer peerFound _ => (peer ** peerFound)
+
+export
+0 nativeCanonicalPresentBackward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (capitalL : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (capitalR : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq left ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (actor : name) -> (cell : Fiber name key value world error) ->
+  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalR))) = Just cell ->
+  (peer : Fiber name key value world error **
+    lookupFiber @{nameEq} (renameBackward (currentNameBijection (endpointRenaming inputs)) actor)
+      (registry (canonicalFinal (canonicalSchedule capitalL))) = Just peer)
+nativeCanonicalPresentBackward inputs capitalL capitalR uniqueL uniqueR =
+  nativeFramePresentBackward inputs (nativeSortedFrame capitalL uniqueL) (nativeSortedFrame capitalR uniqueR) uniqueL uniqueR
 
 ||| Retirement travels with the actual current child generation. A9's kind
 ||| test excludes substituting a Remove when transporting a retired bit.
@@ -534,25 +543,25 @@ nativeOriginalRetainedGenerated {name} {key} {world} {error} {value} {nameEq} {k
               (replayAligned (nativeRightReplay cap)) eL eR mL mR matched eventLiveL eventLiveR))
             (matchedComponent matched) cellL cellR foundL foundR compL compR pL pR
 
-||| For a name really retained in a canonical endpoint, the corresponding
+||| For a name retained after deletion, the corresponding
 ||| original rows are fully related. Roots use the literal input word;
 ||| generated fibers use the live pair of exact retained occurrences.
-0 nativeOriginalRetainedControl :
+0 nativeFrameOriginalRetainedControl :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalL, finalR : SystemState name key value world error} ->
   {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
   (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> NativeEpisodeInputs protocol inputs ->
-  (capitalL : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (capitalL : NativeEndpointFrame {protocol} {nameEq} {keyEq} left) ->
   (actor : name) -> (cell : Fiber name key value world error) ->
-  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))) = Just cell ->
+  lookupFiber @{nameEq} actor (registry (frameFinal capitalL)) = Just cell ->
   MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalL))
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
       (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
-nativeOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
+nativeFrameOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
     {left} {right} {finalL} {finalR} inputs cap capitalL actor cell present =
-  case nativeCanonicalCurrentRetained nameEq keyEq protocol left (nativeLeft scans) capitalL (nativeLeftUnique cap) actor cell present of
+  case nativeFrameCurrentRetained nameEq keyEq protocol left (nativeLeft scans) capitalL actor cell present of
     (stamp ** (live, retained)) => case leftCurrentGenerationMapped (endpointRenaming inputs) actor stamp live of
       Left packet => absurd (retained (replace {p = \generation => Elem generation (leftDeletedGenerations (generatedRegistrationTree inputs))}
         (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
@@ -655,8 +664,60 @@ nativeControlTransport {key} {value} {world} {error} {name} raw
       RenamedUnloading (\state => localStateRuntimeTransitive (f state) (localStateRuntimeTransitive (g state) (h state)))
         view (trans x (trans y z))
 
-||| Exact all-name registry observation on the two canonical endpoints.
+||| Exact all-name registry observation on the two actual endpoint frames.
 ||| No equality claim about discarded original controls is made.
+export
+0 nativeFrameControls :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> NativeEpisodeInputs protocol inputs ->
+  (capitalL : NativeEndpointFrame {protocol} {nameEq} {keyEq} left) ->
+  (capitalR : NativeEndpointFrame {protocol} {nameEq} {keyEq} right) ->
+  (actor : name) ->
+  MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry (frameFinal capitalL)))
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+      (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (frameFinal capitalR)))
+nativeFrameControls {name} {key} {world} {error} {value} {nameEq} {keyEq} {finalL} {finalR}
+    inputs cap capitalL capitalR actor =
+  leftCase (lookupFiber @{nameEq} actor (registry (frameFinal capitalL))) Refl
+  where
+    0 result : Type
+    result = MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+      (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry (frameFinal capitalL)))
+      (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+        (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (frameFinal capitalR)))
+
+    0 rightCase : lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor
+        (registry (frameFinal capitalL)) = Nothing ->
+      (seen : Maybe (Fiber name key value world error)) ->
+      lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+        (registry (frameFinal capitalR)) = seen -> result
+    rightCase absent Nothing alsoAbsent = rewrite absent in rewrite alsoAbsent in RenamedAbsent
+    rightCase absent (Just peer) peerFound = case nativeFramePresentBackward inputs capitalL capitalR
+      (nativeLeftUnique cap) (nativeRightUnique cap) (renameForward (currentNameBijection (endpointRenaming inputs)) actor) peer peerFound of
+      (_ ** foundAtPreimage) => absurd (trans (sym absent) (trans (sym (cong (\owner => lookupFiber @{nameEq} owner
+        (registry (frameFinal capitalL)))
+        (renameLeftInverse (currentNameBijection (endpointRenaming inputs)) actor))) foundAtPreimage))
+
+    0 leftCase : (seen : Maybe (Fiber name key value world error)) ->
+      lookupFiber @{nameEq} actor (registry (frameFinal capitalL)) = seen -> result
+    leftCase Nothing absent = rightCase absent (lookupFiber @{nameEq}
+      (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (frameFinal capitalR))) Refl
+    leftCase (Just cell) found = case nativeFramePresentForward inputs capitalL capitalR
+      (nativeLeftUnique cap) (nativeRightUnique cap) actor cell found of
+      (peer ** peerFound) => nativeControlTransport (currentNameBijection (endpointRenaming inputs))
+        (fiberControlMaybeSymmetric (endpointControlsOutside (frameEndpoint capitalL) actor
+          (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalL
+            (frameFinal capitalL) (frameEndpoint capitalL) actor cell found)))
+        (nativeFrameOriginalRetainedControl inputs cap capitalL actor cell found)
+        (endpointControlsOutside (frameEndpoint capitalR)
+          (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+          (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalR
+            (frameFinal capitalR) (frameEndpoint capitalR)
+            (renameForward (currentNameBijection (endpointRenaming inputs)) actor) peer peerFound))
 export
 0 nativeCanonicalControls :
   {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -671,41 +732,5 @@ export
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))))
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
       (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (canonicalFinal (canonicalSchedule capitalR))))
-nativeCanonicalControls {name} {key} {world} {error} {value} {nameEq} {keyEq} {finalL} {finalR}
-    inputs cap capitalL capitalR actor =
-  leftCase (lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL)))) Refl
-  where
-    0 result : Type
-    result = MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
-      (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))))
-      (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
-        (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (canonicalFinal (canonicalSchedule capitalR))))
-
-    0 rightCase : lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor
-        (registry (canonicalFinal (canonicalSchedule capitalL))) = Nothing ->
-      (seen : Maybe (Fiber name key value world error)) ->
-      lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
-        (registry (canonicalFinal (canonicalSchedule capitalR))) = seen -> result
-    rightCase absent Nothing alsoAbsent = rewrite absent in rewrite alsoAbsent in RenamedAbsent
-    rightCase absent (Just peer) peerFound = case nativeCanonicalPresentBackward inputs capitalL capitalR
-      (nativeLeftUnique cap) (nativeRightUnique cap) (renameForward (currentNameBijection (endpointRenaming inputs)) actor) peer peerFound of
-      (_ ** foundAtPreimage) => absurd (trans (sym absent) (trans (sym (cong (\owner => lookupFiber @{nameEq} owner
-        (registry (canonicalFinal (canonicalSchedule capitalL))))
-        (renameLeftInverse (currentNameBijection (endpointRenaming inputs)) actor))) foundAtPreimage))
-
-    0 leftCase : (seen : Maybe (Fiber name key value world error)) ->
-      lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))) = seen -> result
-    leftCase Nothing absent = rightCase absent (lookupFiber @{nameEq}
-      (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (canonicalFinal (canonicalSchedule capitalR)))) Refl
-    leftCase (Just cell) found = case nativeCanonicalPresentForward inputs capitalL capitalR
-      (nativeLeftUnique cap) (nativeRightUnique cap) actor cell found of
-      (peer ** peerFound) => nativeControlTransport (currentNameBijection (endpointRenaming inputs))
-        (fiberControlMaybeSymmetric (endpointControlsOutside (canonicalEndpoint (canonicalSchedule capitalL)) actor
-          (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalL
-            (canonicalFinal (canonicalSchedule capitalL)) (canonicalEndpoint (canonicalSchedule capitalL)) actor cell found)))
-        (nativeOriginalRetainedControl inputs cap capitalL actor cell found)
-        (endpointControlsOutside (canonicalEndpoint (canonicalSchedule capitalR))
-          (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
-          (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalR
-            (canonicalFinal (canonicalSchedule capitalR)) (canonicalEndpoint (canonicalSchedule capitalR))
-            (renameForward (currentNameBijection (endpointRenaming inputs)) actor) peer peerFound))
+nativeCanonicalControls inputs cap capitalL capitalR =
+  nativeFrameControls inputs cap (nativeSortedFrame capitalL (nativeLeftUnique cap)) (nativeSortedFrame capitalR (nativeRightUnique cap))

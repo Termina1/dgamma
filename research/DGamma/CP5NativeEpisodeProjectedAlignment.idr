@@ -11,6 +11,7 @@ import DGamma.CP5L3R61Partition
 import DGamma.CP5L3R62Inventory
 import DGamma.CP5L3R64ActiveSelectionProgram
 import DGamma.CP5L3R65ActiveRow
+import DGamma.CP5NativeEndpointFrame
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
@@ -241,6 +242,35 @@ nativeOriginalProjectedCut {nameEq} {keyEq} {initial} {tapeL} {tapeR} inputs cap
               (l3r64OriginMappedCut nameEq (currentNameBijection (endpointRenaming inputs)) initial (replayInitialEmpty (nativeLeftReplay cap)))
               (l3r65InitialLedger (currentNameBijection (endpointRenaming inputs)))) reflexive
 
+||| Exact native effect observations do not depend on schedules. Lemma 72
+||| supplies the two pointwise same-name effect frames; the native fold uses
+||| the aligned executions and the unchanged TraceIndependent of the originals.
+export
+0 nativeFrameProjectedCut :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {tapeL : Transitions initial endL} -> {tapeR : Transitions initial endR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq tapeL tapeR) ->
+  NativeEpisodeInputs protocol inputs ->
+  (left : NativeEndpointFrame {protocol} {nameEq} {keyEq} tapeL) ->
+  (right : NativeEndpointFrame {protocol} {nameEq} {keyEq} tapeR) ->
+  L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
+    (projectEffectState @{nameEq} (frameFinal left)) (projectEffectState @{nameEq} (frameFinal right))
+nativeFrameProjectedCut inputs cap left right =
+  compare (nativeOriginalProjectedCut inputs cap)
+    (endpointEffectsEquivalent (frameEndpoint left)) (endpointEffectsEquivalent (frameEndpoint right))
+  where
+    0 compare : {beforeL, beforeR, afterL, afterR : EffectState name key value world} ->
+      L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs)) beforeL beforeR ->
+      EffectStateRelated keyEq beforeL afterL -> EffectStateRelated keyEq beforeR afterR ->
+      L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs)) afterL afterR
+    compare (MkL3R64MappedProjectedCut ambient rows) (MkEffectStateRelated ambientL rowsL)
+        (MkEffectStateRelated ambientR rowsR) =
+      MkL3R64MappedProjectedCut (trans (sym ambientL) (trans ambient ambientR))
+        (\actor => trans (sym (rowsL actor)) (trans (rows actor)
+          (rowsR (renameForward (currentNameBijection (endpointRenaming inputs)) actor))))
+
 ||| Exact native effect observation at the two guard-preserving canonical
 ||| endpoints. Their physical block orders and availability cuts may differ.
 ||| Lemma 72's projected endpoint equations transport the original effect
@@ -262,19 +292,8 @@ export
   L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
     (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule left)))
     (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule right)))
-nativeCanonicalProjectedCut {nameEq} inputs matched uniqueL uniqueR left right =
-  compare (nativeOriginalProjectedCut inputs
+nativeCanonicalProjectedCut inputs matched uniqueL uniqueR left right =
+  nativeFrameProjectedCut inputs
     (MkNativeEpisodeInputs (chainReplayCapital (capitalPremises left))
-      (chainReplayCapital (capitalPremises right)) uniqueL uniqueR matched))
-    (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule left)))
-    (endpointEffectsEquivalent (canonicalEndpoint (canonicalSchedule right)))
-  where
-    0 compare : {beforeL, beforeR, afterL, afterR : EffectState name key value world} ->
-      L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs)) beforeL beforeR ->
-      EffectStateRelated keyEq beforeL afterL -> EffectStateRelated keyEq beforeR afterR ->
-      L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs)) afterL afterR
-    compare (MkL3R64MappedProjectedCut ambient rows) (MkEffectStateRelated ambientL rowsL)
-        (MkEffectStateRelated ambientR rowsR) =
-      MkL3R64MappedProjectedCut (trans (sym ambientL) (trans ambient ambientR))
-        (\actor => trans (sym (rowsL actor)) (trans (rows actor)
-          (rowsR (renameForward (currentNameBijection (endpointRenaming inputs)) actor))))
+      (chainReplayCapital (capitalPremises right)) uniqueL uniqueR matched)
+    (nativeSortedFrame left uniqueL) (nativeSortedFrame right uniqueR)

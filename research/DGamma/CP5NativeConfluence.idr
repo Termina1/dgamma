@@ -8,6 +8,7 @@ import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5GeneratedOrchestrationMatched
 import DGamma.CP5L3R64MappedProjectedCut
 import DGamma.CP5NativeCanonicalDomain
+import DGamma.CP5NativeEndpointFrame
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5NativeEpisodeProjectedAlignment
 import DGamma.CP5UniqueRawNameInsertions
@@ -17,10 +18,42 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
+||| Compare the actual endpoints by both native observations, using one
+||| accepted Lemma 56 map. Only the original effect spines are paired.
+0 nativeFrameConfluence :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  NativeEpisodeInputs protocol inputs ->
+  (frameL : NativeEndpointFrame {protocol} {nameEq} {keyEq} left) ->
+  (frameR : NativeEndpointFrame {protocol} {nameEq} {keyEq} right) ->
+  (rho : NameBijection name **
+    (SystemEquivalentByRenaming name key world error value nameEq keyEq rho (frameFinal frameL) (frameFinal frameR),
+     L3R64MappedProjectedCut rho (projectEffectState @{nameEq} (frameFinal frameL))
+       (projectEffectState @{nameEq} (frameFinal frameR))))
+nativeFrameConfluence {key} {value} {nameEq} {keyEq} inputs cap frameL frameR =
+  case nativeFrameProjectedCut inputs cap frameL frameR of
+    exact => (currentNameBijection (endpointRenaming inputs) **
+      (MkSystemEquivalentByRenaming (cutAmbient exact)
+        (\actor, wanted => readLookup wanted
+          (effectTables (projectEffectState @{nameEq} (frameFinal frameL)) actor)
+          (effectTables (projectEffectState @{nameEq} (frameFinal frameR))
+            (renameForward (currentNameBijection (endpointRenaming inputs)) actor))
+          (cutRows exact actor))
+        (nativeFrameControls inputs cap frameL frameR), exact))
+  where
+    0 readLookup : (wanted : key) -> (a, b : CoeffectContext key value) -> bindings a = bindings b ->
+      lookupBinding @{keyEq} wanted a = lookupBinding @{keyEq} wanted b
+    readLookup wanted (MkCoeffectContext entries _) (MkCoeffectContext others _) rows =
+      cong (lookupEntries @{keyEq} wanted) rows
+
 ||| Native Theorem 73(2) (2306–2307, proof 2351–2365). The supplied schedules
 ||| use guard-preserving placement; the comparison is of their *canonical*
 ||| endpoints. Their original capital includes the existing exact native
-||| `TraceIndependent`. One Lemma 56 map witnesses endpoint ≃ (via full
+||| `TraceIndependent`. `GeneratedOrchestrationMatched` is an explicit
+||| extra premise beyond CP3's `SameOrchestrationModuloGenerated`. One Lemma 56 map witnesses endpoint ≃ (via full
 ||| renamed runtime controls and coeffect lookups) and exact native ≈
 ||| (ambient state and ordered owner tables). No realized block permutation,
 ||| same-order replay, or equivalence of the unreduced registries is assumed.
@@ -44,21 +77,41 @@ export
      L3R64MappedProjectedCut rho
       (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule capitalL)))
       (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule capitalR)))))
-nativeTheorem73Part2 {key} {value} nameEq keyEq protocol left right inputs capitalL capitalR uniqueL uniqueR matched =
-  case nativeCanonicalProjectedCut inputs matched uniqueL uniqueR capitalL capitalR of
-    exact => (currentNameBijection (endpointRenaming inputs) **
-      (MkSystemEquivalentByRenaming (cutAmbient exact)
-        (\actor, wanted => readLookup wanted
-          (effectTables (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule capitalL))) actor)
-          (effectTables (projectEffectState @{nameEq} (canonicalFinal (canonicalSchedule capitalR)))
-            (renameForward (currentNameBijection (endpointRenaming inputs)) actor))
-          (cutRows exact actor))
-        (nativeCanonicalControls inputs
-          (MkNativeEpisodeInputs (chainReplayCapital (capitalPremises capitalL))
-            (chainReplayCapital (capitalPremises capitalR)) uniqueL uniqueR matched)
-          capitalL capitalR), exact))
-  where
-    0 readLookup : (wanted : key) -> (a, b : CoeffectContext key value) -> bindings a = bindings b ->
-      lookupBinding @{keyEq} wanted a = lookupBinding @{keyEq} wanted b
-    readLookup wanted (MkCoeffectContext entries _) (MkCoeffectContext others _) rows =
-      cong (lookupEntries @{keyEq} wanted) rows
+nativeTheorem73Part2 nameEq keyEq protocol left right inputs capitalL capitalR uniqueL uniqueR matched =
+  nativeFrameConfluence inputs
+    (MkNativeEpisodeInputs (chainReplayCapital (capitalPremises capitalL))
+      (chainReplayCapital (capitalPremises capitalR)) uniqueL uniqueR matched)
+    (nativeSortedFrame capitalL uniqueL) (nativeSortedFrame capitalR uniqueR)
+
+||| The endpoint comparison in Theorem 73(2) is already established after
+||| its Lemma 72 withdrawals (paper lines 2262–2299, 2351–2361). This theorem
+||| computes those two actual reached endpoints from the originals and
+||| proves exact ≃ and ≈ there. It does not assert that the reduced tapes
+||| are sorted or can always be sorted into the guard-preserving grammar.
+||| `GeneratedOrchestrationMatched` is extra to CP3's same-input witness.
+export
+0 nativeClosingFreeEndpointConfluence :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  (left : Transitions initial finalL) -> (right : Transitions initial finalR) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (premisesL : CanonicalizationPremises name key world error value protocol nameEq keyEq left) ->
+  (premisesR : CanonicalizationPremises name key world error value protocol nameEq keyEq right) ->
+  (0 uniqueL : UniqueRawNameInsertions name key world error value nameEq keyEq left) ->
+  (0 uniqueR : UniqueRawNameInsertions name key world error value nameEq keyEq right) ->
+  (0 matched : GeneratedOrchestrationMatched name key world error value nameEq left right
+    (generatedGenerationBijection inputs)) ->
+  (rho : NameBijection name **
+    let prunedL = reducedFinal (deleteAllClosingEpisodesSpike nameEq keyEq protocol left premisesL)
+        prunedR = reducedFinal (deleteAllClosingEpisodesSpike nameEq keyEq protocol right premisesR)
+    in (SystemEquivalentByRenaming name key world error value nameEq keyEq rho prunedL prunedR,
+        L3R64MappedProjectedCut rho (projectEffectState @{nameEq} prunedL) (projectEffectState @{nameEq} prunedR)))
+nativeClosingFreeEndpointConfluence nameEq keyEq protocol left right inputs premisesL premisesR uniqueL uniqueR matched =
+  nativeFrameConfluence inputs
+    (MkNativeEpisodeInputs (chainReplayCapital premisesL) (chainReplayCapital premisesR) uniqueL uniqueR matched)
+    (nativeReductionFrame nameEq keyEq protocol left premisesL
+      (deleteAllClosingEpisodesSpike nameEq keyEq protocol left premisesL) uniqueL)
+    (nativeReductionFrame nameEq keyEq protocol right premisesR
+      (deleteAllClosingEpisodesSpike nameEq keyEq protocol right premisesR) uniqueR)
