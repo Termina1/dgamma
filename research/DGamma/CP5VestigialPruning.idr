@@ -324,3 +324,57 @@ export
   PrunedRegistry name key world error value eq withdrawn withdrawn source
 pruneVestigial rank withdrawn source roster =
   pruneWithFuel (length withdrawn) withdrawn Refl source (\_, member => member) roster
+
+||| The physical deletion word, excluding requested names already absent.
+public export
+0 pruningActors : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {eq : DecEq name} -> {withdrawn : List name} -> {source, target : Registry name key value world error} ->
+  VestigialPruning {name} {key} {world} {error} {value} eq withdrawn source target -> List name
+pruningActors PruneDone = []
+pruningActors (PruneLeaf actor _ _ _ _ _ _ _ rest) = actor :: pruningActors rest
+
+export
+0 pruningActorOrigin : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {eq : DecEq name} -> {withdrawn : List name} -> {source, target : Registry name key value world error} ->
+  (plan : VestigialPruning {name} {key} {world} {error} {value} eq withdrawn source target) ->
+  (actor : name) -> Elem actor (pruningActors plan) ->
+  (cell : Fiber name key value world error **
+    (Elem actor withdrawn, fiberAt {name} {key} {world} {error} {value} eq source actor = Just cell))
+pruningActorOrigin PruneDone actor member = absurd member
+pruningActorOrigin (PruneLeaf actor selected component parent table found _ _ rest) actor Here =
+  (MkFiber component parent True table (Inactive Nothing) ** (selected, found))
+pruningActorOrigin {eq} {source} (PruneLeaf removed _ _ _ _ _ _ _ rest) actor (There later) =
+  case pruningActorOrigin rest actor later of
+    (cell ** (selected, found)) => (cell ** (selected, leafLookupBack eq source removed actor cell found))
+
+0 noPruneAt : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {eq : DecEq name} -> {withdrawn : List name} -> {source, target : Registry name key value world error} ->
+  (plan : VestigialPruning {name} {key} {world} {error} {value} eq withdrawn source target) ->
+  (actor : name) -> Not (Elem actor (pruningActors plan)) ->
+  fiberAt {name} {key} {world} {error} {value} eq target actor = fiberAt {name} {key} {world} {error} {value} eq source actor
+noPruneAt PruneDone actor outside = Refl
+noPruneAt {eq} {source} (PruneLeaf removed _ _ _ _ _ _ _ rest) actor outside =
+  trans (noPruneAt rest actor (outside . There))
+    (lookupDeleteOther @{eq} actor removed (\Refl => outside Here) source)
+
+||| A listed name that actually existed is physically deleted, not just
+||| made unobservable; an already absent name yields no physical deletion.
+export
+0 pruningDeletesAllPresent : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {eq : DecEq name} -> {withdrawn, pending : List name} -> {source : Registry name key value world error} ->
+  (done : PrunedRegistry name key world error value eq withdrawn pending source) ->
+  (actor : name) -> Elem actor pending -> (cell : Fiber name key value world error) ->
+  fiberAt {name} {key} {world} {error} {value} eq source actor = Just cell -> Elem actor (pruningActors (pruningSteps done))
+pruningDeletesAllPresent {eq} done actor selected cell found = case isElem @{eq} actor (pruningActors (pruningSteps done)) of
+  Yes deleted => deleted
+  No kept => absurd (trans (sym (prunedMissing done actor selected)) (trans (noPruneAt (pruningSteps done) actor kept) found))
+
+export
+0 pruningActorsUnique : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {eq : DecEq name} -> {withdrawn : List name} -> {source, target : Registry name key value world error} ->
+  (plan : VestigialPruning {name} {key} {world} {error} {value} eq withdrawn source target) -> UniqueKeys (pruningActors plan)
+pruningActorsUnique PruneDone = UniqueNil
+pruningActorsUnique {eq} {source} (PruneLeaf actor _ _ _ _ _ _ _ rest) = UniqueCons
+  (\duplicate => case pruningActorOrigin rest actor duplicate of
+     (_ ** (_, found)) => absurd (trans (sym found) (prunerDeleteSelf eq actor source)))
+  (pruningActorsUnique rest)
