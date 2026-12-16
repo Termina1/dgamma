@@ -40,7 +40,7 @@ export
   rootProjection ne original = rootProjection ne (reducedTrace reduction)
 reducedRootProjection reduction = matchedRootProjection (reductionSameExternalInputs reduction)
 
-private
+export
 0 retainedAtNativeBirth : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {initial, end : SystemState name key value world error} -> {original : Transitions initial end} ->
   {event : RegistrationEvent name key world error value} -> L3R22RetainedCut ne original event ->

@@ -159,6 +159,10 @@ record PairedSupportedActivation {name, key, world, error : Type} {value : key -
   0 leftPhysicalActivation : NativeSubword left (activationWord actor (componentProgram activationComponent))
   0 rightPhysicalActivation : NativeSubword right (activationWord
     (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (componentProgram activationComponent))
+  0 leftActivationRow : L3R65ActiveRow ne endL actor
+  0 rightActivationRow : L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+  0 leftActivationComponent : activeComponent leftActivationRow = activationComponent
+  0 rightActivationComponent : activeComponent rightActivationRow = activationComponent
 
 ||| Native Part (2)'s bilateral Active lookup provides the actual Part (1)
 ||| lifecycle slots. Use the same literal program on both sides, never a
@@ -174,14 +178,16 @@ pairedSupportedActivation {ne} {endL} inputs cap actor supported =
   pair (l3r65ReadActiveRow ne endL actor (trans (sym (replaySupportMatchesActive (nativeLeftReplay cap) actor)) supported))
   where
     0 pair : L3R65ActiveRow ne endL actor -> PairedSupportedActivation inputs actor
-    pair row = pack row (nativeActiveEpisodePair inputs (nativeMatched cap) (nativeLeftUnique cap) (nativeRightUnique cap)
+    pair row = pack row (nativeActiveEpisodePair inputs (nativePaired cap) (nativeLeftUnique cap) (nativeRightUnique cap)
       (nativeLeftReplay cap) (nativeRightReplay cap) actor row)
       where
         0 pack : (row : L3R65ActiveRow ne endL actor) ->
           L3R48OriginalUndoPair inputs actor (activeComponent row) (activeParent row) (activeBit row) (activeTable row) (activeUndo row) (activeView row) ->
           PairedSupportedActivation inputs actor
         pack row paired = MkPairedSupportedActivation (activeComponent row)
-          (actualActivationSubword (leftOriginalUndo paired)) (actualActivationSubword (rightOriginalUndo paired))
+          (actualActivationSubword (leftOriginalUndo paired)) (actualActivationSubword (rightOriginalUndo paired)) row
+          (MkL3R65ActiveRow (activeComponent row) (peerUndoParent paired) (peerUndoBit paired) (peerUndoTable paired)
+            (peerStoredUndo paired) (peerUndoView paired) (originalUndoLookup (rightOriginalUndo paired))) Refl Refl
 
 public export
 record PairedActivationRoster {name, key, world, error : Type} {value : key -> Type}
@@ -230,7 +236,7 @@ referenceActiveAtSupport {ne} {endL} inputs cap actor supported =
   opened (l3r65ReadActiveRow ne endL actor (trans (sym (replaySupportMatchesActive (nativeLeftReplay cap) actor)) supported))
   where
     0 opened : L3R65ActiveRow ne endL actor -> L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
-    opened row = build row (nativeActiveEpisodePair inputs (nativeMatched cap) (nativeLeftUnique cap) (nativeRightUnique cap)
+    opened row = build row (nativeActiveEpisodePair inputs (nativePaired cap) (nativeLeftUnique cap) (nativeRightUnique cap)
       (nativeLeftReplay cap) (nativeRightReplay cap) actor row)
       where
         0 build : (row : L3R65ActiveRow ne endL actor) ->

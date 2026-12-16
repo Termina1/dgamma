@@ -3,7 +3,8 @@ module DGamma.CP5CanonicalRetainedInputs
 import DGamma.Calculus
 import DGamma.CP3
 import DGamma.CP5CanonicalInputRoster
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5CanonicalControlSites
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R22LocateRetainedCut
 import DGamma.CP5L3R22IndexPrefix
 import DGamma.CP5L3R24EmptyScanStampOwner
@@ -30,14 +31,14 @@ birthStamps : {name, key, world, error : Type} -> {value : key -> Type} ->
   List (RegistrationEvent name key world error value) -> List (RegistrationGeneration name)
 birthStamps = map eventChildGeneration
 
-private
+export
 0 stampOccurs : {name, key, world, error : Type} -> {value : key -> Type} ->
   {events : List (RegistrationEvent name key world error value)} -> {event : RegistrationEvent name key world error value} ->
   Elem event events -> Elem (eventChildGeneration event) (birthStamps events)
 stampOccurs Here = Here
 stampOccurs (There rest) = There (stampOccurs rest)
 
-private
+export
 0 stampAtEvent : {name, key, world, error : Type} -> {value : key -> Type} ->
   (events : List (RegistrationEvent name key world error value)) -> {stamp : RegistrationGeneration name} ->
   Elem stamp (birthStamps events) ->
@@ -121,6 +122,47 @@ retainedControlWord ne roster move [] = []
 retainedControlWord ne roster move (head :: tail) = retainedHead ne roster move head ++ retainedControlWord ne roster move tail
 
 private
+controlRank : {name : Type} -> (Bool, RegistrationGeneration name) -> Nat
+controlRank (remove, stamp) = let site = generationBirthOrdinal stamp in
+  (site + site) + (if remove then 1 else 0)
+
+private
+insertControl : {name : Type} -> (Bool, RegistrationGeneration name) ->
+  List (Bool, RegistrationGeneration name) -> List (Bool, RegistrationGeneration name)
+insertControl row [] = [row]
+insertControl row (head :: tail) = if controlRank row <= controlRank head
+  then row :: head :: tail else head :: insertControl row tail
+
+||| Assign control IDs by reference birth ordinal and control kind. Identical
+||| kind/generation rows are counted with multiplicity; swapping identical
+||| copies cannot change the alphabet. An occurrence's own control ordinal
+||| only authenticates that copy and does not determine its priority.
+public export
+0 referenceControlRows : {name : Type} -> List (Bool, RegistrationGeneration name) -> List (Bool, RegistrationGeneration name)
+referenceControlRows [] = []
+referenceControlRows (head :: tail) = insertControl head (referenceControlRows tail)
+
+private
+0 insertedControlSource : {name : Type} -> {x : (Bool, RegistrationGeneration name)} ->
+  (row : (Bool, RegistrationGeneration name)) -> (rows : List (Bool, RegistrationGeneration name)) ->
+  Elem x (insertControl row rows) -> Elem x (row :: rows)
+insertedControlSource row [] present = present
+insertedControlSource row (head :: tail) member with (controlRank row <= controlRank head)
+  insertedControlSource row (head :: tail) member | True = member
+  insertedControlSource row (head :: tail) Here | False = There Here
+  insertedControlSource row (head :: tail) (There later) | False = case insertedControlSource row tail later of
+    Here => Here
+    There found => There (There found)
+
+export
+0 referenceControlSource : {name : Type} -> {x : (Bool, RegistrationGeneration name)} ->
+  (rows : List (Bool, RegistrationGeneration name)) -> Elem x (referenceControlRows rows) -> Elem x rows
+referenceControlSource [] member = member
+referenceControlSource (head :: tail) member = case insertedControlSource head (referenceControlRows tail) member of
+  Here => Here
+  There later => There (referenceControlSource tail later)
+
+private
 0 retainedHeadsAgree : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} -> {mapping : RegistrationGenerationBijection name} ->
@@ -158,28 +200,35 @@ record GuardInputRoster {name, key, world, error : Type} {value : key -> Type}
   0 retainedBirthChronologies : O20PairedNativeChronologies name key world error value ne (generatedGenerationBijection inputs) left right
     (leftFinalIndex (generatedRegistrationTree inputs)) (rightFinalIndex (generatedRegistrationTree inputs))
   0 sameRootChain : rootProjection ne left = rootProjection ne right
-  0 sameRetainedControlChain : retainedControlWord ne (birthStamps (leftChronology retainedBirthChronologies))
-    (generationForward (generatedGenerationBijection inputs)) (l3r13ControlRoster ne 0 [] left) =
-    retainedControlWord ne (birthStamps (rightChronology retainedBirthChronologies)) id (l3r13ControlRoster ne 0 [] right)
+  0 retainedControlPairing : GeneratedOrchestrationPaired name key world error value ne left right (generatedGenerationBijection inputs)
 
-||| There is no assumption identifying original discarded births. As their
-||| stamps are not in the bilateral retained roster, strict A9 suffices to
-||| erase the corresponding controls from both chronological scans.
+||| The retained births determine which paired current generations are in
+||| scope. Cross-generation control chronology is not part of this roster.
 export
 0 guardInputRoster : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
   (left : Transitions initial endL) -> (right : Transitions initial endR) ->
   (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
-  GeneratedOrchestrationMatched name key world error value ne left right (generatedGenerationBijection inputs) ->
+  GeneratedOrchestrationPaired name key world error value ne left right (generatedGenerationBijection inputs) ->
   GuardInputRoster ne ke left right inputs
-guardInputRoster ne left right inputs a9 = pack
+guardInputRoster ne left right inputs a9 = MkGuardInputRoster
   (o20AcceptedChronologyPairing ne left right (generatedGenerationBijection inputs) (generatedRegistrationTree inputs))
-  where
-    0 pack : (births : O20PairedNativeChronologies name key world error value ne (generatedGenerationBijection inputs) left right
-      (leftFinalIndex (generatedRegistrationTree inputs)) (rightFinalIndex (generatedRegistrationTree inputs))) ->
-      GuardInputRoster ne ke left right inputs
-    pack births = MkGuardInputRoster births (matchedRootProjection (sameExternalInputs inputs))
-      (retainedWordsAgree ne (chronologyPairing births) (matchedGeneratedPositions ne left right a9))
+  (matchedRootProjection (sameExternalInputs inputs)) a9
+
+||| Strict A9 remains sufficient to give a stronger, chronological equation.
+||| The common search does not use this equation.
+export
+0 strictRetainedControlChain : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (a9 : GeneratedOrchestrationMatched name key world error value ne left right (generatedGenerationBijection inputs)) ->
+  (roster : GuardInputRoster ne ke left right inputs) ->
+  retainedControlWord ne (birthStamps (leftChronology (retainedBirthChronologies roster)))
+    (generationForward (generatedGenerationBijection inputs)) (l3r13ControlRoster ne 0 [] left) =
+  retainedControlWord ne (birthStamps (rightChronology (retainedBirthChronologies roster))) id (l3r13ControlRoster ne 0 [] right)
+strictRetainedControlChain ne left right inputs a9 (MkGuardInputRoster births _ _) =
+  retainedWordsAgree ne (chronologyPairing births) (matchedGeneratedPositions ne left right a9)
 
 ||| Interpret one common generated-birth row in the right reference namespace
 ||| by both actual source occurrences. The match gives the exact component,
@@ -277,3 +326,111 @@ retainedControlActionOccurs {name} {key} {world} {error} {value} ne trace stamps
   where
     0 actionAt : (Nat, Bool, RegistrationGeneration name) -> Type
     actionAt (_, remove, generation) = ActionOccurs (generatedOrchestrationAction name key world error value remove (generationName generation)) trace
+
+public export
+tick : Bool -> Nat -> Nat
+tick True n = S n
+tick False n = n
+
+public export
+0 countControl : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
+  List (Bool, RegistrationGeneration name) -> Nat
+countControl ne kind stamp [] = Z
+countControl ne kind stamp ((seen, current) :: rest) =
+  tick (thisPacket ne kind stamp seen current) (countControl ne kind stamp rest)
+
+private
+0 countedInsertion : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
+  (row : (Bool, RegistrationGeneration name)) -> (rows : List (Bool, RegistrationGeneration name)) ->
+  countControl ne kind stamp (insertControl row rows) = countControl ne kind stamp (row :: rows)
+countedInsertion ne kind stamp (removal, generation) [] = Refl
+countedInsertion ne kind stamp (removal, generation) ((seen, current) :: tail) with (controlRank (removal, generation) <= controlRank (seen, current))
+  countedInsertion ne kind stamp (removal, generation) ((seen, current) :: tail) | True = Refl
+  countedInsertion ne kind stamp (removal, generation) ((seen, current) :: tail) | False =
+    swapCount (thisPacket ne kind stamp removal generation) Refl (thisPacket ne kind stamp seen current) Refl
+  where
+    0 swapCount : (atRow : Bool) -> thisPacket ne kind stamp removal generation = atRow ->
+      (atHead : Bool) -> thisPacket ne kind stamp seen current = atHead ->
+      countControl ne kind stamp ((seen, current) :: insertControl (removal, generation) tail) =
+      countControl ne kind stamp ((removal, generation) :: (seen, current) :: tail)
+    swapCount True addRow True addHead = rewrite countedInsertion ne kind stamp (removal, generation) tail in
+      rewrite addHead in rewrite addRow in Refl
+    swapCount True addRow False skipHead = rewrite countedInsertion ne kind stamp (removal, generation) tail in
+      rewrite skipHead in rewrite addRow in Refl
+    swapCount False skipRow True addHead = rewrite countedInsertion ne kind stamp (removal, generation) tail in
+      rewrite addHead in rewrite skipRow in Refl
+    swapCount False skipRow False skipHead = rewrite countedInsertion ne kind stamp (removal, generation) tail in
+      rewrite skipHead in rewrite skipRow in Refl
+
+||| Ranking controls by birth and kind never changes the multiplicity of a
+||| matched current generation's individual command kind.
+export
+0 referenceControlCount : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
+  (rows : List (Bool, RegistrationGeneration name)) ->
+  countControl ne kind stamp (referenceControlRows rows) = countControl ne kind stamp rows
+referenceControlCount ne kind stamp [] = Refl
+referenceControlCount ne kind stamp ((seen, current) :: rest) =
+  trans (countedInsertion ne kind stamp (seen, current) (referenceControlRows rest))
+    (cong (tick (thisPacket ne kind stamp seen current)) (referenceControlCount ne kind stamp rest))
+
+private
+0 retainedByMembership : {name : Type} -> (ne : DecEq name) -> (stamp : RegistrationGeneration name) ->
+  (roster : List (RegistrationGeneration name)) -> Elem stamp roster -> inStamps @{ne} stamp roster = True
+retainedByMembership ne stamp roster member with (isElem @{%search} stamp roster)
+  retainedByMembership ne stamp roster member | Yes _ = Refl
+  retainedByMembership ne stamp roster member | No absent = void (absent member)
+
+||| Filtering closing generations and then assigning deterministic control
+||| IDs preserves the exact number of scan sites of each retained kind/stamp.
+export
+0 retainedScanControlCount : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
+  (roster : List (RegistrationGeneration name)) -> Elem stamp roster -> (rows : List (Nat, Bool, RegistrationGeneration name)) ->
+  countControl ne kind stamp (retainedControlWord ne roster id rows) = length (stampedControlPositions ne kind stamp rows)
+retainedScanControlCount ne kind stamp roster inRoster [] = Refl
+retainedScanControlCount {name} ne kind stamp roster inRoster ((site, observed, current) :: rest) =
+  caseMatch (thisPacket ne kind stamp observed current) Refl
+  where
+    0 caseMatch : (seen : Bool) -> thisPacket ne kind stamp observed current = seen ->
+      countControl ne kind stamp (retainedControlWord ne roster id ((site, observed, current) :: rest)) =
+      length (stampedControlPositions ne kind stamp ((site, observed, current) :: rest))
+    caseMatch True matched =
+      rewrite retainedByMembership ne current roster
+        (replace {p = \generation => Elem generation roster} (sym (cong snd (packetReflect ne kind observed stamp current matched))) inRoster) in
+      rewrite matched in cong S (retainedScanControlCount ne kind stamp roster inRoster rest)
+    caseMatch False other = chooseKept (inStamps @{ne} current roster) Refl
+      where
+        0 chooseKept : (kept : Bool) -> inStamps @{ne} current roster = kept ->
+          countControl ne kind stamp (retainedControlWord ne roster id ((site, observed, current) :: rest)) =
+          length (stampedControlPositions ne kind stamp ((site, observed, current) :: rest))
+        chooseKept False omitted = rewrite omitted in rewrite other in retainedScanControlCount ne kind stamp roster inRoster rest
+        chooseKept True kept = rewrite kept in rewrite other in retainedScanControlCount ne kind stamp roster inRoster rest
+
+private
+0 retainedByFlag : {name : Type} -> (ne : DecEq name) -> (stamp : RegistrationGeneration name) ->
+  (roster : List (RegistrationGeneration name)) -> inStamps @{ne} stamp roster = True -> Elem stamp roster
+retainedByFlag ne stamp roster seen with (isElem @{%search} stamp roster)
+  retainedByFlag ne stamp roster seen | Yes here = here
+  retainedByFlag ne stamp roster Refl | No _ impossible
+
+||| The current-generation stamp of a reference control really belongs to
+||| the retained birth roster. Dropped generations cannot regain an ID when
+||| sorting the control occurrences.
+export
+0 retainedControlStampListed : {name : Type} -> (ne : DecEq name) -> (roster : List (RegistrationGeneration name)) ->
+  (rows : List (Nat, Bool, RegistrationGeneration name)) -> {query : (Bool, RegistrationGeneration name)} ->
+  Elem query (retainedControlWord ne roster id rows) -> Elem (snd query) roster
+retainedControlStampListed ne roster [] none = void (uninhabited none)
+retainedControlStampListed ne roster ((site, removal, generation) :: rest) {query} member =
+  case splitElemRetained (retainedHead ne roster id (site, removal, generation)) member of
+    Right later => retainedControlStampListed ne roster rest later
+    Left first => inspect (inStamps @{ne} generation roster) Refl first
+  where
+    0 inspect : (seen : Bool) -> inStamps @{ne} generation roster = seen ->
+      Elem query (retainedHead ne roster id (site, removal, generation)) -> Elem (snd query) roster
+    inspect False missing present = void (uninhabited (replace
+      {p = \flag => Elem query (selectOne flag (removal, generation))} missing present))
+    inspect True yes present = one (replace {p = \flag => Elem query (selectOne flag (removal, generation))} yes present)
+      where
+        0 one : {entry : (Bool, RegistrationGeneration name)} -> Elem entry [(removal, generation)] -> Elem (snd entry) roster
+        one Here = retainedByFlag ne generation roster yes
+        one (There none) = void (uninhabited none)

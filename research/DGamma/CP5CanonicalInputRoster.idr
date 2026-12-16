@@ -4,7 +4,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalRootProjection
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R13ControlHead
 import DGamma.CP5L3R13ControlRoster
 import DGamma.CP5L3R13PacketRow
@@ -68,25 +68,25 @@ splitHead {name} {key} {world} {error} {value} ne site live cut action = inspect
     inspect (LLeave _) = Left Refl
     inspect (LUnload _) = Left Refl
 
-private
+public export
 data ByOrdinal : {a : Type} -> (at : a -> Nat) -> (floor : Nat) -> List a -> Type where
   NoOrdinals : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> ByOrdinal at floor []
   NextOrdinal : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {head : a} -> {tail : List a} ->
     LTE floor (at head) -> ByOrdinal at (S (at head)) tail -> ByOrdinal at floor (head :: tail)
 
-private
+export
 0 weakenFloor : {a : Type} -> {at : a -> Nat} -> {floor, higher : Nat} -> {rows : List a} ->
   LTE floor higher -> ByOrdinal at higher rows -> ByOrdinal at floor rows
 weakenFloor _ NoOrdinals = NoOrdinals
 weakenFloor lower (NextOrdinal bound rest) = NextOrdinal (transitive lower bound) rest
 
-private
+export
 0 ordinalBound : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {rows : List a} -> {row : a} ->
   ByOrdinal at floor rows -> Elem row rows -> LTE floor (at row)
 ordinalBound (NextOrdinal here _) Here = here
 ordinalBound (NextOrdinal here rest) (There later) = transitive (lteSuccRight here) (ordinalBound rest later)
 
-private
+export
 0 scannedOrdinals : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (site : Nat) -> (live : GenerationEnvironment name) ->
   {first, end : SystemState name key value world error} -> (tape : Transitions first end) ->
@@ -126,7 +126,7 @@ afterHeadInTail _ (There there) = there
 
 ||| An increasing bilateral occurrence match must match by projection
 ||| position. No equality on rows (or proof irrelevance of locations) is used.
-private
+export
 0 orderedPairing : {a, b : Type} -> {atL : a -> Nat} -> {atR : b -> Nat} ->
   {xs : List a} -> {ys : List b} -> {floorL, floorR : Nat} ->
   (peer : a -> b -> Type) ->
@@ -159,7 +159,7 @@ orderedPairing {a} {b} {atL} {atR} peer along back (NextOrdinal {head = x} {tail
     tailBackward head to = case g (There to) of
       (from ** (member, related)) => (from ** (afterHeadInTail {at = atL} (back head related (ordinalBound rs to)) member, related))
 
-private
+export
 0 ordinalIdentifiesRow : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {rows : List a} -> {x, y : a} ->
   ByOrdinal at floor rows -> Elem x rows -> Elem y rows -> at x = at y -> x = y
 ordinalIdentifiesRow (NextOrdinal _ _) Here Here same = Refl
@@ -227,9 +227,9 @@ matchedGeneratedPositions {name} {key} {world} {error} {value} ne left right {re
             (ordinalIdentifiesRow (scannedOrdinals ne 0 [] right)
               (l3r13ReadControlPacket ne right (generatedForward a9 peer)) member same) (PairFromA9 peer)))
 
-private
+public export
 controlPayload : {name : Type} -> (RegistrationGeneration name -> RegistrationGeneration name) ->
-  RawControl name -> (Bool, RegistrationGeneration name)
+  (Nat, Bool, RegistrationGeneration name) -> (Bool, RegistrationGeneration name)
 controlPayload move (_, kind, stamp) = (kind, move stamp)
 
 ||| Chronological control inputs in a chosen generation namespace. Dropping
@@ -284,3 +284,50 @@ export
    generatedControlProjection ne id right)
 matchedGuardInputWords ne left right inputs a9 =
   (matchedRootProjection (sameExternalInputs inputs), matchedGeneratedProjection ne left right a9)
+
+||| Order-free pairing of the actual scans, at the exact physical ordinals.
+||| Payloads need not be unique (in particular Retire can occur twice):
+||| the A9 inverse laws concern physical sites instead of payloads.
+public export
+record ControlSitePairing {name : Type} (mapping : RegistrationGenerationBijection name)
+    (xs, ys : List (Nat, Bool, RegistrationGeneration name)) where
+  constructor MkControlSitePairing
+  0 controlToRight : (row : (Nat, Bool, RegistrationGeneration name)) -> Elem row xs -> (Nat, Bool, RegistrationGeneration name)
+  0 controlToLeft : (row : (Nat, Bool, RegistrationGeneration name)) -> Elem row ys -> (Nat, Bool, RegistrationGeneration name)
+  0 controlRightPresent : (row : (Nat, Bool, RegistrationGeneration name)) -> (present : Elem row xs) -> Elem (controlToRight row present) ys
+  0 controlLeftPresent : (row : (Nat, Bool, RegistrationGeneration name)) -> (present : Elem row ys) -> Elem (controlToLeft row present) xs
+  0 controlRightPayload : (row : (Nat, Bool, RegistrationGeneration name)) -> (present : Elem row xs) ->
+    controlPayload (generationForward mapping) row = controlPayload id (controlToRight row present)
+  0 controlLeftPayload : (row : (Nat, Bool, RegistrationGeneration name)) -> (present : Elem row ys) ->
+    controlPayload (generationBackward mapping) row = controlPayload id (controlToLeft row present)
+
+||| Recover the actual paired kind/current generation from A9 without any
+||| use of the two discarded order laws.
+export
+0 pairedGeneratedSites : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {initial, endL, endR : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) -> {mapping : RegistrationGenerationBijection name} ->
+  GeneratedOrchestrationPaired name key world error value ne left right mapping ->
+  ControlSitePairing mapping (l3r13ControlRoster ne 0 [] left) (l3r13ControlRoster ne 0 [] right)
+pairedGeneratedSites {name} {key} {world} {error} {value} ne left right {mapping} a9 =
+  MkControlSitePairing (\row, entry => DPair.fst (forward row entry)) (\row, entry => DPair.fst (backward row entry))
+    (\row, entry => fst (DPair.snd (forward row entry))) (\row, entry => fst (DPair.snd (backward row entry)))
+    (\row, entry => snd (DPair.snd (forward row entry))) (\row, entry => snd (DPair.snd (backward row entry)))
+  where
+    0 forward : (row : RawControl name) -> Elem row (l3r13ControlRoster ne 0 [] left) ->
+      (peer : RawControl name ** (Elem peer (l3r13ControlRoster ne 0 [] right),
+        controlPayload (generationForward mapping) row = controlPayload id peer))
+    forward row entry = case l3r13ReifyControlPacket ne left entry of
+      (event ** exact) => (l3r13PacketRow (pairedForward a9 event) **
+        (l3r13ReadControlPacket ne right (pairedForward a9 event),
+         trans (cong (controlPayload (generationForward mapping)) (sym exact))
+           (cong2 (,) (sym (pairedForwardKind a9 event)) (pairedForwardGeneration a9 event))))
+
+    0 backward : (row : RawControl name) -> Elem row (l3r13ControlRoster ne 0 [] right) ->
+      (peer : RawControl name ** (Elem peer (l3r13ControlRoster ne 0 [] left),
+        controlPayload (generationBackward mapping) row = controlPayload id peer))
+    backward row entry = case l3r13ReifyControlPacket ne right entry of
+      (event ** exact) => (l3r13PacketRow (pairedBackward a9 event) **
+        (l3r13ReadControlPacket ne left (pairedBackward a9 event),
+         trans (cong (controlPayload (generationBackward mapping)) (sym exact))
+           (cong2 (,) (sym (pairedBackwardKind a9 event)) (pairedBackwardGeneration a9 event))))
