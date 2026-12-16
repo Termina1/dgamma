@@ -6,6 +6,10 @@ import DGamma.CP3
 import DGamma.Calculus
 import DGamma.Metatheory
 import DGamma.Unified
+import DGamma.Effects
+import DGamma.CP5PrintedDef60
+import DGamma.CP5PrintedSimeq
+import DGamma.CP5TrivialAmbient
 import Decidable.Equality
 import Data.List.Elem
 import Data.Maybe
@@ -301,10 +305,16 @@ bAdvance = Fired nameEq keyEq (LAdvance 1) LFinishTag bFinishCheck
 0 aAdvance : Transition aBegun aFinished
 aAdvance = Fired nameEq keyEq (LAdvance 0) LFinishTag aFinishCheck
 
+0 bitAInsert : Transition bitStart cutA
+bitAInsert = Fired nameEq keyEq (OInsert 0 Root aComponent) OInsertTag Refl
+
+0 bitBInsert : Transition cutA cutAB
+bitBInsert = Fired nameEq keyEq (OInsert 1 Root bComponent) OInsertTag Refl
+
 public export
 0 bitTrace : Transitions bitStart aFinished
-bitTrace = MoreTransitions (Fired nameEq keyEq (OInsert 0 Root aComponent) OInsertTag Refl) $
-  MoreTransitions (Fired nameEq keyEq (OInsert 1 Root bComponent) OInsertTag Refl) $
+bitTrace = MoreTransitions bitAInsert $
+  MoreTransitions bitBInsert $
   MoreTransitions (Fired nameEq keyEq (LBegin 1) LBeginTag Refl) $
   MoreTransitions bAdvance $
   MoreTransitions (Fired nameEq keyEq (LBegin 0) LBeginTag Refl) $
@@ -648,54 +658,11 @@ public export
 bitDef60 extra = MkBitDef60 bitCommutes stablePaperA stablePaperB
   exactPaperRecovery forwardRespects backwardRespects
 
--- Link the paper maps to the native callbacks. For each of the two owned
--- tables, check full ordered bindings, not only the quotient readback.
--- Foreign tables are framed by the native iterator evaluator.
+-- Compare full ordered bindings when interpreting an actual local callback.
 0 forwardOnContents : (k : Bool) -> (op : Maybe (BitValue k) -> Maybe (BitValue k)) ->
   (s : Local k) -> bindings (ownedValues (localTable (modifyLocal k op s))) =
     bindings (cellTable k (op (readCell k s)))
 forwardOnContents k op s = cellOwnedBindings k (op (readCell k s))
-
-fromCell : (k : Bool) -> Maybe (BitValue k) -> Local k
-fromCell k value = MkLocalState () (restrictOwnedPreservingOrder @{keyEq} (one k) (cellTable k value))
-
-0 aCallbackReadback : {0 extra : Type} ->
-  (a : AValue) -> (b : Bool) -> (p : BitGamma extra) -> (ctl : BitFrame extra) ->
-  let input = MkBitGamma a (Just b) ctl
-      (next, undo, _) = bitIterator BA input
-  in ( (after : Local True ** (inverse : (Local True -> Local True) **
-         (runStepEffect aStep (OneDepValue b NoDepValues) (fromCell True a) = Right (after, inverse),
-          bindings (ownedValues (localTable after)) = bindings (cellTable True (aCell next)),
-          bindings (ownedValues (localTable (inverse (fromCell True (aCell p))))) =
-            bindings (cellTable True (aCell (undo p)))))))
-aCallbackReadback a b (MkBitGamma pa pb pct) ctl =
-  (modifyLocal True (moveA b) (fromCell True a) **
-    (undoLocal True (moveA b) (moveA b) (fromCell True a) **
-      (Refl,
-       trans (forwardOnContents True (moveA b) (fromCell True a))
-         (cong (bindings . cellTable True . moveA b) (readRestricted True () a)),
-       trans (undoOnContents True (moveA b) (moveA b) (moveATwice b)
-          (fromCell True a) (fromCell True pa))
-         (cong (bindings . cellTable True . moveA b) (readRestricted True () pa)))))
-
-0 bCallbackReadback : {0 extra : Type} ->
-  (b : Maybe Bool) -> (a : AValue) -> (p : BitGamma extra) -> (ctl : BitFrame extra) ->
-  let input = MkBitGamma a b ctl
-      (next, undo, _) = bitIterator BB input
-  in ( (after : Local False ** (inverse : (Local False -> Local False) **
-         (runStepEffect bStep NoDepValues (fromCell False b) = Right (after, inverse),
-          bindings (ownedValues (localTable after)) = bindings (cellTable False (bCell next)),
-          bindings (ownedValues (localTable (inverse (fromCell False (bCell p))))) =
-            bindings (cellTable False (bCell (undo p)))))))
-bCallbackReadback b a (MkBitGamma pa pb pct) ctl =
-  (modifyLocal False moveB (fromCell False b) **
-    (undoLocal False moveB undoB (fromCell False b) **
-      (Refl,
-       trans (forwardOnContents False moveB (fromCell False b))
-         (cong (bindings . cellTable False . moveB) (readRestricted False () b)),
-       trans (undoOnContents False moveB undoB moveBRecovers
-          (fromCell False b) (fromCell False pb))
-         (cong (bindings . cellTable False . undoB) (readRestricted False () pb)))))
 
 0 bitEndpointQuiet : quiet @{nameEq} @{keyEq} aFinished = True
 bitEndpointQuiet = Refl
@@ -724,15 +691,625 @@ bitTraceTotal =
 0 unitNoWrite : (before, after : BitEffects) -> effectAmbient after = effectAmbient before
 unitNoWrite (MkEffectState () _) (MkEffectState () _) = Refl
 
-||| A refutation of the proposed bridge, not of its target confluence theorem.
-||| Both Def. 60 obligations hold, the host has no varying ambient datum,
-||| and the actual healthy, quiescent tape lacks native yield stability.
 public export
+BitPrintedState : Type
+BitPrintedState = PrintedState Nat Bool BitValue Unit Void
+
+public export
+BitComponent : Type
+BitComponent = Component Bool BitValue Unit Void
+
+public export
+bitComponent : BitActor -> BitComponent
+bitComponent BA = aComponent
+bitComponent BB = bComponent
+
+ownerOf : BitActor -> Nat
+ownerOf BA = 0
+ownerOf BB = 1
+
+row : Nat -> BitPrintedState -> CoeffectContext Bool BitValue
+row n state = effectTables (printedEffects state) n
+
+nativeLocal : (k : Bool) -> Unit -> CoeffectContext Bool BitValue -> Local k
+nativeLocal k w t = MkLocalState w (restrictOwnedPreservingOrder @{keyEq} (one k) t)
+
+readRuntimeRow : (k : Bool) -> CoeffectContext Bool BitValue -> Maybe (BitValue k)
+readRuntimeRow k table = readCell k (nativeLocal k () table)
+
+-- Read each actor's native restriction, but keep both observations even
+-- when the probe registry masks one or both rows in the Active projection.
+bitsOf : BitPrintedState -> BitGamma ()
+bitsOf state = MkBitGamma (readRuntimeRow True (row 0 state))
+  (readRuntimeRow False (row 1 state)) (MkBitFrame True True ())
+
+bitRow : BitActor -> BitGamma () -> CoeffectContext Bool BitValue
+bitRow BA bits = cellTable True (aCell bits)
+bitRow BB bits = cellTable False (bCell bits)
+
+putRow : BitActor -> CoeffectContext Bool BitValue -> BitPrintedState -> BitPrintedState
+putRow actor table (MkPrintedState fibers runtime) =
+  MkPrintedState fibers (setEffectTable @{nameEq} (ownerOf actor) table runtime)
+
+bitPrintedForward : BitActor -> BitPrintedState -> BitPrintedState
+bitPrintedForward actor origin = putRow actor (bitRow actor (forward actor (bitsOf origin))) origin
+
+bitPrintedUndo : BitActor -> BitPrintedState -> BitPrintedState -> BitPrintedState
+bitPrintedUndo actor origin probe = putRow actor (bitRow actor (backward actor (bitsOf origin) (bitsOf probe))) probe
+
+public export
+bitPrintedStep : Nat -> BitActor -> BitPrintedState -> Maybe (PrintedYield BitPrintedState BitActor BitComponent)
+bitPrintedStep _ actor origin = Just (MkPrintedYield (bitPrintedForward actor origin)
+  (Just . bitPrintedUndo actor origin) Nothing Nothing)
+
+public export
+bitEquality : {a : Type} -> Equivalence a
+bitEquality = EqEquivalence
+
+public export
+bitValueQuotient : (k : Bool) -> Equivalence (BitValue k)
+bitValueQuotient False = bitEquality
+bitValueQuotient True = MkEquivalence (\x, y => aQuot (Just x) = aQuot (Just y))
+  (\_ => Refl) (\p => sym p) (\p, q => trans p q)
+
+public export
+bitPrintedSimeq : Equivalence BitPrintedState
+bitPrintedSimeq = printedStateEquivalence nameEq keyEq bitValueQuotient
+
+0 putKeepsRegistry : (actor : BitActor) -> (table : CoeffectContext Bool BitValue) ->
+  (s : BitPrintedState) -> printedRegistry (putRow actor table s) = printedRegistry s
+putKeepsRegistry actor table (MkPrintedState _ _) = Refl
+
+0 putRead : (actor : BitActor) -> (table : CoeffectContext Bool BitValue) ->
+  (s : BitPrintedState) -> (n : Nat) -> (same : Dec (n = ownerOf actor)) ->
+  decEq @{nameEq} n (ownerOf actor) = same -> row n (putRow actor table s) =
+  (case same of Yes _ => table; No _ => row n s)
+putRead actor table (MkPrintedState _ _) .(ownerOf actor) (Yes Refl) observed = rewrite observed in Refl
+putRead actor table (MkPrintedState _ _) n (No _) observed = rewrite observed in Refl
+
+0 putOwn : (actor : BitActor) -> (table : CoeffectContext Bool BitValue) ->
+  (s : BitPrintedState) -> row (ownerOf actor) (putRow actor table s) = table
+putOwn BA table s = putRead BA table s 0 (Yes Refl) Refl
+putOwn BB table s = putRead BB table s 1 (Yes Refl) Refl
+
+0 putOther : (actor : BitActor) -> (table : CoeffectContext Bool BitValue) ->
+  (s : BitPrintedState) -> (n : Nat) -> Not (n = ownerOf actor) ->
+  row n (putRow actor table s) = row n s
+putOther actor table s n different = observe (decEq @{nameEq} n (ownerOf actor)) Refl
+  where
+    0 observe : (same : Dec (n = ownerOf actor)) ->
+      decEq @{nameEq} n (ownerOf actor) = same -> row n (putRow actor table s) = row n s
+    observe (Yes same) _ = void (different same)
+    observe no@(No _) exact = putRead actor table s n no exact
+
+0 readCellTable : (k : Bool) -> (v : Maybe (BitValue k)) ->
+  lookupBinding @{keyEq} k (cellTable k v) = v
+readCellTable False Nothing = Refl
+readCellTable False (Just v) = Refl
+readCellTable True Nothing = Refl
+readCellTable True (Just v) = Refl
+
+0 bitsPut : (actor : BitActor) -> (updated : BitGamma ()) -> (s : BitPrintedState) ->
+  bitsOf (putRow actor (bitRow actor updated) s) =
+  MkBitGamma (case actor of BA => aCell updated; BB => aCell (bitsOf s))
+             (case actor of BA => bCell (bitsOf s); BB => bCell updated)
+             (MkBitFrame True True ())
+bitsPut BA updated s =
+  cong2 (\a, b => MkBitGamma a b (MkBitFrame True True ()))
+    (trans (cong (readRuntimeRow True) (putOwn BA (bitRow BA updated) s))
+      (readRestricted True () (aCell updated)))
+    (cong (readRuntimeRow False) (putOther BA (bitRow BA updated) s 1 (\case Refl impossible)))
+bitsPut BB updated s =
+  cong2 (\a, b => MkBitGamma a b (MkBitFrame True True ()))
+    (cong (readRuntimeRow True) (putOther BB (bitRow BB updated) s 0 (\case Refl impossible)))
+    (trans (cong (readRuntimeRow False) (putOwn BB (bitRow BB updated) s))
+      (readRestricted False () (bCell updated)))
+
+0 bitsAfterForward : (actor : BitActor) -> (s : BitPrintedState) ->
+  bitsOf (putRow actor (bitRow actor (forward actor (bitsOf s))) s) = forward actor (bitsOf s)
+bitsAfterForward BA s = bitsPut BA (forward BA (bitsOf s)) s
+bitsAfterForward BB s = bitsPut BB (forward BB (bitsOf s)) s
+
+0 bitsAfterUndo : (actor : BitActor) -> (origin, s : BitPrintedState) ->
+  bitsOf (putRow actor (bitRow actor (backward actor (bitsOf origin) (bitsOf s))) s) =
+  backward actor (bitsOf origin) (bitsOf s)
+bitsAfterUndo BA origin s = bitsPut BA (backward BA (bitsOf origin) (bitsOf s)) s
+bitsAfterUndo BB origin s = bitsPut BB (backward BB (bitsOf origin) (bitsOf s)) s
+
+0 bitPrintedTerminal : {0 n : Nat} -> {0 seed, current : BitActor} ->
+  PrintedReach (bitPrintedStep n) seed current -> seed = current
+bitPrintedTerminal PrintedRoot = Refl
+bitPrintedTerminal (PrintedContinue _ _ _ Refl Refl) impossible
+
+touched : {0 actor : BitActor} -> BitMonoid () actor -> Bool
+touched BitIdentity = False
+touched BitForward = True
+touched (BitYielded _) = True
+touched (BitCompose after before) = touched after || touched before
+
+rowAfter : Bool -> (actor : BitActor) -> BitPrintedState -> BitGamma () -> CoeffectContext Bool BitValue
+rowAfter False actor input _ = row (ownerOf actor) input
+rowAfter True actor _ output = bitRow actor output
+
+record BitRun (actor : BitActor) (word : BitMonoid () actor)
+    (run : PartialMap BitPrintedState) (input : BitPrintedState) where
+  constructor MkBitRun
+  output : BitPrintedState
+  0 runs : run input = Just output
+  0 frameKept : printedRegistry output = printedRegistry input
+  0 bitsRun : bitsOf output = runWord actor word (bitsOf input)
+  0 ownerRow : row (ownerOf actor) output = rowAfter (touched word) actor input (bitsOf output)
+  0 otherRows : (n : Nat) -> Not (n = ownerOf actor) -> row n output = row n input
+
+0 wroteWord : (actor : BitActor) -> (word : BitMonoid () actor) -> touched word = True ->
+  {0 run : PartialMap BitPrintedState} -> (s : BitPrintedState) -> (bits : BitGamma ()) ->
+  run s = Just (putRow actor (bitRow actor bits) s) ->
+  bitsOf (putRow actor (bitRow actor bits) s) = runWord actor word (bitsOf s) ->
+  bitRow actor bits = bitRow actor (bitsOf (putRow actor (bitRow actor bits) s)) ->
+  BitRun actor word run s
+wroteWord actor word writes s bits exact projected contains = MkBitRun
+  (putRow actor (bitRow actor bits) s) exact (putKeepsRegistry actor (bitRow actor bits) s) projected
+  (rewrite writes in trans (putOwn actor (bitRow actor bits) s) contains)
+  (putOther actor (bitRow actor bits) s)
+
+-- If the second word never writes, it keeps the input's entire owned row.
+0 bitsRowCong : (actor : BitActor) -> (s, out : BitPrintedState) ->
+  row (ownerOf actor) s = row (ownerOf actor) out ->
+  bitRow actor (bitsOf s) = bitRow actor (bitsOf out)
+bitsRowCong BA s out same = cong (cellTable True . readRuntimeRow True) same
+bitsRowCong BB s out same = cong (cellTable False . readRuntimeRow False) same
+
+0 rowAfterComposeRun : (after, before : Bool) -> (actor : BitActor) ->
+  (s, mid, out : BitPrintedState) ->
+  row (ownerOf actor) out = rowAfter after actor mid (bitsOf out) ->
+  row (ownerOf actor) mid = rowAfter before actor s (bitsOf mid) ->
+  row (ownerOf actor) out = rowAfter (after || before) actor s (bitsOf out)
+rowAfterComposeRun True before actor s mid out second first = second
+rowAfterComposeRun False False actor s mid out second first = trans second first
+rowAfterComposeRun False True actor s mid out second first =
+  trans second (trans first (bitsRowCong actor mid out (sym second)))
+
+0 bitRowAfterPut : (actor : BitActor) -> (bits : BitGamma ()) -> (s : BitPrintedState) ->
+  bitRow actor bits = bitRow actor (bitsOf (putRow actor (bitRow actor bits) s))
+bitRowAfterPut BA bits s = cong (bitRow BA) (sym (bitsPut BA bits s))
+bitRowAfterPut BB bits s = cong (bitRow BB) (sym (bitsPut BB bits s))
+
+0 checkedBitWord : (n : Nat) -> {0 actor : BitActor} ->
+  (general : PrintedMonoid (bitPrintedStep n) actor) ->
+  (word : BitMonoid () actor ** (s : BitPrintedState) ->
+    BitRun actor word (runPrintedMonoid general) s)
+checkedBitWord n PrintedIdentity = (BitIdentity ** \s => MkBitRun s Refl Refl Refl Refl (\_, _ => Refl))
+checkedBitWord n (PrintedForward current reach) = case bitPrintedTerminal reach of
+  Refl => (BitForward ** \s => wroteWord current BitForward Refl s (forward current (bitsOf s))
+    Refl (bitsAfterForward current s) (bitRowAfterPut current (forward current (bitsOf s)) s))
+checkedBitWord n (PrintedInverse current reach origin) = case bitPrintedTerminal reach of
+  Refl => (BitYielded (bitsOf origin) ** \s => wroteWord current (BitYielded (bitsOf origin)) Refl s
+    (backward current (bitsOf origin) (bitsOf s)) Refl (bitsAfterUndo current origin s)
+    (bitRowAfterPut current (backward current (bitsOf origin) (bitsOf s)) s))
+checkedBitWord n {actor} (PrintedCompose after before) =
+  case (checkedBitWord n after, checkedBitWord n before) of
+    ((f ** runF), (g ** runG)) => (BitCompose f g ** \s =>
+      let prev = runG s
+          next = runF (output prev)
+      in MkBitRun (output next) (rewrite runs prev in runs next)
+        (trans (frameKept next) (frameKept prev))
+        (trans (bitsRun next) (cong (runWord actor f) (bitsRun prev)))
+        (rowAfterComposeRun (touched f) (touched g) actor s (output prev) (output next)
+          (ownerRow next) (ownerRow prev))
+        (\other, distinct => trans (otherRows next other distinct) (otherRows prev other distinct)))
+
+BitRowsRelated : CoeffectContext Bool BitValue -> CoeffectContext Bool BitValue -> Type
+BitRowsRelated = TableRelated @{keyEq} bitValueQuotient
+
+0 sameBitRow : (table : CoeffectContext Bool BitValue) -> BitRowsRelated table table
+sameBitRow table k = maybeRelatedRefl (bitValueQuotient k) (lookupBinding @{keyEq} k table)
+
+0 exactBitRows : (l, r : CoeffectContext Bool BitValue) -> l = r -> BitRowsRelated l r
+exactBitRows l l Refl = sameBitRow l
+
+0 quotientLift : (a, b : AValue) -> aQuot a = aQuot b ->
+  MaybeRelated (BitValue True) (relation (bitValueQuotient True)) a b
+quotientLift Nothing Nothing _ = BothAbsent
+quotientLift Nothing (Just Nothing) eq = absurd eq
+quotientLift Nothing (Just (Just _)) eq = absurd eq
+quotientLift (Just Nothing) Nothing eq = absurd eq
+quotientLift (Just (Just _)) Nothing eq = absurd eq
+quotientLift (Just a) (Just b) exact = BothPresent exact
+
+0 offKey : (k : Bool) -> (v : Maybe (BitValue k)) ->
+  lookupBinding @{keyEq} (not k) (cellTable k v) = Nothing
+offKey False Nothing = Refl
+offKey False (Just _) = Refl
+offKey True Nothing = Refl
+offKey True (Just _) = Refl
+
+0 actorRowsRelated : (actor : BitActor) -> (x, y : BitPrintedState) ->
+  BitSimeq (bitsOf x) (bitsOf y) -> BitRowsRelated (bitRow actor (bitsOf x)) (bitRow actor (bitsOf y))
+actorRowsRelated BA x y eq True =
+  rewrite readCellTable True (aCell (bitsOf x)) in
+  rewrite readCellTable True (aCell (bitsOf y)) in
+    quotientLift (aCell (bitsOf x)) (aCell (bitsOf y)) (aAgrees eq)
+actorRowsRelated BA x y eq False =
+  rewrite offKey True (aCell (bitsOf x)) in rewrite offKey True (aCell (bitsOf y)) in BothAbsent
+actorRowsRelated BB x y eq False =
+  rewrite readCellTable False (bCell (bitsOf x)) in
+  rewrite readCellTable False (bCell (bitsOf y)) in
+  rewrite bAgrees eq in maybeRelatedRefl (bitValueQuotient False) (bCell (bitsOf y))
+actorRowsRelated BB x y eq True =
+  rewrite offKey False (bCell (bitsOf x)) in rewrite offKey False (bCell (bitsOf y)) in BothAbsent
+
+0 pickRelated : {0 a : Type} -> {0 rel : a -> a -> Type} -> {0 x, y, f, g : Maybe a} ->
+  MaybeRelated a rel x y -> MaybeRelated a rel f g ->
+  MaybeRelated a rel (firstPresent x f) (firstPresent y g)
+pickRelated BothAbsent next = next
+pickRelated top@(BothPresent _) _ = top
+
+0 activeRelated : {0 a : Type} -> {0 rel : a -> a -> Type} -> {0 x, y : Maybe a} ->
+  (active : Bool) -> MaybeRelated a rel x y ->
+  MaybeRelated a rel (activeLookup active x) (activeLookup active y)
+activeRelated False _ = BothAbsent
+activeRelated True agrees = agrees
+
+0 liftRelatedRows : (k : Bool) -> (left, right : BitEffects) ->
+  ((n : Nat) -> BitRowsRelated (effectTables left n) (effectTables right n)) ->
+  (entries : List (Binding Nat (FiberAt Nat Bool BitValue Unit Void))) ->
+  MaybeRelated (BitValue k) (relation (bitValueQuotient k))
+    (printedLookup {error = Void} keyEq k left entries) (printedLookup {error = Void} keyEq k right entries)
+liftRelatedRows k left right each [] = BothAbsent
+liftRelatedRows k left right each (Bind n fiber :: rest) =
+  pickRelated (liftRelatedRows k left right each rest)
+    (activeRelated (isActive (fiberLifecycle fiber)) (each n k))
+
+0 printedFromBitRows : (left, right : BitPrintedState) -> printedRegistry left = printedRegistry right ->
+  ((n : Nat) -> BitRowsRelated (row n left) (row n right)) -> relation bitPrintedSimeq left right
+printedFromBitRows (MkPrintedState reg left) (MkPrintedState other right) same each =
+  replace {p = \r => relation bitPrintedSimeq (MkPrintedState reg left) (MkPrintedState r right)} same
+    (MkPrintedSimeq (MkControlEquivalent (\n => fiberControlMaybeReflexive (lookupFiber @{nameEq} n reg)))
+      (\k => liftRelatedRows k left right each (bindings reg)))
+
+0 compareOwner : (writes : Bool) -> (actor : BitActor) -> (l, r, x, y : BitPrintedState) ->
+  row (ownerOf actor) l = row (ownerOf actor) r ->
+  row (ownerOf actor) x = rowAfter writes actor l (bitsOf x) ->
+  row (ownerOf actor) y = rowAfter writes actor r (bitsOf y) ->
+  BitSimeq (bitsOf x) (bitsOf y) -> BitRowsRelated (row (ownerOf actor) x) (row (ownerOf actor) y)
+compareOwner False actor l r x y same ex ey _ =
+  rewrite ex in rewrite ey in rewrite same in sameBitRow (row (ownerOf actor) r)
+compareOwner True actor l r x y _ ex ey bits =
+  rewrite ex in rewrite ey in actorRowsRelated actor x y bits
+
+0 rowAfterForeign : (writes : Bool) -> (actor : BitActor) -> (s, mid, out : BitPrintedState) ->
+  row (ownerOf actor) mid = rowAfter writes actor s (bitsOf mid) ->
+  row (ownerOf actor) out = row (ownerOf actor) mid ->
+  row (ownerOf actor) out = rowAfter writes actor s (bitsOf out)
+rowAfterForeign False actor s mid out wrote kept = trans kept wrote
+rowAfterForeign True actor s mid out wrote kept =
+  trans kept (trans wrote (bitsRowCong actor mid out (sym kept)))
+
+0 bothOrders : (f : BitMonoid () BA) -> (g : BitMonoid () BB) ->
+  {lf, rg : PartialMap BitPrintedState} ->
+  ((s : BitPrintedState) -> BitRun BA f lf s) -> ((s : BitPrintedState) -> BitRun BB g rg s) ->
+  PartialCommute bitPrintedSimeq lf rg
+bothOrders f g first second s =
+  let a = first s
+      b = second s
+      ab = first (output b)
+      ba = second (output a)
+      left = trans (bitsRun ab) (cong (runWord BA f) (bitsRun b))
+      right = trans (bitsRun ba) (cong (runWord BB g) (bitsRun a))
+      obs = replace {p = \v => BitSimeq (bitsOf (output ab)) v} (sym right)
+        (replace {p = \v => BitSimeq v (runWord BB g (runWord BA f (bitsOf s)))} (sym left)
+          (commute (bitDef60 ()) f g (bitsOf s)))
+  in rewrite runs a in rewrite runs b in rewrite runs ab in rewrite runs ba in
+    PartialDefined (printedFromBitRows (output ab) (output ba)
+      (trans (trans (frameKept ab) (frameKept b)) (sym (trans (frameKept ba) (frameKept a))))
+      (\case
+         0 => compareOwner (touched f) BA (output b) s (output ab) (output ba)
+           (otherRows b 0 (\case Refl impossible)) (ownerRow ab)
+           (rowAfterForeign (touched f) BA s (output a) (output ba)
+             (ownerRow a) (otherRows ba 0 (\case Refl impossible))) obs
+         1 => compareOwner (touched g) BB s (output a) (output ab) (output ba)
+           (sym (otherRows a 1 (\case Refl impossible)))
+           (rowAfterForeign (touched g) BB s (output b) (output ab)
+             (ownerRow b) (otherRows ab 1 (\case Refl impossible))) (ownerRow ba) obs
+         S (S n) => rewrite otherRows ab (S (S n)) (\case Refl impossible) in
+           rewrite otherRows ba (S (S n)) (\case Refl impossible) in
+           rewrite otherRows a (S (S n)) (\case Refl impossible) in
+           rewrite otherRows b (S (S n)) (\case Refl impossible) in
+             sameBitRow (row (S (S n)) s)))
+
+0 comparePuts : (actor : BitActor) -> (l, r : BitGamma ()) -> (p : BitPrintedState) ->
+  BitSimeq (bitsOf (putRow actor (bitRow actor l) p)) (bitsOf (putRow actor (bitRow actor r) p)) ->
+  relation bitPrintedSimeq (putRow actor (bitRow actor l) p) (putRow actor (bitRow actor r) p)
+comparePuts actor l r p obs = printedFromBitRows (putRow actor (bitRow actor l) p)
+  (putRow actor (bitRow actor r) p)
+  (trans (putKeepsRegistry actor (bitRow actor l) p) (sym (putKeepsRegistry actor (bitRow actor r) p)))
+  (\n => case decEq @{nameEq} n (ownerOf actor) of
+    Yes Refl => compareOwner True actor p p (putRow actor (bitRow actor l) p) (putRow actor (bitRow actor r) p) Refl
+      (trans (putOwn actor (bitRow actor l) p) (bitRowAfterPut actor l p))
+      (trans (putOwn actor (bitRow actor r) p) (bitRowAfterPut actor r p)) obs
+    No other => exactBitRows (row n (putRow actor (bitRow actor l) p)) (row n (putRow actor (bitRow actor r) p))
+      (trans (putOther actor (bitRow actor l) p n other) (sym (putOther actor (bitRow actor r) p n other))))
+
+0 observedUndo : (actor : BitActor) -> (moved, origin : BitPrintedState) ->
+  ((p : BitGamma ()) -> BitSimeq (backward actor (bitsOf moved) p) (backward actor (bitsOf origin) p)) ->
+  PartialMapsEquivalent bitPrintedSimeq
+    (\p => Just (putRow actor (bitRow actor (backward actor (bitsOf moved) (bitsOf p))) p))
+    (\p => Just (putRow actor (bitRow actor (backward actor (bitsOf origin) (bitsOf p))) p))
+observedUndo actor moved origin law p = PartialDefined
+  (comparePuts actor (backward actor (bitsOf moved) (bitsOf p)) (backward actor (bitsOf origin) (bitsOf p)) p
+    (replace {p = \v => BitSimeq (bitsOf (putRow actor (bitRow actor (backward actor (bitsOf moved) (bitsOf p))) p)) v}
+      (sym (bitsAfterUndo actor origin p))
+      (replace {p = \v => BitSimeq v (backward actor (bitsOf origin) (bitsOf p))}
+        (sym (bitsAfterUndo actor moved p)) (law (bitsOf p)))))
+
+0 yieldsFromBits : (name : Nat) -> (actor : BitActor) -> {foreign : PartialMap BitPrintedState} ->
+  (origin, moved : BitPrintedState) -> foreign origin = Just moved ->
+  ((p : BitGamma ()) -> BitSimeq (backward actor (bitsOf moved) p) (backward actor (bitsOf origin) p)) ->
+  PrintedStable bitPrintedSimeq bitEquality (bitPrintedStep name) actor foreign origin
+yieldsFromBits name actor origin moved moves law = rewrite moves in
+  BothPrintedYields (observedUndo actor moved origin law) BothAbsent Refl
+
+0 stableWithB : (n : Nat) -> (g : BitMonoid () BB) -> {foreign : PartialMap BitPrintedState} ->
+  (s : BitPrintedState) -> BitRun BB g foreign s ->
+  PrintedStable bitPrintedSimeq bitEquality (bitPrintedStep n) BA foreign s
+stableWithB n g s run = yieldsFromBits n BA s (output run) (runs run) (\p =>
+  replace {p = \o => BitSimeq (backward BA o p) (backward BA (bitsOf s) p)} (sym (bitsRun run))
+    (fst (stableA (bitDef60 ()) AtStart g (bitsOf s)) p))
+
+0 stableWithA : (n : Nat) -> (f : BitMonoid () BA) -> {foreign : PartialMap BitPrintedState} ->
+  (s : BitPrintedState) -> BitRun BA f foreign s ->
+  PrintedStable bitPrintedSimeq bitEquality (bitPrintedStep n) BB foreign s
+stableWithA n f s run = yieldsFromBits n BB s (output run) (runs run) (\p =>
+  replace {p = \o => BitSimeq (backward BB o p) (backward BB (bitsOf s) p)} (sym (bitsRun run))
+    (fst (stableB (bitDef60 ()) AtStart f (bitsOf s)) p))
+
+||| A paper seed names the literal component at a physical birth, not an
+||| arbitrary later L-Advance or one of its accumulated inverses.
+public export
+0 BitSeedFamily : {first, last : BitSystem} -> Transitions first last -> Nat -> BitActor -> Type
+BitSeedFamily trace owner actor =
+  (owner = ownerOf actor, (parent : Parent Nat ** before : BitSystem ** after : BitSystem **
+    edge : Transition before after **
+    (OccursIn edge trace, transitionAction edge = OInsert owner parent (bitComponent actor))))
+
+0 seedFromAction : Action Nat Bool BitValue Unit Void -> Type
+seedFromAction (OInsert n _ component) = (actor : BitActor ** (n = ownerOf actor, bitComponent actor = component))
+seedFromAction (ORetire _) = Unit
+seedFromAction (ORemove _) = Unit
+seedFromAction (LBegin _) = Unit
+seedFromAction (LAdvance _) = Unit
+seedFromAction (LDivert _) = Unit
+seedFromAction (LLeave _) = Unit
+seedFromAction (LUnload _) = Unit
+
+data BitSeedSpine : {first, last : BitSystem} -> Transitions first last -> Type where
+  BitSeedEnd : {state : BitSystem} -> BitSeedSpine (NoTransitions {state})
+  BitSeedHead : {before, middle, last : BitSystem} ->
+    (edge : Transition before middle) -> {rest : Transitions middle last} ->
+    (0 read : seedFromAction (transitionAction edge)) -> BitSeedSpine rest ->
+    BitSeedSpine (MoreTransitions edge rest)
+
+0 bitSeeds : BitSeedSpine bitTrace
+bitSeeds = BitSeedHead bitAInsert (BA ** (Refl, Refl)) $
+  BitSeedHead bitBInsert (BB ** (Refl, Refl)) $
+  BitSeedHead _ () $ BitSeedHead bAdvance () $
+  BitSeedHead _ () $ BitSeedHead aAdvance () BitSeedEnd
+
+0 readBitSeed : {first, last, before, after : BitSystem} -> {tape : Transitions first last} ->
+  (edge : Transition before after) -> BitSeedSpine tape -> OccursIn edge tape ->
+  seedFromAction (transitionAction edge)
+readBitSeed edge (BitSeedHead edge read _) OccursHere = read
+readBitSeed edge (BitSeedHead _ _ rest) (OccursLater later) = readBitSeed edge rest later
+
+||| Every physical insertion has its installed seed, with the exact component.
+export
+0 bitSeedCoverage : {before, after : BitSystem} ->
+  (edge : Transition before after) -> OccursIn edge bitTrace ->
+  (owner : Nat) -> (parent : Parent Nat) -> (component : BitComponent) ->
+  transitionAction edge = OInsert owner parent component ->
+  (actor : BitActor ** (bitComponent actor = component, BitSeedFamily bitTrace owner actor))
+bitSeedCoverage edge at owner parent component inserted =
+  case replace {p = seedFromAction} inserted (readBitSeed edge bitSeeds at) of
+    (actor ** (name, same)) => (actor ** (same, (name,
+      (parent ** _ ** _ ** edge ** (at, trans inserted (cong (OInsert owner parent) (sym same)))))))
+
+0 swapPartial : {0 a : Type} -> {0 eq : Equivalence a} -> {0 x, y : Maybe a} ->
+  PartialRelated a (relation eq) x y -> PartialRelated a (relation eq) y x
+swapPartial {eq} (PartialDefined relates) = PartialDefined (symmetric eq relates)
+swapPartial PartialUndefined = PartialUndefined
+
+0 bitPairCommute : (left, right : Nat) -> Not (left = right) ->
+  (a, b : BitActor) -> BitSeedFamily bitTrace left a -> BitSeedFamily bitTrace right b ->
+  (ls : PrintedMonoid (bitPrintedStep left) a) -> (rs : PrintedMonoid (bitPrintedStep right) b) ->
+  PartialCommute bitPrintedSimeq (runPrintedMonoid ls) (runPrintedMonoid rs)
+bitPairCommute left right diff BA BA (p, _) (q, _) _ _ = void (diff (trans p (sym q)))
+bitPairCommute left right diff BB BB (p, _) (q, _) _ _ = void (diff (trans p (sym q)))
+bitPairCommute left right diff BA BB _ _ ls rs =
+  case (checkedBitWord left ls, checkedBitWord right rs) of
+    ((f ** first), (g ** second)) => bothOrders f g first second
+bitPairCommute left right diff BB BA _ _ ls rs =
+  case (checkedBitWord right rs, checkedBitWord left ls) of
+    ((f ** first), (g ** second)) => \s => swapPartial {eq = bitPrintedSimeq} (bothOrders f g first second s)
+
+0 bitPairStable : (left, right : Nat) -> Not (left = right) ->
+  (a, b, current : BitActor) -> BitSeedFamily bitTrace left a -> BitSeedFamily bitTrace right b ->
+  (0 reach : PrintedReach (bitPrintedStep left) a current) ->
+  (word : PrintedMonoid (bitPrintedStep right) b) -> (s : BitPrintedState) ->
+  PrintedStable bitPrintedSimeq bitEquality (bitPrintedStep left) current (runPrintedMonoid word) s
+bitPairStable left right diff BA BA _ (p, _) (q, _) _ _ _ = void (diff (trans p (sym q)))
+bitPairStable left right diff BB BB _ (p, _) (q, _) _ _ _ = void (diff (trans p (sym q)))
+bitPairStable left right diff BA BB current _ _ reach word s = case bitPrintedTerminal reach of
+  Refl => case checkedBitWord right word of
+    (g ** run) => stableWithB left g s (run s)
+bitPairStable left right diff BB BA current _ _ reach word s = case bitPrintedTerminal reach of
+  Refl => case checkedBitWord right word of
+    (f ** run) => stableWithA left f s (run s)
+
+||| Def. 60 in the same split-state API as the R214/R220 fixtures. The
+||| certificates above transport the laws of bitDef60 for every general
+||| monoid word; the registered seed family belongs to this exact tape.
+export
+0 bitTracePrintedIndependent : PrintedPairwise Nat BitPrintedState BitActor BitComponent
+  bitPrintedSimeq bitEquality (BitSeedFamily bitTrace) bitPrintedStep
+bitTracePrintedIndependent = MkPrintedPairwise bitPairCommute bitPairStable
+
+0 canonicalBitRow : (k : Bool) -> CoeffectContext Bool BitValue -> Type
+canonicalBitRow k t = bindings t = bindings (cellTable k (lookupBinding @{keyEq} k t))
+
+0 readNativeCell : (k : Bool) -> (w : Unit) -> (t : CoeffectContext Bool BitValue) ->
+  canonicalBitRow k t -> readCell k (nativeLocal k w t) = lookupBinding @{keyEq} k t
+readNativeCell k w t canonical = trans
+  (cong (readCell k . MkLocalState w) (canonicalNormalizationFromEqualBindings @{keyEq}
+    (one k) t (cellTable k (lookupBinding @{keyEq} k t)) canonical))
+  (readRestricted k w (lookupBinding @{keyEq} k t))
+
+0 sameWrite : (actor : BitActor) -> (l, r : CoeffectContext Bool BitValue) ->
+  bindings l = bindings r -> (s : BitPrintedState) ->
+  EffectStateRelated keyEq (printedEffects (putRow actor l s)) (printedEffects (putRow actor r s))
+sameWrite actor l r eq s = MkEffectStateRelated
+  (unitNoWrite (printedEffects (putRow actor r s)) (printedEffects (putRow actor l s)))
+  (\n => case decEq @{nameEq} n (ownerOf actor) of
+  Yes Refl => trans (cong bindings (putOwn actor l s)) (trans eq (sym (cong bindings (putOwn actor r s))))
+  No other => cong bindings (trans (putOther actor l s n other) (sym (putOther actor r s n other))))
+
+keyOf : BitActor -> Bool
+keyOf BA = True
+keyOf BB = False
+
+bitCode : (actor : BitActor) -> StepEffect Bool BitValue Unit Void
+  (dependencies (componentDependencies (bitComponent actor))) (componentProvisions (bitComponent actor))
+bitCode BA = aStep
+bitCode BB = bStep
+
+0 bitSeedProgram : (actor : BitActor) -> componentProgram (bitComponent actor) = [bitCode actor]
+bitSeedProgram BA = Refl
+bitSeedProgram BB = Refl
+
+0 reachedBitStage : (actor : BitActor) -> IteratorStage Nat Bool Unit Void BitValue (ownerOf actor) bitTrace
+reachedBitStage BA = aStage
+reachedBitStage BB = bStage
+
+||| Successful interpretation of a printed yield by the actual descriptor on
+||| the tape. The native continuation is empty; the printed yield has neither
+||| continuation nor registration. Even on arbitrary inverse probes we keep
+||| every ordered binding, not merely its Def. 33 equivalence class.
+public export
+record BitNativeYield (actor : BitActor) (s : BitPrintedState) where
+  constructor MkBitNativeYield
+  nativeOutput : BitEffects
+  nativeInverse : PartialEffectMap Nat Bool BitValue Unit
+  0 nativeStageRuns : iteratorStageOutcome (reachedBitStage actor) (printedEffects s) =
+    Just (IteratorYielded nativeOutput nativeInverse (MkIteratorContinuation
+      {deps = dependencies (componentDependencies (bitComponent actor))}
+      {provision = componentProvisions (bitComponent actor)} []))
+  0 nativeForwardAgrees : EffectStateRelated keyEq nativeOutput (printedEffects (bitPrintedForward actor s))
+  0 nativeInverseAgrees : (probe : BitPrintedState) -> PartialRelated BitEffects (EffectStateRelated keyEq)
+    (nativeInverse (printedEffects probe)) (Just (printedEffects (bitPrintedUndo actor s probe)))
+
+0 bNative : (s : BitPrintedState) -> BitNativeYield BB s
+bNative s@(MkPrintedState fibers runtime@(MkEffectState () ts)) =
+  MkBitNativeYield _ _ Refl
+    (sameWrite BB _ _ (forwardOnContents False moveB (nativeLocal False () (ts 1))) s)
+    readProbe
+  where
+    0 readProbe : (probe : BitPrintedState) -> PartialRelated BitEffects (EffectStateRelated keyEq)
+      (yieldedInverseEffectMap nameEq keyEq 1 (one False)
+        (undoLocal False moveB undoB (nativeLocal False () (ts 1))) (printedEffects probe))
+      (Just (printedEffects (bitPrintedUndo BB s probe)))
+    readProbe p@(MkPrintedState _ (MkEffectState () probeRows)) = PartialDefined
+      (sameWrite BB _ _ (undoOnContents False moveB undoB moveBRecovers
+        (nativeLocal False () (ts 1)) (nativeLocal False () (probeRows 1))) p)
+
+-- B's provider row is confined to its declared key on native cuts. Off
+-- that domain the paper map still has the total extension used in bitDef60.
+-- No confinement hypothesis is needed on A's row or on any inverse probe.
+0 aNative : (s : BitPrintedState) -> (bit : Bool) ->
+  lookupBinding @{keyEq} False (row 1 s) = Just bit ->
+  canonicalBitRow False (row 1 s) -> BitNativeYield BA s
+aNative s@(MkPrintedState fibers runtime@(MkEffectState () ts)) bit capability confined =
+  MkBitNativeYield
+    (printedEffects (putRow BA (ownedValues (localTable (modifyLocal True (moveA bit)
+      (nativeLocal True () (ts 0))))) s))
+    (yieldedInverseEffectMap nameEq keyEq 0 (one True)
+      (undoLocal True (moveA bit) (moveA bit) (nativeLocal True () (ts 0))))
+    (rewrite capability in Refl)
+    (rewrite observed in sameWrite BA _ _ (forwardOnContents True (moveA bit) (nativeLocal True () (ts 0))) s)
+    readProbe
+  where
+    0 observed : bCell (bitsOf s) = Just bit
+    observed = trans (readNativeCell False () (ts 1) confined) capability
+
+    0 readProbe : (probe : BitPrintedState) -> PartialRelated BitEffects (EffectStateRelated keyEq)
+      (yieldedInverseEffectMap nameEq keyEq 0 (one True)
+        (undoLocal True (moveA bit) (moveA bit) (nativeLocal True () (ts 0))) (printedEffects probe))
+      (Just (printedEffects (bitPrintedUndo BA s probe)))
+    readProbe p@(MkPrintedState _ (MkEffectState () probeRows)) = rewrite observed in PartialDefined
+      (sameWrite BA _ _ (undoOnContents True (moveA bit) (moveA bit) (moveATwice bit)
+        (nativeLocal True () (ts 0)) (nativeLocal True () (probeRows 0))) p)
+
+0 insertedA : BitSeedFamily bitTrace 0 BA
+insertedA = (Refl, (Root ** _ ** _ ** bitAInsert ** (OccursHere, Refl)))
+
+0 insertedB : BitSeedFamily bitTrace 1 BB
+insertedB = (Refl, (Root ** _ ** _ ** bitBInsert ** (OccursLater OccursHere, Refl)))
+
+0 printedOrigin : BitPrintedState
+printedOrigin = MkPrintedState (registry aFinished) origin
+
+0 printedMoved : BitPrintedState
+printedMoved = MkPrintedState (registry aFinished) movedOrigin
+
+printedBForward : PrintedMonoid (bitPrintedStep 1) BB
+printedBForward = PrintedForward BB PrintedRoot
+
+0 printedBMovesOrigin : runPrintedMonoid printedBForward printedOrigin = Just printedMoved
+printedBMovesOrigin = rewrite readRestricted False () (Just False) in Refl
+
+0 printedAgreementAt : Maybe BitPrintedState -> Type
+printedAgreementAt Nothing = Unit
+printedAgreementAt (Just moved) = PrintedYieldRelated BitPrintedState BitActor BitComponent
+  bitPrintedSimeq bitEquality (bitPrintedStep 0 BA moved) (bitPrintedStep 0 BA printedOrigin)
+
+0 printedStableAtRefutation : printedAgreementAt (Just printedMoved)
+printedStableAtRefutation = replace {p = printedAgreementAt} printedBMovesOrigin
+  (printedStable bitTracePrintedIndependent 0 1 (\case Refl impossible) BA BB BA
+    insertedA insertedB PrintedRoot printedBForward printedOrigin)
+
+||| The compared instances of (55) are exactly the successful A readings
+||| of bitTraceNotIndependent. B's general forward goes to the same origin
+||| as the actual native generator. The native readbacks compare both inverses
+||| on *all* probes, including the one distinguishing the exact keyed rows.
+public export
+record BitRefutationReadback where
+  constructor MkBitRefutationReadback
+  0 singletonSeeds : (actor : BitActor) ->
+    (componentProgram (bitComponent actor) = [bitCode actor], registrationYieldTag (bitCode actor) = Nothing)
+  0 printedMove : runPrintedMonoid printedBForward printedOrigin = Just printedMoved
+  0 nativeMove : runTraceEffectTransformation bForward (printedEffects printedOrigin) =
+    Just (printedEffects printedMoved)
+  0 nativeB : BitNativeYield BB printedOrigin
+  0 nativeABefore : BitNativeYield BA printedOrigin
+  0 nativeAAfter : BitNativeYield BA printedMoved
+  0 yieldSimeq : printedAgreementAt (Just printedMoved)
+  0 notYieldExact : Not (agreementAt (Just (printedEffects printedMoved)))
+
+0 bitRefutationReadback : BitRefutationReadback
+bitRefutationReadback = MkBitRefutationReadback
+  (\actor => (bitSeedProgram actor, case actor of BA => Refl; BB => Refl))
+  printedBMovesOrigin bMovesOrigin (bNative printedOrigin)
+  (aNative printedOrigin False Refl Refl) (aNative printedMoved True Refl Refl)
+  printedStableAtRefutation noMovedAgreement
+
+||| Refutes the proposed Goal A bridge on one healthy, quiescent tape with
+||| native ambient silence. Not a counterexample to the endpoint conclusion.
+export
 0 def60UnitCounterexample :
-  (BitDef60 (),
+  (PrintedPairwise Nat BitPrintedState BitActor BitComponent
+     bitPrintedSimeq bitEquality (BitSeedFamily bitTrace) bitPrintedStep,
+   TraceNoAmbientWrites bitTrace,
    quiet @{nameEq} @{keyEq} aFinished = True,
    TraceComponentsTotal nameEq keyEq bitTrace,
-   (before, after : BitEffects) -> effectAmbient after = effectAmbient before,
+   BitRefutationReadback,
    Not (TraceIndependent Nat Bool Unit Void BitValue keyEq bitTrace))
-def60UnitCounterexample = (bitDef60 (), bitEndpointQuiet, bitTraceTotal, unitNoWrite,
-  bitTraceNotIndependent)
+def60UnitCounterexample = (bitTracePrintedIndependent, unitTraceNoAmbientWrites,
+  bitEndpointQuiet, bitTraceTotal, bitRefutationReadback, bitTraceNotIndependent)
