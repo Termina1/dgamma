@@ -532,3 +532,94 @@ nativeOriginalRetainedGenerated {name} {key} {world} {error} {value} {nameEq} {k
             (fst (l3r39MatchedBirthParentCoordinates (endpointRenaming inputs) scans (replayAligned (nativeLeftReplay cap))
               (replayAligned (nativeRightReplay cap)) eL eR mL mR matched eventLiveL eventLiveR))
             (matchedComponent matched) cellL cellR foundL foundR compL compR pL pR
+
+||| For a name really retained in a canonical endpoint, the corresponding
+||| original rows are fully related. Roots use the literal input word;
+||| generated fibers use the live pair of exact retained occurrences.
+0 nativeOriginalRetainedControl :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> NativeEpisodeInputs protocol inputs ->
+  (capitalL : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (actor : name) -> (cell : Fiber name key value world error) ->
+  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))) = Just cell ->
+  MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalL))
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+      (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
+nativeOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
+    {left} {right} {finalL} {finalR} inputs cap capitalL actor cell present =
+  case nativeCanonicalCurrentRetained nameEq keyEq protocol left (nativeLeft scans) capitalL (nativeLeftUnique cap) actor cell present of
+    (stamp ** (live, retained)) => case leftCurrentGenerationMapped (endpointRenaming inputs) actor stamp live of
+      Left packet => absurd (retained (replace {p = \generation => Elem generation (leftDeletedGenerations (generatedRegistrationTree inputs))}
+        (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
+      Right (other ** (mapped, otherLive)) =>
+        case l3r23CurrentNativeFiber (nativeLeft scans) (replayAligned (nativeLeftReplay cap)) actor stamp live of
+          (origin ** found) => case acceptedLeftEndpointMetadataBirth name key world error value nameEq keyEq left right
+            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs) (replayAligned (nativeLeftReplay cap))
+            (replayInitialEmpty (nativeLeftReplay cap)) (nativeLeftUnique cap) actor stamp live origin found of
+            (birth ** exact) => compare stamp other live otherLive retained mapped origin found (fiberParent origin) Refl birth exact
+  where
+    0 scans : L3R22PairedNativeScan nameEq (generatedGenerationBijection inputs)
+      Z emptyRegistrationIndex left (leftFinalIndex (generatedRegistrationTree inputs))
+      Z emptyRegistrationIndex right (rightFinalIndex (generatedRegistrationTree inputs)) [] []
+    scans = l3r22ProjectPairedScan (generationTraceCorrespondence (generatedRegistrationTree inputs))
+
+    0 rootControls : (origin, opposite : Fiber name key value world error) ->
+      lookupFiber @{nameEq} actor (registry finalL) = Just origin ->
+      (atImage : lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR) = Just opposite) ->
+      (rootL : fiberParent origin = Root) -> (rootR : fiberParent opposite = Root) ->
+      fiberComponent origin = fiberComponent opposite ->
+      MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+        (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalL))
+        (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+          (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
+    rootControls origin opposite found atImage rootL rootR components =
+      rewrite found in rewrite atImage in RenamedPresent (nativeOriginalOrdinaryFiber inputs cap actor origin opposite found atImage components
+        (roots rootL rootR)
+        (l3r41RootRetirementFromExternal left right (sameExternalInputs inputs) (replayInitialEmpty (nativeLeftReplay cap))
+          (replayAligned (nativeLeftReplay cap)) (replayAligned (nativeRightReplay cap)) (nativeLeftUnique cap) (nativeRightUnique cap)
+          actor origin found rootL opposite
+          (replace {p = \n => lookupFiber @{nameEq} n (registry finalR) = Just opposite}
+            (leftLiveRootFixed (endpointRenaming inputs) actor origin found rootL) atImage) rootR))
+      where
+        0 roots : {p, q : Parent name} -> p = Root -> q = Root -> ParentRelatedBy (currentNameBijection (endpointRenaming inputs)) p q
+        roots Refl Refl = RootsRelated
+
+    0 compare : (stamp, other : RegistrationGeneration name) ->
+      lookupCurrentGeneration @{nameEq} actor (leftFinalGenerations (generatedRegistrationTree inputs)) = Just stamp ->
+      (otherLive : lookupCurrentGeneration @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+        (rightFinalGenerations (generatedRegistrationTree inputs)) = Just other) ->
+      Not (Elem stamp (leftDeletedGenerations (generatedRegistrationTree inputs))) ->
+      generationForward (generatedGenerationBijection inputs) stamp = other ->
+      (origin : Fiber name key value world error) -> lookupFiber @{nameEq} actor (registry finalL) = Just origin ->
+      (parent : Parent name) -> fiberParent origin = parent ->
+      (birth : LocatedActionOccurrence (OInsert actor parent (fiberComponent origin)) left) ->
+      stamp = MkRegistrationGeneration actor (locatedActionOrdinal birth) ->
+      MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+        (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry finalL))
+        (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+          (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
+    compare stamp other live otherLive retained mapped origin found Root root birth exact =
+      case l3r23CurrentNativeFiber (nativeRight scans) (replayAligned (nativeRightReplay cap))
+          (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive of
+        (opposite ** oppositeFound) => case acceptedRightEndpointMetadataBirth name key world error value nameEq keyEq left right
+            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs) (replayAligned (nativeRightReplay cap))
+            (replayInitialEmpty (nativeRightReplay cap)) (nativeRightUnique cap)
+            (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive opposite oppositeFound of
+          (peerBirth ** _) => case uniqueRawBirthMetadata name key world error value nameEq keyEq right (nativeRightUnique cap)
+              (renameForward (currentNameBijection (endpointRenaming inputs)) actor) Root (fiberParent opposite)
+              (fiberComponent origin) (fiberComponent opposite)
+              (replace {p = \n => LocatedActionOccurrence (OInsert n Root (fiberComponent origin)) right}
+                (sym (leftLiveRootFixed (endpointRenaming inputs) actor origin found root))
+                (rootBirthForwardObserved name key world error value (generatedGenerationBijection inputs) Z Z left right
+                  (externalRootGenerationsCoupled inputs) actor (fiberComponent origin) (locatedActionOrdinal birth)
+                  (rawClosingActionAtLocated name key world error value left _ birth))) peerBirth of
+            metadata => rootControls origin opposite found oppositeFound root (sym (cong fst metadata)) (cong snd metadata)
+    compare stamp other live otherLive retained mapped origin found (ChildOf parent) _
+        (MkLocatedActionOccurrence before afterState earlier edge later shape split) exact =
+      nativeOriginalRetainedGenerated inputs cap scans actor parent (fiberComponent origin)
+        (MkLocatedGeneratedRegistration before afterState earlier edge later shape split)
+        stamp other live otherLive mapped exact retained

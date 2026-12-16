@@ -78,3 +78,4 @@ PROVED nativeCanonicalPresentForward: every actual canonical left resident has a
 PROVED nativeCanonicalPresentBackward: every actual canonical right resident has a left canonical peer at its accepted raw preimage.
 PROVED nativeOriginalGeneratedRetirement: actual paired current child residents have equal retired bits under existing A9, by matching authentic retire occurrences.
 PROVED nativeOriginalRetainedGenerated: the exact retained matched child events produce component, renamed parent, retired bit, and full native lifecycle control at the original queried residents.
+PROVED nativeOriginalRetainedControl: canonical presence now derives full original renamed controls for both roots and retained generated names, with no obligation to align withdrawn original entries.
