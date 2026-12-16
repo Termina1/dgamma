@@ -162,3 +162,28 @@ noRootProjection ne (MoreTransitions {first} step tail) (NoRootOrchestrationStep
     noRootProjection ne tail next
   noRootProjection ne (MoreTransitions step tail) (NoRootOrchestrationStep step tail reject next) | True =
     void (reject (rootStepFromFlag ne step observed))
+
+private
+0 internalFlag : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, cut : SystemState name key value world error} ->
+  (step : Transition first cut) -> Not (RootOrchestrationStep ne step) ->
+  rootCommand ne first (transitionAction step) = False
+internalFlag ne {first} step rejected with (rootCommand ne first (transitionAction step)) proof observed
+  internalFlag ne step rejected | False = Refl
+  internalFlag ne step rejected | True = void (rejected (rootStepFromFlag ne step observed))
+
+||| Read the root-command word from the actual accepted two-tape input
+||| derivation. No source classification is inferred from a raw name.
+export
+0 matchedRootProjection : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {fromL, endL, fromR, endR : SystemState name key value world error} ->
+  {left : Transitions fromL endL} -> {right : Transitions fromR endR} ->
+  SameExternalOrchestration ne left right -> rootProjection ne left = rootProjection ne right
+matchedRootProjection SameExternalOrchestrationEnd = Refl
+matchedRootProjection {ne} (SkipLeftInternal step rest reject matched) =
+  rewrite internalFlag ne step reject in matchedRootProjection matched
+matchedRootProjection {ne} (SkipRightInternal step rest reject matched) =
+  rewrite internalFlag ne step reject in matchedRootProjection matched
+matchedRootProjection {ne} (MatchExternalInput input left ls rootL right rs rootR labelL labelR matched) =
+  rewrite readRootStep ne left rootL in rewrite readRootStep ne right rootR in
+  rewrite labelL in rewrite labelR in cong (input ::) (matchedRootProjection matched)
