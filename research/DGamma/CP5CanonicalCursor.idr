@@ -16,6 +16,8 @@ import DGamma.CP5L3R48ReadCheckedAdvance
 import DGamma.CP5L3R48StageYield
 import DGamma.Metatheory
 import Data.List.Elem
+import Data.Maybe
+
 import Decidable.Equality
 
 %default total
@@ -351,3 +353,123 @@ cursorAtOccurrence {ne} {ke} {initial} (WordStep {middle} action tag checked tai
   cursorAtOccurrence later (boolAndRight (cursorSafeLabel action tag) (cursorWordSafe later) safe)
     (literalCursorsStep ne ke action tag initial middle checked (boolAndLeft (cursorSafeLabel action tag) (cursorWordSafe later) safe) cursors)
     step present
+
+private
+0 readEntryComplete : {key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {component : Component key value world error} ->
+  (tag : Nat) -> (entries : List (CatalogEntry protocol component)) -> Elem tag (map catalogTag entries) ->
+  isJust (readEntry tag entries) = True
+readEntryComplete tag [] none = void (uninhabited none)
+readEntryComplete tag (MkCatalogEntry first known :: rest) member with (decEq first tag)
+  readEntryComplete tag (MkCatalogEntry first known :: rest) member | Yes _ = Refl
+  readEntryComplete tag (MkCatalogEntry tag known :: rest) Here | No reject = void (reject Refl)
+  readEntryComplete tag (MkCatalogEntry first known :: rest) (There later) | No _ = readEntryComplete tag rest later
+
+private
+0 readRankComplete : {key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (component : Component key value world error) ->
+  (wanted : Nat) -> registrationRank protocol component = Just wanted -> isJust (readRank protocol component) = True
+readRankComplete protocol component wanted known with (registrationRank protocol component)
+  readRankComplete protocol component wanted known | Nothing = void (nothingIsNotJust known)
+  readRankComplete protocol component wanted known | Just _ = Refl
+
+private
+0 justReadback : {a : Type} -> (observed : Maybe a) -> isJust observed = True -> (value : a ** observed = Just value)
+justReadback Nothing Refl impossible
+justReadback (Just entry) _ = (entry ** Refl)
+
+||| The actual reached tag of a generated birth is covered by its finite
+||| catalog annotations. For every other rule, no tag selection is needed.
+public export
+0 ActualTagApproved : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (ne : DecEq name) ->
+  (action : Action name key value world error) -> {cut : SystemState name key value world error} ->
+  ActionCatalogEntries protocol action -> RegistrationStepProvenance protocol ne action cut -> Type
+ActualTagApproved protocol ne (OInsert _ (ChildOf _) _) allowed license = Elem (yieldTag license) (map catalogTag allowed)
+ActualTagApproved _ _ _ _ _ = Unit
+
+private
+0 checkActionLicenseComplete : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (ne : DecEq name) ->
+  (action : Action name key value world error) -> (cut : SystemState name key value world error) ->
+  (known : LiteralCursors ne cut) -> (allowed : ActionCatalogEntries protocol action) ->
+  (actual : RegistrationStepProvenance protocol ne action cut) -> ActualTagApproved protocol ne action {cut} allowed actual ->
+  isJust (checkActionLicense protocol ne action cut known allowed) = True
+checkActionLicenseComplete protocol ne (OInsert _ Root component) cut known allowed (rank ** ranked) _ =
+  readRankComplete protocol component rank ranked
+checkActionLicenseComplete {name} {key} {world} {error} {value} protocol ne (OInsert child (ChildOf parent) component) cut known allowed
+  actual@(MkParentRegistrationYield parentFiber found step rest undo view phase parentMember parentRank childRank parentRanked childRanked tag tagged catalog) approved =
+  describe parentFiber found step rest undo view phase parentMember parentRank childRank parentRanked childRanked tag tagged catalog approved
+  where
+    0 describe : (fiber : Fiber name key value world error) -> lookupFiber @{ne} parent (registry cut) = Just fiber ->
+      (stage : StepEffect key value world error (dependencies (componentDependencies (fiberComponent fiber))) (componentProvisions (fiberComponent fiber))) ->
+      (tail : List (StepEffect key value world error (dependencies (componentDependencies (fiberComponent fiber))) (componentProvisions (fiberComponent fiber)))) ->
+      (prior : LocalState key value world (componentProvisions (fiberComponent fiber)) -> LocalState key value world (componentProvisions (fiberComponent fiber))) ->
+      (committed : View name (dependencies (componentDependencies (fiberComponent fiber)))) ->
+      fiberLifecycle fiber = Reloading (stage :: tail) prior committed -> Elem stage (componentProgram (fiberComponent fiber)) ->
+      (parentRank, childRank : Nat) -> registrationRank protocol (fiberComponent fiber) = Just parentRank ->
+      registrationRank protocol component = Just childRank -> (tag : Nat) -> registrationYieldTag stage = Just tag ->
+      registrationCatalog protocol tag = Just component -> Elem tag (map catalogTag allowed) ->
+      isJust (checkActionLicense protocol ne (OInsert child (ChildOf parent) component) cut known allowed) = True
+    describe (MkFiber parentComp parentRef bit table _) found stage tail prior committed Refl parentMember pr cr pRank cRank tag tagged catalog approved =
+      case justReadback (readEntry tag allowed) (readEntryComplete tag allowed approved) of
+        (_ ** exact) => rewrite found in rewrite pRank in rewrite cRank in rewrite tagged in rewrite exact in Refl
+checkActionLicenseComplete protocol ne (ORetire _) cut known allowed actual approved = Refl
+checkActionLicenseComplete protocol ne (ORemove _) cut known allowed actual approved = Refl
+checkActionLicenseComplete protocol ne (LBegin _) cut known allowed actual approved = Refl
+checkActionLicenseComplete protocol ne (LAdvance _) cut known allowed actual approved = Refl
+checkActionLicenseComplete protocol ne (LDivert _) cut known allowed actual approved = Refl
+checkActionLicenseComplete protocol ne (LLeave _) cut known allowed actual approved = Refl
+checkActionLicenseComplete protocol ne (LUnload _) cut known allowed actual approved = Refl
+
+||| Bootstrap evidence read from the actual native source: each replay
+||| prefix is licensed, and each true source yield uses an annotated tag.
+public export
+0 WordTagsApproved : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} ->
+  (protocol : RegistrationProtocol key value world error) -> CanonicalWord ne ke actions trace -> WordCatalogEntries protocol actions -> Type
+WordTagsApproved protocol WordEnd _ = Unit
+WordTagsApproved {ne} {initial} protocol (WordStep action tag checked tape later) (entries, entriesLater) =
+  (actual : RegistrationStepProvenance protocol ne action initial **
+    (ActualTagApproved protocol ne action {cut = initial} entries actual, WordTagsApproved protocol later entriesLater))
+
+private
+0 decidesTrue : (flag : Bool) -> flag = True -> (accepted : flag = True ** decEq flag True = Yes accepted)
+decidesTrue False Refl impossible
+decidesTrue True _ = (Refl ** Refl)
+
+private
+0 checkLicensedSpineComplete : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} ->
+  (protocol : RegistrationProtocol key value world error) -> (word : CanonicalWord ne ke actions trace) ->
+  (entries : WordCatalogEntries protocol actions) -> (current : LiteralCursors ne initial) ->
+  cursorWordSafe word = True -> WordTagsApproved protocol word entries ->
+  isJust (checkLicensedSpine protocol word entries current) = True
+checkLicensedSpineComplete protocol WordEnd _ _ _ _ = Refl
+checkLicensedSpineComplete {ne} {ke} {initial} protocol (WordStep {middle} action tag checked rest next)
+  (entries, entriesLater) current safe (actual ** (approved, restApproved)) =
+  case decidesTrue (cursorSafeLabel action tag) (boolAndLeft (cursorSafeLabel action tag) (cursorWordSafe next) safe) of
+    (edgeSafe ** safeCheck) => case justReadback (checkActionLicense protocol ne action initial current entries)
+        (checkActionLicenseComplete protocol ne action initial current entries actual approved) of
+      (_ ** here) => case justReadback (checkLicensedSpine protocol next entriesLater
+        (literalCursorsStep ne ke action tag initial middle checked edgeSafe current))
+          (checkLicensedSpineComplete protocol next entriesLater (literalCursorsStep ne ke action tag initial middle checked edgeSafe current)
+            (boolAndRight (cursorSafeLabel action tag) (cursorWordSafe next) safe) restApproved) of
+        ((_, _) ** later) => rewrite safeCheck in rewrite here in rewrite later in Refl
+
+||| The discipline check is complete for actually approved source tags.
+||| This bootstraps the candidate search without assuming a successful check.
+export
+0 checkWordDisciplineAccepts : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} ->
+  (protocol : RegistrationProtocol key value world error) -> (word : CanonicalWord ne ke actions trace) ->
+  (empty : bindings (registry initial) = []) -> (entries : WordCatalogEntries protocol actions) ->
+  cursorWordSafe word = True -> WordTagsApproved protocol word entries ->
+  isJust (checkWordDiscipline protocol word empty entries) = True
+checkWordDisciplineAccepts {ne} {initial} protocol word empty entries safe accepted =
+  case justReadback (checkLicensedSpine protocol word entries (literalCursorsEmpty ne initial empty))
+    (checkLicensedSpineComplete protocol word entries (literalCursorsEmpty ne initial empty) safe accepted) of
+    ((_, _) ** complete) => rewrite complete in Refl

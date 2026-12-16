@@ -594,3 +594,71 @@ checkedLicensedPriorityWins roster goal distinct greedy checks best = lexUnique
     0 against : Reorders roster (selectedWord best) -> LexPriority rank goal (selectedWord best)
     against perm = priorityBeforeChronology greedy (chosenChronology (nativeGuardWord (selectedWitness best)))
       (reordersUnique perm distinct) (reordersSameVertices perm)
+
+private
+0 positiveBooleanDecision : (flag : Bool) -> flag = True -> (accepted : flag = True ** decEq flag True = Yes accepted)
+positiveBooleanDecision False Refl impossible
+positiveBooleanDecision True _ = (Refl ** Refl)
+
+||| Native soundness at the source also remembers the exact replay tape and
+||| word evidence, allowing the license recheck to use the same source cuts.
+export
+0 guardCheckReturnsSource : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, end : SystemState name key value world error} ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) -> (ids : List Nat) ->
+  {trace : Transitions initial end} -> Chronology edge ids -> (word : CanonicalWord ne ke (map label ids) trace) ->
+  TraceComponentsTotal ne ke trace -> quiet @{ne} @{ke} end = True -> noFailedFibers end = True ->
+  (topo : Chronology edge ids ** admitted : TraceComponentsTotal ne ke trace **
+    isQuiet : quiet @{ne} @{ke} end = True ** healthy : noFailedFibers end = True **
+    checkGuardCandidate ne ke initial edge label ids = Just
+      (MkGuardCheckedWord topo (MkCanonicalWordRun (MkCertifiedActionTrace end trace admitted) word) isQuiet healthy))
+guardCheckReturnsSource ne ke {end} edge label ids topo word totality quietEnd healthyEnd =
+  case checkChronologyAccepts topo of
+    (checkedTopo ** topoExact) => case checkCanonicalWordAccepts word totality of
+      (admitted ** nativeExact) => case positiveBooleanDecision (quiet @{ne} @{ke} end) quietEnd of
+        (quietAccepted ** quietExact) => case positiveBooleanDecision (noFailedFibers end) healthyEnd of
+          (healthAccepted ** healthExact) => (checkedTopo ** admitted ** quietAccepted ** healthAccepted **
+            (rewrite topoExact in rewrite nativeExact in rewrite quietExact in rewrite healthExact in Refl))
+
+||| Replay the authentic source as one justified attempt; its checked
+||| original local licenses certify that the retiming verifier accepts it.
+export
+0 licensedCandidateAccepts : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, end : SystemState name key value world error} -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (ids : List Nat) ->
+  {trace : Transitions initial end} -> Chronology edge ids -> (word : CanonicalWord ne ke (map label ids) trace) ->
+  TraceComponentsTotal ne ke trace -> quiet @{ne} @{ke} end = True -> noFailedFibers end = True ->
+  cursorWordSafe word = True -> WordTagsApproved protocol word (readWordCatalog {protocol} label permits ids) ->
+  isJust (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits ids) = True
+licensedCandidateAccepts ne ke protocol {initial} empty edge label permits ids topo word totality quietEnd healthyEnd safe approved =
+  case guardCheckReturnsSource ne ke edge label ids topo word totality quietEnd healthyEnd of
+    (_ ** _ ** _ ** _ ** guardExact) => case positiveBooleanDecision (cursorWordSafe word) safe of
+      (_ ** cursorExact) => case positive (checkWordDiscipline protocol word empty (readWordCatalog {protocol} label permits ids))
+        (checkWordDisciplineAccepts protocol word empty (readWordCatalog {protocol} label permits ids) safe approved) of
+          (_ ** nativeExact) => rewrite guardExact in rewrite cursorExact in rewrite nativeExact in Refl
+  where
+    0 positive : {a : Type} -> (seen : Maybe a) -> isJust seen = True -> (value : a ** seen = Just value)
+    positive Nothing Refl impossible
+    positive (Just value) _ = (value ** Refl)
+
+||| Once the reduced tape has been decoded into the common occurrence
+||| chronology, its native evidence witnesses existence of a least licensed
+||| candidate. This avoids an independent success premise on the evaluator.
+export
+0 normalizeLicensedFromSource : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, end : SystemState name key value world error} -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (rank : Nat -> Nat) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (roster, sourceWord : List Nat) ->
+  {trace : Transitions initial end} -> Reorders roster sourceWord -> Chronology edge sourceWord ->
+  (word : CanonicalWord ne ke (map label sourceWord) trace) -> TraceComponentsTotal ne ke trace ->
+  quiet @{ne} @{ke} end = True -> noFailedFibers end = True -> cursorWordSafe word = True ->
+  WordTagsApproved protocol word (readWordCatalog {protocol} label permits sourceWord) ->
+  LeastCheckedWord rank (LicensedGuardWord name key world error value protocol ne ke initial edge label)
+    (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)
+normalizeLicensedFromSource ne ke protocol {initial} empty edge rank label permits roster sourceWord encodes topo word totality quietEnd healthyEnd safe approved =
+  checkedChoiceFromOne roster sourceWord encodes
+    (licensedCandidateAccepts ne ke protocol empty edge label permits sourceWord topo word totality quietEnd healthyEnd safe approved)
+    (normalizeLicensedGuardChecked ne ke protocol initial empty edge rank label permits roster)
