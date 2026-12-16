@@ -69,3 +69,4 @@ PROVED nativeOriginalProviderAgreement: every original endpoint provider scan co
 PROVED nativeOriginalGuardedAccumulator: two actual mapped Active rows store pointwise related accumulators, by original matched spines and native outcome stability.
 PROVED nativeOriginalOrdinaryFiber: at any aligned static pair, actual quiet endpoint lifecycle, stable provider views and pointwise stored undo satisfy the exact renamed controls.
 PROVED nativeClassifiedCanonicalAbsent: any classified closing current birth disappears after actual deletion and guard-preserving sorting, not only already-childless originals.
+PROVED nativeUnclassifiedCanonicalPresent: an original resident whose exact current birth cannot be closing has actual canonical presence and preserved full control.
