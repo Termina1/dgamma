@@ -295,3 +295,99 @@ export
 occurrenceCapitalAppend prior suffix earlier later edge present = case occurrenceAppendCases prior suffix present of
   Left found => earlier edge found
   Right found => later edge found
+
+||| Candidate/original cursor readback deliberately forgets the accumulator,
+||| owned table and retirement bit. All forward/yielded generators depend
+||| only on the common component, literal suffix and committed view.
+public export
+record AdvanceCursorPair {name, key, world, error : Type} {value : key -> Type}
+  (ne : DecEq name) (actor : name) (beforeL, beforeR : SystemState name key value world error) where
+  constructor MkAdvanceCursorPair
+  component : Component key value world error
+  parentL : Parent name
+  parentR : Parent name
+  bitL : Bool
+  bitR : Bool
+  tableL : OwnedTable key value (componentProvisions component)
+  tableR : OwnedTable key value (componentProvisions component)
+  remaining : List (StepEffect key value world error (dependencies (componentDependencies component)) (componentProvisions component))
+  undoL : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)
+  undoR : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)
+  cursorView : View name (dependencies (componentDependencies component))
+  0 cursorL : lookupFiber @{ne} actor (registry beforeL) = Just (MkFiber component parentL bitL tableL (Reloading remaining undoL cursorView))
+  0 cursorR : lookupFiber @{ne} actor (registry beforeR) = Just (MkFiber component parentR bitR tableR (Reloading remaining undoR cursorView))
+
+private
+0 cursorMapExact : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) -> {beforeL, beforeR : SystemState name key value world error} ->
+  AdvanceCursorPair ne actor beforeL beforeR -> (tag : RuleTag) -> (point : EffectState name key value world) ->
+  partialEffectMapFor ne ke (LAdvance actor) tag beforeL point = partialEffectMapFor ne ke (LAdvance actor) tag beforeR point
+cursorMapExact {name} {key} {world} {error} {value} ne ke actor {beforeL} {beforeR}
+  (MkAdvanceCursorPair c p q r s a b rem undoL undoR view foundL foundR) tag point = exact tag
+  where
+    0 raw : advanceRuntimeEffectMap ne ke actor beforeL point = advanceRuntimeEffectMap ne ke actor beforeR point
+    raw = rewrite foundL in rewrite foundR in check rem
+      where
+        0 check : (suffix : List (StepEffect key value world error (dependencies (componentDependencies c)) (componentProvisions c))) ->
+          fiberAdvanceRuntimeEffectMap ne ke actor (MkFiber c p r a (Reloading suffix undoL view)) point =
+          fiberAdvanceRuntimeEffectMap ne ke actor (MkFiber c q s b (Reloading suffix undoR view)) point
+        check [] = Refl
+        check (step :: rest) = common (resolveEffectValues @{ke} (dependencies (componentDependencies c)) view point) Refl
+          where
+            0 common : (seen : Maybe (DepValues key value (dependencies (componentDependencies c)))) ->
+              resolveEffectValues @{ke} (dependencies (componentDependencies c)) view point = seen ->
+              fiberAdvanceRuntimeEffectMap ne ke actor (MkFiber c p r a (Reloading (step :: rest) undoL view)) point =
+              fiberAdvanceRuntimeEffectMap ne ke actor (MkFiber c q s b (Reloading (step :: rest) undoR view)) point
+            common Nothing observed = rewrite observed in Refl
+            common (Just capability) observed = rewrite observed in Refl
+
+    0 exact : (rule : RuleTag) -> partialEffectMapFor ne ke (LAdvance actor) rule beforeL point =
+      partialEffectMapFor ne ke (LAdvance actor) rule beforeR point
+    exact OInsertTag = Refl
+    exact ORetireTag = Refl
+    exact ORemoveTag = Refl
+    exact LBeginTag = Refl
+    exact LIterTag = raw
+    exact LFinishTag = raw
+    exact LDivertTag = raw
+    exact LRaiseTag = Refl
+    exact LLeaveTag = Refl
+    exact LUnloadTag = Refl
+
+||| Replay the same supported iterator cursor at an independently reached
+||| boundary. Provenance is singleton-native and covers every reachable
+||| future stage and every arbitrary-origin yielded inverse.
+export
+0 recheckedAdvanceReplay : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) -> (tag : RuleTag) ->
+  {beforeL, afterL, beforeR, afterR : SystemState name key value world error} ->
+  (ranL : checkedApplyAction @{ne} @{ke} (LAdvance actor) beforeL = Just (tag, afterL)) ->
+  (ranR : checkedApplyAction @{ne} @{ke} (LAdvance actor) beforeR = Just (tag, afterR)) ->
+  AdvanceCursorPair ne actor beforeL beforeR -> RelationalReplayCorrespondence name key world error value
+    (MoreTransitions (Fired {before = beforeL} {afterState = afterL} ne ke (LAdvance actor) tag ranL) NoTransitions)
+    (MoreTransitions (Fired {before = beforeR} {afterState = afterR} ne ke (LAdvance actor) tag ranR) NoTransitions)
+recheckedAdvanceReplay {name} {key} {world} {error} {value} ne ke actor tag {beforeL} {afterL} {beforeR} {afterR} ranL ranR
+  (MkAdvanceCursorPair c p q r s a b rem undoL undoR view foundL foundR) =
+  singletonAdvanceRAR ne ke actor tag beforeL afterL beforeR afterR ranL ranR (MkSingletonAdvanceStageReplayFamily origin) related
+  where
+    0 origin : (selected : name) -> (stage : IteratorStage name key world error value selected
+        (MoreTransitions (Fired {before = beforeR} {afterState = afterR} ne ke (LAdvance actor) tag ranR) NoTransitions)) ->
+      LocatedSingletonAdvanceStageReplay name key world error value
+        (MoreTransitions (Fired {before = beforeL} {afterState = afterL} ne ke (LAdvance actor) tag ranL) NoTransitions)
+        (MoreTransitions (Fired {before = beforeR} {afterState = afterR} ne ke (LAdvance actor) tag ranR) NoTransitions) selected stage
+    origin _ (StageFromAdvance _ _ _ _ _ OccursHere member lookup remaining accum committed phase step rest suffix) =
+      case justInjective (trans (sym foundR) lookup) of
+        Refl => case phase of
+          Refl => MkLocatedSingletonAdvanceStageReplay
+            (StageFromAdvance ne ke actor tag ranL OccursHere (MkFiber c p r a (Reloading rem undoL view))
+              foundL rem undoL view Refl step rest suffix) (\_ => Refl)
+    origin selected (StageFromAdvance _ _ _ _ _ (OccursLater none) _ _ _ _ _ _ _ _ _) = void (noOccurrenceInEmpty none)
+
+    0 related : PartialMapsRelated (EffectStateEquivalence ke)
+      (partialEffectMap (Fired {before = beforeL} {afterState = afterL} ne ke (LAdvance actor) tag ranL))
+      (partialEffectMap (Fired {before = beforeR} {afterState = afterR} ne ke (LAdvance actor) tag ranR))
+    related {x} {y} inputs = replace {p = \first => PartialRelated (EffectState name key value world) (EffectStateRelated ke)
+      first (partialEffectMapFor ne ke (LAdvance actor) tag beforeR y)}
+      (sym (cursorMapExact ne ke actor (MkAdvanceCursorPair c p q r s a b rem undoL undoR view foundL foundR) tag x))
+      (replayTraceGeneratorMapRespects ke (ActualForwardGenerator beforeR afterR ne ke (LAdvance actor) tag ranR
+        (the (OccursIn (Fired ne ke (LAdvance actor) tag ranR) (MoreTransitions (Fired {before = beforeR} {afterState = afterR} ne ke (LAdvance actor) tag ranR) NoTransitions)) OccursHere) Refl) inputs)

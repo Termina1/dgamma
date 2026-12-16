@@ -569,3 +569,25 @@ export
 normalizeLicensedGuardChecked ne ke protocol initial empty edge rank label permits roster = leastChecked rank
   (LicensedGuardWord name key world error value protocol ne ke initial edge label)
   (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)
+
+||| The noninterleaved corollary for the licensed verifier: when the
+||| support-priority order already has that shape and passes all native and
+||| catalog checks, repaired search returns the very same word.
+export
+0 checkedLicensedPriorityWins : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial : SystemState name key value world error} -> {0 empty : bindings (registry initial) = []} ->
+  {edge : Nat -> Nat -> Bool} -> {rank : Nat -> Nat} -> {label : Nat -> Action name key value world error} ->
+  {permits : (id : Nat) -> ActionCatalogEntries protocol (label id)} ->
+  (roster, goal : List Nat) -> UniqueKeys roster -> PriorityOrder edge rank roster goal ->
+  isJust (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits goal) = True ->
+  (best : LeastCheckedWord rank (LicensedGuardWord name key world error value protocol ne ke initial edge label)
+    (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)) -> selectedWord best = goal
+checkedLicensedPriorityWins roster goal distinct greedy checks best = lexUnique
+  (preferredAmongChecked best goal (occurrenceEnumerationCovers (reorderFromDistinctVertices roster goal distinct
+    (priorityIDsDistinct greedy) (priorityRoster greedy))) checks)
+  (against (occurrenceEnumerationSound roster (enumerated best)))
+  where
+    0 against : Reorders roster (selectedWord best) -> LexPriority rank goal (selectedWord best)
+    against perm = priorityBeforeChronology greedy (chosenChronology (nativeGuardWord (selectedWitness best)))
+      (reordersUnique perm distinct) (reordersSameVertices perm)
