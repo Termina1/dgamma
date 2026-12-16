@@ -29,7 +29,8 @@ import DGamma.L2R97ChildGuardsUnderRoot
 export
 runActualChild : (rootNe : DecEq Nat) -> (rootKe : DecEq Bool) -> (ne : DecEq Nat) -> (ke : DecEq Bool) -> (root : Nat) ->
   (moving, child : Component Bool (\_ => Unit) Unit String) ->
-  (source, born, early : SystemState Nat Bool (\_ => Unit) Unit String) ->
+  (0 source, born : SystemState Nat Bool (\_ => Unit) Unit String) ->
+  (early : SystemState Nat Bool (\_ => Unit) Unit String) ->
   (0 notChild : Not (root = 5)) -> (0 notOwner : Not (root = 2)) -> (0 empty : EmptyChildPayload child) ->
   (0 actual : checkedApplyAction @{ne} @{ke} (OInsert 5 (ChildOf 2) child) source = Just (OInsertTag, born)) ->
   (0 earlyRoot : checkedApplyAction @{rootNe} @{rootKe} (OInsert root Root moving) source = Just (OInsertTag, early)) ->
