@@ -1,10 +1,14 @@
 module DGamma.R220NormalFormInputs
 
 import DGamma.Calculus
+import DGamma.CalculusChecks
+import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5NativeReplayFromTrace
 import DGamma.R174O17ProvisionProtocol
+import DGamma.R174O17ProvisionCollisionCandidate
+import DGamma.R213ProvisionSource
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import DGamma.R214PairRuntime
@@ -34,3 +38,11 @@ licensedPairNormalFormInputs =
           (nativeReplayFromTrace pairNames pairKeys r174ProvisionProtocol pairBA
             alignBA disciplineBA wf empty quietBA goodBA totalBA r221BAIndependent)
           pairUniqueAB pairUniqueBA pairControls
+
+||| The original AB support scan supplies the stable tie word of the two
+||| equally ranked registrars; their activation chronology is not imposed.
+export
+0 licensedPairSupportOrder :
+  (supportSet @{pairNames} @{pairKeys} (r213PairCut 18) = [4, 0],
+   supportSet @{pairNames} @{pairKeys} (fst r220BAPlan) = [4, 0])
+licensedPairSupportOrder = (Refl, Refl)

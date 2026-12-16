@@ -163,3 +163,4 @@ PROVED reducedActivationSelection: an original Active reference row survives del
 PROVED checkNativeCommonCandidate: a successful joint search in the actual common roster now returns full native replay capital and closing-freedom on the selected tape itself; unconditional inhabited search and preservation of the two reduced endpoints are still open.
 
 PROVED licensedPairNormalFormInputs: the actual R214/R220 originals derive both full replay bundles and preserve raw uniqueness and order-free current-generation A9 at their accepted input map.
+PROVED licensedPairSupportOrder: both actual eighteen-edge endpoints compute support [4,0], retaining the same support tie order despite opposite activation chronology.
