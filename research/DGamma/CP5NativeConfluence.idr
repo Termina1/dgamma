@@ -157,3 +157,35 @@ nativeTheorem73Part2OriginalEffects nameEq keyEq protocol left right alignedL al
     (nativeReplayFromTrace nameEq keyEq protocol left alignedL disciplineL wf empty quietL noFailureL totalL independentL)
     (nativeReplayFromTrace nameEq keyEq protocol right alignedR disciplineR wf empty quietR noFailureR totalR independentR)
     uniqueL uniqueR matched)
+
+||| Transfer the coeffect observation of the original exact cut through
+||| Lemma 72's effect frames; the controls refer to the reached endpoints.
+0 nativeConfluenceObserved :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (rho : NameBijection name) ->
+  {finalL, finalR, reachedL, reachedR : SystemState name key value world error} ->
+  L3R64MappedProjectedCut rho (projectEffectState @{nameEq} finalL)
+    (projectEffectState @{nameEq} finalR) ->
+  EffectStateRelated keyEq (projectEffectState @{nameEq} finalL)
+    (projectEffectState @{nameEq} reachedL) ->
+  EffectStateRelated keyEq (projectEffectState @{nameEq} finalR)
+    (projectEffectState @{nameEq} reachedR) ->
+  ((actor : name) -> MaybeFiberRelatedBy rho
+    (lookupFiber {name} {key} {world} {error} {value} @{nameEq} actor (registry reachedL))
+    (lookupFiber {name} {key} {world} {error} {value} @{nameEq} (renameForward rho actor) (registry reachedR))) ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq rho reachedL reachedR
+nativeConfluenceObserved {key} {value} nameEq keyEq rho {reachedL} {reachedR}
+    original leftFrame rightFrame controls =
+  MkSystemEquivalentByRenaming
+    (trans (sym (ambientExact leftFrame)) (trans (cutAmbient original) (ambientExact rightFrame)))
+    (\actor, wanted => readLookup wanted
+      (effectTables (projectEffectState @{nameEq} reachedL) actor)
+      (effectTables (projectEffectState @{nameEq} reachedR) (renameForward rho actor))
+      (trans (sym (tablesExact leftFrame actor))
+        (trans (cutRows original actor) (tablesExact rightFrame (renameForward rho actor)))))
+    controls
+  where
+    0 readLookup : (wanted : key) -> (a, b : CoeffectContext key value) -> bindings a = bindings b ->
+      lookupBinding @{keyEq} wanted a = lookupBinding @{keyEq} wanted b
+    readLookup wanted (MkCoeffectContext entries _) (MkCoeffectContext others _) rows =
+      cong (lookupEntries @{keyEq} wanted) rows
