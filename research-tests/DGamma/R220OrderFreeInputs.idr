@@ -44,6 +44,7 @@ public export
 0 pairBA : Transitions (r213PairCut 0) (fst r220BAPlan)
 pairBA = licensedTrace (snd r220BAPlan)
 
+public export
 swapBirthSlot : Nat -> Nat
 swapBirthSlot 3 = 11
 swapBirthSlot 11 = 3
