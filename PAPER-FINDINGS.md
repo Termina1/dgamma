@@ -115,3 +115,6 @@ Both observations use the single Lemma 56 map from the input correspondence. Thi
   Both literally retire 1, but retire different current generations. The surviving child runs and leaves different bits despite native independence (`DGamma.CP5CanonicalLiteralNativeRefuted.literalNativeEndpointRefuted`).
   Beyond the external word and matched births, match commanded generated Retire/Remove bilaterally by kind and current generation (preserving occurrence order), not the retirement inside an
   effect inverse (2354–2363). This motivates the extra host premise `GeneratedOrchestrationMatched`; it is not an additional paper refutation.
+
+**Strict A9 scope.** It covers lifecycle reordering but excludes the R214/R220 two root-bearing blocks and the L2R50 sibling-release pair: their matched generated Retire/Remove controls
+are reordered. The paper arguably allows this (2306–2307, 2354–2363); order-free matching keeps the same generation bijection without requiring chronological agreement.
