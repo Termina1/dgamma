@@ -107,7 +107,7 @@ retainedEventAt eq stamp (here :: later) = case decEq @{eq} stamp (eventChildGen
   Yes _ => Just here
   No _ => retainedEventAt eq stamp later
 
-private
+export
 0 retainedEventFound : {name, key, world, error : Type} -> {value : key -> Type} ->
   (eq : DecEq (RegistrationGeneration name)) -> (stamp : RegistrationGeneration name) ->
   (events : List (RegistrationEvent name key world error value)) -> {event : RegistrationEvent name key world error value} ->

@@ -10,6 +10,7 @@ import DGamma.CP5O20ChronologyPairingSpike
 import DGamma.Metatheory
 import Data.List
 import Data.Maybe
+import Data.Nat
 import Decidable.Equality
 
 %default total
@@ -94,13 +95,13 @@ lexKeyLess [] (_ :: _) = True
 lexKeyLess (_ :: _) [] = False
 lexKeyLess (x :: xs) (y :: ys) = case decEq x y of
   Yes _ => lexKeyLess xs ys
-  No _ => x < y
+  No _ => lt x y
 
 public export
 stableKeyOrdinal : List (List Nat) -> List Nat -> Nat
 stableKeyOrdinal keys wanted = length (filter (\key => lexKeyLess key wanted) keys)
 
-private
+public export
 priorityKeyAt : List (List Nat) -> Nat -> Maybe (List Nat)
 priorityKeyAt [] _ = Nothing
 priorityKeyAt (head :: _) Z = Just head

@@ -289,3 +289,16 @@ nativeBirthRooted {name} {key} {world} {error} {value} ne ke protocol original {
               (trans (cong (\seen => seen >>= registrationLink)
                 (trans (cong (\s => retainedEventAt eq s events) (sym exact)) (nativeRetainedEventRead eq scan unique event listed))) link)
               (replace {p = LT (generationBirthOrdinal parent)} (cong generationBirthOrdinal exact) smaller) rooted)
+
+export
+0 nativeDomainOrdinalBound : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {initial, final : SystemState name key value world error} -> (trace : Transitions initial final) ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex trace index events ->
+  (stamp : RegistrationGeneration name) -> RetainedBirthDomain trace events stamp -> LT (generationBirthOrdinal stamp) (transitionCount trace)
+nativeDomainOrdinalBound trace scan stamp (Left root) = case rootBirthAnchorSound 0 trace stamp root of
+  (_ ** at ** exact) => replace {p = \earlier => LT earlier (transitionCount trace)} (sym exact) (o19LocatedOrdinalBound at)
+nativeDomainOrdinalBound trace {events} scan stamp (Right kept) = case stampAtEvent events kept of
+  (event ** (listed, exact)) => case retainedAtNativeBirth (l3r22LocateRetainedCut scan event listed) of
+    (birth ** stamped) => replace {p = \earlier => LT earlier (transitionCount trace)} (cong generationBirthOrdinal (trans stamped exact))
+      (o19LocatedOrdinalBound (generatedRegistrationActionOccurrence birth))
