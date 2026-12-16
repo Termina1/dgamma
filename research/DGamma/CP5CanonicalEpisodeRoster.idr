@@ -122,7 +122,7 @@ export
 installedAlignment (InstalledEnd _) = AlignedEnd
 installedAlignment (InstalledStep action tag checked rest _ tail) = AlignedStep action tag checked rest (installedAlignment tail)
 
-private
+export
 0 actualActivationSubword : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {first, end : SystemState name key value world error} ->
   {trace : Transitions first end} -> {component : Component key value world error} -> {parent : Parent name} -> {bit : Bool} ->

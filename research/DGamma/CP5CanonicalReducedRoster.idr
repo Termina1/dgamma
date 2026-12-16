@@ -1,7 +1,13 @@
 module DGamma.CP5CanonicalReducedRoster
 
 import DGamma.Calculus
+import DGamma.Coeffects
+
 import DGamma.CP3
+import DGamma.CP4DeletionSelectedForeignControlCore
+import DGamma.CP5CanonicalEpisodeRoster
+import DGamma.CP5L3R48ReadOriginalUndo
+import DGamma.CP5L3R65ActiveRow
 import DGamma.CP5CanonicalRootProjection
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
@@ -180,3 +186,73 @@ reducedBirthOriginInRetained ne ke protocol original scan premises reduction bir
     Left retained => retained
     Right closing => void (reachedBirthOriginNotClosing ne ke protocol original (reducedTrace reduction) premises
       (reductionDeletionDerivation reduction) (reducedClosingFree reduction) birth (closingClassFromCut closing))
+
+||| The actual reduced Active row retains the original literal component;
+||| endpoint effect equality is not substituted for this native lookup.
+export
+0 reductionActiveRow : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, end : SystemState name key value world error} -> {original : Transitions initial end} ->
+  (reduction : ClosingFreeReduction name key world error value protocol ne ke original) ->
+  (actor : name) -> (active : L3R65ActiveRow ne end actor) ->
+  (target : L3R65ActiveRow ne (reducedFinal reduction) actor ** activeComponent target = activeComponent active)
+reductionActiveRow {name} {key} {world} {error} {value} ne {end} reduction actor
+  (MkL3R65ActiveRow component parent bit table undo view found) = read
+    (foreignControlLookupFound ne actor (registry end) (registry (reducedFinal reduction))
+      (MkFiber component parent bit table (Active undo view)) found
+      (endpointControlsOutside (cumulativeEndpoint reduction) actor outside))
+  where
+    0 outside : Not (Elem actor (endpointWithdrawnNames (cumulativeEndpoint reduction)))
+    outside member = contradict (endpointNamesWithdrawn (cumulativeEndpoint reduction) actor member)
+      where
+        0 contradict : WithdrawnNameResult ne actor end (reducedFinal reduction) -> Void
+        contradict (NameAlreadyAbsent absent _) = nothingIsNotJust (trans (sym absent) found)
+        contradict (VestigialNameWithdrawn fiber observed _ inactive _ _) =
+          absurd (trans (sym (cong (\cell => installed (fiberLifecycle cell)) (justInjective (trans (sym observed) found)))) inactive)
+
+    0 read : ForeignRelatedFiberFound name key world error value ne actor (registry end) (registry (reducedFinal reduction))
+      (MkFiber component parent bit table (Active undo view)) ->
+      (target : L3R65ActiveRow ne (reducedFinal reduction) actor ** activeComponent target = component)
+    read (MkForeignRelatedFiberFound target at related) = readActive target at (targetActive related) (targetComponent related)
+      where
+        0 lifecycleActive : {deps : List key} -> {provision : CoeffectSpec key} ->
+          {la, lb : Lifecycle key value world error name deps provision} ->
+          LifecycleControlRelated la lb -> isActive la = True -> isActive lb = True
+        lifecycleActive (ActiveControls _ _) _ = Refl
+        lifecycleActive (InactiveControls _) Refl impossible
+        lifecycleActive (ReloadingControls _ _ _) Refl impossible
+        lifecycleActive (UnloadingControls _ _ _) Refl impossible
+
+        0 targetActive : {peer : Fiber name key value world error} ->
+          FiberControlRelated (MkFiber component parent bit table (Active undo view)) peer -> isActive (fiberLifecycle peer) = True
+        targetActive (FibersControlRelated _ _ _ _ _ _ _ _ _ _ life) = lifecycleActive life Refl
+
+        0 targetComponent : {peer : Fiber name key value world error} ->
+          FiberControlRelated (MkFiber component parent bit table (Active undo view)) peer -> fiberComponent peer = component
+        targetComponent (FibersControlRelated _ _ _ _ _ _ _ _ _ _ _) = Refl
+
+        0 readActive : (target : Fiber name key value world error) ->
+          lookupFiber @{ne} actor (registry (reducedFinal reduction)) = Just target ->
+          isActive (fiberLifecycle target) = True -> fiberComponent target = component ->
+          (row : L3R65ActiveRow ne (reducedFinal reduction) actor ** activeComponent row = component)
+        readActive (MkFiber _ _ _ _ (Inactive _)) _ Refl _ impossible
+        readActive (MkFiber _ _ _ _ (Reloading _ _ _)) _ Refl _ impossible
+        readActive (MkFiber _ _ _ _ (Unloading _ _ _)) _ Refl _ impossible
+        readActive (MkFiber other q retired live (Active next committed)) exact _ componentSame =
+          (MkL3R65ActiveRow other q retired live next committed exact ** componentSame)
+
+||| Every common activation slot has a physical reduced occurrence under
+||| the exact same component program. This need not be a contiguous block.
+export
+0 reducedActivationSelection : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, end : SystemState name key value world error} -> {original : Transitions initial end} ->
+  (reduction : ClosingFreeReduction name key world error value protocol ne ke original) ->
+  (actor : name) -> (active : L3R65ActiveRow ne end actor) ->
+  NativeSubword (reducedTrace reduction) (activationWord actor (componentProgram (activeComponent active)))
+reducedActivationSelection {name} {key} {world} {error} {value} ne ke reduction actor active =
+  case reductionActiveRow ne reduction actor active of
+    (target ** exact) => replace {p = \component => NativeSubword (reducedTrace reduction) (activationWord actor (componentProgram component))}
+      exact (actualActivationSubword (l3r48ReadOriginalUndo ne ke actor (reducedTrace reduction)
+        (replayAligned (chainReplayCapital (reducedPremises reduction))) (replayInitialEmpty (chainReplayCapital (reducedPremises reduction)))
+        (activeComponent target) (activeParent target) (activeBit target) (activeTable target) (activeUndo target) (activeView target) (activeLookup target)))
