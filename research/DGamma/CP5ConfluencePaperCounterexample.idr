@@ -6,6 +6,7 @@ import DGamma.Calculus
 import DGamma.CP3
 import DGamma.Unified
 import Data.Maybe
+import Data.List.Elem
 import Decidable.Equality
 
 %default total
@@ -38,6 +39,14 @@ swapInvolution B Two = Refl
 public export
 DecEq Void where
   decEq v _ impossible
+
+public export
+counterNameEq : DecEq Nat
+counterNameEq = %search
+
+public export
+counterKeyEq : DecEq Void
+counterKeyEq = %search
 
 public export
 NoValues : Void -> Type
@@ -163,6 +172,74 @@ public export
 emptyRegistryStart : CounterState
 emptyRegistryStart = MkSystemState Zero emptyContext
 
+||| Explicit cuts keep the checker from normalizing two complete traces in
+||| a single equality of proof-bearing registries.
+public export
+data CounterPhase = Fresh | Begun | Finished
+
+public export
+counterFiber : RootActor -> CounterPhase -> Fiber Nat Void NoValues Ambient Void
+counterFiber actor Fresh = freshFiber (swapComponent actor) Root
+counterFiber actor Begun = MkFiber (swapComponent actor) Root False emptyOwned
+  (Reloading (componentProgram (swapComponent actor)) id EmptyView)
+counterFiber actor Finished = MkFiber (swapComponent actor) Root False
+  (restrictOwnedPreservingOrder @{counterKeyEq} noKeys emptyContext)
+  (Active (pushLocalUndo @{counterKeyEq} noKeys id (localSwap actor)) EmptyView)
+
+public export
+counterRootA : CounterState
+counterRootA = MkSystemState Zero (insertBinding @{counterNameEq} 0 (counterFiber A Fresh) emptyContext Refl)
+
+public export
+0 counterUniqueKeys : UniqueKeys {key = Nat} [1, 0]
+counterUniqueKeys = uniqueBindings (insertBinding @{counterNameEq}
+  1 (counterFiber B Fresh) (registry counterRootA) Refl)
+
+public export
+counterCut : Ambient -> CounterPhase -> CounterPhase -> CounterState
+counterCut w a b = MkSystemState w (MkCoeffectContext
+  [Bind 1 (counterFiber B b), Bind 0 (counterFiber A a)] counterUniqueKeys)
+
+public export
+0 counterInsertA : Transition emptyRegistryStart counterRootA
+counterInsertA = Fired counterNameEq counterKeyEq (OInsert 0 Root (swapComponent A)) OInsertTag Refl
+
+public export
+0 counterInsertB : Transition counterRootA (counterCut Zero Fresh Fresh)
+counterInsertB = Fired counterNameEq counterKeyEq (OInsert 1 Root (swapComponent B)) OInsertTag Refl
+
+public export
+0 counterBeginA : (w : Ambient) -> (b : CounterPhase) ->
+  checkedApplyAction @{counterNameEq} @{counterKeyEq} (LBegin 0) (counterCut w Fresh b) =
+  Just (LBeginTag, counterCut w Begun b)
+counterBeginA w Fresh = Refl
+counterBeginA w Begun = Refl
+counterBeginA w Finished = Refl
+
+public export
+0 counterBeginB : (w : Ambient) -> (a : CounterPhase) ->
+  checkedApplyAction @{counterNameEq} @{counterKeyEq} (LBegin 1) (counterCut w a Fresh) =
+  Just (LBeginTag, counterCut w a Begun)
+counterBeginB w Fresh = Refl
+counterBeginB w Begun = Refl
+counterBeginB w Finished = Refl
+
+public export
+0 counterFinishA : (w : Ambient) -> (b : CounterPhase) ->
+  checkedApplyAction @{counterNameEq} @{counterKeyEq} (LAdvance 0) (counterCut w Begun b) =
+  Just (LFinishTag, counterCut (swapAmbient A w) Finished b)
+counterFinishA w Fresh = Refl
+counterFinishA w Begun = Refl
+counterFinishA w Finished = Refl
+
+public export
+0 counterFinishB : (w : Ambient) -> (a : CounterPhase) ->
+  checkedApplyAction @{counterNameEq} @{counterKeyEq} (LAdvance 1) (counterCut w a Begun) =
+  Just (LFinishTag, counterCut (swapAmbient B w) a Finished)
+counterFinishB w Fresh = Refl
+counterFinishB w Begun = Refl
+counterFinishB w Finished = Refl
+
 public export
 CounterAction : Type
 CounterAction = Action Nat Void NoValues Ambient Void
@@ -227,9 +304,17 @@ quietAB = Refl
 0 cleanAB : observeRun noFailedFibers (runCounterWord (canonicalWord A B) emptyRegistryStart) = Just True
 cleanAB = Refl
 
-export
+public export
+0 traceAB : Transitions emptyRegistryStart (counterCut Two Finished Finished)
+traceAB = MoreTransitions counterInsertA $ MoreTransitions counterInsertB $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LBegin 0) LBeginTag (counterBeginA Zero Fresh)) $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LAdvance 0) LFinishTag (counterFinishA Zero Fresh)) $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LBegin 1) LBeginTag (counterBeginB One Finished)) $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LAdvance 1) LFinishTag (counterFinishB One Finished)) NoTransitions
+
+public export
 0 runAB : CounterRun emptyRegistryStart Two
-runAB = observedRun (runCounterWord (canonicalWord A B) emptyRegistryStart) quietAB cleanAB ambientAB
+runAB = (counterCut Two Finished Finished ** (traceAB, (Refl, Refl, Refl)))
 
 0 ambientBA : observeRun worldState (runCounterWord (canonicalWord B A) emptyRegistryStart) = Just One
 ambientBA = Refl
@@ -240,9 +325,21 @@ quietBA = Refl
 0 cleanBA : observeRun noFailedFibers (runCounterWord (canonicalWord B A) emptyRegistryStart) = Just True
 cleanBA = Refl
 
-export
+public export
+0 traceBA : Transitions emptyRegistryStart (counterCut One Finished Finished)
+traceBA = MoreTransitions counterInsertA $ MoreTransitions counterInsertB $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LBegin 1) LBeginTag (counterBeginB Zero Fresh)) $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LAdvance 1) LFinishTag (counterFinishB Zero Fresh)) $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LBegin 0) LBeginTag (counterBeginA Zero Finished)) $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LAdvance 0) LFinishTag (counterFinishA Zero Finished)) NoTransitions
+
+public export
 0 runBA : CounterRun emptyRegistryStart One
-runBA = observedRun (runCounterWord (canonicalWord B A) emptyRegistryStart) quietBA cleanBA ambientBA
+runBA = (counterCut One Finished Finished ** (traceBA, (Refl, Refl, Refl)))
+
+export
+0 counterSameRegistry : SameRegistry (DPair.fst runAB) (DPair.fst runBA)
+counterSameRegistry = Refl
 
 0 distinctAmbient : Not (Two = One)
 distinctAmbient Refl impossible
@@ -279,14 +376,6 @@ wordAB = Refl
 export
 0 wordBA : counterActions (fst (DPair.snd runBA)) = canonicalWord B A
 wordBA = Refl
-
-public export
-counterNameEq : DecEq Nat
-counterNameEq = %search
-
-public export
-counterKeyEq : DecEq Void
-counterKeyEq = %search
 
 public export
 0 scanInput : {initial, end : CounterState} -> Nat -> RegistrationIndexState Nat ->
