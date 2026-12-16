@@ -41,3 +41,4 @@ FALSE ClosingAlignmentProducer: R15 supplies SameOrchestrationModuloGenerated, a
 FALSE Thm73(2) exact original endpoints (Def.53): identical root insert/retire plus optional closed registration yields a retired reserved-key plugin only on one side, with no explaining Lemma56 map (CP5L3R69PaperEndpointRefuted); canonical/pruned endpoints are not refuted.
 
 FALSE Thm73(1) root-first canonical form: an open registrar lawfully registers C reserving k, C is retired/removed, then root P reserves k; moving P to the front blocks C under every fresh-name choice, even if its controls are dropped (CP5L3R69PaperEndpointRefuted; O-Insert line 1281, Thm73 lines 2303–2305).
+PROVED paperThm73Part1Refuted: the atomically checked open-registration trace meets Defs. 60/69, quietness, failure-freedom, well-formedness and raw uniqueness; original orchestration order and both placements form a cycle for every candidate and every permitted name bijection (Thm. 73(1), lines 2303–2305).
