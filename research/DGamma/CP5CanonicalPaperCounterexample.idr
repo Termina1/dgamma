@@ -34,6 +34,8 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalLeafProtocol
 import DGamma.Metatheory
 import Data.List.Elem
 import Data.Maybe
@@ -142,7 +144,10 @@ data RunsControlWord : {first, last : ControlState} ->
     {action : ControlAction} -> {word : List ControlAction} ->
     (step : Transition first middle) -> (rest : Transitions middle last) ->
     (0 label : transitionAction step = action) ->
-    RunsControlWord word rest -> RunsControlWord (action :: word) (MoreTransitions step rest)
+    RunsControlWord word rest ->
+    {auto 0 stepAligned : AlignedTransitions Nat Void Bool Void (const Unit) controlNames noKeys
+      (MoreTransitions step NoTransitions)} ->
+    RunsControlWord (action :: word) (MoreTransitions step rest)
 
 public export
 0 executeControls : (start : ControlState) -> (word : List ControlAction) ->
@@ -156,7 +161,8 @@ executeControls start (action :: rest)
       Nothing => Nothing
       Just (end ** trace ** labels) =>
         Just (end ** MoreTransitions (Fired controlNames noKeys action tag fires) trace **
-          ControlNext (Fired controlNames noKeys action tag fires) trace Refl labels)
+          ControlNext (Fired controlNames noKeys action tag fires) trace Refl labels
+            @{AlignedStep action tag fires NoTransitions AlignedEnd})
 
 public export
 0 controlTape : (crossed : Bool) ->
@@ -261,13 +267,13 @@ isNotUnload _ = True
 private
 0 neverUnload : {first, last : ControlState} ->
   {trace : Transitions first last} -> {word : List ControlAction} ->
-  RunsControlWord word trace -> allRecursive isNotUnload word = True -> NoParentUnload 0 trace
-neverUnload ControlEnd _ = NoParentUnloadEnd
-neverUnload (ControlNext {action} {word} step rest label labels) allSafe =
+  (actor : Nat) -> RunsControlWord word trace -> allRecursive isNotUnload word = True -> NoParentUnload actor trace
+neverUnload actor ControlEnd _ = NoParentUnloadEnd
+neverUnload actor (ControlNext {action} {word} step rest label labels) allSafe =
   NoParentUnloadStep step rest (\same =>
     absurd (trans (sym (cong isNotUnload (trans (sym label) same)))
       (boolAndLeft (isNotUnload action) (allRecursive isNotUnload word) allSafe)))
-    (neverUnload labels (boolAndRight (isNotUnload action) (allRecursive isNotUnload word) allSafe))
+    (neverUnload actor labels (boolAndRight (isNotUnload action) (allRecursive isNotUnload word) allSafe))
 
 ||| The word proof pairs births by iteration position and component, even
 ||| though it deliberately does not identify the generations hit by ORetire.
@@ -305,7 +311,7 @@ private
   RunsControlWord word trace -> allRecursive isNotUnload word = True ->
   NoParentUnload (eventParent (registrationEventAt @{controlNames} at index child 0 component)) trace
 noEventUnload at (MkRegistrationIndexState live parents counts deleted) child component labels yes =
-  neverUnload labels yes
+  neverUnload 0 labels yes
 
 private
 0 plannedIndex : {at : Nat} -> {idxL, idxR : RegistrationIndexState Nat} ->
@@ -657,3 +663,240 @@ export
 registryAndBitCommute changeRegistry changeBit bit state with (changeRegistry state)
   registryAndBitCommute changeRegistry changeBit bit state | Nothing = Refl
   registryAndBitCommute changeRegistry changeBit bit state | Just next = Refl
+
+||| A source cut indexed by physical occurrence. Neither the ordinal nor its
+||| state is guessed from the raw child name (the children exchange names).
+public export
+0 controlBeforeAt : {first, last : ControlState} -> Nat -> Transitions first last -> ControlState
+controlBeforeAt {first} _ NoTransitions = first
+controlBeforeAt {first} Z (MoreTransitions _ _) = first
+controlBeforeAt (S next) (MoreTransitions _ rest) = controlBeforeAt next rest
+
+public export
+data ControlAt : Nat -> ControlAction -> List ControlAction -> Type where
+  ControlAtHere : {action : ControlAction} -> {tail : List ControlAction} -> ControlAt 0 action (action :: tail)
+  ControlAtLater : {action, other : ControlAction} -> {n : Nat} -> {tail : List ControlAction} ->
+    ControlAt n action tail -> ControlAt (S n) action (other :: tail)
+
+export
+0 locateControlOccurrence : {first, last, before, after : ControlState} ->
+  {trace : Transitions first last} -> {word : List ControlAction} ->
+  (step : Transition before after) -> OccursIn step trace -> RunsControlWord word trace ->
+  (ordinal : Nat ** (ControlAt ordinal (transitionAction step) word, controlBeforeAt ordinal trace = before))
+locateControlOccurrence _ OccursHere (ControlNext {action} {word} _ _ label _) =
+  (0 ** (replace {p = \a => ControlAt 0 a (action :: word)} (sym label) ControlAtHere, Refl))
+locateControlOccurrence step (OccursLater later) (ControlNext _ _ _ labels) =
+  case locateControlOccurrence step later labels of
+    (ordinal ** (site, read)) => (S ordinal ** (ControlAtLater site, read))
+
+public export
+data ControlAdvanceCut : Nat -> Nat -> Type where
+  RootIterCut : ControlAdvanceCut 0 3
+  RootFinishCut : ControlAdvanceCut 0 5
+  ChildFinishCut : ControlAdvanceCut 2 8
+
+public export
+advanceOwnerAt : Nat -> List ControlAction -> Maybe Nat
+advanceOwnerAt _ [] = Nothing
+advanceOwnerAt Z (LAdvance actor :: _) = Just actor
+advanceOwnerAt Z (_ :: _) = Nothing
+advanceOwnerAt (S next) (_ :: tail) = advanceOwnerAt next tail
+
+private
+0 readAdvanceIndex : {actor, ordinal : Nat} -> {word : List ControlAction} ->
+  ControlAt ordinal (LAdvance actor) word -> advanceOwnerAt ordinal word = Just actor
+readAdvanceIndex ControlAtHere = Refl
+readAdvanceIndex (ControlAtLater later) = readAdvanceIndex later
+
+private
+0 inferControlCut : (actor, ordinal : Nat) -> advanceOwnerAt ordinal (controlWord False) = Just actor -> ControlAdvanceCut actor ordinal
+inferControlCut _ Z seen = void (nothingIsNotJust seen)
+inferControlCut _ (S Z) seen = void (nothingIsNotJust seen)
+inferControlCut _ (S (S Z)) seen = void (nothingIsNotJust seen)
+inferControlCut _ (S (S (S Z))) seen = replace {p = \n => ControlAdvanceCut n 3} (justInjective seen) RootIterCut
+inferControlCut _ (S (S (S (S Z)))) seen = void (nothingIsNotJust seen)
+inferControlCut _ (S (S (S (S (S Z))))) seen = replace {p = \n => ControlAdvanceCut n 5} (justInjective seen) RootFinishCut
+inferControlCut _ (S (S (S (S (S (S Z)))))) seen = void (nothingIsNotJust seen)
+inferControlCut _ (S (S (S (S (S (S (S Z))))))) seen = void (nothingIsNotJust seen)
+inferControlCut _ (S (S (S (S (S (S (S (S Z)))))))) seen = replace {p = \n => ControlAdvanceCut n 8} (justInjective seen) ChildFinishCut
+inferControlCut _ (S (S (S (S (S (S (S (S (S more))))))))) seen = void (nothingIsNotJust seen)
+
+export
+0 advanceCutAt : (crossed : Bool) -> {actor, ordinal : Nat} ->
+  ControlAt ordinal (LAdvance actor) (controlWord crossed) -> ControlAdvanceCut actor ordinal
+advanceCutAt False {actor} {ordinal} at = inferControlCut actor ordinal (readAdvanceIndex at)
+advanceCutAt True {actor} {ordinal} at = inferControlCut actor ordinal (trans same (readAdvanceIndex at))
+  where
+    0 same : advanceOwnerAt ordinal (controlWord False) = advanceOwnerAt ordinal (controlWord True)
+    same = eraseCrossing ordinal
+      where
+        0 eraseCrossing : (i : Nat) -> advanceOwnerAt i (controlWord False) = advanceOwnerAt i (controlWord True)
+        eraseCrossing Z = Refl
+        eraseCrossing (S Z) = Refl
+        eraseCrossing (S (S Z)) = Refl
+        eraseCrossing (S (S (S Z))) = Refl
+        eraseCrossing (S (S (S (S Z)))) = Refl
+        eraseCrossing (S (S (S (S (S Z))))) = Refl
+        eraseCrossing (S (S (S (S (S (S Z)))))) = Refl
+        eraseCrossing (S (S (S (S (S (S (S Z))))))) = Refl
+        eraseCrossing (S (S (S (S (S (S (S (S Z)))))))) = Refl
+        eraseCrossing (S (S (S (S (S (S (S (S (S more))))))))) = Refl
+public export
+0 advanceFiberAt : (crossed : Bool) -> {actor, ordinal : Nat} -> ControlAdvanceCut actor ordinal -> Fiber Nat Void (const Unit) Bool Void
+advanceFiberAt crossed RootIterCut = MkFiber rootControl Root False emptyOwned
+  (Reloading (componentProgram rootControl) id EmptyView)
+advanceFiberAt crossed RootFinishCut = MkFiber rootControl Root False (restrictOwnedPreservingOrder @{noKeys} emptySpec emptyContext)
+  (Reloading [worldStep (Just 1) id idTwice] (pushLocalUndo @{noKeys} emptySpec id (changeWorld id)) EmptyView)
+advanceFiberAt crossed ChildFinishCut = childFibre crossed
+  where
+    0 childFibre : Bool -> Fiber Nat Void (const Unit) Bool Void
+    childFibre False = MkFiber childIdentity (ChildOf 0) False emptyOwned
+      (Reloading (componentProgram childIdentity) id EmptyView)
+    childFibre True = MkFiber childToggle (ChildOf 0) False emptyOwned
+      (Reloading (componentProgram childToggle) id EmptyView)
+
+export
+0 controlAdvanceReadback : (crossed : Bool) -> {actor, ordinal : Nat} -> (cut : ControlAdvanceCut actor ordinal) ->
+  lookupFiber @{controlNames} actor (registry (controlBeforeAt ordinal (certifiedTrace (controlExecution crossed)))) = Just (advanceFiberAt crossed cut)
+controlAdvanceReadback False RootIterCut = Refl
+controlAdvanceReadback True RootIterCut = Refl
+controlAdvanceReadback False RootFinishCut = Refl
+controlAdvanceReadback True RootFinishCut = Refl
+controlAdvanceReadback False ChildFinishCut = Refl
+controlAdvanceReadback True ChildFinishCut = Refl
+
+export
+0 inspectControlAdvance : (crossed : Bool) -> (ne : DecEq Nat) -> (ke : DecEq Void) ->
+  {before, after : ControlState} -> (actor : Nat) -> (tag : RuleTag) ->
+  (0 checked : checkedApplyAction @{ne} @{ke} (LAdvance actor) before = Just (tag, after)) ->
+  OccursIn (Fired {before} {afterState = after} ne ke (LAdvance actor) tag checked)
+    (certifiedTrace (controlExecution crossed)) ->
+  (ordinal : Nat ** cut : ControlAdvanceCut actor ordinal **
+    lookupFiber @{ne} actor (registry before) = Just (advanceFiberAt crossed cut))
+inspectControlAdvance crossed ne ke {before} {after} actor tag checked occurs =
+  case locateControlOccurrence (Fired {before} {afterState = after} ne ke (LAdvance actor) tag checked)
+    occurs (controlLabels crossed) of
+    (ordinal ** (site, located)) =>
+      cutReadback ordinal located (advanceCutAt crossed site)
+  where
+    0 cutReadback : (ordinal : Nat) ->
+      controlBeforeAt ordinal (certifiedTrace (controlExecution crossed)) = before ->
+      (cut : ControlAdvanceCut actor ordinal) -> (i : Nat ** c : ControlAdvanceCut actor i **
+        lookupFiber @{ne} actor (registry before) = Just (advanceFiberAt crossed c))
+    cutReadback ordinal located cut = (ordinal ** cut **
+      trans (lookupFiberDecEqCoherent ne controlNames actor (registry before))
+        (trans (cong (\state => lookupFiber @{controlNames} actor (registry state)) (sym located))
+          (controlAdvanceReadback crossed cut)))
+
+
+export
+0 alignControlWord : {first, last : ControlState} -> {word : List ControlAction} ->
+  {trace : Transitions first last} -> RunsControlWord word trace ->
+  AlignedTransitions Nat Void Bool Void (const Unit) controlNames noKeys trace
+alignControlWord ControlEnd = AlignedEnd
+alignControlWord (ControlNext _ rest _ labels @{AlignedStep action tag checked _ AlignedEnd}) =
+  AlignedStep action tag checked rest (alignControlWord labels)
+
+private
+0 asCanonicalWord : {first, last : ControlState} -> {word : List ControlAction} ->
+  {trace : Transitions first last} -> RunsControlWord word trace -> CanonicalWord controlNames noKeys word trace
+asCanonicalWord ControlEnd = WordEnd
+asCanonicalWord (ControlNext {word} _ rest label labels @{AlignedStep actual tag checked _ AlignedEnd}) =
+  replace {p = \a => CanonicalWord controlNames noKeys (a :: word) (MoreTransitions (Fired controlNames noKeys actual tag checked) rest)}
+    label (WordStep actual tag checked rest (asCanonicalWord labels))
+
+private
+0 controlNeverRecovers : (crossed : Bool) -> wordNeverRecovers (asCanonicalWord (controlLabels crossed)) = True
+controlNeverRecovers False = Refl
+controlNeverRecovers True = Refl
+
+public export
+controlLeafCatalog : (tag : Nat) -> Maybe (component : Component Void (const Unit) Bool Void **
+  (dependencies (componentDependencies component) = [], untaggedProgram (componentProgram component) = True))
+controlLeafCatalog Z = Just (childToggle ** (Refl, Refl))
+controlLeafCatalog (S Z) = Just (childIdentity ** (Refl, Refl))
+controlLeafCatalog (S (S _)) = Nothing
+
+public export
+controlProtocol : RegistrationProtocol Void (const Unit) Bool Void
+controlProtocol = leafRegistrationProtocol controlLeafCatalog
+
+private
+0 readInitialYield : (crossed : Bool) ->
+  lookupFiber @{controlNames} 0 (registry (controlBeforeAt 2 (certifiedTrace (controlExecution crossed)))) = Just (advanceFiberAt crossed RootIterCut)
+readInitialYield False = Refl
+readInitialYield True = Refl
+
+private
+0 readFinalYield : (crossed : Bool) ->
+  lookupFiber @{controlNames} 0 (registry (controlBeforeAt 4 (certifiedTrace (controlExecution crossed)))) = Just (advanceFiberAt crossed RootFinishCut)
+readFinalYield False = Refl
+readFinalYield True = Refl
+
+public export
+controlActionAt : Nat -> List ControlAction -> Maybe ControlAction
+controlActionAt _ [] = Nothing
+controlActionAt Z (head :: _) = Just head
+controlActionAt (S next) (_ :: tail) = controlActionAt next tail
+
+private
+0 observeControlAt : {action : ControlAction} -> {ordinal : Nat} -> {word : List ControlAction} ->
+  ControlAt ordinal action word -> controlActionAt ordinal word = Just action
+observeControlAt ControlAtHere = Refl
+observeControlAt (ControlAtLater later) = observeControlAt later
+
+private
+0 licenseObservedControl : (crossed : Bool) -> (ordinal : Nat) -> Maybe ControlAction -> Type
+licenseObservedControl crossed ordinal Nothing = Unit
+licenseObservedControl crossed ordinal (Just action) = RegistrationStepProvenance controlProtocol controlNames action
+  (controlBeforeAt ordinal (certifiedTrace (controlExecution crossed)))
+
+private
+0 controlLicensesAt : (crossed : Bool) -> (ordinal : Nat) ->
+  licenseObservedControl crossed ordinal (controlActionAt ordinal (controlWord crossed))
+controlLicensesAt crossed Z = (0 ** Refl)
+controlLicensesAt crossed 1 = ()
+controlLicensesAt crossed 2 = MkParentRegistrationYield (advanceFiberAt crossed RootIterCut) (readInitialYield crossed)
+  (worldStep (Just 0) id idTwice) [worldStep (Just 1) id idTwice] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
+controlLicensesAt crossed 3 = ()
+controlLicensesAt crossed 4 = MkParentRegistrationYield (advanceFiberAt crossed RootFinishCut) (readFinalYield crossed)
+  (worldStep (Just 1) id idTwice) [] (pushLocalUndo @{noKeys} emptySpec id (changeWorld id)) EmptyView
+  Refl (There Here) 0 1 Refl Refl 1 Refl Refl
+controlLicensesAt crossed 5 = ()
+controlLicensesAt crossed 6 = ()
+controlLicensesAt crossed 7 = ()
+controlLicensesAt crossed 8 = ()
+controlLicensesAt crossed (S (S (S (S (S (S (S (S (S _))))))))) = ()
+
+private
+0 controlLicenseAtOccurrence : (crossed : Bool) -> {before, after : ControlState} ->
+  (step : Transition before after) -> OccursIn step (certifiedTrace (controlExecution crossed)) ->
+  RegistrationStepProvenance controlProtocol controlNames (transitionAction step) before
+controlLicenseAtOccurrence crossed step occurs = case locateControlOccurrence step occurs (controlLabels crossed) of
+  (ordinal ** (site, located)) => observe ordinal site located
+  where
+    0 observe : (ordinal : Nat) -> ControlAt ordinal (transitionAction step) (controlWord crossed) ->
+      controlBeforeAt ordinal (certifiedTrace (controlExecution crossed)) = before ->
+      RegistrationStepProvenance controlProtocol controlNames (transitionAction step) before
+    observe ordinal site located = replace
+      {p = RegistrationStepProvenance controlProtocol controlNames (transitionAction step)} located
+      (replace {p = licenseObservedControl crossed ordinal} (observeControlAt site) (controlLicensesAt crossed ordinal))
+
+export
+0 controlDiscipline : (crossed : Bool) ->
+  RegistrationDiscipline controlProtocol controlNames (certifiedTrace (controlExecution crossed))
+controlDiscipline crossed = wordDiscipline controlProtocol (asCanonicalWord (controlLabels crossed))
+  (licensesByOccurrence controlProtocol (asCanonicalWord (controlLabels crossed)) (controlLicenseAtOccurrence crossed))
+  (controlNeverRecovers crossed)
+
+
+private
+0 controlNoUnloadLabels : (crossed : Bool) -> allRecursive isNotUnload (controlWord crossed) = True
+controlNoUnloadLabels False = Refl
+controlNoUnloadLabels True = Refl
+
+export
+0 controlNoUnload : (crossed : Bool) -> (actor : Nat) -> NoParentUnload actor (certifiedTrace (controlExecution crossed))
+controlNoUnload crossed actor = neverUnload {first = controlStart} {last = certifiedFinal (controlExecution crossed)}
+  {trace = certifiedTrace (controlExecution crossed)} {word = controlWord crossed} actor
+  (controlLabels crossed) (controlNoUnloadLabels crossed)

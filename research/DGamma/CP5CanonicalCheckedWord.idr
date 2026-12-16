@@ -130,3 +130,16 @@ wordDiscipline {name} {key} {world} {error} {value} {first} {nameEq} {keyEq} pro
     addRetirement (LDivert _) x = x
     addRetirement (LLeave _) x = x
     addRetirement (LUnload _) x = x
+
+export
+0 licensesByOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> {tape : Transitions first end} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actions : List (Action name key value world error)} ->
+  (protocol : RegistrationProtocol key value world error) -> (evidence : CanonicalWord nameEq keyEq actions tape) ->
+  ({before, after : SystemState name key value world error} -> (step : Transition before after) ->
+    OccursIn step tape -> RegistrationStepProvenance protocol nameEq (transitionAction step) before) ->
+  WordLicenses protocol evidence
+licensesByOccurrence protocol WordEnd _ = ()
+licensesByOccurrence {nameEq} {keyEq} protocol (WordStep action tag checked rest evidence) license =
+  (license (Fired nameEq keyEq action tag checked) OccursHere,
+   licensesByOccurrence protocol evidence (\step, later => license step (OccursLater later)))

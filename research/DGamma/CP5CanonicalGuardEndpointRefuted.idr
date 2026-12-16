@@ -68,8 +68,13 @@ guardPreservingEndpointRefuted candidate = case l3r33SameInputs of
         (independentLeft premises) (independentRight premises) inputs
 
 export
-0 nativeConfluenceRefuted : Not (confluenceTheorem Nat Void (const Unit) Unit Void)
-nativeConfluenceRefuted candidate = guardPreservingEndpointRefuted
-  (\nEq, kEq, p, initial, endL, endR, left, right, alignL, alignR, discL, discR, wf, empty, qL, qR, hL, hR, tL, tR, iL, iR, inputs =>
+0 nativeConfluenceImpliesEndpoint : {name, key, world, error : Type} -> {value : key -> Type} ->
+  confluenceTheorem name key value world error -> GuardPreservingEndpointGoal name key value world error
+nativeConfluenceImpliesEndpoint candidate =
+  \nEq, kEq, p, initial, endL, endR, left, right, alignL, alignR, discL, discR, wf, empty, qL, qR, hL, hR, tL, tR, iL, iR, inputs =>
     case candidate nEq kEq p initial endL endR left right alignL alignR discL discR wf empty qL qR hL hR tL tR iL iR inputs of
-      result => (finalRegistrationCorrespondence result ** finalEndpointsEquivalent result))
+      result => (finalRegistrationCorrespondence result ** finalEndpointsEquivalent result)
+
+export
+0 nativeConfluenceRefuted : Not (confluenceTheorem Nat Void (const Unit) Unit Void)
+nativeConfluenceRefuted candidate = guardPreservingEndpointRefuted (nativeConfluenceImpliesEndpoint candidate)
