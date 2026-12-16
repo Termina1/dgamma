@@ -16,7 +16,9 @@ import DGamma.CP5NativeEpisodeAlignment
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5L3R1ClassifiedBirth
+import DGamma.CP5L3R22LocateRetainedCut
 import DGamma.CP5L3R22MatchDomains
+import DGamma.CP5L3R22RetainedCut
 import DGamma.CP5L3R22PairedNativeScan
 import DGamma.CP5L3R22ProjectPairedScan
 import DGamma.CP5L3R23CurrentNativeFiber
@@ -26,6 +28,9 @@ import DGamma.CP5L3R25RetainedNotDiscarded
 import DGamma.CP5L3R26ClosingCutDiscardMember
 import DGamma.CP5L3R26DiscardAtCheckedSplit
 import DGamma.CP5L3R39ClassifyExactBirth
+import DGamma.CP5L3R39FrameRetainedBirthParent
+import DGamma.CP5L3R39MatchedBirthParentCoordinates
+import DGamma.CP5L3R41RootRetirementFromExternal
 import DGamma.CP5MatchedBirthMetadataSpike
 import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5RootBirthCoverageSpike
@@ -415,3 +420,11 @@ nativeOriginalGeneratedRetirement {name} {key} {world} {error} {value} {nameEq} 
       (replayAligned (nativeLeftReplay cap)) (replayInitialEmpty (nativeLeftReplay cap)) (nativeLeftUnique cap) actorL cellL foundL a (toLeft b))
     compare True False a b = absurd (nonretiredEndpointRejectsRetirement name key world error value nameEq keyEq right
       (replayAligned (nativeRightReplay cap)) (replayInitialEmpty (nativeRightReplay cap)) (nativeRightUnique cap) actorR cellR foundR b (toRight a))
+
+0 nativeRetainedEventName :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} ->
+  {initial, finalState : SystemState name key value world error} -> {trace : Transitions initial finalState} ->
+  {event : RegistrationEvent name key world error value} ->
+  L3R22RetainedCut nameEq trace event -> generationName (eventChildGeneration event) = eventChild event
+nativeRetainedEventName (MkL3R22RetainedCut _ (MkRegistrationIndexState _ _ _ _) _ _ _ _ _ _ indexed _) =
+  cong (generationName . eventChildGeneration) indexed
