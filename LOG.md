@@ -101,3 +101,4 @@ PROVED nativeTheorem73Part2LeafPrunedOriginals: directly returns renamed ≃ on 
 PROVED reductionPruningActorStamp: each physical prune action has the authentic current stamp in the same reduction history under native raw freshness; each selected original resident is physically pruned once, and absent names are never deleted.
 PROVED theorem73Confluence: the paper-facing Thm. 73(2) wrapper names its native premises and returns exact original effects and the actual Lemma-57 leaf-pruned controls at one Lemma-56 bijection.
 PROVED decideOccurrenceEarly: the actual checked evaluator decides exact early action/tag applicability; a failed check refutes every exact early edge at that cut (Lemma 71 and O-Insert guard).
+PROVED decideOccurrenceRoot: exact native source classification distinguishes external inserts, retires and removes from the generated-input projection by the current fiber parent (Def. 47, Thm. 73).
