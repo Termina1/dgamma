@@ -662,3 +662,13 @@ normalizeLicensedFromSource ne ke protocol {initial} empty edge rank label permi
   checkedChoiceFromOne roster sourceWord encodes
     (licensedCandidateAccepts ne ke protocol empty edge label permits sourceWord topo word totality quietEnd healthyEnd safe approved)
     (normalizeLicensedGuardChecked ne ke protocol initial empty edge rank label permits roster)
+
+||| Numeric rank followed by the fixed ID is a total tie-break on complete
+||| candidate words: two least accepted words on the same roster coincide.
+export
+0 leastCheckedIDsUnique : {rank : Nat -> Nat} -> {valid : List Nat -> Type} ->
+  {check : (ids : List Nat) -> Maybe (valid ids)} -> {attempts : List (List Nat)} ->
+  (left, right : LeastCheckedWord rank valid check attempts) -> selectedWord left = selectedWord right
+leastCheckedIDsUnique left right = lexUnique
+  (preferredAmongChecked left (selectedWord right) (enumerated right) (actuallyChecked right))
+  (preferredAmongChecked right (selectedWord left) (enumerated left) (actuallyChecked left))

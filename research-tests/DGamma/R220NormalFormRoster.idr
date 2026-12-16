@@ -10,6 +10,7 @@ import DGamma.CP5CanonicalRetainedInputs
 import DGamma.CP5CanonicalRootProjection
 import DGamma.CP5L3R13ControlHead
 import DGamma.CP5L3R13ControlRoster
+import DGamma.CP5L3R65ActiveRow
 import DGamma.CP5O20ChronologyPairingSpike
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5GeneratedOrchestrationMatched
@@ -125,6 +126,32 @@ private
 inReference n found = replace {p = \rho => NativeSubword pairBA (activationWord (renameForward rho n) (componentProgram r174ProvisionParent))}
   (sym pairEndpointNamesIdentity) found
 
+private
+0 exactActiveRow : (end : PairState) -> (n : Nat) ->
+  lookupFiber @{pairNames} n (registry end) = Just
+    (setFiberRuntime (freshFiber r174ProvisionParent Root)
+      (restrictOwnedPreservingOrder @{pairKeys} toyEmptySpec emptyContext)
+      (Active (pushLocalUndo @{pairKeys} toyEmptySpec id id) EmptyView)) ->
+  (row : L3R65ActiveRow pairNames end n ** activeComponent row = r174ProvisionParent)
+exactActiveRow end n found =
+  (MkL3R65ActiveRow r174ProvisionParent Root False
+    (restrictOwnedPreservingOrder @{pairKeys} toyEmptySpec emptyContext)
+    (pushLocalUndo @{pairKeys} toyEmptySpec id id) EmptyView found ** Refl)
+
+private
+0 pairActualActivation : (n : Nat) -> NativeSubword pairAB (activationWord n (componentProgram r174ProvisionParent)) ->
+  NativeSubword pairBA (activationWord n (componentProgram r174ProvisionParent)) ->
+  (row : L3R65ActiveRow pairNames (r213PairCut 18) n ** activeComponent row = r174ProvisionParent) ->
+  (row : L3R65ActiveRow pairNames (fst r220BAPlan) n ** activeComponent row = r174ProvisionParent) ->
+  PairedSupportedActivation pairInputs n
+pairActualActivation n left right source peer = MkPairedSupportedActivation r174ProvisionParent left (inReference n right)
+  (fst source) (fst target) (snd source) (snd target)
+  where
+    0 target : (row : L3R65ActiveRow pairNames (fst r220BAPlan) (renameForward (currentNameBijection (endpointRenaming pairInputs)) n) **
+      activeComponent row = r174ProvisionParent)
+    target = replace {p = \actor => (row : L3R65ActiveRow pairNames (fst r220BAPlan) actor ** activeComponent row = r174ProvisionParent)}
+      (cong (\rho => renameForward rho n) (sym pairEndpointNamesIdentity)) peer
+
 ||| The two actual supported spines authenticate the same numbered lifecycle
 ||| slots: Begin/Finish of 4 and Begin/Finish of 0 on both tapes.
 public export
@@ -133,8 +160,9 @@ pairActivationRoster = MkPairedActivationRoster pairSupportCapital physical
   where
     0 physical : (n : Nat) -> Elem n (orderedSupportNames pairSupportCapital) -> PairedSupportedActivation pairInputs n
     physical n member = select
-      (MkPairedSupportedActivation r174ProvisionParent pick4AB (inReference 4 pick4BA))
-      (\only => select (MkPairedSupportedActivation r174ProvisionParent pick0AB (inReference 0 pick0BA))
+      (pairActualActivation 4 pick4AB pick4BA (exactActiveRow (r213PairCut 18) 4 Refl) (exactActiveRow (fst r220BAPlan) 4 Refl))
+      (\only => select
+        (pairActualActivation 0 pick0AB pick0BA (exactActiveRow (r213PairCut 18) 0 Refl) (exactActiveRow (fst r220BAPlan) 0 Refl))
         (\none => void (uninhabited none)) only) member
       where
         0 select : {head, actor : Nat} -> {tail : List Nat} -> PairedSupportedActivation pairInputs head ->
@@ -167,14 +195,71 @@ pairReferenceControls =
 
 ||| The scan depends on the actual current child generation at each control,
 ||| not on an assumed root/generated separation or an equality of positions.
-export
-0 pairSharedControls : l3r13ControlRoster pairNames 0 [] pairBA =
+private
+pairRawControls : List (Nat, Bool, RegistrationGeneration Nat)
+pairRawControls =
   [(4, False, MkRegistrationGeneration 1 3), (6, True, MkRegistrationGeneration 1 3),
    (12, False, MkRegistrationGeneration 5 11), (14, True, MkRegistrationGeneration 5 11)]
+
+export
+0 pairSharedControls : l3r13ControlRoster pairNames 0 [] pairBA = pairRawControls
 pairSharedControls = Refl
+
+private
+0 layout : {start, endL, endR : PairState} ->
+  {0 left : Transitions start endL} -> {0 right : Transitions start endR} ->
+  {inputs : SameOrchestrationModuloGenerated pairNames pairKeys left right} ->
+  (roster : CommonGuardRoster inputs) -> List PairSlot
+layout {right} {inputs} roster =
+  map (MkGuardSlot RootInputSlot 0) (rootProjection pairNames right) ++
+  map (controlEntry pairNames born referenceSupport)
+    (referenceControlRows (retainedControlWord pairNames (birthStamps born) id (l3r13ControlRoster pairNames 0 [] right))) ++
+  map (birthEntry pairNames referenceSupport) born ++
+  collectActivations support (rosterActivation (lifecycleSlots roster)) 0
+  where
+    0 born : List PairBirth
+    born = rightChronology (retainedBirthChronologies (orchestrationSlots roster))
+
+    0 support : List Nat
+    support = orderedSupportNames (rosterSupportOrder (lifecycleSlots roster))
+
+    0 referenceSupport : List Nat
+    referenceSupport = map (renameForward (currentNameBijection (endpointRenaming inputs))) support
+
+private
+0 rosterLayout : {start, endL, endR : PairState} ->
+  {0 left : Transitions start endL} -> {0 right : Transitions start endR} ->
+  {inputs : SameOrchestrationModuloGenerated pairNames pairKeys left right} ->
+  (roster : CommonGuardRoster inputs) -> commonGuardSlots pairNames roster = layout roster
+rosterLayout (MkCommonGuardRoster _ _) = Refl
+
+private
+pairActivationPart : List PairSlot
+pairActivationPart = [MkGuardSlot (ActivationSlot 0) 1 (LBegin 4), MkGuardSlot (ActivationSlot 0) 1 (LAdvance 4),
+  MkGuardSlot (ActivationSlot 1) 2 (LBegin 0), MkGuardSlot (ActivationSlot 1) 2 (LAdvance 0)]
+
+private
+0 pairActivationLayout : collectActivations [4, 0] (rosterActivation pairActivationRoster) 0 = pairActivationPart
+pairActivationLayout = rewrite pairEndpointNamesIdentity in Refl
+
+||| Instantiate the finite layout only after abstracting the physical
+||| scans. No equality substitution unfolds the dependent original tapes.
+private
+0 instantiatedLayout : (roots : List PairAction) -> (born : List PairBirth) -> (reference : List Nat) ->
+  (controls : List (Nat, Bool, RegistrationGeneration Nat)) -> (activations : List PairSlot) ->
+  roots = map slotAction (take 8 pairNormalSlots) -> born = pairRightBirths -> reference = [4,0] ->
+  controls = pairRawControls -> activations = pairActivationPart ->
+  map (MkGuardSlot RootInputSlot 0) roots ++
+    map (controlEntry pairNames born reference) (referenceControlRows (retainedControlWord pairNames (birthStamps born) id controls)) ++
+    map (birthEntry pairNames reference) born ++ activations = pairNormalSlots
+instantiatedLayout _ _ _ _ _ Refl Refl Refl Refl Refl = Refl
 
 ||| The explicit IDs used by the priority proof are exactly the authentic
 ||| roster's numbering, including support ranks and both birth ordinals.
 export
 0 pairSharedAlphabet : commonGuardSlots pairNames pairSharedRoster = pairNormalSlots
-pairSharedAlphabet = rewrite pairSharedBirths in rewrite pairEndpointNamesIdentity in Refl
+pairSharedAlphabet = trans (rosterLayout pairSharedRoster)
+  (instantiatedLayout (rootProjection pairNames pairBA) (rightChronology (retainedBirthChronologies (orchestrationSlots pairSharedRoster)))
+    (map (renameForward (currentNameBijection (endpointRenaming pairInputs))) [4,0])
+    (l3r13ControlRoster pairNames 0 [] pairBA) (collectActivations [4,0] (rosterActivation pairActivationRoster) 0)
+    Refl pairSharedBirths (rewrite pairEndpointNamesIdentity in Refl) pairSharedControls pairActivationLayout)

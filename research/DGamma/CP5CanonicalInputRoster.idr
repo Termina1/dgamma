@@ -68,25 +68,25 @@ splitHead {name} {key} {world} {error} {value} ne site live cut action = inspect
     inspect (LLeave _) = Left Refl
     inspect (LUnload _) = Left Refl
 
-private
+public export
 data ByOrdinal : {a : Type} -> (at : a -> Nat) -> (floor : Nat) -> List a -> Type where
   NoOrdinals : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> ByOrdinal at floor []
   NextOrdinal : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {head : a} -> {tail : List a} ->
     LTE floor (at head) -> ByOrdinal at (S (at head)) tail -> ByOrdinal at floor (head :: tail)
 
-private
+export
 0 weakenFloor : {a : Type} -> {at : a -> Nat} -> {floor, higher : Nat} -> {rows : List a} ->
   LTE floor higher -> ByOrdinal at higher rows -> ByOrdinal at floor rows
 weakenFloor _ NoOrdinals = NoOrdinals
 weakenFloor lower (NextOrdinal bound rest) = NextOrdinal (transitive lower bound) rest
 
-private
+export
 0 ordinalBound : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {rows : List a} -> {row : a} ->
   ByOrdinal at floor rows -> Elem row rows -> LTE floor (at row)
 ordinalBound (NextOrdinal here _) Here = here
 ordinalBound (NextOrdinal here rest) (There later) = transitive (lteSuccRight here) (ordinalBound rest later)
 
-private
+export
 0 scannedOrdinals : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (site : Nat) -> (live : GenerationEnvironment name) ->
   {first, end : SystemState name key value world error} -> (tape : Transitions first end) ->
@@ -126,7 +126,7 @@ afterHeadInTail _ (There there) = there
 
 ||| An increasing bilateral occurrence match must match by projection
 ||| position. No equality on rows (or proof irrelevance of locations) is used.
-private
+export
 0 orderedPairing : {a, b : Type} -> {atL : a -> Nat} -> {atR : b -> Nat} ->
   {xs : List a} -> {ys : List b} -> {floorL, floorR : Nat} ->
   (peer : a -> b -> Type) ->
@@ -159,7 +159,7 @@ orderedPairing {a} {b} {atL} {atR} peer along back (NextOrdinal {head = x} {tail
     tailBackward head to = case g (There to) of
       (from ** (member, related)) => (from ** (afterHeadInTail {at = atL} (back head related (ordinalBound rs to)) member, related))
 
-private
+export
 0 ordinalIdentifiesRow : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {rows : List a} -> {x, y : a} ->
   ByOrdinal at floor rows -> Elem x rows -> Elem y rows -> at x = at y -> x = y
 ordinalIdentifiesRow (NextOrdinal _ _) Here Here same = Refl

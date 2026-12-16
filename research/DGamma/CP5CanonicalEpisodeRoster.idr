@@ -159,6 +159,10 @@ record PairedSupportedActivation {name, key, world, error : Type} {value : key -
   0 leftPhysicalActivation : NativeSubword left (activationWord actor (componentProgram activationComponent))
   0 rightPhysicalActivation : NativeSubword right (activationWord
     (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (componentProgram activationComponent))
+  0 leftActivationRow : L3R65ActiveRow ne endL actor
+  0 rightActivationRow : L3R65ActiveRow ne endR (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+  0 leftActivationComponent : activeComponent leftActivationRow = activationComponent
+  0 rightActivationComponent : activeComponent rightActivationRow = activationComponent
 
 ||| Native Part (2)'s bilateral Active lookup provides the actual Part (1)
 ||| lifecycle slots. Use the same literal program on both sides, never a
@@ -181,7 +185,9 @@ pairedSupportedActivation {ne} {endL} inputs cap actor supported =
           L3R48OriginalUndoPair inputs actor (activeComponent row) (activeParent row) (activeBit row) (activeTable row) (activeUndo row) (activeView row) ->
           PairedSupportedActivation inputs actor
         pack row paired = MkPairedSupportedActivation (activeComponent row)
-          (actualActivationSubword (leftOriginalUndo paired)) (actualActivationSubword (rightOriginalUndo paired))
+          (actualActivationSubword (leftOriginalUndo paired)) (actualActivationSubword (rightOriginalUndo paired)) row
+          (MkL3R65ActiveRow (activeComponent row) (peerUndoParent paired) (peerUndoBit paired) (peerUndoTable paired)
+            (peerStoredUndo paired) (peerUndoView paired) (originalUndoLookup (rightOriginalUndo paired))) Refl Refl
 
 public export
 record PairedActivationRoster {name, key, world, error : Type} {value : key -> Type}
