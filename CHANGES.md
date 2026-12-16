@@ -1,1 +1,2 @@
 # CHANGES.md — statement changes, one line each: what, why, paper reference
+- O21 and its CrossTrace call now require matching component and renamed parent at exact pairs of withdrawn births whose present original entries are not both childless: R15 refutes the old fixed-map bridge, and the repair enforces the registration-tree correspondence of Thm. 73(2), lines 2351–2361, under Lemmas 56–57 (1764–1793).
