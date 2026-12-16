@@ -10,6 +10,7 @@ import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5CanonicalOccurrenceRoster
+import DGamma.CP5CanonicalSelectedMetadata
 import DGamma.R174O17ProvisionCollisionCandidate
 import DGamma.Metatheory
 import DGamma.R174O17ProvisionProtocol
@@ -115,3 +116,41 @@ export
 0 pairCheckedSelection : (best : PairLeast) -> selectedWord best = pairNormalIDs -> PairSelected
 pairCheckedSelection best exact = MkSelectedFromGuardSlots best
   (checkedRootOrder (selectedWord best) exact) (checkedControlCover (selectedWord best) exact)
+
+public export
+0 pairExplicitExecution : CertifiedActionTrace Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys (r213PairCut 0)
+pairExplicitExecution = wordExecution (checkedWordRun (nativeGuardWord pairConcreteWitness))
+
+private
+0 witnessExecution : {word : List Nat} -> PairLicensed word ->
+  CertifiedActionTrace Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys (r213PairCut 0)
+witnessExecution picked = wordExecution (checkedWordRun (nativeGuardWord picked))
+
+private
+0 ignoreIdIndex : {actual, expected : List Nat} -> (equal : actual = expected) -> (witness : PairLicensed actual) ->
+  witnessExecution witness = witnessExecution (replace {p = PairLicensed} equal witness)
+ignoreIdIndex Refl _ = Refl
+
+export
+0 pairSelectionExecution : (best : PairLeast) -> (exact : selectedWord best = pairNormalIDs) ->
+  replace {p = PairLicensed} exact (selectedWitness best) = pairConcreteWitness ->
+  selectedNativeTape (pairCheckedSelection best exact) = pairExplicitExecution
+pairSelectionExecution best exact same = trans (ignoreIdIndex exact (selectedWitness best)) (cong witnessExecution same)
+
+export
+0 pairSelectionIDs : (best : PairLeast) -> (exact : selectedWord best = pairNormalIDs) ->
+  selectedWord (selectedFromSlots (pairCheckedSelection best exact)) = pairNormalIDs
+pairSelectionIDs best exact = exact
+
+||| Make the already-certified winning word available directly to the
+||| general native sealer; no unfolding of the large least-word type needed.
+export
+0 licensedPairCommonSelection : CommonCheckedWord pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) pairNormalSlots
+licensedPairCommonSelection = withAuditedChoice {rank = pairRank} {valid = PairLicensed} {check = pairCheck pairConcretePermit}
+  {attempts = allOccurrenceOrders pairNormalDomain} {word = pairNormalIDs} {witness = pairConcreteWitness}
+  pairConcreteLeast choose
+  where
+    0 choose : (best : PairLeast) -> (exact : selectedWord best = pairNormalIDs) ->
+      replace {p = PairLicensed} exact (selectedWitness best) = pairConcreteWitness ->
+      CommonCheckedWord pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) pairNormalSlots
+    choose best exact _ = CommonNonemptyWord {empty = Refl} {catalogue = pairSlotCatalogue} (pairCheckedSelection best exact)

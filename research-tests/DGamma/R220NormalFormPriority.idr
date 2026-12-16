@@ -250,3 +250,15 @@ export
     replace {p = valid} exact (selectedWitness best) = witness)
 keepAuditedWitness _ witness (MkLeastCheckedWord word _ occurs accepted least ** Refl) =
   (MkLeastCheckedWord word witness occurs accepted least ** Refl ** Refl)
+
+||| Eliminate the dependent certificate while the search domain is abstract;
+||| a closed case expression may elaborate the full permutation list.
+export
+0 withAuditedChoice : {rank : Nat -> Nat} -> {valid : List Nat -> Type} ->
+  {check : (ids : List Nat) -> Maybe (valid ids)} -> {attempts : List (List Nat)} -> {word : List Nat} ->
+  {witness : valid word} -> {result : Type} ->
+  (best : LeastCheckedWord rank valid check attempts ** exact : selectedWord best = word **
+    replace {p = valid} exact (selectedWitness best) = witness) ->
+  ((best : LeastCheckedWord rank valid check attempts) -> (exact : selectedWord best = word) ->
+    replace {p = valid} exact (selectedWitness best) = witness -> result) -> result
+withAuditedChoice (best ** exact ** same) use = use best exact same
