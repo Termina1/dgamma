@@ -133,7 +133,7 @@ projectedLicensedChecksAgree ne ke protocol initial emptyL emptyR decodeL decode
         (map labelR (map decodeR word)) (readWordCatalog {protocol} labelR permitsR (map decodeR word))) (sameEqualityProof emptyL emptyR))
         (sym (licensedCheckProjects ne ke protocol initial emptyR edgeR labelR permitsR (map decodeR word)))))
 
-export
+private
 0 readStableSlot : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} ->
@@ -372,6 +372,17 @@ record DeterministicNativeNormalForm {name, key, world, error : Type} {value : k
      allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate normalForm)))) =
      allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate other)))))
 
+public export
+0 certifyProjectedNormalForm : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {slots : List (GuardSlot name key world error value)} -> {keys : List (List Nat)} ->
+  StableNativeCommonCandidate ne ke protocol initial slots keys -> DeterministicNativeNormalForm ne ke protocol initial slots keys
+certifyProjectedNormalForm ne ke protocol initial computed = MkDeterministicNativeNormalForm computed (\other, fixed =>
+  (nativeStableNormalFormFromSameProjections ne ke protocol initial computed other (sameSemanticKeyInventory fixed)
+    (sameInterpretedInputs fixed) (sameSemanticPrecedences fixed),
+   nativeStableNormalWordFromSameProjections ne ke protocol initial computed other (sameSemanticKeyInventory fixed)
+    (sameInterpretedInputs fixed) (sameSemanticPrecedences fixed)))
+
 ||| Repaired Part (1) with determinism at its semantic input projection.
 ||| It constructs the actual checked, independent closing-free tape and
 ||| carries the universal comparison against every other presentation of
@@ -388,8 +399,4 @@ export
     (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)))
 nativeTheorem73Part1Projected ne ke protocol initial left right inputs premises =
   case normalizeNativeStableCandidate ne ke protocol initial left right inputs premises of
-    (roster ** computed) => (roster ** MkDeterministicNativeNormalForm computed (\other, fixed =>
-      (nativeStableNormalFormFromSameProjections ne ke protocol initial computed other (sameSemanticKeyInventory fixed)
-        (sameInterpretedInputs fixed) (sameSemanticPrecedences fixed),
-       nativeStableNormalWordFromSameProjections ne ke protocol initial computed other (sameSemanticKeyInventory fixed)
-        (sameInterpretedInputs fixed) (sameSemanticPrecedences fixed))))
+    (roster ** computed) => (roster ** certifyProjectedNormalForm ne ke protocol initial computed)

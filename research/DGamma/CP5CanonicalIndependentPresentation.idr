@@ -178,7 +178,9 @@ independentMinimumForKeyPermutation {name} {key} {world} {error} {value} {ne} {k
 ||| Unconditional native Part (1) with a separately sourced search.
 ||| Both reductions are computed. The left deck reads its own ranks, rooted
 ||| addresses, and occurrence copies, and is exhaustively searched against
-||| the fixed interpreted inputs. The accepted map is used in the proof of
+||| the fixed interpreted inputs. The result also compares against every
+||| presentation of those fixed cell and precedence projections. The accepted
+||| map is used in the proof of
 ||| equality, not in computing the left numeric priorities.
 export
 0 nativeTheorem73Part1BothPresentations : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -189,9 +191,9 @@ export
   (roster : CommonGuardRoster inputs **
     leftReduction : ClosingFreeReduction name key world error value protocol ne ke left **
     tapeMap : StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster)) **
-    selected : StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
+    selected : DeterministicNativeNormalForm ne ke protocol initial (commonGuardSlots ne roster)
       (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)) **
-    IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) selected)
+    IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) (normalForm selected))
 nativeTheorem73Part1BothPresentations {name} {key} {world} {error} {value} ne ke protocol initial left right inputs premises =
   prepare (commonGuardRoster ne ke protocol left right inputs premises)
     (deleteAllClosingEpisodesSpike ne ke protocol left (MkCanonicalizationPremises (nativeLeftReplay premises)))
@@ -202,9 +204,9 @@ nativeTheorem73Part1BothPresentations {name} {key} {world} {error} {value} ne ke
       ClosingFreeReduction name key world error value protocol ne ke right ->
       (roster : CommonGuardRoster inputs ** leftReduction : ClosingFreeReduction name key world error value protocol ne ke left **
         tapeMap : StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster)) **
-        selected : StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
+        selected : DeterministicNativeNormalForm ne ke protocol initial (commonGuardSlots ne roster)
           (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)) **
-        IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) selected)
+        IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) (normalForm selected))
     prepare roster reductionL reductionR =
       seal (nativeStableTapeRenaming ne ke left right inputs (retainedBirthChronologies (orchestrationSlots roster))
         (nativeLeftUnique premises) (nativeRightUnique premises))
@@ -222,10 +224,10 @@ nativeTheorem73Part1BothPresentations {name} {key} {world} {error} {value} ne ke
             (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster))) ->
           (roster : CommonGuardRoster inputs ** leftReduction : ClosingFreeReduction name key world error value protocol ne ke left **
             tapeMap : StableTapeRenaming inputs (retainedBirthChronologies (orchestrationSlots roster)) **
-            selected : StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
+            selected : DeterministicNativeNormalForm ne ke protocol initial (commonGuardSlots ne roster)
               (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)) **
-            IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) selected)
-        seal map plan = (roster ** reductionL ** map ** plan ** independentMinimumForKeyPermutation plan
+            IndependentDeckMinimum (projectedDeck (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) leftReduction)) (normalForm selected))
+        seal map plan = (roster ** reductionL ** map ** certifyProjectedNormalForm ne ke protocol initial plan ** independentMinimumForKeyPermutation plan
           (nativeReducedKeys ne left (leftChronology (retainedBirthChronologies (orchestrationSlots roster))) reductionL) (keyInventory map))
 
 ||| Equality covers the entire actually reached native action word, not just
