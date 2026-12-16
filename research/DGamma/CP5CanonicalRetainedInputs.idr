@@ -3,6 +3,7 @@ module DGamma.CP5CanonicalRetainedInputs
 import DGamma.Calculus
 import DGamma.CP3
 import DGamma.CP5CanonicalInputRoster
+import DGamma.CP5CanonicalControlSites
 import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R22LocateRetainedCut
 import DGamma.CP5L3R22IndexPrefix
@@ -30,7 +31,7 @@ birthStamps : {name, key, world, error : Type} -> {value : key -> Type} ->
   List (RegistrationEvent name key world error value) -> List (RegistrationGeneration name)
 birthStamps = map eventChildGeneration
 
-private
+export
 0 stampOccurs : {name, key, world, error : Type} -> {value : key -> Type} ->
   {events : List (RegistrationEvent name key world error value)} -> {event : RegistrationEvent name key world error value} ->
   Elem event events -> Elem (eventChildGeneration event) (birthStamps events)
@@ -325,3 +326,81 @@ retainedControlActionOccurs {name} {key} {world} {error} {value} ne trace stamps
   where
     0 actionAt : (Nat, Bool, RegistrationGeneration name) -> Type
     actionAt (_, remove, generation) = ActionOccurs (generatedOrchestrationAction name key world error value remove (generationName generation)) trace
+
+private
+tick : Bool -> Nat -> Nat
+tick True n = S n
+tick False n = n
+
+public export
+0 countControl : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
+  List (Bool, RegistrationGeneration name) -> Nat
+countControl ne kind stamp [] = Z
+countControl ne kind stamp ((seen, current) :: rest) =
+  tick (thisPacket ne kind stamp seen current) (countControl ne kind stamp rest)
+
+private
+0 countedInsertion : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
+  (row : (Bool, RegistrationGeneration name)) -> (rows : List (Bool, RegistrationGeneration name)) ->
+  countControl ne kind stamp (insertControl row rows) = countControl ne kind stamp (row :: rows)
+countedInsertion ne kind stamp (removal, generation) [] = Refl
+countedInsertion ne kind stamp (removal, generation) ((seen, current) :: tail) with (controlRank (removal, generation) <= controlRank (seen, current))
+  countedInsertion ne kind stamp (removal, generation) ((seen, current) :: tail) | True = Refl
+  countedInsertion ne kind stamp (removal, generation) ((seen, current) :: tail) | False =
+    swapCount (thisPacket ne kind stamp removal generation) Refl (thisPacket ne kind stamp seen current) Refl
+  where
+    0 swapCount : (atRow : Bool) -> thisPacket ne kind stamp removal generation = atRow ->
+      (atHead : Bool) -> thisPacket ne kind stamp seen current = atHead ->
+      countControl ne kind stamp ((seen, current) :: insertControl (removal, generation) tail) =
+      countControl ne kind stamp ((removal, generation) :: (seen, current) :: tail)
+    swapCount True addRow True addHead = rewrite countedInsertion ne kind stamp (removal, generation) tail in
+      rewrite addHead in rewrite addRow in Refl
+    swapCount True addRow False skipHead = rewrite countedInsertion ne kind stamp (removal, generation) tail in
+      rewrite skipHead in rewrite addRow in Refl
+    swapCount False skipRow True addHead = rewrite countedInsertion ne kind stamp (removal, generation) tail in
+      rewrite addHead in rewrite skipRow in Refl
+    swapCount False skipRow False skipHead = rewrite countedInsertion ne kind stamp (removal, generation) tail in
+      rewrite skipHead in rewrite skipRow in Refl
+
+||| Ranking controls by birth and kind never changes the multiplicity of a
+||| matched current generation's individual command kind.
+export
+0 referenceControlCount : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
+  (rows : List (Bool, RegistrationGeneration name)) ->
+  countControl ne kind stamp (referenceControlRows rows) = countControl ne kind stamp rows
+referenceControlCount ne kind stamp [] = Refl
+referenceControlCount ne kind stamp ((seen, current) :: rest) =
+  trans (countedInsertion ne kind stamp (seen, current) (referenceControlRows rest))
+    (cong (tick (thisPacket ne kind stamp seen current)) (referenceControlCount ne kind stamp rest))
+
+private
+0 retainedByMembership : {name : Type} -> (ne : DecEq name) -> (stamp : RegistrationGeneration name) ->
+  (roster : List (RegistrationGeneration name)) -> Elem stamp roster -> inStamps @{ne} stamp roster = True
+retainedByMembership ne stamp roster member with (isElem @{%search} stamp roster)
+  retainedByMembership ne stamp roster member | Yes _ = Refl
+  retainedByMembership ne stamp roster member | No absent = void (absent member)
+
+||| Filtering closing generations and then assigning deterministic control
+||| IDs preserves the exact number of scan sites of each retained kind/stamp.
+export
+0 retainedScanControlCount : {name : Type} -> (ne : DecEq name) -> (kind : Bool) -> (stamp : RegistrationGeneration name) ->
+  (roster : List (RegistrationGeneration name)) -> Elem stamp roster -> (rows : List (Nat, Bool, RegistrationGeneration name)) ->
+  countControl ne kind stamp (retainedControlWord ne roster id rows) = length (stampedControlPositions ne kind stamp rows)
+retainedScanControlCount ne kind stamp roster inRoster [] = Refl
+retainedScanControlCount {name} ne kind stamp roster inRoster ((site, observed, current) :: rest) =
+  caseMatch (thisPacket ne kind stamp observed current) Refl
+  where
+    0 caseMatch : (seen : Bool) -> thisPacket ne kind stamp observed current = seen ->
+      countControl ne kind stamp (retainedControlWord ne roster id ((site, observed, current) :: rest)) =
+      length (stampedControlPositions ne kind stamp ((site, observed, current) :: rest))
+    caseMatch True matched =
+      rewrite retainedByMembership ne current roster
+        (replace {p = \generation => Elem generation roster} (sym (cong snd (packetReflect ne kind observed stamp current matched))) inRoster) in
+      rewrite matched in cong S (retainedScanControlCount ne kind stamp roster inRoster rest)
+    caseMatch False other = chooseKept (inStamps @{ne} current roster) Refl
+      where
+        0 chooseKept : (kept : Bool) -> inStamps @{ne} current roster = kept ->
+          countControl ne kind stamp (retainedControlWord ne roster id ((site, observed, current) :: rest)) =
+          length (stampedControlPositions ne kind stamp ((site, observed, current) :: rest))
+        chooseKept False omitted = rewrite omitted in rewrite other in retainedScanControlCount ne kind stamp roster inRoster rest
+        chooseKept True kept = rewrite kept in rewrite other in retainedScanControlCount ne kind stamp roster inRoster rest

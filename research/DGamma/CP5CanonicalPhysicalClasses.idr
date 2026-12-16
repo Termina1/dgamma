@@ -117,14 +117,14 @@ notRootClassifies ne cut (LDivert _) _ exact = successorNotZero (cong fst exact)
 notRootClassifies ne cut (LLeave _) _ exact = successorNotZero (cong fst exact)
 notRootClassifies ne cut (LUnload _) _ exact = successorNotZero (cong fst exact)
 
-private
+export
 0 classIncluded : {name, a : Type} -> (ne : DecEq name) -> (classify : a -> DecodeClass name) ->
   (group : DecodeClass name) -> (item : a) -> classify item = group -> classMember (classEquality @{ne}) classify group item = True
 classIncluded ne classify group item same with (decEq @{classEquality @{ne}} (classify item) group)
   classIncluded ne classify group item same | Yes _ = Refl
   classIncluded ne classify group item same | No distinct = void (distinct same)
 
-private
+export
 0 classExcluded : {name, a : Type} -> (ne : DecEq name) -> (classify : a -> DecodeClass name) ->
   (group : DecodeClass name) -> (item : a) -> Not (classify item = group) -> classMember (classEquality @{ne}) classify group item = False
 classExcluded ne classify group item distinct with (decEq @{classEquality @{ne}} (classify item) group)
@@ -426,7 +426,7 @@ private
 prefixGeneratedBirth step (MkLocatedGeneratedRegistration before afterState history insert rest label exact) =
   MkLocatedGeneratedRegistration before afterState (MoreTransitions step history) insert rest label (cong (MoreTransitions step) exact)
 
-private
+export
 0 classIncludedReflects : {name, a : Type} -> (ne : DecEq name) -> (classify : a -> DecodeClass name) ->
   (group : DecodeClass name) -> (item : a) -> classMember (classEquality @{ne}) classify group item = True -> classify item = group
 classIncludedReflects ne classify group item flag with (decEq @{classEquality @{ne}} (classify item) group)

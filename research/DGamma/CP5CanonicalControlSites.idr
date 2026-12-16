@@ -21,7 +21,7 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-private
+public export
 sameActor : {name : Type} -> DecEq name -> name -> name -> Bool
 sameActor ne actor candidate = case decEq @{ne} actor candidate of
   Yes _ => True
@@ -47,14 +47,14 @@ sameActorReflect ne actor candidate flag with (decEq @{ne} actor candidate)
   sameActorReflect ne actor candidate flag | Yes same = sym same
   sameActorReflect ne actor candidate Refl | No _ impossible
 
-private
+export
 0 acceptsControlSelf : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (kind : Bool) -> (actor : name) ->
   matchesControl ne kind actor (generatedOrchestrationAction name key world error value kind actor) = True
 acceptsControlSelf ne False actor = sameActorTrue ne actor
 acceptsControlSelf ne True actor = sameActorTrue ne actor
 
-private
+export
 0 reflectsControl : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (kind : Bool) -> (actor : name) -> (action : Action name key value world error) ->
   matchesControl ne kind actor action = True -> action = generatedOrchestrationAction name key world error value kind actor
@@ -153,7 +153,7 @@ private
 packetDec : {name : Type} -> DecEq name => DecEq (Bool, RegistrationGeneration name)
 packetDec = %search
 
-private
+public export
 thisPacket : {name : Type} -> DecEq name -> Bool -> RegistrationGeneration name -> Bool -> RegistrationGeneration name -> Bool
 thisPacket ne kind stamp seen current = case decEq @{packetDec @{ne}} (seen, current) (kind, stamp) of
   Yes _ => True
@@ -174,7 +174,7 @@ packetHits ne kind stamp with (decEq @{packetDec @{ne}} (kind, stamp) (kind, sta
   packetHits ne kind stamp | Yes _ = Refl
   packetHits ne kind stamp | No no = void (no Refl)
 
-private
+export
 0 packetReflect : {name : Type} -> (ne : DecEq name) -> (kind, seen : Bool) -> (stamp, current : RegistrationGeneration name) ->
   thisPacket ne kind stamp seen current = True -> (seen, current) = (kind, stamp)
 packetReflect ne kind seen stamp current flag with (decEq @{packetDec @{ne}} (seen, current) (kind, stamp))

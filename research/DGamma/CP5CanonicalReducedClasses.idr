@@ -3,6 +3,11 @@ module DGamma.CP5CanonicalReducedClasses
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5CanonicalControlSites
+import DGamma.CP5CanonicalRetainedInputs
+import DGamma.CP5CanonicalReducedControls
+import DGamma.CP5CanonicalReducedControlClasses
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5CanonicalEpisodeRoster
 import DGamma.CP5CanonicalInterleavingDecode
 import DGamma.CP5CanonicalLifecycleDecode
@@ -12,6 +17,7 @@ import DGamma.CP5CanonicalRootProjection
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
+import DGamma.CP5L3R13ControlRoster
 import DGamma.CP5L3R13EndpointActiveSame
 import DGamma.CP5L3R65ActiveRow
 import DGamma.CP5L3R47ActiveAtLookup
@@ -19,6 +25,8 @@ import DGamma.CP5O20GlobalActivationHistorySpike
 import DGamma.CP5UniqueRawNameDeletion
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
+import Data.List
+
 import Data.List.Elem
 import Decidable.Equality
 
@@ -121,3 +129,72 @@ reducedActiveClassWord ne ke protocol reduction actor active = case reductionAct
               (l3r47ActiveAtLookup ne (reducedFinal reduction) actor (MkFiber component parent bit table (Active undo view)) found)))
           component parent bit table undo view found)
           (cong (\chosen => activationWord actor (componentProgram chosen)) same)))
+
+||| The canonical reference control alphabet and the actual reduced stream
+||| have the same multiplicity of each retained generation's control kind.
+||| No physical generated-control order is used to calculate the IDs.
+export
+0 reducedRetainedControlCount : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, end : SystemState name key value world error} -> (source : Transitions initial end) ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex source index events ->
+  (capital : ReplayInvariantBundle name key world error value protocol ne ke source) ->
+  (reduction : ClosingFreeReduction name key world error value protocol ne ke source) ->
+  UniqueRawNameInsertions name key world error value ne ke source ->
+  (event : RegistrationEvent name key world error value) -> Elem event events -> (kind : Bool) ->
+  length (nativeControlPositions ne kind (eventChild event) (reducedTrace reduction)) =
+  countControl ne kind (eventChildGeneration event)
+    (referenceControlRows (retainedControlWord ne (birthStamps events) id (l3r13ControlRoster ne 0 [] source)))
+reducedRetainedControlCount ne ke protocol source {events} scanned capital reduction unique event member kind =
+  case retainedInputSurvivesReduction scanned reduction event member of
+    (birth ** originalStamp) =>
+      trans (nativeControlMultiplicity ne kind (eventChild event) (reducedTrace reduction))
+        (trans (cong (kindMultiplicity kind) (sym (retainedControlsSurviveReduction ne ke protocol reduction unique (eventChild event) birth)))
+          (trans (sym (nativeControlMultiplicity ne kind (eventChild event) source))
+            (trans (cong length (knownChildControlSites ne ke source (replayAligned capital) (replayInitialEmpty capital) unique
+              kind (eventChild event) (canonicalToOriginal (cumulativeRegistrationAccounting reduction) birth)))
+              (trans (cong (\stamp => length (stampedControlPositions ne kind stamp (l3r13ControlRoster ne 0 [] source))) originalStamp)
+                (trans (sym (retainedScanControlCount ne kind (eventChildGeneration event) (birthStamps events)
+                    (stampOccurs member) (l3r13ControlRoster ne 0 [] source)))
+                  (sym (referenceControlCount ne kind (eventChildGeneration event)
+                    (retainedControlWord ne (birthStamps events) id (l3r13ControlRoster ne 0 [] source)))))))))
+
+export
+0 reducedRetainedControlClass : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, end : SystemState name key value world error} -> (source : Transitions initial end) ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex source index events ->
+  (capital : ReplayInvariantBundle name key world error value protocol ne ke source) ->
+  (reduction : ClosingFreeReduction name key world error value protocol ne ke source) ->
+  UniqueRawNameInsertions name key world error value ne ke source ->
+  (event : RegistrationEvent name key world error value) -> Elem event events -> (kind : Bool) ->
+  classWord (classEquality @{ne}) fst (controlClass kind (eventChild event)) (classedNativeWord ne (reducedTrace reduction)) =
+  replicate (countControl ne kind (eventChildGeneration event)
+      (referenceControlRows (retainedControlWord ne (birthStamps events) id (l3r13ControlRoster ne 0 [] source))))
+    (controlClass kind (eventChild event), generatedOrchestrationAction name key world error value kind (eventChild event))
+reducedRetainedControlClass {name} {key} {world} {error} {value} ne ke protocol source scanned capital reduction unique event member kind =
+  case retainedInputSurvivesReduction scanned reduction event member of
+    (birth ** _) => trans (nativeChildControlClassWord ne ke (reducedTrace reduction)
+      (replayAligned (chainReplayCapital (reducedPremises reduction))) (replayInitialEmpty capital)
+      (uniqueInsertionsAfterReduction name key world error value ne ke protocol reduction unique) kind (eventChild event) birth)
+      (cong (\count => replicate count (controlClass kind (eventChild event),
+        generatedOrchestrationAction name key world error value kind (eventChild event)))
+        (reducedRetainedControlCount ne ke protocol source scanned capital reduction unique event member kind))
+
+export
+0 reducedUnretainedControlClassEmpty : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, end : SystemState name key value world error} -> (source : Transitions initial end) ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex source index events ->
+  (premises : CanonicalizationPremises name key world error value protocol ne ke source) ->
+  (reduction : ClosingFreeReduction name key world error value protocol ne ke source) ->
+  (kind : Bool) -> (actor : name) -> ((event : RegistrationEvent name key world error value) -> Elem event events -> Not (eventChild event = actor)) ->
+  classWord (classEquality @{ne}) fst (controlClass kind actor) (classedNativeWord ne (reducedTrace reduction)) = []
+reducedUnretainedControlClassEmpty ne ke protocol source scanned premises reduction kind actor outside =
+  noBirthEmptyControlClass ne ke (reducedTrace reduction) (replayAligned (chainReplayCapital (reducedPremises reduction)))
+    (replayInitialEmpty (chainReplayCapital premises)) kind actor
+    (\parent, component, birth => case reducedBirthOriginInRetained ne ke protocol source scanned premises reduction birth of
+      (event ** (appears, same, _)) => outside event appears same)

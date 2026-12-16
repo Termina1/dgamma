@@ -5,6 +5,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP4DeletionBoundaryPlan
 import DGamma.CP4DeletionGenerationStamped
+import DGamma.CP5CanonicalControlSites
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5UniqueRawNameDeletion
@@ -234,3 +235,56 @@ export
   ownedControlWord ne actor source = ownedControlWord ne actor (reducedTrace reduction)
 retainedControlsSurviveReduction ne ke protocol reduction unique actor birth =
   retainControlsAlongDeletion ne ke protocol (reductionDeletionDerivation reduction) unique actor birth
+
+private
+bump : Bool -> Nat -> Nat
+bump True count = S count
+bump False count = count
+
+public export
+0 kindMultiplicity : Bool -> List Bool -> Nat
+kindMultiplicity kind [] = Z
+kindMultiplicity kind (current :: rest) = bump (current == kind) (kindMultiplicity kind rest)
+
+private
+0 physicalHeadMultiplicity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (kind : Bool) -> (actor : name) -> (action : Action name key value world error) -> (tail : List Bool) ->
+  bump (matchesControl ne kind actor action) (kindMultiplicity kind tail) = kindMultiplicity kind (ownedControl ne actor action ++ tail)
+physicalHeadMultiplicity ne False actor (ORetire other) tail with (decEq @{ne} actor other)
+  physicalHeadMultiplicity ne False actor (ORetire other) tail | Yes _ = Refl
+  physicalHeadMultiplicity ne False actor (ORetire other) tail | No _ = Refl
+physicalHeadMultiplicity ne False actor (ORemove other) tail with (decEq @{ne} actor other)
+  physicalHeadMultiplicity ne False actor (ORemove other) tail | Yes _ = Refl
+  physicalHeadMultiplicity ne False actor (ORemove other) tail | No _ = Refl
+physicalHeadMultiplicity ne True actor (ORetire other) tail with (decEq @{ne} actor other)
+  physicalHeadMultiplicity ne True actor (ORetire other) tail | Yes _ = Refl
+  physicalHeadMultiplicity ne True actor (ORetire other) tail | No _ = Refl
+physicalHeadMultiplicity ne True actor (ORemove other) tail with (decEq @{ne} actor other)
+  physicalHeadMultiplicity ne True actor (ORemove other) tail | Yes _ = Refl
+  physicalHeadMultiplicity ne True actor (ORemove other) tail | No _ = Refl
+physicalHeadMultiplicity ne kind actor (OInsert _ _ _) tail = Refl
+physicalHeadMultiplicity ne kind actor (LBegin _) tail = Refl
+physicalHeadMultiplicity ne kind actor (LAdvance _) tail = Refl
+physicalHeadMultiplicity ne kind actor (LDivert _) tail = Refl
+physicalHeadMultiplicity ne kind actor (LLeave _) tail = Refl
+physicalHeadMultiplicity ne kind actor (LUnload _) tail = Refl
+
+export
+0 nativeControlMultiplicity : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (kind : Bool) -> (actor : name) -> {first, end : SystemState name key value world error} ->
+  (trace : Transitions first end) -> length (nativeControlPositions ne kind actor trace) = kindMultiplicity kind (ownedControlWord ne actor trace)
+nativeControlMultiplicity ne kind actor NoTransitions = Refl
+nativeControlMultiplicity ne kind actor (MoreTransitions step rest) =
+  inspect (matchesControl ne kind actor (transitionAction step)) Refl
+  where
+    0 inspect : (seen : Bool) -> matchesControl ne kind actor (transitionAction step) = seen ->
+      length (nativeControlPositions ne kind actor (MoreTransitions step rest)) =
+      kindMultiplicity kind (ownedControlWord ne actor (MoreTransitions step rest))
+    inspect True exact = rewrite exact in trans (cong S (lengthMap {f = S} (nativeControlPositions ne kind actor rest)))
+      (trans (cong S (nativeControlMultiplicity ne kind actor rest))
+        (trans (cong (\kept => bump kept (kindMultiplicity kind (ownedControlWord ne actor rest))) (sym exact))
+          (physicalHeadMultiplicity ne kind actor (transitionAction step) (ownedControlWord ne actor rest))))
+    inspect False exact = rewrite exact in trans (lengthMap {f = S} (nativeControlPositions ne kind actor rest))
+      (trans (nativeControlMultiplicity ne kind actor rest)
+        (trans (cong (\kept => bump kept (kindMultiplicity kind (ownedControlWord ne actor rest))) (sym exact))
+          (physicalHeadMultiplicity ne kind actor (transitionAction step) (ownedControlWord ne actor rest))))
