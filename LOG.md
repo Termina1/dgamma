@@ -1,0 +1,22 @@
+# LOG.md — the only memory between shifts (append-only; one line per fact)
+
+Goal: fill the 4 holes in research/DGamma/CP5Confluence*Spike.idr (Theorem 73 confluence). Paper: ~/.pi/agent/pi-lab/tmp/webfetch/cordis-paper.txt (Thm 73 l.2301–2330; Lemma 71–72 before; Def.60 l.1865; Lemma 56 renaming). History (read-only, huge): /Users/vyacheslavshebanov/Work/dgamma-findings-draft.md.
+Holes: CrossTrace selectOperationalCanonicalPermutationSpike (l.300) + canonicalSchedulesConvergeSpike (l.562); CanonicalSort sortClosingFreeTraceSpike (l.3943); RenamingComposition replayedCanonicalToOriginalEndpointSpike (l.2737).
+research-tests/ holds ~1000 fixture modules from earlier shifts; use as examples, never "validate" them.
+
+FALSE unconditional adjacent-block operational swap (CP5O19*: operationalAdjacentBlockSwapSpike / o19ActualOperationalBlockSwap): when both adjacent blocks attach forced roots, swapping forces distinct roots 6 and 2 equal (18-edge source, research-tests R214). Fix = swap UP TO RENAMING of names registered inside the swapped blocks (Thm 73(2): "after a renaming as in Lemma 56"); built on that pair in R220/R221 (CP5O19… modules, grep Renamed). CrossTrace's call at l.47 still uses the unconditional one — that is why CrossTrace does not build.
+FALSE production DGamma.CP3.confluenceTheorem as stated (lane3 CP5L3R16ConfluenceCandidateRefuted, 19-edge host): the A9-fixed order-preserving map pairs programs of lengths 2 and 1; the identity map satisfies the endpoint. Map choice alone cannot fix it (L3R29: a childful child has no compatible right peer under ANY renaming); a births-only matching premise is also insufficient (L3R33/35: a one-sided generated Retire forces opposite final bits). A repair needs "same inputs" to match births AND generated Retire/Remove of still-resident children (bilateral kind + current generation), or a formulation closer to Def.60 + same orchestration steps. Changing CP3 re-elaborates DGamma.CP4.SupportSolution (160 GiB, 16 min): take the heavy mutex, run alone.
+FALSE O21 helper L3R7OriginalEndpointObligation at the accepted maps (lane3 L3R15).
+FALSE greedy selected-root-move normalizer spec (GeneralAdmittedMoveExistenceUnique) and terminal root-slides-only iteration on the from-empty source (lane2 L2R24/26/27/29): every zero-measure path passes a word where root5 has no admissible phase. The normalizer must reorder internal controls (look-ahead/group moves); measure = lexicographic per-root distance in orchestration order; global total distance is NOT monotone (L2R16).
+FALSE actorLifecycleCoreIntoAttached reverse inclusion (R206).
+FALSE unconditional operational O19 for two root-bearing selected blocks even as a type: o19WholeNoTwoSelectedRootBirths (R212) is a necessary condition.
+
+PROVED swap up to renaming 6<->2 on the exact R214 pair: full BA execution, all six births, [0,4] decomposition, 15-field replay bundle, literal external inputs (R220/R221, main).
+PROVED LocalDiamond and DeletionChain (0 holes); A9 placement certificate on a scheduler output (lane2 L2R30); closed production CanonicalSchedule for a non-trivial sibling-removal normalization (lane2 L2R50); exact unconditional o20DeletionRetainedClosingBirth and o20EveryDeletedGenerationSelected (R203); everyPresentVestigialSelected (R204).
+
+DEAD-END interface == vs primitive equalNat never reduces in proofs: route through explicit DecEq/Eq dictionaries and import the defining module directly.
+DEAD-END projecting export (non-public) whole-path records across modules: the projection is opaque; make the definition public export or prove from the producer.
+DEAD-END with-blocks and let-aliases inside proofs break reduction; use where-local helpers.
+DEAD-END elaborating big fixture certificates against computed runNative (elaborator grows monotonically, >48 GiB): prove from producers instead of normalising the fixture.
+DEAD-END A15 two-path append equality via CP5O20OccurrenceStampedHistorySpike projections (opacity around l.218/241).
+DEAD-END pushing the 64-elementary-crossing decomposition through renaming (intermediate crossed pairs would need Remove<->Insert or a free ServiceA key): swap whole blocks instead.
