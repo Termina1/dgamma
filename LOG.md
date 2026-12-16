@@ -76,3 +76,4 @@ PROVED nativeRootRejectsClassification: unique actual root birth and a classifie
 PROVED nativeMappedCurrentNotClosing: a matched root or retained generated current generation cannot map to an actual classified closing birth.
 PROVED nativeCanonicalPresentForward: every actual canonical left resident has a right canonical peer at the accepted raw image, including inactive residents.
 PROVED nativeCanonicalPresentBackward: every actual canonical right resident has a left canonical peer at its accepted raw preimage.
+PROVED nativeOriginalGeneratedRetirement: actual paired current child residents have equal retired bits under existing A9, by matching authentic retire occurrences.

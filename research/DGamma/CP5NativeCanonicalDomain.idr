@@ -10,6 +10,10 @@ import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceRenamingCompositionSpike
 import DGamma.CP5CurrentGenerationBirthSpike
+import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedRetirementTransportSpike
+import DGamma.CP5NativeEpisodeAlignment
+import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5L3R1ClassifiedBirth
 import DGamma.CP5L3R22MatchDomains
@@ -362,3 +366,52 @@ nativeCanonicalPresentBackward {name} {key} {world} {error} {value} {nameEq} {ke
               (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
               (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) other live))))) retained) of
         MkForeignRelatedFiberFound peer peerFound _ => (peer ** peerFound)
+
+||| Retirement travels with the actual current child generation. A9's kind
+||| test excludes substituting a Remove when transporting a retired bit.
+0 nativeOriginalGeneratedRetirement :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> NativeEpisodeInputs protocol inputs ->
+  (actorL, actorR : name) -> (stampL, stampR : RegistrationGeneration name) ->
+  CurrentGenerationBirth name key world error value left actorL stampL ->
+  CurrentGenerationBirth name key world error value right actorR stampR ->
+  generationForward (generatedGenerationBijection inputs) stampL = stampR ->
+  (cellL : Fiber name key value world error) -> (cellR : Fiber name key value world error) ->
+  lookupFiber @{nameEq} actorL (registry finalL) = Just cellL ->
+  lookupFiber @{nameEq} actorR (registry finalR) = Just cellR ->
+  (parentL, parentR : name) -> fiberParent cellL = ChildOf parentL -> fiberParent cellR = ChildOf parentR ->
+  retired cellL = retired cellR
+nativeOriginalGeneratedRetirement {name} {key} {world} {error} {value} {nameEq} {keyEq} {left} {right}
+    inputs cap actorL actorR stampL stampR birthL birthR mapped cellL cellR foundL foundR parentL parentR ownsL ownsR =
+  compare (retired cellL) (retired cellR) Refl Refl
+  where
+    0 toLeft : retired cellR = True -> LocatedActionOccurrence (ORetire actorL) left
+    toLeft active = case generatedEndpointRetirementPacket name key world error value nameEq keyEq right
+      (replayAligned (nativeRightReplay cap)) (replayInitialEmpty (nativeRightReplay cap)) (nativeRightUnique cap)
+      actorR parentR cellR foundR ownsR (retiredEndpointHasRetirement name key world error value nameEq keyEq right
+        (replayAligned (nativeRightReplay cap)) (replayInitialEmpty (nativeRightReplay cap)) actorR cellR foundR active) of
+      (packet ** (actorExact, kind)) => generatedRetirementBackwardAtBirths name key world error value nameEq keyEq left right
+        (generatedGenerationBijection inputs) (nativeMatched cap) (nativeRightUnique cap)
+        actorL actorR stampL stampR birthL birthR mapped packet actorExact kind
+
+    0 toRight : retired cellL = True -> LocatedActionOccurrence (ORetire actorR) right
+    toRight active = case generatedEndpointRetirementPacket name key world error value nameEq keyEq left
+      (replayAligned (nativeLeftReplay cap)) (replayInitialEmpty (nativeLeftReplay cap)) (nativeLeftUnique cap)
+      actorL parentL cellL foundL ownsL (retiredEndpointHasRetirement name key world error value nameEq keyEq left
+        (replayAligned (nativeLeftReplay cap)) (replayInitialEmpty (nativeLeftReplay cap)) actorL cellL foundL active) of
+      (packet ** (actorExact, kind)) => generatedRetirementForwardAtBirths name key world error value nameEq keyEq left right
+        (generatedGenerationBijection inputs) (nativeMatched cap) (nativeLeftUnique cap)
+        actorL actorR stampL stampR birthL birthR
+        (trans (cong (generationBackward (generatedGenerationBijection inputs)) (sym mapped))
+          (generationLeftInverse (generatedGenerationBijection inputs) stampL)) packet actorExact kind
+
+    0 compare : (a, b : Bool) -> retired cellL = a -> retired cellR = b -> retired cellL = retired cellR
+    compare False False a b = trans a (sym b)
+    compare True True a b = trans a (sym b)
+    compare False True a b = absurd (nonretiredEndpointRejectsRetirement name key world error value nameEq keyEq left
+      (replayAligned (nativeLeftReplay cap)) (replayInitialEmpty (nativeLeftReplay cap)) (nativeLeftUnique cap) actorL cellL foundL a (toLeft b))
+    compare True False a b = absurd (nonretiredEndpointRejectsRetirement name key world error value nameEq keyEq right
+      (replayAligned (nativeRightReplay cap)) (replayInitialEmpty (nativeRightReplay cap)) (nativeRightUnique cap) actorR cellR foundR b (toRight a))
