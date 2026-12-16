@@ -1,4 +1,4 @@
-# Two counterexamples to Theorem 73
+# Theorem 73: two counterexamples and an endpoint clarification
 
 For the authors of *A Programming Paradigm for Spatiotemporal Composability*. Line numbers refer to the extracted paper text (`cordis-paper.txt`); declaration names refer to the Idris 2
 mechanization. The two counterexamples are independent: one defeats the required placement of inputs, the other defeats exact effect equality even when both traces are already canonical.
@@ -86,19 +86,24 @@ at the cost of excluding effects allowed by Def. 60 today. Alternatively, restri
 (in particular, no hidden ambient writes); confinement alone is too weak. Or keep Def. 60 and ask only for `≃` in Part (2), giving up equality of ambient state and exact tables. That removes
 this obstruction, not the independent placement problem or the need to revisit other exactness arguments.
 
+## 3. Clarify which original endpoint controls are compared (`repairedO21Refuted`)
+
+If Part (2) is read as comparing the literal original endpoints with vestiges retained, original `≃` fails even under stronger native hypotheses: the checked closing forests have
+`SameOrchestrationModuloGenerated`, A9 `GeneratedOrchestrationMatched`, native `TraceIndependent`, raw-name uniqueness, guard-preserving canonical schedules and exact canonical replay.
+Their childful withdrawn middle entries force differently programmed external roots to correspond; every Lemma 56 bijection fails, even if individually vestigial leaves may be ignored
+(`DGamma.CP5L3R70O21ExistentialRefuted.repairedO21Refuted`). The simpler key-reserving vestige can still block a later O-Insert
+(`DGamma.CP5L3R69PaperEndpointRefuted.paperEndpointRefuted` and `.paperFutureInputDistinguishes`).
+
+Part (1) already says “up to the names whose entries the reduction withdraws” (2302). If Part (2) is lifted to originals, state that qualification for **controls**: prune just those
+withdrawn entries by Lemma 57 (1783–1793), checking retired, `Inactive(⊥)`, empty table and no child **at each deletion**. Do not erase a childful entry in one step or infer
+invisibility to future inputs. Keep ambient state and tables exact on the originals (1664–1667). This is a necessary clarification, not a third bug unless the literal reading is intended.
+
 ## Earlier mechanization findings relevant to the definitions
 
-- **A8 — declaration occupancy is not installedness.** An earlier native probe with components that can actually install `k` showed that the root-first prefix leaves a retired but resident
-  root whose declaration blocks the child (`DGamma.R174O17SortedProvisionGuard.r174SortedProvisionGuardChecks`; O-Insert, 1281–1297; Def. 69, 2214–2220). The complete open-episode witness
-  above lifts the guard probe to a refutation of the printed Part (1), without any raw-name reuse.
-- **A10 — specify which commands belong to an episode block.** A lifecycle-plus-child-insert grammar leaves a generated child's O-Retire/O-Remove outside the block; a root-placement rule alone
-  does not eliminate gaps. The checked R191 trace has a child retirement between foreign blocks (`DGamma.R191CanonicalChildRetirementGap.r191ChildGapTrace`); it was a grammar probe, not a
-  fully certified counterexample to canonical form. `DGamma.L2R1R191Relocation.r191RelocatedTrace` reorders that retirement next to its parent's block at the same endpoint. Lines 2328–2331
-  need both a grammar admitting own-child controls and a legal relocation argument; admitting the commands is not itself a relocation proof.
-- **A12 — extending the block grammar is not enough.** Even after the parent block contains its child's retire/remove, a forced root insert can occupy the gap before the next episode
-  (`DGamma.L2R2SmallBlocks.smallExtendedBlocks`). The same tape has zero gap if the root is attached to the releasing block (`DGamma.L2R3SmallAttached.smallAttachedBlocks`). A later key-free
-  root may still have to follow that forced root to preserve input order (`DGamma.L2R3BarrierOrder.rThenSCannotReverse`). A revised normal form can attach ordered bundles after their release
-  or account for these gaps explicitly; these are checked examples, not a general sorting result.
+- **A8 — occupancy is not installedness.** `DGamma.R174O17SortedProvisionGuard.r174SortedProvisionGuardChecks` is the earlier key-guard probe generalized by item 1 above.
+- **A10/A12 — define episode extent.** R191 has a generated retirement between foreign blocks (`DGamma.R191CanonicalChildRetirementGap.r191ChildGapTrace`); a legal relocation is
+  checked in `DGamma.L2R1R191Relocation.r191RelocatedTrace`. A forced root can still sit in the gap after the releasing block unless attached to it (`DGamma.L2R3SmallAttached.smallAttachedBlocks`);
+  a later key-free root may inherit that barrier (`DGamma.L2R3BarrierOrder.rThenSCannotReverse`). The grammar and the guarded relocation argument are separate (2328–2331).
 - **A11 — distinguish current names from historical generations.** An endpoint bijection may swap names 1 and 2 once both are absent, even when the matched historical trace registered only 1.
   It cannot then transport that birth to a birth of 2 (`DGamma.R192RemovedBirthCurrentNameProbe.r192E8CurrentDoesNotGiveHistoricalBirth`). Separate correspondence of historical birth
   occurrences from renaming of resident entries (Defs. 47/53, 1315ff./1616ff.; Lemma 56, 1763–1777). This refutes a research bridge's inference, not the paper's confluence conclusion.
@@ -106,14 +111,7 @@ this obstruction, not the independent placement problem or the need to revisit o
   (`DGamma.R214bPairClosed.r214bPairDeniesOperational`). The same pair has a checked reverse execution using the swap 6 ↔ 2 and keeping external inputs literal
   (`DGamma.R220BATrajectory.r220RenamedEndpoint`, `.r220LiteralSameInputs`, and `DGamma.R221BAInvariantFinal.r221BAReplayInvariantBundle`). This supports swapping up to Lemma 56, not
   unconditional literal replay. It does not repair noncommuting ambient effects.
-- **CP3 — specify “same orchestration steps” for generated fibers.** The host candidate `DGamma.CP3.confluenceTheorem` is not the printed claim. Its `SameOrchestrationModuloGenerated` lets a
-  supplied historical map pair child programs of lengths 2 and 1; the raw endpoint map can be identity (`DGamma.CP5L3R16ConfluenceCandidateRefuted.l3r16ConfluenceCandidateRefuted`). Choosing
-  maps later still cannot match a child with descendants that has no compatible peer (`DGamma.CP5L3R29RejectChosenObligation.l3r29RejectChosenObligation`). Matching births alone also admits a
-  one-sided O-Retire on a still-resident generated child (opposite final bits; `DGamma.CP5L3R33LengthCandidateRefuted.l3r33LengthCandidateRefuted` and
-  `DGamma.CP5L3R35RejectFixedObligation.l3r35RejectFixedObligation`). Distinguish the effect-internal inverse's retirement from commanded child controls; match commanded births and
-  Retire/Remove bilaterally by action kind and current generation (cf. 2354–2361). This strengthens the host premise; it is not a new paper refutation.
-
-One separate scope point: if Part (2) is meant to compare **unreduced** original endpoints, two traces with the same root insert/retire inputs can differ by an optional closed episode that
-leaves a retired key-reserving child on only one branch. No renaming supplies the missing registry entry, and a later O-Insert can distinguish the branches (Lemma 57(2), 1783–1789;
-`DGamma.CP5L3R69PaperEndpointRefuted.paperEndpointRefuted` and `.paperFutureInputDistinguishes`). Comparing pruned endpoints avoids that witness, but is not a claim that vestigial entries are
-invisible to every future input. It does not avoid the ambient counterexample above.
+- **A9 — specify “same orchestration steps” for generated fibers.** In lane 2's native example (`52efee821`), a registrar draws 1 and 2 for a toggler and an identity component, then
+  draws them in the reverse order on the other run. Both literally retire 1, but that retires different current generations. The non-retired child runs, leaving different ambient bits,
+  despite full native independence on both runs (`DGamma.CP5CanonicalLiteralNativeRefuted.literalNativeEndpointRefuted`). Match generated controls bilaterally by action kind and current
+  generation, in addition to the external word and matched births (2354–2361). This motivates A9; it is not an additional paper refutation.
