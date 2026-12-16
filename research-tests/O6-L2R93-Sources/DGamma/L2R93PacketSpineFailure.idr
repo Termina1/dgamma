@@ -12,16 +12,16 @@ import DGamma.L2R93PacketEdgeFailure
 
 ||| These are grammar failures, never native evaluator or screen results.
 public export
-data PacketSpineFailure : {a, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
+data PacketSpineFailure : {0 a, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
   Maybe PacketSlot -> Transitions a z -> Type where
-  ShortCrossing : {at : SystemState Nat Bool (\_ => Unit) Unit String} ->
+  ShortCrossing : {0 at : SystemState Nat Bool (\_ => Unit) Unit String} ->
     (slot : PacketSlot) -> PacketSpineFailure (Just slot) (NoTransitions {state = at})
-  LongCrossing : {a, b, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
-    {edge : Transition a b} -> {rest : Transitions b z} -> PacketSpineFailure Nothing (MoreTransitions edge rest)
-  EdgeMismatch : {a, b, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
-    {slot : PacketSlot} -> {edge : Transition a b} -> {rest : Transitions b z} ->
+  LongCrossing : {0 a, b, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
+    {0 edge : Transition a b} -> {0 rest : Transitions b z} -> PacketSpineFailure Nothing (MoreTransitions edge rest)
+  EdgeMismatch : {0 a, b, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
+    {0 slot : PacketSlot} -> {0 edge : Transition a b} -> {0 rest : Transitions b z} ->
     PacketEdgeFailure slot edge -> PacketSpineFailure (Just slot) (MoreTransitions edge rest)
-  LaterMismatch : {a, b, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
-    {slot : PacketSlot} -> {edge : Transition a b} -> {rest : Transitions b z} ->
+  LaterMismatch : {0 a, b, z : SystemState Nat Bool (\_ => Unit) Unit String} ->
+    {0 slot : PacketSlot} -> {0 edge : Transition a b} -> {0 rest : Transitions b z} ->
     (0 seen : PacketEdge slot edge) -> PacketSpineFailure (nextPacketSlot slot) rest ->
     PacketSpineFailure (Just slot) (MoreTransitions edge rest)
