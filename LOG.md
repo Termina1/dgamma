@@ -20,3 +20,5 @@ DEAD-END with-blocks and let-aliases inside proofs break reduction; use where-lo
 DEAD-END elaborating big fixture certificates against computed runNative (elaborator grows monotonically, >48 GiB): prove from producers instead of normalising the fixture.
 DEAD-END A15 two-path append equality via CP5O20OccurrenceStampedHistorySpike projections (opacity around l.218/241).
 DEAD-END pushing the 64-elementary-crossing decomposition through renaming (intermediate crossed pairs would need Remove<->Insert or a free ServiceA key): swap whole blocks instead.
+
+PROVED sortClosingFreeTraceSpike: ranked local progress yields a total checked sort, transporting replay, endpoint, input placement, and registration accounting; strategy production is not proved.
