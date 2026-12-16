@@ -103,33 +103,31 @@ private
 atPrefixEnd [] = Here
 atPrefixEnd (_ :: rest) = There (atPrefixEnd rest)
 
-||| In a closing-free trace, the scanner's actual parent-local position
+||| In an original native trace, the retained scanner's actual parent-local position
 ||| is exactly the number of earlier retained births by that same actor.
 ||| The equality uses the checked unique Begin, not slots preassigned to
 ||| the child by the normalizer.
 export
-0 positionAtNativePrefix :
+0 positionAtRetainedPrefix :
   {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
-  {protocol : RegistrationProtocol key value world error} ->
   {initial, end : SystemState name key value world error} -> {tape : Transitions initial end} -> {index : RegistrationIndexState name} ->
-  (cap : ReplayInvariantBundle name key world error value protocol ne ke tape) ->
-  NoClosingEpisodes name key world error value ne ke tape -> UniqueRawNameInsertions name key world error value ne ke tape ->
+  AlignedTransitions name key world error value ne ke tape -> UniqueRawNameInsertions name key world error value ne ke tape ->
   (prior : List (RegistrationEvent name key world error value)) -> (event : RegistrationEvent name key world error value) ->
   (later : List (RegistrationEvent name key world error value)) ->
   O20NativeActivationScan ne 0 emptyRegistrationIndex tape index (prior ++ (event :: later)) ->
   eventChildPosition event = countForParent ne (eventParent event) prior
-positionAtNativePrefix {name} {key} {world} {error} {value} {ne} cap noClose unique prior event later scanned =
-  case candidateEventActivation (replayAligned cap) scanned event (atPrefixEnd prior) of
+positionAtRetainedPrefix {name} {key} {world} {error} {value} {ne} aligned unique prior event later scanned =
+  case candidateEventActivation aligned scanned event (atPrefixEnd prior) of
     (marker ** (present, owner)) => trans (readPosition marker present)
       (counterAfterEarlier ne (eventParent event) marker owner prior readMarker (sameMarker marker present) [])
   where
     0 readMarker : (row : RegistrationEvent name key world error value) -> Elem row prior ->
       (marker : RegistrationActivation name ** (eventParentActivation row = Just marker, activationOwner marker = eventParent row))
-    readMarker row member = candidateEventActivation (replayAligned cap) scanned row (prefixMember prior (event :: later) member)
+    readMarker row member = candidateEventActivation aligned scanned row (prefixMember prior (event :: later) member)
 
     0 sameMarker : (marker : RegistrationActivation name) -> eventParentActivation event = Just marker ->
       (row : RegistrationEvent name key world error value) -> Elem row prior -> eventParent row = eventParent event -> eventParentActivation row = Just marker
-    sameMarker marker present row member parent = trans (candidateRowsSameActivation cap noClose unique scanned row event
+    sameMarker marker present row member parent = trans (retainedRowsSameActivation aligned unique scanned row event
       (prefixMember prior (event :: later) member) (atPrefixEnd prior) parent) present
 
     0 readPosition : (marker : RegistrationActivation name) -> eventParentActivation event = Just marker ->
@@ -138,7 +136,7 @@ positionAtNativePrefix {name} {key} {world} {error} {value} {ne} cap noClose uni
       (o20NativeChronologicalPositions ne 0 emptyRegistrationIndex _ _ (prior ++ (event :: later)) scanned))
       (rewrite present in Refl)
 
-private
+public export
 birthSite : {name, key, world, error : Type} -> {value : key -> Type} -> RegistrationEvent name key world error value -> Nat
 birthSite = generationBirthOrdinal . eventChildGeneration
 
@@ -225,6 +223,23 @@ splitAtEvent (head :: rest) (There member) = case splitAtEvent rest member of
 ||| Parent-local position is the size of the actual same-parent set at
 ||| strictly earlier physical birth ordinals.
 export
+0 retainedPositionCountsEarlier :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, end : SystemState name key value world error} -> {tape : Transitions initial end} ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  AlignedTransitions name key world error value ne ke tape -> UniqueRawNameInsertions name key world error value ne ke tape ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex tape index events ->
+  (event : RegistrationEvent name key world error value) -> Elem event events ->
+  eventChildPosition event = length (earlierNativeBirths ne event events)
+retainedPositionCountsEarlier {ne} {tape} {index} {events} aligned unique scanned event member =
+  case splitAtEvent events member of
+    (prior ** later ** exact) => trans (positionAtRetainedPrefix aligned unique prior event later
+      (replace {p = O20NativeActivationScan ne 0 emptyRegistrationIndex tape index} exact scanned))
+      (trans (sym (earlierFilterLength ne event prior later (replace {p = AscendingBirthRows birthSite} exact (nativeBirthRowsAscending scanned))))
+        (sym (cong (length . earlierNativeBirths ne event) exact)))
+
+||| Closing-free specialization of the retained native position readback.
+export
 0 nativePositionCountsEarlier :
   {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
   {protocol : RegistrationProtocol key value world error} ->
@@ -235,12 +250,7 @@ export
   O20NativeActivationScan ne 0 emptyRegistrationIndex tape index events ->
   (event : RegistrationEvent name key world error value) -> Elem event events ->
   eventChildPosition event = length (earlierNativeBirths ne event events)
-nativePositionCountsEarlier {ne} {tape} {index} {events} cap noClose unique scanned event member =
-  case splitAtEvent events member of
-    (prior ** later ** exact) => trans (positionAtNativePrefix cap noClose unique prior event later
-      (replace {p = O20NativeActivationScan ne 0 emptyRegistrationIndex tape index} exact scanned))
-      (trans (sym (earlierFilterLength ne event prior later (replace {p = AscendingBirthRows birthSite} exact (nativeBirthRowsAscending scanned))))
-        (sym (cong (length . earlierNativeBirths ne event) exact)))
+nativePositionCountsEarlier cap _ unique scanned = retainedPositionCountsEarlier (replayAligned cap) unique scanned
 
 private
 0 readFilter : {a : Type} -> (test : a -> Bool) -> (xs : List a) -> {x : a} -> Elem x (filter test xs) -> (Elem x xs, test x = True)
@@ -405,3 +415,41 @@ candidatePositionsFromParentOrder {name} {key} {world} {error} {value} {ne} site
       (distinctAfterFilter (isEarlierOfParent ne eventR) birthSite eventsR (nativeBirthOrdinalsDistinct scanR))
       (earlierRowImage scanL scanR capR noCloseR (renameForward (literalSiteMap sites)) (locatedPeer sites) localL eventL eventR inL parent matchedSite)
       (earlierRowImage scanR scanL capL noCloseL (renameBackward (literalSiteMap sites)) (locatedPeerBack sites) localR eventR eventL inR (sym parent) reverseSite)
+
+||| In the original retained roster, physically different sibling births
+||| consume distinct local positions in that same order. No global child
+||| order or absence of earlier closed parent episodes is needed.
+export
+0 retainedSiblingPositionsIncrease :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, end : SystemState name key value world error} -> {tape : Transitions initial end} ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  AlignedTransitions name key world error value ne ke tape -> UniqueRawNameInsertions name key world error value ne ke tape ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex tape index events ->
+  (a, b : RegistrationEvent name key world error value) -> Elem a events -> Elem b events ->
+  eventParent a = eventParent b -> LT (birthSite a) (birthSite b) -> LT (eventChildPosition a) (eventChildPosition b)
+retainedSiblingPositionsIncrease {name} {key} {world} {error} {value} {ne} {events} aligned unique scanned a b inA inB parents earlier =
+  replace {p = \pair => LT (fst pair) (snd pair)}
+    (cong2 (,) (trans (lengthMap {f = birthSite} (earlierNativeBirths ne a events))
+      (sym (retainedPositionCountsEarlier aligned unique scanned a inA)))
+      (trans (lengthMap {f = birthSite} (earlierNativeBirths ne b events))
+      (sym (retainedPositionCountsEarlier aligned unique scanned b inB))))
+    (nativeFiniteLengthBound (birthSite a :: map birthSite (earlierNativeBirths ne a events))
+      (map birthSite (earlierNativeBirths ne b events))
+      (UniqueCons noSelf (distinctAfterFilter (isEarlierOfParent ne a) birthSite events (nativeBirthOrdinalsDistinct scanned)))
+      (distinctAfterFilter (isEarlierOfParent ne b) birthSite events (nativeBirthOrdinalsDistinct scanned)) cover)
+  where
+    0 noSelf : Elem (birthSite a) (map birthSite (earlierNativeBirths ne a events)) -> Void
+    noSelf duplicate = case readMapped birthSite (earlierNativeBirths ne a events) duplicate of
+      (row ** (exists, same)) => case readFilter (isEarlierOfParent ne a) events exists of
+        (_, observed) => succNotLTEpred (replace {p = \at => LT at (birthSite a)} same (snd (reflectEarlier ne a row observed)))
+
+    0 cover : (site : Nat) -> Elem site (birthSite a :: map birthSite (earlierNativeBirths ne a events)) ->
+      Elem site (map birthSite (earlierNativeBirths ne b events))
+    cover _ Here = elemMap birthSite (putFilter (isEarlierOfParent ne b) events inA (proveEarlier ne b a parents earlier))
+    cover site (There before) = case readMapped birthSite (earlierNativeBirths ne a events) before of
+      (row ** (within, at)) => case readFilter (isEarlierOfParent ne a) events within of
+        (found, earlierA) => case reflectEarlier ne a row earlierA of
+          (parent, precedes) => replace {p = \n => Elem n (map birthSite (earlierNativeBirths ne b events))} at
+            (elemMap birthSite (putFilter (isEarlierOfParent ne b) events found
+              (proveEarlier ne b row (trans parent parents) (transitive precedes (lteSuccLeft earlier)))))

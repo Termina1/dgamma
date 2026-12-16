@@ -95,3 +95,74 @@ candidateBeginUnique {name} {key} {world} {error} {value} tape cap noClose actor
     (locatedActionOrdinal first) (locatedActionOrdinal second)
     (rawClosingActionAtLocated name key world error value tape (LBegin actor) first)
     (rawClosingActionAtLocated name key world error value tape (LBegin actor) second)
+
+private
+data SurvivingBeginAt :
+  {name, key, world, error : Type} -> {value : key -> Type} -> (actor : name) ->
+  {start, end : SystemState name key value world error} -> Transitions start end -> Nat -> Type where
+  SurvivingBeginHere :
+    {name, key, world, error : Type} -> {value : key -> Type} -> {actor : name} ->
+    {start, cut, end : SystemState name key value world error} ->
+    (edge : Transition start cut) -> (tail : Transitions cut end) ->
+    (0 action : transitionAction edge = LBegin actor) -> (0 openTail : NoParentUnload actor tail) ->
+    SurvivingBeginAt actor (MoreTransitions edge tail) 0
+  SurvivingBeginLater :
+    {name, key, world, error : Type} -> {value : key -> Type} -> {actor : name} ->
+    {start, cut, end : SystemState name key value world error} -> {site : Nat} ->
+    (edge : Transition start cut) -> (tail : Transitions cut end) -> (0 later : SurvivingBeginAt actor tail site) ->
+    SurvivingBeginAt actor (MoreTransitions edge tail) (S site)
+
+private
+0 survivingBeginLocation :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {actor : name} ->
+  {start, end : SystemState name key value world error} -> {tape : Transitions start end} ->
+  (begin : LocatedActionOccurrence (LBegin actor) tape) -> NoParentUnload actor (afterActionOccurrence begin) ->
+  SurvivingBeginAt actor tape (locatedActionOrdinal begin)
+survivingBeginLocation {name} {key} {world} {error} {value} {actor} {tape}
+    (MkLocatedActionOccurrence before cut prior edge tail action split) openTail =
+  replace {p = \run => SurvivingBeginAt actor run (transitionCount prior)} split (embed prior)
+  where
+    0 embed : {at : SystemState name key value world error} -> (earlier : Transitions at before) ->
+      SurvivingBeginAt actor (appendTransitions earlier (MoreTransitions edge tail)) (transitionCount earlier)
+    embed NoTransitions = SurvivingBeginHere edge tail action openTail
+    embed (MoreTransitions step rest) = SurvivingBeginLater step (appendTransitions rest (MoreTransitions edge tail)) (embed rest)
+
+private
+0 survivingBeginOccurs :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {actor : name} ->
+  {start, end : SystemState name key value world error} -> {tape : Transitions start end} -> {site : Nat} ->
+  SurvivingBeginAt actor tape site -> ActionOccurs (LBegin actor) tape
+survivingBeginOccurs (SurvivingBeginHere edge tail action _) = ActionOccursHere edge tail action
+survivingBeginOccurs (SurvivingBeginLater edge tail later) = ActionOccursLater edge tail (survivingBeginOccurs later)
+
+private
+0 survivingBeginsAtSameSite :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {start, end : SystemState name key value world error} -> {tape : Transitions start end} -> {a, b : Nat} ->
+  AlignedTransitions name key world error value ne ke tape -> SurvivingBeginAt actor tape a -> SurvivingBeginAt actor tape b -> a = b
+survivingBeginsAtSameSite AlignedEnd (SurvivingBeginHere _ _ _ _) _ impossible
+survivingBeginsAtSameSite AlignedEnd (SurvivingBeginLater _ _ _) _ impossible
+survivingBeginsAtSameSite (AlignedStep action tag checked tail aligned)
+    (SurvivingBeginHere _ _ _ _) (SurvivingBeginHere _ _ _ _) = Refl
+survivingBeginsAtSameSite {actor} (AlignedStep action tag checked tail aligned)
+    (SurvivingBeginHere _ _ atHead openTail) (SurvivingBeginLater _ _ later) =
+  void (noLaterBegin actor aligned openTail (afterBeginInstalled actor action tag checked atHead) (survivingBeginOccurs later))
+survivingBeginsAtSameSite {actor} (AlignedStep action tag checked tail aligned)
+    (SurvivingBeginLater _ _ later) (SurvivingBeginHere _ _ atHead openTail) =
+  void (noLaterBegin actor aligned openTail (afterBeginInstalled actor action tag checked atHead) (survivingBeginOccurs later))
+survivingBeginsAtSameSite (AlignedStep _ _ _ _ aligned) (SurvivingBeginLater _ _ a) (SurvivingBeginLater _ _ b) =
+  cong S (survivingBeginsAtSameSite aligned a b)
+
+||| The open Begin is unique even in an original that previously closed
+||| episodes. Only the two proposed Begin suffixes must contain no Unload
+||| of their own actor.
+export
+0 survivingBeginsUnique :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
+  {start, end : SystemState name key value world error} -> {tape : Transitions start end} ->
+  AlignedTransitions name key world error value ne ke tape ->
+  (first, second : LocatedActionOccurrence (LBegin actor) tape) ->
+  NoParentUnload actor (afterActionOccurrence first) -> NoParentUnload actor (afterActionOccurrence second) ->
+  locatedActionOrdinal first = locatedActionOrdinal second
+survivingBeginsUnique aligned first second noCloseA noCloseB =
+  survivingBeginsAtSameSite aligned (survivingBeginLocation first noCloseA) (survivingBeginLocation second noCloseB)

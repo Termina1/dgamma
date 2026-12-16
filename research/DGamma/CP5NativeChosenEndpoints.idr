@@ -4,12 +4,16 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalRootProjection
+import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceRenamingCompositionSpike
 import DGamma.CP5NativeCandidateEndpoint
+import DGamma.CP5NativeCandidateChronology
 import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5NativeCandidateInputs
+import DGamma.CP5NativeCandidatePositions
+import DGamma.CP5NativeCandidateScan
 import DGamma.CP5NativeCandidateSiteMap
 import DGamma.CP5NativeCandidateSiteRegistrations
 import DGamma.CP5NativeEpisodeAlignment
@@ -62,3 +66,36 @@ nativeChosenEndpointsFromIDs {name} {key} {world} {error} {value} ne ke protocol
           (NativeCandidatePreserves (composeNameBijection (currentNameBijection (endpointRenaming inputs)) identityNameBijection) selectedEnd reductionL,
            NativeCandidatePreserves identityNameBijection selectedEnd reductionR)
         both rhs = (nativeCandidateOtherEndpoint ne ke protocol left right inputs cap reductionL reductionR identityNameBijection rhs, rhs)
+
+||| No scanner equations or native endpoint comparisons are premises. A
+||| source decoding and checked candidate over the same numbered alphabet,
+||| with exact root order and comparable sibling registration slots, yield
+||| both endpoint preservation witnesses by Part (2).
+export
+0 nativeChosenEndpointsFromChronology :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, endL, endR, selectedEnd : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) -> (cap : NativeEpisodeInputs protocol inputs) ->
+  (reductionL : ClosingFreeReduction name key world error value protocol ne ke left) ->
+  (reductionR : ClosingFreeReduction name key world error value protocol ne ke right) ->
+  (selected : Transitions initial selectedEnd) ->
+  (selectedCap : ReplayInvariantBundle name key world error value protocol ne ke selected) -> NoClosingEpisodes name key world error value ne ke selected ->
+  (ids : NativeCandidateIDs ne ke (reducedTrace reductionR) selected) -> rootProjection ne (reducedTrace reductionR) = rootProjection ne selected ->
+  {edge : Nat -> Nat -> Bool} -> Chronology edge (ownedIDsL ids) -> Chronology edge (ownedIDsR ids) ->
+  BirthIDComparability edge (sharedLabel ids) (ownedIDsL ids) ->
+  (NativeCandidatePreserves (composeNameBijection (currentNameBijection (endpointRenaming inputs)) identityNameBijection) selectedEnd reductionL,
+   NativeCandidatePreserves identityNameBijection selectedEnd reductionR)
+nativeChosenEndpointsFromChronology {name} {key} {world} {error} {value} ne ke protocol left right inputs cap reductionL reductionR
+    selected selectedCap selectedOpen ids roots topoL topoR compare =
+  case scanClosingFreeCandidate (reducedTrace reductionR) (chainReplayCapital (reducedPremises reductionR)) (reducedClosingFree reductionR) of
+    (_ ** _ ** scanR) => case scanClosingFreeCandidate selected selectedCap selectedOpen of
+      (_ ** _ ** scanS) => case candidateParentOrderFromChronology ids topoL topoR compare scanR scanS of
+        (localR, localS) => nativeChosenEndpointsFromIDs ne ke protocol left right inputs cap reductionL reductionR
+          selected selectedCap selectedOpen ids roots scanR scanS
+          (candidatePositionsFromParentOrder (literalSiteReplayFromIDs ids) (chainReplayCapital (reducedPremises reductionR)) selectedCap
+            (reducedClosingFree reductionR) selectedOpen
+            (uniqueInsertionsAfterReduction name key world error value ne ke protocol reductionR (nativeRightUnique cap))
+            (candidateUniqueFromIDs ids (uniqueInsertionsAfterReduction name key world error value ne ke protocol reductionR (nativeRightUnique cap)))
+            scanR scanS localR localS)

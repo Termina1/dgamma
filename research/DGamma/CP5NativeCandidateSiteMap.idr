@@ -105,6 +105,15 @@ record LiteralSiteReplay {name, key, world, error : Type} {value : key -> Type}
   0 locatedPeerBack : {act : Action name key value world error} -> (target : LocatedActionOccurrence act right) ->
     (source : LocatedActionOccurrence act left ** renameBackward literalSiteMap (locatedActionOrdinal target) = locatedActionOrdinal source)
 
+private
+0 replaySiteCoordinates :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  (matched : NativeCandidateIDs ne ke left right) -> MatchedPhysicalSites (ownedIDsL matched) (ownedIDsR matched)
+replaySiteCoordinates matched = matchPhysicalSites (ownedIDsL matched) (ownedIDsR matched) (distinctIDsL matched)
+  (distinctIDsR matched) (leftIDsInRight matched)
+
 ||| Realize the occurrence-ID bijection at every actual checked edge,
 ||| without claiming that the physical reordering was an adjacent replay.
 export
@@ -116,7 +125,7 @@ export
 literalSiteReplayFromIDs {name} {key} {world} {error} {value} matched = MkLiteralSiteReplay (physicalSiteMap sites) forward backward
   where
     0 sites : MatchedPhysicalSites (ownedIDsL matched) (ownedIDsR matched)
-    sites = matchPhysicalSites (ownedIDsL matched) (ownedIDsR matched) (distinctIDsL matched) (distinctIDsR matched) (leftIDsInRight matched)
+    sites = replaySiteCoordinates matched
 
     0 forward : {act : Action name key value world error} -> (origin : LocatedActionOccurrence act left) ->
       (target : LocatedActionOccurrence act right ** renameForward (physicalSiteMap sites) (locatedActionOrdinal origin) = locatedActionOrdinal target)
@@ -129,3 +138,15 @@ literalSiteReplayFromIDs {name} {key} {world} {error} {value} matched = MkLitera
       (origin ** id ** (atR, atL)) => (origin ** trans
         (cong (renameBackward (physicalSiteMap sites)) (sym (mapsPhysicalSite sites (locatedActionOrdinal origin) (locatedActionOrdinal target) id atL atR)))
         (renameLeftInverse (physicalSiteMap sites) (locatedActionOrdinal origin)))
+
+||| Expose the very same physical permutation for any shared ID read at
+||| its two exact sites, including proofs obtained by an independent decoder.
+export
+0 literalSiteReplayMapsIDs :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  (matched : NativeCandidateIDs ne ke left right) -> (from, to, id : Nat) ->
+  idAtSite (ownedIDsL matched) from = Just id -> idAtSite (ownedIDsR matched) to = Just id ->
+  renameForward (literalSiteMap (literalSiteReplayFromIDs matched)) from = to
+literalSiteReplayMapsIDs matched from to id atL atR = mapsPhysicalSite (replaySiteCoordinates matched) from to id atL atR
