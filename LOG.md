@@ -134,3 +134,4 @@ DEAD-END R214 AB vs the licensed R220 BA as an A9 instance: literal external roo
 DEAD-END L2R50 sibling-release pair as an A9 instance: the shared prefix fixes both non-closing child births by parent-local slot (also distinct components), so the exchanged removals of 1 and 2 violate strict A9 order.
 PROVED reorderedLeafPrunedConfluence: instantiate nativeTheorem73Part2LeafPrunedOriginals on the physically inverted 16-edge tapes with all premises, extracting the two certified prunings, renamed control/coeffect agreement and exact original ambient/ordered-table agreement.
 PROVED matchedRootProjection: actual SameExternalOrchestration fixes the chronological root-command word, reading retire/remove status at their native source cuts.
+PROVED matchedGeneratedPositions and matchedGuardInputWords: strict A9 zips the actual chronological control scans by slot at both physical sites and gives a common kind/stamp word, independently of the exact root-input word.
