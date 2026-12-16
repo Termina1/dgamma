@@ -154,3 +154,27 @@ export
 0 transientSingletonHasNoSortStrategy :
   Not (ClosingFreeSortStrategy Nat Bool Unit Unit (const Unit) transientProtocol transientNames transientKeys transientSource transientOrdering)
 transientSingletonHasNoSortStrategy = noTransientSortStrategy transientOrdering
+
+public export
+0 packedFinal : TransientState
+packedFinal = certifiedFinal (transientTape True)
+
+public export
+0 packedSource : Transitions transientStart packedFinal
+packedSource = certifiedTrace (transientTape True)
+
+export
+0 packedReplayCapital : ReplayInvariantBundle Nat Bool Unit Unit (const Unit) transientProtocol transientNames transientKeys packedSource
+packedReplayCapital = assembleReplayCapital {lastState = packedFinal} packedSource
+  (transientAlignment True) packedDiscipline (cong (fst . snd) (transientEndpoints True))
+  (cong (snd . snd) (transientEndpoints True)) (certifiedTotality (transientTape True)) (transientIndependent True)
+
+private
+0 packedClosingFree : NoClosingEpisodes Nat Bool Unit Unit (const Unit) transientNames transientKeys packedSource
+packedClosingFree actor located = unloadAbsentAtOccurrence (unloadTransition (closing (locatedEpisode located))) Refl
+  (transientNoUnload True actor) (closedUnloadOccurrence located)
+
+export
+0 packedShape : ClosingFreeTraceShape Nat Bool Unit Unit (const Unit) transientNames transientKeys packedSource
+packedShape = closingFreeTraceShapeSpike transientNames transientKeys transientProtocol {initial = transientStart}
+  {finalState = packedFinal} packedSource packedClosingFree packedReplayCapital

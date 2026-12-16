@@ -7,6 +7,7 @@ import DGamma.CP3
 import DGamma.Metatheory
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalLeafProtocol
+import DGamma.CP5CanonicalRootProjection
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5ConfluenceRankObservationSpike
 import DGamma.CP5ConfluenceSortPlacement
@@ -668,3 +669,36 @@ export
 transientRoster False = Refl
 transientRoster True = Refl
 
+
+private
+transientRootFlags : Bool -> List Bool
+transientRootFlags False = [True, False, False, False, False, False, True, True, True, False, False, False, False]
+transientRootFlags True = [True, True, True, True, False, False, False, False, False, False, False, False, False]
+
+private
+0 observeTransientFlags : (packed : Bool) -> rootFlags transientNames (certifiedTrace (transientTape packed)) = transientRootFlags packed
+observeTransientFlags False = Refl
+observeTransientFlags True = Refl
+
+private
+0 rootsFromFlags : (packed : Bool) -> rootProjection transientNames (certifiedTrace (transientTape packed)) =
+  selectFlagged (transientRootFlags packed) (traceWord packed)
+rootsFromFlags packed = trans (rootWordByFlags {word = traceWord packed}
+  {tape = certifiedTrace (transientTape packed)} (transientWordEvidence packed))
+  (cong (\flags => selectFlagged flags (traceWord packed)) (observeTransientFlags packed))
+
+private
+0 selectSameRoots : selectFlagged (transientRootFlags False) (traceWord False) = selectFlagged (transientRootFlags True) (traceWord True)
+selectSameRoots = Refl
+
+
+private
+0 agreeFromFlags : (left, right : Bool) ->
+  selectFlagged (transientRootFlags left) (traceWord left) = selectFlagged (transientRootFlags right) (traceWord right) ->
+  rootProjection transientNames (certifiedTrace (transientTape left)) = rootProjection transientNames (certifiedTrace (transientTape right))
+agreeFromFlags left right exact = trans (rootsFromFlags left) (trans exact (sym (rootsFromFlags right)))
+
+export
+0 transientRootProjectionsAgree : rootProjection transientNames (certifiedTrace (transientTape False)) =
+  rootProjection transientNames (certifiedTrace (transientTape True))
+transientRootProjectionsAgree = agreeFromFlags False True selectSameRoots
