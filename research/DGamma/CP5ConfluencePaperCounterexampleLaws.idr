@@ -184,3 +184,58 @@ paperIndependence left right = MkPaperIndependent
       (g : AmbientMonoid foreignActor) -> (origin : CounterState) ->
       PaperYieldRelated (paperYield i (runAmbientMonoid g origin)) (paperYield i origin)
     sameYield i g origin = (\state => registrySimeq Refl, Refl)
+
+renameParentControl : NameBijection Nat -> Parent Nat -> Parent Nat
+renameParentControl chi Root = Root
+renameParentControl chi (ChildOf n) = ChildOf (renameForward chi n)
+
+renameLifecycleControl : NameBijection Nat -> ControlObservation Nat -> ControlObservation Nat
+renameLifecycleControl chi (MkControlObservation flag shape view) =
+  MkControlObservation flag shape (map (map (renameForward chi)) view)
+
+public export
+renameCounterControl : NameBijection Nat -> CounterControl -> CounterControl
+renameCounterControl chi (ObserveControl parent life deps provision program rest) =
+  ObserveControl (renameParentControl chi parent) (renameLifecycleControl chi life)
+    deps provision program rest
+
+||| Equation 53 after Lemma 56: look up the old binding at chi^-1(n),
+||| applying chi exactly to its parent and its committed provider names.
+public export
+record PaperSimeqBy (chi : NameBijection Nat) (left, right : CounterState) where
+  constructor MkPaperSimeqBy
+  0 renamedCoeffectsAgree : (k : Void) -> counterCoeffect left k = counterCoeffect right k
+  0 renamedControlsAgree : (n : Nat) ->
+    map (renameCounterControl chi) (counterControls left (renameBackward chi n)) = counterControls right n
+
+0 listMapIdentity : (names : List Nat) -> map Prelude.id names = names
+listMapIdentity [] = Refl
+listMapIdentity (name :: names) = cong (name ::) (listMapIdentity names)
+
+0 renameLifecycleIdentity : (life : ControlObservation Nat) ->
+  renameLifecycleControl identityNameBijection life = life
+renameLifecycleIdentity (MkControlObservation flag shape Nothing) = Refl
+renameLifecycleIdentity (MkControlObservation flag shape (Just names)) =
+  cong (\ps => MkControlObservation flag shape (Just ps)) (listMapIdentity names)
+
+0 renameControlIdentity : (control : CounterControl) ->
+  renameCounterControl identityNameBijection control = control
+renameControlIdentity (ObserveControl Root life d p e rest) =
+  cong (\l => ObserveControl Root l d p e rest) (renameLifecycleIdentity life)
+renameControlIdentity (ObserveControl (ChildOf n) life d p e rest) =
+  cong (\l => ObserveControl (ChildOf n) l d p e rest) (renameLifecycleIdentity life)
+
+0 renameLookupIdentity : (found : Maybe CounterControl) ->
+  map (renameCounterControl identityNameBijection) found = found
+renameLookupIdentity Nothing = Refl
+renameLookupIdentity (Just control) = cong Just (renameControlIdentity control)
+
+public export
+0 identitySimeqBy : {0 left, right : CounterState} ->
+  PaperSimeq left right -> PaperSimeqBy identityNameBijection left right
+identitySimeqBy {left} agree = MkPaperSimeqBy (coeffectsAgree agree)
+  (\n => trans (renameLookupIdentity (counterControls left n)) (controlsAgree agree n))
+
+public export
+0 counterSimeq : PaperSimeqBy identityNameBijection (DPair.fst runAB) (DPair.fst runBA)
+counterSimeq = identitySimeqBy (registrySimeq counterSameRegistry)

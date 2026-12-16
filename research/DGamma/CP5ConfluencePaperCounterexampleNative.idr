@@ -1,11 +1,13 @@
 module DGamma.CP5ConfluencePaperCounterexampleNative
 
 import DGamma.Core
+import DGamma.CP3
 import DGamma.Coeffects
 import DGamma.Calculus
 import DGamma.Metatheory
 import DGamma.Unified
 import Decidable.Equality
+import Data.List.Elem
 import DGamma.CP5ConfluencePaperCounterexample
 import DGamma.CP5ConfluencePaperCounterexampleLaws
 
@@ -154,3 +156,79 @@ counterNotTraceIndependent independent =
     (TraceGenerator (IteratorForwardGenerator (nativeB nativeAB)))
     (counterProjection emptyRegistryStart) of
     PartialDefined equivalent => case ambientExact equivalent of Refl impossible
+
+||| Definition 53's second observation. Lemma 56 reindexes tables but never
+||| transforms ambient state. Absent entries and empty tables agree here.
+public export
+record PaperApproxBy (chi : NameBijection Nat) (left, right : CounterState) where
+  constructor MkPaperApproxBy
+  0 paperAmbientExact : worldState left = worldState right
+  0 paperTablesExact : (n : Nat) ->
+    bindings (effectTables (counterProjection left) (renameBackward chi n)) =
+    bindings (effectTables (counterProjection right) n)
+
+public export
+0 counterNotApprox : (chi : NameBijection Nat) ->
+  PaperApproxBy chi (DPair.fst runAB) (DPair.fst runBA) -> Void
+counterNotApprox chi related = exactAmbientImpossible {left = DPair.fst runAB} {right = DPair.fst runBA}
+  (snd (DPair.snd runAB)) (snd (DPair.snd runBA)) (paperAmbientExact related)
+
+public export
+0 beginBoth : Transitions emptyRegistryStart (counterCut Zero Begun Begun)
+beginBoth = MoreTransitions counterInsertA $ MoreTransitions counterInsertB $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LBegin 0) LBeginTag (counterBeginA Zero Fresh)) $
+  MoreTransitions (Fired counterNameEq counterKeyEq (LBegin 1) LBeginTag (counterBeginB Zero Begun)) NoTransitions
+
+||| The two adjacent L-Finish rules after a common prefix. Both are applicable
+||| at the cut, and each is still applicable when the other goes first.
+public export
+record AdjacentFinishes where
+  constructor MkAdjacentFinishes
+  0 reachableCut : Transitions emptyRegistryStart (counterCut Zero Begun Begun)
+  0 cutWellFormed : registryWellFormed @{counterNameEq} @{counterKeyEq} (counterCut Zero Begun Begun) = True
+  0 distinctFibers : Not (the Nat 0 = 1)
+  0 independentFibers : PaperIndependent A B
+  0 aFirst : checkedApplyAction @{counterNameEq} @{counterKeyEq} (LAdvance 0) (counterCut Zero Begun Begun) =
+    Just (LFinishTag, counterCut One Finished Begun)
+  0 thenB : checkedApplyAction @{counterNameEq} @{counterKeyEq} (LAdvance 1) (counterCut One Finished Begun) =
+    Just (LFinishTag, DPair.fst runAB)
+  0 bFirst : checkedApplyAction @{counterNameEq} @{counterKeyEq} (LAdvance 1) (counterCut Zero Begun Begun) =
+    Just (LFinishTag, counterCut Zero Begun Finished)
+  0 thenA : checkedApplyAction @{counterNameEq} @{counterKeyEq} (LAdvance 0) (counterCut Zero Begun Finished) =
+    Just (LFinishTag, DPair.fst runBA)
+
+public export
+0 adjacentFinishes : AdjacentFinishes
+adjacentFinishes = MkAdjacentFinishes beginBoth
+  (checkedActionTargetValid counterNameEq counterKeyEq (LBegin 1) (counterCut Zero Begun Fresh) (counterCut Zero Begun Begun) LBeginTag (counterBeginB Zero Begun)) (\case Refl impossible) (paperIndependence A B)
+  (counterFinishA Zero Begun) (counterFinishB One Finished)
+  (counterFinishB Zero Begun) (counterFinishA Zero Finished)
+
+||| Lemma 71(1)'s conclusion at this well-formed cut, with the original
+||| endpoint retained. This asks for a real reverse path, not merely two
+||| pointwise-composed effect maps at a state where the rules might not apply.
+public export
+SameAdjacentEndpoint : Type
+SameAdjacentEndpoint =
+  (mid : CounterState **
+    (checkedApplyAction @{counterNameEq} @{counterKeyEq} (LAdvance 1) (counterCut Zero Begun Begun) = Just (LFinishTag, mid),
+     checkedApplyAction @{counterNameEq} @{counterKeyEq} (LAdvance 0) mid = Just (LFinishTag, counterCut Two Finished Finished)))
+
+public export
+0 adjacentCannotKeepEndpoint : (premises : AdjacentFinishes) -> SameAdjacentEndpoint -> Void
+adjacentCannotKeepEndpoint premises (mid ** (bFirst', aSecond')) =
+  case justInjective (trans (sym (bFirst premises)) bFirst') of
+    Refl => counterNotApprox identityNameBijection $ MkPaperApproxBy
+      (cong (worldState . snd) (justInjective (trans (sym aSecond') (thenA premises))))
+      (\n => trans (noCounterBindings _) (sym (noCounterBindings _)))
+
+||| Exact equality (also ≈) is the missing half of the swap. Equation 53
+||| alone does hold at both reached endpoints, even with no renaming at all.
+public export
+0 refuteLemma71SameState :
+  (AdjacentFinishes,
+   PaperSimeq (DPair.fst runAB) (DPair.fst runBA),
+   Not SameAdjacentEndpoint,
+   Not (PaperApproxBy identityNameBijection (DPair.fst runAB) (DPair.fst runBA)))
+refuteLemma71SameState = (adjacentFinishes, registrySimeq counterSameRegistry,
+  adjacentCannotKeepEndpoint adjacentFinishes, counterNotApprox identityNameBijection)
