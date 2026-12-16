@@ -8,6 +8,7 @@ import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalGuardLinearization
+import DGamma.CP5CanonicalGuardNormalForm
 import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalSelectedMetadata
@@ -142,15 +143,52 @@ export
   selectedWord (selectedFromSlots (pairCheckedSelection best exact)) = pairNormalIDs
 pairSelectionIDs best exact = exact
 
-||| Make the already-certified winning word available directly to the
-||| general native sealer; no unfolding of the large least-word type needed.
-export
-0 licensedPairCommonSelection : CommonCheckedWord pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) pairNormalSlots
-licensedPairCommonSelection = withAuditedChoice {rank = pairRank} {valid = PairLicensed} {check = pairCheck pairConcretePermit}
+public export
+0 pairSelectedIDs : {slots : List PairSlot} ->
+  CommonCheckedWord pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) slots -> List Nat
+pairSelectedIDs (CommonEmptyWord _ _) = []
+pairSelectedIDs (CommonNonemptyWord found) = selectedWord (selectedFromSlots found)
+
+private
+0 ChoiceFor : List PairSlot -> List Nat -> CertifiedActionTrace Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys (r213PairCut 0) -> Type
+ChoiceFor slots ids tape = (checked : CommonCheckedWord pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) slots **
+  (pairSelectedIDs checked = ids, checkedCommonExecution checked = tape))
+
+private
+0 keepChoiceReadback : (first : PairSlot) -> (rest : List PairSlot) ->
+  (0 empty : bindings (registry (r213PairCut 0)) = []) -> (0 catalogue : WordCatalogEntries r174ProvisionProtocol (map slotAction (first :: rest))) ->
+  (picked : SelectedFromGuardSlots Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys r174ProvisionProtocol
+    (r213PairCut 0) first rest empty catalogue) -> (ids : List Nat) ->
+  (tape : CertifiedActionTrace Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys (r213PairCut 0)) ->
+  selectedWord (selectedFromSlots picked) = ids -> selectedNativeTape picked = tape -> ChoiceFor (first :: rest) ids tape
+keepChoiceReadback first rest empty catalogue picked ids tape exact reached =
+  (CommonNonemptyWord {first} {rest} {empty} {catalogue} picked ** (exact, reached))
+
+private
+0 PairClosedChoice : Type
+PairClosedChoice = ChoiceFor pairNormalSlots pairNormalIDs pairExplicitExecution
+
+private
+0 pairClosedChoice : PairClosedChoice
+pairClosedChoice = withAuditedChoice {rank = pairRank} {valid = PairLicensed} {check = pairCheck pairConcretePermit}
   {attempts = allOccurrenceOrders pairNormalDomain} {word = pairNormalIDs} {witness = pairConcreteWitness}
   pairConcreteLeast choose
   where
     0 choose : (best : PairLeast) -> (exact : selectedWord best = pairNormalIDs) ->
-      replace {p = PairLicensed} exact (selectedWitness best) = pairConcreteWitness ->
-      CommonCheckedWord pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) pairNormalSlots
-    choose best exact _ = CommonNonemptyWord {empty = Refl} {catalogue = pairSlotCatalogue} (pairCheckedSelection best exact)
+      replace {p = PairLicensed} exact (selectedWitness best) = pairConcreteWitness -> PairClosedChoice
+    choose best exact same = keepChoiceReadback pairNormalFirst pairNormalRest Refl pairSlotCatalogue (pairCheckedSelection best exact)
+      pairNormalIDs pairExplicitExecution (pairSelectionIDs best exact) (pairSelectionExecution best exact same)
+
+||| Make the already-certified winning word available directly to the
+||| general native sealer; no unfolding of the large least-word type needed.
+export
+0 licensedPairCommonSelection : CommonCheckedWord pairNames pairKeys r174ProvisionProtocol (r213PairCut 0) pairNormalSlots
+licensedPairCommonSelection = fst pairClosedChoice
+
+export
+0 licensedPairCommonSelectionIDs : pairSelectedIDs licensedPairCommonSelection = pairNormalIDs
+licensedPairCommonSelectionIDs = fst (snd pairClosedChoice)
+
+export
+0 licensedPairCommonSelectionTape : checkedCommonExecution licensedPairCommonSelection = pairExplicitExecution
+licensedPairCommonSelectionTape = snd (snd pairClosedChoice)
