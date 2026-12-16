@@ -8,7 +8,7 @@ import DGamma.CP5AvailabilityAwarePlacement
 import DGamma.L2R5RootCatalog
 import DGamma.L2R10PhaseScan
 import DGamma.L2R74QuietExtension
-import DGamma.L2R88QuietPhaseScanFromPrefix
+import DGamma.L2R101NativeQuietPhaseScan
 import DGamma.L2R101RelocatedPrefixPhases
 
 %default total
@@ -30,5 +30,5 @@ export
   (0 newSplit : scanRootCatalog 0 right = scanRootCatalog 0 base ++ MkRootCatalogEntry (transitionCount past) root moving :: later) ->
   (0 accepted : phaseScanOk ne ke left = True) -> phaseScanOk ne ke right = True
 relocatedPhaseScan ne ke root moving base left right oldQuiet newQuiet later oldSplit newSplit accepted =
-  quietPhaseScanFromPrefix newQuiet base right
+  nativeQuietPhaseScan newQuiet base right
     (relocatedPrefixPhases ne ke root moving base left right oldQuiet later oldSplit newSplit accepted)
