@@ -187,7 +187,7 @@ placeRootLifetime ne ke actor component (MoreTransitions {first} step rest) orig
 ||| Native realization by inserting a state loop at the selected cut. No
 ||| replay of the surrounding dependent tape or equality of function-valued
 ||| effect maps is needed, since `rootLifetimeTape` returns to the exact cut.
-export
+public export
 0 realizeRootLifetimePlacement : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {component : Component key value world error} ->
   {first, end : SystemState name key value world error} -> {travel : Transitions first end} ->

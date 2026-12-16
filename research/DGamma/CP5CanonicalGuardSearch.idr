@@ -1,9 +1,13 @@
 module DGamma.CP5CanonicalGuardSearch
 
 import DGamma.Calculus
+import DGamma.Coeffects
+
 import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalCursor
+
 import DGamma.CP5CanonicalGuardLinearization
 import Data.List
 import Data.List.Elem
@@ -291,3 +295,370 @@ occurrenceEnumerationSound [] Here = EmptyReorder
 occurrenceEnumerationSound [] (There none) = void (uninhabited none)
 occurrenceEnumerationSound (node :: roster) member = case readExtensions node (allOccurrenceOrders roster) member of
   (tail ** (prior, inserted)) => InsertReorder (occurrenceEnumerationSound roster prior) inserted
+
+||| Native completeness of the guard verifier: an actual source tape in the
+||| input chronology supplies a successful attempt without hypothesizing that
+||| the verifier succeeds. Neither source licenses nor independence are decided
+||| by this function; those are proof transport obligations on the result.
+export
+0 guardCandidateAccepts : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, end : SystemState name key value world error} ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) -> (ids : List Nat) ->
+  {trace : Transitions initial end} -> Chronology edge ids -> CanonicalWord ne ke (map label ids) trace ->
+  TraceComponentsTotal ne ke trace -> quiet @{ne} @{ke} end = True -> noFailedFibers end = True ->
+  isJust (checkGuardCandidate ne ke initial edge label ids) = True
+guardCandidateAccepts ne ke edge label ids topo tape admitted quietEnd healthyEnd =
+  case checkChronologyAccepts topo of
+    (_ ** topoExact) => case checkCanonicalWordAccepts tape admitted of
+      (_ ** nativeExact) => rewrite topoExact in rewrite nativeExact in rewrite quietEnd in rewrite healthyEnd in Refl
+
+||| Once occurrence indexing authenticates a reached source tape, that tape
+||| itself supplies inhabitation of the deterministic guard search. There is
+||| no extra assumed `isJust` observation of the evaluator.
+export
+0 normalizeGuardFromSource : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, end : SystemState name key value world error} ->
+  (edge : Nat -> Nat -> Bool) -> (rank : Nat -> Nat) -> (label : Nat -> Action name key value world error) ->
+  (roster, sourceWord : List Nat) -> {trace : Transitions initial end} ->
+  Reorders roster sourceWord -> Chronology edge sourceWord -> CanonicalWord ne ke (map label sourceWord) trace ->
+  TraceComponentsTotal ne ke trace -> quiet @{ne} @{ke} end = True -> noFailedFibers end = True ->
+  LeastCheckedWord rank (GuardCheckedWord name key world error value ne ke initial edge label)
+    (checkGuardCandidate ne ke initial edge label) (allOccurrenceOrders roster)
+normalizeGuardFromSource ne ke edge rank label roster sourceWord enumerates topo tape admitted quietEnd healthyEnd =
+  checkedChoiceFromOne roster sourceWord enumerates
+    (guardCandidateAccepts ne ke edge label sourceWord topo tape admitted quietEnd healthyEnd)
+    (normalizeGuardChecked ne ke initial edge rank label roster)
+
+private
+0 insertedToFront : {node, x : Nat} -> {xs, ys : List Nat} -> InsertOccurrence node xs ys -> Elem x ys -> Elem x (node :: xs)
+insertedToFront OccurrenceFirst member = member
+insertedToFront (OccurrenceLater _) Here = There Here
+insertedToFront (OccurrenceLater later) (There member) = case insertedToFront later member of
+  Here => Here
+  There inside => There (There inside)
+
+private
+0 frontToInserted : {node, x : Nat} -> {xs, ys : List Nat} -> InsertOccurrence node xs ys -> Elem x (node :: xs) -> Elem x ys
+frontToInserted OccurrenceFirst member = member
+frontToInserted (OccurrenceLater later) Here = There (frontToInserted later Here)
+frontToInserted (OccurrenceLater _) (There Here) = Here
+frontToInserted (OccurrenceLater later) (There (There inside)) = There (frontToInserted later (There inside))
+
+||| Every admitted word covers exactly the occurrence IDs of its input pool.
+export
+0 reordersSameVertices : {pool, word : List Nat} -> Reorders pool word -> SameVertices pool word
+reordersSameVertices EmptyReorder _ = (id, id)
+reordersSameVertices {word} (InsertReorder {node} {pool} earlier placed) x = (forward {x}, backward {x})
+  where
+    0 forward : {x : Nat} -> Elem x (node :: pool) -> Elem x word
+    forward Here = frontToInserted placed Here
+    forward {x} (There within) = frontToInserted placed (There (fst (reordersSameVertices earlier x) within))
+
+    0 backward : {x : Nat} -> Elem x word -> Elem x (node :: pool)
+    backward {x} member = case insertedToFront placed member of
+      Here => Here
+      There within => There (snd (reordersSameVertices earlier x) within)
+
+private
+0 insertedUnique : {node : Nat} -> {xs, ys : List Nat} -> InsertOccurrence node xs ys -> UniqueKeys (node :: xs) -> UniqueKeys ys
+insertedUnique OccurrenceFirst unique = unique
+insertedUnique (OccurrenceLater {head} {right} later) (UniqueCons new (UniqueCons old tail)) =
+  UniqueCons headFresh (insertedUnique later (UniqueCons (\seen => new (There seen)) tail))
+  where
+    0 headFresh : Not (Elem head right)
+    headFresh member = case insertedToFront later member of
+      Here => new Here
+      There earlier => old earlier
+
+export
+0 reordersUnique : {pool, word : List Nat} -> Reorders pool word -> UniqueKeys pool -> UniqueKeys word
+reordersUnique EmptyReorder _ = UniqueNil
+reordersUnique (InsertReorder {node} earlier placed) (UniqueCons fresh following) = insertedUnique placed
+  (UniqueCons (\member => fresh (snd (reordersSameVertices earlier node) member)) (reordersUnique earlier following))
+
+private
+0 removeOccurrence : (node : Nat) -> (word : List Nat) -> Elem node word -> UniqueKeys word ->
+  (remaining : List Nat ** (InsertOccurrence node remaining word, UniqueKeys remaining, Not (Elem node remaining)))
+removeOccurrence node (node :: rest) Here (UniqueCons fresh unique) = (rest ** (OccurrenceFirst, unique, fresh))
+removeOccurrence node (head :: tail) (There present) (UniqueCons fresh unique) = case removeOccurrence node tail present unique of
+  (rest ** (putBack, distinct, absent)) => (head :: rest ** (OccurrenceLater putBack,
+    UniqueCons (\seen => fresh (frontToInserted putBack (There seen))) distinct,
+    noNode head tail present absent fresh))
+  where
+    0 noNode : {wanted : Nat} -> (lead : Nat) -> (suffix : List Nat) -> {rest : List Nat} -> Elem wanted suffix -> Not (Elem wanted rest) ->
+      Not (Elem lead suffix) -> Not (Elem wanted (lead :: rest))
+    noNode lead suffix inSuffix absent forbid Here = forbid inSuffix
+    noNode lead suffix inSuffix absent forbid (There later) = absent later
+
+private
+0 unequalConsMember : {node, x : Nat} -> {rest : List Nat} -> Not (node = x) -> Elem x (node :: rest) -> Elem x rest
+unequalConsMember reject Here = void (reject Refl)
+unequalConsMember _ (There later) = later
+
+private
+0 restSameVertices : {node : Nat} -> {xs, ys, remaining : List Nat} ->
+  Not (Elem node xs) -> SameVertices (node :: xs) ys -> InsertOccurrence node remaining ys ->
+  Not (Elem node remaining) -> SameVertices xs remaining
+restSameVertices {node} fresh same placed absent x = (\member => unequalConsMember (different fresh member)
+  (insertedToFront placed (fst (same x) (There member))),
+  \member => unequalConsMember (different absent member)
+    (snd (same x) (frontToInserted placed (There member))))
+  where
+    0 different : {list : List Nat} -> Not (Elem node list) -> Elem x list -> Not (node = x)
+    different {list} unlisted member equal = unlisted (replace {p = \actor => Elem actor list} (sym equal) member)
+
+||| Duplicate-free occurrence ID rosters have precisely the same permutation
+||| space when they cover the same IDs. No decidable equality on action labels.
+export
+0 reorderFromDistinctVertices : (pool, word : List Nat) -> UniqueKeys pool -> UniqueKeys word ->
+  SameVertices pool word -> Reorders pool word
+reorderFromDistinctVertices [] [] _ _ same = EmptyReorder
+reorderFromDistinctVertices [] (x :: _) _ _ same = void (uninhabited (snd (same x) Here))
+reorderFromDistinctVertices (x :: rest) word (UniqueCons fresh unique) current same =
+  case removeOccurrence x word (fst (same x) Here) current of
+    (remaining ** (placed, distinct, absent)) => InsertReorder
+      (reorderFromDistinctVertices rest remaining unique distinct (restSameVertices fresh same placed absent)) placed
+
+private
+0 sameVertexTrans : {xs, ys, zs : List Nat} -> SameVertices xs ys -> SameVertices ys zs -> SameVertices xs zs
+sameVertexTrans forward later x = (fst (later x) . fst (forward x), snd (forward x) . snd (later x))
+
+private
+0 sameVertexSym : {xs, ys : List Nat} -> SameVertices xs ys -> SameVertices ys xs
+sameVertexSym same x = (snd (same x), fst (same x))
+
+private
+0 coverageUnderSameIDs : (left, right : List Nat) -> UniqueKeys left -> UniqueKeys right -> SameVertices left right ->
+  (word : List Nat) -> Elem word (allOccurrenceOrders left) -> Elem word (allOccurrenceOrders right)
+coverageUnderSameIDs left right uniqueL uniqueR same word member = carry (occurrenceEnumerationSound left member)
+  where
+    0 carry : Reorders left word -> Elem word (allOccurrenceOrders right)
+    carry read = occurrenceEnumerationCovers (reorderFromDistinctVertices right word uniqueR (reordersUnique read uniqueL)
+      (sameVertexTrans (sameVertexSym same) (reordersSameVertices read)))
+
+||| Stable support rank and fixed IDs suffice for a deterministic answer,
+||| without requiring both sources to enumerate their shared IDs in the same
+||| chronological order. Distinct IDs retain even repeated identical actions.
+export
+0 checkedChoiceIndependentOfDistinctRoster : {rank : Nat -> Nat} -> {valid : List Nat -> Type} ->
+  {check : (ids : List Nat) -> Maybe (valid ids)} -> (left, right : List Nat) ->
+  UniqueKeys left -> UniqueKeys right -> SameVertices left right ->
+  (choiceL : LeastCheckedWord rank valid check (allOccurrenceOrders left)) ->
+  (choiceR : LeastCheckedWord rank valid check (allOccurrenceOrders right)) -> selectedWord choiceL = selectedWord choiceR
+checkedChoiceIndependentOfDistinctRoster left right uniqueL uniqueR same choiceL choiceR =
+  checkedChoiceIndependentOfEnumeration choiceL choiceR
+    (\word => (coverageUnderSameIDs left right uniqueL uniqueR same word,
+      coverageUnderSameIDs right left uniqueR uniqueL (sameVertexSym same) word))
+
+private
+0 stripFreshHead : (head : Nat) -> (tail : List Nat) -> Not (Elem head tail) -> stripVertex head (head :: tail) = tail
+stripFreshHead head tail absent with (decEq head head)
+  stripFreshHead head tail absent | Yes _ = stripMissing head tail absent
+  stripFreshHead head tail absent | No different = void (different Refl)
+
+private
+0 priorityIDsDistinct : {edge : Nat -> Nat -> Bool} -> {rank : Nat -> Nat} -> {pool, word : List Nat} ->
+  PriorityOrder edge rank pool word -> UniqueKeys word
+priorityIDsDistinct PriorityEnd = UniqueNil
+priorityIDsDistinct {pool} (PriorityStep pick tail) = UniqueCons
+  (\seen => remainingDistinct (bestID pick) pool (snd (priorityRoster tail (bestID pick)) seen)) (priorityIDsDistinct tail)
+
+||| Greedy support priority is a lower bound for every chronology on the
+||| same IDs. Native checking may reject that chronology, but never silently
+||| picks a worse one when the lower bound is an admitted native tape.
+private
+0 priorityBeforeChronology : {edge : Nat -> Nat -> Bool} -> {rank : Nat -> Nat} -> {pool, first, other : List Nat} ->
+  PriorityOrder edge rank pool first -> Chronology edge other -> UniqueKeys other ->
+  SameVertices pool other -> LexPriority rank first other
+priorityBeforeChronology PriorityEnd _ _ _ = EndPriority
+priorityBeforeChronology (PriorityStep pick _) ChronologyEnd _ same =
+  void (uninhabited (fst (same (bestID pick)) (bestListed pick)))
+priorityBeforeChronology {edge} {rank} {pool} (PriorityStep {tail = rest} pick later)
+  (ChronologyStep {first = wanted} {later = tail} ready doable) (UniqueCons fresh distinct) same =
+  resolve (decEq (bestID pick) wanted)
+  where
+    0 resolve : Dec (bestID pick = wanted) -> LexPriority rank (bestID pick :: rest) (wanted :: tail)
+    resolve (No different) = BetterPriorityHead different (bestPreferred pick wanted (snd (same wanted) Here)
+      (\x, member => ready x (fst (same x) member)))
+    resolve (Yes exact) = replace {p = \head => LexPriority rank (bestID pick :: rest) (head :: tail)} exact
+      (SamePriorityHead (priorityBeforeChronology later doable distinct
+        (replace {p = SameVertices (stripVertex (bestID pick) pool)} (stripFreshHead (bestID pick) tail absent)
+          (stripSameVertices (bestID pick) pool (bestID pick :: tail)
+            (replace {p = \head => SameVertices pool (head :: tail)} (sym exact) same)))))
+      where
+        0 absent : Not (Elem (bestID pick) tail)
+        absent member = fresh (replace {p = \head => Elem head tail} exact member)
+
+||| If the support-priority chronology rechecks, the exhaustive repair picks
+||| exactly it. In particular any noninterleaved shape already obtained by
+||| support priority survives unchanged; no interleaving is forced by search.
+export
+0 checkedPriorityWins : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial : SystemState name key value world error} ->
+  {edge : Nat -> Nat -> Bool} -> {rank : Nat -> Nat} -> {label : Nat -> Action name key value world error} ->
+  (roster, goal : List Nat) -> UniqueKeys roster -> PriorityOrder edge rank roster goal ->
+  isJust (checkGuardCandidate ne ke initial edge label goal) = True ->
+  (best : LeastCheckedWord rank (GuardCheckedWord name key world error value ne ke initial edge label)
+    (checkGuardCandidate ne ke initial edge label) (allOccurrenceOrders roster)) -> selectedWord best = goal
+checkedPriorityWins roster goal distinct greedy checks best = lexUnique
+  (preferredAmongChecked best goal (occurrenceEnumerationCovers (reorderFromDistinctVertices roster goal distinct
+    (priorityIDsDistinct greedy) (priorityRoster greedy))) checks)
+  (against (occurrenceEnumerationSound roster (enumerated best)))
+  where
+    0 against : Reorders roster (selectedWord best) -> LexPriority rank goal (selectedWord best)
+    against perm = priorityBeforeChronology greedy (chosenChronology (selectedWitness best))
+      (reordersUnique perm distinct) (reordersSameVertices perm)
+
+||| A strictly better complete chronology bypassed by the priority repair
+||| has an actual failed verification. This alone does not classify the
+||| failure as a release or scope blocker (other validation is in the check).
+export
+0 betterCandidateRefused : {rank : Nat -> Nat} -> {valid : List Nat -> Type} -> {check : (ids : List Nat) -> Maybe (valid ids)} ->
+  {attempts : List (List Nat)} -> (best : LeastCheckedWord rank valid check attempts) ->
+  (other : List Nat) -> Elem other attempts -> LexPriority rank other (selectedWord best) ->
+  Not (other = selectedWord best) -> isJust (check other) = False
+betterCandidateRefused {check} best other member earlier distinct with (isJust (check other)) proof verified
+  betterCandidateRefused best other member earlier distinct | False = Refl
+  betterCandidateRefused best other member earlier distinct | True =
+    void (distinct (lexUnique earlier (preferredAmongChecked best other member verified)))
+
+||| The stronger candidate predicate also checks real registration licenses
+||| at each chosen source cut. A raw O-Insert/quiet endpoint is insufficient
+||| to place a child outside its parent iterator's catalogued stage.
+public export
+record LicensedGuardWord (name, key, world, error : Type) (value : key -> Type)
+  (protocol : RegistrationProtocol key value world error)
+  (ne : DecEq name) (ke : DecEq key) (initial : SystemState name key value world error)
+  (edge : Nat -> Nat -> Bool) (label : Nat -> Action name key value world error) (ids : List Nat) where
+  constructor MkLicensedGuardWord
+  nativeGuardWord : GuardCheckedWord name key world error value ne ke initial edge label ids
+  0 nativeWordCursorSafety : cursorWordSafe (wordEvidence (checkedWordRun nativeGuardWord)) = True
+  0 nativeWordDiscipline : RegistrationDiscipline protocol ne (certifiedTrace (wordExecution (checkedWordRun nativeGuardWord)))
+
+private
+0 readWordCatalog : {name, key, world, error : Type} -> {value : key -> Type} -> {protocol : RegistrationProtocol key value world error} ->
+  (label : Nat -> Action name key value world error) -> ((id : Nat) -> ActionCatalogEntries protocol (label id)) ->
+  (ids : List Nat) -> WordCatalogEntries protocol (map label ids)
+readWordCatalog label permits [] = ()
+readWordCatalog label permits (head :: suffix) = (permits head, readWordCatalog label permits suffix)
+
+export
+0 checkLicensedGuardCandidate : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (ids : List Nat) ->
+  Maybe (LicensedGuardWord name key world error value protocol ne ke initial edge label ids)
+checkLicensedGuardCandidate ne ke protocol initial empty edge label permits ids =
+  case checkGuardCandidate ne ke initial edge label ids of
+    Nothing => Nothing
+    Just native => case decEq (cursorWordSafe (wordEvidence (checkedWordRun native))) True of
+      No _ => Nothing
+      Yes safe => case checkWordDiscipline protocol (wordEvidence (checkedWordRun native)) empty (readWordCatalog label permits ids) of
+        Nothing => Nothing
+        Just actualDiscipline => Just (MkLicensedGuardWord native safe actualDiscipline)
+
+||| Same deterministic finite minimization, now only over actually licensed
+||| words. A no-result proof still concerns exactly this finite candidate
+||| domain, not the existence of a canonical trace in a larger grammar.
+export
+0 normalizeLicensedGuardChecked : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (rank : Nat -> Nat) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (roster : List Nat) ->
+  WordCheckSearch rank (LicensedGuardWord name key world error value protocol ne ke initial edge label)
+    (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)
+normalizeLicensedGuardChecked ne ke protocol initial empty edge rank label permits roster = leastChecked rank
+  (LicensedGuardWord name key world error value protocol ne ke initial edge label)
+  (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)
+
+||| The noninterleaved corollary for the licensed verifier: when the
+||| support-priority order already has that shape and passes all native and
+||| catalog checks, repaired search returns the very same word.
+export
+0 checkedLicensedPriorityWins : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial : SystemState name key value world error} -> {0 empty : bindings (registry initial) = []} ->
+  {edge : Nat -> Nat -> Bool} -> {rank : Nat -> Nat} -> {label : Nat -> Action name key value world error} ->
+  {permits : (id : Nat) -> ActionCatalogEntries protocol (label id)} ->
+  (roster, goal : List Nat) -> UniqueKeys roster -> PriorityOrder edge rank roster goal ->
+  isJust (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits goal) = True ->
+  (best : LeastCheckedWord rank (LicensedGuardWord name key world error value protocol ne ke initial edge label)
+    (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)) -> selectedWord best = goal
+checkedLicensedPriorityWins roster goal distinct greedy checks best = lexUnique
+  (preferredAmongChecked best goal (occurrenceEnumerationCovers (reorderFromDistinctVertices roster goal distinct
+    (priorityIDsDistinct greedy) (priorityRoster greedy))) checks)
+  (against (occurrenceEnumerationSound roster (enumerated best)))
+  where
+    0 against : Reorders roster (selectedWord best) -> LexPriority rank goal (selectedWord best)
+    against perm = priorityBeforeChronology greedy (chosenChronology (nativeGuardWord (selectedWitness best)))
+      (reordersUnique perm distinct) (reordersSameVertices perm)
+
+private
+0 positiveBooleanDecision : (flag : Bool) -> flag = True -> (accepted : flag = True ** decEq flag True = Yes accepted)
+positiveBooleanDecision False Refl impossible
+positiveBooleanDecision True _ = (Refl ** Refl)
+
+||| Native soundness at the source also remembers the exact replay tape and
+||| word evidence, allowing the license recheck to use the same source cuts.
+export
+0 guardCheckReturnsSource : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {initial, end : SystemState name key value world error} ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) -> (ids : List Nat) ->
+  {trace : Transitions initial end} -> Chronology edge ids -> (word : CanonicalWord ne ke (map label ids) trace) ->
+  TraceComponentsTotal ne ke trace -> quiet @{ne} @{ke} end = True -> noFailedFibers end = True ->
+  (topo : Chronology edge ids ** admitted : TraceComponentsTotal ne ke trace **
+    isQuiet : quiet @{ne} @{ke} end = True ** healthy : noFailedFibers end = True **
+    checkGuardCandidate ne ke initial edge label ids = Just
+      (MkGuardCheckedWord topo (MkCanonicalWordRun (MkCertifiedActionTrace end trace admitted) word) isQuiet healthy))
+guardCheckReturnsSource ne ke {end} edge label ids topo word totality quietEnd healthyEnd =
+  case checkChronologyAccepts topo of
+    (checkedTopo ** topoExact) => case checkCanonicalWordAccepts word totality of
+      (admitted ** nativeExact) => case positiveBooleanDecision (quiet @{ne} @{ke} end) quietEnd of
+        (quietAccepted ** quietExact) => case positiveBooleanDecision (noFailedFibers end) healthyEnd of
+          (healthAccepted ** healthExact) => (checkedTopo ** admitted ** quietAccepted ** healthAccepted **
+            (rewrite topoExact in rewrite nativeExact in rewrite quietExact in rewrite healthExact in Refl))
+
+||| Replay the authentic source as one justified attempt; its checked
+||| original local licenses certify that the retiming verifier accepts it.
+export
+0 licensedCandidateAccepts : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, end : SystemState name key value world error} -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (ids : List Nat) ->
+  {trace : Transitions initial end} -> Chronology edge ids -> (word : CanonicalWord ne ke (map label ids) trace) ->
+  TraceComponentsTotal ne ke trace -> quiet @{ne} @{ke} end = True -> noFailedFibers end = True ->
+  cursorWordSafe word = True -> WordTagsApproved protocol word (readWordCatalog {protocol} label permits ids) ->
+  isJust (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits ids) = True
+licensedCandidateAccepts ne ke protocol {initial} empty edge label permits ids topo word totality quietEnd healthyEnd safe approved =
+  case guardCheckReturnsSource ne ke edge label ids topo word totality quietEnd healthyEnd of
+    (_ ** _ ** _ ** _ ** guardExact) => case positiveBooleanDecision (cursorWordSafe word) safe of
+      (_ ** cursorExact) => case positive (checkWordDiscipline protocol word empty (readWordCatalog {protocol} label permits ids))
+        (checkWordDisciplineAccepts protocol word empty (readWordCatalog {protocol} label permits ids) safe approved) of
+          (_ ** nativeExact) => rewrite guardExact in rewrite cursorExact in rewrite nativeExact in Refl
+  where
+    0 positive : {a : Type} -> (seen : Maybe a) -> isJust seen = True -> (value : a ** seen = Just value)
+    positive Nothing Refl impossible
+    positive (Just value) _ = (value ** Refl)
+
+||| Once the reduced tape has been decoded into the common occurrence
+||| chronology, its native evidence witnesses existence of a least licensed
+||| candidate. This avoids an independent success premise on the evaluator.
+export
+0 normalizeLicensedFromSource : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, end : SystemState name key value world error} -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (rank : Nat -> Nat) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (roster, sourceWord : List Nat) ->
+  {trace : Transitions initial end} -> Reorders roster sourceWord -> Chronology edge sourceWord ->
+  (word : CanonicalWord ne ke (map label sourceWord) trace) -> TraceComponentsTotal ne ke trace ->
+  quiet @{ne} @{ke} end = True -> noFailedFibers end = True -> cursorWordSafe word = True ->
+  WordTagsApproved protocol word (readWordCatalog {protocol} label permits sourceWord) ->
+  LeastCheckedWord rank (LicensedGuardWord name key world error value protocol ne ke initial edge label)
+    (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)
+normalizeLicensedFromSource ne ke protocol {initial} empty edge rank label permits roster sourceWord encodes topo word totality quietEnd healthyEnd safe approved =
+  checkedChoiceFromOne roster sourceWord encodes
+    (licensedCandidateAccepts ne ke protocol empty edge label permits sourceWord topo word totality quietEnd healthyEnd safe approved)
+    (normalizeLicensedGuardChecked ne ke protocol initial empty edge rank label permits roster)

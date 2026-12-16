@@ -6,6 +6,8 @@ import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.Metatheory
 import Data.List.Elem
+import Data.Maybe
+
 import Decidable.Equality
 
 %default total
@@ -272,3 +274,81 @@ canonicalWordSameEnd WordEnd right = case right of WordEnd => Refl
 canonicalWordSameEnd (WordStep h tagL firedL restL nextL) right = case right of
   WordStep _ tagR firedR restR nextR => case justInjective (trans (sym firedL) firedR) of
     Refl => canonicalWordSameEnd nextL nextR
+
+private
+0 checkedWordRunExact : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {first, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions first end} ->
+  (word : CanonicalWord ne ke actions trace) ->
+  runCanonicalWord ne ke first actions = Just (end ** trace ** word)
+checkedWordRunExact WordEnd = Refl
+checkedWordRunExact {ne} {ke} {first} (WordStep action tag checked rest evidence)
+  with (checkedApplyAction @{ne} @{ke} action first) proof observed
+  checkedWordRunExact (WordStep action tag checked rest evidence) | Nothing =
+    void (absurd checked)
+  checkedWordRunExact (WordStep action tag Refl rest evidence) | Just (tag, _) =
+    rewrite checkedWordRunExact evidence in Refl
+
+private
+0 allKeysTrue : (predicate : key -> Bool) -> (keys : List key) ->
+  ((k : key) -> Elem k keys -> predicate k = True) -> allList predicate keys = True
+allKeysTrue predicate [] _ = Refl
+allKeysTrue predicate (head :: rest) exact = rewrite exact head Here in
+  allKeysTrue predicate rest (\k, member => exact k (There member))
+
+private
+0 provisionFlag : (ke : DecEq key) -> (fiber : Fiber name key value world error) ->
+  (isActive (fiberLifecycle fiber) = True -> ActiveFiberProvidesAll ke fiber) -> fiberTotalOnProvision @{ke} fiber = True
+provisionFlag ke (MkFiber _ _ _ _ (Inactive _)) _ = Refl
+provisionFlag ke (MkFiber _ _ _ _ (Reloading _ _ _)) _ = Refl
+provisionFlag ke (MkFiber _ _ _ _ (Unloading _ _ _)) _ = Refl
+provisionFlag ke (MkFiber component _ _ table (Active _ _)) exact =
+  allKeysTrue (\k => isJust (lookupBinding @{ke} k (ownedValues table)))
+    (dependencies (componentProvisions component)) (exact Refl)
+
+private
+0 boundaryFlag : (ne : DecEq name) -> (ke : DecEq key) ->
+  {first, cut : SystemState name key value world error} -> (step : Transition first cut) ->
+  TransitionComponentTotal ne ke step -> actorFiberTotalAt @{ne} @{ke} (actionOwner (transitionAction step)) cut = True
+boundaryFlag ne ke {cut} step exact = see (lookupFiber @{ne} (actionOwner (transitionAction step)) (registry cut)) Refl
+  where
+    0 see : (found : Maybe (Fiber name key value world error)) ->
+      lookupFiber @{ne} (actionOwner (transitionAction step)) (registry cut) = found ->
+      actorFiberTotalAt @{ne} @{ke} (actionOwner (transitionAction step)) cut = True
+    see Nothing found = rewrite found in Refl
+    see (Just fiber) found = rewrite found in provisionFlag ke fiber (exact fiber found)
+
+private
+0 checkTotalAccepts : (ne : DecEq name) -> (ke : DecEq key) ->
+  {first, end : SystemState name key value world error} -> {tape : Transitions first end} ->
+  TraceComponentsTotal ne ke tape ->
+  (observed : TraceComponentsTotal ne ke tape ** checkTraceComponentsTotal ne ke tape = Just observed)
+checkTotalAccepts ne ke TraceComponentsTotalEnd = (TraceComponentsTotalEnd ** Refl)
+checkTotalAccepts ne ke (TraceComponentsTotalStep {middle} step tail boundary admitted)
+  with (actorFiberTotalAt @{ne} @{ke} (actionOwner (transitionAction step)) middle) proof seen
+  checkTotalAccepts ne ke (TraceComponentsTotalStep step tail boundary admitted) | False =
+    void (absurd (trans (sym seen) (boundaryFlag ne ke step boundary)))
+  checkTotalAccepts ne ke (TraceComponentsTotalStep step tail boundary admitted) | True =
+    case checkTotalAccepts ne ke admitted of
+      (_ ** exact) => rewrite exact in (_ ** Refl)
+
+||| Rechecking a genuine native word with actual provision totality recovers
+||| its very tape, not merely a (possibly different) successful evaluator run.
+export
+0 checkCanonicalWordAccepts : {ne : DecEq name} -> {ke : DecEq key} -> {first, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions first end} ->
+  (word : CanonicalWord ne ke actions trace) -> TraceComponentsTotal ne ke trace ->
+  (totality : TraceComponentsTotal ne ke trace **
+    checkCanonicalWord ne ke first actions = Just (MkCanonicalWordRun (MkCertifiedActionTrace end trace totality) word))
+checkCanonicalWordAccepts {ne} {ke} word admitted = case checkTotalAccepts ne ke admitted of
+  (observed ** exact) => (observed ** (rewrite checkedWordRunExact word in rewrite exact in Refl))
+
+||| No separate word execution is needed on the source side: alignment
+||| records the checked rule at every occurrence of the native tape.
+export
+0 canonicalWordFromAligned : {ne : DecEq name} -> {ke : DecEq key} -> {first, end : SystemState name key value world error} ->
+  {trace : Transitions first end} -> AlignedTransitions name key world error value ne ke trace ->
+  CanonicalWord ne ke (allNativeActions trace) trace
+canonicalWordFromAligned AlignedEnd = WordEnd
+canonicalWordFromAligned (AlignedStep action tag checked rest tail) =
+  WordStep action tag checked rest (canonicalWordFromAligned tail)

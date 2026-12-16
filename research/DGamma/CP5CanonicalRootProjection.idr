@@ -5,6 +5,8 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalCheckedWord
 import Data.Maybe
+import Data.List.Elem
+
 import Decidable.Equality
 
 %default total
@@ -162,3 +164,62 @@ noRootProjection ne (MoreTransitions {first} step tail) (NoRootOrchestrationStep
     noRootProjection ne tail next
   noRootProjection ne (MoreTransitions step tail) (NoRootOrchestrationStep step tail reject next) | True =
     void (reject (rootStepFromFlag ne step observed))
+
+private
+0 internalFlag : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, cut : SystemState name key value world error} ->
+  (step : Transition first cut) -> Not (RootOrchestrationStep ne step) ->
+  rootCommand ne first (transitionAction step) = False
+internalFlag ne {first} step rejected with (rootCommand ne first (transitionAction step)) proof observed
+  internalFlag ne step rejected | False = Refl
+  internalFlag ne step rejected | True = void (rejected (rootStepFromFlag ne step observed))
+
+||| Read the root-command word from the actual accepted two-tape input
+||| derivation. No source classification is inferred from a raw name.
+export
+0 matchedRootProjection : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {fromL, endL, fromR, endR : SystemState name key value world error} ->
+  {left : Transitions fromL endL} -> {right : Transitions fromR endR} ->
+  SameExternalOrchestration ne left right -> rootProjection ne left = rootProjection ne right
+matchedRootProjection SameExternalOrchestrationEnd = Refl
+matchedRootProjection {ne} (SkipLeftInternal step rest reject matched) =
+  rewrite internalFlag ne step reject in matchedRootProjection matched
+matchedRootProjection {ne} (SkipRightInternal step rest reject matched) =
+  rewrite internalFlag ne step reject in matchedRootProjection matched
+matchedRootProjection {ne} (MatchExternalInput input left ls rootL right rs rootR labelL labelR matched) =
+  rewrite readRootStep ne left rootL in rewrite readRootStep ne right rootR in
+  rewrite labelL in rewrite labelR in cong (input ::) (matchedRootProjection matched)
+
+||| Each projected root-command slot comes from a physical source edge.
+export
+0 rootProjectionOccurs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  {action : Action name key value world error} -> Elem action (rootProjection ne trace) -> ActionOccurs action trace
+rootProjectionOccurs ne NoTransitions none = void (uninhabited none)
+rootProjectionOccurs ne (MoreTransitions {first} step rest) member with (rootCommand ne first (transitionAction step))
+  rootProjectionOccurs ne (MoreTransitions step rest) Here | True = ActionOccursHere step rest Refl
+  rootProjectionOccurs ne (MoreTransitions step rest) (There later) | True = ActionOccursLater step rest (rootProjectionOccurs ne rest later)
+  rootProjectionOccurs ne (MoreTransitions step rest) member | False = ActionOccursLater step rest (rootProjectionOccurs ne rest member)
+
+private
+0 rootNotLifecycle : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
+  (state : SystemState name key value world error) -> (action : Action name key value world error) ->
+  rootCommand ne state action = True -> isLifecycleAction action = False
+rootNotLifecycle ne state (OInsert _ _ _) _ = Refl
+rootNotLifecycle ne state (ORetire _) _ = Refl
+rootNotLifecycle ne state (ORemove _) _ = Refl
+rootNotLifecycle ne state (LBegin _) Refl impossible
+rootNotLifecycle ne state (LAdvance _) Refl impossible
+rootNotLifecycle ne state (LDivert _) Refl impossible
+rootNotLifecycle ne state (LLeave _) Refl impossible
+rootNotLifecycle ne state (LUnload _) Refl impossible
+
+export
+0 rootProjectionOnlyCommands : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  {action : Action name key value world error} -> Elem action (rootProjection ne trace) -> isLifecycleAction action = False
+rootProjectionOnlyCommands ne NoTransitions none = void (uninhabited none)
+rootProjectionOnlyCommands ne (MoreTransitions {first} step rest) member with (rootCommand ne first (transitionAction step)) proof observed
+  rootProjectionOnlyCommands ne (MoreTransitions {first} step rest) Here | True = rootNotLifecycle ne first (transitionAction step) observed
+  rootProjectionOnlyCommands ne (MoreTransitions step rest) (There later) | True = rootProjectionOnlyCommands ne rest later
+  rootProjectionOnlyCommands ne (MoreTransitions step rest) member | False = rootProjectionOnlyCommands ne rest member
