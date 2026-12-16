@@ -608,3 +608,10 @@ nativeBirthClassFromLocated {name} {key} {world} {error} {value} ne trace unique
     0 one : {a : Type} -> {x, y : a} -> Elem x [y] -> [y] = [x]
     one Here = Refl
     one (There none) = void (uninhabited none)
+
+export
+0 classedIDPresent : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) ->
+  (i : Nat) -> (slot : GuardSlot name key world error value) -> slotAt (first :: rest) i = Just slot ->
+  classedID first rest i = classedSlot slot
+classedIDPresent first rest i slot found = rewrite found in Refl

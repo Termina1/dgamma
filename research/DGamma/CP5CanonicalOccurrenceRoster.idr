@@ -29,6 +29,8 @@ import DGamma.Metatheory
 
 import Data.List
 import Data.List.Elem
+import Data.Maybe
+
 import Data.Nat
 import Data.Nat.Order.Properties
 
@@ -78,7 +80,7 @@ supportPosition ne actor (head :: tail) = case decEq @{ne} actor head of
   Yes _ => Z
   No _ => S (supportPosition ne actor tail)
 
-private
+public export
 sameName : {name : Type} -> (ne : DecEq name) -> (a, b : name) -> Bool
 sameName ne a b = case decEq @{ne} a b of
   Yes _ => True
@@ -111,7 +113,7 @@ collectActivations {inputs} (actor :: tail) physical position =
 public export
 birthEntry : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   List name -> RegistrationEvent name key world error value -> GuardSlot name key world error value
-birthEntry ne ordered event = MkGuardSlot (RegistrationSlot (eventParent event) (eventChildPosition event))
+birthEntry ne ordered event = MkGuardSlot (RegistrationSlot (eventParent event) (generationBirthOrdinal (eventChildGeneration event)))
   (S (supportPosition ne (eventParent event) ordered)) (OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event))
 
 public export
@@ -188,7 +190,7 @@ slotLabel first rest n = case slotAt (first :: rest) n of
 public export
 data InputChain = RootChain | A9Chain
 
-private
+public export
 chainRole : {name : Type} -> InputChain -> SlotRole name -> Bool
 chainRole RootChain RootInputSlot = True
 chainRole A9Chain GeneratedControlSlot = True
@@ -201,7 +203,7 @@ inInputChain chain roster n = case slotAt roster n of
   Nothing => False
   Just row => chainRole chain (slotRole row)
 
-private
+public export
 birthScope : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   Action name key value world error -> Action name key value world error -> Bool
 birthScope ne (OInsert earlier _ _) (OInsert _ Root _) = False
@@ -209,18 +211,19 @@ birthScope ne (OInsert earlier _ _) (OInsert _ (ChildOf parent) _) = sameName ne
 birthScope ne (OInsert earlier _ _) other = sameName ne earlier (actionOwner other)
 birthScope ne _ _ = False
 
-private
+public export
+slotLocalPrecedence : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
+  (beforeID, afterID : Nat) -> (earlier, later : GuardSlot name key world error value) -> SlotRole name -> SlotRole name -> Bool
+slotLocalPrecedence ne i j earlier later (ActivationSlot _) (ActivationSlot _) =
+  sameName ne (actionOwner (slotAction earlier)) (actionOwner (slotAction later)) && lt i j
+slotLocalPrecedence ne i j earlier later (RegistrationSlot parent p) (RegistrationSlot other q) = sameName ne parent other && lt p q
+slotLocalPrecedence _ _ _ _ _ _ _ = False
+
+public export
 localSlotEdge : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
   (beforeID, afterID : Nat) -> Maybe (GuardSlot name key world error value) -> Maybe (GuardSlot name key world error value) -> Bool
 localSlotEdge ne beforeID afterID (Just earlier) (Just later) =
-  birthScope ne (slotAction earlier) (slotAction later) || localOrder (slotRole earlier) (slotRole later)
-  where
-    localOrder : SlotRole name -> SlotRole name -> Bool
-    localOrder (ActivationSlot i) (ActivationSlot j) = case decEq i j of
-      Yes _ => lt beforeID afterID
-      No _ => False
-    localOrder (RegistrationSlot parent i) (RegistrationSlot other j) = sameName ne parent other && lt i j
-    localOrder _ _ = False
+  birthScope ne (slotAction earlier) (slotAction later) || slotLocalPrecedence ne beforeID afterID earlier later (slotRole earlier) (slotRole later)
 localSlotEdge _ _ _ _ _ = False
 
 ||| Root order, actual raw-name birth scope under unique insertions,
@@ -493,17 +496,35 @@ readSlotCatalog (head :: rest) (current, later) Z found = replace {p = \e => Act
 readSlotCatalog (_ :: rest) (_, later) (S n) found = readSlotCatalog rest later n found
 
 export
+0 slotLabelPresent : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) ->
+  (index : Nat) -> (slot : GuardSlot name key world error value) -> slotAt (first :: rest) index = Just slot ->
+  slotLabel first rest index = slotAction slot
+slotLabelPresent first rest index slot found = rewrite found in Refl
+
+private
+0 slotLabelMissing : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) -> (n : Nat) ->
+  slotAt (first :: rest) n = Nothing -> slotLabel first rest n = slotAction first
+slotLabelMissing first rest n absent = rewrite absent in Refl
+
+private
+0 catalogueAtCut : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
+  (rest : List (GuardSlot name key world error value)) -> WordCatalogEntries protocol (map slotAction (first :: rest)) ->
+  (n : Nat) -> (seen : Maybe (GuardSlot name key world error value)) -> slotAt (first :: rest) n = seen ->
+  ActionCatalogEntries protocol (slotLabel first rest n)
+catalogueAtCut protocol first rest catalogue n Nothing absent = replace {p = ActionCatalogEntries protocol}
+  (sym (slotLabelMissing first rest n absent)) (fst catalogue)
+catalogueAtCut protocol first rest catalogue n (Just slot) found = replace {p = ActionCatalogEntries protocol}
+  (sym (slotLabelPresent first rest n slot found)) (readSlotCatalog {protocol} (first :: rest) catalogue n found)
+
+export
 0 catalogueAtID : {name, key, world, error : Type} -> {value : key -> Type} ->
   (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
   (rest : List (GuardSlot name key world error value)) -> WordCatalogEntries protocol (map slotAction (first :: rest)) ->
   (n : Nat) -> ActionCatalogEntries protocol (slotLabel first rest n)
-catalogueAtID {name} {key} {world} {error} {value} protocol first rest catalogue n =
-  observe (slotAt (first :: rest) n) Refl
-  where
-    0 observe : (seen : Maybe (GuardSlot name key world error value)) -> slotAt (first :: rest) n = seen ->
-      ActionCatalogEntries protocol (slotLabel first rest n)
-    observe Nothing found = rewrite found in fst catalogue
-    observe (Just slot) found = rewrite found in readSlotCatalog (first :: rest) catalogue n found
+catalogueAtID protocol first rest catalogue n = catalogueAtCut protocol first rest catalogue n (slotAt (first :: rest) n) Refl
 
 ||| A successfully selected action word refers to the same checked native
 ||| tape and its rank/yield certificates. The root order and the full set
@@ -541,6 +562,26 @@ data CommonCheckedWord : {name, key, world, error : Type} -> {value : key -> Typ
     SelectedFromGuardSlots name key world error value ne ke protocol initial first rest empty catalogue ->
     CommonCheckedWord ne ke protocol initial (first :: rest)
 
+||| Attach exact root order and the full set of generated control IDs to a
+||| least verified word over the complete occurrence domain.
+export
+0 selectedSlotWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) ->
+  (catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))) ->
+  LeastCheckedWord (slotPriority (first :: rest))
+    (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
+    (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
+      (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest)))) ->
+  CommonCheckedWord ne ke protocol initial (first :: rest)
+selectedSlotWord ne ke protocol initial empty first rest catalogue best = CommonNonemptyWord (MkSelectedFromGuardSlots best
+  (preservesInputChain ne (first :: rest) (selectedWord best)
+    (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
+    (chosenChronology (nativeGuardWord (selectedWitness best))))
+  (filterSameVertices (inInputChain A9Chain (first :: rest)) (numberSlots 0 (length (first :: rest))) (selectedWord best)
+    (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best)))))
+
 private
 0 selectFromSlots : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
@@ -557,12 +598,7 @@ selectFromSlots {name} {key} {world} {error} {value} ne ke protocol initial empt
     (slotPriority (first :: rest)) (slotLabel first rest) (catalogueAtID protocol first rest catalogue)
     (numberSlots 0 (length (first :: rest))) of
       NoCheckedWord _ => Nothing
-      FoundLeastWord best => Just (CommonNonemptyWord (MkSelectedFromGuardSlots best
-        (preservesInputChain ne (first :: rest) (selectedWord best)
-          (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
-          (chosenChronology (nativeGuardWord (selectedWitness best))))
-        (filterSameVertices (inInputChain A9Chain (first :: rest)) (numberSlots 0 (length (first :: rest))) (selectedWord best)
-          (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))))))
+      FoundLeastWord best => Just (selectedSlotWord ne ke protocol initial empty first rest catalogue best)
 
 ||| Joint, deterministic search on the matched reference alphabet. A success
 ||| contains one actual native disciplined tape with every input slot. This
@@ -802,3 +838,165 @@ commonGuardLifecycleActive ne {inputs} native (MkCommonGuardRoster orchestration
     (orderedSupportNames (rosterSupportOrder activation)) (rosterActivation activation)
     (\actor, present => referenceActiveAtSupport inputs native actor (orderSound (orderedSupportLinearization (rosterSupportOrder activation)) actor present))
     member life
+
+||| Tabulate an in-bounds catalogue without choosing equality on actions or
+||| components. The witness belongs to the actual numbered slot lookup.
+export
+0 tabulateSlotCatalogue : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (slots : List (GuardSlot name key world error value)) ->
+  ((index : Nat) -> (slot : GuardSlot name key world error value) -> slotAt slots index = Just slot -> ActionCatalogEntries protocol (slotAction slot)) ->
+  WordCatalogEntries protocol (map slotAction slots)
+tabulateSlotCatalogue [] entries = ()
+tabulateSlotCatalogue (first :: rest) entries = (entries 0 first Refl,
+  tabulateSlotCatalogue rest (\index, slot, found => entries (S index) slot found))
+
+private
+0 readTabulatedSlotCatalogue : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (slots : List (GuardSlot name key world error value)) ->
+  (entries : (index : Nat) -> (slot : GuardSlot name key world error value) -> slotAt slots index = Just slot -> ActionCatalogEntries protocol (slotAction slot)) ->
+  (index : Nat) -> (slot : GuardSlot name key world error value) -> (found : slotAt slots index = Just slot) ->
+  readSlotCatalog {protocol} slots (tabulateSlotCatalogue {protocol} slots entries) index found = entries index slot found
+readTabulatedSlotCatalogue [] entries index slot found = void (nothingIsNotJust found)
+readTabulatedSlotCatalogue (first :: rest) entries Z _ Refl = Refl
+readTabulatedSlotCatalogue {protocol} (_ :: rest) entries (S index) slot found =
+  readTabulatedSlotCatalogue {protocol} rest (\i, there, exact => entries (S i) there exact) index slot found
+
+private
+0 packSlotTable : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
+  (rest : List (GuardSlot name key world error value)) -> ((index : Nat) -> ActionCatalogEntries protocol (slotLabel first rest index)) ->
+  (index : Nat) -> (slot : GuardSlot name key world error value) -> slotAt (first :: rest) index = Just slot -> ActionCatalogEntries protocol (slotAction slot)
+packSlotTable protocol first rest permit index slot found = replace {p = ActionCatalogEntries protocol}
+  (slotLabelPresent first rest index slot found) (permit index)
+
+||| Tabulate a proof-derived permit function at the actual common IDs.
+export
+0 catalogueFromPermits : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
+  (rest : List (GuardSlot name key world error value)) -> ((index : Nat) -> ActionCatalogEntries protocol (slotLabel first rest index)) ->
+  WordCatalogEntries protocol (map slotAction (first :: rest))
+catalogueFromPermits protocol first rest permit = tabulateSlotCatalogue (first :: rest) (packSlotTable protocol first rest permit)
+
+private
+0 cancelCatalogueCast : {a : Type} -> {f : a -> Type} -> {x, y : a} -> (same : x = y) -> (entry : f x) ->
+  replace {p = f} (sym same) (replace {p = f} same entry) = entry
+cancelCatalogueCast Refl entry = Refl
+
+||| All numbered slots read back exactly their tabulated permits. The
+||| arbitrary outside-the-domain fallback cannot affect a selected word.
+export
+0 readCatalogueFromPermits : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
+  (rest : List (GuardSlot name key world error value)) -> (permit : (index : Nat) -> ActionCatalogEntries protocol (slotLabel first rest index)) ->
+  (index : Nat) -> Elem index (numberSlots 0 (length (first :: rest))) ->
+  catalogueAtID protocol first rest (catalogueFromPermits protocol first rest permit) index = permit index
+readCatalogueFromPermits {name} {key} {world} {error} {value} protocol first rest permit index inBounds =
+  inspect (slotAt (first :: rest) index) Refl
+  where
+    0 inspect : (seen : Maybe (GuardSlot name key world error value)) -> (found : slotAt (first :: rest) index = seen) ->
+      catalogueAtCut protocol first rest (catalogueFromPermits protocol first rest permit) index seen found = permit index
+    inspect Nothing absent = case readNumberedSlot (first :: rest) index inBounds of
+      (_ ** (_, found)) => void (nothingIsNotJust (trans (sym absent) found))
+    inspect (Just slot) found = trans (cong (\entry => replace {p = ActionCatalogEntries protocol} (sym (slotLabelPresent first rest index slot found)) entry)
+      (readTabulatedSlotCatalogue {protocol} (first :: rest) (packSlotTable protocol first rest permit) index slot found))
+      (cancelCatalogueCast {f = ActionCatalogEntries protocol} (slotLabelPresent first rest index slot found) (permit index))
+
+private
+0 activationNotBirthRole : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (support : List name) -> (physical : (actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) ->
+  (i : Nat) -> {slot : GuardSlot name key world error value} -> Elem slot (collectActivations support physical i) ->
+  (parent : name) -> (site : Nat) -> Not (slotRole slot = RegistrationSlot parent site)
+activationNotBirthRole [] physical i none parent site _ = void (uninhabited none)
+activationNotBirthRole {name} {key} {world} {error} {value} {inputs} (actor :: rest) physical i {slot} member parent site role =
+  case readSlotAppend block member of
+    Left inside => case sourceOfMap (MkGuardSlot (ActivationSlot i) (S i)) actions inside of
+      (_ ** (_, exact)) => impossibleRole (trans (cong slotRole exact) role)
+    Right next => activationNotBirthRole rest (\other, later => physical other (There later)) (S i) next parent site role
+  where
+    0 actions : List (Action name key value world error)
+    actions = activationWord (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (componentProgram (activationComponent (physical actor Here)))
+    0 block : List (GuardSlot name key world error value)
+    block = map (MkGuardSlot (ActivationSlot i) (S i)) actions
+    0 impossibleRole : Not (the (SlotRole name) (ActivationSlot i) = RegistrationSlot parent site)
+    impossibleRole Refl impossible
+
+private
+0 matchedRegistrationRole : {name : Type} -> {parent, other : name} -> {site, elsewhere : Nat} ->
+  the (SlotRole name) (RegistrationSlot parent site) = RegistrationSlot other elsewhere -> (parent = other, site = elsewhere)
+matchedRegistrationRole Refl = (Refl, Refl)
+
+||| A registration ID determines both its literal insertion and its
+||| certified reference birth ordinal. The ordinal is tied to the original
+||| birth action rather than any generated-control occurrence.
+export
+0 commonGuardBirthEvent : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> {slot : GuardSlot name key world error value} -> Elem slot (commonGuardSlots ne roster) ->
+  (parent : name) -> (site : Nat) -> slotRole slot = RegistrationSlot parent site ->
+  (event : RegistrationEvent name key world error value **
+    (Elem event (rightChronology (retainedBirthChronologies (orchestrationSlots roster))), eventParent event = parent,
+     generationBirthOrdinal (eventChildGeneration event) = site,
+     slotAction slot = OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event)))
+commonGuardBirthEvent {name} {key} {world} {error} {value} ne {right} {inputs} (MkCommonGuardRoster orchestration activation) {slot}
+    member parent site role = case readSlotAppend rootPart member of
+  Left first => case sourceOfMap (MkGuardSlot RootInputSlot 0) (rootProjection ne right) first of
+    (_ ** (_, actual)) => void (impossibleRoot (trans (cong slotRole actual) role))
+  Right next => case readSlotAppend controlPart next of
+    Left control => case sourceOfMap (controlEntry ne births reference) controls control of
+      (kindStamp ** (_, actual)) => void (impossibleControl kindStamp (trans (cong slotRole actual) role))
+    Right later => case readSlotAppend birthPart later of
+      Left matching => case sourceOfMap (birthEntry ne reference) births matching of
+        (event ** (appears, actual)) => case matchedRegistrationRole (trans (cong slotRole actual) role) of
+          (parentSame, siteSame) => (event ** (appears, parentSame, siteSame, sym (cong slotAction actual)))
+      Right life => void (activationNotBirthRole support (rosterActivation activation) 0 life parent site role)
+  where
+    0 births : List (RegistrationEvent name key world error value)
+    births = rightChronology (retainedBirthChronologies orchestration)
+    0 support : List name
+    support = orderedSupportNames (rosterSupportOrder activation)
+    0 reference : List name
+    reference = map (renameForward (currentNameBijection (endpointRenaming inputs))) support
+    0 controls : List (Bool, RegistrationGeneration name)
+    controls = referenceControlRows (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right))
+    0 rootPart, controlPart, birthPart : List (GuardSlot name key world error value)
+    rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
+    controlPart = map (controlEntry ne births reference) controls
+    birthPart = map (birthEntry ne reference) births
+    0 impossibleRoot : Not (the (SlotRole name) RootInputSlot = RegistrationSlot parent site)
+    impossibleRoot Refl impossible
+    0 impossibleControl : (kindStamp : (Bool, RegistrationGeneration name)) ->
+      Not (slotRole (controlEntry ne births reference kindStamp) = RegistrationSlot parent site)
+    impossibleControl (kind, stamp) same = notRegister (trans (sym (controlRole kind stamp)) same)
+      where
+        0 controlRole : (removal : Bool) -> (generation : RegistrationGeneration name) ->
+          slotRole (controlEntry ne births reference (removal, generation)) = GeneratedControlSlot
+        controlRole removal generation = Refl
+        0 notRegister : Not (the (SlotRole name) GeneratedControlSlot = RegistrationSlot parent site)
+        notRegister Refl impossible
+
+||| A strictly preferred complete ID word was actually refused. In
+||| particular interleaving is not imposed by a guessed cross-episode edge:
+||| a more preferred complete chronology can be bypassed only if its native,
+||| endpoint, cursor, or catalogue recheck fails. The lexical comparison
+||| breaks support-rank ties by the fixed occurrence IDs.
+export
+0 betterRosterCandidateRefused : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (first : GuardSlot name key world error value) ->
+  (rest : List (GuardSlot name key world error value)) -> {0 empty : bindings (registry initial) = []} ->
+  {0 catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))} ->
+  (selected : SelectedFromGuardSlots name key world error value ne ke protocol initial first rest empty catalogue) ->
+  (other : List Nat) -> Reorders (numberSlots 0 (length (first :: rest))) other ->
+  LexPriority (slotPriority (first :: rest)) other (selectedWord (selectedFromSlots selected)) ->
+  Not (other = selectedWord (selectedFromSlots selected)) ->
+  checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
+    (catalogueAtID protocol first rest catalogue) other = Nothing
+betterRosterCandidateRefused ne ke protocol initial first rest selected other reorders preferred different =
+  mustRefuse _ (betterCandidateRefused (selectedFromSlots selected) other (occurrenceEnumerationCovers reorders) preferred different)
+  where
+    0 mustRefuse : {a : Type} -> (checked : Maybe a) -> isJust checked = False -> checked = Nothing
+    mustRefuse Nothing _ = Refl
+    mustRefuse (Just _) Refl impossible
