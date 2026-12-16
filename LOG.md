@@ -73,3 +73,4 @@ PROVED nativeUnclassifiedCanonicalPresent: an original resident whose exact curr
 PROVED nativeCanonicalCurrentRetained: any actual canonical resident owns a current stamp excluded from its accepted original discard history, even without a vestigial packet.
 PROVED nativeRetainedEvent: exact originating position of a non-discarded generated birth selects an actual member of the accepted retained registration word.
 PROVED nativeRootRejectsClassification: unique actual root birth and a classified generated birth cannot share a raw name.
+PROVED nativeMappedCurrentNotClosing: a matched root or retained generated current generation cannot map to an actual classified closing birth.

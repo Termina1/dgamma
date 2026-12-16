@@ -13,7 +13,9 @@ import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5L3R1ClassifiedBirth
 import DGamma.CP5L3R23NativeGenerationProjection
 import DGamma.CP5L3R23PhysicalClassification
+import DGamma.CP5L3R25RetainedNotDiscarded
 import DGamma.CP5L3R26ClosingCutDiscardMember
+import DGamma.CP5L3R26DiscardAtCheckedSplit
 import DGamma.CP5L3R39ClassifyExactBirth
 import DGamma.CP5O20ChainCurrentDisappearanceSpike
 import DGamma.CP5O20CurrentNameRebaseSpike
@@ -140,3 +142,54 @@ nativeRootRejectsClassification {name} {key} {world} {error} {value} nameEq keyE
     (child ** _) => case cong fst (uniqueRawBirthMetadata name key world error value nameEq keyEq trace unique
       (generationName stamp) Root (ChildOf (deletedParent classified)) component (deletedComponent classified) root child) of
       Refl impossible
+
+||| A mapped current generation is retained when the source current birth is
+||| retained: explicitly matched roots cannot be generated, and the retained
+||| generated word matches only other retained events. The direction is
+||| abstract here so the same proof consumes either half of the accepted scan.
+0 nativeMappedCurrentNotClosing :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  {indexL, indexR : RegistrationIndexState name} ->
+  {eventsL, eventsR : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan nameEq Z emptyRegistrationIndex left indexL eventsL ->
+  O20NativeActivationScan nameEq Z emptyRegistrationIndex right indexR eventsR ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq right ->
+  (image : RegistrationGeneration name -> RegistrationGeneration name) ->
+  ((event : RegistrationEvent name key world error value) -> Elem event eventsL ->
+    (peer : RegistrationEvent name key world error value **
+      (Elem peer eventsR, image (eventChildGeneration event) = eventChildGeneration peer))) ->
+  ((root : name) -> (component : Component key value world error) ->
+    LocatedActionOccurrence (OInsert root Root component) left ->
+    LocatedActionOccurrence (OInsert root Root component) right) ->
+  (actor : name) -> (parent : Parent name) -> (component : Component key value world error) ->
+  (birth : LocatedActionOccurrence (OInsert actor parent component) left) ->
+  (from, to : RegistrationGeneration name) ->
+  from = MkRegistrationGeneration actor (locatedActionOrdinal birth) ->
+  image from = to -> (parent = Root -> actor = generationName to) ->
+  Not (Elem from (indexedDeletedGenerations indexL)) ->
+  Not (DeletedGenerationClassification name key world error value nameEq right to)
+nativeMappedCurrentNotClosing nameEq keyEq {right} _ _ unique image eventPeer rootPeer actor Root component birth from to _ _ sameName _ closed =
+  nativeRootRejectsClassification nameEq keyEq unique component
+    (replace {p = \n => LocatedActionOccurrence (OInsert n Root component) right}
+      (sameName Refl) (rootPeer actor component birth)) closed
+nativeMappedCurrentNotClosing {name} {key} {world} {error} {value} nameEq keyEq {left} {right} {indexL} {indexR} {eventsR} scanL scanR _ image eventPeer _ actor (ChildOf parent) component
+    (MkLocatedActionOccurrence before afterState earlier edge later shape split) from to born mapped _ retained closed =
+  case nativeRetainedEvent scanL (MkLocatedGeneratedRegistration before afterState earlier edge later shape split)
+      (\discarded => retained (replace {p = \stamp => Elem stamp (indexedDeletedGenerations indexL)} (sym born) discarded)) of
+    (event ** (member, _, _, _, stamp)) => case eventPeer event member of
+      (peer ** (peerMember, peerStamp)) => l3r25RetainedNotDiscarded scanR peer peerMember
+        (replace {p = \stamp => Elem stamp (indexedDeletedGenerations indexR)}
+          (trans (sym mapped) (trans (cong image (trans born (sym stamp))) peerStamp))
+          (nativeClosingMember closed))
+  where
+    0 nativeClosingMember : DeletedGenerationClassification name key world error value nameEq right to ->
+      Elem to (indexedDeletedGenerations indexR)
+    nativeClosingMember (MkDeletedGenerationClassification owner program
+        (MkLocatedGeneratedRegistration _ _ prior inserted suffix inserts decomposes) exact closes) =
+      replace {p = \stamp => Elem stamp (indexedDeletedGenerations indexR)} exact
+        (l3r26DiscardAtCheckedSplit prior inserted suffix (generationName to) owner program inserts closes
+          (replace {p = \tape => O20NativeActivationScan nameEq Z emptyRegistrationIndex tape indexR eventsR}
+            (sym decomposes) scanR))
