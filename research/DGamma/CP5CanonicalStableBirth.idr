@@ -458,3 +458,32 @@ export
 nativeRetainedEventRead eq scan unique event member = retainedEventRead eq _
   (\x, y, px, py, same => sameNamedRetainedEvent scan unique x y px py
     (trans (sym (eventStampOwnsChild scan x px)) (trans (cong generationName same) (eventStampOwnsChild scan y py)))) event member
+
+||| Coupling root stamps never renames the literal orchestrator name, even
+||| if the root was later physically removed.
+export
+0 rootBirthAnchorFixesName : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {firstL, endL, firstR, endR : SystemState name key value world error} ->
+  {left : Transitions firstL endL} -> {right : Transitions firstR endR} ->
+  {mapping : RegistrationGenerationBijection name} -> {siteL, siteR : Nat} ->
+  ExternalRootBirthCorrespondence mapping siteL left siteR right -> (stamp : RegistrationGeneration name) ->
+  Elem stamp (rootBirthAnchors siteL left) -> generationName (generationForward mapping stamp) = generationName stamp
+rootBirthAnchorFixesName ExternalRootBirthCorrespondenceEnd stamp none = void (uninhabited none)
+rootBirthAnchorFixesName {siteL} (SkipLeftNonExternalRootBirth act transition leftRest exact no next) stamp inside =
+  rootBirthAnchorFixesName next stamp (replace {p = Elem stamp} (omit exact no) inside)
+  where
+    0 omit : transitionAction transition = act -> isExternalRootBirthAction act = False ->
+      keepRootStamp (rootStampAt siteL (transitionAction transition)) (rootBirthAnchors (S siteL) leftRest) = rootBirthAnchors (S siteL) leftRest
+    omit label notRoot = rewrite label in rewrite noExternalRootStamp siteL act notRoot in Refl
+rootBirthAnchorFixesName (SkipRightNonExternalRootBirth _ _ _ _ _ next) stamp inside = rootBirthAnchorFixesName next stamp inside
+rootBirthAnchorFixesName {name} {mapping} {siteL} (MatchExternalRootBirth {root} leftTransition leftRest _ _ exactL exactR moved next) stamp inside =
+  visit (replace {p = Elem stamp} seen inside)
+  where
+    0 seen : keepRootStamp (rootStampAt siteL (transitionAction leftTransition)) (rootBirthAnchors (S siteL) leftRest) =
+      MkRegistrationGeneration root siteL :: rootBirthAnchors (S siteL) leftRest
+    seen = rewrite exactL in Refl
+
+    0 visit : {stamp : RegistrationGeneration name} -> Elem stamp (MkRegistrationGeneration root siteL :: rootBirthAnchors (S siteL) leftRest) ->
+      generationName (generationForward mapping stamp) = generationName stamp
+    visit Here = cong generationName moved
+    visit (There later) = rootBirthAnchorFixesName next _ later

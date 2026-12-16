@@ -4,10 +4,13 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalCursor
+import DGamma.CP4SupportQuiescence
+import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5CanonicalGuardNormalForm
 import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5CanonicalOccurrenceRoster
+import DGamma.CP5CanonicalSelectedMetadata
 import DGamma.CP5CanonicalStableChoice
 import DGamma.CP5CanonicalStableKeyOrder
 import DGamma.CP5CanonicalStableSlots
@@ -239,3 +242,93 @@ nativeStableNormalFormFromSameProjections {name} {key} {world} {error} {value} n
                   (trans (slots i (snd (reordersSameVertices fitsLeft i) at)) (cong (\c => readStableSlot c (decodeStableSlotID keysR i)) exactR))))
                 (\i, j, pi, pj => edges i j (snd (reordersSameVertices fitsLeft i) pi) (snd (reordersSameVertices fitsLeft j) pj))) stableL stableR)
               (cong (map (stableSlotPriority keysR)) atR))
+
+private
+0 selectedInStableDomain : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} -> {keys : List (List Nat)} ->
+  (plan : StableNativeCommonCandidate ne ke protocol initial slots keys) -> (id : Nat) -> Elem id (selectedStableIDs plan) ->
+  Elem id (projectedStableDomain plan)
+selectedInStableDomain {name} {key} {world} {error} {value} {keys} {ne} {ke} {protocol} {initial} plan id seen =
+  fromSelection (checkedSelection (stableNativeCandidate plan)) seen
+  where
+    0 fromSelection : {slots : List (GuardSlot name key world error value)} -> (found : CommonCheckedWord ne ke protocol initial slots) ->
+      Elem id (map (stableSlotPriority keys) (checkedSelectionIDs found)) -> Elem id (map (stableSlotPriority keys) (numberSlots 0 (length slots)))
+    fromSelection (CommonEmptyWord _ _) none = void (uninhabited none)
+    fromSelection (CommonNonemptyWord {first} {rest} chosen) seen = case memberPreimage (stableSlotPriority keys) (selectedWord (selectedFromSlots chosen)) seen of
+      (physical ** (inWord, mapped)) => replace {p = \n => Elem n (map (stableSlotPriority keys) (numberSlots 0 (length (first :: rest))))} mapped
+        (memberMapped (stableSlotPriority keys)
+          (snd (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated (selectedFromSlots chosen))) physical) inWord))
+
+||| Stable IDs really decode the labels of the produced native tape, rather
+||| than comparing abstract lists that might have lost a real occurrence.
+export
+0 selectedStableIDsReadback : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} -> {keys : List (List Nat)} ->
+  (plan : StableNativeCommonCandidate ne ke protocol initial slots keys) ->
+  map (map DPair.fst . projectedStableSlotAt plan) (selectedStableIDs plan) =
+    map Just (allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate plan)))))
+selectedStableIDsReadback {name} {key} {world} {error} {value} {slots} {keys} {ne} {ke} {protocol} {initial} plan =
+  read (checkedSelection (stableNativeCandidate plan)) (stableIDWitness plan)
+  where
+    0 read : {rows : List (GuardSlot name key world error value)} -> (found : CommonCheckedWord ne ke protocol initial rows) ->
+      StableIDPresentation (numberSlots 0 (length rows)) (stableSlotPriority keys) (decodeStableSlotID keys) ->
+      map (\id => map DPair.fst (readStableSlot found (decodeStableSlotID keys id))) (map (stableSlotPriority keys) (checkedSelectionIDs found)) =
+        map Just (allNativeActions (certifiedTrace (checkedCommonExecution found)))
+    read (CommonEmptyWord _ _) coding = Refl
+    read (CommonNonemptyWord {first} {rest} {catalogue} chosen) coding = trans
+      (walk (selectedWord (selectedFromSlots chosen)) (\id => snd (reordersSameVertices
+        (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated (selectedFromSlots chosen))) id)))
+      (cong (map Just) (sym (canonicalActionsMatch (wordEvidence (checkedWordRun (nativeGuardWord (selectedWitness (selectedFromSlots chosen))))))))
+      where
+        0 walk : (word : List Nat) -> ((id : Nat) -> Elem id word -> Elem id (numberSlots 0 (length (first :: rest)))) ->
+          map (\id => Just (slotLabel first rest (decodeStableSlotID keys id))) (map (stableSlotPriority keys) word) =
+            map Just (map (slotLabel first rest) word)
+        walk [] inside = Refl
+        walk (head :: suffix) inside = cong2 (::)
+          (cong (Just . slotLabel first rest) (decodesID coding head (inside head Here)))
+          (walk suffix (\id, at => inside id (There at)))
+
+private
+0 justWordInjective : {a : Type} -> (left, right : List a) -> map Just left = map Just right -> left = right
+justWordInjective [] [] _ = Refl
+justWordInjective [] (_ :: _) Refl impossible
+justWordInjective (_ :: _) [] Refl impossible
+justWordInjective {a = aContext} (x :: left) (y :: right) same = cong2 (::) (justInjective (headSame same))
+  (justWordInjective left right (tailSame same))
+  where
+    0 headSame : {a, b : Maybe aContext} -> {xs, ys : List (Maybe aContext)} -> a :: xs = b :: ys -> a = b
+    headSame Refl = Refl
+
+    0 tailSame : {a, b : Maybe aContext} -> {xs, ys : List (Maybe aContext)} -> a :: xs = b :: ys -> xs = ys
+    tailSame Refl = Refl
+
+||| Equality of stable normal forms also gives the exact checked action word
+||| in the common namespace. A physical presentation cannot discard a slot,
+||| even when two of its native action labels happen to be identical.
+export
+0 nativeStableNormalWordFromSameProjections : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) ->
+  {slotsL, slotsR : List (GuardSlot name key world error value)} -> {keysL, keysR : List (List Nat)} ->
+  (left : StableNativeCommonCandidate ne ke protocol initial slotsL keysL) ->
+  (right : StableNativeCommonCandidate ne ke protocol initial slotsR keysR) ->
+  Permutation keysL keysR ->
+  ((i : Nat) -> Elem i (projectedStableDomain left) -> projectedStableSlotAt left i = projectedStableSlotAt right i) ->
+  ((i, j : Nat) -> Elem i (projectedStableDomain left) -> Elem j (projectedStableDomain left) ->
+    projectedStableEdge left i j = projectedStableEdge right i j) ->
+  allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate left)))) =
+  allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate right))))
+nativeStableNormalWordFromSameProjections ne ke protocol initial left right perm slots edges =
+  justWordInjective _ _ (trans (sym (selectedStableIDsReadback left))
+    (trans (read (selectedStableIDs left) (selectedInStableDomain left))
+      (trans (cong (map (map DPair.fst . projectedStableSlotAt right))
+        (nativeStableNormalFormFromSameProjections ne ke protocol initial left right perm slots edges))
+        (selectedStableIDsReadback right))))
+  where
+    0 read : (word : List Nat) -> ((i : Nat) -> Elem i word -> Elem i (projectedStableDomain left)) ->
+      map (map DPair.fst . projectedStableSlotAt left) word = map (map DPair.fst . projectedStableSlotAt right) word
+    read [] contains = Refl
+    read (head :: rest) contains = cong2 (::) (cong (map DPair.fst) (slots head (contains head Here)))
+      (read rest (\id, at => contains id (There at)))

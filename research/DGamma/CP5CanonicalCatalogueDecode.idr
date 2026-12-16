@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalCatalogueTagSet
 import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalGuardLinearization
 
@@ -89,7 +90,7 @@ private
 0 mergeActionCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
   {protocol : RegistrationProtocol key value world error} -> (action : Action name key value world error) ->
   ActionCatalogEntries protocol action -> ActionCatalogEntries protocol action -> ActionCatalogEntries protocol action
-mergeActionCatalog (OInsert _ (ChildOf _) _) native paired = native ++ paired
+mergeActionCatalog (OInsert _ (ChildOf _) _) native paired = canonicalEntries (canonicalCatalogue (native ++ paired))
 mergeActionCatalog (OInsert _ Root _) _ _ = ()
 mergeActionCatalog (ORetire _) _ _ = ()
 mergeActionCatalog (ORemove _) _ _ = ()
@@ -113,7 +114,8 @@ private
   (action : Action name key value world error) -> (native, paired : ActionCatalogEntries protocol action) ->
   (license : RegistrationStepProvenance protocol ne action cut) -> ActualTagApproved protocol ne action {cut} native license ->
   ActualTagApproved protocol ne action {cut} (mergeActionCatalog {protocol} action native paired) license
-keepNativeTag (OInsert _ (ChildOf _) _) native paired license approved = addMember native paired approved
+keepNativeTag (OInsert _ (ChildOf _) _) native paired license approved =
+  fst (sameTags (canonicalCatalogue (native ++ paired)) (yieldTag license)) (addMember native paired approved)
   where
     0 addMember : {row : Type} -> (xs, ys : List row) -> {tagAt : row -> Nat} -> {tag : Nat} ->
       Elem tag (map tagAt xs) -> Elem tag (map tagAt (xs ++ ys))
