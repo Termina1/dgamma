@@ -87,3 +87,4 @@ PROVED nativeTheorem73Part2OriginalEffects: CP3 original trace premises plus alr
 PROVED nativeConfluenceObserved: Lemma-72 exact effect frames transport the original mapped cut to exact coeffect lookups at the reached endpoints, combining with their mapped controls.
 PROVED nativeRetargetFrame: a separately proved same-name effect/control bridge moves the native frame to a new endpoint without changing the deletion history or withdrawal footprint.
 PROVED nativeObserveThroughFrames: read mapped controls on intermediate endpoint frames through certified same-name bridges, then return to the reached endpoints and combine with exact original effects.
+PROVED nativeReductionPruning: the exact reduction withdrawal names admit a child-first sequence of retired, clean Inactive, empty-table leaf deletions from the original registry; the resulting all-name controls agree with the reached reduction, without a schedule.
