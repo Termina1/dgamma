@@ -302,3 +302,37 @@ nativeDomainOrdinalBound trace {events} scan stamp (Right kept) = case stampAtEv
   (event ** (listed, exact)) => case retainedAtNativeBirth (l3r22LocateRetainedCut scan event listed) of
     (birth ** stamped) => replace {p = \earlier => LT earlier (transitionCount trace)} (cong generationBirthOrdinal (trans stamped exact))
       (o19LocatedOrdinalBound (generatedRegistrationActionOccurrence birth))
+
+export
+0 nativeDomainBirthLocation : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {initial, final : SystemState name key value world error} -> (trace : Transitions initial final) ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex trace index events ->
+  (stamp : RegistrationGeneration name) -> RetainedBirthDomain trace events stamp ->
+  CurrentGenerationBirth name key world error value trace (generationName stamp) stamp
+nativeDomainBirthLocation trace scan stamp (Left root) = case rootBirthAnchorSound 0 trace stamp root of
+  (component ** at ** exact) => MkCurrentGenerationBirth Root component at (saturate stamp exact)
+  where
+    0 saturate : (stamp : RegistrationGeneration name) -> {site : Nat} -> generationBirthOrdinal stamp = site ->
+      stamp = MkRegistrationGeneration (generationName stamp) site
+    saturate (MkRegistrationGeneration actor check) exact = cong (MkRegistrationGeneration actor) exact
+nativeDomainBirthLocation {name} {key} {world} {error} {value} trace {events} scan stamp (Right kept) = case stampAtEvent events kept of
+  (event ** (listed, exact)) => case retainedAtNativeBirth (l3r22LocateRetainedCut scan event listed) of
+    (birth ** stamped) => replace {p = \generation => CurrentGenerationBirth name key world error value trace (generationName generation) generation}
+      (trans stamped exact)
+      (MkCurrentGenerationBirth (ChildOf (eventParent event)) (eventComponent event) (generatedRegistrationActionOccurrence birth) Refl)
+
+export
+0 nativeDomainRawInjective : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final : SystemState name key value world error} -> (trace : Transitions initial final) ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex trace index events -> UniqueRawNameInsertions name key world error value ne ke trace ->
+  (x, y : RegistrationGeneration name) -> RetainedBirthDomain trace events x -> RetainedBirthDomain trace events y ->
+  generationName x = generationName y -> x = y
+nativeDomainRawInjective {name} {key} {world} {error} {value} trace scan unique x y left right same =
+  physical (nativeDomainBirthLocation trace scan x left) (nativeDomainBirthLocation trace scan y right) same
+  where
+    0 physical : {a, b : name} -> CurrentGenerationBirth name key world error value trace a x ->
+      CurrentGenerationBirth name key world error value trace b y -> a = b -> x = y
+    physical {a} (MkCurrentGenerationBirth p cx atX stampX) (MkCurrentGenerationBirth q cy atY stampY) Refl =
+      trans stampX (trans (cong (MkRegistrationGeneration a) (uniqueInsertionPosition unique a p q cx cy atX atY)) (sym stampY))

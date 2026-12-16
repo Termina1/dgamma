@@ -16,11 +16,11 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-private
+export
 0 generationDictionary : {name : Type} -> DecEq name => DecEq (RegistrationGeneration name)
 generationDictionary = %search
 
-private
+public export
 nameStamp : {name : Type} -> (ne : DecEq name) -> name ->
   List (RegistrationGeneration name) -> Maybe (RegistrationGeneration name)
 nameStamp ne nameAt [] = Nothing
@@ -28,12 +28,12 @@ nameStamp ne nameAt (stamp :: rest) = case decEq @{ne} nameAt (generationName st
   Yes _ => Just stamp
   No _ => nameStamp ne nameAt rest
 
-private
+public export
 pathOfAddress : BirthAddress -> List Nat
-pathOfAddress (RootAnchor anchor) = [anchor]
-pathOfAddress (GeneratedAnchor above position) = pathOfAddress above ++ [position]
+pathOfAddress (RootAnchor anchor) = [0, anchor]
+pathOfAddress (GeneratedAnchor above position) = 1 :: position :: pathOfAddress above
 
-private
+public export
 optionalAddress : Maybe BirthAddress -> List Nat
 optionalAddress Nothing = [0]
 optionalAddress (Just address) = let path = pathOfAddress address in S (length path) :: path
@@ -45,48 +45,58 @@ rankAtName {name} {key} {world} {error} {value} ne protocol end actor =
   maybe 0 (\fiber => maybe 0 id (registrationRank protocol (fiberComponent fiber)))
     (lookupFiber {name} {key} {value} {world} {error} @{ne} actor (registry end))
 
+public export
+0 slotAddressByOwner : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> List (RegistrationGeneration name) -> List (RegistrationEvent name key world error value) ->
+  Nat -> name -> Maybe BirthAddress
+slotAddressByOwner ne roots births fuel actor = nameStamp ne actor (roots ++ birthStamps births) >>= stableBirthAddress
+  (\stamp => rootAnchorIndex (generationDictionary @{ne}) stamp roots)
+  (\stamp => retainedLink (generationDictionary @{ne}) stamp births) fuel
+
+public export
+0 slotPriorityOwner : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> List (RegistrationEvent name key world error value) -> Nat -> name -> name
+slotPriorityOwner ne births 4 actor = actor
+slotPriorityOwner ne births _ actor = case nameStamp ne actor (birthStamps births) >>= (\stamp => retainedEventAt (generationDictionary @{ne}) stamp births) of
+  Just event => eventParent event
+  Nothing => actor
+
 ||| The priority tuple begins with the genuine protocol rank, followed by a
 ||| stable episode owner, role, stable physical owner, and per-class copy.
 ||| Length prefixes delimit paths; no absolute birth ordinal or incidental
 ||| registry-list offset is included in the observed key.
 public export
+0 stableClassPrefix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> RegistrationProtocol key value world error -> SystemState name key value world error ->
+  List (RegistrationGeneration name) -> List (RegistrationEvent name key world error value) ->
+  Nat -> DecodeClass name -> List Nat
+stableClassPrefix ne protocol end roots births fuel (_, Nothing) = [0]
+stableClassPrefix ne protocol end roots births fuel (role, Just actor) =
+  S (rankAtName ne protocol end (slotPriorityOwner ne births role actor)) ::
+    optionalAddress (slotAddressByOwner ne roots births fuel (slotPriorityOwner ne births role actor)) ++
+    (role :: optionalAddress (slotAddressByOwner ne roots births fuel actor))
+
+public export
+0 seenClassCopies : {name : Type} -> (ne : DecEq name) -> DecodeClass name -> List (DecodeClass name) -> Nat
+seenClassCopies ne wanted [] = 0
+seenClassCopies ne wanted (here :: later) = case decEq @{classEquality @{ne}} wanted here of
+  Yes _ => S (seenClassCopies ne wanted later)
+  No _ => seenClassCopies ne wanted later
+
+public export
+0 stableKeysByClass : {name : Type} -> (ne : DecEq name) -> (prefixOf : DecodeClass name -> List Nat) ->
+  (seen, later : List (DecodeClass name)) -> List (List Nat)
+stableKeysByClass ne prefixOf seen [] = []
+stableKeysByClass ne prefixOf seen (group :: rest) =
+  (prefixOf group ++ [seenClassCopies ne group seen]) :: stableKeysByClass ne prefixOf (group :: seen) rest
+
+public export
 0 stableSlotKeys : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> RegistrationProtocol key value world error -> SystemState name key value world error ->
   List (RegistrationGeneration name) -> List (RegistrationEvent name key world error value) ->
   Nat -> List (GuardSlot name key world error value) -> List (List Nat)
-stableSlotKeys {name} {key} {world} {error} {value} ne protocol end roots births fuel slots = walk [] slots
-  where
-    0 addressOf : name -> Maybe BirthAddress
-    addressOf actor = nameStamp ne actor (roots ++ birthStamps births) >>= stableBirthAddress
-      (\stamp => rootAnchorIndex (generationDictionary @{ne}) stamp roots)
-      (\stamp => retainedLink (generationDictionary @{ne}) stamp births) fuel
-
-    0 controlOwner : name -> name
-    controlOwner actor = case nameStamp ne actor (birthStamps births) >>= (\stamp => retainedEventAt (generationDictionary @{ne}) stamp births) of
-      Just event => eventParent event
-      Nothing => actor
-
-    0 group : (owner : name) -> (class, position : Nat) -> Maybe BirthAddress -> List Nat
-    group owner class position child = S (rankAtName ne protocol end owner) ::
-      optionalAddress (addressOf owner) ++ (class :: optionalAddress child ++ [position])
-
-    0 keyFor : GuardSlot name key world error value -> Nat -> List Nat
-    keyFor (MkGuardSlot RootInputSlot _ _) position = [0, position]
-    keyFor (MkGuardSlot (RegistrationSlot parent _) _ action) position = group parent 1 position (addressOf (actionOwner action))
-    keyFor (MkGuardSlot GeneratedControlSlot _ (ORetire actor)) position = group (controlOwner actor) 2 position (addressOf actor)
-    keyFor (MkGuardSlot GeneratedControlSlot _ (ORemove actor)) position = group (controlOwner actor) 3 position (addressOf actor)
-    keyFor (MkGuardSlot GeneratedControlSlot _ other) position = group (actionOwner other) 4 position Nothing
-    keyFor (MkGuardSlot (ActivationSlot _) _ action) position = group (actionOwner action) 5 position Nothing
-
-    0 seenCopies : DecodeClass name -> List (DecodeClass name) -> Nat
-    seenCopies wanted [] = 0
-    seenCopies wanted (here :: later) = case decEq @{classEquality @{ne}} wanted here of
-      Yes _ => S (seenCopies wanted later)
-      No _ => seenCopies wanted later
-
-    0 walk : List (DecodeClass name) -> List (GuardSlot name key world error value) -> List (List Nat)
-    walk seen [] = []
-    walk seen (head :: rest) = keyFor head (seenCopies (classifySlot head) seen) :: walk (classifySlot head :: seen) rest
+stableSlotKeys ne protocol end roots births fuel slots = stableKeysByClass ne
+  (stableClassPrefix ne protocol end roots births fuel) [] (map classifySlot slots)
 
 public export
 lexKeyLess : List Nat -> List Nat -> Bool
@@ -114,11 +124,18 @@ public export
 0 stableSlotPriority : List (List Nat) -> Nat -> Nat
 stableSlotPriority keys i = maybe 0 (stableKeyOrdinal keys) (priorityKeyAt keys i)
 
-export
+public export
+0 commonInputStableKeys : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  RegistrationProtocol key value world error -> CommonGuardRoster inputs -> List (GuardSlot name key world error value) -> List (List Nat)
+commonInputStableKeys ne {endR} {right} protocol roster slots =
+  stableSlotKeys ne protocol endR (rootBirthAnchors 0 right) (rightChronology (retainedBirthChronologies (orchestrationSlots roster)))
+    (transitionCount right) slots
+
+public export
 0 commonInputStablePriority : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
   RegistrationProtocol key value world error -> CommonGuardRoster inputs -> List (GuardSlot name key world error value) -> Nat -> Nat
-commonInputStablePriority ne {endR} {right} protocol roster slots = stableSlotPriority
-  (stableSlotKeys ne protocol endR (rootBirthAnchors 0 right) (rightChronology (retainedBirthChronologies (orchestrationSlots roster)))
-    (transitionCount right) slots)
+commonInputStablePriority ne protocol roster slots = stableSlotPriority (commonInputStableKeys ne protocol roster slots)

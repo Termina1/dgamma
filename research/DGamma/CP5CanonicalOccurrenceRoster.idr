@@ -566,7 +566,7 @@ data CommonCheckedWord : {name, key, world, error : Type} -> {value : key -> Typ
 ||| Attach exact root order and the full set of generated control IDs to a
 ||| least verified word over the complete physical occurrence domain, with
 ||| its separately supplied semantic priority.
-export
+public export
 0 selectedSlotWordWithRanking : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
   (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
