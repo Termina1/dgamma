@@ -39,6 +39,7 @@ import DGamma.CP5O20ChainCurrentDisappearanceSpike
 import DGamma.CP5O20CurrentNameRebaseSpike
 import DGamma.CP5O20DiscardedBirthOriginSpike
 import DGamma.CP5O20GlobalActivationHistorySpike
+import DGamma.CP5O20SupportedEndpointCapitalSpike
 import DGamma.CP5O20DeletionDisappearanceSpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
@@ -653,3 +654,58 @@ nativeControlTransport {key} {value} {world} {error} {name} raw
     phases (UnloadingControls f Refl x) (RenamedUnloading g view y) (UnloadingControls h Refl z) =
       RenamedUnloading (\state => localStateRuntimeTransitive (f state) (localStateRuntimeTransitive (g state) (h state)))
         view (trans x (trans y z))
+
+||| Exact all-name registry observation on the two canonical endpoints.
+||| No equality claim about discarded original controls is made.
+export
+0 nativeCanonicalControls :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> NativeEpisodeInputs protocol inputs ->
+  (capitalL : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq left) ->
+  (capitalR : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq right) ->
+  (actor : name) ->
+  MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))))
+    (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+      (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (canonicalFinal (canonicalSchedule capitalR))))
+nativeCanonicalControls {name} {key} {world} {error} {value} {nameEq} {keyEq} {finalL} {finalR}
+    inputs cap capitalL capitalR actor =
+  leftCase (lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL)))) Refl
+  where
+    0 result : Type
+    result = MaybeFiberRelatedBy (currentNameBijection (endpointRenaming inputs))
+      (lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))))
+      (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
+        (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (canonicalFinal (canonicalSchedule capitalR))))
+
+    0 rightCase : lookupFiber {name} {key} {value} {world} {error} @{nameEq} actor
+        (registry (canonicalFinal (canonicalSchedule capitalL))) = Nothing ->
+      (seen : Maybe (Fiber name key value world error)) ->
+      lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+        (registry (canonicalFinal (canonicalSchedule capitalR))) = seen -> result
+    rightCase absent Nothing alsoAbsent = rewrite absent in rewrite alsoAbsent in RenamedAbsent
+    rightCase absent (Just peer) peerFound = case nativeCanonicalPresentBackward inputs capitalL capitalR
+      (nativeLeftUnique cap) (nativeRightUnique cap) (renameForward (currentNameBijection (endpointRenaming inputs)) actor) peer peerFound of
+      (_ ** foundAtPreimage) => absurd (trans (sym absent) (trans (sym (cong (\owner => lookupFiber @{nameEq} owner
+        (registry (canonicalFinal (canonicalSchedule capitalL))))
+        (renameLeftInverse (currentNameBijection (endpointRenaming inputs)) actor))) foundAtPreimage))
+
+    0 leftCase : (seen : Maybe (Fiber name key value world error)) ->
+      lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capitalL))) = seen -> result
+    leftCase Nothing absent = rightCase absent (lookupFiber @{nameEq}
+      (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (canonicalFinal (canonicalSchedule capitalR)))) Refl
+    leftCase (Just cell) found = case nativeCanonicalPresentForward inputs capitalL capitalR
+      (nativeLeftUnique cap) (nativeRightUnique cap) actor cell found of
+      (peer ** peerFound) => nativeControlTransport (currentNameBijection (endpointRenaming inputs))
+        (fiberControlMaybeSymmetric (endpointControlsOutside (canonicalEndpoint (canonicalSchedule capitalL)) actor
+          (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalL
+            (canonicalFinal (canonicalSchedule capitalL)) (canonicalEndpoint (canonicalSchedule capitalL)) actor cell found)))
+        (nativeOriginalRetainedControl inputs cap capitalL actor cell found)
+        (endpointControlsOutside (canonicalEndpoint (canonicalSchedule capitalR))
+          (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+          (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalR
+            (canonicalFinal (canonicalSchedule capitalR)) (canonicalEndpoint (canonicalSchedule capitalR))
+            (renameForward (currentNameBijection (endpointRenaming inputs)) actor) peer peerFound))
