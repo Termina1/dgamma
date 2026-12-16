@@ -7,8 +7,13 @@ import DGamma.CP4DeletionSelectedForeignControlCore
 import DGamma.CP5L3R6CurrentCanonicalWithdrawal
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
+import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5CurrentGenerationBirthSpike
+import DGamma.CP5L3R23NativeGenerationProjection
 import DGamma.CP5O20ChainCurrentDisappearanceSpike
+import DGamma.CP5O20CurrentNameRebaseSpike
+import DGamma.CP5O20DiscardedBirthOriginSpike
+import DGamma.CP5O20GlobalActivationHistorySpike
 import DGamma.CP5O20DeletionDisappearanceSpike
 import DGamma.CP5UniqueRawNameInsertions
 import Data.List.Elem
@@ -66,3 +71,34 @@ nativeUnclassifiedCanonicalPresent {nameEq} {finalState} capital unique actor ce
     cell found (endpointControlsOutside (canonicalEndpoint (canonicalSchedule capital)) actor
       (\withdrawn => notClassified (canonicalWithdrawnClassified capital stamp
         (l3r6CurrentCanonicalWithdrawal capital unique actor withdrawn stamp birth))))
+
+||| Canonical residence rules out every discarded current stamp in the
+||| actual original activation scan, whether or not its original fiber is
+||| childless enough for the vestigial packet.
+0 nativeCanonicalCurrentRetained :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalState : SystemState name key value world error} ->
+  (trace : Transitions initial finalState) ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan nameEq Z emptyRegistrationIndex trace index events ->
+  (capital : IndependentCanonicalSchedule name key world error value protocol nameEq keyEq trace) ->
+  UniqueRawNameInsertions name key world error value nameEq keyEq trace ->
+  (actor : name) -> (cell : Fiber name key value world error) ->
+  lookupFiber @{nameEq} actor (registry (canonicalFinal (canonicalSchedule capital))) = Just cell ->
+  (stamp : RegistrationGeneration name **
+    (lookupCurrentGeneration @{nameEq} actor (indexedLiveGenerations index) = Just stamp,
+     Not (Elem stamp (indexedDeletedGenerations index))))
+nativeCanonicalCurrentRetained {name} {key} {world} {error} {value} nameEq keyEq protocol trace {index} {events} scan capital unique actor cell present =
+  case o20CanonicalPresentOriginalControl name key world error value nameEq keyEq protocol trace capital actor cell present of
+    MkForeignRelatedFiberFound origin found _ => case l3r23NativeGenerationProjection scan of
+      (last ** indexed) => case currentDomainFromEmptyScan name key world error value nameEq keyEq trace last
+        (indexedLiveGenerations index) indexed (replayAligned (chainReplayCapital (capitalPremises capital)))
+        (replayInitialEmpty (chainReplayCapital (capitalPremises capital))) actor origin found of
+        (stamp ** live) => (stamp ** (live, \member => absurd (trans (sym present)
+          (nativeClassifiedCanonicalAbsent nameEq keyEq protocol trace capital unique actor stamp
+            (currentBirthFromGenerationScan name key world error value nameEq trace last (indexedLiveGenerations index)
+              indexed actor stamp live)
+            (o20DiscardedOriginClassified name key world error value nameEq trace stamp
+              (o20NativeDiscardedOrigin name key world error value nameEq Z emptyRegistrationIndex
+                trace index events scan stamp member))))))

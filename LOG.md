@@ -70,3 +70,4 @@ PROVED nativeOriginalGuardedAccumulator: two actual mapped Active rows store poi
 PROVED nativeOriginalOrdinaryFiber: at any aligned static pair, actual quiet endpoint lifecycle, stable provider views and pointwise stored undo satisfy the exact renamed controls.
 PROVED nativeClassifiedCanonicalAbsent: any classified closing current birth disappears after actual deletion and guard-preserving sorting, not only already-childless originals.
 PROVED nativeUnclassifiedCanonicalPresent: an original resident whose exact current birth cannot be closing has actual canonical presence and preserved full control.
+PROVED nativeCanonicalCurrentRetained: any actual canonical resident owns a current stamp excluded from its accepted original discard history, even without a vestigial packet.
