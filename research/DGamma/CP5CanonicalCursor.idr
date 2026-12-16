@@ -1,0 +1,317 @@
+module DGamma.CP5CanonicalCursor
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4DeletionBoundaryRetained
+import DGamma.CP4DeletionFrameCore
+import DGamma.CP4DeletionSelectedForeignOrchestration
+
+import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5L3R48AdvanceRead
+import DGamma.CP5L3R48CheckedForeignLookup
+import DGamma.CP5L3R48OpeningSeed
+import DGamma.CP5L3R48ReadCheckedAdvance
+import DGamma.CP5L3R48StageYield
+import DGamma.Metatheory
+import Data.List.Elem
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+public export
+0 LiteralCursor : {name, key, world, error : Type} -> {value : key -> Type} -> Fiber name key value world error -> Type
+LiteralCursor (MkFiber component _ _ _ (Reloading rest _ _)) = ReachableSuffix (componentProgram component) rest
+LiteralCursor _ = Unit
+
+public export
+0 LiteralCursors : {name, key, world, error : Type} -> {value : key -> Type} ->
+  DecEq name -> SystemState name key value world error -> Type
+LiteralCursors {name} {key} {world} {error} {value} ne cut =
+  (actor : name) -> (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry cut) = Just cell -> LiteralCursor cell
+
+export
+0 literalCursorsEmpty : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (cut : SystemState name key value world error) -> bindings (registry cut) = [] -> LiteralCursors ne cut
+literalCursorsEmpty ne (MkSystemState _ (MkCoeffectContext [] _)) _ _ _ found = void (nothingIsNotJust found)
+literalCursorsEmpty ne (MkSystemState _ (MkCoeffectContext (_ :: _) _)) Refl _ _ _ impossible
+
+private
+0 cursorLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (actor : name) -> (cut : SystemState name key value world error) ->
+  (seen : Fiber name key value world error) -> lookupFiber @{ne} actor (registry cut) = Just seen -> LiteralCursor seen ->
+  (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry cut) = Just cell -> LiteralCursor cell
+cursorLookup ne actor cut seen found valid cell exact = replace {p = LiteralCursor} (justInjective (trans (sym found) exact)) valid
+
+private
+0 appendSuffix : {a : Type} -> {full, rest, tail : List a} ->
+  ReachableSuffix full rest -> ReachableSuffix rest tail -> ReachableSuffix full tail
+appendSuffix SuffixHere exact = exact
+appendSuffix (SuffixLater before) exact = SuffixLater (appendSuffix before exact)
+
+export
+0 reloadHeadMember : {a : Type} -> {full, rest : List a} -> {head : a} -> ReachableSuffix full (head :: rest) -> Elem head full
+reloadHeadMember SuffixHere = Here
+reloadHeadMember (SuffixLater later) = There (reloadHeadMember later)
+
+private
+0 retireCursor : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (cell : Fiber name key value world error) -> LiteralCursor cell -> LiteralCursor (retireFiber cell)
+retireCursor {name} {key} {world} {error} {value} (MkFiber component parent bit table life) suffix = keep life suffix
+  where
+    0 keep : (phase : Lifecycle key value world error name (dependencies (componentDependencies component)) (componentProvisions component)) ->
+      LiteralCursor (MkFiber component parent bit table phase) -> LiteralCursor (MkFiber component parent True table phase)
+    keep (Reloading _ _ _) evidence = evidence
+    keep (Inactive _) _ = ()
+    keep (Active _ _) _ = ()
+    keep (Unloading _ _ _) _ = ()
+
+private
+0 unboundLookup : {key : Type} -> {v : key -> Type} -> (eq : DecEq key) -> (actor : key) ->
+  (items : List (Binding key v)) -> Not (Elem actor (bindingKeys items)) -> lookupEntries @{eq} actor items = Nothing
+unboundLookup eq actor [] missing = Refl
+unboundLookup eq actor (Bind current value :: rest) missing with (decEq @{eq} actor current)
+  unboundLookup eq actor (Bind actor value :: rest) missing | Yes Refl = void (missing Here)
+  unboundLookup eq actor (Bind current value :: rest) missing | No distinct = unboundLookup eq actor rest (missing . There)
+
+private
+0 noRemovedFiber : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
+  (actor : name) -> (source : Registry name key value world error) -> lookupFiber {name} {key} {value} {world} {error} @{ne} actor (deleteBinding @{ne} actor source) = Nothing
+noRemovedFiber ne actor (MkCoeffectContext entries unique) = unboundLookup ne actor (deleteEntries @{ne} actor entries)
+  (deletedKeyNotElem @{ne} actor entries unique)
+
+private
+0 rawBeginTag : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) -> (ke : DecEq key) ->
+  (actor : name) -> (cut, target : SystemState name key value world error) -> (tag : RuleTag) ->
+  applyAction @{ne} @{ke} (LBegin actor) cut = Just (tag, target) -> tag = LBeginTag
+rawBeginTag ne ke actor cut target tag ran with (lookupFiber @{ne} actor (registry cut))
+  rawBeginTag ne ke actor cut target tag ran | Nothing = void (nothingIsNotJust ran)
+  rawBeginTag ne ke actor cut target tag ran | Just fiber with (fiberLifecycle fiber)
+    rawBeginTag ne ke actor cut target tag ran | Just fiber | Inactive Nothing with (targetFiber @{ne} @{ke} fiber (registry cut))
+      rawBeginTag ne ke actor cut target tag ran | Just fiber | Inactive Nothing | Nothing = void (nothingIsNotJust ran)
+      rawBeginTag ne ke actor cut target tag ran | Just fiber | Inactive Nothing | Just _ = cong fst (sym (justInjective ran))
+    rawBeginTag ne ke actor cut target tag ran | Just fiber | Inactive (Just _) = void (nothingIsNotJust ran)
+    rawBeginTag ne ke actor cut target tag ran | Just fiber | Reloading _ _ _ = void (nothingIsNotJust ran)
+    rawBeginTag ne ke actor cut target tag ran | Just fiber | Active _ _ = void (nothingIsNotJust ran)
+    rawBeginTag ne ke actor cut target tag ran | Just fiber | Unloading _ _ _ = void (nothingIsNotJust ran)
+
+private
+0 beginCursor : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) -> (ke : DecEq key) ->
+  (actor : name) -> (cut, target : SystemState name key value world error) -> (tag : RuleTag) ->
+  checkedApplyAction @{ne} @{ke} (LBegin actor) cut = Just (tag, target) ->
+  (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry target) = Just cell -> LiteralCursor cell
+beginCursor ne ke actor cut target tag checked cell observed =
+  case l3r48OpeningSeed ne ke actor cut target (MkBeginStep (replace {p = \label =>
+    checkedApplyAction @{ne} @{ke} (LBegin actor) cut = Just (label, target)}
+      (rawBeginTag ne ke actor cut target tag (checkedActionProjects ne ke (LBegin actor) cut target tag checked)) checked)) of
+    (component ** parent ** table ** view ** (_, _, found)) =>
+      cursorLookup ne actor target (MkFiber component parent False table (Reloading (componentProgram component) id view)) found
+        SuffixHere cell observed
+
+private
+0 advanceCursor : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) -> (ke : DecEq key) ->
+  (actor : name) -> (cut, target : SystemState name key value world error) -> (tag : RuleTag) ->
+  checkedApplyAction @{ne} @{ke} (LAdvance actor) cut = Just (tag, target) -> noRecoveryLabel (the (Action name key value world error) (LAdvance actor)) tag = True ->
+  LiteralCursors ne cut ->
+  (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry target) = Just cell -> LiteralCursor cell
+advanceCursor {name} {key} {world} {error} {value} ne ke actor cut target tag checked safe cursor cell observed =
+  start (lookupFiber @{ne} actor (registry cut)) Refl
+  where
+    0 raw : applyAction @{ne} @{ke} (LAdvance actor) cut = Just (tag, target)
+    raw = checkedActionProjects ne ke (LAdvance actor) cut target tag checked
+
+    0 noRecoveryTag : Either (tag = LRaiseTag) (tag = LDivertTag) -> Void
+    noRecoveryTag (Left failed) = absurd (trans (sym (cong (noRecoveryLabel (the (Action name key value world error) (LAdvance actor))) failed)) safe)
+    noRecoveryTag (Right diverted) = absurd (trans (sym (cong (noRecoveryLabel (the (Action name key value world error) (LAdvance actor))) diverted)) safe)
+
+    0 contradicts : applyAction @{ne} @{ke} (LAdvance actor) cut = Nothing -> LiteralCursor cell
+    contradicts absent = void (nothingIsNotJust (trans (sym absent) raw))
+
+    0 start : (seen : Maybe (Fiber name key value world error)) -> lookupFiber @{ne} actor (registry cut) = seen -> LiteralCursor cell
+    start Nothing found = contradicts (rewrite found in Refl)
+    start (Just (MkFiber _ _ _ _ (Inactive _))) found = contradicts (rewrite found in Refl)
+    start (Just (MkFiber _ _ _ _ (Active _ _))) found = contradicts (rewrite found in Refl)
+    start (Just (MkFiber _ _ _ _ (Unloading _ _ _))) found = contradicts (rewrite found in Refl)
+    start (Just (MkFiber component parent bit table (Reloading remaining undo view))) found =
+      case advanceRead (l3r48ReadCheckedAdvance ne ke actor cut target tag component parent bit table undo view remaining found checked) of
+        Left (badTag, _) => void (noRecoveryTag badTag)
+        Right (Left (_, _, active)) => cursorLookup ne actor target (MkFiber component parent bit table (Active undo view))
+          active () cell observed
+        Right (Right (step ** rest ** yielded ** (_, Left (_, _, active)))) =>
+          cursorLookup ne actor target (MkFiber component parent bit (localTable (stageAfter yielded))
+            (Active (pushLocalUndo @{ke} (componentProvisions component) undo (stageInverse yielded)) view)) active () cell observed
+        Right (Right (step ** rest ** yielded ** (suffix, Right (_ ** _ ** (_, _, waiting))))) =>
+          cursorLookup ne actor target (MkFiber component parent bit (localTable (stageAfter yielded))
+            (Reloading rest (pushLocalUndo @{ke} (componentProvisions component) undo (stageInverse yielded)) view)) waiting
+            (appendSuffix (replace {p = ReachableSuffix (componentProgram component)} suffix (cursor actor (MkFiber component parent bit table (Reloading remaining undo view)) found))
+              (SuffixLater SuffixHere)) cell observed
+
+public export
+cursorSafeLabel : {name, key, world, error : Type} -> {value : key -> Type} -> Action name key value world error -> RuleTag -> Bool
+cursorSafeLabel (LUnload _) _ = False
+cursorSafeLabel action tag = noRecoveryLabel action tag
+
+private
+0 ownCursor : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) -> (ke : DecEq key) ->
+  (action : Action name key value world error) -> (tag : RuleTag) -> (before, afterState : SystemState name key value world error) ->
+  checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState) -> cursorSafeLabel action tag = True ->
+  LiteralCursors ne before -> (cell : Fiber name key value world error) ->
+  lookupFiber @{ne} (actionOwner action) (registry afterState) = Just cell -> LiteralCursor cell
+ownCursor ne ke action@(OInsert actor parent component) tag before@(MkSystemState ambient source) afterState checked safe known cell observed =
+  case foreignInsertPlanView ne ke actor parent component ambient source tag afterState
+    (checkedActionProjects ne ke action before afterState tag checked) of
+    MkForeignInsertPlanView absent _ => cursorLookup ne actor
+      (MkSystemState ambient (insertBinding @{ne} actor (freshFiber component parent) source absent)) (freshFiber component parent)
+      (lookupInserted @{ne} actor (freshFiber component parent) source absent) () cell observed
+ownCursor ne ke action@(ORetire actor) tag before@(MkSystemState ambient source) afterState checked safe known cell observed =
+  case retireSuccessView ne ke actor ambient source tag afterState (checkedActionProjects ne ke action before afterState tag checked) of
+    MkRetireSuccessView old found => cursorLookup ne actor
+      (MkSystemState ambient (replaceBinding @{ne} actor (retireFiber old) source)) (retireFiber old)
+      (lookupReplacedFiber @{ne} actor old (retireFiber old) source found) (retireCursor old (known actor old found)) cell observed
+ownCursor ne ke action@(ORemove actor) tag before@(MkSystemState ambient source) afterState checked safe known cell observed =
+  case removeSuccessView ne ke actor ambient source tag afterState (checkedActionProjects ne ke action before afterState tag checked) of
+    MkRemoveSuccessView _ _ _ _ => void (nothingIsNotJust (trans (sym (noRemovedFiber ne actor source)) observed))
+ownCursor ne ke (LBegin actor) tag before afterState checked safe known cell observed = beginCursor ne ke actor before afterState tag checked cell observed
+ownCursor ne ke (LAdvance actor) tag before afterState checked safe known cell observed = advanceCursor ne ke actor before afterState tag checked safe known cell observed
+ownCursor ne ke (LDivert _) _ _ _ _ Refl _ _ _ impossible
+ownCursor ne ke (LLeave _) _ _ _ _ Refl _ _ _ impossible
+ownCursor ne ke (LUnload _) _ _ _ _ Refl _ _ _ impossible
+
+||| Running a closing-free native action either frames a cursor, starts its
+||| literal program, advances strictly into that program, or ends the cursor.
+export
+0 literalCursorsStep : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) -> (ke : DecEq key) ->
+  (action : Action name key value world error) -> (tag : RuleTag) -> (before, afterState : SystemState name key value world error) ->
+  checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState) -> cursorSafeLabel action tag = True ->
+  LiteralCursors ne before -> LiteralCursors ne afterState
+literalCursorsStep ne ke action tag before afterState checked safe known actor cell observed =
+  case decEq @{ne} actor (actionOwner action) of
+    Yes same => ownCursor ne ke action tag before afterState checked safe known cell
+      (replace {p = \selected => lookupFiber @{ne} selected (registry afterState) = Just cell} same observed)
+    No foreign => known actor cell (trans (sym (l3r48CheckedForeignLookup ne ke actor before afterState action tag checked foreign)) observed)
+
+||| A closure-free checking token, with the exact catalog equation erased.
+||| A birth may have several authenticated tags, e.g. if the actual matched
+||| originals yielded one component in different parent program slots.
+public export
+record CatalogEntry {key, world, error : Type} {value : key -> Type}
+  (protocol : RegistrationProtocol key value world error) (component : Component key value world error) where
+  constructor MkCatalogEntry
+  catalogTag : Nat
+  0 catalogExact : registrationCatalog protocol catalogTag = Just component
+
+public export
+0 ActionCatalogEntries : {name, key, world, error : Type} -> {value : key -> Type} ->
+  RegistrationProtocol key value world error -> Action name key value world error -> Type
+ActionCatalogEntries protocol (OInsert _ (ChildOf _) component) = List (CatalogEntry protocol component)
+ActionCatalogEntries _ _ = Unit
+
+private
+0 readEntry : {key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {component : Component key value world error} ->
+  (tag : Nat) -> List (CatalogEntry protocol component) -> Maybe (registrationCatalog protocol tag = Just component)
+readEntry tag [] = Nothing
+readEntry tag (MkCatalogEntry entry exact :: rest) = case decEq entry tag of
+  Yes equal => Just (trans (sym (cong (registrationCatalog protocol) equal)) exact)
+  No _ => readEntry tag rest
+
+private
+0 readRank : {key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (component : Component key value world error) ->
+  Maybe (rank : Nat ** registrationRank protocol component = Just rank)
+readRank protocol component with (registrationRank protocol component) proof ranked
+  readRank protocol component | Nothing = Nothing
+  readRank protocol component | Just rank = Just (rank ** Refl)
+
+||| Check a genuine source license from the reached parent cursor. The only
+||| closure equalities used are the catalog equations carried by original
+||| native births; no equality test on components or programs is attempted.
+export
+0 checkActionLicense : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (ne : DecEq name) ->
+  (action : Action name key value world error) -> (cut : SystemState name key value world error) ->
+  LiteralCursors ne cut -> ActionCatalogEntries protocol action -> Maybe (RegistrationStepProvenance protocol ne action cut)
+checkActionLicense protocol ne (OInsert actor Root component) cut known _ = readRank protocol component
+checkActionLicense {name} {key} {world} {error} {value} protocol ne (OInsert child (ChildOf parent) component) cut known allowed =
+  inspect (lookupFiber @{ne} parent (registry cut)) Refl
+  where
+    0 inspect : (seen : Maybe (Fiber name key value world error)) -> lookupFiber @{ne} parent (registry cut) = seen ->
+      Maybe (ParentRegistrationYield protocol ne parent component cut)
+    inspect (Just (MkFiber parentComponent p bit table (Reloading (step :: rest) undo view))) found =
+      case readRank protocol parentComponent of
+        Nothing => Nothing
+        Just (parentRank ** parentRanked) => case readRank protocol component of
+          Nothing => Nothing
+          Just (childRank ** childRanked) => checkTag parentRank parentRanked childRank childRanked (registrationYieldTag step) Refl
+      where
+        0 checkTag : (parentRank : Nat) -> registrationRank protocol parentComponent = Just parentRank ->
+          (childRank : Nat) -> registrationRank protocol component = Just childRank -> (seen : Maybe Nat) -> registrationYieldTag step = seen ->
+          Maybe (ParentRegistrationYield protocol ne parent component cut)
+        checkTag parentRank parentRanked childRank childRanked Nothing exact = Nothing
+        checkTag parentRank parentRanked childRank childRanked (Just tag) exact = case readEntry tag allowed of
+          Nothing => Nothing
+          Just cataloged => Just (MkParentRegistrationYield (MkFiber parentComponent p bit table (Reloading (step :: rest) undo view))
+            found step rest undo view Refl
+            (reloadHeadMember (known parent (MkFiber parentComponent p bit table (Reloading (step :: rest) undo view)) found))
+            parentRank childRank parentRanked childRanked tag exact cataloged)
+    inspect _ _ = Nothing
+checkActionLicense protocol ne (ORetire _) cut known _ = Just ()
+checkActionLicense protocol ne (ORemove _) cut known _ = Just ()
+checkActionLicense protocol ne (LBegin _) cut known _ = Just ()
+checkActionLicense protocol ne (LAdvance _) cut known _ = Just ()
+checkActionLicense protocol ne (LDivert _) cut known _ = Just ()
+checkActionLicense protocol ne (LLeave _) cut known _ = Just ()
+checkActionLicense protocol ne (LUnload _) cut known _ = Just ()
+
+public export
+0 WordCatalogEntries : {name, key, world, error : Type} -> {value : key -> Type} ->
+  RegistrationProtocol key value world error -> List (Action name key value world error) -> Type
+WordCatalogEntries protocol [] = Unit
+WordCatalogEntries protocol (head :: rest) = (ActionCatalogEntries protocol head, WordCatalogEntries protocol rest)
+
+private
+0 cursorNoRecovery : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (action : Action name key value world error) -> (tag : RuleTag) -> cursorSafeLabel action tag = True -> noRecoveryLabel action tag = True
+cursorNoRecovery (LUnload _) _ Refl impossible
+cursorNoRecovery (LBegin _) _ exact = exact
+cursorNoRecovery (LAdvance _) _ exact = exact
+cursorNoRecovery (LDivert _) _ exact = exact
+cursorNoRecovery (LLeave _) _ exact = exact
+cursorNoRecovery (OInsert _ _ _) _ exact = exact
+cursorNoRecovery (ORetire _) _ exact = exact
+cursorNoRecovery (ORemove _) _ exact = exact
+
+private
+0 checkLicensedSpine : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} ->
+  (protocol : RegistrationProtocol key value world error) -> (tape : CanonicalWord ne ke actions trace) ->
+  WordCatalogEntries protocol actions -> LiteralCursors ne initial ->
+  Maybe (WordLicenses protocol tape, wordNeverRecovers tape = True)
+checkLicensedSpine protocol WordEnd _ _ = Just ((), Refl)
+checkLicensedSpine {ne} {ke} {initial} protocol (WordStep {middle} action tag checked tape later) (entries, entriesLater) cursor =
+  case decEq (cursorSafeLabel action tag) True of
+    No _ => Nothing
+    Yes safe => case checkActionLicense protocol ne action initial cursor entries of
+      Nothing => Nothing
+      Just allowed => case checkLicensedSpine protocol later entriesLater (literalCursorsStep ne ke action tag initial middle checked safe cursor) of
+        Nothing => Nothing
+        Just (more, suffix) => Just ((allowed, more), (rewrite cursorNoRecovery action tag safe in suffix))
+
+||| A replay rechecks real registration provenance rather than borrowing a
+||| source license at a different cut. Starting empty proves cursor validity
+||| at every candidate boundary. Escaping/recovery actions are rejected;
+||| consequently the native retirement-at-recovery obligation is vacuous.
+export
+0 checkWordDiscipline : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, end : SystemState name key value world error} ->
+  {actions : List (Action name key value world error)} -> {trace : Transitions initial end} ->
+  (protocol : RegistrationProtocol key value world error) -> (tape : CanonicalWord ne ke actions trace) ->
+  bindings (registry initial) = [] -> WordCatalogEntries protocol actions ->
+  Maybe (RegistrationDiscipline protocol ne trace)
+checkWordDiscipline {ne} {initial} protocol tape empty entries =
+  case checkLicensedSpine protocol tape entries (literalCursorsEmpty ne initial empty) of
+    Nothing => Nothing
+    Just (licenses, noRecovery) => Just (wordDiscipline protocol tape licenses noRecovery)

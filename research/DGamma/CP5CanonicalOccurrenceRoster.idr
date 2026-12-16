@@ -4,6 +4,11 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalCatalogRoster
+import DGamma.CP5CanonicalCursor
+import DGamma.CP4SupportQuiescence
+import DGamma.CP5ConfluenceLocalDiamondSpike
+
 import DGamma.CP5CanonicalEpisodeRoster
 import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5CanonicalGuardSearch
@@ -99,6 +104,21 @@ collectActivations {inputs} (actor :: tail) physical position =
       (componentProgram (activationComponent (physical actor Here)))) ++
   collectActivations tail (\other, later => physical other (There later)) (S position)
 
+private
+birthEntry : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
+  List name -> RegistrationEvent name key world error value -> GuardSlot name key world error value
+birthEntry ne ordered event = MkGuardSlot (RegistrationSlot (eventParent event) (eventChildPosition event))
+  (S (supportPosition ne (eventParent event) ordered)) (OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event))
+
+private
+controlEntry : {name, key, world, error : Type} -> {value : key -> Type} -> (ne : DecEq name) ->
+  List (RegistrationEvent name key world error value) -> List name -> (Bool, RegistrationGeneration name) -> GuardSlot name key world error value
+controlEntry {name} {key} {world} {error} {value} ne available ordered (kind, stamp) = MkGuardSlot GeneratedControlSlot
+  (case controlParent ne stamp available of
+     Nothing => S (length ordered)
+     Just parent => S (supportPosition ne parent ordered))
+  (generatedOrchestrationAction name key world error value kind (generationName stamp))
+
 ||| Flatten into one common named occurrence alphabet in the right reference
 ||| namespace. Root order and A9 control order occupy separate chains.
 ||| Support positions provide preferred ranks; the list positions are fixed
@@ -116,21 +136,10 @@ commonGuardSlots {name} {key} {world} {error} {value} ne {right} {inputs} (MkCom
     0 flatten : (births : List (RegistrationEvent name key world error value)) -> (support : List name) ->
       ((actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) -> List (GuardSlot name key world error value)
     flatten births support physical = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right) ++
-      map (controlEntry births (map (renameForward (currentNameBijection (endpointRenaming inputs))) support))
+      map (controlEntry ne births (map (renameForward (currentNameBijection (endpointRenaming inputs))) support))
         (retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)) ++
-      map (birthEntry (map (renameForward (currentNameBijection (endpointRenaming inputs))) support)) births ++
+      map (birthEntry ne (map (renameForward (currentNameBijection (endpointRenaming inputs))) support)) births ++
       collectActivations support physical 0
-      where
-        birthEntry : List name -> RegistrationEvent name key world error value -> GuardSlot name key world error value
-        birthEntry ordered event = MkGuardSlot (RegistrationSlot (eventParent event) (eventChildPosition event))
-          (S (supportPosition ne (eventParent event) ordered)) (OInsert (eventChild event) (ChildOf (eventParent event)) (eventComponent event))
-
-        controlEntry : List (RegistrationEvent name key world error value) -> List name -> (Bool, RegistrationGeneration name) -> GuardSlot name key world error value
-        controlEntry available ordered (kind, stamp) = MkGuardSlot GeneratedControlSlot
-          (case controlParent ne stamp available of
-             Nothing => S (length ordered)
-             Just parent => S (supportPosition ne parent ordered))
-          (generatedOrchestrationAction name key world error value kind (generationName stamp))
 
 public export
 slotAt : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -354,3 +363,226 @@ preservesInputChain ne roster kind word permutation chronology = increasingSetUn
   (filterIncreasing (inInputChain kind roster) (numberSlots 0 (length roster)) (slotsIncreasing 0 (length roster)))
   (inputChainIncreasing ne roster kind word (reordersUnique permutation (numberSlotsDistinct 0 (length roster))) chronology)
   (filterSameVertices (inInputChain kind roster) (numberSlots 0 (length roster)) word (reordersSameVertices permutation))
+
+private
+0 entriesAppend : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (earlier, later : List (GuardSlot name key world error value)) ->
+  WordCatalogEntries protocol (map slotAction earlier) -> WordCatalogEntries protocol (map slotAction later) ->
+  WordCatalogEntries protocol (map slotAction (earlier ++ later))
+entriesAppend [] _ _ rhs = rhs
+entriesAppend (_ :: rest) later (here, tail) rhs = (here, entriesAppend rest later tail rhs)
+
+private
+0 rootHasNoCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (ne : DecEq name) ->
+  (cut : SystemState name key value world error) -> (action : Action name key value world error) -> rootCommand ne cut action = True ->
+  ActionCatalogEntries protocol action
+rootHasNoCatalog protocol ne cut (OInsert _ Root _) _ = ()
+rootHasNoCatalog protocol ne cut (OInsert _ (ChildOf _) _) Refl impossible
+rootHasNoCatalog protocol ne cut (ORetire _) _ = ()
+rootHasNoCatalog protocol ne cut (ORemove _) _ = ()
+rootHasNoCatalog protocol ne cut (LBegin _) Refl impossible
+rootHasNoCatalog protocol ne cut (LAdvance _) Refl impossible
+rootHasNoCatalog protocol ne cut (LDivert _) Refl impossible
+rootHasNoCatalog protocol ne cut (LLeave _) Refl impossible
+rootHasNoCatalog protocol ne cut (LUnload _) Refl impossible
+
+private
+0 rootCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (ne : DecEq name) ->
+  {first, end : SystemState name key value world error} -> (trace : Transitions first end) ->
+  WordCatalogEntries protocol (map slotAction (map (MkGuardSlot RootInputSlot 0) (rootProjection ne trace)))
+rootCatalog protocol ne NoTransitions = ()
+rootCatalog protocol ne (MoreTransitions {first} step rest) with (rootCommand ne first (transitionAction step)) proof observed
+  rootCatalog protocol ne (MoreTransitions step rest) | False = rootCatalog protocol ne rest
+  rootCatalog protocol ne (MoreTransitions {first} step rest) | True =
+    (rootHasNoCatalog protocol ne first (transitionAction step) observed, rootCatalog protocol ne rest)
+
+private
+0 controlCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (ne : DecEq name) ->
+  (births : List (RegistrationEvent name key world error value)) -> (support : List name) ->
+  (read : List (Bool, RegistrationGeneration name)) ->
+  WordCatalogEntries protocol (map slotAction (map (controlEntry ne births support) read))
+controlCatalog protocol ne births support [] = ()
+controlCatalog protocol ne births support ((False, _) :: rest) = ((), controlCatalog protocol ne births support rest)
+controlCatalog protocol ne births support ((True, _) :: rest) = ((), controlCatalog protocol ne births support rest)
+
+private
+0 generatedBirthCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (ne : DecEq name) -> (support : List name) ->
+  (births : List (RegistrationEvent name key world error value)) ->
+  ((event : RegistrationEvent name key world error value) -> Elem event births -> List (CatalogEntry protocol (eventComponent event))) ->
+  WordCatalogEntries protocol (map slotAction (map (birthEntry ne support) births))
+generatedBirthCatalog protocol ne support [] permit = ()
+generatedBirthCatalog protocol ne support (event :: rest) permit = (permit event Here,
+  generatedBirthCatalog protocol ne support rest (\later, member => permit later (There member)))
+
+private
+0 yieldCatalog : {name, key, world, error : Type} -> {value : key -> Type} -> {stage : Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (position : Nat) -> (actor : name) -> (program : List stage) ->
+  WordCatalogEntries protocol (map slotAction (map (MkGuardSlot (ActivationSlot position) (S position)) (yieldWord actor program)))
+yieldCatalog protocol position actor [] = ()
+yieldCatalog protocol position actor (_ :: rest) = ((), yieldCatalog protocol position actor rest)
+
+private
+0 activationCatalog : {name, key, world, error : Type} -> {value : key -> Type} -> {stage : Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (position : Nat) -> (actor : name) -> (program : List stage) ->
+  WordCatalogEntries protocol (map slotAction (map (MkGuardSlot (ActivationSlot position) (S position)) (activationWord actor program)))
+activationCatalog protocol position actor [] = ((), ((), ()))
+activationCatalog protocol position actor (step :: rest) = ((), yieldCatalog protocol position actor (step :: rest))
+
+private
+0 episodesCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (support : List name) -> (physical : (actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) ->
+  (position : Nat) -> WordCatalogEntries protocol (map slotAction (collectActivations support physical position))
+episodesCatalog protocol [] physical position = ()
+episodesCatalog protocol {inputs} (actor :: tail) physical position =
+  entriesAppend (map (MkGuardSlot (ActivationSlot position) (S position)) (activationWord
+    (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (componentProgram (activationComponent (physical actor Here)))))
+    (collectActivations tail (\other, later => physical other (There later)) (S position))
+    (activationCatalog protocol position (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+      (componentProgram (activationComponent (physical actor Here))))
+    (episodesCatalog protocol tail (\other, later => physical other (There later)) (S position))
+
+||| Every catalog entry for the common alphabet is obtained from the two
+||| real registration disciplines. The scanner decides *which birth* has a
+||| permit; the candidate's actual Reloading cursor decides *when* to use it.
+export
+0 commonGuardCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
+  WordCatalogEntries protocol (map slotAction (commonGuardSlots ne roster))
+commonGuardCatalog {name} {key} {world} {error} {value} ne {protocol} {right} {inputs} (MkCommonGuardRoster orchestration activation) capital =
+  build (rightChronology (retainedBirthChronologies orchestration)) (orderedSupportNames (rosterSupportOrder activation))
+    (rosterActivation activation) (matchedCatalogEntries capital orchestration)
+  where
+    0 rightSupport : List name -> List name
+    rightSupport = map (renameForward (currentNameBijection (endpointRenaming inputs)))
+
+    0 controlRows : List (RegistrationEvent name key world error value) -> List (Bool, RegistrationGeneration name)
+    controlRows births = retainedControlWord ne (birthStamps births) id (l3r13ControlRoster ne 0 [] right)
+
+    0 rootPart : List (GuardSlot name key world error value)
+    rootPart = map (MkGuardSlot RootInputSlot 0) (rootProjection ne right)
+
+    0 build : (births : List (RegistrationEvent name key world error value)) -> (support : List name) ->
+      (physical : (actor : name) -> Elem actor support -> PairedSupportedActivation inputs actor) ->
+      ((event : RegistrationEvent name key world error value) -> Elem event births -> List (CatalogEntry protocol (eventComponent event))) ->
+      WordCatalogEntries protocol (map slotAction (rootPart ++
+        map (controlEntry ne births (rightSupport support)) (controlRows births) ++ map (birthEntry ne (rightSupport support)) births ++
+        collectActivations support physical 0))
+    build births support physical native = entriesAppend rootPart
+      (map (controlEntry ne births (rightSupport support)) (controlRows births) ++
+        map (birthEntry ne (rightSupport support)) births ++ collectActivations support physical 0)
+      (rootCatalog protocol ne right) (entriesAppend (map (controlEntry ne births (rightSupport support)) (controlRows births))
+        (map (birthEntry ne (rightSupport support)) births ++ collectActivations support physical 0)
+        (controlCatalog protocol ne births (rightSupport support) (controlRows births))
+        (entriesAppend (map (birthEntry ne (rightSupport support)) births) (collectActivations support physical 0)
+          (generatedBirthCatalog protocol ne (rightSupport support) births native) (episodesCatalog protocol support physical 0)))
+
+private
+0 readSlotCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (slots : List (GuardSlot name key world error value)) ->
+  WordCatalogEntries protocol (map slotAction slots) -> (n : Nat) -> {entry : GuardSlot name key world error value} ->
+  slotAt slots n = Just entry -> ActionCatalogEntries protocol (slotAction entry)
+readSlotCatalog [] _ _ found = void (nothingIsNotJust found)
+readSlotCatalog (head :: rest) (current, later) Z found = replace {p = \e => ActionCatalogEntries protocol (slotAction e)}
+  (justInjective found) current
+readSlotCatalog (_ :: rest) (_, later) (S n) found = readSlotCatalog rest later n found
+
+export
+0 catalogueAtID : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (protocol : RegistrationProtocol key value world error) -> (first : GuardSlot name key world error value) ->
+  (rest : List (GuardSlot name key world error value)) -> WordCatalogEntries protocol (map slotAction (first :: rest)) ->
+  (n : Nat) -> ActionCatalogEntries protocol (slotLabel first rest n)
+catalogueAtID {name} {key} {world} {error} {value} protocol first rest catalogue n =
+  observe (slotAt (first :: rest) n) Refl
+  where
+    0 observe : (seen : Maybe (GuardSlot name key world error value)) -> slotAt (first :: rest) n = seen ->
+      ActionCatalogEntries protocol (slotLabel first rest n)
+    observe Nothing found = rewrite found in fst catalogue
+    observe (Just slot) found = rewrite found in readSlotCatalog (first :: rest) catalogue n found
+
+||| A successfully selected action word refers to the same checked native
+||| tape and its rank/yield certificates. The two preserved chains are
+||| exposed at the selected IDs, not inferred from equal endpoints.
+public export
+record SelectedFromGuardSlots (name, key, world, error : Type) (value : key -> Type)
+  (ne : DecEq name) (ke : DecEq key) (protocol : RegistrationProtocol key value world error)
+  (initial : SystemState name key value world error) (first : GuardSlot name key world error value)
+  (rest : List (GuardSlot name key world error value)) (0 empty : bindings (registry initial) = [])
+  (0 catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))) where
+  constructor MkSelectedFromGuardSlots
+  0 selectedFromSlots : LeastCheckedWord (slotPriority (first :: rest))
+    (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
+    (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
+      (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest))))
+  0 keptRootSlots : chainSlots RootChain (first :: rest) (numberSlots 0 (length (first :: rest))) =
+    chainSlots RootChain (first :: rest) (selectedWord selectedFromSlots)
+  0 keptA9Slots : chainSlots A9Chain (first :: rest) (numberSlots 0 (length (first :: rest))) =
+    chainSlots A9Chain (first :: rest) (selectedWord selectedFromSlots)
+
+public export
+data CommonCheckedWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> List (GuardSlot name key world error value) -> Type where
+  CommonEmptyWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+    {initial : SystemState name key value world error} ->
+    (0 quiet : quiet @{ne} @{ke} initial = True) -> (0 healthy : noFailedFibers initial = True) ->
+    CommonCheckedWord ne ke protocol initial []
+  CommonNonemptyWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+    {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+    {initial : SystemState name key value world error} -> {first : GuardSlot name key world error value} ->
+    {rest : List (GuardSlot name key world error value)} ->
+    {0 empty : bindings (registry initial) = []} -> {0 catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))} ->
+    SelectedFromGuardSlots name key world error value ne ke protocol initial first rest empty catalogue ->
+    CommonCheckedWord ne ke protocol initial (first :: rest)
+
+private
+0 selectFromSlots : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (slots : List (GuardSlot name key world error value)) -> WordCatalogEntries protocol (map slotAction slots) ->
+  Maybe (CommonCheckedWord ne ke protocol initial slots)
+selectFromSlots ne ke protocol initial empty [] _ = case decEq (quiet @{ne} @{ke} initial) True of
+  No _ => Nothing
+  Yes quietEnd => case decEq (noFailedFibers initial) True of
+    No _ => Nothing
+    Yes healthyEnd => Just (CommonEmptyWord quietEnd healthyEnd)
+selectFromSlots {name} {key} {world} {error} {value} ne ke protocol initial empty (first :: rest) catalogue =
+  case normalizeLicensedGuardChecked ne ke protocol initial empty (guardRosterEdge ne (first :: rest))
+    (slotPriority (first :: rest)) (slotLabel first rest) (catalogueAtID protocol first rest catalogue)
+    (numberSlots 0 (length (first :: rest))) of
+      NoCheckedWord _ => Nothing
+      FoundLeastWord best => Just (CommonNonemptyWord (MkSelectedFromGuardSlots best
+        (keeps RootChain best) (keeps A9Chain best)))
+  where
+    0 keeps : (kind : InputChain) -> (best : LeastCheckedWord (slotPriority (first :: rest))
+        (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
+        (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
+          (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest))))) ->
+      chainSlots kind (first :: rest) (numberSlots 0 (length (first :: rest))) = chainSlots kind (first :: rest) (selectedWord best)
+    keeps kind best = preservesInputChain ne (first :: rest) kind (selectedWord best)
+      (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
+      (chosenChronology (nativeGuardWord (selectedWitness best)))
+
+||| Joint, deterministic search on the matched reference alphabet. A success
+||| contains one actual native disciplined tape with both input orders. This
+||| decision does not assert existence, source endpoint agreement, or that
+||| checked applicability alone proves Definition 60 on the chosen tape.
+export
+0 checkCommonGuardRoster : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
+  Maybe (CommonCheckedWord ne ke protocol initial (commonGuardSlots ne roster))
+checkCommonGuardRoster ne ke protocol initial roster capital = selectFromSlots ne ke protocol initial
+  (replayInitialEmpty (nativeLeftReplay capital)) (commonGuardSlots ne roster) (commonGuardCatalog ne roster capital)

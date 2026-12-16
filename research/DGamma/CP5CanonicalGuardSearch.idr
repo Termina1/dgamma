@@ -6,6 +6,8 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalCursor
+
 import DGamma.CP5CanonicalGuardLinearization
 import Data.List
 import Data.List.Elem
@@ -519,3 +521,51 @@ betterCandidateRefused {check} best other member earlier distinct with (isJust (
   betterCandidateRefused best other member earlier distinct | False = Refl
   betterCandidateRefused best other member earlier distinct | True =
     void (distinct (lexUnique earlier (preferredAmongChecked best other member verified)))
+
+||| The stronger candidate predicate also checks real registration licenses
+||| at each chosen source cut. A raw O-Insert/quiet endpoint is insufficient
+||| to place a child outside its parent iterator's catalogued stage.
+public export
+record LicensedGuardWord (name, key, world, error : Type) (value : key -> Type)
+  (protocol : RegistrationProtocol key value world error)
+  (ne : DecEq name) (ke : DecEq key) (initial : SystemState name key value world error)
+  (edge : Nat -> Nat -> Bool) (label : Nat -> Action name key value world error) (ids : List Nat) where
+  constructor MkLicensedGuardWord
+  nativeGuardWord : GuardCheckedWord name key world error value ne ke initial edge label ids
+  0 nativeWordDiscipline : RegistrationDiscipline protocol ne (certifiedTrace (wordExecution (checkedWordRun nativeGuardWord)))
+
+private
+0 readWordCatalog : {name, key, world, error : Type} -> {value : key -> Type} -> {protocol : RegistrationProtocol key value world error} ->
+  (label : Nat -> Action name key value world error) -> ((id : Nat) -> ActionCatalogEntries protocol (label id)) ->
+  (ids : List Nat) -> WordCatalogEntries protocol (map label ids)
+readWordCatalog label permits [] = ()
+readWordCatalog label permits (head :: suffix) = (permits head, readWordCatalog label permits suffix)
+
+export
+0 checkLicensedGuardCandidate : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (ids : List Nat) ->
+  Maybe (LicensedGuardWord name key world error value protocol ne ke initial edge label ids)
+checkLicensedGuardCandidate ne ke protocol initial empty edge label permits ids =
+  case checkGuardCandidate ne ke initial edge label ids of
+    Nothing => Nothing
+    Just native => case checkWordDiscipline protocol (wordEvidence (checkedWordRun native)) empty (readWordCatalog label permits ids) of
+      Nothing => Nothing
+      Just actualDiscipline => Just (MkLicensedGuardWord native actualDiscipline)
+
+||| Same deterministic finite minimization, now only over actually licensed
+||| words. A no-result proof still concerns exactly this finite candidate
+||| domain, not the existence of a canonical trace in a larger grammar.
+export
+0 normalizeLicensedGuardChecked : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (rank : Nat -> Nat) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (roster : List Nat) ->
+  WordCheckSearch rank (LicensedGuardWord name key world error value protocol ne ke initial edge label)
+    (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)
+normalizeLicensedGuardChecked ne ke protocol initial empty edge rank label permits roster = leastChecked rank
+  (LicensedGuardWord name key world error value protocol ne ke initial edge label)
+  (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits) (allOccurrenceOrders roster)
