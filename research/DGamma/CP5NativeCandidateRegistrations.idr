@@ -248,3 +248,35 @@ nativeFiniteMapDistinct f injective (head :: tail) (UniqueCons fresh rest) = Uni
     0 reject : Elem (f head) (map f tail) -> Void
     reject seen = case mappedMember f tail seen of
       (x ** (member, exact)) => fresh (replace {p = \key => Elem key tail} (injective exact) member)
+
+public export
+data AscendingBirthRows : {row : Type} -> (site : row -> Nat) -> List row -> Type where
+  EndBirthRows : {row : Type} -> {site : row -> Nat} -> AscendingBirthRows site []
+  MoreBirthRows : {row : Type} -> {site : row -> Nat} -> {head : row} -> {tail : List row} ->
+    (0 later : (item : row) -> Elem item tail -> LT (site head) (site item)) ->
+    AscendingBirthRows site tail -> AscendingBirthRows site (head :: tail)
+
+||| Retained scanner rows are in strict physical birth order. Skipped and
+||| classified discarded steps advance the same clock, not the row list.
+export
+0 nativeBirthRowsAscending :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} ->
+  {ordinal : Nat} -> {index, finalIndex : RegistrationIndexState name} ->
+  {start, end : SystemState name key value world error} -> {tape : Transitions start end} ->
+  {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne ordinal index tape finalIndex events -> AscendingBirthRows (generationBirthOrdinal . eventChildGeneration) events
+nativeBirthRowsAscending O20ActivationScanEnd = EndBirthRows
+nativeBirthRowsAscending (O20ActivationScanOrdinary _ _ _ _ _ rest) = nativeBirthRowsAscending rest
+nativeBirthRowsAscending (O20ActivationScanDeleted _ _ _ _ rest) = nativeBirthRowsAscending rest
+nativeBirthRowsAscending {index = MkRegistrationIndexState _ _ _ _} (O20ActivationScanRetained _ _ _ _ rest) =
+  MoreBirthRows (ordinalFromScan rest) (nativeBirthRowsAscending rest)
+
+export
+0 nativeFiniteResolveRow : {a, b : Type} -> (keyOf : a -> b) -> {rows : List a} -> {x, y : a} ->
+  UniqueKeys (map keyOf rows) -> Elem x rows -> Elem y rows -> keyOf x = keyOf y -> x = y
+nativeFiniteResolveRow keyOf (UniqueCons fresh _) Here Here same = Refl
+nativeFiniteResolveRow {rows = _ :: tail} keyOf (UniqueCons fresh _) Here (There later) same =
+  void (fresh (replace {p = \key => Elem key (map keyOf tail)} (sym same) (elemMap keyOf later)))
+nativeFiniteResolveRow {rows = _ :: tail} keyOf (UniqueCons fresh _) (There later) Here same =
+  void (fresh (replace {p = \key => Elem key (map keyOf tail)} same (elemMap keyOf later)))
+nativeFiniteResolveRow keyOf (UniqueCons _ rest) (There a) (There b) same = nativeFiniteResolveRow keyOf rest a b same

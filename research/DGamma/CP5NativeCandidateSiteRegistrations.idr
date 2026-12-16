@@ -10,9 +10,11 @@ import DGamma.CP5L3R22LocateCutBirth
 import DGamma.CP5L3R22LocateRetainedCut
 import DGamma.CP5L3R22ParentBirthBeforeMarker
 import DGamma.CP5L3R22ParentOpening
+import DGamma.CP5L3R22ReadLivePrefix
 import DGamma.CP5L3R22RetainedCut
 import DGamma.CP5L3R22SurvivingBegin
 import DGamma.CP5NativeCandidateBirths
+import DGamma.CP5NativeCandidateOpenings
 import DGamma.CP5NativeCandidateRegistrations
 import DGamma.CP5NativeCandidateSiteMap
 import DGamma.CP5O20GlobalActivationHistorySpike
@@ -60,7 +62,7 @@ private
   locatedRegistrationGeneration (generatedRegistrationActionOccurrence birth) = registrationGeneration birth
 generatedActionStamp (MkLocatedGeneratedRegistration _ _ _ _ _ _ _) = Refl
 
-private
+export
 0 siteBirthRow :
   {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
   {protocol : RegistrationProtocol key value world error} ->
@@ -209,3 +211,86 @@ candidateRegistrationTreeFromSites {name} {key} {world} {error} {value} {eventsL
         forwardStamp a b backwards = trans
           (cong (generationForward (generationThroughSites (literalSiteMap sites))) (sym backwards))
           (generationRightInverse (generationThroughSites (literalSiteMap sites)) (eventChildGeneration a))
+
+private
+0 eventBeginAt :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, end : SystemState name key value world error} -> {tape : Transitions initial end} ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  AlignedTransitions name key world error value ne ke tape -> O20NativeActivationScan ne 0 emptyRegistrationIndex tape index events ->
+  (event : RegistrationEvent name key world error value) -> Elem event events ->
+  (marker : RegistrationActivation name ** (eventParentActivation event = Just marker,
+    (opening : LocatedActionOccurrence (LBegin (eventParent event)) tape ** activationBeginOrdinal marker = locatedActionOrdinal opening)))
+eventBeginAt aligned scan event member = case l3r22SurvivingBegin aligned scan event member of
+  (cut ** opened) => case l3r22ReadLivePrefix (markerPrefix opened) of
+    (prior ** (split, site, _)) => (survivingActivation (retainedAtCut cut) **
+      (survivingActivationPresent (retainedAtCut cut),
+       (MkLocatedActionOccurrence _ _ prior (markerEdge opened) (markerTail opened) (markerAction opened) split ** sym site)))
+
+||| Native events of the same raw parent in an empty-origin closing-free
+||| tape share the very same activation key, with the physical Begin and
+||| parent-birth ordinals both fixed by their actual occurrences.
+export
+0 candidateRowsSameActivation :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {initial, end : SystemState name key value world error} -> {tape : Transitions initial end} ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  (cap : ReplayInvariantBundle name key world error value protocol ne ke tape) ->
+  NoClosingEpisodes name key world error value ne ke tape -> UniqueRawNameInsertions name key world error value ne ke tape ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex tape index events ->
+  (x, y : RegistrationEvent name key world error value) -> Elem x events -> Elem y events ->
+  eventParent x = eventParent y -> eventParentActivation x = eventParentActivation y
+candidateRowsSameActivation {name} {key} {world} {error} {value} {tape} cap noClose unique scanned x y atX atY owner =
+  case eventParentBorn (replayAligned cap) scanned x atX of
+    (activationX ** (presentX, parentX)) => case eventParentBorn (replayAligned cap) scanned y atY of
+      (activationY ** (presentY, parentY)) =>
+        trans presentX (trans (cong Just (joinParts activationX activationY (sameBirth activationX activationY parentX parentY)
+          (sameBegin activationX activationY presentX presentY))) (sym presentY))
+  where
+    0 joinParts : (a, b : RegistrationActivation name) -> activationParentGeneration a = activationParentGeneration b ->
+      activationBeginOrdinal a = activationBeginOrdinal b -> a = b
+    joinParts (MkRegistrationActivation parent at) (MkRegistrationActivation _ _) Refl Refl = Refl
+
+    0 sameBirth : (a, b : RegistrationActivation name) ->
+      CurrentGenerationBirth name key world error value tape (eventParent x) (activationParentGeneration a) ->
+      CurrentGenerationBirth name key world error value tape (eventParent y) (activationParentGeneration b) ->
+      activationParentGeneration a = activationParentGeneration b
+    sameBirth a b first second = sameAtOwner (eventParent x) (eventParent y) owner first second
+      where
+        0 sameAtOwner : (p, q : name) -> p = q ->
+          CurrentGenerationBirth name key world error value tape p (activationParentGeneration a) ->
+          CurrentGenerationBirth name key world error value tape q (activationParentGeneration b) ->
+          activationParentGeneration a = activationParentGeneration b
+        sameAtOwner p p Refl l r = trans (currentBirthStampExact l)
+          (trans (cong (MkRegistrationGeneration p) (uniqueInsertionPosition unique p (currentBirthParent l) (currentBirthParent r)
+            (currentBirthComponent l) (currentBirthComponent r) (currentLocatedBirth l) (currentLocatedBirth r)))
+            (sym (currentBirthStampExact r)))
+
+    0 sameBegin : (a, b : RegistrationActivation name) -> eventParentActivation x = Just a -> eventParentActivation y = Just b ->
+      activationBeginOrdinal a = activationBeginOrdinal b
+    sameBegin a b foundL foundR = case eventBeginAt (replayAligned cap) scanned x atX of
+      (openedX ** (exactL, (first ** atFirst))) => case eventBeginAt (replayAligned cap) scanned y atY of
+        (openedY ** (exactR, (second ** atSecond))) =>
+          trans (cong activationBeginOrdinal (justInjective (trans (sym foundL) exactL)))
+            (trans atFirst (trans (sameAtOwner (eventParent x) (eventParent y) owner first second)
+              (trans (sym atSecond) (cong activationBeginOrdinal (justInjective (trans (sym exactR) foundR))))))
+      where
+        0 sameAtOwner : (p, q : name) -> p = q ->
+          (l : LocatedActionOccurrence (LBegin p) tape) -> (r : LocatedActionOccurrence (LBegin q) tape) ->
+          locatedActionOrdinal l = locatedActionOrdinal r
+        sameAtOwner p p Refl l r = candidateBeginUnique tape cap noClose p l r
+
+||| The counter key in an authenticated retained row reads the registering
+||| parent's actual raw name at its physical parent-birth stamp.
+export
+0 candidateEventActivation :
+  {name, key, world, error : Type} -> {value : key -> Type} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, end : SystemState name key value world error} -> {tape : Transitions initial end} ->
+  {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  AlignedTransitions name key world error value ne ke tape -> O20NativeActivationScan ne 0 emptyRegistrationIndex tape index events ->
+  (event : RegistrationEvent name key world error value) -> Elem event events ->
+  (marker : RegistrationActivation name ** (eventParentActivation event = Just marker,
+    generationName (activationParentGeneration marker) = eventParent event))
+candidateEventActivation aligned scanned event member = case eventParentBorn aligned scanned event member of
+  (marker ** (found, parent)) => (marker ** (found, cong generationName (currentBirthStampExact parent)))
