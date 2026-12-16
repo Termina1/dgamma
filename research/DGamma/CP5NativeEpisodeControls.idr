@@ -19,6 +19,11 @@ import DGamma.CP5NativeEpisodeProjectedAlignment
 import DGamma.Metatheory
 import Data.Maybe
 import Decidable.Equality
+import DGamma.CP5L3R47OrdinaryAccumulatorField
+import DGamma.CP5L3R48OriginalUndo
+import DGamma.CP5L3R48OriginalUndoPair
+import Data.List
+import DGamma.CP5L3R58OriginalActiveAgreement
 
 %default total
 %unbound_implicits off
@@ -116,3 +121,59 @@ nativeOriginalProviderAgreement {name} {key} {world} {error} {value} {nameEq} {k
       (cutRows (nativeOriginalProjectedCut inputs cap) (renameBackward (currentNameBijection (endpointRenaming inputs)) actor))
       (cong (\owner => bindings (effectTables (projectEffectState @{nameEq} endR) owner))
         (renameRightInverse (currentNameBijection (endpointRenaming inputs)) actor)))
+%unbound_implicits off
+
+||| Supply the guarded accumulator relation for the two actual queried
+||| cells. Compare the R58 peer reading with the caller's right lookup.
+0 nativeOriginalGuardedAccumulator :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {tapeL : Transitions initial endL} -> {tapeR : Transitions initial endR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq tapeL tapeR) ->
+  {protocol : RegistrationProtocol key value world error} -> NativeEpisodeInputs protocol inputs ->
+  (actor : name) -> (cellL, cellR : Fiber name key value world error) ->
+  lookupFiber @{nameEq} actor (registry endL) = Just cellL ->
+  lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+    (registry endR) = Just cellR ->
+  (componentEq : fiberComponent cellL = fiberComponent cellR) ->
+  L3R47OrdinaryAccumulatorField cellL cellR componentEq
+nativeOriginalGuardedAccumulator {name} {key} {world} {error} {value} {nameEq} {endL} {endR} inputs cap actor
+    (MkFiber component parentL bitL tableL lifeL) (MkFiber _ parentR bitR tableR lifeR) foundL foundR Refl =
+  \undoL, undoR, viewL, viewR, activeL, activeR =>
+    case activeL of
+      Refl => case activeR of
+        Refl => readPeer undoL undoR viewL viewR foundL foundR
+  where
+    0 compare : {uL : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)} ->
+      {vL : View name (dependencies (componentDependencies component))} -> (native : L3R48OriginalUndoPair inputs actor component parentL bitL tableL uL vL) ->
+      AccumulatorRelated uL (peerStoredUndo native) ->
+      (p : Parent name) -> (b : Bool) -> (t : OwnedTable key value (componentProvisions component)) ->
+      (u : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)) ->
+      (v : View name (dependencies (componentDependencies component))) ->
+      MkFiber component (peerUndoParent native) (peerUndoBit native) (peerUndoTable native) (Active (peerStoredUndo native) (peerUndoView native)) =
+        MkFiber {error} component p b t (Active u v) -> AccumulatorRelated uL u
+    compare _ accumulators _ _ _ _ _ Refl = accumulators
+
+    0 readPeer : (uL, uR : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)) ->
+      (vL, vR : View name (dependencies (componentDependencies component))) ->
+      lookupFiber @{nameEq} actor (registry endL) = Just (MkFiber component parentL bitL tableL (Active uL vL)) ->
+      lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+        (registry endR) = Just (MkFiber component parentR bitR tableR (Active uR vR)) ->
+      AccumulatorRelated uL uR
+    readPeer uL uR vL vR activeL activeR =
+      readPair uR vR activeR (nativeActiveEpisodePair inputs (nativeMatched cap)
+        (nativeLeftUnique cap) (nativeRightUnique cap) (nativeLeftReplay cap) (nativeRightReplay cap) actor
+          (MkL3R65ActiveRow component parentL bitL tableL uL vL activeL))
+      where
+        0 readPair : (rightUndo : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)) ->
+          (rightView : View name (dependencies (componentDependencies component))) ->
+          lookupFiber @{nameEq} (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
+            (registry endR) = Just (MkFiber component parentR bitR tableR (Active rightUndo rightView)) ->
+          L3R48OriginalUndoPair inputs actor component parentL bitL tableL uL vL -> AccumulatorRelated uL rightUndo
+        readPair rightUndo rightView rightFound native =
+          compare native (fst (l3r58OriginalActiveAgreement native
+            (replayIndependent (nativeLeftReplay cap)) (replayIndependent (nativeRightReplay cap))
+            (replayInitialEmpty (nativeLeftReplay cap)) (replayAligned (nativeLeftReplay cap)) (replayAligned (nativeRightReplay cap))))
+            parentR bitR tableR rightUndo rightView
+            (injective (trans (sym (originalUndoLookup (rightOriginalUndo native))) rightFound))
