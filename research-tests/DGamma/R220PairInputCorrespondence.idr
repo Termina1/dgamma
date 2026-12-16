@@ -196,3 +196,14 @@ pairReferenceBirthScan = Refl
 export
 0 pairEndpointNamesIdentity : currentNameBijection (endpointRenaming pairInputs) = identityNameBijection
 pairEndpointNamesIdentity = Refl
+
+||| R214's own retained history, before reading any R220 roster.
+export
+0 pairABBirthScan : leftChronology (o20AcceptedChronologyPairing pairNames pairAB pairBA
+  (generatedGenerationBijection pairInputs) (generatedRegistrationTree pairInputs)) =
+  [ MkRegistrationEvent 5 4 providerComponent (MkRegistrationGeneration 5 3)
+      (Just (MkRegistrationActivation (MkRegistrationGeneration 4 0) 2)) 0
+  , MkRegistrationEvent 1 0 providerComponent (MkRegistrationGeneration 1 11)
+      (Just (MkRegistrationActivation (MkRegistrationGeneration 0 1) 10)) 0
+  ]
+pairABBirthScan = Refl

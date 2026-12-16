@@ -315,3 +315,48 @@ pairedNativeRanksAndKeys {name} {key} {world} {error} {value} ne ke protocol {fi
         (labelsNonempty (classEquality @{ne}) (tag, owner) word inWord)
       No invalid => void (labelsNonempty (classEquality @{ne}) (tag, owner) word inWord
         (cong (map snd) (dropInvalidNativeClass ne (reducedTrace reductionL) (tag, owner) invalid)))
+
+||| Stronger pointwise readback of the common alphabet, preserving copies
+||| in each physical class. An unlabelled permutation alone would not
+||| identify the correct occurrence of a repeated action.
+export
+0 pairedReducedClassProjection : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  (left : Transitions initial finalL) -> (right : Transitions initial finalR) -> (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (births : O20PairedNativeChronologies name key world error value ne (generatedGenerationBijection inputs) left right
+    (leftFinalIndex (generatedRegistrationTree inputs)) (rightFinalIndex (generatedRegistrationTree inputs))) ->
+  (capital : NativeEpisodeInputs protocol inputs) ->
+  (reductionL : ClosingFreeReduction name key world error value protocol ne ke left) ->
+  (reductionR : ClosingFreeReduction name key world error value protocol ne ke right) -> (tapeMap : StableTapeRenaming inputs births) ->
+  (query : DecodeClass name) ->
+  map (renamedInputLetter (tapeNameBijection tapeMap))
+    (classWord (classEquality @{ne}) fst query (classedNativeWord ne (reducedTrace reductionL))) =
+  classWord (classEquality @{ne}) fst (renamedInputClass (tapeNameBijection tapeMap) query) (classedNativeWord ne (reducedTrace reductionR))
+pairedReducedClassProjection {name} {key} {world} {error} {value} ne ke protocol left right inputs births capital reductionL reductionR tapeMap query =
+  trans (cong (map (renamedInputLetter (tapeNameBijection tapeMap)))
+      (wordReattachesClass ne query (classedNativeWord ne (reducedTrace reductionL))))
+    (trans (mapClassLabels (tapeNameBijection tapeMap) query (nativeClassLabels ne query (reducedTrace reductionL)))
+      (trans (cong (map (renamedInputClass (tapeNameBijection tapeMap) query,)) (labels query))
+        (sym (wordReattachesClass ne (renamedInputClass (tapeNameBijection tapeMap) query) (classedNativeWord ne (reducedTrace reductionR))))))
+  where
+    0 labels : (want : DecodeClass name) ->
+      map (renamedInputLabel (tapeNameBijection tapeMap) want) (nativeClassLabels ne want (reducedTrace reductionL)) =
+      nativeClassLabels ne (renamedInputClass (tapeNameBijection tapeMap) want) (reducedTrace reductionR)
+    labels want = valid want (classDecision want)
+      where
+        0 valid : (want : DecodeClass name) -> Dec (ValidClass want) ->
+          map (renamedInputLabel (tapeNameBijection tapeMap) want) (nativeClassLabels ne want (reducedTrace reductionL)) =
+          nativeClassLabels ne (renamedInputClass (tapeNameBijection tapeMap) want) (reducedTrace reductionR)
+        valid _ (Yes RootInputClass) = trans (mapIdentity _) (bilateralReducedRootWord ne inputs reductionL reductionR)
+        valid _ (Yes (ChildBirthClass actor)) = pairedReducedGeneratedProjection ne ke protocol left right inputs births capital reductionL reductionR
+          tapeMap ChildInputBirth actor
+        valid _ (Yes (ChildRetireClass actor)) = pairedReducedGeneratedProjection ne ke protocol left right inputs births capital reductionL reductionR
+          tapeMap ChildInputRetire actor
+        valid _ (Yes (ChildRemoveClass actor)) = pairedReducedGeneratedProjection ne ke protocol left right inputs births capital reductionL reductionR
+          tapeMap ChildInputRemove actor
+        valid _ (Yes (EpisodeActorClass actor)) = pairedReducedLifecycleProjection ne ke protocol left right inputs births capital reductionL reductionR tapeMap actor
+        valid want (No invalid) = trans
+          (cong (map (renamedInputLabel (tapeNameBijection tapeMap) want) . map snd) (dropInvalidNativeClass ne (reducedTrace reductionL) want invalid))
+          (sym (cong (map snd) (dropInvalidNativeClass ne (reducedTrace reductionR) (renamedInputClass (tapeNameBijection tapeMap) want)
+            (\renamed => invalid (classUnrenameValidity (tapeNameBijection tapeMap) want renamed)))))

@@ -434,3 +434,15 @@ retainedControlStampListed ne roster ((site, removal, generation) :: rest) {quer
         0 one : {entry : (Bool, RegistrationGeneration name)} -> Elem entry [(removal, generation)] -> Elem (snd entry) roster
         one Here = retainedByFlag ne generation roster yes
         one (There none) = void (uninhabited none)
+
+||| The paired left cut returned by the catalogue readback refers to a row
+||| of its actual authenticated input word.
+export
+0 rightGuardBirthPeerMember : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : GuardInputRoster ne ke left right inputs) ->
+  (event : RegistrationEvent name key world error value) -> (member : Elem event (rightChronology (retainedBirthChronologies roster))) ->
+  Elem (fst (rightGuardBirthAt roster event member)) (leftChronology (retainedBirthChronologies roster))
+rightGuardBirthPeerMember (MkGuardInputRoster births _ _) event member with (o20ChronologyRightCovered (chronologyPairing births) event member)
+  rightGuardBirthPeerMember (MkGuardInputRoster births _ _) event member | (peer ** (present, matched)) = present

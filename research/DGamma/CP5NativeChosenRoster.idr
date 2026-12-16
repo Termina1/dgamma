@@ -18,6 +18,7 @@ import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalRetainedInputs
 import DGamma.CP5CanonicalRootProjection
 import DGamma.CP5CanonicalSelectedMetadata
+import DGamma.CP5CanonicalStableSlots
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
@@ -657,3 +658,21 @@ nativeTheorem73Part1 ne ke protocol initial left right inputs cap =
     (roster ** picked) => (roster ** picked ** observeNativeCommonCandidate ne ke protocol left right inputs cap roster
       (deleteAllClosingEpisodesSpike ne ke protocol left (MkCanonicalizationPremises (nativeLeftReplay cap)))
       (deleteAllClosingEpisodesSpike ne ke protocol right (MkCanonicalizationPremises (nativeRightReplay cap))) picked)
+
+||| Endpoint observation is proof-only: the actual native word remains the
+||| stable least checked word of precisely that independently built roster.
+export
+0 nativeTheorem73Part1WordReadback : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) -> (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (cap : NativeEpisodeInputs protocol inputs) ->
+  normalizedNativeActions (fst (snd (nativeTheorem73Part1 ne ke protocol initial left right inputs cap))) =
+  normalizedNativeActions (stableNativeCandidate (normalizeStableReferenceReduction ne ke protocol initial right inputs
+    (commonGuardRoster ne ke protocol left right inputs cap) cap
+    (deleteAllClosingEpisodesSpike ne ke protocol right (MkCanonicalizationPremises (nativeRightReplay cap)))))
+nativeTheorem73Part1WordReadback ne ke protocol initial left right inputs cap with
+    (normalizeNativeCommonCandidate ne ke protocol initial left right inputs cap) proof selected
+  nativeTheorem73Part1WordReadback ne ke protocol initial left right inputs cap | (roster ** picked) =
+    cong (\(_ ** plan) => normalizedNativeActions plan)
+      (trans (sym selected) (normalizeNativeCommonCandidateReadback ne ke protocol initial left right inputs cap))

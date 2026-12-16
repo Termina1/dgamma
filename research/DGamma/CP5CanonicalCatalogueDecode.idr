@@ -178,3 +178,95 @@ catalogueForDecodedNativeWord {name} {key} {world} {error} {value} ne ke protoco
           (\id, member => readCatalogueFromPermits protocol first rest permits id (snd (reordersSameVertices reorders id) member)))
           (decodedWordCatalogueExact {protocol} (slotLabel first rest) ids
             (reordersUnique reorders (numberSlotsDistinct 0 (length (first :: rest)))) merged (catalogueAtID protocol first rest fallback))
+
+private
+0 splitTagAppend : {a : Type} -> (tagAt : a -> Nat) -> (xs, ys : List a) -> {tag : Nat} ->
+  Elem tag (map tagAt (xs ++ ys)) -> Either (Elem tag (map tagAt xs)) (Elem tag (map tagAt ys))
+splitTagAppend tagAt [] ys at = Right at
+splitTagAppend tagAt (_ :: rest) ys Here = Left Here
+splitTagAppend tagAt (_ :: rest) ys (There later) = case splitTagAppend tagAt rest ys later of
+  Left within => Left (There within)
+  Right outside => Right outside
+
+private
+0 appendTagRight : {a : Type} -> (tagAt : a -> Nat) -> (xs, ys : List a) -> {tag : Nat} ->
+  Elem tag (map tagAt ys) -> Elem tag (map tagAt (xs ++ ys))
+appendTagRight tagAt [] ys at = at
+appendTagRight tagAt (_ :: rest) ys at = There (appendTagRight tagAt rest ys at)
+
+private
+0 mergeActionRedundant : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (action : Action name key value world error) ->
+  (native, paired : ActionCatalogEntries protocol action) -> ActionTagsSubset protocol action native paired -> ActionCatalogueSorted protocol action paired ->
+  mergeActionCatalog {protocol} action native paired = paired
+mergeActionRedundant (OInsert _ Root _) _ () _ _ = Refl
+mergeActionRedundant (OInsert _ (ChildOf _) _) native paired covered ordered =
+  ascendingCatalogueSameTags (canonicalEntries (canonicalCatalogue (native ++ paired))) paired
+    (ascendingEntries (canonicalCatalogue (native ++ paired))) ordered
+    (\tag => (\at => either (covered tag) id (splitTagAppend catalogTag native paired (snd (sameTags (canonicalCatalogue (native ++ paired)) tag) at)),
+              \at => fst (sameTags (canonicalCatalogue (native ++ paired)) tag) (appendTagRight catalogTag native paired at)))
+mergeActionRedundant (ORetire _) _ () _ _ = Refl
+mergeActionRedundant (ORemove _) _ () _ _ = Refl
+mergeActionRedundant (LBegin _) _ () _ _ = Refl
+mergeActionRedundant (LAdvance _) _ () _ _ = Refl
+mergeActionRedundant (LDivert _) _ () _ _ = Refl
+mergeActionRedundant (LLeave _) _ () _ _ = Refl
+mergeActionRedundant (LUnload _) _ () _ _ = Refl
+
+private
+0 mergeWordRedundant : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (actions : List (Action name key value world error)) ->
+  (native, paired : WordCatalogEntries protocol actions) -> WordTagsSubset protocol actions native paired -> WordCatalogueSorted protocol actions paired ->
+  mergeWordCatalog {protocol} actions native paired = paired
+mergeWordRedundant [] _ () _ _ = Refl
+mergeWordRedundant {protocol} (action :: rest) (n, ns) (p, ps) (covers, more) (ordered, sorted) =
+  cong2 (,) (mergeActionRedundant {protocol} action n p covers ordered) (mergeWordRedundant {protocol} rest ns ps more sorted)
+
+private
+0 permitFromOwnWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (label : Nat -> Action name key value world error) ->
+  (ids : List Nat) -> (permit : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (i : Nat) ->
+  permitFromDecodedWord {protocol} label ids (readWordCatalog {protocol} label permit ids) permit i = permit i
+permitFromOwnWord {protocol} label ids permit i with (isElem i ids)
+  permitFromOwnWord label ids permit i | No _ = Refl
+  permitFromOwnWord {protocol} label ids permit i | Yes at = readEntry ids at
+    where
+      0 readEntry : (word : List Nat) -> (at : Elem i word) ->
+        readEntryAt {protocol} label word (readWordCatalog {protocol} label permit word) i at = permit i
+      readEntry (_ :: _) Here = Refl
+      readEntry (_ :: rest) (There later) = readEntry rest later
+
+||| The decoded witness only proves that the bilateral table is inhabited.
+||| If the table already approves its reached tags, the merge/re-tabulation
+||| cannot add anything or alter any typed in-bounds catalogue cell.
+export
+0 decodedCatalogueKeepsBilateral : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, end : SystemState name key value world error} -> {trace : Transitions initial end} ->
+  (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) ->
+  (ids : List Nat) -> (reorders : Reorders (numberSlots 0 (length (first :: rest))) ids) ->
+  (word : CanonicalWord ne ke (map (slotLabel first rest) ids) trace) -> (disc : RegistrationDiscipline protocol ne trace) ->
+  (fallback : WordCatalogEntries protocol (map slotAction (first :: rest))) ->
+  WordTagsApproved protocol word (readWordCatalog {protocol} (slotLabel first rest) (catalogueAtID protocol first rest fallback) ids) ->
+  WordCatalogueSorted protocol (map (slotLabel first rest) ids) (readWordCatalog {protocol} (slotLabel first rest) (catalogueAtID protocol first rest fallback) ids) ->
+  (i : Nat) -> Elem i (numberSlots 0 (length (first :: rest))) ->
+  catalogueAtID protocol first rest (fst (catalogueForDecodedNativeWord ne ke protocol first rest ids reorders word disc fallback)) i =
+    catalogueAtID protocol first rest fallback i
+decodedCatalogueKeepsBilateral {name} {key} {world} {error} {value} ne ke protocol first rest ids reorders word disc fallback approved sorted i present with
+    (nativeWordCatalogue protocol word disc) proof nativeExact
+  decodedCatalogueKeepsBilateral {name} {key} {world} {error} {value} ne ke protocol first rest ids reorders word disc fallback approved sorted i present | (native ** approves) =
+    trans (readCatalogueFromPermits protocol first rest mergedPermit i present)
+      (trans (cong (\entries => permitFromDecodedWord {protocol} (slotLabel first rest) ids entries (catalogueAtID protocol first rest fallback) i) unchanged)
+        (permitFromOwnWord {protocol} (slotLabel first rest) ids (catalogueAtID protocol first rest fallback) i))
+    where
+      0 baseWord : WordCatalogEntries protocol (map (slotLabel first rest) ids)
+      baseWord = readWordCatalog (slotLabel first rest) (catalogueAtID protocol first rest fallback) ids
+
+      0 mergedPermit : (j : Nat) -> ActionCatalogEntries protocol (slotLabel first rest j)
+      mergedPermit = permitFromDecodedWord {protocol} (slotLabel first rest) ids
+        (mergeWordCatalog {protocol} (map (slotLabel first rest) ids) native baseWord) (catalogueAtID protocol first rest fallback)
+
+      0 unchanged : mergeWordCatalog {protocol} (map (slotLabel first rest) ids) native baseWord = baseWord
+      unchanged = mergeWordRedundant {protocol} (map (slotLabel first rest) ids) native baseWord
+        (replace {p = \e => WordTagsSubset protocol (map (slotLabel first rest) ids) e baseWord} (cong DPair.fst nativeExact)
+          (nativeWordCatalogueSubset protocol word disc baseWord approved)) sorted

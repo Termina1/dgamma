@@ -16,13 +16,13 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-private
+public export
 rootStampAt : {name, key, world, error : Type} -> {value : key -> Type} ->
   Nat -> Action name key value world error -> Maybe (RegistrationGeneration name)
 rootStampAt site (OInsert root Root _) = Just (MkRegistrationGeneration root site)
 rootStampAt _ _ = Nothing
 
-private
+public export
 keepRootStamp : {name : Type} -> Maybe (RegistrationGeneration name) ->
   List (RegistrationGeneration name) -> List (RegistrationGeneration name)
 keepRootStamp Nothing later = later
