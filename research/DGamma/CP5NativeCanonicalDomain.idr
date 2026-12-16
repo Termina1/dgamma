@@ -637,6 +637,7 @@ nativeFrameOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq}
 ||| Change only the physical endpoints of the control observation. The
 ||| canonicalization proofs preserve exact same-name control outside their
 ||| withdrawals; the central relation is in Lemma 56's named coordinates.
+export
 0 nativeControlTransport :
   {name, key, world, error : Type} -> {value : key -> Type} -> (raw : NameBijection name) ->
   {a, b, c, d : Maybe (Fiber name key value world error)} ->
