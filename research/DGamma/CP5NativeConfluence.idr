@@ -189,3 +189,32 @@ nativeConfluenceObserved {key} {value} nameEq keyEq rho {reachedL} {reachedR}
       lookupBinding @{keyEq} wanted a = lookupBinding @{keyEq} wanted b
     readLookup wanted (MkCoeffectContext entries _) (MkCoeffectContext others _) rows =
       cong (lookupEntries @{keyEq} wanted) rows
+
+||| Compare controls on the two intermediate registries, then transport that
+||| comparison to the reached states. Each same-name bridge is proved by the
+||| caller; endpoint frame data alone is not a pruning witness.
+0 nativeObserveThroughFrames :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  NativeEpisodeInputs protocol inputs ->
+  (frameL : NativeEndpointFrame {protocol} {nameEq} {keyEq} left) ->
+  (frameR : NativeEndpointFrame {protocol} {nameEq} {keyEq} right) ->
+  (intermediateL, intermediateR : SystemState name key value world error) ->
+  SystemEquivalent name key world error value nameEq keyEq (frameFinal frameL) intermediateL ->
+  SystemEquivalent name key world error value nameEq keyEq (frameFinal frameR) intermediateR ->
+  L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
+    (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR) ->
+  SystemEquivalentByRenaming name key world error value nameEq keyEq
+    (currentNameBijection (endpointRenaming inputs)) (frameFinal frameL) (frameFinal frameR)
+nativeObserveThroughFrames {nameEq} {keyEq} inputs episodes frameL frameR intermediateL intermediateR bridgeL bridgeR exact =
+  nativeConfluenceObserved nameEq keyEq (currentNameBijection (endpointRenaming inputs)) exact
+    (endpointEffectsEquivalent (frameEndpoint frameL)) (endpointEffectsEquivalent (frameEndpoint frameR))
+    (\actor => nativeControlTransport (currentNameBijection (endpointRenaming inputs))
+      (controlPointwise (controlsEquivalent bridgeL) actor)
+      (nativeFrameControls inputs episodes
+        (nativeRetargetFrame frameL intermediateL bridgeL) (nativeRetargetFrame frameR intermediateR bridgeR) actor)
+      (fiberControlMaybeSymmetric (controlPointwise (controlsEquivalent bridgeR)
+        (renameForward (currentNameBijection (endpointRenaming inputs)) actor))))
