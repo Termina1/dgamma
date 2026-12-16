@@ -59,3 +59,4 @@ PROVED nativeActiveEpisodePair: accepted support transport yields bilateral actu
 PROVED nativeActiveFromRight: authentic right Active lookup implies an actual left Active lookup under the inverse accepted name map without discarded metadata.
 PROVED nativePairedSelectionLength: the chosen retained words for corresponding Active owners have equal length by their common actual component program.
 PROVED nativeComparePeel: corresponding actual retained subruns preserve the exact renamed projection using the bilateral Active pair producer and native independence.
+PROVED nativeGroupHead: peel a named owner bilaterally from two defined effect runs, with native commutation and exact ambient/row agreement at the new cut.
