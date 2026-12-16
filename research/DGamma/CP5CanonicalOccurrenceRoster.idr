@@ -451,15 +451,17 @@ episodesCatalog protocol {inputs} (actor :: tail) physical position =
 ||| real registration disciplines. The scanner decides *which birth* has a
 ||| permit; the candidate's actual Reloading cursor decides *when* to use it.
 export
-0 commonGuardCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+0 commonGuardCatalogFromBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
-  (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
+  (roster : CommonGuardRoster inputs) ->
+  ((event : RegistrationEvent name key world error value) -> Elem event (rightChronology (retainedBirthChronologies (orchestrationSlots roster))) ->
+    List (CatalogEntry protocol (eventComponent event))) ->
   WordCatalogEntries protocol (map slotAction (commonGuardSlots ne roster))
-commonGuardCatalog {name} {key} {world} {error} {value} ne {protocol} {right} {inputs} (MkCommonGuardRoster orchestration activation) capital =
+commonGuardCatalogFromBirths {name} {key} {world} {error} {value} ne {protocol} {right} {inputs} (MkCommonGuardRoster orchestration activation) permits =
   build (rightChronology (retainedBirthChronologies orchestration)) (orderedSupportNames (rosterSupportOrder activation))
-    (rosterActivation activation) (matchedCatalogEntries capital orchestration)
+    (rosterActivation activation) permits
   where
     0 rightSupport : List name -> List name
     rightSupport = map (renameForward (currentNameBijection (endpointRenaming inputs)))
@@ -484,6 +486,15 @@ commonGuardCatalog {name} {key} {world} {error} {value} ne {protocol} {right} {i
         (controlCatalog protocol ne births (rightSupport support) (controlRows births))
         (entriesAppend (map (birthEntry ne (rightSupport support)) births) (collectActivations support physical 0)
           (generatedBirthCatalog protocol ne (rightSupport support) births native) (episodesCatalog protocol support physical 0)))
+
+export
+0 commonGuardCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
+  WordCatalogEntries protocol (map slotAction (commonGuardSlots ne roster))
+commonGuardCatalog ne roster capital = commonGuardCatalogFromBirths ne roster (matchedCatalogEntries capital (orchestrationSlots roster))
 
 private
 0 readSlotCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->

@@ -3,6 +3,7 @@ module DGamma.CP5CanonicalStableSibling
 import DGamma.Calculus
 import DGamma.CP3
 import DGamma.CP5CanonicalReducedRoster
+import DGamma.CP5CanonicalInputRoster
 import DGamma.CP5CanonicalStableBirth
 import DGamma.CP5CanonicalStableScope
 import DGamma.CP5ConfluenceLocalDiamondSpike
@@ -313,3 +314,98 @@ nativeAddressInjection ne ke protocol trace events scan premises unique reductio
             (lteSuccLeft (nativeDomainOrdinalBound trace scan x domainX)) rootX))
             (trans same (rootedBirthReadsBack (transitionCount trace)
               (lteSuccLeft (nativeDomainOrdinalBound trace scan y domainY)) rootY))))) rootY)
+
+private
+0 chronologicalBirthOrdinals : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ordinal : Nat} -> {first, final : SystemState name key value world error} -> {trace : Transitions first final} ->
+  {index, finalIndex : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
+  O20NativeActivationScan ne ordinal index trace finalIndex events -> ByOrdinal (generationBirthOrdinal . eventChildGeneration) ordinal events
+chronologicalBirthOrdinals O20ActivationScanEnd = NoOrdinals
+chronologicalBirthOrdinals (O20ActivationScanOrdinary _ _ _ _ _ rest) = weakenFloor (lteSuccRight reflexive) (chronologicalBirthOrdinals rest)
+chronologicalBirthOrdinals (O20ActivationScanDeleted _ _ _ _ rest) = weakenFloor (lteSuccRight reflexive) (chronologicalBirthOrdinals rest)
+chronologicalBirthOrdinals {index = MkRegistrationIndexState _ _ _ _} (O20ActivationScanRetained _ _ _ _ rest) =
+  NextOrdinal reflexive (chronologicalBirthOrdinals rest)
+
+private
+0 chronologicalBirthPositions : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (events : List (RegistrationEvent name key world error value)) -> (counts : List (RegistrationActivation name, Nat)) ->
+  {floor : Nat} -> ByOrdinal (generationBirthOrdinal . eventChildGeneration) floor events -> o20ChronologicalPositions ne events counts ->
+  (x, y : RegistrationEvent name key world error value) -> Elem x events -> Elem y events ->
+  (activation : RegistrationActivation name) -> eventParentActivation x = Just activation -> eventParentActivation y = Just activation ->
+  LT (generationBirthOrdinal (eventChildGeneration x)) (generationBirthOrdinal (eventChildGeneration y)) -> LT (eventChildPosition x) (eventChildPosition y)
+chronologicalBirthPositions ne [] counts NoOrdinals trace x y none _ a atX atY earlier = void (uninhabited none)
+chronologicalBirthPositions ne (MkRegistrationEvent _ _ _ _ Nothing _ :: rest) counts (NextOrdinal _ ords) counters x y px py a atX atY earlier =
+  case px of
+    Here => void (nothingIsNotJust atX)
+    There ix => case py of
+      Here => void (nothingIsNotJust atY)
+      There iy => chronologicalBirthPositions ne rest counts ords (snd counters) x y ix iy a atX atY earlier
+chronologicalBirthPositions ne (MkRegistrationEvent _ _ _ _ (Just before) position :: rest) counts (NextOrdinal _ ords) counters x y px py a atX atY earlier =
+  case px of
+    Here => case py of
+      Here => void (succNotLTEpred earlier)
+      There iy => replace {p = \low => LTE low (eventChildPosition y)} (trans (o20IncrementActivationCount ne before counts) (cong S (sym (fst counters))))
+        (countBeforeEvent ne before rest (incrementChildrenBornInActivation @{ne} before counts) (snd counters) y iy (trans atY (sym atX)))
+    There ix => case py of
+      Here => void (succNotLTEpred (transitive earlier (lteSuccLeft (ordinalBound ords ix))))
+      There iy => chronologicalBirthPositions ne rest (incrementChildrenBornInActivation @{ne} before counts) ords (snd counters) x y ix iy a atX atY earlier
+
+||| The old native chronology graph's sibling edge is exactly semantic
+||| parent-local slot order, even while physical birth ordinals differ.
+export
+0 nativeSiblingOrderIsLogical : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  {initial, final : SystemState name key value world error} -> (trace : Transitions initial final) ->
+  AlignedTransitions name key world error value ne ke trace -> RegistrationDiscipline protocol ne trace ->
+  {index : RegistrationIndexState name} -> (events : List (RegistrationEvent name key world error value)) ->
+  O20NativeActivationScan ne 0 emptyRegistrationIndex trace index events ->
+  UniqueRawNameInsertions name key world error value ne ke trace ->
+  (x, y : RegistrationEvent name key world error value) -> Elem x events -> Elem y events -> eventParent x = eventParent y ->
+  (LT (generationBirthOrdinal (eventChildGeneration x)) (generationBirthOrdinal (eventChildGeneration y)) -> LT (eventChildPosition x) (eventChildPosition y),
+   LT (eventChildPosition x) (eventChildPosition y) -> LT (generationBirthOrdinal (eventChildGeneration x)) (generationBirthOrdinal (eventChildGeneration y)))
+nativeSiblingOrderIsLogical {name} {key} {world} {error} {value} ne ke protocol trace aligned discipline {index} events scan unique x y px py sameParent =
+  case retainedAtLastOwnerBegin ne ke protocol trace aligned discipline scan x px of
+    (actX ** (atX, lastX)) => case retainedAtLastOwnerBegin ne ke protocol trace aligned discipline scan y py of
+      (actY ** (atY, lastY)) =>
+        let 0 sameAct = equalActivations actX actY (shareParentStamp actX atX actY atY) (justInjective
+              (trans (sym lastX) (trans (cong (\owner => lastOwnerBegin ne owner 0 trace) sameParent) lastY))) in
+          (physicalToLogical x y px py actX atX (trans atY (cong Just (sym sameAct))),
+           logicalToPhysical actX atX (trans atY (cong Just (sym sameAct))))
+  where
+    0 posRead : o20ChronologicalPositions ne events []
+    posRead = o20NativeChronologicalPositions ne 0 emptyRegistrationIndex trace index events scan
+
+    0 ordRead : ByOrdinal (generationBirthOrdinal . eventChildGeneration) 0 events
+    ordRead = chronologicalBirthOrdinals scan
+
+    0 physicalToLogical : (a, b : RegistrationEvent name key world error value) -> Elem a events -> Elem b events ->
+      (act : RegistrationActivation name) -> eventParentActivation a = Just act -> eventParentActivation b = Just act ->
+      LT (generationBirthOrdinal (eventChildGeneration a)) (generationBirthOrdinal (eventChildGeneration b)) -> LT (eventChildPosition a) (eventChildPosition b)
+    physicalToLogical a b pa pb act atA atB = chronologicalBirthPositions ne events [] ordRead posRead a b pa pb act atA atB
+
+    0 logicalToPhysical : (act : RegistrationActivation name) -> eventParentActivation x = Just act -> eventParentActivation y = Just act ->
+      LT (eventChildPosition x) (eventChildPosition y) -> LT (generationBirthOrdinal (eventChildGeneration x)) (generationBirthOrdinal (eventChildGeneration y))
+    logicalToPhysical act atX atY logical = case isLT (generationBirthOrdinal (eventChildGeneration x)) (generationBirthOrdinal (eventChildGeneration y)) of
+      Yes ordered => ordered
+      No reversed => case isLT (generationBirthOrdinal (eventChildGeneration y)) (generationBirthOrdinal (eventChildGeneration x)) of
+        Yes backward => void (succNotLTEpred (transitive logical (lteSuccLeft (physicalToLogical y x py px act atY atX backward))))
+        No neither => void (succNotLTEpred (replace {p = LTE (S (eventChildPosition x))}
+          (cong eventChildPosition (sym (ordinalIdentifiesRow ordRead px py
+            (antisymmetric (notLTImpliesGTE neither) (notLTImpliesGTE reversed))))) logical))
+
+    0 parentStampAt : (event : RegistrationEvent name key world error value) -> Elem event events ->
+      (act : RegistrationActivation name) -> eventParentActivation event = Just act ->
+      CurrentGenerationBirth name key world error value trace (eventParent event) (activationParentGeneration act)
+    parentStampAt event member act at = case nativeParentBeforeRetained ne ke trace aligned scan event member of
+      (stamp ** (link, native, _)) => replace {p = CurrentGenerationBirth name key world error value trace (eventParent event)}
+        (sym (cong fst (justInjective (trans (sym (cong (map (\a => (activationParentGeneration a, eventChildPosition event))) at)) link)))) native
+
+    0 shareParentStamp : (actX : RegistrationActivation name) -> eventParentActivation x = Just actX ->
+      (actY : RegistrationActivation name) -> eventParentActivation y = Just actY -> activationParentGeneration actX = activationParentGeneration actY
+    shareParentStamp actX atX actY atY = exact (parentStampAt x px actX atX) (parentStampAt y py actY atY) sameParent
+      where
+        0 exact : {a, b : name} -> CurrentGenerationBirth name key world error value trace a (activationParentGeneration actX) ->
+          CurrentGenerationBirth name key world error value trace b (activationParentGeneration actY) ->
+          a = b -> activationParentGeneration actX = activationParentGeneration actY
+        exact {a} (MkCurrentGenerationBirth pl cl birthL stampL) (MkCurrentGenerationBirth pr cr birthR stampR) Refl =
+          trans stampL (trans (cong (MkRegistrationGeneration a) (uniqueInsertionPosition unique a pl pr cl cr birthL birthR)) (sym stampR))

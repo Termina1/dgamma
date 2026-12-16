@@ -5,6 +5,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalBilateralCatalogue
 import DGamma.CP5CanonicalCatalogueDecode
 import DGamma.CP5CanonicalDecodeReduced
 import DGamma.CP5CanonicalDecodedChronology
@@ -205,11 +206,15 @@ export
   ClosingFreeReduction name key world error value protocol ne ke right ->
   StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
     (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster))
-normalizeStableReferenceReduction {name} {key} {world} {error} {value} ne ke protocol initial {endR} right inputs roster capital reduction =
+normalizeStableReferenceReduction {name} {key} {world} {error} {value} ne ke protocol initial {endR} {left} right inputs roster capital reduction =
   finish (commonGuardSlots ne roster) Refl (decodeReferenceReduction ne ke protocol right inputs roster capital reduction)
   where
     0 replay : ReplayInvariantBundle name key world error value protocol ne ke (reducedTrace reduction)
     replay = chainReplayCapital (reducedPremises reduction)
+
+    0 pairedCatalogue : WordCatalogEntries protocol (map slotAction (commonGuardSlots ne roster))
+    pairedCatalogue = bilateralReductionCatalogue ne roster capital
+      (deleteAllClosingEpisodesSpike ne ke protocol left (MkCanonicalizationPremises (nativeLeftReplay capital))) reduction
 
     0 finish : (slots : List (GuardSlot name key world error value)) -> (exact : commonGuardSlots ne roster = slots) ->
       DecodedReferenceWord ne ke slots (reducedTrace reduction) ->
@@ -231,7 +236,7 @@ normalizeStableReferenceReduction {name} {key} {world} {error} {value} ne ke pro
               (succNotLTEzero (o19LocatedOrdinalBound first)))
     finish (first :: rest) exact (DecodedSlots ids permutation word preserves) =
       case catalogueForDecodedNativeWord ne ke protocol first rest ids permutation word (replayDiscipline replay)
-          (replace {p = \slots => WordCatalogEntries protocol (map slotAction slots)} exact (commonGuardCatalog ne roster capital)) of
+          (replace {p = \slots => WordCatalogEntries protocol (map slotAction slots)} exact pairedCatalogue) of
         (table ** approved) => package table
           (normalizeLicensedFromSource ne ke protocol (replayInitialEmpty replay) (guardRosterEdge ne (first :: rest))
             (commonInputStablePriority ne protocol roster (first :: rest)) (slotLabel first rest) (catalogueAtID protocol first rest table)

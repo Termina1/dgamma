@@ -14,6 +14,7 @@ import DGamma.CP5CanonicalSelectedMetadata
 import DGamma.CP5CanonicalStableChoice
 import DGamma.CP5CanonicalStableKeyOrder
 import DGamma.CP5CanonicalStableSlots
+import DGamma.CP5NativeEpisodeAlignment
 import DGamma.Metatheory
 import DGamma.Effects
 import Data.List.Elem
@@ -332,3 +333,55 @@ nativeStableNormalWordFromSameProjections ne ke protocol initial left right perm
     read [] contains = Refl
     read (head :: rest) contains = cong2 (::) (cong (map DPair.fst) (slots head (contains head Here)))
       (read rest (\id, at => contains id (There at)))
+
+||| Equality of the finite input projection before any selected-word
+||| comparison. Labels/catalogues are compared in their accepted namespace;
+||| classes and birth paths, not the physical slot ordinals, determine IDs.
+public export
+record SameStableGuardInputs {name, key, world, error : Type} {value : key -> Type}
+  {ne : DecEq name} {ke : DecEq key} {protocol : RegistrationProtocol key value world error}
+  {initial : SystemState name key value world error}
+  {slotsL, slotsR : List (GuardSlot name key world error value)} {keysL, keysR : List (List Nat)}
+  (left : StableNativeCommonCandidate ne ke protocol initial slotsL keysL)
+  (right : StableNativeCommonCandidate ne ke protocol initial slotsR keysR) where
+  constructor MkSameStableGuardInputs
+  0 sameSemanticKeyInventory : Permutation keysL keysR
+  0 sameInterpretedInputs : (i : Nat) -> Elem i (projectedStableDomain left) ->
+    projectedStableSlotAt left i = projectedStableSlotAt right i
+  0 sameSemanticPrecedences : (i, j : Nat) -> Elem i (projectedStableDomain left) -> Elem j (projectedStableDomain left) ->
+    projectedStableEdge left i j = projectedStableEdge right i j
+
+public export
+record DeterministicNativeNormalForm {name, key, world, error : Type} {value : key -> Type}
+  (ne : DecEq name) (ke : DecEq key) (protocol : RegistrationProtocol key value world error)
+  (initial : SystemState name key value world error) (slots : List (GuardSlot name key world error value)) (keys : List (List Nat)) where
+  constructor MkDeterministicNativeNormalForm
+  0 normalForm : StableNativeCommonCandidate ne ke protocol initial slots keys
+  0 determinedByInputProjections : {otherSlots : List (GuardSlot name key world error value)} -> {otherKeys : List (List Nat)} ->
+    (other : StableNativeCommonCandidate ne ke protocol initial otherSlots otherKeys) ->
+    SameStableGuardInputs normalForm other ->
+    (selectedStableIDs normalForm = selectedStableIDs other,
+     allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate normalForm)))) =
+     allNativeActions (certifiedTrace (checkedCommonExecution (checkedSelection (stableNativeCandidate other)))))
+
+||| Repaired Part (1) with determinism at its semantic input projection.
+||| It constructs the actual checked, independent closing-free tape and
+||| carries the universal comparison against every other presentation of
+||| the same interpreted projection. No alternate presentation, order,
+||| endpoint bridge, or search certificate is needed to invoke it.
+export
+0 nativeTheorem73Part1Projected : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  NativeEpisodeInputs protocol inputs ->
+  (roster : CommonGuardRoster inputs ** DeterministicNativeNormalForm ne ke protocol initial (commonGuardSlots ne roster)
+    (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)))
+nativeTheorem73Part1Projected ne ke protocol initial left right inputs premises =
+  case normalizeNativeStableCandidate ne ke protocol initial left right inputs premises of
+    (roster ** computed) => (roster ** MkDeterministicNativeNormalForm computed (\other, fixed =>
+      (nativeStableNormalFormFromSameProjections ne ke protocol initial computed other (sameSemanticKeyInventory fixed)
+        (sameInterpretedInputs fixed) (sameSemanticPrecedences fixed),
+       nativeStableNormalWordFromSameProjections ne ke protocol initial computed other (sameSemanticKeyInventory fixed)
+        (sameInterpretedInputs fixed) (sameSemanticPrecedences fixed))))
