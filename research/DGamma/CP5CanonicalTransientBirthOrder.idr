@@ -16,6 +16,185 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
+%unbound_implicits on
+
+public export
+birthDeclaration : (keyEq : DecEq key) -> (shared : key) ->
+  Action name key value world error -> Bool
+birthDeclaration keyEq shared (OInsert _ _ component) =
+  elemDec @{keyEq} shared (dependencies (componentProvisions component))
+birthDeclaration _ _ _ = False
+
+public export
+keyedLabel : (keyEq : DecEq key) -> (shared : key) ->
+  (name -> Parent name -> List label) -> Action name key value world error -> List label
+keyedLabel keyEq shared classify action@(OInsert actor parent _) =
+  if birthDeclaration keyEq shared action then classify actor parent else []
+keyedLabel _ _ _ _ = []
+
+private
+0 memberOfDeclaration : (keyEq : DecEq key) -> (shared : key) -> (items : List key) ->
+  elemDec @{keyEq} shared items = True -> Elem shared items
+memberOfDeclaration keyEq shared [] Refl impossible
+memberOfDeclaration keyEq shared (item :: items) seen with (decEq @{keyEq} shared item)
+  memberOfDeclaration keyEq shared (shared :: items) seen | Yes Refl = Here
+  memberOfDeclaration keyEq shared (item :: items) seen | No _ =
+    There (memberOfDeclaration keyEq shared items seen)
+
+private
+0 keyedLabelView : (keyEq : DecEq key) -> (shared : key) ->
+  (classify : name -> Parent name -> List label) -> (action : Action name key value world error) ->
+  Either (keyedLabel keyEq shared classify action = [])
+    (born : name ** parent : Parent name ** component : Component key value world error **
+      (action = OInsert born parent component, Elem shared (dependencies (componentProvisions component))))
+keyedLabelView keyEq shared classify (OInsert born parent component)
+  with (elemDec @{keyEq} shared (dependencies (componentProvisions component))) proof declared
+  keyedLabelView keyEq shared classify (OInsert born parent component) | False = Left Refl
+  keyedLabelView keyEq shared classify (OInsert born parent component) | True =
+    Right (born ** parent ** component ** (Refl, memberOfDeclaration keyEq shared _ declared))
+keyedLabelView _ _ _ (ORetire _) = Left Refl
+keyedLabelView _ _ _ (ORemove _) = Left Refl
+keyedLabelView _ _ _ (LBegin _) = Left Refl
+keyedLabelView _ _ _ (LAdvance _) = Left Refl
+keyedLabelView _ _ _ (LDivert _) = Left Refl
+keyedLabelView _ _ _ (LLeave _) = Left Refl
+keyedLabelView _ _ _ (LUnload _) = Left Refl
+
+private
+0 keyedLabelsCommute : (nameEq : DecEq name) -> (keyEq : DecEq key) -> (shared : key) ->
+  (classify : name -> Parent name -> List label) ->
+  (left, right : Action name key value world error) ->
+  (before, cut, last : SystemState name key value world error) ->
+  (leftTag, rightTag : RuleTag) ->
+  applyAction @{nameEq} @{keyEq} left before = Just (leftTag, cut) ->
+  applyAction @{nameEq} @{keyEq} right cut = Just (rightTag, last) ->
+  keyedLabel keyEq shared classify left ++ keyedLabel keyEq shared classify right =
+    keyedLabel keyEq shared classify right ++ keyedLabel keyEq shared classify left
+keyedLabelsCommute nameEq keyEq shared classify left right before cut last leftTag rightTag leftRaw rightRaw =
+  case keyedLabelView keyEq shared classify left of
+    Left empty => rewrite empty in sym (appendNilRightNeutral (keyedLabel keyEq shared classify right))
+    Right (l ** lp ** lc ** (leftExact, lm)) => case keyedLabelView keyEq shared classify right of
+      Left empty => rewrite empty in appendNilRightNeutral (keyedLabel keyEq shared classify left)
+      Right (r ** rp ** rc ** (rightExact, rm)) =>
+        void (sortAdjacentBirthsDisjoint nameEq keyEq shared l r lp rp lc rc lm rm before cut last leftTag rightTag
+          (replace {p = \a => applyAction @{nameEq} @{keyEq} a before = Just (leftTag, cut)} leftExact leftRaw)
+          (replace {p = \a => applyAction @{nameEq} @{keyEq} a cut = Just (rightTag, last)} rightExact rightRaw))
+
+%unbound_implicits off
+
+public export
+0 keyedLabelWord :
+  {name, key, world, error, label : Type} -> {value : key -> Type} ->
+  (keyEq : DecEq key) -> (shared : key) ->
+  (classify : name -> Parent name -> List label) ->
+  {first, last : SystemState name key value world error} ->
+  Transitions first last -> List label
+keyedLabelWord {name} {key} {world} {error} {value} keyEq shared classify =
+  traceActionFold name key world error value (List label)
+    (\action, later => keyedLabel keyEq shared classify action ++ later) []
+
+export
+0 keyedLabelAppend :
+  {name, key, world, error, label : Type} -> {value : key -> Type} ->
+  (keyEq : DecEq key) -> (shared : key) ->
+  (classify : name -> Parent name -> List label) ->
+  {first, cut, last : SystemState name key value world error} ->
+  (prior : Transitions first cut) -> (suffix : Transitions cut last) ->
+  keyedLabelWord keyEq shared classify (appendTransitions prior suffix) =
+    keyedLabelWord keyEq shared classify prior ++ keyedLabelWord keyEq shared classify suffix
+keyedLabelAppend keyEq shared classify NoTransitions suffix = Refl
+keyedLabelAppend keyEq shared classify (MoreTransitions step rest) suffix =
+  trans (cong (keyedLabel keyEq shared classify (transitionAction step) ++) (keyedLabelAppend keyEq shared classify rest suffix))
+    (appendAssociative (keyedLabel keyEq shared classify (transitionAction step))
+      (keyedLabelWord keyEq shared classify rest) (keyedLabelWord keyEq shared classify suffix))
+
+private
+0 keyedLabelPair :
+  {name, key, world, error, label : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (shared : key) ->
+  (classify : name -> Parent name -> List label) ->
+  {first, cut, last : SystemState name key value world error} ->
+  (left : Transition first cut) -> (right : Transition cut last) ->
+  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions left (MoreTransitions right NoTransitions)) ->
+  keyedLabel keyEq shared classify (transitionAction left) ++ keyedLabel keyEq shared classify (transitionAction right) =
+    keyedLabel keyEq shared classify (transitionAction right) ++ keyedLabel keyEq shared classify (transitionAction left)
+keyedLabelPair nameEq keyEq shared classify {first} {cut} {last} _ _
+  (AlignedStep left leftTag leftRun _ (AlignedStep right rightTag rightRun _ AlignedEnd)) =
+    keyedLabelsCommute nameEq keyEq shared classify left right first cut last leftTag rightTag
+      (checkedActionProjects nameEq keyEq left first cut leftTag leftRun)
+      (checkedActionProjects nameEq keyEq right cut last rightTag rightRun)
+
+private
+0 keyedLabelDiamond :
+  {name, key, world, error, label : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (shared : key) ->
+  (classify : name -> Parent name -> List label) ->
+  {first, cut, last : SystemState name key value world error} ->
+  (left : Transition first cut) -> (right : Transition cut last) ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+  (later : List label) ->
+  keyedLabel keyEq shared classify (transitionAction left) ++ (keyedLabel keyEq shared classify (transitionAction right) ++ later) =
+  keyedLabel keyEq shared classify (transitionAction (movedRight diamond)) ++
+    (keyedLabel keyEq shared classify (transitionAction (movedLeft diamond)) ++ later)
+keyedLabelDiamond nameEq keyEq shared classify left right diamond later =
+  rewrite sym (movedLeftAction diamond) in rewrite sym (movedRightAction diamond) in
+    trans (appendAssociative
+      (keyedLabel keyEq shared classify (transitionAction (movedLeft diamond)))
+      (keyedLabel keyEq shared classify (transitionAction (movedRight diamond))) later)
+      (trans (cong (++ later) (sym (keyedLabelPair nameEq keyEq shared classify
+        (movedRight diamond) (movedLeft diamond) (movedPairAligned diamond))))
+        (sym (appendAssociative (keyedLabel keyEq shared classify (transitionAction (movedRight diamond)))
+          (keyedLabel keyEq shared classify (transitionAction (movedLeft diamond))) later)))
+
+private
+0 keyedLabelSwap :
+  {name, key, world, error, label : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (shared : key) ->
+  (classify : name -> Parent name -> List label) ->
+  {protocol : RegistrationProtocol key value world error} ->
+  {initial, first, cut, last, originalFinal : SystemState name key value world error} ->
+  (original : Transitions initial originalFinal) -> (prior : Transitions initial first) ->
+  (left : Transition first cut) -> (right : Transition cut last) ->
+  (suffix : Transitions last originalFinal) ->
+  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
+  (result : AdjacentSwapResult name key world error value protocol nameEq keyEq original prior left right suffix diamond) ->
+  keyedLabelWord keyEq shared classify original = keyedLabelWord keyEq shared classify (swappedTrace result)
+keyedLabelSwap {name} {key} {world} {error} {value} nameEq keyEq shared classify original prior left right suffix diamond result =
+  trans (cong (keyedLabelWord keyEq shared classify) (sym (originalDecomposition result)))
+    (trans (keyedLabelAppend keyEq shared classify prior (MoreTransitions left (MoreTransitions right suffix)))
+      (trans (cong (keyedLabelWord keyEq shared classify prior ++) bodies)
+        (trans (sym (keyedLabelAppend keyEq shared classify prior (MoreTransitions (movedRight diamond)
+          (MoreTransitions (movedLeft diamond) (replayedSuffix result)))))
+          (cong (keyedLabelWord keyEq shared classify) (sym (swappedDecomposition result))))))
+  where
+    0 tails : keyedLabelWord keyEq shared classify suffix = keyedLabelWord keyEq shared classify (replayedSuffix result)
+    tails = sym (sealedSuffixActionFoldSame name key world error value nameEq keyEq (List label)
+      (\action, later => keyedLabel keyEq shared classify action ++ later) [] (sealedSuffixReplay result))
+
+    0 bodies : keyedLabelWord keyEq shared classify (MoreTransitions left (MoreTransitions right suffix)) =
+      keyedLabelWord keyEq shared classify (MoreTransitions (movedRight diamond)
+        (MoreTransitions (movedLeft diamond) (replayedSuffix result)))
+    bodies = trans (cong (\later => keyedLabel keyEq shared classify (transitionAction left) ++
+      (keyedLabel keyEq shared classify (transitionAction right) ++ later)) tails)
+      (keyedLabelDiamond nameEq keyEq shared classify left right diamond (keyedLabelWord keyEq shared classify (replayedSuffix result)))
+
+||| All literal adjacent routes preserve the complete historical sequence of
+||| claimants of each declared key. They cannot interchange two lifetimes of
+||| a key even if those lifetimes are both over in the endpoint support graph.
+export
+0 keyedLabelInvariant :
+  {name, key, world, error, label : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, leftFinal, rightFinal : SystemState name key value world error} ->
+  {left : Transitions initial leftFinal} -> {right : Transitions initial rightFinal} ->
+  (shared : key) -> (classify : name -> Parent name -> List label) -> FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq left right ->
+  keyedLabelWord keyEq shared classify left = keyedLabelWord keyEq shared classify right
+keyedLabelInvariant shared classify FiniteAdjacentSwapDone = Refl
+keyedLabelInvariant {nameEq} {keyEq} shared classify
+  (FiniteAdjacentSwapStep original prior left right suffix _ diamond result target tail) =
+    trans (keyedLabelSwap nameEq keyEq shared classify original prior left right suffix diamond result)
+      (keyedLabelInvariant shared classify tail)
+
 ||| The physical birth word for one key. This forgets all runtime tables;
 ||| an inactive or retired binding still reserves its declared provisions.
 public export
@@ -25,89 +204,7 @@ public export
   {first, last : SystemState name key value world error} ->
   Transitions first last -> List name
 sharedBirthWord {name} {key} {world} {error} {value} keyEq shared =
-  traceActionFold name key world error value (List name)
-    (\action, later => sortSharedBirth keyEq shared action ++ later) []
-
-export
-0 sharedBirthAppend :
-  {name, key, world, error : Type} -> {value : key -> Type} ->
-  (keyEq : DecEq key) -> (shared : key) ->
-  {first, cut, last : SystemState name key value world error} ->
-  (prior : Transitions first cut) -> (suffix : Transitions cut last) ->
-  sharedBirthWord keyEq shared (appendTransitions prior suffix) =
-    sharedBirthWord keyEq shared prior ++ sharedBirthWord keyEq shared suffix
-sharedBirthAppend keyEq shared NoTransitions suffix = Refl
-sharedBirthAppend keyEq shared (MoreTransitions step rest) suffix =
-  trans (cong (sortSharedBirth keyEq shared (transitionAction step) ++) (sharedBirthAppend keyEq shared rest suffix))
-    (appendAssociative (sortSharedBirth keyEq shared (transitionAction step))
-      (sharedBirthWord keyEq shared rest) (sharedBirthWord keyEq shared suffix))
-
-private
-0 sharedBirthPair :
-  {name, key, world, error : Type} -> {value : key -> Type} ->
-  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (shared : key) ->
-  {first, cut, last : SystemState name key value world error} ->
-  (left : Transition first cut) -> (right : Transition cut last) ->
-  AlignedTransitions name key world error value nameEq keyEq (MoreTransitions left (MoreTransitions right NoTransitions)) ->
-  sortSharedBirth keyEq shared (transitionAction left) ++ sortSharedBirth keyEq shared (transitionAction right) =
-    sortSharedBirth keyEq shared (transitionAction right) ++ sortSharedBirth keyEq shared (transitionAction left)
-sharedBirthPair nameEq keyEq shared {first} {cut} {last} _ _
-  (AlignedStep left leftTag leftRun _ (AlignedStep right rightTag rightRun _ AlignedEnd)) =
-    sortAdjacentSharedBirthsCommute nameEq keyEq shared left right first cut last leftTag rightTag
-      (checkedActionProjects nameEq keyEq left first cut leftTag leftRun)
-      (checkedActionProjects nameEq keyEq right cut last rightTag rightRun)
-
-private
-0 sharedBirthDiamond :
-  {name, key, world, error : Type} -> {value : key -> Type} ->
-  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (shared : key) ->
-  {first, cut, last : SystemState name key value world error} ->
-  (left : Transition first cut) -> (right : Transition cut last) ->
-  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
-  (later : List name) ->
-  sortSharedBirth keyEq shared (transitionAction left) ++ (sortSharedBirth keyEq shared (transitionAction right) ++ later) =
-  sortSharedBirth keyEq shared (transitionAction (movedRight diamond)) ++
-    (sortSharedBirth keyEq shared (transitionAction (movedLeft diamond)) ++ later)
-sharedBirthDiamond nameEq keyEq shared left right diamond later =
-  rewrite sym (movedLeftAction diamond) in rewrite sym (movedRightAction diamond) in
-    trans (appendAssociative
-      (sortSharedBirth keyEq shared (transitionAction (movedLeft diamond)))
-      (sortSharedBirth keyEq shared (transitionAction (movedRight diamond))) later)
-      (trans (cong (++ later) (sym (sharedBirthPair nameEq keyEq shared
-        (movedRight diamond) (movedLeft diamond) (movedPairAligned diamond))))
-        (sym (appendAssociative (sortSharedBirth keyEq shared (transitionAction (movedRight diamond)))
-          (sortSharedBirth keyEq shared (transitionAction (movedLeft diamond))) later)))
-
-private
-0 sharedBirthSwap :
-  {name, key, world, error : Type} -> {value : key -> Type} ->
-  (nameEq : DecEq name) -> (keyEq : DecEq key) -> (shared : key) ->
-  {protocol : RegistrationProtocol key value world error} ->
-  {initial, first, cut, last, originalFinal : SystemState name key value world error} ->
-  (original : Transitions initial originalFinal) -> (prior : Transitions initial first) ->
-  (left : Transition first cut) -> (right : Transition cut last) ->
-  (suffix : Transitions last originalFinal) ->
-  (diamond : LocalRelationalDiamond name key world error value nameEq keyEq left right) ->
-  (result : AdjacentSwapResult name key world error value protocol nameEq keyEq original prior left right suffix diamond) ->
-  sharedBirthWord keyEq shared original = sharedBirthWord keyEq shared (swappedTrace result)
-sharedBirthSwap {name} {key} {world} {error} {value} nameEq keyEq shared original prior left right suffix diamond result =
-  trans (cong (sharedBirthWord keyEq shared) (sym (originalDecomposition result)))
-    (trans (sharedBirthAppend keyEq shared prior (MoreTransitions left (MoreTransitions right suffix)))
-      (trans (cong (sharedBirthWord keyEq shared prior ++) bodies)
-        (trans (sym (sharedBirthAppend keyEq shared prior (MoreTransitions (movedRight diamond)
-          (MoreTransitions (movedLeft diamond) (replayedSuffix result)))))
-          (cong (sharedBirthWord keyEq shared) (sym (swappedDecomposition result))))))
-  where
-    0 tails : sharedBirthWord keyEq shared suffix = sharedBirthWord keyEq shared (replayedSuffix result)
-    tails = sym (sealedSuffixActionFoldSame name key world error value nameEq keyEq (List name)
-      (\action, later => sortSharedBirth keyEq shared action ++ later) [] (sealedSuffixReplay result))
-
-    0 bodies : sharedBirthWord keyEq shared (MoreTransitions left (MoreTransitions right suffix)) =
-      sharedBirthWord keyEq shared (MoreTransitions (movedRight diamond)
-        (MoreTransitions (movedLeft diamond) (replayedSuffix result)))
-    bodies = trans (cong (\later => sortSharedBirth keyEq shared (transitionAction left) ++
-      (sortSharedBirth keyEq shared (transitionAction right) ++ later)) tails)
-      (sharedBirthDiamond nameEq keyEq shared left right diamond (sharedBirthWord keyEq shared (replayedSuffix result)))
+  keyedLabelWord keyEq shared (\n, _ => [n])
 
 ||| All literal adjacent routes preserve the complete historical sequence of
 ||| claimants of each declared key. They cannot interchange two lifetimes of
@@ -120,22 +217,18 @@ export
   {left : Transitions initial leftFinal} -> {right : Transitions initial rightFinal} ->
   (shared : key) -> FiniteAdjacentSwapDerivation name key world error value protocol nameEq keyEq left right ->
   sharedBirthWord keyEq shared left = sharedBirthWord keyEq shared right
-sharedBirthOrderInvariant shared FiniteAdjacentSwapDone = Refl
-sharedBirthOrderInvariant {nameEq} {keyEq} shared
-  (FiniteAdjacentSwapStep original prior left right suffix _ diamond result target tail) =
-    trans (sharedBirthSwap nameEq keyEq shared original prior left right suffix diamond result)
-      (sharedBirthOrderInvariant shared tail)
+sharedBirthOrderInvariant shared = keyedLabelInvariant shared (\n, _ => [n])
 
 private
 0 noElemEmpty : {a : Type} -> {value : a} -> Not (Elem value [])
 noElemEmpty Here impossible
 noElemEmpty (There _) impossible
 
-private
+public export
 sharedKeySpec : CoeffectSpec Bool
 sharedKeySpec = MkCoeffectSpec [False] (UniqueCons noElemEmpty UniqueNil)
 
-private
+public export
 parentYield : StepEffect Bool (const Unit) Unit Unit [] emptySpec
 parentYield = MkStepEffect (Just 0)
   (\NoDepValues, before => Right (before, id))
@@ -144,38 +237,38 @@ parentYield = MkStepEffect (Just 0)
       Left _ => Unit
       Right (next, undo) => undo (normalizeLocal emptySpec next) = before} outcome canonical)
 
-private
+public export
 transientParent : Component Bool (const Unit) Unit Unit
 transientParent = MkComponent emptySpec emptySpec [parentYield, parentYield]
 
-private
+public export
 reservoir : Component Bool (const Unit) Unit Unit
 reservoir = MkComponent emptySpec sharedKeySpec
   [MkStepEffect Nothing (\NoDepValues, _ => Left ()) (\NoDepValues, _, _, _, outcome, _ =>
     case outcome of Refl impossible)]
 
-private
+public export
 TransientState : Type
 TransientState = SystemState Nat Bool (const Unit) Unit Unit
 
-private
+public export
 transientStart : TransientState
 transientStart = MkSystemState () emptyContext
 
-private
+public export
 transientNames : DecEq Nat
 transientNames = %search
 
-private
+public export
 transientKeys : DecEq Bool
 transientKeys = %search
 
-private
+public export
 0 getChecked : {t : Type} -> (result : Maybe t) -> isJust result = True -> t
 getChecked (Just value) _ = value
 getChecked Nothing Refl impossible
 
-private
+public export
 traceWord : (packed : Bool) -> List (Action Nat Bool (const Unit) Unit Unit)
 traceWord False =
   [OInsert 0 Root transientParent, LBegin 0,
@@ -187,7 +280,7 @@ traceWord True =
    LBegin 0, OInsert 1 (ChildOf 0) reservoir, LAdvance 0, ORetire 1, ORemove 1,
    OInsert 3 (ChildOf 0) reservoir, LAdvance 0, ORetire 3, ORemove 3]
 
-private
+public export
 0 transientTape : (packed : Bool) ->
   CertifiedActionTrace Nat Bool Unit Unit (const Unit) transientNames transientKeys transientStart
 transientTape False = getChecked (buildCertifiedActionTrace transientNames transientKeys (traceWord False) transientStart) Refl
@@ -210,15 +303,6 @@ transientEndpoints True = Refl
 ||| No chain of single-step swaps can achieve this: it would reverse births
 ||| 1 and 2, which claim the same key even though neither reaches the endpoint.
 |||
-||| This also identifies the obstruction to the sorter's whole actor block,
-||| not just a bad target order: a disciplined replay keeps both child yields
-||| between 0's Begin and Finish (both require its Reloading cursor). Any
-||| `ActorLifecycleOnly` body for 0 puts the two yields in its core, because
-||| the forced-root bundle comes *after* the core and has no generated births.
-||| The invariant fixes key birth order [1,2,3], so the root insertion of 2
-||| would have to be inside that core. The core grammar excludes root births.
-||| This argument uses a singleton support order; choosing another support
-||| linearization cannot release the transient reservation.
 export
 0 noAdjacentReplayToPackedTransientTrace :
   (protocol : RegistrationProtocol Bool (const Unit) Unit Unit) ->
@@ -227,3 +311,22 @@ export
 noAdjacentReplayToPackedTransientTrace protocol route =
   case sharedBirthOrderInvariant {nameEq = transientNames} {keyEq = transientKeys} False route of
     Refl impossible
+
+||| True marks an orchestrator birth; False marks a yield of the selected actor.
+||| Births of children of other actors are irrelevant to this projection.
+public export
+birthRole : {name : Type} -> (nameEq : DecEq name) -> (selected : name) -> name -> Parent name -> List Bool
+birthRole nameEq selected _ Root = [True]
+birthRole nameEq selected _ (ChildOf parent) = case decEq @{nameEq} selected parent of
+  Yes _ => [False]
+  No _ => []
+
+public export
+0 birthRoles : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, end : SystemState name key value world error} -> (nameEq : DecEq name) -> (keyEq : DecEq key) -> (selected : name) -> (shared : key) ->
+  Transitions {name} {key} {value} {world} {error} first end -> List Bool
+birthRoles nameEq keyEq selected shared = keyedLabelWord keyEq shared (birthRole nameEq selected)
+
+export
+0 sourceBirthRoles : birthRoles transientNames transientKeys 0 False (certifiedTrace (transientTape False)) = [False, True, False]
+sourceBirthRoles = Refl
