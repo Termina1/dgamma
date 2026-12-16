@@ -1,0 +1,19 @@
+# L3R59 — original controls and exact table lookups (CHECKED-PARTIAL)
+
+**Basis.** L3R58 house ACCEPT CHECKED-PARTIAL, source `23b26d0a0a5b016e7d0050db1351cd7875fe1c7a`; published/remote-verified seal `4b38d8ed5018c3963269705c932fb7b3cfbaa253` (05:12:19 UTC), D21/21 + quiet seeded 207. Independent R58 review `555b6721ff7057978f4c1a6008c5dec6b30d575e3880140e934551464a26e46d`: ACCEPT CHECKED-PARTIAL; no P1 or P2. Read after A, no additive P2 fix due. L3R59 start 05:13:37 UTC, checkpoint 08:58:37 UTC, deadline 09:13:37 UTC on 2026-12-16; assigned scope finished early. House spot due for L3R59.
+
+**Source.** `eb3f301b09f28d34ed91f6c65adb58027f03757c`, tree `d4df16e94ddb03f65a6b18ef8bb33ecbe82d0bde`. Seven new `research/DGamma/CP5L3R59*.idr` modules, 404 added lines, 2/1/4 guarded binds across A/B/C. No earlier file modified.
+
+| Unit | Checked declaration | Exact scope |
+|---|---|---|
+| A01 | `l3r59OriginalGuardedAccumulator` | Inhabit R47's guard at the caller's two actual ordinary query readbacks. After observing the two Active lifecycles, R58 gives the original right Active peer and stored inverse relation. Match its literal lookup to the supplied right lookup by `Injective Just` and constructor equality; do not assume the computed peer is the queried cell. |
+| A02 | `l3r59OriginalOrdinaryFiber` | Feed A01 to R47's exact factor and R45's quiet-life comparison. Literal component, mapped parent and retirement come from the ordinary static arm; actual provider target selection and genuine inactive/active case split produce `FiberRelatedBy`. |
+| B01 | `l3r59OriginalControls` | All-name `EndpointFiberRelatedModuloVestigial` at **`generatedRegistrationTree inputs`**, the original tapes and their supplied current bijection. Ordinary pairs use A02. Both missing gives `RenamedAbsent`; the left-only, right-only and both-present vestigial certificates are passed through as such. |
+| C01–02 | `l3r59OriginalActiveEntries`, `l3r59OriginalOrdinaryEntries` | R58 lifts ordered Active row equality via the two native lookup equations; R54 gives recovered empty entries for both actual uninstalled rows in the ordinary inactive case. Reloading and Unloading are ruled out by original quietness. |
+| C03–04 | `l3r59OriginalOrderedEntries`, `l3r59ExactRenamedTables` | At every original raw name, use that ordinary proof, definitionally empty absence, or an exact projected inert table from the packet. Congruence of `lookupEntries` gives `lookupBinding` equality at **every key**, without equating table proof objects. |
+
+**Input boundary.** Same supplied CP3 original correspondence and current map; R43 portable static demand, original aligned and registration-disciplined traces from a well-formed empty registry, quiet nonfailed endpoints, component totality and bilateral trace independence. No cross-tape physical-cut equality, new premise or chosen map is used. Proofs are erased and total.
+
+**Validation.** 11 proof starts = 7 guarded binds + 4 genuine rejects; 7/7 exact incremental changed-plus-transitive-dependent targets; distinct seeded package/207 with zero `Building`, empty output and identical seed pins to R58. All 19 natives guard 18 GiB, no unchanged dependency rebuild, cache refresh, FULL or new protected call. Production `452420c73c59a6af2d204cafa6e722b3a0fff995`, R205 six hashes/three spans/four verbatim hole declarations and census `[1,2,0,0,0,1,0]` unchanged. The one main-lane compiler observed at the final gate was not a lane-3 process; no other lane touched.
+
+**Status.** The controls and table fields are proved on the originals. Exact `worldState endL = worldState endR` remains open; no `SystemEquivalentByRenamingModuloVestigial` inhabitant, canonical schedule, O21 provenance or full CP3/Theorem 73 claim. R37 C02 remains Type-only; R31's A9-conditioned chosen direction stays separate. No O17, fresh host, premise iteration, migration, production edit or paper erratum.
