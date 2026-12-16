@@ -102,3 +102,4 @@ PROVED reductionPruningActorStamp: each physical prune action has the authentic 
 
 PROVED reorderedInversion: two checked 16-edge nested-closing tapes with identical action words up to one adjacent transposition place actor 2 L-Unload and actor 0 L-Divert in opposite physical orders.
 PROVED reorderedDiscipline and reorderedIndependent: both inverted tapes carry actual ranked registration yields, timely generated retirements, native effect commutation and iterator-outcome stability.
+PROVED reorderedInputs, reorderedUnique and reorderedA9: the concrete pair matches literal root inputs, scans both actual discarded birth generations, certifies raw freshness, and couples the two generated retirements by kind, current stamp and order.
