@@ -90,9 +90,9 @@ withdrawn entries by Lemma 57 (1783–1793), checking retired, `Inactive(⊥)`, 
 invisibility to future inputs. Keep ambient state and tables exact on the originals (1664–1667). This is a necessary clarification, not a third bug unless the literal reading is intended.
 
 **Checked native result.** `DGamma.CP5NativeConfluence.nativeTheorem73Part2LeafPrunedOriginals` takes aligned, registration-disciplined native traces from a common well-formed empty registry,
-with quiet, failure-free endpoints, provision totality, exact native `TraceIndependent`, raw-name uniqueness, `SameOrchestrationModuloGenerated` and A9. It returns Lemma 57 leaf-pruning
+with quiet, failure-free endpoints, provision totality, exact native `TraceIndependent`, raw-name uniqueness, `SameOrchestrationModuloGenerated` and order-free `GeneratedOrchestrationPaired`. It returns Lemma 57 leaf-pruning
 certificates from both original registries indexed by their exact computed withdrawal lists, direct `≃` on the two certified pruned states, and exact original ambient/ordered-table `≈`.
-Both observations use the single Lemma 56 map from the input correspondence. This needs no supplied reduction or canonical schedule and does not prove a general sorter or literal original `≃`.
+Both observations use the single Lemma 56 map from the input correspondence. The strict variant is `nativeTheorem73Part2LeafPrunedOriginalsStrict`; neither requires a supplied reduction or sorter or gives literal original `≃`.
 
 ## Earlier mechanization findings relevant to the definitions
 

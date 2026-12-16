@@ -5,7 +5,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5ConfluenceCanonicalSortSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
-import DGamma.CP5GeneratedOrchestrationMatched
+import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R64MappedProjectedCut
 import DGamma.CP5NativeCanonicalDomain
 import DGamma.CP5NativeEndpointFrame
@@ -85,7 +85,7 @@ export
 nativeTheorem73Part2 nameEq keyEq protocol left right inputs capitalL capitalR uniqueL uniqueR matched =
   nativeFrameConfluence inputs
     (MkNativeEpisodeInputs (chainReplayCapital (capitalPremises capitalL))
-      (chainReplayCapital (capitalPremises capitalR)) uniqueL uniqueR matched)
+      (chainReplayCapital (capitalPremises capitalR)) uniqueL uniqueR (generatedOrchestrationForgetOrder matched))
     (nativeSortedFrame capitalL uniqueL) (nativeSortedFrame capitalR uniqueR)
 
 ||| The endpoint comparison in Theorem 73(2) is already established after
@@ -115,7 +115,8 @@ export
         L3R64MappedProjectedCut rho (projectEffectState @{nameEq} prunedL) (projectEffectState @{nameEq} prunedR)))
 nativeClosingFreeEndpointConfluence nameEq keyEq protocol left right inputs premisesL premisesR uniqueL uniqueR matched =
   nativeFrameConfluence inputs
-    (MkNativeEpisodeInputs (chainReplayCapital premisesL) (chainReplayCapital premisesR) uniqueL uniqueR matched)
+    (MkNativeEpisodeInputs (chainReplayCapital premisesL) (chainReplayCapital premisesR) uniqueL uniqueR
+      (generatedOrchestrationForgetOrder matched))
     (nativeReductionFrame nameEq keyEq protocol left premisesL
       (deleteAllClosingEpisodesSpike nameEq keyEq protocol left premisesL) uniqueL)
     (nativeReductionFrame nameEq keyEq protocol right premisesR
@@ -159,7 +160,7 @@ nativeTheorem73Part2OriginalEffects nameEq keyEq protocol left right alignedL al
   nativeOriginalProjectedCut inputs (MkNativeEpisodeInputs
     (nativeReplayFromTrace nameEq keyEq protocol left alignedL disciplineL wf empty quietL noFailureL totalL independentL)
     (nativeReplayFromTrace nameEq keyEq protocol right alignedR disciplineR wf empty quietR noFailureR totalR independentR)
-    uniqueL uniqueR matched)
+    uniqueL uniqueR (generatedOrchestrationForgetOrder matched))
 
 ||| Transfer the coeffect observation of the original exact cut through
 ||| Lemma 72's effect frames; the controls refer to the reached endpoints.
@@ -279,6 +280,83 @@ nativeBridgeToPruning {name} {key} {world} {error} {value} {nameEq} {original} {
 ||| computed closing-deletion endpoints. The controls pass through actual
 ||| Lemma 57 prunings (lines 1783–1793) of exactly the withdrawal lists, skipping
 ||| names already absent. No deletion capital or schedule is an input.
+0 nativeTheorem73Part2PrunedPaired :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  (left : Transitions initial finalL) -> (right : Transitions initial finalR) ->
+  (0 alignedL : AlignedTransitions name key world error value nameEq keyEq left) ->
+  (0 alignedR : AlignedTransitions name key world error value nameEq keyEq right) ->
+  (0 disciplineL : RegistrationDiscipline protocol nameEq left) ->
+  (0 disciplineR : RegistrationDiscipline protocol nameEq right) ->
+  (0 wf : registryWellFormed @{nameEq} @{keyEq} initial = True) ->
+  (0 empty : bindings (registry initial) = []) ->
+  (0 quietL : quiet @{nameEq} @{keyEq} finalL = True) ->
+  (0 quietR : quiet @{nameEq} @{keyEq} finalR = True) ->
+  (0 noFailureL : noFailedFibers finalL = True) ->
+  (0 noFailureR : noFailedFibers finalR = True) ->
+  (0 totalL : TraceComponentsTotal nameEq keyEq left) ->
+  (0 totalR : TraceComponentsTotal nameEq keyEq right) ->
+  (0 independentL : TraceIndependent name key world error value keyEq left) ->
+  (0 independentR : TraceIndependent name key world error value keyEq right) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (0 uniqueL : UniqueRawNameInsertions name key world error value nameEq keyEq left) ->
+  (0 uniqueR : UniqueRawNameInsertions name key world error value nameEq keyEq right) ->
+  (0 paired : GeneratedOrchestrationPaired name key world error value nameEq left right
+    (generatedGenerationBijection inputs)) ->
+  let rho = currentNameBijection (endpointRenaming inputs)
+      closedL = deleteAllClosingEpisodesSpike nameEq keyEq protocol left
+        (MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol left
+          alignedL disciplineL wf empty quietL noFailureL totalL independentL))
+      closedR = deleteAllClosingEpisodesSpike nameEq keyEq protocol right
+        (MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol right
+          alignedR disciplineR wf empty quietR noFailureR totalR independentR))
+  in (L3R64MappedProjectedCut rho (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR),
+      SystemEquivalentByRenaming name key world error value nameEq keyEq rho (reducedFinal closedL) (reducedFinal closedR),
+      NativeReductionPruning name key world error value nameEq keyEq finalL (reducedFinal closedL) (cumulativeEndpoint closedL),
+      NativeReductionPruning name key world error value nameEq keyEq finalR (reducedFinal closedR) (cumulativeEndpoint closedR))
+nativeTheorem73Part2PrunedPaired {name} {key} {world} {error} {value} nameEq keyEq protocol {finalL} {finalR}
+    left right alignedL alignedR disciplineL disciplineR wf empty quietL quietR noFailureL noFailureR
+    totalL totalR independentL independentR inputs uniqueL uniqueR paired =
+  (exact,
+   nativeObserveThroughFrames inputs episodes
+     (nativeReductionFrame nameEq keyEq protocol left premisesL closedL uniqueL)
+     (nativeReductionFrame nameEq keyEq protocol right premisesR closedR uniqueR)
+     (MkSystemState (worldState finalL) (prunedRegistry (reductionPruned pruningL)))
+     (MkSystemState (worldState finalR) (prunedRegistry (reductionPruned pruningR)))
+     (nativeBridgeToPruning (cumulativeEndpoint closedL) pruningL)
+     (nativeBridgeToPruning (cumulativeEndpoint closedR) pruningR) exact,
+   pruningL, pruningR)
+  where
+    0 premisesL : CanonicalizationPremises name key world error value protocol nameEq keyEq left
+    premisesL = MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol left
+      alignedL disciplineL wf empty quietL noFailureL totalL independentL)
+
+    0 premisesR : CanonicalizationPremises name key world error value protocol nameEq keyEq right
+    premisesR = MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol right
+      alignedR disciplineR wf empty quietR noFailureR totalR independentR)
+
+    0 closedL : ClosingFreeReduction name key world error value protocol nameEq keyEq left
+    closedL = deleteAllClosingEpisodesSpike nameEq keyEq protocol left premisesL
+
+    0 closedR : ClosingFreeReduction name key world error value protocol nameEq keyEq right
+    closedR = deleteAllClosingEpisodesSpike nameEq keyEq protocol right premisesR
+
+    0 pruningL : NativeReductionPruning name key world error value nameEq keyEq finalL (reducedFinal closedL) (cumulativeEndpoint closedL)
+    pruningL = nativeReductionPruning nameEq keyEq protocol left premisesL closedL
+
+    0 pruningR : NativeReductionPruning name key world error value nameEq keyEq finalR (reducedFinal closedR) (cumulativeEndpoint closedR)
+    pruningR = nativeReductionPruning nameEq keyEq protocol right premisesR closedR
+
+    0 episodes : NativeEpisodeInputs protocol inputs
+    episodes = MkNativeEpisodeInputs (chainReplayCapital premisesL) (chainReplayCapital premisesR) uniqueL uniqueR paired
+
+    0 exact : L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
+      (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR)
+    exact = nativeOriginalProjectedCut inputs episodes
+
+||| The strict-A9 specialization retains the original reached-endpoint API.
 export
 0 nativeTheorem73Part2Pruned :
   {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -316,45 +394,11 @@ export
       SystemEquivalentByRenaming name key world error value nameEq keyEq rho (reducedFinal closedL) (reducedFinal closedR),
       NativeReductionPruning name key world error value nameEq keyEq finalL (reducedFinal closedL) (cumulativeEndpoint closedL),
       NativeReductionPruning name key world error value nameEq keyEq finalR (reducedFinal closedR) (cumulativeEndpoint closedR))
-nativeTheorem73Part2Pruned {name} {key} {world} {error} {value} nameEq keyEq protocol {finalL} {finalR}
-    left right alignedL alignedR disciplineL disciplineR wf empty quietL quietR noFailureL noFailureR
-    totalL totalR independentL independentR inputs uniqueL uniqueR matched =
-  (exact,
-   nativeObserveThroughFrames inputs episodes
-     (nativeReductionFrame nameEq keyEq protocol left premisesL closedL uniqueL)
-     (nativeReductionFrame nameEq keyEq protocol right premisesR closedR uniqueR)
-     (MkSystemState (worldState finalL) (prunedRegistry (reductionPruned pruningL)))
-     (MkSystemState (worldState finalR) (prunedRegistry (reductionPruned pruningR)))
-     (nativeBridgeToPruning (cumulativeEndpoint closedL) pruningL)
-     (nativeBridgeToPruning (cumulativeEndpoint closedR) pruningR) exact,
-   pruningL, pruningR)
-  where
-    0 premisesL : CanonicalizationPremises name key world error value protocol nameEq keyEq left
-    premisesL = MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol left
-      alignedL disciplineL wf empty quietL noFailureL totalL independentL)
-
-    0 premisesR : CanonicalizationPremises name key world error value protocol nameEq keyEq right
-    premisesR = MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol right
-      alignedR disciplineR wf empty quietR noFailureR totalR independentR)
-
-    0 closedL : ClosingFreeReduction name key world error value protocol nameEq keyEq left
-    closedL = deleteAllClosingEpisodesSpike nameEq keyEq protocol left premisesL
-
-    0 closedR : ClosingFreeReduction name key world error value protocol nameEq keyEq right
-    closedR = deleteAllClosingEpisodesSpike nameEq keyEq protocol right premisesR
-
-    0 pruningL : NativeReductionPruning name key world error value nameEq keyEq finalL (reducedFinal closedL) (cumulativeEndpoint closedL)
-    pruningL = nativeReductionPruning nameEq keyEq protocol left premisesL closedL
-
-    0 pruningR : NativeReductionPruning name key world error value nameEq keyEq finalR (reducedFinal closedR) (cumulativeEndpoint closedR)
-    pruningR = nativeReductionPruning nameEq keyEq protocol right premisesR closedR
-
-    0 episodes : NativeEpisodeInputs protocol inputs
-    episodes = MkNativeEpisodeInputs (chainReplayCapital premisesL) (chainReplayCapital premisesR) uniqueL uniqueR matched
-
-    0 exact : L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
-      (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR)
-    exact = nativeOriginalProjectedCut inputs episodes
+nativeTheorem73Part2Pruned nameEq keyEq protocol left right alignedL alignedR disciplineL disciplineR
+    wf empty quietL quietR noFailureL noFailureR totalL totalR independentL independentR inputs uniqueL uniqueR matched =
+  nativeTheorem73Part2PrunedPaired nameEq keyEq protocol left right alignedL alignedR disciplineL disciplineR
+    wf empty quietL quietR noFailureL noFailureR totalL totalR independentL independentR inputs uniqueL uniqueR
+    (generatedOrchestrationForgetOrder matched)
 
 ||| Transport the reduced comparison back to the actual Lemma-57 prunings
 ||| of the originals. The original effect cut supplies the coeffect observation.
@@ -393,9 +437,60 @@ nativeObservePrunedOriginals {name} {key} {world} {error} {value} nameEq keyEq r
 ||| The certificates start at the original registries and prune exactly the
 ||| reduction's current withdrawal lists. At the single accepted Lemma-56
 ||| bijection, ≃ holds on the certified pruned states, and ≈ (ambient and
-||| ordered tables) holds on the originals. No canonical schedule is needed.
+||| ordered tables) holds on the originals. No canonical schedule or order
+||| on the generated-control pairs is needed (lines 2306–2307, 2354–2363).
 export
 0 nativeTheorem73Part2LeafPrunedOriginals :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  (left : Transitions initial finalL) -> (right : Transitions initial finalR) ->
+  (0 alignedL : AlignedTransitions name key world error value nameEq keyEq left) ->
+  (0 alignedR : AlignedTransitions name key world error value nameEq keyEq right) ->
+  (0 disciplineL : RegistrationDiscipline protocol nameEq left) ->
+  (0 disciplineR : RegistrationDiscipline protocol nameEq right) ->
+  (0 wf : registryWellFormed @{nameEq} @{keyEq} initial = True) ->
+  (0 empty : bindings (registry initial) = []) ->
+  (0 quietL : quiet @{nameEq} @{keyEq} finalL = True) ->
+  (0 quietR : quiet @{nameEq} @{keyEq} finalR = True) ->
+  (0 noFailureL : noFailedFibers finalL = True) ->
+  (0 noFailureR : noFailedFibers finalR = True) ->
+  (0 totalL : TraceComponentsTotal nameEq keyEq left) ->
+  (0 totalR : TraceComponentsTotal nameEq keyEq right) ->
+  (0 independentL : TraceIndependent name key world error value keyEq left) ->
+  (0 independentR : TraceIndependent name key world error value keyEq right) ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  (0 uniqueL : UniqueRawNameInsertions name key world error value nameEq keyEq left) ->
+  (0 uniqueR : UniqueRawNameInsertions name key world error value nameEq keyEq right) ->
+  (0 paired : GeneratedOrchestrationPaired name key world error value nameEq left right
+    (generatedGenerationBijection inputs)) ->
+  let rho = currentNameBijection (endpointRenaming inputs)
+      withdrawnL = endpointWithdrawnNames (cumulativeEndpoint (deleteAllClosingEpisodesSpike nameEq keyEq protocol left
+        (MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol left
+          alignedL disciplineL wf empty quietL noFailureL totalL independentL))))
+      withdrawnR = endpointWithdrawnNames (cumulativeEndpoint (deleteAllClosingEpisodesSpike nameEq keyEq protocol right
+        (MkCanonicalizationPremises (nativeReplayFromTrace nameEq keyEq protocol right
+          alignedR disciplineR wf empty quietR noFailureR totalR independentR))))
+  in (pruningL : PrunedRegistry name key world error value nameEq withdrawnL withdrawnL (registry finalL) **
+      pruningR : PrunedRegistry name key world error value nameEq withdrawnR withdrawnR (registry finalR) **
+      (SystemEquivalentByRenaming name key world error value nameEq keyEq rho
+        (MkSystemState (worldState finalL) (prunedRegistry pruningL))
+        (MkSystemState (worldState finalR) (prunedRegistry pruningR)),
+       L3R64MappedProjectedCut rho (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR)))
+nativeTheorem73Part2LeafPrunedOriginals nameEq keyEq protocol
+    left right alignedL alignedR disciplineL disciplineR wf empty quietL quietR noFailureL noFailureR
+    totalL totalR independentL independentR inputs uniqueL uniqueR paired =
+  case nativeTheorem73Part2PrunedPaired nameEq keyEq protocol left right alignedL alignedR disciplineL disciplineR
+    wf empty quietL quietR noFailureL noFailureR totalL totalR independentL independentR inputs uniqueL uniqueR paired of
+    (exact, reduced, pruningL, pruningR) =>
+      (reductionPruned pruningL ** reductionPruned pruningR **
+        (nativeObservePrunedOriginals nameEq keyEq (currentNameBijection (endpointRenaming inputs))
+          _ _ pruningL pruningR reduced exact, exact))
+
+||| The original strict-A9 theorem is a specialization at the same map.
+export
+0 nativeTheorem73Part2LeafPrunedOriginalsStrict :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) ->
   (protocol : RegistrationProtocol key value world error) ->
@@ -433,12 +528,9 @@ export
         (MkSystemState (worldState finalL) (prunedRegistry pruningL))
         (MkSystemState (worldState finalR) (prunedRegistry pruningR)),
        L3R64MappedProjectedCut rho (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR)))
-nativeTheorem73Part2LeafPrunedOriginals nameEq keyEq protocol
+nativeTheorem73Part2LeafPrunedOriginalsStrict nameEq keyEq protocol
     left right alignedL alignedR disciplineL disciplineR wf empty quietL quietR noFailureL noFailureR
     totalL totalR independentL independentR inputs uniqueL uniqueR matched =
-  case nativeTheorem73Part2Pruned nameEq keyEq protocol left right alignedL alignedR disciplineL disciplineR
-    wf empty quietL quietR noFailureL noFailureR totalL totalR independentL independentR inputs uniqueL uniqueR matched of
-    (exact, reduced, pruningL, pruningR) =>
-      (reductionPruned pruningL ** reductionPruned pruningR **
-        (nativeObservePrunedOriginals nameEq keyEq (currentNameBijection (endpointRenaming inputs))
-          _ _ pruningL pruningR reduced exact, exact))
+  nativeTheorem73Part2LeafPrunedOriginals nameEq keyEq protocol left right alignedL alignedR disciplineL disciplineR
+    wf empty quietL quietR noFailureL noFailureR totalL totalR independentL independentR inputs uniqueL uniqueR
+    (generatedOrchestrationForgetOrder matched)

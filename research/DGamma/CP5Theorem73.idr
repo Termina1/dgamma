@@ -69,4 +69,4 @@ export
         (MkSystemState (worldState gammaTL) (prunedRegistry pruningL))
         (MkSystemState (worldState gammaTR) (prunedRegistry pruningR)),
        L3R64MappedProjectedCut chi (projectEffectState @{nameEq} gammaTL) (projectEffectState @{nameEq} gammaTR)))
-theorem73Confluence = CP5NativeConfluence.nativeTheorem73Part2LeafPrunedOriginals
+theorem73Confluence = CP5NativeConfluence.nativeTheorem73Part2LeafPrunedOriginalsStrict
