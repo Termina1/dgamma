@@ -68,13 +68,13 @@ splitHead {name} {key} {world} {error} {value} ne site live cut action = inspect
     inspect (LLeave _) = Left Refl
     inspect (LUnload _) = Left Refl
 
-private
+public export
 data ByOrdinal : {a : Type} -> (at : a -> Nat) -> (floor : Nat) -> List a -> Type where
   NoOrdinals : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> ByOrdinal at floor []
   NextOrdinal : {a : Type} -> {at : a -> Nat} -> {floor : Nat} -> {head : a} -> {tail : List a} ->
     LTE floor (at head) -> ByOrdinal at (S (at head)) tail -> ByOrdinal at floor (head :: tail)
 
-private
+export
 0 weakenFloor : {a : Type} -> {at : a -> Nat} -> {floor, higher : Nat} -> {rows : List a} ->
   LTE floor higher -> ByOrdinal at higher rows -> ByOrdinal at floor rows
 weakenFloor _ NoOrdinals = NoOrdinals
@@ -86,7 +86,7 @@ private
 ordinalBound (NextOrdinal here _) Here = here
 ordinalBound (NextOrdinal here rest) (There later) = transitive (lteSuccRight here) (ordinalBound rest later)
 
-private
+export
 0 scannedOrdinals : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (site : Nat) -> (live : GenerationEnvironment name) ->
   {first, end : SystemState name key value world error} -> (tape : Transitions first end) ->
@@ -126,7 +126,7 @@ afterHeadInTail _ (There there) = there
 
 ||| An increasing bilateral occurrence match must match by projection
 ||| position. No equality on rows (or proof irrelevance of locations) is used.
-private
+export
 0 orderedPairing : {a, b : Type} -> {atL : a -> Nat} -> {atR : b -> Nat} ->
   {xs : List a} -> {ys : List b} -> {floorL, floorR : Nat} ->
   (peer : a -> b -> Type) ->
