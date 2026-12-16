@@ -194,7 +194,7 @@ stripContained selected (head :: tail) member with (decEq selected head)
   stripContained selected (head :: tail) Here | No _ = Here
   stripContained selected (head :: tail) (There next) | No _ = There (stripContained selected tail next)
 
-private
+export
 0 remainingDistinct : (selected : Nat) -> (pool : List Nat) -> Not (Elem selected (stripVertex selected pool))
 remainingDistinct selected [] member = absurd member
 remainingDistinct selected (head :: tail) member with (decEq selected head)
@@ -212,7 +212,7 @@ keepOther selected (head :: tail) distinct (There later) with (decEq selected he
   keepOther selected (head :: tail) distinct (There later) | Yes _ = keepOther selected tail distinct later
   keepOther selected (head :: tail) distinct (There later) | No _ = There (keepOther selected tail distinct later)
 
-private
+export
 0 stripSameVertices : (selected : Nat) -> (left, right : List Nat) -> SameVertices left right ->
   SameVertices (stripVertex selected left) (stripVertex selected right)
 stripSameVertices selected left right same node = (\member => keepOther selected right (distinct left member)
@@ -341,7 +341,7 @@ data GuardRoute : (edge : Nat -> Nat -> Bool) -> List Nat -> List Nat -> Type wh
   GuardRouteThen : {edge : Nat -> Nat -> Bool} -> {xs, ys, zs : List Nat} ->
     GuardRoute edge xs ys -> GuardRoute edge ys zs -> GuardRoute edge xs zs
 
-private
+export
 0 stripMissing : (selected : Nat) -> (pool : List Nat) -> Not (Elem selected pool) -> stripVertex selected pool = pool
 stripMissing selected [] absent = Refl
 stripMissing selected (head :: tail) absent with (decEq selected head)
