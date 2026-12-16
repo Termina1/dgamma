@@ -74,6 +74,22 @@ public export
   (singletonEff providerTick providerSlot installStage) (singletonEff providerTick clientSlot (idleStage Nothing))
 paperHeadExact = exactSingletons providerTick providerSlot clientSlot HeadTail installStage (idleStage Nothing)
 
+||| Both effects are witnessed effects, not just arbitrary total pairs of
+||| functions. The supplier restores its saved row and toggles ambient back.
+public export
+supplierEffect : {frame : Type} -> EffStar (FullGamma ToyRuntime frame Shape)
+supplierEffect = MkEffStar (singletonEff providerTick providerSlot installStage)
+  (singletonRecovers providerTick providerSlot installStage recoverWorld (\_ => Refl))
+  where
+    0 recoverWorld : (w : ToyRuntime) -> providerTick (providerTick w) = w
+    recoverWorld (MkToyRuntime False c) = Refl
+    recoverWorld (MkToyRuntime True c) = Refl
+
+public export
+clientEffect : {frame : Type} -> EffStar (FullGamma ToyRuntime frame Shape)
+clientEffect = MkEffStar (singletonEff providerTick clientSlot (idleStage Nothing))
+  (singletonRecovers providerTick clientSlot (idleStage Nothing) (\_ => Refl) (\_ => Refl))
+
 public export
 NativeState : Type
 NativeState = SystemState Nat ToyKey ToyValue ToyRuntime String
@@ -246,3 +262,14 @@ noNativeIndependence laws = reject (iteratorYieldsStable laws 1 0 (\case Refl im
     reject IteratorOutcomesUndefined impossible
     reject (IteratorFailuresAgree _) impossible
     reject (IteratorSuccessfulYieldsAgree _ _) impossible
+
+||| Specialization of the proposed bridge to the actual tape, with exact
+||| callback realization and the literal Def. 19 premise made explicit.
+public export
+0 exactAdmissionRefuted :
+  (NativeProgramModel providerTick (componentProgram supplier) [installStage] ->
+   NativeProgramModel providerTick (componentProgram client) clientProgram ->
+   Independent (runEff (supplierEffect {frame = Registry Nat ToyKey ToyValue ToyRuntime String}))
+     (runEff (clientEffect {frame = Registry Nat ToyKey ToyValue ToyRuntime String})) ->
+   TraceIndependent Nat ToyKey ToyRuntime String ToyValue keys counterTape) -> Void
+exactAdmissionRefuted bridge = noNativeIndependence (bridge supplierIsModelled clientIsModelled paperHeadExact)

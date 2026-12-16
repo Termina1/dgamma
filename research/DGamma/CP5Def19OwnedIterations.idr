@@ -218,6 +218,23 @@ singletonEff tick slot stage origin =
   (applyMotion tick slot (forward stage) origin,
    applyMotion tick slot (inverse stage (getRow slot (owned origin))))
 
+0 restoreRow : (slot : Slot row rows) -> (f : row -> row) -> (undo : row -> row -> row) ->
+  ((old : row) -> undo old (f old) = old) -> (r : Rows rows) ->
+  editRow slot (undo (getRow slot r)) (editRow slot f r) = r
+restoreRow AtHead f undo law (AddRow head tail) = cong (\own => AddRow own tail) (law head)
+restoreRow (AtTail slot) f undo law (AddRow head tail) =
+  cong (AddRow head) (restoreRow slot f undo law tail)
+
+||| When its two local halves recover, the same full-state effect is also
+||| witnessed exactly, including all of the owned rows and the frame.
+public export
+0 singletonRecovers : (tick : world -> world) -> (slot : Slot row rows) -> (step : OwnedIteration row) ->
+  ((w : world) -> power (inversePower step) tick (power (forwardPower step) tick w) = w) ->
+  ((r : row) -> inverseRow step r (forwardRow step r) = r) ->
+  (s : FullGamma world frame rows) -> snd (singletonEff tick slot step s) (fst (singletonEff tick slot step s)) = s
+singletonRecovers tick slot step undoWorld undoRow (FullState w rs frame) = cong2 (\a, b => FullState a b frame)
+  (undoWorld w) (restoreRow slot (forwardRow step) (inverseRow step) undoRow rs)
+
 wordFor : (tick : world -> world) -> (slot : Slot row rows) -> (stage : OwnedIteration row) ->
   Transformation (FullGamma world frame rows) (singletonEff tick slot stage) ->
   OwnedWord {world} {frame} slot [stage]
