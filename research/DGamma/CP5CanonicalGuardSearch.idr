@@ -179,7 +179,7 @@ data WordCheckSearch : (rank : Nat -> Nat) -> (valid : List Nat -> Type) ->
   FoundLeastWord : {rank : Nat -> Nat} -> {valid : List Nat -> Type} -> {check : (ids : List Nat) -> Maybe (valid ids)} ->
     {attempts : List (List Nat)} -> LeastCheckedWord rank valid check attempts -> WordCheckSearch rank valid check attempts
 
-private
+export
 0 leastChecked : (rank : Nat -> Nat) -> (valid : List Nat -> Type) -> (check : (ids : List Nat) -> Maybe (valid ids)) ->
   (attempts : List (List Nat)) -> WordCheckSearch rank valid check attempts
 leastChecked rank valid check [] = NoCheckedWord (\_, member, _ => void (uninhabited member))
@@ -672,3 +672,46 @@ export
 leastCheckedIDsUnique left right = lexUnique
   (preferredAmongChecked left (selectedWord right) (enumerated right) (actuallyChecked right))
   (preferredAmongChecked right (selectedWord left) (enumerated left) (actuallyChecked left))
+
+||| Native feasibility after forgetting the physical occurrence IDs. Its
+||| action word and the corresponding finite catalogue are the only native
+||| inputs; the abstract chronology check is kept separate.
+public export
+0 projectedNativeCheck : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (actions : List (Action name key value world error)) -> WordCatalogEntries protocol actions -> Bool
+projectedNativeCheck ne ke protocol initial empty actions catalog = case checkCanonicalWord ne ke initial actions of
+  Nothing => False
+  Just native => case decEq (quiet @{ne} @{ke} (certifiedFinal (wordExecution native))) True of
+    No _ => False
+    Yes _ => case decEq (noFailedFibers (certifiedFinal (wordExecution native))) True of
+      No _ => False
+      Yes _ => case decEq (cursorWordSafe (wordEvidence native)) True of
+        No _ => False
+        Yes _ => isJust (checkWordDiscipline protocol (wordEvidence native) empty catalog)
+
+||| The actual verifier has no remaining dependence on physical IDs after
+||| reading the fixed inputs. This is a factoring equation for the complete
+||| native check, not a purported equivalence of two arbitrary checkers.
+export
+0 licensedCheckProjects : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (edge : Nat -> Nat -> Bool) -> (label : Nat -> Action name key value world error) ->
+  (permits : (id : Nat) -> ActionCatalogEntries protocol (label id)) -> (ids : List Nat) ->
+  isJust (checkLicensedGuardCandidate ne ke protocol initial empty edge label permits ids) =
+  (isJust (checkChronology edge ids) && projectedNativeCheck ne ke protocol initial empty (map label ids) (readWordCatalog {protocol} label permits ids))
+licensedCheckProjects ne ke protocol initial empty edge label permits ids with (checkChronology edge ids)
+  licensedCheckProjects ne ke protocol initial empty edge label permits ids | Nothing = Refl
+  licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo with (checkCanonicalWord ne ke initial (map label ids))
+    licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Nothing = Refl
+    licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native with (decEq (quiet @{ne} @{ke} (certifiedFinal (wordExecution native))) True)
+      licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native | No _ = Refl
+      licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native | Yes silent with (decEq (noFailedFibers (certifiedFinal (wordExecution native))) True)
+        licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native | Yes silent | No _ = Refl
+        licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native | Yes silent | Yes good with (decEq (cursorWordSafe (wordEvidence native)) True)
+          licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native | Yes silent | Yes good | No _ = Refl
+          licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native | Yes silent | Yes good | Yes safe with (checkWordDiscipline protocol (wordEvidence native) empty (readWordCatalog {protocol} label permits ids))
+            licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native | Yes silent | Yes good | Yes safe | Nothing = Refl
+            licensedCheckProjects ne ke protocol initial empty edge label permits ids | Just topo | Just native | Yes silent | Yes good | Yes safe | Just license = Refl

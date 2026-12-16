@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalCatalogueTagSet
 import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalGuardLinearization
 
@@ -85,9 +86,65 @@ readPermitsCong {protocol} label [] permit actual same = Refl
 readPermitsCong {protocol} label (id :: tail) permit actual same = cong2 (,) (same id Here)
   (readPermitsCong {protocol} label tail permit actual (\other, later => same other (There later)))
 
-||| The complete source decoding provides the common alphabet with a
-||| finite catalogue of exact native permits. No equality of the two
-||| originals' current cursor positions, or external catalogue law, is used.
+private
+0 mergeActionCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (action : Action name key value world error) ->
+  ActionCatalogEntries protocol action -> ActionCatalogEntries protocol action -> ActionCatalogEntries protocol action
+mergeActionCatalog (OInsert _ (ChildOf _) _) native paired = canonicalEntries (canonicalCatalogue (native ++ paired))
+mergeActionCatalog (OInsert _ Root _) _ _ = ()
+mergeActionCatalog (ORetire _) _ _ = ()
+mergeActionCatalog (ORemove _) _ _ = ()
+mergeActionCatalog (LBegin _) _ _ = ()
+mergeActionCatalog (LAdvance _) _ _ = ()
+mergeActionCatalog (LDivert _) _ _ = ()
+mergeActionCatalog (LLeave _) _ _ = ()
+mergeActionCatalog (LUnload _) _ _ = ()
+
+private
+0 mergeWordCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> (actions : List (Action name key value world error)) ->
+  WordCatalogEntries protocol actions -> WordCatalogEntries protocol actions -> WordCatalogEntries protocol actions
+mergeWordCatalog [] _ _ = ()
+mergeWordCatalog {protocol} (action :: rest) (native, laterNative) (paired, laterPaired) =
+  (mergeActionCatalog {protocol} action native paired, mergeWordCatalog {protocol} rest laterNative laterPaired)
+
+private
+0 keepNativeTag : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {ne : DecEq name} -> {cut : SystemState name key value world error} ->
+  (action : Action name key value world error) -> (native, paired : ActionCatalogEntries protocol action) ->
+  (license : RegistrationStepProvenance protocol ne action cut) -> ActualTagApproved protocol ne action {cut} native license ->
+  ActualTagApproved protocol ne action {cut} (mergeActionCatalog {protocol} action native paired) license
+keepNativeTag (OInsert _ (ChildOf _) _) native paired license approved =
+  fst (sameTags (canonicalCatalogue (native ++ paired)) (yieldTag license)) (addMember native paired approved)
+  where
+    0 addMember : {row : Type} -> (xs, ys : List row) -> {tagAt : row -> Nat} -> {tag : Nat} ->
+      Elem tag (map tagAt xs) -> Elem tag (map tagAt (xs ++ ys))
+    addMember (_ :: _) ys Here = Here
+    addMember (_ :: rest) ys (There later) = There (addMember rest ys later)
+keepNativeTag (OInsert _ Root _) _ _ _ _ = ()
+keepNativeTag (ORetire _) _ _ _ _ = ()
+keepNativeTag (ORemove _) _ _ _ _ = ()
+keepNativeTag (LBegin _) _ _ _ _ = ()
+keepNativeTag (LAdvance _) _ _ _ _ = ()
+keepNativeTag (LDivert _) _ _ _ _ = ()
+keepNativeTag (LLeave _) _ _ _ _ = ()
+keepNativeTag (LUnload _) _ _ _ _ = ()
+
+private
+0 mergeKeepsApproval : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {protocol : RegistrationProtocol key value world error} -> {ne : DecEq name} -> {ke : DecEq key} ->
+  {initial, final : SystemState name key value world error} -> {actions : List (Action name key value world error)} ->
+  {trace : Transitions initial final} -> (word : CanonicalWord ne ke actions trace) ->
+  (native, paired : WordCatalogEntries protocol actions) -> WordTagsApproved protocol word native ->
+  WordTagsApproved protocol word (mergeWordCatalog {protocol} actions native paired)
+mergeKeepsApproval WordEnd _ _ _ = ()
+mergeKeepsApproval {protocol} {ne} {initial} (WordStep action tag checked tape later) (native, ns) (paired, ps)
+    (license ** (approved, rest)) = (license ** (keepNativeTag {protocol} {ne} {cut = initial} action native paired license approved,
+      mergeKeepsApproval later ns ps rest))
+
+||| The decoded native witness supplies its actual licenses, but does not
+||| discard the other source's authenticated permits at in-bounds slots.
+||| A `Nothing` from retiming must not be caused by reference-only annotation.
 export
 0 catalogueForDecodedNativeWord : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
@@ -105,14 +162,19 @@ catalogueForDecodedNativeWord {name} {key} {world} {error} {value} ne ke protoco
     0 certify : (native : WordCatalogEntries protocol (map (slotLabel first rest) ids)) -> WordTagsApproved protocol word native ->
       (catalogue : WordCatalogEntries protocol (map slotAction (first :: rest)) **
         WordTagsApproved protocol word (readWordCatalog {protocol} (slotLabel first rest) (catalogueAtID protocol first rest catalogue) ids))
-    certify native approved = (table ** replace {p = WordTagsApproved protocol word} (sym exact) approved)
+    certify native approved = (table ** replace {p = WordTagsApproved protocol word} (sym exact)
+      (mergeKeepsApproval word native paired approved))
       where
+        0 paired : WordCatalogEntries protocol (map (slotLabel first rest) ids)
+        paired = readWordCatalog (slotLabel first rest) (catalogueAtID protocol first rest fallback) ids
+        0 merged : WordCatalogEntries protocol (map (slotLabel first rest) ids)
+        merged = mergeWordCatalog {protocol} (map (slotLabel first rest) ids) native paired
         0 permits : (id : Nat) -> ActionCatalogEntries protocol (slotLabel first rest id)
-        permits = permitFromDecodedWord {protocol} (slotLabel first rest) ids native (catalogueAtID protocol first rest fallback)
+        permits = permitFromDecodedWord {protocol} (slotLabel first rest) ids merged (catalogueAtID protocol first rest fallback)
         0 table : WordCatalogEntries protocol (map slotAction (first :: rest))
         table = catalogueFromPermits protocol first rest permits
-        0 exact : readWordCatalog {protocol} (slotLabel first rest) (catalogueAtID protocol first rest table) ids = native
+        0 exact : readWordCatalog {protocol} (slotLabel first rest) (catalogueAtID protocol first rest table) ids = merged
         exact = trans (readPermitsCong {protocol} (slotLabel first rest) ids (catalogueAtID protocol first rest table) permits
           (\id, member => readCatalogueFromPermits protocol first rest permits id (snd (reordersSameVertices reorders id) member)))
           (decodedWordCatalogueExact {protocol} (slotLabel first rest) ids
-            (reordersUnique reorders (numberSlotsDistinct 0 (length (first :: rest)))) native (catalogueAtID protocol first rest fallback))
+            (reordersUnique reorders (numberSlotsDistinct 0 (length (first :: rest)))) merged (catalogueAtID protocol first rest fallback))

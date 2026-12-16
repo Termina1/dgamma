@@ -451,15 +451,17 @@ episodesCatalog protocol {inputs} (actor :: tail) physical position =
 ||| real registration disciplines. The scanner decides *which birth* has a
 ||| permit; the candidate's actual Reloading cursor decides *when* to use it.
 export
-0 commonGuardCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+0 commonGuardCatalogFromBirths : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, endL, endR : SystemState name key value world error} ->
   {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
-  (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
+  (roster : CommonGuardRoster inputs) ->
+  ((event : RegistrationEvent name key world error value) -> Elem event (rightChronology (retainedBirthChronologies (orchestrationSlots roster))) ->
+    List (CatalogEntry protocol (eventComponent event))) ->
   WordCatalogEntries protocol (map slotAction (commonGuardSlots ne roster))
-commonGuardCatalog {name} {key} {world} {error} {value} ne {protocol} {right} {inputs} (MkCommonGuardRoster orchestration activation) capital =
+commonGuardCatalogFromBirths {name} {key} {world} {error} {value} ne {protocol} {right} {inputs} (MkCommonGuardRoster orchestration activation) permits =
   build (rightChronology (retainedBirthChronologies orchestration)) (orderedSupportNames (rosterSupportOrder activation))
-    (rosterActivation activation) (matchedCatalogEntries capital orchestration)
+    (rosterActivation activation) permits
   where
     0 rightSupport : List name -> List name
     rightSupport = map (renameForward (currentNameBijection (endpointRenaming inputs)))
@@ -484,6 +486,15 @@ commonGuardCatalog {name} {key} {world} {error} {value} ne {protocol} {right} {i
         (controlCatalog protocol ne births (rightSupport support) (controlRows births))
         (entriesAppend (map (birthEntry ne (rightSupport support)) births) (collectActivations support physical 0)
           (generatedBirthCatalog protocol ne (rightSupport support) births native) (episodesCatalog protocol support physical 0)))
+
+export
+0 commonGuardCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} -> {inputs : SameOrchestrationModuloGenerated ne ke left right} ->
+  (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
+  WordCatalogEntries protocol (map slotAction (commonGuardSlots ne roster))
+commonGuardCatalog ne roster capital = commonGuardCatalogFromBirths ne roster (matchedCatalogEntries capital (orchestrationSlots roster))
 
 public export
 0 readSlotCatalog : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -536,7 +547,8 @@ record SelectedFromGuardSlots (name, key, world, error : Type) (value : key -> T
   (rest : List (GuardSlot name key world error value)) (0 empty : bindings (registry initial) = [])
   (0 catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))) where
   constructor MkSelectedFromGuardSlots
-  0 selectedFromSlots : LeastCheckedWord (slotPriority (first :: rest))
+  {0 selectedRanking : Nat -> Nat}
+  0 selectedFromSlots : LeastCheckedWord selectedRanking
     (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
     (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
       (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest))))
@@ -563,7 +575,27 @@ data CommonCheckedWord : {name, key, world, error : Type} -> {value : key -> Typ
     CommonCheckedWord ne ke protocol initial (first :: rest)
 
 ||| Attach exact root order and the full set of generated control IDs to a
-||| least verified word over the complete occurrence domain.
+||| least verified word over the complete physical occurrence domain, with
+||| its separately supplied semantic priority.
+public export
+0 selectedSlotWordWithRanking : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> (0 empty : bindings (registry initial) = []) ->
+  (first : GuardSlot name key world error value) -> (rest : List (GuardSlot name key world error value)) ->
+  (catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))) -> (rank : Nat -> Nat) ->
+  LeastCheckedWord rank
+    (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
+    (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
+      (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest)))) ->
+  CommonCheckedWord ne ke protocol initial (first :: rest)
+selectedSlotWordWithRanking ne ke protocol initial empty first rest catalogue rank best = CommonNonemptyWord (MkSelectedFromGuardSlots {selectedRanking = rank} best
+  (preservesInputChain ne (first :: rest) (selectedWord best)
+    (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
+    (chosenChronology (nativeGuardWord (selectedWitness best))))
+  (filterSameVertices (inInputChain A9Chain (first :: rest)) (numberSlots 0 (length (first :: rest))) (selectedWord best)
+    (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best)))))
+
+||| Compatibility for callers using the forensic reference roster priority.
 export
 0 selectedSlotWord : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
@@ -575,12 +607,8 @@ export
     (checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
       (catalogueAtID protocol first rest catalogue)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest)))) ->
   CommonCheckedWord ne ke protocol initial (first :: rest)
-selectedSlotWord ne ke protocol initial empty first rest catalogue best = CommonNonemptyWord (MkSelectedFromGuardSlots best
-  (preservesInputChain ne (first :: rest) (selectedWord best)
-    (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best))
-    (chosenChronology (nativeGuardWord (selectedWitness best))))
-  (filterSameVertices (inInputChain A9Chain (first :: rest)) (numberSlots 0 (length (first :: rest))) (selectedWord best)
-    (reordersSameVertices (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best)))))
+selectedSlotWord ne ke protocol initial empty first rest catalogue =
+  selectedSlotWordWithRanking ne ke protocol initial empty first rest catalogue (slotPriority (first :: rest))
 
 private
 0 selectFromSlots : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -990,7 +1018,7 @@ export
   {0 catalogue : WordCatalogEntries protocol (map slotAction (first :: rest))} ->
   (selected : SelectedFromGuardSlots name key world error value ne ke protocol initial first rest empty catalogue) ->
   (other : List Nat) -> Reorders (numberSlots 0 (length (first :: rest))) other ->
-  LexPriority (slotPriority (first :: rest)) other (selectedWord (selectedFromSlots selected)) ->
+  LexPriority (selectedRanking selected) other (selectedWord (selectedFromSlots selected)) ->
   Not (other = selectedWord (selectedFromSlots selected)) ->
   checkLicensedGuardCandidate ne ke protocol initial empty (guardRosterEdge ne (first :: rest)) (slotLabel first rest)
     (catalogueAtID protocol first rest catalogue) other = Nothing

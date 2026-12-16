@@ -5,6 +5,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalBilateralCatalogue
 import DGamma.CP5CanonicalCatalogueDecode
 import DGamma.CP5CanonicalDecodeReduced
 import DGamma.CP5CanonicalDecodedChronology
@@ -14,6 +15,17 @@ import DGamma.CP5CanonicalGuardSearch
 import DGamma.CP5CanonicalOccurrenceCapital
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalSelectedMetadata
+import DGamma.CP5CanonicalSelectedFreshness
+import DGamma.CP5O19SanctionedOpeningGuardSpike
+import DGamma.CP5UniqueRawNameDeletion
+import Data.Nat
+import DGamma.CP5CanonicalStableBirth
+import DGamma.CP5CanonicalStableChoice
+import DGamma.CP5CanonicalStableKeyOrder
+import DGamma.CP5CanonicalStableSlots
+import DGamma.CP5CanonicalStableSlotsExact
+import DGamma.CP5CanonicalRetainedInputs
+import DGamma.CP5O20ChronologyPairingSpike
 import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5ConfluenceLocalDiamondSpike
 import DGamma.CP5GeneratedOrchestrationPaired
@@ -67,6 +79,44 @@ record NativeCommonCandidate {name, key, world, error : Type} {value : key -> Ty
   0 checkedSelection : CommonCheckedWord ne ke protocol initial slots
   0 selectedCapital : ReplayInvariantBundle name key world error value protocol ne ke (certifiedTrace (checkedCommonExecution checkedSelection))
   0 selectedClosingFree : NoClosingEpisodes name key world error value ne ke (certifiedTrace (checkedCommonExecution checkedSelection))
+
+public export
+0 checkedSelectionIDs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} ->
+  CommonCheckedWord ne ke protocol initial slots -> List Nat
+checkedSelectionIDs (CommonEmptyWord _ _) = []
+checkedSelectionIDs (CommonNonemptyWord found) = selectedWord (selectedFromSlots found)
+
+public export
+0 checkedSelectionRanking : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} ->
+  CommonCheckedWord ne ke protocol initial slots -> Nat -> Nat
+checkedSelectionRanking (CommonEmptyWord _ _) = stableSlotPriority []
+checkedSelectionRanking (CommonNonemptyWord found) = selectedRanking found
+
+||| Native physical readback and stable logical IDs coexist: the former
+||| authenticates the actual cut; the latter names the unique priority
+||| alphabet, with no incidental tie fallback on the admitted domain.
+public export
+record StableNativeCommonCandidate {name, key, world, error : Type} {value : key -> Type}
+  (ne : DecEq name) (ke : DecEq key) (protocol : RegistrationProtocol key value world error)
+  (initial : SystemState name key value world error) (slots : List (GuardSlot name key world error value)) (keys : List (List Nat)) where
+  constructor MkStableNativeCommonCandidate
+  0 stableNativeCandidate : NativeCommonCandidate ne ke protocol initial slots
+  0 semanticSlotCount : length keys = length slots
+  0 semanticSlotsDistinct : UniqueKeys keys
+  0 selectedUsesSemanticPriority : checkedSelectionRanking (checkedSelection stableNativeCandidate) = stableSlotPriority keys
+  0 selectedStableFresh : UniqueRawNameInsertions name key world error value ne ke
+    (certifiedTrace (checkedCommonExecution (checkedSelection stableNativeCandidate)))
+
+public export
+0 selectedStableIDs : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial : SystemState name key value world error} -> {slots : List (GuardSlot name key world error value)} -> {keys : List (List Nat)} ->
+  StableNativeCommonCandidate ne ke protocol initial slots keys -> List Nat
+selectedStableIDs {keys} best = map (stableSlotPriority keys) (checkedSelectionIDs (checkedSelection (stableNativeCandidate best)))
 
 private
 0 noCloseEmpty : {name, key, world, error : Type} -> {value : key -> Type} ->
@@ -163,6 +213,75 @@ checkedEmptyReference WordEnd quietEnd healthyEnd = CommonEmptyWord quietEnd hea
 ||| checked interleavings, not the physical order of that existence witness.
 ||| A9 contributes only its kind/current-generation match, not its order.
 export
+0 normalizeStableReferenceReduction : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> (right : Transitions initial endR) -> (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
+  ClosingFreeReduction name key world error value protocol ne ke right ->
+  StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
+    (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster))
+normalizeStableReferenceReduction {name} {key} {world} {error} {value} ne ke protocol initial {endR} {left} right inputs roster capital reduction =
+  finish (commonGuardSlots ne roster) Refl (decodeReferenceReduction ne ke protocol right inputs roster capital reduction)
+  where
+    0 replay : ReplayInvariantBundle name key world error value protocol ne ke (reducedTrace reduction)
+    replay = chainReplayCapital (reducedPremises reduction)
+
+    0 pairedCatalogue : WordCatalogEntries protocol (map slotAction (commonGuardSlots ne roster))
+    pairedCatalogue = bilateralReductionCatalogue ne roster capital
+      (deleteAllClosingEpisodesSpike ne ke protocol left (MkCanonicalizationPremises (nativeLeftReplay capital))) reduction
+
+    0 finish : (slots : List (GuardSlot name key world error value)) -> (exact : commonGuardSlots ne roster = slots) ->
+      DecodedReferenceWord ne ke slots (reducedTrace reduction) ->
+      StableNativeCommonCandidate ne ke protocol initial slots (commonInputStableKeys ne protocol roster slots)
+    finish [] exact (DecodedNoSlots word) = emptyCandidate
+      (certifyFoundCommon ne ke protocol initial roster capital [] exact
+        (checkedEmptyReference word (replayQuiet replay) (replayNoFailure replay)))
+      where
+        0 emptyCandidate : (candidate : NativeCommonCandidate ne ke protocol initial []) -> StableNativeCommonCandidate ne ke protocol initial [] []
+        emptyCandidate candidate = MkStableNativeCommonCandidate candidate Refl UniqueNil (emptyRank (checkedSelection candidate))
+          (emptyFresh (checkedSelection candidate))
+          where
+            0 emptyRank : (picked : CommonCheckedWord ne ke protocol initial []) -> checkedSelectionRanking picked = stableSlotPriority []
+            emptyRank (CommonEmptyWord _ _) = Refl
+
+            0 emptyFresh : (picked : CommonCheckedWord ne ke protocol initial []) -> UniqueRawNameInsertions name key world error value ne ke
+              (certifiedTrace (checkedCommonExecution picked))
+            emptyFresh (CommonEmptyWord _ _) = MkUniqueRawNameInsertions (\actor, p, q, c, d, first, last => void
+              (succNotLTEzero (o19LocatedOrdinalBound first)))
+    finish (first :: rest) exact (DecodedSlots ids permutation word preserves) =
+      case catalogueForDecodedNativeWord ne ke protocol first rest ids permutation word (replayDiscipline replay)
+          (replace {p = \slots => WordCatalogEntries protocol (map slotAction slots)} exact pairedCatalogue) of
+        (table ** approved) => package table
+          (normalizeLicensedFromSource ne ke protocol (replayInitialEmpty replay) (guardRosterEdge ne (first :: rest))
+            (commonInputStablePriority ne protocol roster (first :: rest)) (slotLabel first rest) (catalogueAtID protocol first rest table)
+            (numberSlots 0 (length (first :: rest))) ids permutation
+            (rightDecodedGuardChronology ne ke protocol roster capital reduction first rest exact ids permutation word preserves)
+            word (replayTotal replay) (replayQuiet replay) (replayNoFailure replay)
+            (closingFreeCursorSafe ne ke protocol word replay (reducedClosingFree reduction)) approved)
+      where
+        0 package : (table : WordCatalogEntries protocol (map slotAction (first :: rest))) ->
+          LeastCheckedWord (commonInputStablePriority ne protocol roster (first :: rest))
+            (LicensedGuardWord name key world error value protocol ne ke initial (guardRosterEdge ne (first :: rest)) (slotLabel first rest))
+            (checkLicensedGuardCandidate ne ke protocol initial (replayInitialEmpty replay) (guardRosterEdge ne (first :: rest))
+              (slotLabel first rest) (catalogueAtID protocol first rest table)) (allOccurrenceOrders (numberSlots 0 (length (first :: rest)))) ->
+          StableNativeCommonCandidate ne ke protocol initial (first :: rest) (commonInputStableKeys ne protocol roster (first :: rest))
+        package table best = MkStableNativeCommonCandidate
+          (certifyFoundCommon ne ke protocol initial roster capital (first :: rest) exact
+            (selectedSlotWordWithRanking ne ke protocol initial (replayInitialEmpty replay) first rest table
+              (commonInputStablePriority ne protocol roster (first :: rest)) best))
+          (stableSlotKeysLength ne protocol endR (rootBirthAnchors 0 right) (rightChronology (retainedBirthChronologies (orchestrationSlots roster)))
+            (transitionCount right) (first :: rest))
+          (decodedStableKeysDistinct ne ke protocol right (rightChronology (retainedBirthChronologies (orchestrationSlots roster)))
+            (rightChronologyScan (retainedBirthChronologies (orchestrationSlots roster))) (MkCanonicalizationPremises (nativeRightReplay capital))
+            (nativeRightUnique capital) reduction first rest ids permutation word) Refl
+          (freshInCheckedOccurrencePermutation (slotLabel first rest) (numberSlots 0 (length (first :: rest))) ids (selectedWord best)
+            (numberSlotsDistinct 0 (length (first :: rest))) permutation
+            (occurrenceEnumerationSound (numberSlots 0 (length (first :: rest))) (enumerated best)) word
+            (wordEvidence (checkedWordRun (nativeGuardWord (selectedWitness best))))
+            (uniqueInsertionsAfterReduction name key world error value ne ke protocol reduction (nativeRightUnique capital)))
+
+export
 0 normalizeReferenceReduction : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
   (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
@@ -170,32 +289,30 @@ export
   (roster : CommonGuardRoster inputs) -> NativeEpisodeInputs protocol inputs ->
   ClosingFreeReduction name key world error value protocol ne ke right ->
   NativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
-normalizeReferenceReduction {name} {key} {world} {error} {value} ne ke protocol initial right inputs roster capital reduction =
-  finish (commonGuardSlots ne roster) Refl (decodeReferenceReduction ne ke protocol right inputs roster capital reduction)
-  where
-    0 replay : ReplayInvariantBundle name key world error value protocol ne ke (reducedTrace reduction)
-    replay = chainReplayCapital (reducedPremises reduction)
-
-    0 finish : (slots : List (GuardSlot name key world error value)) -> (exact : commonGuardSlots ne roster = slots) ->
-      DecodedReferenceWord ne ke slots (reducedTrace reduction) -> NativeCommonCandidate ne ke protocol initial slots
-    finish [] exact (DecodedNoSlots word) = certifyFoundCommon ne ke protocol initial roster capital [] exact
-      (checkedEmptyReference word (replayQuiet replay) (replayNoFailure replay))
-    finish (first :: rest) exact (DecodedSlots ids permutation word preserves) =
-      case catalogueForDecodedNativeWord ne ke protocol first rest ids permutation word (replayDiscipline replay)
-          (replace {p = \slots => WordCatalogEntries protocol (map slotAction slots)} exact (commonGuardCatalog ne roster capital)) of
-        (table ** approved) => certifyFoundCommon ne ke protocol initial roster capital (first :: rest) exact
-          (selectedSlotWord ne ke protocol initial (replayInitialEmpty replay) first rest table
-            (normalizeLicensedFromSource ne ke protocol (replayInitialEmpty replay) (guardRosterEdge ne (first :: rest))
-              (slotPriority (first :: rest)) (slotLabel first rest) (catalogueAtID protocol first rest table)
-              (numberSlots 0 (length (first :: rest))) ids permutation
-              (rightDecodedGuardChronology ne ke protocol roster capital reduction first rest exact ids permutation word preserves)
-              word (replayTotal replay) (replayQuiet replay) (replayNoFailure replay)
-              (closingFreeCursorSafe ne ke protocol word replay (reducedClosingFree reduction)) approved))
+normalizeReferenceReduction ne ke protocol initial right inputs roster capital reduction =
+  stableNativeCandidate (normalizeStableReferenceReduction ne ke protocol initial right inputs roster capital reduction)
 
 ||| Repaired native Part (1) search: compute the Lemma-72 reduction, then
 ||| return one common least guard-checked native tape under order-free A9.
 ||| Agreement with original/reduced endpoints is a separate observation
 ||| theorem; this construction assumes neither it nor existence of a sort.
+export
+0 normalizeNativeStableCandidate : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) -> (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  NativeEpisodeInputs protocol inputs ->
+  (roster : CommonGuardRoster inputs ** StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
+    (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)))
+normalizeNativeStableCandidate ne ke protocol initial left right inputs capital =
+  choose (commonGuardRoster ne ke protocol left right inputs capital)
+  where
+    0 choose : (roster : CommonGuardRoster inputs) ->
+      (shared : CommonGuardRoster inputs ** StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne shared)
+        (commonInputStableKeys ne protocol shared (commonGuardSlots ne shared)))
+    choose roster = (roster ** normalizeStableReferenceReduction ne ke protocol initial right inputs roster capital
+      (deleteAllClosingEpisodesSpike ne ke protocol right (MkCanonicalizationPremises (nativeRightReplay capital))))
+
 export
 0 normalizeNativeCommonCandidate : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
@@ -204,16 +321,28 @@ export
   NativeEpisodeInputs protocol inputs ->
   (roster : CommonGuardRoster inputs ** NativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster))
 normalizeNativeCommonCandidate ne ke protocol initial left right inputs capital =
-  choose (commonGuardRoster ne ke protocol left right inputs capital)
-  where
-    0 choose : (roster : CommonGuardRoster inputs) ->
-      (shared : CommonGuardRoster inputs ** NativeCommonCandidate ne ke protocol initial (commonGuardSlots ne shared))
-    choose roster = (roster ** normalizeReferenceReduction ne ke protocol initial right inputs roster capital
-      (deleteAllClosingEpisodesSpike ne ke protocol right (MkCanonicalizationPremises (nativeRightReplay capital))))
+  case normalizeNativeStableCandidate ne ke protocol initial left right inputs capital of
+    (roster ** stable) => (roster ** stableNativeCandidate stable)
 
 ||| The order-free A9 entry point, exposing precisely the existing native
 ||| replay and raw-name premises. In particular no accepted chronology,
 ||| endpoint equality, or candidate-existence hypothesis is required.
+export
+0 nativeTheorem73Part1StableSearch : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
+  (initial : SystemState name key value world error) -> {endL, endR : SystemState name key value world error} ->
+  (left : Transitions initial endL) -> (right : Transitions initial endR) ->
+  (inputs : SameOrchestrationModuloGenerated ne ke left right) ->
+  ReplayInvariantBundle name key world error value protocol ne ke left ->
+  ReplayInvariantBundle name key world error value protocol ne ke right ->
+  UniqueRawNameInsertions name key world error value ne ke left ->
+  UniqueRawNameInsertions name key world error value ne ke right ->
+  GeneratedOrchestrationPaired name key world error value ne left right (generatedGenerationBijection inputs) ->
+  (roster : CommonGuardRoster inputs ** StableNativeCommonCandidate ne ke protocol initial (commonGuardSlots ne roster)
+    (commonInputStableKeys ne protocol roster (commonGuardSlots ne roster)))
+nativeTheorem73Part1StableSearch ne ke protocol initial left right inputs replayL replayR uniqueL uniqueR paired =
+  normalizeNativeStableCandidate ne ke protocol initial left right inputs (MkNativeEpisodeInputs replayL replayR uniqueL uniqueR paired)
+
 export
 0 nativeTheorem73Part1Search : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (protocol : RegistrationProtocol key value world error) ->
