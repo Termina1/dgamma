@@ -134,3 +134,61 @@ export
 projectedPresent row (Withdrawn drops) survives = void (survives drops)
 projectedPresent row (ProjectedLive {other} _ _ _) _ = (other ** Refl)
 projectedPresent row (ProjectedIdle _ _) _ = (idleProjection row ** Refl)
+
+||| Update the cut frame by the single actor slot. All other slots are
+||| transported by actual Table-1 frame equations on the appropriate tape.
+export
+0 advanceCutProjection :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {withdrawn : List name} ->
+  {before, afterState, final, projected, next : SystemState name key value world error} ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (fires : checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState)) ->
+  (suffix : Transitions afterState final) ->
+  CutProjection ne ke withdrawn (MoreTransitions {first = before} {middle = afterState} {finalState = final} (Fired {before} {afterState} ne ke action tag fires) suffix) projected ->
+  ((n : name) -> Not (n = actionOwner action) -> lookupFiber @{ne} {name} {key} {world} {error} {value} n (registry projected) = lookupFiber @{ne} {name} {key} {world} {error} {value} n (registry next)) ->
+  ProjectedRow withdrawn (actionOwner action) (FinalEpisodeAt ne ke (actionOwner action) suffix)
+    (lookupFiber @{ne} {name} {key} {world} {error} {value} (actionOwner action) (registry afterState)) (lookupFiber @{ne} {name} {key} {world} {error} {value} (actionOwner action) (registry next)) ->
+  CutProjection ne ke withdrawn suffix next
+advanceCutProjection {name} {key} {world} {error} {value} ne ke {withdrawn} {before} {afterState} {final} {projected} {next}
+    action tag fires suffix earlier replayForeign own actor =
+  case decEq @{ne} actor (actionOwner action) of
+    Yes Refl => own
+    No foreignActor => carry actor foreignActor (foreignFinalEpisode ne ke actor action tag fires suffix foreignActor)
+  where
+    0 carry : (actor : name) -> Not (actor = actionOwner action) ->
+      (FinalEpisodeAt ne ke actor (MoreTransitions {first = before} {middle = afterState} {finalState = final}
+        (Fired {before} {afterState} ne ke action tag fires) suffix) -> FinalEpisodeAt ne ke actor suffix,
+       FinalEpisodeAt ne ke actor suffix -> FinalEpisodeAt ne ke actor (MoreTransitions {first = before} {middle = afterState}
+        {finalState = final} (Fired {before} {afterState} ne ke action tag fires) suffix)) ->
+      ProjectedRow withdrawn actor (FinalEpisodeAt ne ke actor suffix) (lookupFiber @{ne} {name} {key} {world} {error} {value} actor (registry afterState))
+        (lookupFiber @{ne} {name} {key} {world} {error} {value} actor (registry next))
+    carry actor distinct (forward, backward) = transportProjectedRow
+      (sym (systemLocalUpdateForeign ne actor (actionOwner action) distinct before afterState
+        (applyActionLocalUpdate ne ke action before afterState tag (checkedActionProjects ne ke action before afterState tag fires))))
+      (replayForeign actor distinct) forward backward (earlier actor)
+
+export
+0 projectedByLookups :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {withdrawn : List name} -> {actor : name} -> {kept : Type} ->
+  {a, b, aNext, bNext : Maybe (Fiber name key value world error)} ->
+  a = aNext -> b = bNext -> ProjectedRow withdrawn actor kept a b -> ProjectedRow withdrawn actor kept aNext bNext
+projectedByLookups Refl Refl row = row
+
+export
+0 idleProjectionCong :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (old, next : Fiber name key value world error) ->
+  fiberComponent old = fiberComponent next -> fiberParent old = fiberParent next -> retired old = retired next ->
+  idleProjection old = idleProjection next
+idleProjectionCong (MkFiber _ _ _ _ _) (MkFiber _ _ _ _ _) Refl Refl Refl = Refl
+
+export
+0 liveProjectedOwner :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {withdrawn : List name} -> {actor : name} -> {kept : Type} ->
+  {left, right : Maybe (Fiber name key value world error)} ->
+  Not (Elem actor withdrawn) -> kept -> RuntimeLookupImage left right -> ProjectedRow withdrawn actor kept left right
+liveProjectedOwner _ _ SameMissing = NeverPresent
+liveProjectedOwner survives running (SamePresent image) = ProjectedLive survives running image
