@@ -213,3 +213,9 @@ pairABBirthScan = Refl
 export
 0 pairEndpointNamesLiteral : (n : Nat) -> renameForward (currentNameBijection (endpointRenaming pairInputs)) n = n
 pairEndpointNamesLiteral _ = Refl
+
+||| Both AB registrations are retained activations, even though their
+||| children were explicitly removed. The closing classification is empty.
+export
+0 pairABDeletedEmpty : indexedDeletedGenerations (leftFinalIndex (generatedRegistrationTree pairInputs)) = []
+pairABDeletedEmpty = Refl

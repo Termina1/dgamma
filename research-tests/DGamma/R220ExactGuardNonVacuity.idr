@@ -22,6 +22,7 @@ import DGamma.CP5ExactPhysicalInventory
 import DGamma.CP5ExactPhysicalPrograms
 import DGamma.CP5ExactPhysicalWords
 import DGamma.CP5GuardLegalPhysical
+
 import DGamma.CP5L3R60Unload
 import DGamma.CP5L3R61Forward
 import DGamma.CP5L3R64MappedProjectedCut
@@ -59,9 +60,11 @@ emptyRows : Rows PairShape
 emptyRows = AddRow emptyOwned (AddRow emptyOwned (AddRow emptyOwned
   (AddRow emptyOwned (AddRow emptyOwned (AddRow emptyOwned NoRows)))))
 
+public export
 fromWorld : ToyRuntime -> PairGamma
 fromWorld ambient = FullState ambient emptyRows (\_ => emptyContext)
 
+public export
 encodePairCut : PairState -> PairGamma
 encodePairCut = fromWorld . worldState
 
@@ -69,6 +72,7 @@ observeTables : Rows PairShape -> PairFrame -> Nat -> Maybe PairRole -> Coeffect
 observeTables rows frame name Nothing = frame name
 observeTables rows frame name (Just role) = ownedValues (getRow (roleSlot role) rows)
 
+public export
 observePairGamma : PairGamma -> PairEffects
 observePairGamma (FullState ambient owned frame) = MkEffectState ambient (\n => observeTables owned frame n (roleOf n))
 
@@ -91,6 +95,7 @@ encodedEmpty s n = observeEmptyRows n (roleOf n)
 readFixtureCut {cut} alphabet model reached = MkEffectStateRelated Refl
   (\n => trans (pairLegalEmpty alphabet model reached n) (sym (encodedEmpty cut n)))
 
+public export
 registrarStageCode : {actor : Nat} -> RegistrarAt actor -> PairStage actor
 registrarStageCode RealRegistrar0 = PairStageAt Registrar0 Refl (idleStage (Just 0)) Here
 registrarStageCode RealRegistrar4 = PairStageAt Registrar4 Refl (idleStage (Just 0)) Here
@@ -245,12 +250,14 @@ fixtureNoUnload PGRemove impossible
 fixtureNoUnload PGBegin impossible
 fixtureNoUnload (PGFinish _) impossible
 
+public export
 0 fixturePhysicalRole : {0 end : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
   PairGuardAlphabet source -> AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source ->
   (label : L3R61Forward source) -> RegistrarAt (forwardActor label)
 fixturePhysicalRole alphabet aligned label = fixtureAdvanceRole
   (pairCheckedLabel alphabet (snd (locatedPhysicalMove aligned (forwardOccurrence label))))
 
+public export
 0 fixturePhysicalStage : {0 end : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
   PairGuardAlphabet source -> AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source ->
   (label : L3R61Forward source) -> PairStage (forwardActor label)
@@ -259,6 +266,7 @@ fixturePhysicalStage alphabet aligned label = registrarStageCode (fixturePhysica
 0 fixtureAmbientProjection : (state : PairState) -> effectAmbient (projectEffectState @{pairNames} state) = worldState state
 fixtureAmbientProjection (MkSystemState world rows) = Refl
 
+public export
 0 fixtureForwardIdle : {0 actor : Nat} -> (role : RegistrarAt actor) -> (s : PairGamma) ->
   fst (pairStageEffect actor (registrarStageCode role) s) = s
 fixtureForwardIdle RealRegistrar0 s = singletonIdleForward providerTick (roleSlot Registrar0) (Just 0) s
@@ -270,6 +278,7 @@ fixtureForwardIdle RealRegistrar4 s = singletonIdleForward providerTick (roleSlo
 fixturePhysicalWorld alphabet model aligned label = case locatedPhysicalMove aligned (forwardOccurrence label) of
   (reached, fired) => pairMoveWorld alphabet model reached fired
 
+public export
 0 fixturePhysicalRealization : {end : PairState} -> {source : Transitions (r213PairCut 0) end} ->
   (alphabet : PairGuardAlphabet source) -> ExactPairTape source ->
   (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source) ->
@@ -297,6 +306,7 @@ fixturePhysicalRealization {source} alphabet model aligned = MkExactPhysicalReal
       (cong fromWorld (sym (fixturePhysicalWorld alphabet model aligned label)))
 
 
+public export
 0 fixturePhysicalObservation : {end : PairState} -> {source : Transitions (r213PairCut 0) end} ->
   (alphabet : PairGuardAlphabet source) -> (model : ExactPairTape source) ->
   (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source) ->
@@ -342,6 +352,7 @@ licensedPairExactOriginalEffects = case r220ReachedHealth of
 alphabetFromActionTags NoTransitions [] = PGEnd
 alphabetFromActionTags (MoreTransitions _ tail) (tagged :: tags) = PGMore tagged (alphabetFromActionTags tail tags)
 
+export
 0 pairNormalAlphabet : PairGuardAlphabet (licensedTrace licensedPairNormalPlan)
 pairNormalAlphabet = alphabetFromActionTags (licensedTrace licensedPairNormalPlan)
   (replace {p = All (\tagged => PairGuardLabel (fst tagged) (snd tagged))} (sym licensedPairLabelReadback)
@@ -356,6 +367,7 @@ pairExactSeed = MkReachedLicensedSeed (numberSlotsDistinct 0 (length pairNormalS
   licensedPairPermutation licensedPairChronology licensedPairPlanWord licensedPairPlanTotal Refl Refl licensedPairPlanSafe
   pairApprovedNormalWord
 
+export
 0 sameFixtureRetiming : {endL, endR : PairState} ->
   {left : Transitions (r213PairCut 0) endL} -> {right : Transitions (r213PairCut 0) endR} ->
   (al : PairGuardAlphabet left) -> (ar : PairGuardAlphabet right) -> (tl : ExactPairTape left) -> (tr : ExactPairTape right) ->

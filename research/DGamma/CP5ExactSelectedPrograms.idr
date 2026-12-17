@@ -24,6 +24,7 @@ import DGamma.CP5L3R64ProgramWord
 import DGamma.CP5L3R65ActiveRow
 import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5RawClosingRankSpike
+import DGamma.CP5SelectedOpenCursor
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Effects
 import DGamma.Metatheory
@@ -35,20 +36,6 @@ import Decidable.Decidable
 
 %default total
 %unbound_implicits off
-
-0 safeWordKeepsInstalled : {name, key, world, error : Type} -> {value : key -> Type} ->
-  {ne : DecEq name} -> {ke : DecEq key} -> {first, final : SystemState name key value world error} ->
-  {tape : Transitions first final} -> {actions : List (Action name key value world error)} ->
-  (actor : name) -> (word : CanonicalWord ne ke actions tape) -> cursorWordSafe word = True ->
-  installedAt @{ne} actor first = True -> installedAt @{ne} actor final = True
-safeWordKeepsInstalled actor WordEnd _ installed = installed
-safeWordKeepsInstalled {ne} {ke} {first} actor (WordStep {middle} action tag checked _ tail) safe installed =
-  safeWordKeepsInstalled actor tail (boolAndRight (cursorSafeLabel action tag) (cursorWordSafe tail) safe)
-    (case installationEvolutionStep ne ke actor action tag first middle checked of
-      RemainedInstalled _ remains => remains
-      RemainedUninstalled absent _ => void (uninhabited (trans (sym absent) installed))
-      OpenedInstallation => snd (snd (lBeginBoundary ne ke actor first middle LBeginTag checked))
-      ClosedInstallation => void (uninhabited (boolAndLeft False (cursorWordSafe tail) safe)))
 
 ||| A chosen LAdvance belongs to a final Active row in every cursor-safe
 ||| quiet execution, including a literal empty-program L-Finish.
@@ -69,22 +56,6 @@ quietAfterPhysicalAdvance {ne} {ke} {first} actor (WordStep {middle} (LAdvance a
 quietAfterPhysicalAdvance actor (WordStep action tag checked _ tail) safe (OccursLater later) exact =
   quietAfterPhysicalAdvance actor tail (boolAndRight (cursorSafeLabel action tag) (cursorWordSafe tail) safe) later exact
 quietAfterPhysicalAdvance _ WordEnd _ at _ = void (noOccurrenceInEmpty at)
-
-0 quietInstalledRow : {name, key, world, error : Type} -> {value : key -> Type} ->
-  (ne : DecEq name) -> (ke : DecEq key) -> (s : SystemState name key value world error) -> (actor : name) ->
-  quiet @{ne} @{ke} s = True -> installedAt @{ne} actor s = True -> L3R65ActiveRow ne s actor
-quietInstalledRow {name} {key} {world} {error} {value} ne ke s actor settled live = readFiber (lookupFiber @{ne} actor (registry s)) Refl
-  where
-    0 seeLife : (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry s) = Just cell ->
-      installed (fiberLifecycle cell) = True -> L3R65ActiveRow ne s actor
-    seeLife (MkFiber component parent bit table (Active undo view)) seen _ = MkL3R65ActiveRow component parent bit table undo view seen
-    seeLife (MkFiber _ _ _ _ (Inactive _)) _ Refl impossible
-    seeLife cell@(MkFiber _ _ _ _ (Reloading _ _ _)) seen _ = case quietFiberFromState ne ke s settled actor cell seen of Refl impossible
-    seeLife cell@(MkFiber _ _ _ _ (Unloading _ _ _)) seen _ = case quietFiberFromState ne ke s settled actor cell seen of Refl impossible
-
-    0 readFiber : (maybe : Maybe (Fiber name key value world error)) -> lookupFiber @{ne} actor (registry s) = maybe -> L3R65ActiveRow ne s actor
-    readFiber Nothing seen = void (uninhabited (trans (sym (installedAtMissing ne actor s Nothing seen Refl)) live))
-    readFiber (Just cell) seen = seeLife cell seen (trans (sym (installedAtFound ne actor s cell seen)) live)
 
 export
 0 selectedAdvanceActive : {name, key, world, error : Type} -> {value : key -> Type} ->

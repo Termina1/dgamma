@@ -1313,3 +1313,16 @@ export
    Not (TraceIndependent Nat Bool Unit Void BitValue keyEq bitTrace))
 def60UnitCounterexample = (bitTracePrintedIndependent, unitTraceNoAmbientWrites,
   bitEndpointQuiet, bitTraceTotal, bitRefutationReadback, bitTraceNotIndependent)
+
+||| Why the direct six-edge lift is unavailable: the only supplier is B,
+||| and neither its insertion nor L-Begin makes its key visible to A.
+||| The monoid's extra B forward at the probe in bitRefutationReadback
+||| is not a second legal B iteration in this orchestration.
+export
+0 bitConsumerCannotOvertakeSupplier :
+  (checkedApplyAction @{nameEq} @{keyEq} (LBegin 0) cutA = Nothing,
+   checkedApplyAction @{nameEq} @{keyEq} (LBegin 0) cutAB = Nothing,
+   checkedApplyAction @{nameEq} @{keyEq} (LBegin 0) bBegun = Nothing,
+   checkedApplyAction @{nameEq} @{keyEq} (LAdvance 1) bFinished = Nothing,
+   checkedApplyAction @{nameEq} @{keyEq} (LLeave 1) bFinished = Nothing)
+bitConsumerCannotOvertakeSupplier = (Refl, Refl, Refl, Refl, Refl)
