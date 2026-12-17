@@ -6,6 +6,7 @@ import DGamma.CP3
 import DGamma.Metatheory
 import DGamma.CP5CanonicalLeafProtocol
 import DGamma.CP5GeneratedOrchestrationPaired
+import DGamma.CP5Theorem73BareInputs
 import DGamma.CP5L3R7FixtureKey
 import DGamma.CP5L3R7NoKeyEffectsEqual
 import DGamma.CP5L3R7NoKeyStableObserved
@@ -206,6 +207,15 @@ noRecoveryRetire (ParentRaises Refl _) impossible
 private
 0 childYield : ParentRegistrationYield protocol names 0 leaf reloading
 childYield = MkParentRegistrationYield _ Refl stage [] id EmptyView Refl Here 0 1 Refl Refl 0 Refl Refl
+
+||| The original counterexample isolates the missing Def. 47 obligation.
+export
+0 rightRegistrationsTaken : RegistrationsTaken protocol names right
+rightRegistrationsTaken = Refl
+
+export
+0 leftRegistrationsNotTaken : Not (RegistrationsTaken protocol names left)
+leftRegistrationsNotTaken Refl impossible
 
 private
 0 rightDisc : RegistrationDiscipline protocol names right
