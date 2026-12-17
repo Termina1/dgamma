@@ -355,3 +355,4 @@ PROVED reachedSelectionActiveForward: checked closing-free common Advance IDs tr
 PROVED reverseSelectionFrame: symmetry of checked frame by derived selected raw birth uniqueness; together with reachedSelectionActiveForward this reflects candidate Active support back into the seed.
 PROVED reachedSelectionProviderForward: actual selected provider scan succeeds at the seed's provider name, by Active birth metadata, provision totality and well-formedness; reversed frame proves the converse.
 PROVED reachedWordNoUnload: the licensed cursor-safe word has no physical unload, yielding installed suffix evidence via o19NoUnloadAppendSplit/o19InstalledNoUnloadTrace.
+PROVED reachedCommittedSelection: an installed candidate cut's actual view agrees at every dependency with the quiet endpoint provider scan, without assuming payload equality or native replay independence.

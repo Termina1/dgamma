@@ -1,0 +1,53 @@
+module DGamma.CP5ReachedSelectedView
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalCursor
+import DGamma.CP5L3R48OriginalUndo
+import DGamma.CP5L3R52InstalledPayload
+import DGamma.CP5L3R52QuietProviderSelection
+import DGamma.CP5L3R52OriginalEndpointProvider
+import DGamma.CP5L3R52ViewLookupAt
+import DGamma.CP5L3R52ViewProviderAt
+import DGamma.CP5NativeCandidateIDs
+import DGamma.CP5O19ReachedBlocksSpike
+import DGamma.CP5ReachedSelectedSupport
+import DGamma.Metatheory
+import Data.List.Elem
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| On a no-unload word the provider named in an actually installed view
+||| is selected at the quiet endpoint. Payloads are not compared to those
+||| of another tape. Defs. 45/46 and Lemma 70.
+export
+0 reachedCommittedSelection :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, cut, final : SystemState name key value world error} ->
+  {tape : Transitions initial final} -> {actions : List (Action name key value world error)} ->
+  (word : CanonicalWord ne ke actions tape) -> cursorWordSafe word = True ->
+  registryWellFormed @{ne} @{ke} initial = True -> quiet @{ne} @{ke} final = True ->
+  (prior : Transitions initial cut) -> (tail : Transitions cut final) -> appendTransitions prior tail = tape ->
+  (actor : name) -> installedAt @{ne} actor cut = True ->
+  {providers : List name} -> (snapshot : CommittedSnapshot name key world error value ne actor providers cut) ->
+  (wanted : key) -> (position : Elem wanted (dependencies (componentDependencies (fiberComponent (committedFiber snapshot))))) ->
+  providerOf @{ne} @{ke} {value} {world} {error} wanted (registry final) =
+    Just (l3r52ViewProviderAt (committedView snapshot) position)
+reachedCommittedSelection {name} {key} {world} {error} {value} {ne} {ke} {final} word safe valid settled
+    prior tail split actor live {providers} snapshot wanted position =
+  case alignedAppendSplit prior tail
+    (replace {p = AlignedTransitions name key world error value ne ke} (sym split) (wordAligned word)) of
+    (earlier, later) =>
+      case l3r52InstalledPayload ne ke actor tail later
+        (o19InstalledNoUnloadTrace ne ke actor tail later
+          (snd (o19NoUnloadAppendSplit actor prior tail (replace {p = NoParentUnload actor} (sym split)
+            (reachedWordNoUnload actor word safe)))) live)
+        (alignedTraceWellFormedEnd ne ke prior earlier valid) providers snapshot wanted
+        (l3r52ViewProviderAt (committedView snapshot) position) (l3r52ViewLookupAt ke (committedView snapshot)
+          (uniqueDependencies (componentDependencies (fiberComponent (committedFiber snapshot)))) position) of
+        (provided ** (_, native)) => fst (l3r52QuietProviderSelection ne ke final settled (finalProviderWellFormed native)
+          (l3r52ViewProviderAt (committedView snapshot) position) wanted (finalProviderSnapshot native))
