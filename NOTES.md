@@ -663,7 +663,6 @@ There are no uses of `believe_me`, `assert_total`, `postulate`, unsafe FFI, or
 The following are statement-only `Type`s. They export no value and therefore
 cannot silently introduce a proof:
 
-- `MediatedIndependenceTheorem` — Theorem 42.
 - `deletionTheorem` — Lemma 72.
 - `confluenceTheorem` — the finite explicit-registration form of Theorem 73,
   with parent-activation structural matching, exact historical external-root
@@ -797,10 +796,14 @@ and fixed:
 ### Deviations / residual work
 
 Checkpoint 1 is buildable. `DGamma.Section3DistinctKeys` proves Theorem 40 at
-its original `distinctKeysIndependent` type. At the close of Checkpoint 1,
-Lemma 35 and Theorem 42 were statement-only, Definition 32 was an explicit
-finite approximation, and Lemma 38 had a proved relational core but not a
-transport theorem covering every Section 3.1 declaration.
+its original `distinctKeysIndependent` type. `DGamma.Section3MediatedIndependence`
+proves Theorem 42 at its original `MediatedIndependenceTheorem` type. The proof
+uses a stage word at each reached origin, rather than assuming an adaptive
+program is one fixed word, and uses the stage outcome equality to compare the
+same continuation after a foreign generator. At the close of Checkpoint 1,
+Lemma 35 was statement-only, Definition 32 was an explicit finite approximation,
+and Lemma 38 had a proved relational core but not a transport theorem covering
+every Section 3.1 declaration.
 
 ## Checkpoint 2
 

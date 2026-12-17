@@ -755,7 +755,7 @@ sharedKeysCommutative keyEq suite left right =
   keyCommutative keyEq suite k
 
 ||| Theorem 42, now with its exact interface-wide shared-key premise.
-||| TODO(proof): structural induction on both mediated continuation trees.
+||| Inhabited by DGamma.Section3MediatedIndependence.theorem42MediatedIndependence.
 public export
 MediatedIndependenceTheorem : (key : Type) -> (value : key -> Type) -> Type
 MediatedIndependenceTheorem key value =
