@@ -146,3 +146,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `reachedLocatedEdge` exposes an actual candidate occurrence and its two physical cuts without rerunning the transition (Def. 53, lines 1625–1666; Lemma 71, lines 2235–2260).
 - `reachedSelectedMetadata` reads literal parent and component across the seed and an arbitrary reached candidate prefix from the shared physical birth slot and raw uniqueness (Def. 47, lines 1280–1283; Thm. 73 ordering proof, lines 2333–2363).
 - `reachedActiveAdvance` locates a real advance for every actual Active row, using L-Finish rather than inventing a callback for an empty program (Table 1, Def. 47; L-Begin/L-Finish, lines 1509–1528).
+- `ReachedSelectionFrame` bundles the checked closing-free seed and candidate's individual cut invariants, not an endpoint comparison (Def. 47, lines 1280–1310; Defs. 58/69, lines 1809–1816, 2214–2220; Thm. 73(1), lines 2302–2305).

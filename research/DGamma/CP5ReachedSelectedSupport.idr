@@ -90,3 +90,26 @@ reachedActiveAdvance {name} {key} {world} {error} {value} {ne} {ke} trace aligne
     read [] exact = at (originalEmptyAdvanceOrigin body exact)
     read (step :: rest) exact = at (originalYieldAtSuffix body
       (replace {p = \program => ReachableSuffix program (step :: rest)} (sym exact) SuffixHere))
+
+||| Structural facts of the two checked words, not comparison premises.
+||| The licensed verifier supplies the right-hand fields.
+public export
+record ReachedSelectionFrame {name, key, world, error : Type} {value : key -> Type}
+  {ne : DecEq name} {ke : DecEq key} (protocol : RegistrationProtocol key value world error)
+  {initial, endL, endR : SystemState name key value world error}
+  {left : Transitions initial endL} {right : Transitions initial endR}
+  (ids : NativeCandidateIDs ne ke left right) where
+  constructor MkReachedSelectionFrame
+  0 selectionEmpty : bindings (registry initial) = []
+  0 selectionValid : registryWellFormed @{ne} @{ke} initial = True
+  0 seedFresh : UniqueRawNameInsertions name key world error value ne ke left
+  0 seedSafe : cursorWordSafe (physicalWordL ids) = True
+  0 candidateSafe : cursorWordSafe (physicalWordR ids) = True
+  0 seedSettled : quiet @{ne} @{ke} endL = True
+  0 candidateSettled : quiet @{ne} @{ke} endR = True
+  0 seedNoFailed : noFailedFibers endL = True
+  0 candidateNoFailed : noFailedFibers endR = True
+  0 seedTotal : TraceComponentsTotal ne ke left
+  0 candidateTotal : TraceComponentsTotal ne ke right
+  0 seedDisciplined : RegistrationDiscipline protocol ne left
+  0 candidateDisciplined : RegistrationDiscipline protocol ne right

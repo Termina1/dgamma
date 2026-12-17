@@ -350,3 +350,4 @@ PROVED licensedPairExactSelectedEffects: on the checked R214/R220 fixture the ge
 PROVED reachedLocatedEdge: split an actual checked candidate occurrence without reconstructing the transition or assuming independence.
 PROVED reachedSelectedMetadata (shared A′/B′ structural): NativeCandidateIDs and raw seed freshness identify literal parent/component of any actual selected-prefix lookup and the corresponding seed endpoint lookup; no control/effect agreement premise.
 PROVED reachedActiveAdvance (shared A′/B′ structural): every actual final Active row yields a located LAdvance, including empty Finish; pair it by IDs and use selectedAdvanceActive for bilateral support.
+PROVED ReachedSelectionFrame: structural verifier/seed facts for the actual ID-paired words, without any ambient, winner or endpoint-agreement assumption.
