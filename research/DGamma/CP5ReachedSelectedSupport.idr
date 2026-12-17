@@ -63,3 +63,30 @@ reachedSelectedMetadata {name} {key} {world} {error} {value} {ne} {ke} {left} {r
       (rawMetadataBirthAtPrefix name key world error value ne ke left left NoTransitions
         (currentBirthTraceAppendEmpty name key world error value left) (wordAligned (physicalWordL ids))
         empty actor seedCell foundL) peer
+
+||| Every reached Active row has an actual Advance, even when its literal
+||| component has no callbacks (the checked empty Finish).
+export
+0 reachedActiveAdvance :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final : SystemState name key value world error} ->
+  (trace : Transitions initial final) -> AlignedTransitions name key world error value ne ke trace ->
+  bindings (registry initial) = [] -> (actor : name) ->
+  L3R65ActiveRow ne final actor -> LocatedActionOccurrence (LAdvance actor) trace
+reachedActiveAdvance {name} {key} {world} {error} {value} {ne} {ke} trace aligned empty actor
+    (MkL3R65ActiveRow component parent bit table undo view found) = read (componentProgram component) Refl
+  where
+    0 body : L3R48OriginalUndo ne ke actor trace component parent bit table undo view
+    body = l3r48ReadOriginalUndo ne ke actor trace aligned empty component parent bit table undo view found
+
+    0 at : {program : List (StepEffect key value world error (dependencies (componentDependencies component))
+          (componentProvisions component))} ->
+      NativeAdvanceOrigin ne ke actor trace component program -> LocatedActionOccurrence (LAdvance actor) trace
+    at (MkNativeAdvanceOrigin before afterState tag _ checked occurs _ _ _ _ _ _) =
+      reachedLocatedEdge trace (Fired ne ke (LAdvance actor) tag checked) occurs
+
+    0 read : (program : List (StepEffect key value world error (dependencies (componentDependencies component))
+          (componentProvisions component))) -> componentProgram component = program -> LocatedActionOccurrence (LAdvance actor) trace
+    read [] exact = at (originalEmptyAdvanceOrigin body exact)
+    read (step :: rest) exact = at (originalYieldAtSuffix body
+      (replace {p = \program => ReachableSuffix program (step :: rest)} (sym exact) SuffixHere))
