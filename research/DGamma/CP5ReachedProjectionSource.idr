@@ -18,6 +18,7 @@ import DGamma.CP5ReachedProjectionPlan
 import DGamma.CP5ReachedProjectionRows
 import DGamma.CP5ReachedProjectionRules
 import DGamma.CP5ReachedProjectionTape
+import DGamma.CP5ReachedPruneInputs
 import DGamma.CP5ReachedPruning
 import DGamma.Metatheory
 import Data.List.Elem
@@ -168,7 +169,7 @@ export
   ReachedPruneScan ne original index events ->
   (actor : name) -> supportedActiveAt @{ne} actor final = True -> Not (Elem actor (closingNames index))
 reachedActiveOutsideWithdrawals {name} {key} {world} {error} {value} {ne} {ke} {protocol} {final} {index} physical scan actor active omitted =
-  case endpointNamesWithdrawn (reachedPruningEndpoint physical scan (reachedClosingPruning physical scan)) actor omitted of
+  case endpointNamesWithdrawn (reachedPruningEndpoint (silentPruneData physical) scan (reachedClosingPruning (silentPruneData physical) scan)) actor omitted of
     NameAlreadyAbsent missing _ => void (uninhabited (trans (sym (rewrite missing in Refl)) active))
     VestigialNameWithdrawn cell found _ inactive _ _ => reject cell found inactive
   where
