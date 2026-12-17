@@ -21,6 +21,8 @@ import DGamma.CP5ExactProjectionFrameCases
 import DGamma.CP5ExactSeedPrefix
 import DGamma.CP5GuardLegalIndependent
 import DGamma.CP5GuardLegalPhysical
+import DGamma.CP5L3R48AdvanceRead
+import DGamma.CP5L3R48ReadCheckedAdvance
 import DGamma.CP5L3R48NativeYield
 import DGamma.CP5L3R48StageYield
 import DGamma.CP5L3R51OccursAfterAppend
@@ -55,11 +57,36 @@ record ExactSeedModel {name, key, world, error, gamma : Type} {value : key -> Ty
   constructor MkExactSeedModel
   0 physicalHeadTotal : (label : L3R61Forward whole) -> TotalNativeStep (forwardStep label)
   0 projectedHeadReadback : (label : L3R61Forward whole) -> {0 cut, next : SystemState name key value world error} ->
-    GuardLegalCut ne ke whole cut ->
+    {0 tape : Transitions first cut} -> {0 actions : List (Action name key value world error)} ->
+    (0 word : CanonicalWord ne ke actions tape) -> cursorWordSafe word = True ->
+    ({action : Action name key value world error} -> LocatedActionOccurrence action tape -> LocatedActionOccurrence action whole) ->
+    cursorSafeLabel {name} {key} {world} {error} {value} (LAdvance (forwardActor label)) (transitionTag (locatedTransition (forwardOccurrence label))) = True ->
     GuardLegalMove ne ke whole (LAdvance (forwardActor label)) (transitionTag (locatedTransition (forwardOccurrence label))) cut next ->
     GuardLiveCursor ne (forwardActor label) (forwardComponent label) (forwardView label) (forwardStep label) (forwardRest label) cut ->
     letterForward effect (exactPhysicalLetter {stage} (encodePhysical model) (stageAtPhysical model) label)
       (encodePhysical model cut) = encodePhysical model next
+
+||| A checked safe nonempty Advance yields its actual native evaluation
+||| and the inverse returned at this cut, not the original edge's inverse.
+export
+0 readExactSeedAdvance : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {first, last, cut, next : SystemState name key value world error} ->
+  {whole : Transitions first last} -> {actor : name} -> {tag : RuleTag} ->
+  {component : Component key value world error} -> {view : View name (dependencies (componentDependencies component))} ->
+  {head : StepEffect key value world error (dependencies (componentDependencies component)) (componentProvisions component)} ->
+  {tail : List (StepEffect key value world error (dependencies (componentDependencies component)) (componentProvisions component))} ->
+  cursorSafeLabel {value} (LAdvance actor) tag = True ->
+  GuardLegalMove ne ke whole (LAdvance actor) tag cut next -> GuardLiveCursor ne actor component view head tail cut ->
+  (prior : (LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)) **
+    edge : Transition cut next ** L3R48NativeYield ne ke actor edge component view head tail prior)
+readExactSeedAdvance {ne} {ke} {cut} {next} {actor} {tag} {component} {view} {head} {tail} safe
+    (CheckedGuardMove _ checked) (GuardCursorAt {parent} {retired} {table} {undo} found) =
+  case advanceRead (l3r48ReadCheckedAdvance ne ke actor cut next tag component parent retired table undo view (head :: tail) found checked) of
+    Left (Left raises, _) => void (case raises of Refl => uninhabited safe)
+    Left (Right diverts, _) => void (case diverts of Refl => uninhabited safe)
+    Right (Left (empty, _, _)) => case empty of Refl impossible
+    Right (Right (_ ** _ ** yielded ** (Refl, destination))) =>
+      (undo ** Fired ne ke (LAdvance actor) tag checked ** MkL3R48NativeYield parent retired table tag checked Refl found yielded destination)
 
 ||| Original-side, purely structural classification of the closed birth
 ||| forest. No guard success, projected cut or endpoint equation is a field.
@@ -264,7 +291,8 @@ projectSeedAdvance {name} {key} {world} {error} {value} {ne} {ke} {protocol} {la
               (trans (pickedChecked next) (cong (\tag => Just (tag, pickedCut next)) (sym (cong transitionTag (nativeEdgeExact native))))) in
           exactSeedAdvanceKeep model (seedAlignedOriginal structure) label plan (afterActionOccurrence (forwardOccurrence label)) previous mask
             (pickedCut next) moved (matchedAdvanceSafe native) (pickedShape next)
-            (projectedHeadReadback callbacks label (actualSeedCut previous) moved
+            (projectedHeadReadback callbacks label (seedPrefixWord previous) (seedPrefixSafe previous) (seedAlphabetInclusion previous)
+              (matchedAdvanceSafe native) moved
               (projectedLiveCursor native (afterActionOccurrence (forwardOccurrence label)) suffixAligned mask projectedFrame))
     runCapture (L3R61Landing _ _ _ _ _ _ _ _ _ native same) =
       skip LDivertTag (landingChecked native) same (discardLanding native)

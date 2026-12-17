@@ -202,3 +202,83 @@ exactProjectedQuietHealthy {name} {key} {world} {error} {value} ne ke {withdrawn
     allChecked (Bind actor cell :: tail) checks = case checks actor cell Here of
       (quietOne, goodOne) => rewrite quietOne in rewrite goodOne in
         allChecked tail (\other, row, later => checks other row (There later))
+
+||| Terminal inverse comparison, restricted to the two actual Active rows.
+public export
+0 SeedActiveUndo : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> SystemState name key value world error -> SystemState name key value world error -> Type
+SeedActiveUndo {name} {key} {world} {error} {value} ne old next =
+  (actor : name) -> {component : Component key value world error} -> {parent : Parent name} -> {bit : Bool} ->
+  {tl, tr : OwnedTable key value (componentProvisions component)} ->
+  {view : View name (dependencies (componentDependencies component))} ->
+  {ul, ur : LocalState key value world (componentProvisions component) -> LocalState key value world (componentProvisions component)} ->
+  lookupFiber @{ne} actor (registry old) = Just (MkFiber component parent bit tl (Active ul view)) ->
+  lookupFiber @{ne} actor (registry next) = Just (MkFiber component parent bit tr (Active ur view)) ->
+  AccumulatorRelated ul ur
+
+export
+0 exactSeedControlsOutside : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {withdrawn : List name} -> {old, next : SystemState name key value world error} ->
+  quiet @{ne} @{ke} old = True -> noFailedFibers old = True -> ExactCutProjection ne withdrawn (NoTransitions {state = old}) next ->
+  SeedActiveUndo ne old next -> ControlEquivalentOutside ne withdrawn old next
+exactSeedControlsOutside {name} {key} {world} {error} {value} ne ke {withdrawn} {old} {next} settled good frame histories actor outside =
+  inspect (lookupFiber @{ne} actor (registry next)) Refl
+  where
+    0 idle : (row : Fiber name key value world error) -> lookupFiber @{ne} actor (registry old) = Just row ->
+      supportedActiveAt @{ne} actor old = False -> FiberControlRelated row (exactIdleCell row)
+    idle (MkFiber comp parent bit table (Inactive Nothing)) found mask =
+      FibersControlRelated parent parent bit bit table emptyOwned (Inactive Nothing) (Inactive Nothing) Refl Refl (InactiveControls Refl)
+    idle row@(MkFiber _ _ _ _ (Inactive (Just _))) found _ = void (uninhabited (noFailureFromState ne old good actor row found))
+    idle row@(MkFiber _ _ _ _ (Active _ _)) found unkept = void (uninhabited (trans (sym (l3r47ActiveAtLookup ne old actor row found)) unkept))
+    idle row@(MkFiber _ _ _ _ (Reloading _ _ _)) found _ = void (uninhabited (quietFiberFromState ne ke old settled actor row found))
+    idle row@(MkFiber _ _ _ _ (Unloading _ _ _)) found _ = void (uninhabited (quietFiberFromState ne ke old settled actor row found))
+
+    0 live : {row, peer : Fiber name key value world error} -> lookupFiber @{ne} actor (registry old) = Just row ->
+      lookupFiber @{ne} actor (registry next) = Just peer -> ExactProjectedCursor row peer -> FiberControlRelated row peer
+    live found _ ExactProjectedReloading = void (uninhabited (quietFiberFromState ne ke old settled actor _ found))
+    live found there (ExactProjectedActive {parent} {retired} {l} {r} {lu} {ru} {view}) =
+      FibersControlRelated parent parent retired retired l r (Active lu view) (Active ru view) Refl Refl
+        (ActiveControls {error} (histories actor found there) Refl)
+
+    0 missing : {0 l : Maybe (Fiber name key value world error)} -> {0 mask : Bool} ->
+      ExactProjectedRow withdrawn actor mask l Nothing -> FiberControlMaybeRelated l Nothing
+    missing ExactBothMissing = NoControlFibers
+    missing (ExactBirthOmitted omitted) = void (outside omitted)
+
+    0 present : (target : Fiber name key value world error) -> lookupFiber @{ne} actor (registry next) = Just target ->
+      (source : Maybe (Fiber name key value world error)) -> lookupFiber @{ne} actor (registry old) = source ->
+      {mask : Bool} -> supportedActiveAt @{ne} actor old = mask ->
+      ExactProjectedRow withdrawn actor mask source (Just target) -> FiberControlMaybeRelated source (Just target)
+    present target there (Just row) found mask relation = case relation of
+      ExactIdleRow _ => SomeControlFibers (idle row found mask)
+      ExactLiveRow _ shape => SomeControlFibers (live found there shape)
+
+    0 inspect : (target : Maybe (Fiber name key value world error)) -> lookupFiber @{ne} actor (registry next) = target ->
+      FiberControlMaybeRelated {name} {key} {world} {error} {value} (lookupFiber @{ne} actor (registry old)) (lookupFiber @{ne} actor (registry next))
+    inspect Nothing there = replace {p = FiberControlMaybeRelated {name} {key} {world} {error} {value} (lookupFiber @{ne} actor (registry old))}
+      (sym there) (missing (exactProjectionByLookups Refl there (frame actor)))
+    inspect (Just target) there = replace {p = FiberControlMaybeRelated {name} {key} {world} {error} {value} (lookupFiber @{ne} actor (registry old))}
+      (sym there) (present target there (lookupFiber @{ne} actor (registry old)) Refl (sym (exactFinalMaskEnd ne old actor))
+        (exactProjectionByLookups Refl there (frame actor)))
+
+||| Transfer the authenticated closing-name accounting from native leaf
+||| pruning to the physically constructed exact seed. No inverse or
+||| ambient observation from the pruning target is used here.
+export
+0 exactSeedEndpointRelation : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {old, next, pruned : SystemState name key value world error} ->
+  (prune : CanonicalEndpointRelation name key world error value ne ke old pruned) ->
+  quiet @{ne} @{ke} old = True -> noFailedFibers old = True ->
+  ExactCutProjection ne (endpointWithdrawnNames prune) (NoTransitions {state = old}) next ->
+  EffectStateRelated ke (projectEffectState @{ne} old) (projectEffectState @{ne} next) -> SeedActiveUndo ne old next ->
+  (result : CanonicalEndpointRelation name key world error value ne ke old next **
+    endpointWithdrawnNames result = endpointWithdrawnNames prune)
+exactSeedEndpointRelation {name} {key} {world} {error} {value} ne ke {old} {next} prune settled healthy frame effects undo =
+  (MkCanonicalEndpointRelation (endpointWithdrawnNames prune) (endpointWithdrawnGenerations prune) effects
+    (exactSeedControlsOutside ne ke settled healthy frame undo) gone (endpointNameHasWithdrawnGeneration prune) ** Refl)
+  where
+    0 gone : RawNamesWithdrawn ne (endpointWithdrawnNames prune) old next
+    gone actor omitted = case endpointNamesWithdrawn prune actor omitted of
+      NameAlreadyAbsent oldMissing _ => NameAlreadyAbsent oldMissing (exactOmittedLookup omitted (frame actor))
+      VestigialNameWithdrawn row found retiredBit phase empty _ =>
+        VestigialNameWithdrawn row found retiredBit phase empty (exactOmittedLookup omitted (frame actor))
