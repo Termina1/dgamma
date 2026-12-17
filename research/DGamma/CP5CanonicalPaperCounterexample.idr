@@ -36,7 +36,11 @@ import DGamma.CP4SupportQuiescence
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalLeafProtocol
+import DGamma.CP5L3R13ControlHead
+import DGamma.CP5L3R13ControlRoster
+import DGamma.CP5Theorem73BareInputs
 import DGamma.Metatheory
+import Data.List
 import Data.List.Elem
 import Data.Maybe
 import Decidable.Equality
@@ -820,6 +824,20 @@ controlLeafCatalog (S (S _)) = Nothing
 public export
 controlProtocol : RegistrationProtocol Void (const Unit) Bool Void
 controlProtocol = leafRegistrationProtocol controlLeafCatalog
+
+||| The crossed draws each take exactly one licensed insert at both stages.
+export
+0 controlRegistrationsTaken : (crossed : Bool) ->
+  RegistrationsTaken controlProtocol controlNames (certifiedTrace (controlExecution crossed))
+controlRegistrationsTaken False = Refl
+controlRegistrationsTaken True = Refl
+
+||| Both chronological generated words contain only the literal ORetire 1.
+export
+0 controlGeneratedNameWord : (crossed : Bool) ->
+  generatedControlNameWord id controlNames (certifiedTrace (controlExecution crossed)) = [(False, 1)]
+controlGeneratedNameWord False = Refl
+controlGeneratedNameWord True = Refl
 
 private
 0 readInitialYield : (crossed : Bool) ->
