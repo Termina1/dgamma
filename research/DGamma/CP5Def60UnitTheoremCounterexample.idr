@@ -1,5 +1,6 @@
 module DGamma.CP5Def60UnitTheoremCounterexample
 
+import Data.List
 import Data.List.Elem
 import DGamma.Core
 import DGamma.Coeffects
@@ -336,3 +337,100 @@ export
 0 callbackNotEffStar : Not ((s : State) -> snd (callback Consumer s) (fst (callback Consumer s)) = s)
 callbackNotEffStar exact = firstFinishNotExactlyRecovered
   (cong (\s => rowAt s Consumer) (exact (St () (ClientLoading Old Nothing) (SupplyActive Old False))))
+
+-- Stop both checked executions immediately after Remove Old.  The observer
+-- sees no active keys; only the run that closed a consumer episode has a
+-- Result binding in the consumer's *inactive* owned table.
+public export
+withOldOnly, withoutOldOnly : List Rule
+withOldOnly = Data.List.take 12 withFirstEpisode
+withoutOldOnly = Data.List.take 4 withoutFirstEpisode
+
+public export
+withIdleEnd, withoutIdleEnd : State
+withIdleEnd = St () (ClientIdle (Just False)) NoSupply
+withoutIdleEnd = St () (ClientIdle Nothing) NoSupply
+
+export
+0 exercisedOld : Execution initial withOldOnly withIdleEnd
+exercisedOld = reify withOldOnly initial withIdleEnd Refl
+
+export
+0 skippedOld : Execution initial withoutOldOnly withoutIdleEnd
+skippedOld = reify withoutOldOnly initial withoutIdleEnd Refl
+
+||| Forget the payload of every owned table, even the inactive ones.
+||| Quotienting each table by Def. 33's *key equivalences* implies this
+||| much: related payloads can change values, but cannot create a key.
+public export
+TableDomainsBy : (Owner -> Owner) -> State -> State -> Type
+TableDomainsBy move left right =
+  (n : Owner) -> present left n = True ->
+  map fst (rowAt left n) = map fst (rowAt right (move n))
+
+export
+0 noIdleTableDomains : (move : Owner -> Owner) ->
+  Not (TableDomainsBy move withIdleEnd withoutIdleEnd)
+noIdleTableDomains move domains = distinguish (move Consumer) (domains Consumer Refl)
+  where
+    0 distinguish : (target : Owner) -> [Result] = map fst (rowAt withoutIdleEnd target) -> Void
+    distinguish Consumer Refl impossible
+    distinguish (Supply Old) Refl impossible
+    distinguish (Supply New) Refl impossible
+
+||| The carrier represents no failures. Execution checks well-formedness
+||| at each cut; the other paper hypotheses common to A' and B' are quiet,
+||| acyclic precedence, and totality on provision for each activation.
+public export
+record PaperHealth (rs : List Rule) (end : State) where
+  constructor HealthyExecution
+  0 paperExecution : Execution initial rs end
+  0 paperQuiet : quiescent end = True
+  0 paperAcyclic : (n : Owner) -> DependencyPath n n -> Void
+  0 paperTotal : (s : State) ->
+    ((view : Supplier) -> (x : Bool) -> client s = ClientActive view x -> rowAt s Consumer = [(Result, x)],
+     (name : Supplier) -> (r : Bool) -> supplier s = SupplyActive name r -> rowAt s (Supply name) = [(Service, False)])
+
+public export
+PrintedTraceCallbacks : List Rule -> Type
+PrintedTraceCallbacks rs =
+  PrintedPairwise Owner State Unit FixtureComponent stateEquivalence EqEquivalence (TraceBirth rs) iteration
+
+public export
+ExactTraceCallbacks : List Rule -> Type
+ExactTraceCallbacks rs = (a, b : Owner) -> Not (a = b) ->
+  TraceBirth rs a () -> TraceBirth rs b () -> Independent (callback a) (callback b)
+
+||| All defined effects, inverses, and actual rule edits on this carrier
+||| leave ambient state invariant, even when tested away from a legal cut.
+export
+0 ambientInert : (s, t : State) -> ambient s = ambient t
+ambientInert (St () _ _) (St () _ _) = Refl
+
+public export
+record IdleTableRefutation where
+  constructor StopsAfterOld
+  0 withHealth : PaperHealth withOldOnly withIdleEnd
+  0 withoutHealth : PaperHealth withoutOldOnly withoutIdleEnd
+  0 withPrintedCallbacks : PrintedTraceCallbacks withOldOnly
+  0 withoutPrintedCallbacks : PrintedTraceCallbacks withoutOldOnly
+  0 withExactCallbacks : ExactTraceCallbacks withOldOnly
+  0 withoutExactCallbacks : ExactTraceCallbacks withoutOldOnly
+  0 sameCommands : orchestration withOldOnly = orchestration withoutOldOnly
+  0 emptySupport : (n : Owner) -> supportAt withIdleEnd n = False
+  0 sameObservations : Simeq withIdleEnd withoutIdleEnd
+  0 differentDomains : (move : NameBijection Owner) ->
+    Not (TableDomainsBy (renameForward move) withIdleEnd withoutIdleEnd)
+
+export
+0 idleTableRefutation : IdleTableRefutation
+idleTableRefutation = StopsAfterOld
+  (HealthyExecution exercisedOld Refl acyclic provisionTotal)
+  (HealthyExecution skippedOld Refl acyclic provisionTotal)
+  pairwise pairwise (\a, b, distinct, _, _ => callbackIndependent a b distinct)
+  (\a, b, distinct, _, _ => callbackIndependent a b distinct)
+  Refl unsupported (Refl, Refl) (\move => noIdleTableDomains (renameForward move))
+  where
+    0 unsupported : (n : Owner) -> supportAt withIdleEnd n = False
+    unsupported Consumer = Refl
+    unsupported (Supply _) = Refl
