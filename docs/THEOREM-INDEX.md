@@ -436,7 +436,7 @@ is exported. It is not a postulate and cannot be used as a proof.
 | Def 39 | `PartialTransformation`, `OperationsIndependent`, `LiftedOperationsIndependent` | partial generated monoids, commutation up to equivalence, inverse/outcome stability mechanized |
 | Thm 40 | `KeyedOperationSuite`, `distinctKeysIndependent`, `Section3DistinctKeys.theorem40DistinctKeysIndependent` | proved for dependent-table lifts: all generated partial transformations commute on exact ordered bindings and preserve foreign yields and outcomes |
 | Def 41 | `Mediated`, `runMediated`, `failurePropagates` | executable partial continuation tree; operation failure remains failure |
-| Thm 42 | `Occurs`, `ProgramUsesKey`, `keyCommutative`, `sharedKeysCommutative`, `MediatedIndependenceTheorem` | exact interface-wide shared-key-commutativity hypothesis restored; stated, unproved (`TODO(proof)`) |
+| Thm 42 | `MediatedIndependenceTheorem`, `Section3MediatedIndependence.theorem42MediatedIndependence` | proved under `sharedKeysCommutative`: commuting partial transformations and pointwise inverse stability, including outcome-dependent continuations |
 | Def 43 | `Component`, `OwnedTable`, `componentDependencies`, `componentProvisions` | executable; provider tables are dynamic fiber state and intrinsically confined to declared provisions |
 | Def 44 | `Parent`, `Fiber`, `View`, `freshFiber` | executable; fibers own dynamic tables and views are intrinsically total on the exact dependency list |
 | Def 45 | `Registry`, `SystemState`, `activeCoeffects`, `providerOf` | executable; registry names and coeffect keys are intrinsically unique |
