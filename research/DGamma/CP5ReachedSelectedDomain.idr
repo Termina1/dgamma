@@ -1,0 +1,80 @@
+module DGamma.CP5ReachedSelectedDomain
+
+import DGamma.Calculus
+import DGamma.Coeffects
+import DGamma.CP3
+import DGamma.CP4DeletionBoundaryDeleted
+import DGamma.CP4DeletionSelectedForeignOrchestration
+
+import DGamma.CP4DeletionSelectedOwn
+import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CurrentGenerationBirthSpike
+import DGamma.CP5ImmutableBirthMetadataSpike
+import DGamma.CP5NativeCandidateIDs
+import DGamma.CP5R216OriginalRelease
+import DGamma.CP5RetirementHistorySpike
+import DGamma.CP5ReachedSelectedSupport
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.Metatheory
+import Decidable.Equality
+
+%default total
+%unbound_implicits off
+
+||| Native execution can lose a present name only at its actual O-Remove.
+export
+0 reachedPreservedOrRemove :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {first, final : SystemState name key value world error} ->
+  (trace : Transitions first final) -> AlignedTransitions name key world error value ne ke trace ->
+  (actor : name) -> (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry first) = Just cell ->
+  Either (LocatedActionOccurrence (ORemove actor) trace)
+    (peer : Fiber name key value world error ** lookupFiber @{ne} actor (registry final) = Just peer)
+reachedPreservedOrRemove NoTransitions AlignedEnd actor cell present = Right (cell ** present)
+reachedPreservedOrRemove {name} {key} {world} {error} {value} {ne} {ke} {first}
+    _ (AlignedStep {middle} action tag checked rest next) actor cell present =
+  case decEq @{ne} actor (actionOwner action) of
+    No foreign => proceed cell (trans (systemLocalUpdateForeign ne actor (actionOwner action) foreign first middle
+      (applyActionLocalUpdate ne ke action first middle tag raw)) present)
+    Yes owner => local action Refl owner checked
+  where
+    0 raw : applyAction @{ne} @{ke} action first = Just (tag, middle)
+    raw = checkedActionProjects ne ke action first middle tag checked
+
+    0 result : Type
+    result = Either (LocatedActionOccurrence (ORemove actor) (MoreTransitions (Fired ne ke action tag checked) rest))
+      (peer : Fiber name key value world error ** lookupFiber @{ne} actor (registry final) = Just peer)
+
+    0 proceed : (updated : Fiber name key value world error) -> lookupFiber @{ne} actor (registry middle) = Just updated -> result
+    proceed updated afterCut = case reachedPreservedOrRemove rest next actor updated afterCut of
+      Left remove => Left (currentBirthPrependLocation name key world error value (Fired ne ke action tag checked) rest (ORemove actor) remove)
+      Right peer => Right peer
+
+    0 lifecycle : (act : Action name key value world error) -> isLifecycleAction act = True -> actor = actionOwner act ->
+      checkedApplyAction @{ne} @{ke} act first = Just (tag, middle) -> result
+    lifecycle act kind same ran = case currentLifecycleTargetPresent name key world error value ne ke act kind
+        first middle tag (checkedActionProjects ne ke act first middle tag ran) of
+      (updated ** read) => proceed updated (replace {p = \n => lookupFiber @{ne} n (registry middle) = Just updated} (sym same) read)
+
+    0 cannotReinsert : (start : SystemState name key value world error) -> (p : Parent name) ->
+      (c : Component key value world error) ->
+      lookupFiber @{ne} actor (registry start) = Just cell -> applyAction @{ne} @{ke} (OInsert actor p c) start = Just (tag, middle) -> Void
+    cannotReinsert (MkSystemState w registry) p c isPresent ran =
+      case foreignInsertPlanView ne ke actor p c w registry tag middle ran of
+        MkForeignInsertPlanView absent _ => nothingIsNotJust (trans (sym absent) isPresent)
+
+    0 retire : (start : SystemState name key value world error) -> applyAction @{ne} @{ke} (ORetire actor) start = Just (tag, middle) -> result
+    retire (MkSystemState w table) ran = case retireSuccessView ne ke actor w table tag middle ran of
+      MkRetireSuccessView old found => proceed (retireFiber old) (lookupReplacedFiber @{ne} actor old (retireFiber old) table found)
+
+    0 local : (act : Action name key value world error) -> action = act -> actor = actionOwner act ->
+      checkedApplyAction @{ne} @{ke} act first = Just (tag, middle) -> result
+    local (OInsert _ p c) _ Refl ran = void (cannotReinsert first p c present (checkedActionProjects ne ke (OInsert actor p c) first middle tag ran))
+    local (ORetire _) _ Refl ran = retire first (checkedActionProjects ne ke (ORetire actor) first middle tag ran)
+    local (ORemove n) exact same _ = Left (MkLocatedActionOccurrence first middle NoTransitions (Fired ne ke action tag checked) rest
+      (trans exact (cong ORemove (sym same))) Refl)
+    local act@(LBegin _) _ same ran = lifecycle act Refl same ran
+    local act@(LAdvance _) _ same ran = lifecycle act Refl same ran
+    local act@(LDivert _) _ same ran = lifecycle act Refl same ran
+    local act@(LLeave _) _ same ran = lifecycle act Refl same ran
+    local act@(LUnload _) _ same ran = lifecycle act Refl same ran
