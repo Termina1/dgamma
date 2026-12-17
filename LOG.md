@@ -405,3 +405,5 @@ PROVED licensedABSeedPermutation: the actual R214 seed covers the common eightee
 PROVED pairApprovedABSeedWord: common catalogue approves both genuine R214 tag-0 source positions.
 PROVED reachedABSeed: verified seed deck uses pairAB itself and its actual catalogue, totality and worklist evidence, not the preassembled normal word.
 PROVED reachedBilateralThroughRightSeed: the shared exact seed comparison composes with the same certified Thm. 73(2) leaf chains; in the right-reference namespace only the left observation crosses the original accepted Lemma-56 map.
+PROVED reachedMinimumEquivalent and theorem73CanonicalOrderFreePrinted: exact ambient, ordered owned bindings and native controls transfer to the very same least checked tape (including the empty deck); the certified originals compare through the projected right seed and the accepted Lemma-56 map, without a new caller premise.
+PROVED licensedPairReachedCanonicalEndpoints: the full native A′ Part (1) theorem is instantiated on the actual R214/R220 originals, including both exact effect observations and certified leaf-pruned controls at the same licensed minimum.

@@ -11,6 +11,7 @@ import DGamma.CP5ReachedPruning
 import DGamma.CP5ReachedProjectionPair
 import DGamma.CP5ReachedProjectionSearch
 import DGamma.CP5ReachedProjectionTape
+import DGamma.CP5Theorem73ReachedPart1
 import DGamma.CP5PrintedSimeq
 import DGamma.CP5PrintedDef60
 import DGamma.R174O17ProvisionProtocol
@@ -35,4 +36,11 @@ export
   (projection : ReachedPairProjection r174ProvisionProtocol pairInputs **
     ReachedProjectionMinimum (projectedReference projection) (rightChronology (retainedBirthChronologies (projectedGuardInputs projection))))
 licensedPairReachedCanonicalSelection = theorem73CanonicalSeedOrderFreePrinted
+  (\_ => exactEquality) pairInputs reachedPairInputs reachedABPrinted reachedBAPrinted
+
+||| Both exact original effect observations and both Lemma-57-pruned
+||| controls belong to the same guard-checked minimum of the actual pair.
+export
+0 licensedPairReachedCanonicalEndpoints : ReachedPrintedCanonicalResult {protocol = r174ProvisionProtocol} pairInputs
+licensedPairReachedCanonicalEndpoints = theorem73CanonicalOrderFreePrinted
   (\_ => exactEquality) pairInputs reachedPairInputs reachedABPrinted reachedBAPrinted
