@@ -357,3 +357,4 @@ PROVED reachedSelectionProviderForward: actual selected provider scan succeeds a
 PROVED reachedWordNoUnload: the licensed cursor-safe word has no physical unload, yielding installed suffix evidence via o19NoUnloadAppendSplit/o19InstalledNoUnloadTrace.
 PROVED reachedCommittedSelection: an installed candidate cut's actual view agrees at every dependency with the quiet endpoint provider scan, without assuming payload equality or native replay independence.
 PROVED reachedSameView: equality at every dependency position determines the full literal committed view.
+PROVED reachedSelectionSameView: combine unilateral physical view readbacks via actual Active/component support; no payload comparison. Main B′ can use all of CP5ReachedSelectedSupport and CP5ReachedSelectedView independently of A′ silence.

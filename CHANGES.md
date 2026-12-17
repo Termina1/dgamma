@@ -153,3 +153,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `reachedWordNoUnload` projects no closing edge out of the verified cursor-safe word without applying any lifecycle effect at a different cut (Table 1, Def. 47; Lemma 72, lines 2262–2299).
 - `reachedCommittedSelection` identifies the quiet endpoint provider by tracking the actual installed view from an arbitrary reached cut along the no-unload suffix (Defs. 45/46, lines 1248–1275; Lemma 70, lines 2221–2234).
 - `reachedSameView` compares the literal committed vectors key-position by key-position rather than comparing coeffect representations (Defs. 45/46, lines 1248–1275; Def. 53, lines 1660–1667).
+- `reachedSelectionSameView` relates the literal committed views of the seed and selected cut by their proved provider selection readbacks, independently of captured tables or effects (Defs. 45/46, lines 1248–1275; Thm. 73 proof, lines 2333–2363).

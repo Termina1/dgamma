@@ -61,3 +61,21 @@ export
 reachedSameView EmptyView EmptyView agree = Refl
 reachedSameView {deps = wanted :: _} (ProviderView first left) (ProviderView second right) agree =
   cong2 ProviderView (agree wanted Here) (reachedSameView left right (\key, slot => agree key (There slot)))
+
+||| Readbacks of unilateral committed choices, paired by the derived
+||| equality of provider selection (not by equality of stored payloads).
+export
+0 reachedSelectionSameView :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  {deps : List key} -> (seedView, selectedView : View name deps) ->
+  ((wanted : key) -> (slot : Elem wanted deps) -> providerOf @{ne} @{ke} {value} {world} {error} wanted (registry endL) =
+    Just (l3r52ViewProviderAt seedView slot)) ->
+  ((wanted : key) -> (slot : Elem wanted deps) -> providerOf @{ne} @{ke} {value} {world} {error} wanted (registry endR) =
+    Just (l3r52ViewProviderAt selectedView slot)) -> seedView = selectedView
+reachedSelectionSameView frame seedView selectedView seedRead selectedRead = reachedSameView seedView selectedView
+  (\wanted, slot => justInjective (trans (sym (reachedSelectionProviderForward frame wanted
+    (l3r52ViewProviderAt seedView slot) (seedRead wanted slot))) (selectedRead wanted slot)))
