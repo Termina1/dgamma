@@ -2,9 +2,12 @@ module DGamma.CP5Def60UnitTheoremCounterexample
 
 import Data.List.Elem
 import DGamma.Core
+import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.Effects
 import DGamma.CP5PrintedDef60
 import DGamma.CP5Def60UnitPaperRules
+import DGamma.Unified
 
 %default total
 %unbound_implicits off
@@ -293,3 +296,43 @@ export
   Not (rowAt (forward Consumer (St () (ClientLoading Old Nothing) (SupplyActive Old False))) Consumer =
     rowAt (St () (ClientLoading Old Nothing) (SupplyActive Old False)) Consumer)
 firstFinishNotExactlyRecovered Refl impossible
+
+||| Forget the terminal continuation, not any field of Gamma. This is the
+||| total Def. 8 effect function underlying the actual singleton iterator.
+public export
+callback : Owner -> EffFn State
+callback n s = (CP5Def60UnitPaperRules.forward n s, id)
+
+||| Both the forward and the total inverse are exactly those returned by
+||| the callback used at Finish; the continuation and registration are absent.
+export
+0 callbackReadback : (n : Owner) -> (s : State) ->
+  iteration n () s = Just (MkPrintedYield (fst (callback n s))
+    (\probe => Just (snd (callback n s) probe)) Nothing Nothing)
+callbackReadback n s = Refl
+
+||| Eq. (18) is exact equality on all of Gamma (pointwise as in Effects).
+||| Eq. (19) holds in both directions: the yielded map is literally id.
+export
+0 callbackIndependent : (a, b : Owner) -> Not (a = b) ->
+  Independent (callback a) (callback b)
+callbackIndependent a b distinct = MkIndependent
+  (generatorsSettleCommutation generators) (\_, _, _ => Refl) (\_, _, _ => Refl)
+  where
+    0 generators : GeneratorsCommute (callback a) (callback b)
+    generators ForwardGenerator ForwardGenerator s = generatorsCommute a b distinct s
+    generators ForwardGenerator (YieldedGenerator _) s = Refl
+    generators (YieldedGenerator _) ForwardGenerator s = Refl
+    generators (YieldedGenerator _) (YieldedGenerator _) s = Refl
+
+||| Def. 19 is about EffFn, not EffStar. The actual inverse witnesses the
+||| Def. 51 observation, but cannot witness Def. 8 exact recovery.
+export
+0 callbackRecovery : (n : Owner) -> (s : State) ->
+  projection (snd (callback n s) (fst (callback n s))) = projection s
+callbackRecovery n s = snd (definition51 n s s Refl)
+
+export
+0 callbackNotEffStar : Not ((s : State) -> snd (callback Consumer s) (fst (callback Consumer s)) = s)
+callbackNotEffStar exact = firstFinishNotExactlyRecovered
+  (cong (\s => rowAt s Consumer) (exact (St () (ClientLoading Old Nothing) (SupplyActive Old False))))
