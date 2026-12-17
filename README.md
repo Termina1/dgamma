@@ -382,6 +382,9 @@ modules, and proof status item by item.
 In Section 3, [`theorem40DistinctKeysIndependent`](src/DGamma/Section3DistinctKeys.idr)
 proves that operations at distinct keys commute and preserve one another’s
 yielded inverses and outcomes, including for partial operations.
+[`theorem42MediatedIndependence`](src/DGamma/Section3MediatedIndependence.idr)
+proves independence for programs whose shared keys are commutative. Preserving
+each outcome ensures that the program chooses the same continuation.
 
 ## How to check us
 
@@ -466,8 +469,7 @@ commit, not a substitute for rerunning the compiler.
   executable examples and many non-vacuity/countermodel traces, but not one
   compact end-to-end schedule inhabiting every repaired premise of every major
   theorem simultaneously.
-- **Section 3.** Theorem 42 is stated but not yet proved. Definition 32 is
-  implemented only at finite depths.
+- **Section 3.** Definition 32 is implemented only at finite depths.
 - **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
   repaired theorems take `SameOrchestrationModuloGenerated` (external commands
   and generated births) plus an order-free pairing of generated controls as
