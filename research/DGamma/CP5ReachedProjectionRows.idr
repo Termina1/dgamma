@@ -192,3 +192,21 @@ export
   Not (Elem actor withdrawn) -> kept -> RuntimeLookupImage left right -> ProjectedRow withdrawn actor kept left right
 liveProjectedOwner _ _ SameMissing = NeverPresent
 liveProjectedOwner survives running (SamePresent image) = ProjectedLive survives running image
+
+export
+0 omittedLookup :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {withdrawn : List name} -> {actor : name} -> {kept : Type} -> {old, next : Maybe (Fiber name key value world error)} ->
+  Elem actor withdrawn -> ProjectedRow withdrawn actor kept old next -> next = Nothing
+omittedLookup dropped NeverPresent = Refl
+omittedLookup dropped (Withdrawn _) = Refl
+omittedLookup dropped (ProjectedIdle keeps _) = void (keeps dropped)
+omittedLookup dropped (ProjectedLive keeps _ _) = void (keeps dropped)
+
+export
+0 omittedAtNewLookup :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {withdrawn : List name} -> {actor : name} -> {kept : Type} ->
+  (old : Maybe (Fiber name key value world error)) -> Elem actor withdrawn -> ProjectedRow withdrawn actor kept old (the (Maybe (Fiber name key value world error)) Nothing)
+omittedAtNewLookup Nothing _ = NeverPresent
+omittedAtNewLookup (Just _) drops = Withdrawn drops

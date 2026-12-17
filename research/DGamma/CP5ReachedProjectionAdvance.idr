@@ -48,6 +48,7 @@ matchesSelf ne (ProviderView provider tail) with (decEq @{ne} provider provider)
 
 ||| A final retained episode cannot enter Unloading. The actual raw rule
 ||| then distinguishes the matched Iter and Finish branches.
+export
 0 finalEpisodeNotUnloading :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} ->
