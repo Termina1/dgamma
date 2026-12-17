@@ -5,6 +5,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.Core
 import DGamma.CP3
+import DGamma.CP5ConfluenceDeletionChainSpike
 import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5L3R13AssemblePhysicalA9
 import DGamma.CP5L3R13ControlRoster
@@ -380,3 +381,95 @@ rightBirthSites (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S (S _))))))
 export
 0 rightUnique : UniqueRawNameInsertions Nat () () Void (const ()) names keys rightTape
 rightUnique = uniqueFromBirthSites rightTape rightBirthSites
+
+||| This is the actual Lemma-57 case at the endpoint, not just a witness that
+||| some historical O-Insert was discarded: J is still resident, retired,
+||| childless, cleanly inactive, and unsupported.
+export
+0 leftChildVestigial : VestigialEndpointGeneration Nat () () Void (const ()) names keys
+  (leftFinalGenerations (generatedRegistrationTree scheduleInputs))
+  (leftDeletedGenerations (generatedRegistrationTree scheduleInputs)) 3 cut19
+leftChildVestigial = MkVestigialEndpointGeneration (MkRegistrationGeneration 3 8)
+  Refl Here jRet Refl Refl Refl Refl Refl Refl
+
+export
+0 rightChildVestigial : VestigialEndpointGeneration Nat () () Void (const ()) names keys
+  (rightFinalGenerations (generatedRegistrationTree scheduleInputs))
+  (rightDeletedGenerations (generatedRegistrationTree scheduleInputs)) 3 cut19
+rightChildVestigial = MkVestigialEndpointGeneration (MkRegistrationGeneration 3 8)
+  Refl Here jRet Refl Refl Refl Refl Refl Refl
+
+export
+0 leftInversion : ActionBefore (LLeave 1) (LLeave 2) leftTape
+leftInversion =
+  ActionBeforeLater edge0 left1 $
+  ActionBeforeLater edge1 left2 $
+  ActionBeforeLater edge2 left3 $
+  ActionBeforeLater edge3 left4 $
+  ActionBeforeLater edge4 left5 $
+  ActionBeforeLater edge5 left6 $
+  ActionBeforeLater edge6 left7 $
+  ActionBeforeLater edge7 left8 $
+  ActionBeforeLater edge8 left9 $
+  ActionBeforeLater edge9 left10 $
+  ActionBeforeLater edge10 left11 $
+  ActionBeforeLater edge11 left12 $
+  ActionBeforeLater edge12 left13 $
+  ActionBeforeLater edge13 left14 $
+  ActionBeforeHere edge14 left15 Refl (ActionOccursHere edge15 common16 Refl)
+
+export
+0 rightInversion : ActionBefore (LLeave 2) (LLeave 1) rightTape
+rightInversion =
+  ActionBeforeLater edge0 right1 $
+  ActionBeforeLater edge1 right2 $
+  ActionBeforeLater edge2 right3 $
+  ActionBeforeLater edge3 right4 $
+  ActionBeforeLater edge4 right5 $
+  ActionBeforeLater edge5 right6 $
+  ActionBeforeLater edge6 right7 $
+  ActionBeforeLater edge7 right8 $
+  ActionBeforeLater edge8 right9 $
+  ActionBeforeLater edge9 right10 $
+  ActionBeforeLater edge10 right11 $
+  ActionBeforeLater edge11 right12 $
+  ActionBeforeLater edge12 right13 $
+  ActionBeforeLater edge13 right14 $
+  ActionBeforeHere otherEdge14 right15 Refl (ActionOccursHere otherEdge15 common16 Refl)
+
+0 beforeChild : Transitions cut0 cut8
+beforeChild = MoreTransitions edge0 $ MoreTransitions edge1 $ MoreTransitions edge2 $
+  MoreTransitions edge3 $ MoreTransitions edge4 $ MoreTransitions edge5 $
+  MoreTransitions edge6 $ MoreTransitions edge7 NoTransitions
+
+0 leftChildBirth : LocatedGeneratedRegistration 3 2 child leftTape
+leftChildBirth = MkLocatedGeneratedRegistration cut8 cut9 beforeChild edge8 left9 Refl Refl
+
+export
+0 leftChildClassified : DeletedGenerationClassification Nat () () Void (const ()) names leftTape
+  (MkRegistrationGeneration 3 8)
+leftChildClassified = MkDeletedGenerationClassification 2 child leftChildBirth Refl $
+  ActionOccursLater edge9 left10 $
+  ActionOccursLater edge10 left11 $
+  ActionOccursLater edge11 left12 $
+  ActionOccursLater edge12 left13 $
+  ActionOccursLater edge13 left14 $
+  ActionOccursLater edge14 left15 $
+  ActionOccursLater edge15 common16 $
+  ActionOccursHere edge16 common17 Refl
+
+0 rightChildBirth : LocatedGeneratedRegistration 3 2 child rightTape
+rightChildBirth = MkLocatedGeneratedRegistration cut8 cut9 beforeChild edge8 right9 Refl Refl
+
+export
+0 rightChildClassified : DeletedGenerationClassification Nat () () Void (const ()) names rightTape
+  (MkRegistrationGeneration 3 8)
+rightChildClassified = MkDeletedGenerationClassification 2 child rightChildBirth Refl $
+  ActionOccursLater edge9 right10 $
+  ActionOccursLater edge10 right11 $
+  ActionOccursLater edge11 right12 $
+  ActionOccursLater edge12 right13 $
+  ActionOccursLater edge13 right14 $
+  ActionOccursLater otherEdge14 right15 $
+  ActionOccursLater otherEdge15 common16 $
+  ActionOccursHere edge16 common17 Refl
