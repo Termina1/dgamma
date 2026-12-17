@@ -393,10 +393,11 @@ modules, and proof status item by item.
 | Support, Lemmas 68 and 70 | proved on the documented provenance/totality specialization | [`CP4SupportSolution`](src/DGamma/CP4SupportSolution.idr), [`CP4Lemma70`](src/DGamma/CP4Lemma70.idr) |
 | Deletion, Lemma 72 | proved on exact registration generations | [`deletionTheoremProof`](src/DGamma/CP4DeletionTheorem.idr) |
 | Confluence, Theorem 73 (2), as printed | **refuted** even for already canonical inputs by the AB/BA ambient pair. The Unit witnesses contain closed episodes and refute the reading where both originals reduce by (1) and the reductions must agree (paper 2354–2363). | [`refutePrintedTheorem73Part2`](research/DGamma/CP5ConfluencePaperCounterexampleRefutation.idr), [`refutePrintedUnitPart2`, `PaperPart2TableDomains` refutations](research/DGamma/CP5Def60UnitTheoremCounterexample.idr) |
-| Canonical form, Theorem 73 (1), as printed | checked obstruction to root-first placement; the attached all-probe Def. 60 certificate is for the totalized iterator model, not guarded Def. 47 | [`paperThm73Part1Refuted`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr) |
+| Canonical form, Theorem 73 (1), as printed | checked obstruction to root-first placement, with both Def. 60 laws for the single-registrar witness: guarded O-Insert (fresh draw, present parent, no conflicting declared key) yields O-Retire of the registered fiber (Def. 47) | [`paperThm73Part1Refuted`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr#L1081-L1083), [`openDef60`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr#L685-L690), [`openRegistrationGuardFailures`, `openRegistrationRetiresDraw`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr#L1440-L1452) |
 | Confluence, Theorem 73 (2), repaired | native `TraceIndependent` variant; ambient-silent variant with native exact local undo, exact rows and **no independence premise**; exact Def. 19 variant with native exact local undo, faithful total-callback realization, reached-cut observation, cursor compatibility and paired undo readback | [`theorem73ConfluenceOrderFree`](research/DGamma/CP5Theorem73.idr), [`theorem73ConfluenceOrderFreeSilent`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73ConfluenceOrderFreeExact`](research/DGamma/CP5Theorem73Exact.idr) |
 | Canonical form, Theorem 73 (1), repaired | least licensed guard-preserving word with both endpoint observations: native `TraceIndependent` variant, ambient-silent exact-undo wrapper, or exact Def. 19 with Part (2)'s representation premises plus total left forwards and uniform native readback | [`theorem73CanonicalFormOrderFree`](research/DGamma/CP5Theorem73.idr), [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr), [`theorem73CanonicalOrderFreeExact`](research/DGamma/CP5Theorem73ExactCanonical.idr) |
-| Def. 60 wrappers for repaired Theorem 73 | ambient silence and native exact local undo; `PrintedTapeIndependent` certifies the printed laws for a supplied interpretation **not tied to native semantics**. Part (2) reports exact ambient and tables up to key equivalence; Part (1) keeps exact rows. | [`theorem73ConfluenceOrderFreePrinted`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr) |
+| Def. 60 wrappers for repaired Theorem 73 | ambient silence and native exact local undo; `PrintedTapeIndependent` certifies the printed laws for a supplied interpretation **not tied to native semantics**. The R214/R220 applications use split callbacks. Part (2) reports exact ambient and tables up to key equivalence; Part (1) keeps exact rows. | [`theorem73ConfluenceOrderFreePrinted`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr) |
+| R214/R220 registration, printed Def. 60 | **not independent with atomic Def. 47 registration**: actor 4 reserves `toySpecA`, blocking actor 0's registering yield at every draw. At a shared fresh draw, commutation can fail even with disjoint provisions. The retained certificates are for split callbacks. | [`pairAtomicDef60Refuted`](research/DGamma/R220Def60Applications.idr#L116-L126), [`pairAtomicSharedDrawCommuteRefuted`](research/DGamma/R220Def60Applications.idr#L132-L143), [`disjointProvisionsStillShareDraw`](research/DGamma/R220Def60Applications.idr#L160-L177), [`licensedPairSplitCallbackLaws`](research/DGamma/R220Def60Applications.idr#L35-L52) |
 | Native canonical-word determinism, Theorem 73 (1) | up to renaming for the two orientations of **one matched pair** under native `TraceIndependent`; does not compare the printed and exact constructors | [`theorem73CanonicalFormOrderFreeDeterministic`](research/DGamma/CP5Theorem73.idr) |
 
 The Theorem 73 entries are in [`dgamma-thm73`](thm73.ipkg). See
@@ -502,12 +503,12 @@ commit, not a substitute for rerunning the compiler.
 - **Theorem 73 is closed in repaired form, under `research/`.** The repaired
   theorems build with [`thm73.ipkg`](thm73.ipkg), with no holes, postulates or
   escape hatches, but they have not received the same adversarial review rounds
-  as the `src/` release proofs. Status — **round-1 adversarial review: REJECT on
-  claim wording, no P1 against the theorems; fixes applied, round 2 pending.**
-  [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md) explains the refutations and spells out
-  the native, ambient-silent and exact Def. 19 premises. The R214/R220 Def. 60
-  example checks independence of the split callbacks, not of guarded Def. 47
-  registrations.
+  as the `src/` release proofs.
+  Status — **round-1 review findings fixed (docs + typed repairs), round 2 pending.**
+  [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md)
+  explains the refutations and spells out the native, ambient-silent and exact
+  Def. 19 premises. R214/R220 has checked split-callback laws and a checked
+  refutation of atomic Def. 47/60 independence.
 - **The all-premise calculus demo is checked.**
   [`AllPremiseSchedule.idr`](research/DGamma/AllPremiseSchedule.idr#L189-L203)
   applies all ten theorem entries to one 19-edge schedule, with a second
