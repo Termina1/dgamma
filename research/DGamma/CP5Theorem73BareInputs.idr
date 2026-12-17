@@ -111,32 +111,3 @@ public export
 SameGeneratedOrchestrationUnder chi ne left right =
   Permutation (generatedControlNameWord (renameForward chi) ne left)
     (generatedControlNameWord id ne right)
-
-||| Incremental certificate for a concrete tape: check each cut separately
-||| instead of unfolding the whole dependent transition spine in one equality.
-public export
-data RegistrationLedgerRun : {name, key, world, error : Type} -> {value : key -> Type} ->
-  RegistrationProtocol key value world error -> DecEq name ->
-  {0 first, end : SystemState name key value world error} ->
-  Transitions first end -> List (name, Nat) -> Type where
-  LedgerEnd : {0 name, key, world, error : Type} -> {0 value : key -> Type} ->
-    {0 protocol : RegistrationProtocol key value world error} -> {0 ne : DecEq name} ->
-    {0 cut : SystemState name key value world error} ->
-    RegistrationLedgerRun protocol ne (NoTransitions {state = cut}) []
-  LedgerStep : {0 name, key, world, error : Type} -> {0 value : key -> Type} ->
-    {0 protocol : RegistrationProtocol key value world error} -> {0 ne : DecEq name} ->
-    {0 before, middle, final : SystemState name key value world error} ->
-    {0 edge : Transition before middle} -> {0 tail : Transitions middle final} ->
-    {0 pending, next : List (name, Nat)} ->
-    registrationLedgerStep protocol ne before (transitionAction edge) (transitionTag edge) pending = Just next ->
-    RegistrationLedgerRun protocol ne tail next ->
-    RegistrationLedgerRun protocol ne (MoreTransitions edge tail) pending
-
-public export
-0 registrationRunSound : {name, key, world, error : Type} -> {value : key -> Type} ->
-  {protocol : RegistrationProtocol key value world error} -> {ne : DecEq name} ->
-  {0 first, end : SystemState name key value world error} -> {0 trace : Transitions first end} ->
-  {0 pending : List (name, Nat)} -> RegistrationLedgerRun protocol ne trace pending ->
-  registrationLedger protocol ne trace pending = Just []
-registrationRunSound LedgerEnd = Refl
-registrationRunSound (LedgerStep checked tail) = rewrite checked in registrationRunSound tail
