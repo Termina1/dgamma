@@ -168,3 +168,40 @@ uniformSelectedReadback {ke} {stage} {effect} uniform ids safeL safeR empty incl
     inverse fl fr named code = snd (sameMeaning uniform named code
       (readCode (nativeAdvance uniform (forwardActor fl) (safeLocatedAdvance (physicalWordL ids) safeL empty include fl)))
       (readCode (nativeAdvance uniform (forwardActor fr) (safeLocatedAdvance (physicalWordR ids) safeR empty (selectedActionInclusion ids include) fr))))
+
+||| Interpretation of the literal cursor selected by uniformPhysical.
+export
+0 uniformPhysicalRepresents : {name, key, world, error, gamma : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final, originalEnd : SystemState name key value world error} ->
+  {tape : Transitions initial final} -> {original : Transitions initial originalEnd} -> {actions : List (Action name key value world error)} ->
+  {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
+  (uniform : ExactUniformNative ne ke original stage effect) ->
+  (word : CanonicalWord ne ke actions tape) -> (safe : cursorWordSafe word = True) -> (empty : bindings (registry initial) = []) ->
+  (include : NativeActionInclusion tape original) -> (head : L3R61Forward tape) ->
+  representsCursor uniform (forwardActor head) (exactCursorCode head) (stageAtPhysical (uniformPhysical uniform word safe empty include) head)
+uniformPhysicalRepresents uniform word safe empty include head =
+  readCode (nativeAdvance uniform (forwardActor head) (safeLocatedAdvance word safe empty include head))
+
+||| Encoding is shared by the same uniform interpretation on each tape.
+export
+0 uniformPhysicalEncoding : {name, key, world, error, gamma : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final, originalEnd : SystemState name key value world error} ->
+  {tape : Transitions initial final} -> {original : Transitions initial originalEnd} -> {actions : List (Action name key value world error)} ->
+  {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
+  (uniform : ExactUniformNative ne ke original stage effect) ->
+  (word : CanonicalWord ne ke actions tape) -> (safe : cursorWordSafe word = True) -> (empty : bindings (registry initial) = []) ->
+  (include : NativeActionInclusion tape original) -> (s : SystemState name key value world error) ->
+  encodePhysical (uniformPhysical uniform word safe empty include) s = encodeNative uniform s
+uniformPhysicalEncoding _ _ _ _ _ _ = Refl
+
+||| The physical stored-undo adapter decodes the very same local probe.
+export
+0 uniformPhysicalUndoDecode : {name, key, world, error, gamma : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final, originalEnd : SystemState name key value world error} ->
+  {tape : Transitions initial final} -> {original : Transitions initial originalEnd} -> {actions : List (Action name key value world error)} ->
+  {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
+  (uniform : ExactUniformNative ne ke original stage effect) ->
+  (word : CanonicalWord ne ke actions tape) -> (safe : cursorWordSafe word = True) -> (empty : bindings (registry initial) = []) ->
+  (include : NativeActionInclusion tape original) -> (actor : name) -> (p : CoeffectSpec key) -> (g : gamma) ->
+  decodeUndoLocal (uniformPhysicalUndoReadback uniform word safe empty include) actor p g = decodeNative uniform actor p g
+uniformPhysicalUndoDecode _ _ _ _ _ _ _ _ = Refl
