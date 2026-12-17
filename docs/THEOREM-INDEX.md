@@ -28,6 +28,11 @@ progress.
 - `DGamma.Unified`: explicitly finite context-tower approximation,
   observational equivalence, witnessing up to equivalence, partial-operation
   tests, and coeffect-mediated programs.
+- `DGamma.Section3Context` and `DGamma.Section3ContextEffects`: guarded inverse
+  limit, projection laws, effect lifting, and recovery at every observation.
+- `DGamma.Section3Lemma35`, `DGamma.Section3DistinctKeys` and
+  `DGamma.Section3MediatedIndependence`: operation respect and coarseness,
+  distinct-key independence, and independence of mediated programs.
 - `DGamma.Section3Example`: executable typed-table/notification checks plus a
   two-component effect+coeffect load/load/unload/unload scenario applying both
   base and actual-lifted recovery theorems; mediated failure also propagates.
@@ -426,7 +431,7 @@ is exported. It is not a postulate and cannot be used as a proof.
 | Def 29 | `IsoSetResult`, `isoUndoValid`, `isoGet`, `isoSet`, `isolateRealisation` | indexed partial set/inverse; certificate proves dependency-table projection recovery (non-table fields preserved by smart constructor) |
 | Def 30 | `MetadataMonoid`, `InterContext`, `InterSpec` | context and unique interception specification executable; laws erased |
 | Def 31 | `InterSetResult`, `interUndoValid`, `interGet`, `interSet`, `interceptRealisation` | indexed partial set/inverse; certificate proves provider-table projection recovery (ambient metadata preserved by smart constructor) |
-| Def 32 | `GammaInfinity`, `packGamma`, `gammaCurrent`, `gammaAccumulator`, `gammaCoeffects`, `liftEffect` | guarded inverse limit with coherent accumulator and effect maps, projection and recovery laws checked; unrestricted arrow is refuted for Bool coeffects |
+| Def 32 | [`GammaInfinity`, `packGamma`, `gammaCurrent`, `gammaAccumulator`, `gammaCoeffects`](../src/DGamma/Section3Context.idr), [`liftEffect`, `liftForwardEquation`, `liftInverseEquation`, `liftedUndoRecovery`](../src/DGamma/Section3ContextEffects.idr) | guarded inverse limit with coherent maps; projections, lifting and recovery proved at every finite observation. `noUnrestrictedFold` rules out unrestricted endomaps for an inhabited total type with Boolean coeffects |
 | Def 33 | `MaybeRelated`, `TableRelated`, `StateRelated` | mechanized; equivalence laws proved |
 | Def 34 | `OperationSuite`, `FixedInverseStep`, `YieldedInverseStep`, `runTest`, `Indistinguishable` | executable tests observe both fixed-inverse respect and dynamically yielded-inverse relatedness |
 | Lem 35 | [`operationsRespectIndistinguishability`, `coarsestRespectedEquivalence`, `indistinguishabilityEquivalence`](../src/DGamma/Section3Lemma35.idr) | both parts proved for fixed- and yielded-inverse tests; reflexivity suffices for coarseness and follows from the paper’s equivalence premise. `unrestrictedCoarsenessRefuted` rules out arbitrary relations |

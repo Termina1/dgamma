@@ -27,9 +27,12 @@ definitions with a repaired canonical form and conclusion. The findings, with
 line references to the paper and module names, are in
 [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md); the theorems are in
 [`research/DGamma/CP5Theorem73.idr`](research/DGamma/CP5Theorem73.idr) and the
-modules it imports. Section 3 now includes both parts of Lemma 35 for the
-extended observer language. The [theorem index](docs/THEOREM-INDEX.md) gives
-the status of every numbered item.
+modules it imports.
+
+Section 3 includes a guarded interpretation of Definition 32, both parts of
+Lemma 35 for the extended observer language, and proofs of Theorems 40 and 42
+for partial operations. The [theorem index](docs/THEOREM-INDEX.md) gives the
+status of every numbered item.
 
 ## What we found in the paper
 
@@ -404,9 +407,9 @@ idris2 --version
 idris2 --build dgamma.ipkg
 ```
 
-A successful warm build checks all modules listed in `dgamma.ipkg`. The last
-Lemma-72 validation completed 207/207 package modules. Idris may print existing
-name-shadowing warnings; warnings are not accepted as proof holes.
+The warm `idris2 --typecheck dgamma.ipkg` check passed with all 217 release
+modules registered. Idris may print existing name-shadowing warnings; warnings
+are not accepted as proof holes.
 
 ### Audit the absence of escape hatches
 
@@ -487,6 +490,7 @@ commit, not a substitute for rerunning the compiler.
 | [`src/DGamma/Effects.idr`](src/DGamma/Effects.idr) | Twisted composition, tracking, recovery, witnessed effects, independence, and out-of-LIFO undo. |
 | [`src/DGamma/Coeffects.idr`](src/DGamma/Coeffects.idr) | Dependent coeffect tables, partial operations, notifications, isolation, and interception. |
 | [`src/DGamma/Unified.idr`](src/DGamma/Unified.idr) | Finite context tower, observational equivalence, relational effects, and mediated operations. |
+| `src/DGamma/Section3*.idr` | Guarded contexts, effect lifting, the Lemma 35 and Theorems 40/42 proofs, and executable examples. |
 | [`src/DGamma/Calculus.idr`](src/DGamma/Calculus.idr) | Components, fibers, registries, lifecycle states, evaluator, actions, and checked transitions. |
 | [`src/DGamma/Metatheory.idr`](src/DGamma/Metatheory.idr) | Indexed traces, episodes, preservation, Definition-60 generators, recovery interfaces, and structural lemmas. |
 | [`src/DGamma/Ordering.idr`](src/DGamma/Ordering.idr) | Constructive Theorem-63 spatial ordering proof. |
