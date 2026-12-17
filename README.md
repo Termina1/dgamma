@@ -27,9 +27,9 @@ definitions with a repaired canonical form and conclusion. The findings, with
 line references to the paper and module names, are in
 [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md); the theorems are in
 [`research/DGamma/CP5Theorem73.idr`](research/DGamma/CP5Theorem73.idr) and the
-modules it imports. A few Section 3 universal-property theorems remain honest, uninhabited `Type`s,
-and Definition 32 is represented only by finite approximations. The exact
-status of every numbered item is in the [theorem index](docs/THEOREM-INDEX.md).
+modules it imports. Section 3 now includes both parts of Lemma 35 for the
+extended observer language. The [theorem index](docs/THEOREM-INDEX.md) gives
+the status of every numbered item.
 
 ## What we found in the paper
 
@@ -466,9 +466,8 @@ commit, not a substitute for rerunning the compiler.
   executable examples and many non-vacuity/countermodel traces, but not one
   compact end-to-end schedule inhabiting every repaired premise of every major
   theorem simultaneously.
-- **Some Section 3 proof debt remains.** Theorems 40/42 are statement-only
-  interfaces. Definition 32 remains a finite approximation for the reason
-  explained above.
+- **Section 3.** Theorems 40 and 42 are stated but not yet proved. Definition
+  32 is implemented only at finite depths.
 - **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
   repaired theorems take `SameOrchestrationModuloGenerated` (external commands
   and generated births) plus an order-free pairing of generated controls as

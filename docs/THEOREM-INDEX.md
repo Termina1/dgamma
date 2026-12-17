@@ -429,7 +429,7 @@ is exported. It is not a postulate and cannot be used as a proof.
 | Def 32 | `UnifiedLayer`, `ContextTower`, `GammaInfinityApprox` | **partial/deviation**: executable finite approximations only; literal negative fixed point is not claimed |
 | Def 33 | `MaybeRelated`, `TableRelated`, `StateRelated` | mechanized; equivalence laws proved |
 | Def 34 | `OperationSuite`, `FixedInverseStep`, `YieldedInverseStep`, `runTest`, `Indistinguishable` | executable tests observe both fixed-inverse respect and dynamically yielded-inverse relatedness |
-| Lem 35 | [`operationsRespectIndistinguishability`, `coarsestRespectedEquivalence`, `indistinguishabilityEquivalence`](../src/DGamma/Section3Lemma35.idr) | proved for the explicit fixed- and yielded-inverse tests; candidate reflexivity is needed at fixed inverse origins |
+| Lem 35 | [`operationsRespectIndistinguishability`, `coarsestRespectedEquivalence`, `indistinguishabilityEquivalence`](../src/DGamma/Section3Lemma35.idr) | both parts proved for fixed- and yielded-inverse tests; reflexivity suffices for coarseness and follows from the paper’s equivalence premise. `unrestrictedCoarsenessRefuted` rules out arbitrary relations |
 | Def 36 | `MapRespects`, `MapsRelated` | mechanized |
 | Def 37 | `RelResult`, `RelEffStar`, `fromEffStar` | executable/witnessed |
 | Lem 38 | `relDiamond`, `RelEffectStack`, `relPushStack` | **partial**: relational composition/accumulator soundness proved; full transport of every Section 3.1 theorem not claimed |
