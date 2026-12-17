@@ -80,7 +80,7 @@ inverseRow actor InstallIter origin = printedRowWrite actor toggleProvider (cons
 inverseRow actor FinishIter origin = printedRowWrite actor id providerRows
 
 0 pairMonoidRows : (actor : Nat) -> {0 seed : PairStage} ->
-  (word : PrintedMonoid (pairPrintedStep actor) seed) -> PrintedRow actor (runPrintedMonoid word)
+  (word : PrintedMonoid (pairSplitStep actor) seed) -> PrintedRow actor (runPrintedMonoid word)
 pairMonoidRows actor PrintedIdentity = MkPrintedRow id (\origin =>
   (origin ** (Refl, Refl, Refl, \_, _ => Refl)))
 pairMonoidRows actor (PrintedForward current _) = forwardsRow actor current
@@ -132,7 +132,7 @@ sameUndo FinishIter actor moved origin probe same = Refl
 0 pairRowYieldStable : (left, right : Nat) -> Not (left = right) ->
   (current : PairStage) -> {foreign : PartialMap PairPrintedState} ->
   PrintedRow right foreign -> (origin : PairPrintedState) ->
-  PrintedStable pairPrintedSimeq exactEquality (pairPrintedStep left) current foreign origin
+  PrintedStable pairPrintedSimeq exactEquality (pairSplitStep left) current foreign origin
 pairRowYieldStable left right distinct current row origin =
   case printedRowResult row origin of
     (moved ** (exact, _, _, keeps)) => rewrite exact in
@@ -141,12 +141,13 @@ pairRowYieldStable left right distinct current row origin =
         (maybeRelatedRefl exactEquality (stageNext current)) Refl
 
 ||| The row argument does not assume the providers were run, or choose a
-||| special registry or ambient at which to probe the paper maps.
+||| special registry or ambient at which to probe the split callbacks.
+||| This family does not include the O-Insert/O-Retire maps of Def. 47.
 export
-0 pairPrintedFamily : (installed : Nat -> PairStage -> Type) ->
+0 pairSplitCallbackFamily : (installed : Nat -> PairStage -> Type) ->
   PrintedPairwise Nat PairPrintedState PairStage PairComponent
-    pairPrintedSimeq exactEquality installed pairPrintedStep
-pairPrintedFamily installed = MkPrintedPairwise
+    pairPrintedSimeq exactEquality installed pairSplitStep
+pairSplitCallbackFamily installed = MkPrintedPairwise
   (\left, right, distinct, _, _, _, _, ls, rs =>
     pairRowsCommute left right distinct (pairMonoidRows left ls) (pairMonoidRows right rs))
   (\left, right, distinct, _, _, current, _, _, _, foreign, origin =>

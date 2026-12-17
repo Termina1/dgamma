@@ -238,3 +238,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 
 - Moved 57 Theorem 73 fixtures from `research-tests/DGamma/` to `research/DGamma/` unchanged so `dgamma-thm73` can build the theorem, refutations, and applications together (Theorem 73, paper lines 2301–2330).
 - Def. 47/60 (paper lines 1315–1325, 1865–1885): the root-hoist and Lemma 71(2) catalog now compares guarded O-Insert and yielded O-Retire maps, not successful no-op insertions; a failed guard yields no iteration.
+- Def. 47/60 (paper lines 1315–1325, 1865–1885): relabel R214/R220's row-only certificates and interpretation-relative applications as split callbacks; add the guarded atomic interpretation and checked refutations of independence (yield stability at the actual distinct draws, commutation when both may draw the same fresh name).

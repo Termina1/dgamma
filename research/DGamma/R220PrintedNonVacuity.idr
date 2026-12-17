@@ -137,15 +137,15 @@ export
 0 pairBASeedCoverage : PairSeedCoverage pairBA
 pairBASeedCoverage = seedAtBirth pairBASeedSpine
 
-||| Both halves of eq. (55) for the actual AB and BA birth families. These
-||| quantify over the inactive providers' full programs too; no native
-||| `TraceIndependent` evidence is used by either application.
+||| Both laws of the Def. 60 shape for the split callbacks of AB and BA,
+||| including dormant providers. The registrar does not take O-Insert here;
+||| this is not independence for the registering iteration of Def. 47.
 export
-0 pairABPrintedIndependent : PrintedPairwise Nat PairPrintedState PairStage PairComponent
-  pairPrintedSimeq exactEquality (PairSeedFamily pairAB) pairPrintedStep
-pairABPrintedIndependent = pairPrintedFamily (PairSeedFamily pairAB)
+0 pairABSplitCallbackIndependent : PrintedPairwise Nat PairPrintedState PairStage PairComponent
+  pairPrintedSimeq exactEquality (PairSeedFamily pairAB) pairSplitStep
+pairABSplitCallbackIndependent = pairSplitCallbackFamily (PairSeedFamily pairAB)
 
 export
-0 pairBAPrintedIndependent : PrintedPairwise Nat PairPrintedState PairStage PairComponent
-  pairPrintedSimeq exactEquality (PairSeedFamily pairBA) pairPrintedStep
-pairBAPrintedIndependent = pairPrintedFamily (PairSeedFamily pairBA)
+0 pairBASplitCallbackIndependent : PrintedPairwise Nat PairPrintedState PairStage PairComponent
+  pairPrintedSimeq exactEquality (PairSeedFamily pairBA) pairSplitStep
+pairBASplitCallbackIndependent = pairSplitCallbackFamily (PairSeedFamily pairBA)
