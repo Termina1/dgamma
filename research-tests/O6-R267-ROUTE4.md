@@ -1,0 +1,12 @@
+# R267 — staged Option 4 research / consumer boundary
+
+Owner, 2026-12-11 ~06:00 UTC (relayed 10:23 UTC): «не надо ничего мне присылать никакого диффа». Staged research only; this does not authorize an edit to a frozen statement, body, hole, or production diff. The existing legacy-restricted bodies and their named unconditional Type-only obligations are unchanged.
+
+| Frozen or direct surface | R267 boundary | Residue before replacement |
+|---|---|---|
+| `OperationalAdjacentBlockSwap` / `operationalAdjacentBlockSwapSpike`; legacy R189 | R266's actual accepted finite prefix, or first local refusal, is unchanged. R267 follows the original source bundle cells through the exact finite history ending on that tape. | Discover arbitrary blocks; handle all supported orientations; build owner and target-bundle success and reached decomposition at the full intended scope. `O19OperationalUnconditionalObligation` and `O19ReachedDecompositionUnconditionalObligation` remain Type-only. |
+| `AttachedBundleOccurrence` / `AttachedNormalForm` | R267 yields a physical image, independent native phases, and an exact image-order report for the supplied strict-interior source bundle. Every supplied same-bundle control links to its earlier transported birth at the native current-generation cut. R266's returned ChildOf release stays separate. | Factor and replay an actual target owner/bundle, including any intervening edges; establish target forcing and placement independently. An ordered/subsequence readback, even if adjacent, does not imply ATTACH or A8. No target replay in R267. |
+| `selectOperationalCanonicalPermutationSpike` (`R8FullPipeline:150`) | No canonical selection or `Done` certificate for canonical placement is used. | Expanded capital, mapped support and replay on selected source. `O19CanonicalSelectionObligation` remains Type-only. |
+| `canonicalSchedulesConvergeSpike` / `originalEndpointsConvergeSpike` (`R8FullPipeline:152/154`) | No endpoint bridge is produced. L3R15's fixed-map O21 refutation and separate repair work do not give an R267 producer. | Expanded permutations and a genuine bridge under the correct theorem premises; no paper finding from this shift. |
+
+Before promotion: a checked replacement at the intended scope, all direct and transitive consumers migrated or legacy-twinned, both actual FULL import closures passing, independent ACCEPT/no P1, unchanged/reduced census and house rebaseline. R267 proposes no migration, frozen diff or FULL validation.

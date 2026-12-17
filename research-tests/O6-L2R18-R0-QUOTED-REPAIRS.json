@@ -1,0 +1,41 @@
+[
+  {
+    "path": "research-tests/O6-L2R17-TIER2-STATUS.md",
+    "beforeSHA256": "5b780fd3309a44009ca8d4ebee37b8ff45f648c1f706313ce9c95c2cf5ac1abb",
+    "afterSHA256": "9038ce9461f8b32e520cd2206c2d99684a6ed59cd509e9505476f3a42f1f16be",
+    "changedLines": [
+      {
+        "line": 10,
+        "old": "| N: legality of the Remove2 hoist | `hoistedAnchorNativeShape` reaches all nine edges. Root4's birth at 5 is unowned by actor0; Remove2 at 6 is still actor0's own-child removal. `hoistedAnchorPhaseObservation` computes root5's release-history check `True→False`, new anchor `Just 7`, and whole phase scan `False`. `anchorLexCandidateSeparation` proves lex descent and rejects acceptance on this trace. | This is native phase-scan failure, not a proof of structural phase impossibility. Legality must check/preserve **every** forced root's phase, not only the moved root's decrease. The general shape/transport/no-stuck-move proof still needs a precise domain. |",
+        "new": "| N: legality of the Remove2 hoist | `hoistedAnchorNativeShape` reaches all nine edges. Root4's birth at 5 is unowned by actor0; Remove2 at 6 is still actor0's own-child removal. `hoistedAnchorPhaseObservation` computes root5's release-history check `True→False`, new anchor `Just 7`, and whole phase scan `False`. `anchorLexCandidateSeparation` proves lex descent and rejects acceptance on this trace. | This is native phase-scan failure, not a proof of structural phase impossibility. A move admitted under the all-phase invariant must preserve **every** forced root's phase, not only the moved root's decrease. The general shape/transport/no-stuck-move proof still needs a precise domain. |"
+      },
+      {
+        "line": 16,
+        "old": "`twinsExternalOrderRejected` needs no `SanctionedBlocks`, safety or global replay hypotheses. It excludes an unconditional producer that would infer external-input matching merely from native executability of both whole-bundle orders. It does **not** refute a global producer with additional premises. A candidate design premise, **`ExternalOrderCompatibleBlockSwap`**, would require a selected block rewrite to preserve exact external root inputs in order, including root controls. Ordered root-birth names are only a necessary projection; a positive birth-word test is not a sufficient proof of the full premise. This name is a design proposal, not a checked new production type or a necessity theorem for the O19 surface.",
+        "new": "`twinsExternalOrderRejected` needs no `SanctionedBlocks`, safety or global replay hypotheses. It excludes an unconditional producer that would infer external-input matching merely from native executability of both whole-bundle orders. It does **not** refute a global producer with additional premises. A candidate design premise, **`ExternalOrderCompatibleBlockSwap`**, would impose a local, independently checkable restriction: the selected movable core is external-input-free; root inputs and root controls stay fixed in order and are classified at their actual native sources. This is not a request for global R207 #5 as an input. Ordered root-birth names are only a necessary projection; a positive birth-word test is not a sufficient proof of the full premise. This name is a design proposal, not a checked new production type or a necessity theorem for the O19 surface."
+      },
+      {
+        "line": 24,
+        "old": "1. Do not retry X5/X9/X9′ or N2 under different spellings. First parent/owner decision: for a *new* O19 domain decide where `ExternalOrderCompatibleBlockSwap` is supplied or how movable core is separated from anchored inputs; check hypotheses on a source with full certified blocks before claiming anything about a global producer. Keep the existing conditional `pairExternalOrder` consumer unchanged.",
+        "new": "1. Do not retry X5/X9/X9′ or N2 under different spellings. First parent/owner decision: for a *new* O19 domain decide how to certify the local external-input-free movable core and retain fixed-order, source-classified anchored inputs and controls (not global #5 as a premise); check hypotheses on a source with full certified blocks before claiming anything about a global producer. Keep the existing conditional `pairExternalOrder` consumer unchanged."
+      }
+    ]
+  },
+  {
+    "path": "research-tests/O6-L2R17-GRIND-SHIFT-AUDIT.md",
+    "beforeSHA256": "7e09c4ed58911eef0318cd903747b26d6a234be1b7e3a63da1b9d64c5f7e36a3",
+    "afterSHA256": "8116e25956f8d2b184adc27bb9456ad927881eed10e12577bae2111a283ff581",
+    "changedLines": [
+      {
+        "line": 31,
+        "old": "Supervisor immediately authorized a DIFFERENT construction: simultaneous production block DATA from literal operation snapshots/native packets, NO conversion against runNative/twinsSegment; remaining X7–X14 only, same three-attempt caps and declared48GiB from the start. X7 literal snapshots and X8 SanctionedBlocks TYPE are checked. X8 is not advertised as an inhabitant; X9 supplies the separate constructor obligation. No previously retained L2R1–L2R16 source is touched.",
+        "new": "Supervisor immediately authorized a DIFFERENT construction: simultaneous production block DATA from literal operation snapshots/native packets, NO conversion against runNative/twinsSegment; remaining X7–X14 only, same three-attempt caps and declared48GiB from the start. X7 literal snapshots and X8 SanctionedBlocks TYPE are checked. X8 is not advertised as an inhabitant; X9 attempted the separate construction; it supplied no checked inhabitant. No previously retained L2R1–L2R16 source is touched."
+      },
+      {
+        "line": 37,
+        "old": "X9-1 was deliberately interrupted after455.124s to factor repeated inline checked equations; this consumes its first attempt and is not a compiler semantic failure. X10-1 subsequently PASSED the four five-edge native packets in425.436s, maximum sampled RSS over command-matching idris2 processes48070448KiB (<48GiB). The attempted X10-2 representation rewrite arrived after that PASS and was rejected before compiler startup; the exact passing source bytes were restored and committed at a9e412b4 using the unchanged receipt. There was no fourth/repeated compiler for X10. Restoring bytes advanced source mtime past the TTC; X9-2 was proactively interrupted before its own Building line as a stale-own-dependency rejection, and V1 freshly refreshes the native packet cache before X9's last bounded attempt. Those operational mistakes remain charged to the historical budgets; their old raw evidence was not recovered.",
+        "new": "X9-1 was deliberately interrupted after455.124s to factor repeated inline checked equations; this consumes its first attempt and is not a compiler semantic failure. X10-1 subsequently PASSED the four five-edge native packets in425.436s, maximum sampled RSS over command-matching idris2 processes48070448KiB (<48GiB). The attempted X10-2 representation rewrite arrived after that PASS and was rejected before compiler startup; the exact passing source bytes were restored and committed at a9e412b4 using the unchanged receipt. There was no fourth/repeated compiler for X10. Restoring bytes advanced source mtime past the TTC; X9-2 was proactively interrupted before its own Building line as a stale-own-dependency rejection, and historical V1 was described as a native-packet cache refresh; its execution and result are unverified. Those operational mistakes remain charged to the historical budgets; their old raw evidence was not recovered."
+      }
+    ]
+  }
+]

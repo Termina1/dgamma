@@ -1,0 +1,167 @@
+{
+  "shift": "L2R27",
+  "utc": "2026-12-08T10:56:51.624319+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "b5465bee937abe8ba4747896578ff52bb66872e0",
+  "upstreamAtSeal": "ad8adef93689fe993b492e4b4f09bd557fac8085",
+  "authorityVerbatim": "- **2026-12-08 10:47 UTC — L2R27 FINAL GATE CHECKED-PARTIAL source `b5465bee937abe8ba4747896578ff52bb66872e0`, upstream `ad8adef9`; explicit seal ruling to original worker `04ded181…`.** Authorize ONE guarded docs/evidence-only seal of exactly TEN new O6-L2R27-* proposal files at exact sizes and hashes in `/tmp/dgamma-l2r27/FINAL-GATE-PROPOSAL.json` (6813 B SHA `198aaa8075fd914edbe3eeb94b9baa6b3a1e54e5d06d59f5bd23c7800ac4f482`) plus ONE new `research-tests/O6-L2R27-FINAL-GATE.json` authority receipt. No new/source edits, no shared/old changes, no compiler, no fetch/merge/push. Parent verified 71 Git bindings/14 reverts/0 V, 102 native, exact import reverse closure 16/16 fresh of 895 paths/10,537 edges; SAME dispatcher ingested D9 exactly once after pause, 207 seeds/zero Building separately; 1865 archive hashes `ec759306…`, R205 frozen/census intact. Special `a702f7c6` ACCEPT-WITH-NOTES/no P1/P2; regular `09d4547f` ACCEPT-WITH-NOTES/no P1, one P2 phrase in comment: ambient and pointwise lookup agreement, not snapshot/registry equality (companion wording only, no old source edit). H17 negates only old phase-family-returning selected existence on one genuinely licensed from-empty source; H24 is a real 2→1 scalar move, no exported external witness or destination discipline. C concrete own-bundle; B20 scoped child-retirement provenance, not full departure-branch discipline. Exact seal once then stand down with SHA. No paper/runtime/global NF claim. Main R214b source review only; FULL still running.",
+  "specialReview": {
+    "id": "a702f7c6",
+    "source": "e020856b9d3b94a082cef925f93717556786a385",
+    "verdict": "ACCEPT-WITH-NOTES",
+    "P1": false,
+    "P2": [],
+    "scope": "Y11/H17 licensing and exact old-auxiliary negation only; verification limits, not any paper/production/fully sanctioned claim"
+  },
+  "regularReview": {
+    "id": "09d4547f",
+    "source": "b5465bee937abe8ba4747896578ff52bb66872e0",
+    "verdict": "ACCEPT-WITH-NOTES",
+    "P1": false,
+    "P2": [
+      "L2R27NativeCrossing.idr:111–113: ambient and pointwise lookup agreement, not equality of snapshots or registries. Source frozen; documented without edits."
+    ],
+    "scope": "Immutable final proof source; H24 has no exported SameExternalOrchestration or destination discipline, B20 only the child-specific suffix provenance."
+  },
+  "specialProof": "e020856b9d3b94a082cef925f93717556786a385",
+  "reviewQualifications": [
+    "H17 denies the unchanged old phase-family-returning selected existence on one genuinely licensed from-empty source; no paper/production/fully sanctioned/global-normal-form result.",
+    "H24 has ambient and pointwise lookup agreement, not snapshot/registry equality; no exported SameExternalOrchestration or destination discipline. P2 recorded in scope notes without source edit.",
+    "C concrete same-bundle controls only; B20 child-specific retirement provenance on structurally split actual branch, not whole branch discipline or generic cross-bundle replay."
+  ],
+  "proposalSHA256": "198aaa8075fd914edbe3eeb94b9baa6b3a1e54e5d06d59f5bd23c7800ac4f482",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R27-CLOSURE-DISPOSITION.json": "0652150f98717b3a41a62dbcac0f640d6adac4786d28086ecab6b8cc69b4cc0a",
+    "research-tests/O6-L2R27-CLOSURE-PLAN.json": "05feda8cd36ab83ba577ce4a76def8021245bdab59555b1d36163c848cb2b9fe",
+    "research-tests/O6-L2R27-FINAL-SUMMARY.json": "730b80059b43dd9c716d57121ec11a43681a887578ea8dddf530c3a067078ce2",
+    "research-tests/O6-L2R27-GRIND-SHIFT-AUDIT.md": "173c7176489713fc6f575ba8e41b9d82920fa60fa659db3234ac34f0ee342089",
+    "research-tests/O6-L2R27-PER-MODULE-COSTS.tsv": "36276a3560f36ca0780475188d42d437754bc5708c2860e81a1530f59a78088f",
+    "research-tests/O6-L2R27-RAW-EVIDENCE-MANIFEST.json": "3f2c8246e7653acbdd1401a0f1aad97fa5f0db9a80daf4b4325ec525abdb4d66",
+    "research-tests/O6-L2R27-RAW-EVIDENCE.tar.gz": "ec75930631eb472ab044bbbbf8798f4e6e5648fefdcb652e55391749a1bc80a5",
+    "research-tests/O6-L2R27-SOURCE-RECEIPTS.json": "95b4309b3d13fd5c25c60096ae847ee197bbde2d75ceed20bfbda0413c1a11e5",
+    "research-tests/O6-L2R27-TIER2-STATUS.md": "d87fc1616ad5835409d69c8407b1ce6dcf9ae048661de8696586aa19ebc444bd",
+    "research-tests/O6-L2R27-VERIFICATION.json": "866392f98c0cac45c815c5dfce98ed89944fa1fe8092603b9c04dcba906c825b"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R27-CLOSURE-DISPOSITION.json": 1701315,
+    "research-tests/O6-L2R27-CLOSURE-PLAN.json": 2006398,
+    "research-tests/O6-L2R27-FINAL-SUMMARY.json": 3790,
+    "research-tests/O6-L2R27-GRIND-SHIFT-AUDIT.md": 16082,
+    "research-tests/O6-L2R27-PER-MODULE-COSTS.tsv": 4209,
+    "research-tests/O6-L2R27-RAW-EVIDENCE-MANIFEST.json": 301987,
+    "research-tests/O6-L2R27-RAW-EVIDENCE.tar.gz": 8342792,
+    "research-tests/O6-L2R27-SOURCE-RECEIPTS.json": 42262,
+    "research-tests/O6-L2R27-TIER2-STATUS.md": 6520,
+    "research-tests/O6-L2R27-VERIFICATION.json": 17455
+  },
+  "selfPath": "research-tests/O6-L2R27-FINAL-GATE.json",
+  "summary": {
+    "utc": "2026-12-08T10:45:58.290818+00:00",
+    "sourceHead": "b5465bee937abe8ba4747896578ff52bb66872e0",
+    "upstreamAtProposal": "ad8adef93689fe993b492e4b4f09bd557fac8085",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27BundleControlScope.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27Candidate.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27ControlExercise.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27DepartureFrames.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27DepartureNative.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27FreshControlPair.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27ImmutableLifetime.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27License.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27Native.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27NativeCrossing.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27Obstruction.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27Profile.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27Program.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27ReleaseMaximum.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27Source.idr",
+      "research-tests/O6-L2R27-Sources/DGamma/L2R27Unique.idr"
+    ],
+    "proofAccepted": 71,
+    "proofRejected": 14,
+    "cacheRefreshes": 0,
+    "nativeChecks": 102,
+    "archiveSHA256": "ec75930631eb472ab044bbbbf8798f4e6e5648fefdcb652e55391749a1bc80a5",
+    "archiveMembers": 1865,
+    "closure": 16,
+    "inventory": 895,
+    "edges": 10537,
+    "inheritedPinnedTTCs": 688,
+    "inheritedFullPins": 675,
+    "inheritedOverlayPins": 13,
+    "inheritedBroken": 3,
+    "inheritedBlocked": 139,
+    "retiredDescendants": 34,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "specialReview": {
+      "id": "a702f7c6",
+      "source": "e020856b9d3b94a082cef925f93717556786a385",
+      "verdict": "ACCEPT-WITH-NOTES",
+      "P1": false,
+      "P2": [],
+      "scope": "Y11/H17 licensing and exact old-auxiliary negation only; verification limits, not any paper/production/fully sanctioned claim"
+    },
+    "regularReview": {
+      "id": "09d4547f",
+      "source": "b5465bee937abe8ba4747896578ff52bb66872e0",
+      "verdict": "ACCEPT-WITH-NOTES",
+      "P1": false,
+      "P2": [
+        "L2R27NativeCrossing.idr:111–113: ambient and pointwise lookup agreement, not equality of snapshots or registries. Source frozen; documented without edits."
+      ],
+      "scope": "Immutable final proof source; H24 has no exported SameExternalOrchestration or destination discipline, B20 only the child-specific suffix provenance."
+    },
+    "predecessorReview": {
+      "scope": "R25 FULL",
+      "id": "f08faf60"
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    }
+  },
+  "scope": "one exact docs/evidence-only seal, no push"
+}

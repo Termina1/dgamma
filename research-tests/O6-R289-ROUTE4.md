@@ -1,0 +1,10 @@
+# R289 — Option 4 research boundary
+
+| Surface | Checked R289 contribution | Boundary |
+|---|---|---|
+| Own physical dispatch | `r289CertifiedTryPhysical` records same-hit inner-call provenance by construction; `r289PhysicalProjection` returns only the actual old-shape observation. `r289ReadCertifiedTerminal` exposes only the local-veto proof at an observed value of this projection. | No replay skipped, fabricated, or duplicated at an in-range attempt. No equation comparing two independently defined outer dispatchers. |
+| Unfrozen observer pilot | Exact B01/B02 under `6db8c8e4-fdb1-4deb-bfc6-ce0f180538ba`: original-name/signature/visibility `r285TryPhysical` delegates the projection; `r289ReadPhysicalTerminal` discharges only the definition-site local readback. 29/29 dependent closure checked before C. | Current-client typechecking is not a pointwise equivalence theorem about the historical body. No other old edit. |
+| Authentic control | On the supplied original identity-seeded run/contact and control row, `r289FullWidthOrFirstOrchestration` keeps the actual serial spent prefix and its paper roster. On a stop the same attempt, charge, equations and exact original strict role are retained at the first unspent original slot. | No general admission, placement, all-cursor positive branch, or claim about births or arbitrary scheduling routes. |
+| Roster corollary | `r289FullWidthFromRoster` refutes strict orchestration on the stopped hit by the original strict body's actual roster and reached correspondence; full width belongs to the same run. | The original roster is a premise; no converse, general roster synthesis or additional accepted hop. |
+
+No Option 1 or frozen adoption. Under the Dec 11 owner delegation (“не надо ничего мне присылать никакого диффа”), genuine Option-4 frozen research migration still needs the house gate: intended-domain replacement, migrated or twinned consumers, FULL validation of both real closures, independent ACCEPT/no P1, unchanged/reduced census and house rebaseline. The singular unfrozen observer pilot is not that migration. No production/protected change or Theorem 73 closure.

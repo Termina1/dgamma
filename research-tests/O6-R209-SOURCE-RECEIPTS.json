@@ -1,0 +1,1462 @@
+{
+  "sourceHead": "a56eff479008ede56537a799114bfeb051eb791b",
+  "commits": [
+    {
+      "unit": "E01-1",
+      "message": "R209 E01: index native retirement and removal by controlled name",
+      "beforeCommit": "cd27aac18d9e877be7a61b672bcf71d4bc344d9d",
+      "afterCommit": "0bc4207566a5e254b9b92537fc73b58938f9b4b2",
+      "timestampUTC": "2026-12-07T16:25:13.557775+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": null,
+          "after": "a8281b1f04bf94dbb719e6c29bc59135cc37f539ab39c7fe97d2e5d6caa4f64b"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:25:13.558044+00:00"
+      ]
+    },
+    {
+      "unit": "E02-2",
+      "message": "R209 E02: classify exact selected controls as native orchestration",
+      "beforeCommit": "0bc4207566a5e254b9b92537fc73b58938f9b4b2",
+      "afterCommit": "857dbc5d5c535e88b8752908de570ac9a25b64ba",
+      "timestampUTC": "2026-12-07T16:25:58.140948+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "a8281b1f04bf94dbb719e6c29bc59135cc37f539ab39c7fe97d2e5d6caa4f64b",
+          "after": "cfadeeb44a24896698ed140b5d0fc774660514a84eec006f2989846166b4c850"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:25:58.141217+00:00"
+      ]
+    },
+    {
+      "unit": "E03-1",
+      "message": "R209 E03: recover the concrete controlled owner",
+      "beforeCommit": "857dbc5d5c535e88b8752908de570ac9a25b64ba",
+      "afterCommit": "b98732d1378c0a4130aef7f764752f76f43cfc96",
+      "timestampUTC": "2026-12-07T16:26:08.675668+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "cfadeeb44a24896698ed140b5d0fc774660514a84eec006f2989846166b4c850",
+          "after": "e1a61268998f738d6c61cbcd00de6f9d87441a97b584d4753600855a9edeaec0"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:26:08.675937+00:00"
+      ]
+    },
+    {
+      "unit": "E04-2",
+      "message": "R209 E04: discharge insertion licensing for native controls",
+      "beforeCommit": "b98732d1378c0a4130aef7f764752f76f43cfc96",
+      "afterCommit": "1aa70d185157007eef0b3e3c2395aa611c1cbac5",
+      "timestampUTC": "2026-12-07T16:27:03.535727+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "e1a61268998f738d6c61cbcd00de6f9d87441a97b584d4753600855a9edeaec0",
+          "after": "588b86516d8d9453038f59e3bb290136fd52d31cb6416335ec40cbac5b41bf11"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:27:03.535990+00:00"
+      ]
+    },
+    {
+      "unit": "E05-1",
+      "message": "R209 E05: derive internality from exact child lookup and parent",
+      "beforeCommit": "1aa70d185157007eef0b3e3c2395aa611c1cbac5",
+      "afterCommit": "24f246300d1104353e4c2c4a81cdc2d8b35932b3",
+      "timestampUTC": "2026-12-07T16:27:19.546536+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "588b86516d8d9453038f59e3bb290136fd52d31cb6416335ec40cbac5b41bf11",
+          "after": "dfaeef1b1d1e5c64ec76d836dd7ac8cbb95e982030306aa6ea4b297a95edd54c"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:27:19.546821+00:00"
+      ]
+    },
+    {
+      "unit": "E06-1",
+      "message": "R209 E06: derive native early controls in the actual A/O diamond",
+      "beforeCommit": "24f246300d1104353e4c2c4a81cdc2d8b35932b3",
+      "afterCommit": "263fee679d0ba55d8a2f7b010b7878e388857fff",
+      "timestampUTC": "2026-12-07T16:27:36.326315+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "dfaeef1b1d1e5c64ec76d836dd7ac8cbb95e982030306aa6ea4b297a95edd54c",
+          "after": "5d9cc634893207315530f5df0ef7a012b05f0aed69b11e59319b372ab1f79bcc"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:27:36.326563+00:00"
+      ]
+    },
+    {
+      "unit": "E07-1",
+      "message": "R209 E07: match root controls or skip child controls at the same fiber",
+      "beforeCommit": "263fee679d0ba55d8a2f7b010b7878e388857fff",
+      "afterCommit": "ffc8efae6481c88b7dae05ea5742210bcb34103c",
+      "timestampUTC": "2026-12-07T16:27:57.902423+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "5d9cc634893207315530f5df0ef7a012b05f0aed69b11e59319b372ab1f79bcc",
+          "after": "5944ed4eeb0bc5d3e5c0b63022a345dec34095d28317e2d85f39e39c979ed0e7"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E08-1",
+      "message": "R209 E08: seal the real A/O control pair and suffix on one trace",
+      "beforeCommit": "ffc8efae6481c88b7dae05ea5742210bcb34103c",
+      "afterCommit": "bc6e04a7f2d814154c20fca35c805e682ca290e7",
+      "timestampUTC": "2026-12-07T16:28:29.913469+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "5944ed4eeb0bc5d3e5c0b63022a345dec34095d28317e2d85f39e39c979ed0e7",
+          "after": "5f77a52d7c973dc6b3c2cb7f09d9e63c206f2e291fd22779e2b4268a3aac52ee"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E09-2",
+      "message": "R209 E09: emit a nonempty native control move on the reached cursor",
+      "beforeCommit": "bc6e04a7f2d814154c20fca35c805e682ca290e7",
+      "afterCommit": "e7c34c6d370f0dc7b2e6e7ffdd6c6285e7774bff",
+      "timestampUTC": "2026-12-07T16:29:59.178914+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "5f77a52d7c973dc6b3c2cb7f09d9e63c206f2e291fd22779e2b4268a3aac52ee",
+          "after": "50630bd811998b2d119a371847883d1191e78d125d594eeb69144ad98fe53c0f"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R01-1",
+      "message": "R209 R01: restrict the row to exact owned paper-activation occurrences",
+      "beforeCommit": "e7c34c6d370f0dc7b2e6e7ffdd6c6285e7774bff",
+      "afterCommit": "cc7d7c2aee7ba23d3897e07d1a6c893f5b590d47",
+      "timestampUTC": "2026-12-07T16:30:43.015547+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": null,
+          "after": "62571c76a472178ae6f5ef86b5a06716813495e45314c21bb03031cee5b11db5"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R02-1",
+      "message": "R209 R02: retain an exact control cut and site word on the row cursor",
+      "beforeCommit": "cc7d7c2aee7ba23d3897e07d1a6c893f5b590d47",
+      "afterCommit": "3695576d3d5db771a8419a0e3f4da26210cac967",
+      "timestampUTC": "2026-12-07T16:31:08.723339+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "62571c76a472178ae6f5ef86b5a06716813495e45314c21bb03031cee5b11db5",
+          "after": "e4132da873b3da6ef7978218da40c3baa0c74c958b5ee5f2d3d94fccbdcf3c45"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R03-1",
+      "message": "R209 R03: extend a row by the real sealed control crossing",
+      "beforeCommit": "3695576d3d5db771a8419a0e3f4da26210cac967",
+      "afterCommit": "ab186ab0be54301682b4e0f6392dee6e80bfee83",
+      "timestampUTC": "2026-12-07T16:31:51.498206+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "e4132da873b3da6ef7978218da40c3baa0c74c958b5ee5f2d3d94fccbdcf3c45",
+          "after": "824268910a89c39b4fab53b19d76f23496ef263c612efcbf22460b77b5fdd519"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R04-2",
+      "message": "R209 R04: recursively move native Retire and Remove over an owned activation word",
+      "beforeCommit": "ab186ab0be54301682b4e0f6392dee6e80bfee83",
+      "afterCommit": "272e3586f6254b645edb8ffb657f1dfd5162eb0b",
+      "timestampUTC": "2026-12-07T16:32:41.103451+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "824268910a89c39b4fab53b19d76f23496ef263c612efcbf22460b77b5fdd519",
+          "after": "564c152d884220023b3c8cca656ac21ec6bb4ac0c8f6d25fa55ccd2c07d28326"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R05-1",
+      "message": "R209 R05: derive owner exclusion from the actual sanctioned child birth",
+      "beforeCommit": "272e3586f6254b645edb8ffb657f1dfd5162eb0b",
+      "afterCommit": "61e81799042ccc10e4708949b5f0f761f30c4ee2",
+      "timestampUTC": "2026-12-07T16:33:05.514472+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "564c152d884220023b3c8cca656ac21ec6bb4ac0c8f6d25fa55ccd2c07d28326",
+          "after": "164ba5a26bacad7702f7724e1b207f101f6f2970e0012926cfa96d9dadc0bb88"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E10-1",
+      "message": "R209 E10: recover native Remove source inactivity from the actual guard",
+      "beforeCommit": "61e81799042ccc10e4708949b5f0f761f30c4ee2",
+      "afterCommit": "be20d5034ed93b8b0496bcdbef1f02fe0b0a616e",
+      "timestampUTC": "2026-12-07T16:34:02.246898+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "50630bd811998b2d119a371847883d1191e78d125d594eeb69144ad98fe53c0f",
+          "after": "c4d903351272784df28a2ae754132c50f06e58c13035cbd5e4d93ec068fb0a44"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E11-1",
+      "message": "R209 E11: prove native activation and Remove cannot share an owner",
+      "beforeCommit": "be20d5034ed93b8b0496bcdbef1f02fe0b0a616e",
+      "afterCommit": "03ec081b463cf192c91be3fac68267f769a0be28",
+      "timestampUTC": "2026-12-07T16:34:18.638183+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "c4d903351272784df28a2ae754132c50f06e58c13035cbd5e4d93ec068fb0a44",
+          "after": "d42daa8cdffb903695aa6393e1803e16c07f0241f45dd633c2edc2171646f82e"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E12-1",
+      "message": "R209 E12: recover actual control source fiber by evaluator inversion",
+      "beforeCommit": "03ec081b463cf192c91be3fac68267f769a0be28",
+      "afterCommit": "df838af7762ebd9b8420214e92f9ae00f4c0d8df",
+      "timestampUTC": "2026-12-07T16:34:50.554503+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "d42daa8cdffb903695aa6393e1803e16c07f0241f45dd633c2edc2171646f82e",
+          "after": "33cf0853d58db34abbaec367a9093179ecc5197cb2be00890e6c345669e76443"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E13-2",
+      "message": "R209 E13: seal A/O Remove without a lookup or owner-separation premise",
+      "beforeCommit": "df838af7762ebd9b8420214e92f9ae00f4c0d8df",
+      "afterCommit": "60a23fbd05f9b97345e4f8a5c1d51fa68c12c047",
+      "timestampUTC": "2026-12-07T16:35:45.735441+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlReplaySpike.idr": {
+          "before": "33cf0853d58db34abbaec367a9093179ecc5197cb2be00890e6c345669e76443",
+          "after": "75029cca4bc45ff9d42d5bf482720cc45fbbcae33bace777223d73deef23910b"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R06-1",
+      "message": "R209 R06: locate the selected control by the actual source split",
+      "beforeCommit": "60a23fbd05f9b97345e4f8a5c1d51fa68c12c047",
+      "afterCommit": "ad2c64ea5eb6204211d5fed777518e5b4c9e1f73",
+      "timestampUTC": "2026-12-07T16:36:09.969112+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "164ba5a26bacad7702f7724e1b207f101f6f2970e0012926cfa96d9dadc0bb88",
+          "after": "90ad18362036a2a3df9a3d151f6c406f41c4f975242f4b2fe24f74cf60e841ed"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R07-1",
+      "message": "R209 R07: locate the native moved occurrence on the row endpoint",
+      "beforeCommit": "ad2c64ea5eb6204211d5fed777518e5b4c9e1f73",
+      "afterCommit": "fff1a42dd203b9bbf4d6e8ea6dc35b00988d547b",
+      "timestampUTC": "2026-12-07T16:36:29.095207+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "90ad18362036a2a3df9a3d151f6c406f41c4f975242f4b2fe24f74cf60e841ed",
+          "after": "4b8da0aa647d5cee56f7d986f3aae3b954bb27e744f29c26ae3950b3149a9a53"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R08-1",
+      "message": "R209 R08: observe the initial control lookup from the exact row input bundle",
+      "beforeCommit": "fff1a42dd203b9bbf4d6e8ea6dc35b00988d547b",
+      "afterCommit": "128e0ab8b3b26bc3a64c6a8cbcc5092f51e25429",
+      "timestampUTC": "2026-12-07T16:36:52.131285+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "4b8da0aa647d5cee56f7d986f3aae3b954bb27e744f29c26ae3950b3149a9a53",
+          "after": "4f2be691f7dae4e17bc92205e562b1f2c4cb4e46d48a24968190aaf00d8913ae"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R09-1",
+      "message": "R209 R09: replay the selected born-control row on the sanctioned reached cursor",
+      "beforeCommit": "128e0ab8b3b26bc3a64c6a8cbcc5092f51e25429",
+      "afterCommit": "8e633abe053fd7abf27dc4150f8523ec3ef6455e",
+      "timestampUTC": "2026-12-07T16:37:17.823013+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "4f2be691f7dae4e17bc92205e562b1f2c4cb4e46d48a24968190aaf00d8913ae",
+          "after": "6237e408d4a7dc48578dd1a75d7bddd61520b63f098813eeb76e6fbd232dcfb7"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K01-2",
+      "message": "R209 K01: build the real width-by-one column from the control row",
+      "beforeCommit": "8e633abe053fd7abf27dc4150f8523ec3ef6455e",
+      "afterCommit": "ae14a46d5bdd2585d46beb1dc1953a1f0b03c207",
+      "timestampUTC": "2026-12-07T16:38:31.536024+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlColumnSpike.idr": {
+          "before": null,
+          "after": "79b260fd84277ee607af7dc5ac563e3e79ef036c0885a67ad66e53eb7f896629"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K02-1",
+      "message": "R209 K02: certify exact original Cartesian coordinates for the real column",
+      "beforeCommit": "ae14a46d5bdd2585d46beb1dc1953a1f0b03c207",
+      "afterCommit": "4a0a8cb15c4ff11468a113d5a64bfd14daa79cb6",
+      "timestampUTC": "2026-12-07T16:38:59.524710+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlColumnSpike.idr": {
+          "before": "79b260fd84277ee607af7dc5ac563e3e79ef036c0885a67ad66e53eb7f896629",
+          "after": "082a6980a51affbbcf461c5bf550c8455bb96a90ee8777cc9a31c32d0f000b4c"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K03-1",
+      "message": "R209 K03: derive the nonempty witness of the exact control chain",
+      "beforeCommit": "4a0a8cb15c4ff11468a113d5a64bfd14daa79cb6",
+      "afterCommit": "40635d026f78586f522c339c9154df3813855c98",
+      "timestampUTC": "2026-12-07T16:39:42.495792+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlColumnSpike.idr": {
+          "before": "082a6980a51affbbcf461c5bf550c8455bb96a90ee8777cc9a31c32d0f000b4c",
+          "after": "bb0963d16c69dca0ca42cac1470370b1cb134066b9a244171f5537770968be4d"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K04-1",
+      "message": "R209 K04: relocate the exact owned release onto its reached core",
+      "beforeCommit": "40635d026f78586f522c339c9154df3813855c98",
+      "afterCommit": "5a0a2ee34a9dabec1d378935975706d8acb61e73",
+      "timestampUTC": "2026-12-07T16:40:25.422442+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlColumnSpike.idr": {
+          "before": "bb0963d16c69dca0ca42cac1470370b1cb134066b9a244171f5537770968be4d",
+          "after": "1bb787fbc4c2550ee34f139960251f7534e3c4e64bd7f7782a5175b56f9a6bdf"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K05-1",
+      "message": "R209 K05: derive reached installedness on the actual moved control singleton",
+      "beforeCommit": "5a0a2ee34a9dabec1d378935975706d8acb61e73",
+      "afterCommit": "ec9cce938d866482b6bb522e6e229d2e1b7c07eb",
+      "timestampUTC": "2026-12-07T16:40:42.594035+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlColumnSpike.idr": {
+          "before": "1bb787fbc4c2550ee34f139960251f7534e3c4e64bd7f7782a5175b56f9a6bdf",
+          "after": "7c900d8ac31d496d97058f83df7ff4449d6dcc35ed15c81a51ecc29c49567c33"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R10-1",
+      "message": "R209 R10: connect actual finite origin maps to their physical site word",
+      "beforeCommit": "ec9cce938d866482b6bb522e6e229d2e1b7c07eb",
+      "afterCommit": "91faeb28a2a6add8ccf9e669e211526a9ad0e0b8",
+      "timestampUTC": "2026-12-07T16:41:07.077232+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "6237e408d4a7dc48578dd1a75d7bddd61520b63f098813eeb76e6fbd232dcfb7",
+          "after": "d5371490c75f64e2ba33dc0007c998679c63bc39fc740a1d1ed1b1d6668e8e77"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R11-1",
+      "message": "R209 R11: identify the real moved control origin and preserve its tag",
+      "beforeCommit": "91faeb28a2a6add8ccf9e669e211526a9ad0e0b8",
+      "afterCommit": "463d5a21c41c49bc5435502e778a165d3bf5268c",
+      "timestampUTC": "2026-12-07T16:41:37.962339+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "d5371490c75f64e2ba33dc0007c998679c63bc39fc740a1d1ed1b1d6668e8e77",
+          "after": "e432cd4f467f9adf6223f773134d90314f409efd41aee089fd880b11ddcdea4a"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "R12-1",
+      "message": "R209 R12: prove later occurrence ordinals fixed through the actual row",
+      "beforeCommit": "463d5a21c41c49bc5435502e778a165d3bf5268c",
+      "afterCommit": "e3d330df62595aa9a525d6622e576836566a4bb6",
+      "timestampUTC": "2026-12-07T16:41:57.342261+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "e432cd4f467f9adf6223f773134d90314f409efd41aee089fd880b11ddcdea4a",
+          "after": "73cb239433e7547da414ba2d1b0895528257515c65fb3f7ca67b85208906a11c"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E14-2",
+      "message": "R209 E14: reuse native O20 resolver invariance for exact local controls",
+      "beforeCommit": "e3d330df62595aa9a525d6622e576836566a4bb6",
+      "afterCommit": "6a64652a2374c870fdb4dddfec8dbab540c35cd4",
+      "timestampUTC": "2026-12-07T16:42:54.153960+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlActivationSpike.idr": {
+          "before": null,
+          "after": "3ba3d07ca6ef82ab754f6afed37e27942a029cc1be0be08c7a3cde7e53d4a92f"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E15-1",
+      "message": "R209 E15: derive a native earlier Begin across foreign Retire or Remove",
+      "beforeCommit": "6a64652a2374c870fdb4dddfec8dbab540c35cd4",
+      "afterCommit": "02a4a83b6fc5fd21204235a2334ddb94ddace449",
+      "timestampUTC": "2026-12-07T16:43:12.729877+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlActivationSpike.idr": {
+          "before": "3ba3d07ca6ef82ab754f6afed37e27942a029cc1be0be08c7a3cde7e53d4a92f",
+          "after": "5ea0617ee355c2c4f0b275d8a1ce35eb8f99d366efde8be1a782abc20d32019c"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E16-1",
+      "message": "R209 E16: derive early Iter and Finish across native resolver-inert controls",
+      "beforeCommit": "02a4a83b6fc5fd21204235a2334ddb94ddace449",
+      "afterCommit": "16a077266a4086a48dcb02145b60bb29ec14edd0",
+      "timestampUTC": "2026-12-07T16:43:36.067554+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlActivationSpike.idr": {
+          "before": "5ea0617ee355c2c4f0b275d8a1ce35eb8f99d366efde8be1a782abc20d32019c",
+          "after": "e08442b9272fd6c3dec7ad73da641617476a9154901579999304a328b04f1827"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E17-1",
+      "message": "R209 E17: derive all three early activation guards from the aligned O/A pair",
+      "beforeCommit": "16a077266a4086a48dcb02145b60bb29ec14edd0",
+      "afterCommit": "4e70ecb8af1375adeaf8424062abeacef14d78b5",
+      "timestampUTC": "2026-12-07T16:44:12.231686+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlActivationSpike.idr": {
+          "before": "e08442b9272fd6c3dec7ad73da641617476a9154901579999304a328b04f1827",
+          "after": "746c008dbdc571ebea494c3c68a5b24cd2f75119161400582dd2cd06b2462a8b"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:44:12.231964+00:00"
+      ]
+    },
+    {
+      "unit": "E18-2",
+      "message": "R209 E18: seal O/A Retire and Remove across all paper activations",
+      "beforeCommit": "4e70ecb8af1375adeaf8424062abeacef14d78b5",
+      "afterCommit": "ec2f1266d620dbc654e8c5da05f7afb03dbab95d",
+      "timestampUTC": "2026-12-07T16:44:58.488715+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlActivationSpike.idr": {
+          "before": "746c008dbdc571ebea494c3c68a5b24cd2f75119161400582dd2cd06b2462a8b",
+          "after": "26792d97e00178362dcea3f97c85a2fabfa40880e774978cc8bb7dba97cf8554"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:44:58.489019+00:00"
+      ]
+    },
+    {
+      "unit": "R13-1",
+      "message": "R209 R13: keep authentic generated suffix births at their original stamps",
+      "beforeCommit": "ec2f1266d620dbc654e8c5da05f7afb03dbab95d",
+      "afterCommit": "4f9a347f0c32aabab20c14ad800a5f5b34b0808c",
+      "timestampUTC": "2026-12-07T16:45:22.252679+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "73cb239433e7547da414ba2d1b0895528257515c65fb3f7ca67b85208906a11c",
+          "after": "83b3a5f684375ca18bdfed80703ce1e2b9a093b8dc5ce07d189f12dd3d0e52dc"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:45:22.252975+00:00"
+      ]
+    },
+    {
+      "unit": "E19-1",
+      "message": "R209 E19: derive checked retirement at the exact earlier lookup",
+      "beforeCommit": "4f9a347f0c32aabab20c14ad800a5f5b34b0808c",
+      "afterCommit": "61d5b5e50cac37667766341e943e0a288982d5fb",
+      "timestampUTC": "2026-12-07T16:46:14.844757+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlControlSpike.idr": {
+          "before": null,
+          "after": "a313b965840e30238b3b719763e90c85eabe5088f64e301b7c40093662ea92bc"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:46:14.845046+00:00"
+      ]
+    },
+    {
+      "unit": "E20-1",
+      "message": "R209 E20: derive the early Retire guard across real foreign local updates",
+      "beforeCommit": "61d5b5e50cac37667766341e943e0a288982d5fb",
+      "afterCommit": "af5d57abaf69296bad7f812119edc4be03d4727e",
+      "timestampUTC": "2026-12-07T16:46:31.514710+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlControlSpike.idr": {
+          "before": "a313b965840e30238b3b719763e90c85eabe5088f64e301b7c40093662ea92bc",
+          "after": "c78a888ee9ab671786851a5efce40236bca4ae45669317dbcfcf0d79bd349664"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E21-1",
+      "message": "R209 E21: recover exact control-step registration discipline",
+      "beforeCommit": "af5d57abaf69296bad7f812119edc4be03d4727e",
+      "afterCommit": "31caa508173170e63a52dcf80582868030b3fc0f",
+      "timestampUTC": "2026-12-07T16:46:56.023006+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlControlSpike.idr": {
+          "before": "c78a888ee9ab671786851a5efce40236bca4ae45669317dbcfcf0d79bd349664",
+          "after": "ffe85932a1998bc66bdaf08de0e0cf16f57964958bb68dff96af7e7dc8ccaed0"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E22-2",
+      "message": "R209 E22: construct O/O safety on the genuine prefix generation scan",
+      "beforeCommit": "31caa508173170e63a52dcf80582868030b3fc0f",
+      "afterCommit": "0a54416c6f71bb91d48842c61010a85beec1034e",
+      "timestampUTC": "2026-12-07T16:47:46.539644+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlControlSpike.idr": {
+          "before": "ffe85932a1998bc66bdaf08de0e0cf16f57964958bb68dff96af7e7dc8ccaed0",
+          "after": "22411af3881ec8c498f433bdf2beb380d9c0a523a2ecd2e77a6b10421dae3b6e"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E23-1",
+      "message": "R209 E23: seal distinct-owner child-control versus native Retire",
+      "beforeCommit": "0a54416c6f71bb91d48842c61010a85beec1034e",
+      "afterCommit": "27b5e440b74867442bb9d630ab0140d780c3f129",
+      "timestampUTC": "2026-12-07T16:48:07.253309+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlControlSpike.idr": {
+          "before": "22411af3881ec8c498f433bdf2beb380d9c0a523a2ecd2e77a6b10421dae3b6e",
+          "after": "034d2c430ca03f47c559ecda9cb9425cd449f182610f03e4f3228b2f2bf685ad"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "O01-3",
+      "message": "R209 O01: define literal child-release row fixture states",
+      "beforeCommit": "27b5e440b74867442bb9d630ab0140d780c3f129",
+      "afterCommit": "a09e64e857bf3a68fc1c5c2cb412a041f89f6696",
+      "timestampUTC": "2026-12-07T16:49:22.485241+00:00",
+      "hashes": {
+        "research-tests/DGamma/R209NativeControlColumnPositive.idr": {
+          "before": null,
+          "after": "d78f6ed3345f5f2e2367b1d8afb970fb5a65bbd454ece3583251cf19accba660"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "O03-1",
+      "message": "R209 O03: authenticate both activations at the local child-release cut",
+      "beforeCommit": "a09e64e857bf3a68fc1c5c2cb412a041f89f6696",
+      "afterCommit": "7bbc3c425f02e106a9ac7db502ac3e4efea3083b",
+      "timestampUTC": "2026-12-07T16:51:56.274461+00:00",
+      "hashes": {
+        "research-tests/DGamma/R209NativeControlColumnPositive.idr": {
+          "before": "d78f6ed3345f5f2e2367b1d8afb970fb5a65bbd454ece3583251cf19accba660",
+          "after": "4b1c72b0f1913645bb26a1fcecdcce27df0971ad24c246acceed738a87cfed08"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:51:56.274712+00:00"
+      ]
+    },
+    {
+      "unit": "O04-1",
+      "message": "R209 O04: authenticate native child Remove after the activation spine",
+      "beforeCommit": "7bbc3c425f02e106a9ac7db502ac3e4efea3083b",
+      "afterCommit": "c526fccb16e1aff08dd8c053254b8020637993d9",
+      "timestampUTC": "2026-12-07T16:52:12.995403+00:00",
+      "hashes": {
+        "research-tests/DGamma/R209NativeControlColumnPositive.idr": {
+          "before": "4b1c72b0f1913645bb26a1fcecdcce27df0971ad24c246acceed738a87cfed08",
+          "after": "b662f420fe2032a43941afa0926a0ad8312b29f6e427c79320cbe4ce9cdb8c30"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:52:12.995657+00:00"
+      ]
+    },
+    {
+      "unit": "E24-1",
+      "message": "R209 E24: witness actual same-owner Begin followed by Retire",
+      "beforeCommit": "c526fccb16e1aff08dd8c053254b8020637993d9",
+      "afterCommit": "7e29c5ebec72b8f097f778a16a52b67ba19f5f89",
+      "timestampUTC": "2026-12-07T16:53:44.422119+00:00",
+      "hashes": {
+        "research-tests/DGamma/R209OwnRetireCountershapePositive.idr": {
+          "before": null,
+          "after": "5dc2893b8baf71803f6d96e8cc82f660958dbc49aa7e23e400ddd1de95206702"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:53:44.422369+00:00"
+      ]
+    },
+    {
+      "unit": "E25-1",
+      "message": "R209 E25: compute disabled Begin after the actual earlier same-owner Retire",
+      "beforeCommit": "7e29c5ebec72b8f097f778a16a52b67ba19f5f89",
+      "afterCommit": "29557ef5b0b4d5bd8c6c308892a38db889e446d7",
+      "timestampUTC": "2026-12-07T16:53:59.383940+00:00",
+      "hashes": {
+        "research-tests/DGamma/R209OwnRetireCountershapePositive.idr": {
+          "before": "5dc2893b8baf71803f6d96e8cc82f660958dbc49aa7e23e400ddd1de95206702",
+          "after": "a4ca5a92e6cd719f2af34847977e256ff20e88b79814dfa23c3ab3f2e45eb56c"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "E26-1",
+      "message": "R209 E26: refute the aligned swapped same-owner native pair",
+      "beforeCommit": "29557ef5b0b4d5bd8c6c308892a38db889e446d7",
+      "afterCommit": "26eb5d5399fc285f779e392dcad2be015804c612",
+      "timestampUTC": "2026-12-07T16:54:37.301149+00:00",
+      "hashes": {
+        "research-tests/DGamma/R209OwnRetireCountershapePositive.idr": {
+          "before": "a4ca5a92e6cd719f2af34847977e256ff20e88b79814dfa23c3ab3f2e45eb56c",
+          "after": "179aba7dd723184b749801fac23d60b82db175c34cbcfab96b3672eb76750b8b"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:54:37.301420+00:00"
+      ]
+    },
+    {
+      "unit": "R14-1",
+      "message": "R209 R14: replay a paper activation across a finite word of foreign controls",
+      "beforeCommit": "26eb5d5399fc285f779e392dcad2be015804c612",
+      "afterCommit": "bed096f7ef93227ab0a58723322fe13cb7ee3f78",
+      "timestampUTC": "2026-12-07T16:55:14.241855+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "83b3a5f684375ca18bdfed80703ce1e2b9a093b8dc5ce07d189f12dd3d0e52dc",
+          "after": "8821d7b5174e4ac56a53fc466d09b0ff802766fb0e4b485182d59323d13b31ca"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:55:14.242135+00:00"
+      ]
+    },
+    {
+      "unit": "R15-2",
+      "message": "R209 R15: extend the real row with a new internal O/O crossing",
+      "beforeCommit": "bed096f7ef93227ab0a58723322fe13cb7ee3f78",
+      "afterCommit": "63484b8c4d74c7b393ffb926b8a0234b605265ea",
+      "timestampUTC": "2026-12-07T16:56:27.878817+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "8821d7b5174e4ac56a53fc466d09b0ff802766fb0e4b485182d59323d13b31ca",
+          "after": "39e5d1c8b00e72229a67eb07df6f1d83816565e5a0aa908d355c60499482778f"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:56:27.879129+00:00"
+      ]
+    },
+    {
+      "unit": "R16-1",
+      "message": "R209 R16: recursively replay Retire across actual mixed activation and child-control words",
+      "beforeCommit": "63484b8c4d74c7b393ffb926b8a0234b605265ea",
+      "afterCommit": "5f2d9e0a85208d372802bd0e109edcefbd8f30a4",
+      "timestampUTC": "2026-12-07T16:56:47.599252+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "39e5d1c8b00e72229a67eb07df6f1d83816565e5a0aa908d355c60499482778f",
+          "after": "5831d81bd58a91ba2d6182917f2a416614842059b5139915e08f9ae2ec21f1e4"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:56:47.599715+00:00"
+      ]
+    },
+    {
+      "unit": "R17-1",
+      "message": "R209 R17: derive whole owned-row owner separation from native Remove",
+      "beforeCommit": "5f2d9e0a85208d372802bd0e109edcefbd8f30a4",
+      "afterCommit": "cc6d3f164a03c6987a94a4a04acf24256433adc3",
+      "timestampUTC": "2026-12-07T16:57:23.941586+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "5831d81bd58a91ba2d6182917f2a416614842059b5139915e08f9ae2ec21f1e4",
+          "after": "d892ede96abecf3aca5cf311257169669be8bb1266ad210d68871d76b5057e39"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:57:23.941864+00:00"
+      ]
+    },
+    {
+      "unit": "R18-1",
+      "message": "R209 R18: derive and replay the whole Remove row without local guard premises",
+      "beforeCommit": "cc6d3f164a03c6987a94a4a04acf24256433adc3",
+      "afterCommit": "4ae0082a2bda158bc8d7b2a91cce904baf98424f",
+      "timestampUTC": "2026-12-07T16:57:43.399277+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlRowSpike.idr": {
+          "before": "d892ede96abecf3aca5cf311257169669be8bb1266ad210d68871d76b5057e39",
+          "after": "e61fe976c0f9d2c1df709f9b3a940f41d4ae43f3b12427fe381522cc939e6d16"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:57:43.399553+00:00"
+      ]
+    },
+    {
+      "unit": "K06-1",
+      "message": "R209 K06: reconstruct the real reached child-control grammar",
+      "beforeCommit": "4ae0082a2bda158bc8d7b2a91cce904baf98424f",
+      "afterCommit": "ee49e2a86664363a21c9635fe7fd57d6f4cfefac",
+      "timestampUTC": "2026-12-07T16:58:14.900437+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlColumnSpike.idr": {
+          "before": "7c900d8ac31d496d97058f83df7ff4449d6dcc35ed15c81a51ecc29c49567c33",
+          "after": "4e42aa19bc2a527f7f563fc9b77e40a1faf30680dc54679b168b75d2092ae3ea"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T16:58:14.900710+00:00"
+      ]
+    },
+    {
+      "unit": "K07-2",
+      "message": "R209 K07: derive earlier installedness by actual foreign source edges",
+      "beforeCommit": "ee49e2a86664363a21c9635fe7fd57d6f4cfefac",
+      "afterCommit": "b9b87a56e8e57419e8fad9b6f070d226b1bea7f3",
+      "timestampUTC": "2026-12-07T16:59:16.813262+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlColumnSpike.idr": {
+          "before": "4e42aa19bc2a527f7f563fc9b77e40a1faf30680dc54679b168b75d2092ae3ea",
+          "after": "fdd72ffa27d33b43f5b6e62771da9afec61b27726f2e7f2856086ca1667b996e"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K08-1",
+      "message": "R209 K08: derive the moved singleton installedness from the real later cut",
+      "beforeCommit": "b9b87a56e8e57419e8fad9b6f070d226b1bea7f3",
+      "afterCommit": "98bb7f0e869483b8f624a184b6a8c8d7986c1465",
+      "timestampUTC": "2026-12-07T17:00:43.906280+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19ExpandedControlColumnSpike.idr": {
+          "before": "fdd72ffa27d33b43f5b6e62771da9afec61b27726f2e7f2856086ca1667b996e",
+          "after": "547fbc356b4b359ec8e77ce0710eb4820e9b2308d65cee9a6d2a3e7de43a315d"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K09-2",
+      "message": "R209 K09: bound actual located births by their containing physical trace",
+      "beforeCommit": "98bb7f0e869483b8f624a184b6a8c8d7986c1465",
+      "afterCommit": "17f48cc14fc2f81f86f6ec68c09e1a5b59c00389",
+      "timestampUTC": "2026-12-07T17:01:57.098828+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": null,
+          "after": "c66c6bc10baf882051565b63dba34d309c8e8f0a82bdbf3b541793ccde3884de"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K10-2",
+      "message": "R209 K10: exclude later insertion by two actual birth ordinals",
+      "beforeCommit": "17f48cc14fc2f81f86f6ec68c09e1a5b59c00389",
+      "afterCommit": "c26edc1e34a8c573e6d04282738f5e7c5ff5f1b4",
+      "timestampUTC": "2026-12-07T17:02:57.738497+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "c66c6bc10baf882051565b63dba34d309c8e8f0a82bdbf3b541793ccde3884de",
+          "after": "7ceb820f5e653e1a23c8eadd892b53468560190b097a328646cae246040656c2"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K11-2",
+      "message": "R209 K11: locate the genuine selected suffix occurrence",
+      "beforeCommit": "c26edc1e34a8c573e6d04282738f5e7c5ff5f1b4",
+      "afterCommit": "5567579a5a2517ea3bc78a5fbbb5ca1975c56c79",
+      "timestampUTC": "2026-12-07T17:03:49.320999+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "7ceb820f5e653e1a23c8eadd892b53468560190b097a328646cae246040656c2",
+          "after": "ea775c32d74f6d91e4b05ff4c7e297b4385963ae8db3f9b115eec6392681b580"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:03:49.321271+00:00"
+      ]
+    },
+    {
+      "unit": "K12-1",
+      "message": "R209 K12: derive no subsequent right-name birth from sanctioned early Begin",
+      "beforeCommit": "5567579a5a2517ea3bc78a5fbbb5ca1975c56c79",
+      "afterCommit": "baa3863481cad2dfd07633fbf5467c59f8d6f8f6",
+      "timestampUTC": "2026-12-07T17:04:36.200229+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "ea775c32d74f6d91e4b05ff4c7e297b4385963ae8db3f9b115eec6392681b580",
+          "after": "a9042d304b78772b9a7c9c106768ec62f4ddc760eac98832bc9373ab27513b57"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:04:36.200516+00:00"
+      ]
+    },
+    {
+      "unit": "K13-3",
+      "message": "R209 K13: prove backwards clean-fiber persistence across a native no-birth update",
+      "beforeCommit": "baa3863481cad2dfd07633fbf5467c59f8d6f8f6",
+      "afterCommit": "9d71b0c71857a9f6dc197465065f66ee9bab72f9",
+      "timestampUTC": "2026-12-07T17:05:49.371524+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "a9042d304b78772b9a7c9c106768ec62f4ddc760eac98832bc9373ab27513b57",
+          "after": "df00d4e1d9e0a9e2dd620762535032844591d14685d04fbf8d88ae950a2f3d1f"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "K14-1",
+      "message": "R209 K14: propagate the actual clean opening backwards over the no-birth spine",
+      "beforeCommit": "9d71b0c71857a9f6dc197465065f66ee9bab72f9",
+      "afterCommit": "cb25e2a841e7966e0b1089122024fe9a161483d2",
+      "timestampUTC": "2026-12-07T17:06:09.966120+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "df00d4e1d9e0a9e2dd620762535032844591d14685d04fbf8d88ae950a2f3d1f",
+          "after": "8a52a7fb5299a84bdd6c116c2539dcbf5a01090c8e730f8e1798ed04b1130377"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:06:09.966375+00:00"
+      ]
+    },
+    {
+      "unit": "K15-1",
+      "message": "R209 K15: a successful native Retire or Remove cannot leave a clean target",
+      "beforeCommit": "cb25e2a841e7966e0b1089122024fe9a161483d2",
+      "afterCommit": "28c199f8729a4ea7e3ff54f1206a84c01fc4781b",
+      "timestampUTC": "2026-12-07T17:06:29.208062+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "8a52a7fb5299a84bdd6c116c2539dcbf5a01090c8e730f8e1798ed04b1130377",
+          "after": "539a89a202617dff5c1d5a1af38d9b386015abaf9b0794de2b7315c98a687487"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:06:29.208356+00:00"
+      ]
+    },
+    {
+      "unit": "K16-1",
+      "message": "R209 K16: reject right controls at every actual occurrence before the clean cut",
+      "beforeCommit": "28c199f8729a4ea7e3ff54f1206a84c01fc4781b",
+      "afterCommit": "5cafb540dc395350b53ceb82755d639cc5aad627",
+      "timestampUTC": "2026-12-07T17:07:04.427098+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "539a89a202617dff5c1d5a1af38d9b386015abaf9b0794de2b7315c98a687487",
+          "after": "61c3f344aaf6ec7f57d7ead4d1e7f1f667a2484656ea1bf6d9094a81a71d70b0"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:07:04.427352+00:00"
+      ]
+    },
+    {
+      "unit": "K17-3",
+      "message": "R209 K17: derive all three owner exclusions on the exact native opening window",
+      "beforeCommit": "5cafb540dc395350b53ceb82755d639cc5aad627",
+      "afterCommit": "ded12285ad232d0385cc9ce4ce3eedcc0cac1419",
+      "timestampUTC": "2026-12-07T17:08:28.578256+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "61c3f344aaf6ec7f57d7ead4d1e7f1f667a2484656ea1bf6d9094a81a71d70b0",
+          "after": "42582ce5d9bffbd9614b93f78d5dbdc199a4e5f0a6e0eac3be542074cb0a7d1b"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:08:28.578511+00:00"
+      ]
+    },
+    {
+      "unit": "K18-2",
+      "message": "R209 K18: derive the named owner exclusion on the actual sanctioned left body",
+      "beforeCommit": "ded12285ad232d0385cc9ce4ce3eedcc0cac1419",
+      "afterCommit": "b7a6e892b212a7a3fc950a47bc3cf7caff4e43f2",
+      "timestampUTC": "2026-12-07T17:10:15.881734+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "42582ce5d9bffbd9614b93f78d5dbdc199a4e5f0a6e0eac3be542074cb0a7d1b",
+          "after": "f644720d16cafdfa93240b43e05709f73adb8d55a52b3815d3a886ca97806cd9"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:10:15.882014+00:00"
+      ]
+    },
+    {
+      "unit": "K19-1",
+      "message": "R209 K19: transport the sanctioned owner exclusion through exact reached origins",
+      "beforeCommit": "b7a6e892b212a7a3fc950a47bc3cf7caff4e43f2",
+      "afterCommit": "948f83d8b0adaec67c1df9a2bc75b6a9939b9e90",
+      "timestampUTC": "2026-12-07T17:10:49.265746+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "f644720d16cafdfa93240b43e05709f73adb8d55a52b3815d3a886ca97806cd9",
+          "after": "085d9a124d76ff0918fda03ea69f85ec340311e9711c125fd24a33ab13c78042"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:10:49.266005+00:00"
+      ]
+    },
+    {
+      "unit": "K20-1",
+      "message": "R209 K20: seal the sanctioned O/A pair with a derived reached owner guard",
+      "beforeCommit": "948f83d8b0adaec67c1df9a2bc75b6a9939b9e90",
+      "afterCommit": "8cd42030cf39d4c0ddca5f220b4f02b4caef292d",
+      "timestampUTC": "2026-12-07T17:11:25.209318+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "085d9a124d76ff0918fda03ea69f85ec340311e9711c125fd24a33ab13c78042",
+          "after": "b12045fe13fb56aa84afefb7369fc10ea3204339ea96390bed41b50dcf5a96d9"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:11:25.209606+00:00"
+      ]
+    },
+    {
+      "unit": "K21-1",
+      "message": "R209 K21: derive one-external-block restriction from the actual core-only left block",
+      "beforeCommit": "8cd42030cf39d4c0ddca5f220b4f02b4caef292d",
+      "afterCommit": "adc9e4e540e0ab7fea723cfb322a534e745fc412",
+      "timestampUTC": "2026-12-07T17:12:06.972462+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "b12045fe13fb56aa84afefb7369fc10ea3204339ea96390bed41b50dcf5a96d9",
+          "after": "cca68ec8a7f99881aadf34050918d9f7e0959911f0011f03544a3db0d348130c"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:12:06.972737+00:00"
+      ]
+    },
+    {
+      "unit": "K22-1",
+      "message": "R209 K22: exclude aliasing by a physical right-body root or child birth",
+      "beforeCommit": "adc9e4e540e0ab7fea723cfb322a534e745fc412",
+      "afterCommit": "96f26ef699eb8ad98bc5e4e376ae22a979c3e1ef",
+      "timestampUTC": "2026-12-07T17:12:34.870146+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "cca68ec8a7f99881aadf34050918d9f7e0959911f0011f03544a3db0d348130c",
+          "after": "3be94b1abbe4736569a75b79cbd4e94c7138dc0958736ce558e1f422d5608730"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:12:34.870418+00:00"
+      ]
+    },
+    {
+      "unit": "K23-1",
+      "message": "R209 K23: seal selected root-inclusive rows with native original birth guards",
+      "beforeCommit": "96f26ef699eb8ad98bc5e4e376ae22a979c3e1ef",
+      "afterCommit": "91121954712af9660e5308835d8e2eb5d95a0a4b",
+      "timestampUTC": "2026-12-07T17:12:58.315347+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "3be94b1abbe4736569a75b79cbd4e94c7138dc0958736ce558e1f422d5608730",
+          "after": "f90557ade3817b2e0fff2baff7d568d01f4e6c48f301560f4f63c2bc6c8357cb"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:12:58.315640+00:00"
+      ]
+    },
+    {
+      "unit": "K24-2",
+      "message": "R209 K24: reconstruct actual bundle-root births from empty history",
+      "beforeCommit": "91121954712af9660e5308835d8e2eb5d95a0a4b",
+      "afterCommit": "d03d9abe9674659dcd7331978d75e26434d1a099",
+      "timestampUTC": "2026-12-07T17:14:07.013087+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "f90557ade3817b2e0fff2baff7d568d01f4e6c48f301560f4f63c2bc6c8357cb",
+          "after": "b0d99b0be8b362e518ae1a86c8d9e5c3441df81372ed1af2a24536b584beee7d"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:14:07.013365+00:00"
+      ]
+    },
+    {
+      "unit": "K25-1",
+      "message": "R209 K25: retain physical membership when joining a native located suffix",
+      "beforeCommit": "d03d9abe9674659dcd7331978d75e26434d1a099",
+      "afterCommit": "613dd9354fecb20c70606d7af6bef616688354fa",
+      "timestampUTC": "2026-12-07T17:14:28.275713+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "b0d99b0be8b362e518ae1a86c8d9e5c3441df81372ed1af2a24536b584beee7d",
+          "after": "8b0fbae588bd37eec6b7d05a35dbeb854a56b547aeaef56b6d5489829bdf6263"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:14:28.275971+00:00"
+      ]
+    },
+    {
+      "unit": "K26-1",
+      "message": "R209 K26: separate a selected bundle control using its certified physical root birth",
+      "beforeCommit": "613dd9354fecb20c70606d7af6bef616688354fa",
+      "afterCommit": "a56eff479008ede56537a799114bfeb051eb791b",
+      "timestampUTC": "2026-12-07T17:14:45.059291+00:00",
+      "hashes": {
+        "research/DGamma/CP5O19SanctionedOpeningGuardSpike.idr": {
+          "before": "8b0fbae588bd37eec6b7d05a35dbeb854a56b547aeaef56b6d5489829bdf6263",
+          "after": "dff4354de97b554d2849cbe634eb16943c95fd75f8383bb67bfd6808a23cc2b7"
+        }
+      },
+      "guardSHA256": "75651abce36d36eca360d16bdcffd86576a2292d4c1a7fac0f738d2db442449c",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T17:14:45.059556+00:00"
+      ]
+    }
+  ]
+}

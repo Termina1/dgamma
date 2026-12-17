@@ -1,0 +1,75 @@
+{
+  "proofSourceHead": "592d8801ad50d7638f9a37e467500ea036313d61",
+  "lastAcceptedMainSeal": "06cd14f92f21c517108481a638e2ae423ec68505",
+  "lastAcceptedMainSource": "37d6510ade8010bb94482ccb002a7bb1c9a119e9",
+  "lastAcceptedMainEvidence": "829bd112c26d1e3e0b938f80b1416419065be2f6",
+  "heldCheckpoint": "08a9940e4212009189d6a01cbfb0a881f33e0612",
+  "verdictRequest": "Owner option A only, research-only exact closed applications and mandatory FULL + independent read-only review; no O19 repair decision",
+  "fullPlanSHA256": "19b0369f89516b4ba3fe591400ad41de8c56b5c19f31e64948df989977bb3f69",
+  "fullDispositionSHA256": "e66247d5ba5509b31b4f21346824e6f3cc2f40a85dbc5b0fc4d3df619ce4091c",
+  "fullCounts": {
+    "seeded production (package verified; not individually re-elaborated)": 207,
+    "fresh own positive PASS": 231,
+    "fresh own BROKEN": 1,
+    "blocked by untrusted/missing import": 102,
+    "fresh expected-negative contract PASS": 39,
+    "legacy not applicable; standing gate": 11,
+    "pre-existing R137 BROKEN (record only; standing gate)": 1,
+    "retired source; execute neither moved file nor old TTC": 1
+  },
+  "fullInventoryCount": 593,
+  "fullExactExpectedDisposition": true,
+  "fullStop": null,
+  "fullSurprises": [],
+  "unchangedFromR211Blocked": 102,
+  "newlyBlocked": [],
+  "notRecordedBlockedFromR211": [],
+  "archiveSHA256": "007424ed27f68c2901e905a67f5c6499f65a2967913111a570cf3b52b5230e94",
+  "archiveBytes": 26094071,
+  "archiveMembers": 3251,
+  "guardedSources": 36,
+  "oldNative": 38,
+  "currentNative": 276,
+  "sevenCensus": {
+    "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": 1,
+    "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": 2,
+    "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": 0,
+    "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": 0,
+    "research/DGamma/CP5O19SurfaceSpike.idr": 0,
+    "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": 1,
+    "src/DGamma/CP3.idr": 0
+  },
+  "supportSolutionBefore": {
+    "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+    "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340",
+    "mtimeNs": 1788997534601237763,
+    "bytes": 2122510
+  },
+  "supportSolutionAfter": {
+    "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+    "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340",
+    "mtimeNs": 1788997534601237763,
+    "bytes": 2122510
+  },
+  "independentReview": {
+    "id": "c244dc62",
+    "sourceHead": "592d8801ad50d7638f9a37e467500ea036313d61",
+    "verdict": "ACCEPT",
+    "findings": [],
+    "provenance": "Supervisor-relayed independent adversarial review verdict in the same R214b run, 10:30 and 10:31 UTC steer; not the mechanical verifier"
+  },
+  "diskAdmission": {
+    "floorGiB": 7,
+    "runningFloorGiB": 5,
+    "recordedMinimumDuringResumedDBytes": 14458982400,
+    "sampleCount": 2156,
+    "capacityPauseAt": "2026-12-08T10:30:16Z",
+    "capacityResumeAt": "2026-12-08T10:32:08Z",
+    "capacityAuthority": "Root delegated via supervisor 10:30:49, external VM writer paused, no cleanup or cache edits"
+  },
+  "crossTrace": {
+    "invocation": "VFULL-277",
+    "sameExpectedMismatch": true,
+    "recordSHA256": "722d91752325d11ce1c4c8b90769a0c5265a2cecccf6091272e387015f8f0b7a"
+  }
+}

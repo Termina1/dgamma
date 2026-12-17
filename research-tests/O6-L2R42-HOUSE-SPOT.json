@@ -1,0 +1,15 @@
+{
+  "utc": "2026-12-11T05:56:15.120964+00:00",
+  "scope": "house spot; no external review",
+  "source": "cd459a399bba53d6d555b05fa4f730b4af7638e4",
+  "tree": "0754f9e9c61dc0b4a2c68bcd300c5fba629affeb",
+  "immutableStandstillSHA256": "e28026007872f1d2e24237da7c772d1cf100d2f8f016a4b3380c9e41f7c8bdbb",
+  "disposition": "ACCEPT checked scoped source and evidence standstill, not full theorem, docs seal or push",
+  "rulingSHA256": "a28b677343de7633565165892156a34d06f853c96950fe7159785c0244faf261",
+  "verbatim": "ACCEPT L2R42 source standstill cd459a399bba53d6d555b05fa4f730b4af7638e4/tree 0754f9e9… (not docs seal/push): house verified 63 bindings/75 proof natives incl 12 rejects, separate S1-2 pre-native, two Vs, 15404+139 chronology, 917 live pairs, graph 1108/13338 and P2 comment exception, clean/census and no compiler. ADMIT exactly D-PACKAGE zero Building/207 seeds (no date), then D1–D12 at this immutable source in listed order under plan 2bac60044d734bad4a8d5c2f91a048a2e4d0e4590b86b58af55dd8c6105294ef / PRE afd7b21f533568d4bdf244ea4a610574afe58021a20f8af399f432fc8b71072e. Only 12 exact target mtime triggers; capture immediately pretrigger ACTUAL times/bytes/inode, dual restoration every exit. Refresh recursive predecessor/physical receipts after each actual PASS, strict no unchanged rebuild, same guards run42w and preserved latch; no retries/new proof/FULL. Wording: supported input fragment uses shared anchor provision and roster/source conditions; both actual planner calls compute [2,3,1], reached results’ word agreement, ordered observations/literal inputs/phases, generic idempotence WORD only, not schedules/derivation equality or universal Thm73. Final exact docs/evidence byte gate separate.",
+  "limits": [
+    "fixed anchor, common source/stem, distinct ready siblings, real shared provision and fixed ordered root suffix",
+    "two actual returned paths, not their proof terms or raw states; word-only idempotence",
+    "no R38/R39 closed schedule or universal Thm73; FULL/regular external next R43"
+  ]
+}

@@ -1,0 +1,10 @@
+# R287 — Option 4 research boundary
+
+| Surface | Checked R287 contribution | Boundary |
+|---|---|---|
+| Original opening contact | `r287ClassifyOpeningControl`: the actual original left role is a checked birth or a genuine control with its exact original row and a foreign controlled name. Remove excludes Begin by absence, Retire by the retirement bit. | Takes measured contact with the actual checked opening; no universal availability or inference of Retire inactivity. |
+| Authentic row on each actual seal | `r287MovedLeftCut`, `r287HopControlLookup`, `r287IdentitySweepRow`: actual R284 seal and R285 moved site preserve the identical fiber, and the original role supplies its exact seed and expected parent. | Only the literal R285 advanced hops; no reached guard, candidate matching, extra replay or arbitrary cursor claimed. |
+| Native control and alias guard | `r287InspectAuthenticControl` gives the real inspector's positive output with the exact original name/request/parent at the authenticated cut. `r287NativePositiveOA` records the unchanged inner dispatcher's returned seal under derived/supplied actual guard observations. | This is not an equation from the outer stopped `r285TryPhysical` result to that inner dispatch. The exact original R286 terminal still needs the in-place provenance relation. |
+| Physical terminal and whole scope | `R287NativeAtPhysical` specifies native result provenance *on* the same observation; the proof attempt was exhausted and reverted. | No eliminated actual control veto, refined first-right-orchestration theorem, or owned-paper full sweep. No flattened veto packet. See raw `FUTURE-LEAD.md` and `FUTURE-COMPANION-CLOSURE.txt`. |
+
+No Option 1 or frozen adoption. The Dec 11 delegation is a later house migration gate: genuine intended-domain replacement, migrated or twinned consumers, eligible FULL validation of both closures, independent ACCEPT with no P1, unchanged/reduced census, and house rebaseline remain necessary. None took place here; production and every protected body stayed byte-identical.

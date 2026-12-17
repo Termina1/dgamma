@@ -1,0 +1,492 @@
+{
+  "utc": "2026-12-11T06:01:30.041061+00:00",
+  "initialVerificationCapacity": {
+    "utc": "2026-12-11T06:01:28.851445+00:00",
+    "monotonic": 11607626.062276084,
+    "phase": "final compiler-free readback start",
+    "unit": null,
+    "freeBytes": {
+      "evidence": 279975215104,
+      "lane2": 279975215104
+    },
+    "cumulativeMeasuredOwnBytes": 26234880,
+    "unexplained60sBytes": {
+      "evidence": 10424320,
+      "lane2": 10424320
+    }
+  },
+  "terminalVerificationCapacity": {
+    "utc": "2026-12-11T06:01:30.038847+00:00",
+    "monotonic": 11607627.249662708,
+    "phase": "final compiler-free readback complete",
+    "unit": null,
+    "freeBytes": {
+      "evidence": 279962636288,
+      "lane2": 279962636288
+    },
+    "cumulativeMeasuredOwnBytes": 38506496,
+    "unexplained60sBytes": {
+      "evidence": 10731520,
+      "lane2": 10731520
+    }
+  },
+  "mode": "incremental; NOT FULL",
+  "source": "cd459a399bba53d6d555b05fa4f730b4af7638e4",
+  "tree": "0754f9e9c61dc0b4a2c68bcd300c5fba629affeb",
+  "tracking": "a75b04a5be54fbabc7dd68b8a4ef4a42e1ef8216",
+  "planSHA256": "2bac60044d734bad4a8d5c2f91a048a2e4d0e4590b86b58af55dd8c6105294ef",
+  "standstillSHA256": "e28026007872f1d2e24237da7c772d1cf100d2f8f016a4b3380c9e41f7c8bdbb",
+  "grantSHA256": "a28b677343de7633565165892156a34d06f853c96950fe7159785c0244faf261",
+  "allIncrementalPassed": true,
+  "counts": {
+    "starts": 13,
+    "separateSeedPackagePins": 207,
+    "seedPackage": 1,
+    "freshPositive": 12,
+    "freshDPredecessorCompletion": 2566,
+    "freshDPhysicalPredecessor": 2566,
+    "DToDCompletion": 53
+  },
+  "totalPaths": 1108,
+  "edges": 13338,
+  "affected": [
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Anchor.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Select.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+    "research-tests/O6-L2R41-Sources/DGamma/L2R41ReleasePhase.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Normalize.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalizeTriple.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42PhaseTriple.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+    "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr"
+  ],
+  "events": [
+    {
+      "unit": "D-PACKAGE",
+      "path": "dgamma.ipkg",
+      "accepted": true,
+      "disposition": "verified zero-Building seeded package, no individual rebuild",
+      "receipt": "514e097c19730db2fb9d257e5d55fb43e8e9a96089b400ba7286cdd194a82e98",
+      "start": "2026-12-11T05:56:17.044768+00:00",
+      "end": "2026-12-11T05:56:32.202455+00:00",
+      "error": null,
+      "sourceSHA256": "aee761a37757cb047ddbf0f846bc23ce830ed755422f96852d08eb435c368727",
+      "dateRestores": [],
+      "RSSKiB": 227392
+    },
+    {
+      "unit": "D1",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Anchor.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "54160535e988efcf4340d17f23618ade062c20d069b543245f3e144bf31e2484",
+      "start": "2026-12-11T05:56:32.588030+00:00",
+      "end": "2026-12-11T05:56:33.102008+00:00",
+      "error": null,
+      "sourceSHA256": "271343ca9673346704cc904c1dd42bfebfccea5982847ba35ed231f59bea0b61",
+      "dateRestores": [
+        "76d7f91203550792071c61a2a4d8be426c9def897dd5f85bd43efdc0372bbbc9",
+        "c7736a2681ac8b2d7104d79c9526aeda2dd42ba049d2d2267115ca5e2ec8851d"
+      ],
+      "RSSKiB": 197008
+    },
+    {
+      "unit": "D2",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Select.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "d8b8cad029b88a910a41ac51833a005f28837bb25c92e94dc846de270ef1e2ee",
+      "start": "2026-12-11T05:56:33.219508+00:00",
+      "end": "2026-12-11T05:56:33.729113+00:00",
+      "error": null,
+      "sourceSHA256": "9119a630429cf03e389f174ab4f74777d7fad855ffb4645b2a764236b6791ec4",
+      "dateRestores": [
+        "d1667917698e1408d88000a0f1ca0ae000e4c0babfdc5ca618409936108844dc",
+        "1c7307894d9978893616371105a24d7ba5ac2d121f043940f2e8dcae3c50ee97"
+      ],
+      "RSSKiB": 198752
+    },
+    {
+      "unit": "D3",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Synthesis.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "0ac54f0b6f4b83d85739dbae9ec63d95dd7dc0bf07fd4dea96fd0d0944747939",
+      "start": "2026-12-11T05:56:33.873336+00:00",
+      "end": "2026-12-11T05:56:34.662974+00:00",
+      "error": null,
+      "sourceSHA256": "8b7ed4fb3e9343bf41638060d13cb72bd092716df84bc2a39a65d913ac2a6ff1",
+      "dateRestores": [
+        "a1973967631d57fc9c1d371c60bc2e7ba52c58a7d6b0dfbb2108f8c848190a6c",
+        "ab3993ab14874fc75be49c3a3b9280b51de7b8a0cbe28db65f2d786525780871"
+      ],
+      "RSSKiB": 188160
+    },
+    {
+      "unit": "D4",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Distinct.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "65168d8e8c971d189197b7f04c45255b9ec58fe2117175431ece2c7913b662a1",
+      "start": "2026-12-11T05:56:34.847466+00:00",
+      "end": "2026-12-11T05:56:35.619088+00:00",
+      "error": null,
+      "sourceSHA256": "d9dcdb8f5a2abe5927f2f101204813f7d53e39442ac817be8f4ed9b0eb7b1777",
+      "dateRestores": [
+        "db5769ce6b7d2516573a29dfb70e164e07fab45cd8f2b26b3cde2a04906583ed",
+        "335e159f06fd84444db3aa8e9e1a76f0c74ae9857bfd166e54015fb946421ea2"
+      ],
+      "RSSKiB": 247776
+    },
+    {
+      "unit": "D5",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalWord.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "f7e1407e19450cc305239788ebe29dfb7df79c86213245ca3db31667824f32c7",
+      "start": "2026-12-11T05:56:35.821742+00:00",
+      "end": "2026-12-11T05:56:36.593759+00:00",
+      "error": null,
+      "sourceSHA256": "3cc9534b0c544d5770ed094e1ac3b02753e0a164d160baecf8f2b2c3f4dc8872",
+      "dateRestores": [
+        "13c52fac97db399d58262e37f3c0a6e94e25c7aed6a5870c1a31dc52d7bea30e",
+        "c41637546be2fd8b1fc2d084fd202d287264dae33b1cdd01f68088532c714f88"
+      ],
+      "RSSKiB": 250640
+    },
+    {
+      "unit": "D6",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42RosterOrder.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "2dfa03eaa05e9abb38dea63e12234a400ea7181cea099629cc8132d620e7c23d",
+      "start": "2026-12-11T05:56:36.743323+00:00",
+      "end": "2026-12-11T05:56:37.519061+00:00",
+      "error": null,
+      "sourceSHA256": "0679e6390873a967fbf24d3007c3cb6c42d8f14a42129265e09b102b052a84a2",
+      "dateRestores": [
+        "270cb783c4f668c1ecb84a2b5cd8ea10890c95171223bbd389c8a2f20d27087d",
+        "2b61eba65dd99183d44c244aae0e8e924706e8e29f20a7b4b833695eae49b0b5"
+      ],
+      "RSSKiB": 260576
+    },
+    {
+      "unit": "D7",
+      "path": "research-tests/O6-L2R41-Sources/DGamma/L2R41ReleasePhase.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "e2323e403d5316336a87a3b245f05994e10ac0518023cb26e236459a14b54c73",
+      "start": "2026-12-11T05:56:38.416929+00:00",
+      "end": "2026-12-11T05:57:23.787901+00:00",
+      "error": null,
+      "sourceSHA256": "47e0de9d805c16f31a9b1703d546c4d36ccaf1adcb4203f2bc063f4fc4b7fe24",
+      "dateRestores": [
+        "961f87416615a8597a8f6f2d4a1b2dc7a44ce7e51052a1f8778f60d37ef17b20",
+        "5767376c89e08dac64e71d9bb5323862ef40a9182097c12993303d8fec4d97ee"
+      ],
+      "RSSKiB": 2023568
+    },
+    {
+      "unit": "D8",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Normalize.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "3db5f1daf44bda5d5a17d6c4dd01fb5d4aa5fd8bb0db656ee2c9308f21c2bc4c",
+      "start": "2026-12-11T05:57:25.254069+00:00",
+      "end": "2026-12-11T05:57:27.825364+00:00",
+      "error": null,
+      "sourceSHA256": "0f0a8f6adec172effc6e77124b00ab45cb1fd0118565e4e7258d049e93721780",
+      "dateRestores": [
+        "8ce0881d9627ec474de13cfc3fb291eef5ef83a6091703e40af29f468434969c",
+        "89f5f1a28b5ad6a2a74271e45b92091c1002a632f3e37e4dfdcf42afc74d696d"
+      ],
+      "RSSKiB": 1932592
+    },
+    {
+      "unit": "D9",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalizeTriple.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "4dd776c785600694bf7eb18caaa0b17e28810b9f87eaf90eb2fc79224128f6a6",
+      "start": "2026-12-11T05:57:29.253536+00:00",
+      "end": "2026-12-11T05:58:20.242745+00:00",
+      "error": null,
+      "sourceSHA256": "dc2764930c140fcc8586572225fc2bb6d1de6b9c746de0e56f570037b1830ee7",
+      "dateRestores": [
+        "247304feeba352fa9a79901f85226ead0429aa1285eb9fe479f7190c9ead6a73",
+        "dd5e49140fccdd263a7a35be1544d1b7b15450b0c2fd87296aed77dd68bf3cb6"
+      ],
+      "RSSKiB": 1915040
+    },
+    {
+      "unit": "D10",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42PhaseTriple.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "c1702f0b961400447f51216ac342fb8aa53063663aaf62ccc7234aab1d71a854",
+      "start": "2026-12-11T05:58:21.770463+00:00",
+      "end": "2026-12-11T05:58:41.021583+00:00",
+      "error": null,
+      "sourceSHA256": "a402ffd00b03337b6ef91101d55b369f92ca8671571f7fac2c2b906aec5863f3",
+      "dateRestores": [
+        "d44915e6cfbec83b14a40c60763a0757a410fbd2596985912abaee89cb075c4e",
+        "ceec0ee496e1357a1eabc0c61c776c2fc421ba29da1440ae57b5da8a9f65c078"
+      ],
+      "RSSKiB": 2089184
+    },
+    {
+      "unit": "D11",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42Presentations.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "2b65000897d7fc68d07bac1f2b74f08912792a36591e88cdab0cf5d5f991010c",
+      "start": "2026-12-11T05:58:42.495950+00:00",
+      "end": "2026-12-11T06:01:21.700812+00:00",
+      "error": null,
+      "sourceSHA256": "6a744b16d1b4f4299907336a7cb3169d73b36a639e50d04768d4d34b98126969",
+      "dateRestores": [
+        "faccf4ab7484d88dd5a47d45e961f1affd1c53c8045a2a8033b693810d597daa",
+        "31f3e47e44804cffce203f82e532dae7170c5a4e2c2b67b9aca0741295df25d7"
+      ],
+      "RSSKiB": 2301136
+    },
+    {
+      "unit": "D12",
+      "path": "research-tests/O6-L2R42-Sources/DGamma/L2R42NormalLaws.idr",
+      "accepted": true,
+      "disposition": "fresh own positive PASS",
+      "receipt": "3706da606468d9948ab71076503c82b0437ffce303d45d8c760de97ad4613f25",
+      "start": "2026-12-11T06:01:23.197022+00:00",
+      "end": "2026-12-11T06:01:26.273231+00:00",
+      "error": null,
+      "sourceSHA256": "af673bf20e4cff5ca02a939a1f2666e48642eb22936dcbcd295401b98789653b",
+      "dateRestores": [
+        "83c896e6db3c2d0b30d745ad18c23edd58a1d66f90d1aba902010fbc8422b03d",
+        "f8329a4c3b0a02c85ab8feb46eb70c64476f1e32e1848cc3e6b83e6e3c8e0ea0"
+      ],
+      "RSSKiB": 2090752
+    }
+  ],
+  "livePairs": 917,
+  "proofNative": {
+    "proofNative": 75,
+    "proofBindings": 63
+  },
+  "proofRejects": [
+    "S1-1",
+    "S16-1",
+    "S16-2",
+    "S17-1",
+    "S19-1",
+    "P4-1",
+    "P10-1",
+    "P21-1",
+    "P21-2",
+    "P21-3",
+    "P23-1",
+    "C15-1"
+  ],
+  "preProofNative": [
+    "S1-2"
+  ],
+  "oldOriginalExceptions": {
+    "excludedOrphan": "7e6d07e2be61d67034e828edd1e3af22a041e704a07068cb90d72602993a7611",
+    "olderCommonPhysicalSeedException": [
+      "src/DGamma/CP4DeletionIndependenceRestriction.idr",
+      "src/DGamma/CP4RecoveryModelTrace.idr"
+    ],
+    "originalR40D1Rejected": "0d75cfad72d9bd18cb53b1af9d488749c4bc01112ab27a3d9609500a11f8cd63",
+    "originalD218Prestart": "D218",
+    "originalD362Prestart": "D362"
+  },
+  "dualDateRestores": [
+    "D1",
+    "D2",
+    "D3",
+    "D4",
+    "D5",
+    "D6",
+    "D7",
+    "D8",
+    "D9",
+    "D10",
+    "D11",
+    "D12"
+  ],
+  "negativeDateWrites": 0,
+  "distinctPackageSeeds": 207,
+  "freeze": {
+    "regions": {
+      "adjacentSwapSuffixSpike": {
+        "bytes": 1470,
+        "sha256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf"
+      },
+      "O19Body": {
+        "bytes": 1286,
+        "sha256": "cbd0954303c35141af0309e515bdb9e98e988e7c23be70b9764d8c1ce18fd396"
+      },
+      "LocalDiamond": {
+        "bytes": 1561565,
+        "sha256": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037"
+      },
+      "DeletionChain": {
+        "bytes": 1991779,
+        "sha256": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b"
+      },
+      "ReplayedCanonicalEndpointBridge": {
+        "bytes": 3243,
+        "sha256": "ac5304c1a6a6e0cea988eac4b0dcdb5756fcf1b67ede7d0db6a4d723c73b695d"
+      }
+    },
+    "protectedModuleHashes": {
+      "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": "eb0ab7b95779a4b44360b222030e7aa0f8d134c17ea4d2dfa98f3306e135df1b",
+      "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": "666d18626e49cbb0d6ac2f7624fe9f6b3519d539dbb574670f420bacd9fc69bb",
+      "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": "91e8fd290cc4fedae9656ce5b4ae3ea0b38509f6e0250f51b4a7aa2aea09067b",
+      "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": "9f9216170853624cff30449696f2540da0ed48e0b42504533aa587cb70dfc037",
+      "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": "833bd3450bc8a4214e0334fd2ad95d7f837bc636f40f2e33c408333395602713",
+      "research/DGamma/CP5O19SurfaceSpike.idr": "da358a498847ed06b666c1e1d42fffed10afc7d6f699c94e4681d7b302ff5561"
+    },
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ]
+    },
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      1
+    ],
+    "holeStatements": {
+      "sortClosingFreeTraceSpike": {
+        "path": "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr",
+        "statementVerbatim": "0 sortClosingFreeTraceSpike :\n  {name, key, world, error : Type} -> {value : key -> Type} ->\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, finalState : SystemState name key value world error} ->\n  (trace : Transitions initial finalState) ->\n  ReplayInvariantBundle name key world error value protocol nameEq keyEq trace ->\n  ClosingFreeTraceShape name key world error value nameEq keyEq trace ->\n  (ordering : SupportOrderingCapital name key world error value nameEq keyEq\n    finalState) ->\n  (0 uniqueInsertions : UniqueRawNameInsertions name key world error value\n    nameEq keyEq trace) ->\n  SortedClosingFreeTrace name key world error value protocol nameEq keyEq trace\n    ordering",
+        "statementSHA256": "4693d7c402a63f68f401d265a87223a09604ab183d691e1e59a3d736dcfb8829",
+        "declarationVerbatim": "0 sortClosingFreeTraceSpike :\n  {name, key, world, error : Type} -> {value : key -> Type} ->\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, finalState : SystemState name key value world error} ->\n  (trace : Transitions initial finalState) ->\n  ReplayInvariantBundle name key world error value protocol nameEq keyEq trace ->\n  ClosingFreeTraceShape name key world error value nameEq keyEq trace ->\n  (ordering : SupportOrderingCapital name key world error value nameEq keyEq\n    finalState) ->\n  (0 uniqueInsertions : UniqueRawNameInsertions name key world error value\n    nameEq keyEq trace) ->\n  SortedClosingFreeTrace name key world error value protocol nameEq keyEq trace\n    ordering\nsortClosingFreeTraceSpike = ?sortClosingFreeTraceSpike_rhs",
+        "declarationSHA256": "1df8d174b9a4f119a5a52e2073a72907bdb890413f877d55886e905e1d0279d1"
+      },
+      "selectOperationalCanonicalPermutationSpike": {
+        "path": "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+        "statementVerbatim": "0 selectOperationalCanonicalPermutationSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  (matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)) ->\n  CertifiedOperationalCanonicalPermutation name key world error value protocol\n    nameEq keyEq leftTrace rightTrace sameInputs leftCapital rightCapital matching",
+        "statementSHA256": "8db1b940921a3c0eb877b2112c25d5325f9058444f7d0a901a66965ffece0540",
+        "declarationVerbatim": "0 selectOperationalCanonicalPermutationSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  (matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)) ->\n  CertifiedOperationalCanonicalPermutation name key world error value protocol\n    nameEq keyEq leftTrace rightTrace sameInputs leftCapital rightCapital matching\nselectOperationalCanonicalPermutationSpike =\n  ?selectOperationalCanonicalPermutationSpike_rhs",
+        "declarationSHA256": "b00063eacf339b58828eac5829cebc66fc7265f3518be459af0602463b6fbae7"
+      },
+      "canonicalSchedulesConvergeSpike": {
+        "path": "research/DGamma/CP5ConfluenceCrossTraceSpike.idr",
+        "statementVerbatim": "0 canonicalSchedulesConvergeSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  {matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)} ->\n  (operational : CertifiedOperationalCanonicalPermutation name key world error\n    value protocol nameEq keyEq leftTrace rightTrace sameInputs leftCapital\n      rightCapital matching) ->\n  CanonicalConvergenceResult name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital operational",
+        "statementSHA256": "4ed416287b6b068a2cf78208f4718c98f0e1084d4520a74dc8c67097af345f59",
+        "declarationVerbatim": "0 canonicalSchedulesConvergeSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal : SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  {matching : MappedCanonicalSupportOrders name key world error value protocol\n    nameEq keyEq leftTrace rightTrace\n    (currentNameBijection (endpointRenaming sameInputs))\n    (canonicalSchedule leftCapital) (canonicalSchedule rightCapital)} ->\n  (operational : CertifiedOperationalCanonicalPermutation name key world error\n    value protocol nameEq keyEq leftTrace rightTrace sameInputs leftCapital\n      rightCapital matching) ->\n  CanonicalConvergenceResult name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital operational\ncanonicalSchedulesConvergeSpike = ?canonicalSchedulesConvergeSpike_rhs",
+        "declarationSHA256": "0e8a177ea7bb4807cb77680cde29e75f7d37224711cc51cf7bf6636426690dd9"
+      },
+      "replayedCanonicalToOriginalEndpointSpike": {
+        "path": "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr",
+        "statementVerbatim": "0 replayedCanonicalToOriginalEndpointSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal, replayedLeftFinal :\n    SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital ->\n  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->\n  RelationalReplayCorrespondence name key world error value\n    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace ->\n  RelationalReplayEndpoint name key world error value nameEq keyEq\n    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal ->\n  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world\n    error value (canonicalTrace (canonicalSchedule leftCapital))\n      replayedLeftTrace) ->\n  ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace\n      replayedOccurrences rightCapital ->\n  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq\n    keyEq (generatedRegistrationTree sameInputs)\n    (currentNameBijection (endpointRenaming sameInputs))",
+        "statementSHA256": "0b59befaa9dd4b6608ba8538ed53e64f1b3214efeced0fcca698025ab7f11e3a",
+        "declarationVerbatim": "0 replayedCanonicalToOriginalEndpointSpike :\n  (nameEq : DecEq name) -> (keyEq : DecEq key) ->\n  (protocol : RegistrationProtocol key value world error) ->\n  {initial, leftFinal, rightFinal, replayedLeftFinal :\n    SystemState name key value world error} ->\n  (leftTrace : Transitions initial leftFinal) ->\n  (rightTrace : Transitions initial rightFinal) ->\n  (sameInputs : SameOrchestrationModuloGenerated nameEq keyEq leftTrace\n    rightTrace) ->\n  (leftCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq leftTrace) ->\n  (rightCapital : IndependentCanonicalSchedule name key world error value protocol\n    nameEq keyEq rightTrace) ->\n  (0 leftUnique : UniqueRawNameInsertions name key world error value nameEq keyEq leftTrace) ->\n  (0 rightUnique : UniqueRawNameInsertions name key world error value nameEq keyEq rightTrace) ->\n  (0 leftRightGeneratedMatched : GeneratedOrchestrationMatched name key world error value nameEq\n    leftTrace rightTrace (generatedGenerationBijection sameInputs)) ->\n  AcceptedDeletionScannerCapital name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital rightCapital ->\n  (replayedLeftTrace : Transitions initial replayedLeftFinal) ->\n  RelationalReplayCorrespondence name key world error value\n    (canonicalTrace (canonicalSchedule leftCapital)) replayedLeftTrace ->\n  RelationalReplayEndpoint name key world error value nameEq keyEq\n    (canonicalFinal (canonicalSchedule leftCapital)) replayedLeftFinal ->\n  (replayedOccurrences : ActionRegistrationReplayCorrespondence name key world\n    error value (canonicalTrace (canonicalSchedule leftCapital))\n      replayedLeftTrace) ->\n  ReplayedCanonicalEndpointBridge name key world error value protocol nameEq keyEq\n    leftTrace rightTrace sameInputs leftCapital replayedLeftTrace\n      replayedOccurrences rightCapital ->\n  SystemEquivalentByRenamingModuloVestigial name key world error value nameEq\n    keyEq (generatedRegistrationTree sameInputs)\n    (currentNameBijection (endpointRenaming sameInputs))\nreplayedCanonicalToOriginalEndpointSpike =\n  ?replayedCanonicalToOriginalEndpointSpike_rhs",
+        "declarationSHA256": "377b08ff82e1e4212738bb00a45a088b1f0d8fd8bc8b54bf061c96f2f4891681"
+      }
+    }
+  },
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "indexEmpty": true,
+  "cleanTree": true,
+  "ownedNativeWorkTerminal": true,
+  "peakSampledTreeKiB": [
+    [
+      "D-PACKAGE",
+      227392
+    ],
+    [
+      "D1",
+      197008
+    ],
+    [
+      "D2",
+      198752
+    ],
+    [
+      "D3",
+      188160
+    ],
+    [
+      "D4",
+      247776
+    ],
+    [
+      "D5",
+      250640
+    ],
+    [
+      "D6",
+      260576
+    ],
+    [
+      "D7",
+      2023568
+    ],
+    [
+      "D8",
+      1932592
+    ],
+    [
+      "D9",
+      1915040
+    ],
+    [
+      "D10",
+      2089184
+    ],
+    [
+      "D11",
+      2301136
+    ],
+    [
+      "D12",
+      2090752
+    ]
+  ],
+  "minimumCapacity": 279660011520,
+  "maxUnexplainedLoss": 55726080,
+  "latch": null,
+  "historicalLatch": {
+    "record": {
+      "utc": "2026-12-11T05:19:26.148753+00:00",
+      "monotonic": 11605103.407455208,
+      "phase": "native",
+      "unit": "P20-1",
+      "freeBytes": {
+        "evidence": 279858053120,
+        "lane2": 279858053120
+      },
+      "cumulativeMeasuredOwnBytes": 10715136,
+      "unexplained60sBytes": {
+        "evidence": 286969856,
+        "lane2": 286969856
+      }
+    },
+    "SHA256": "45d6f0c7198dcd8af0e29542fe49db7fe1682db74e1157c6af24ceee87ded79f"
+  },
+  "freshCapacityReadmission": "89240049fc4fbf9915c024af71a4625a7b631d3c842c0fda5ba71168cd0935ce"
+}

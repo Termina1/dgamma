@@ -1,0 +1,1215 @@
+{
+  "frozen": {
+    "timestamp": "2026-09-07T16:56:25.014728+00:00",
+    "head": "09f68d59266de0e44f953c663e610cd0c96f8815",
+    "start": "5871236",
+    "holes": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?operationalAdjacentBlockSwapSpike_rhs",
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ]
+    },
+    "split": [
+      1,
+      3,
+      0,
+      0,
+      1
+    ],
+    "productionDiffVs34b21c9": "empty",
+    "CP3Blob": "2c697e532e83989de8591fa6a4378747c6a501c0",
+    "LocalDiamondDiffVsStart": "empty",
+    "CanonicalSortDiffVsStart": "empty",
+    "CanonicalSortAuthorizedVisibility": {},
+    "DeletionChainDiffVsStart": "empty",
+    "CrossTraceDiffVsStart": "empty",
+    "RenamingCompositionDiffVsStart": "empty",
+    "adjacentFullBytes": 1470,
+    "adjacentFullSHA256": "2d01486bf953f11191b758ac3cfb5722d1d02b1a192b6e552adc8a3f58199ecf",
+    "adjacentStatementBytes": 1154,
+    "adjacentStatementSHA256": "3aae5a9fbc5b14e0411b4a91e557a6f3dc68c9a6282b9ec2b3fc658cec337adf",
+    "reviewSHA256": "61fc23ae4cea4565b442c840be39c41746ecbac73b8c2f73d04f1e3b4f4681e8",
+    "seeds": "207/207",
+    "LocalDiamondTTC": {
+      "bytes": 125368223,
+      "mtimeUTC": "2026-09-07T01:56:14.905763+00:00"
+    },
+    "changedIdrisFiles": [
+      "research-tests/DGamma/R181O19BundlePrerequisites.idr",
+      "research-tests/DGamma/R181O19Independence.idr",
+      "research-tests/DGamma/R181O19LocatedBlocks.idr",
+      "research-tests/DGamma/R181O19SafetyCompletion.idr",
+      "research-tests/DGamma/R181O19UniquenessAndBundle.idr",
+      "research/DGamma/CP5O20PairedPrefixProducerSpike.idr",
+      "research/DGamma/CP5ObservedInstalledLifecycleSpike.idr"
+    ],
+    "sourceSHA256": {
+      "research-tests/DGamma/R181O19BundlePrerequisites.idr": "f50b7a6b2fb8d89e5b1f5ce7fcb3d6661510f8c57aa3c886ffcaa9570bdda8ee",
+      "research-tests/DGamma/R181O19Independence.idr": "0a687d7d8a6b35bf969a1fab02d3db178fec8962f209ee7ba1791c29670499ec",
+      "research-tests/DGamma/R181O19LocatedBlocks.idr": "e7bcb0e849d264b6951c053a50dd921fa6c4e22494bdba72484bcfefc0fd6a3f",
+      "research-tests/DGamma/R181O19SafetyCompletion.idr": "821680d533db389cbaa25af65c8f180fc0224de94c9f6c9d9cfed6260d1ad180",
+      "research-tests/DGamma/R181O19UniquenessAndBundle.idr": "341f797d187cea3c1b83c4b1c5d7e41c38cca69067090b11930c5d8b53559d9e",
+      "research/DGamma/CP5O20PairedPrefixProducerSpike.idr": "c57be81f7d44b33ab240a0f01b77a78aa2bf00e4adda57d609705d0151f05dd0",
+      "research/DGamma/CP5ObservedInstalledLifecycleSpike.idr": "77eef9aac99afa4e9c2f0dde5d8ae00e1e74e27cde0fc5be6d4211238f2e0c47"
+    },
+    "protectedDeclarationSHA256": {
+      "sortClosingFreeTraceSpike": "1df8d174b9a4f119a5a52e2073a72907bdb890413f877d55886e905e1d0279d1",
+      "operationalAdjacentBlockSwapSpike": "db3e282d0d0c7b6f40b9ba42b88165ffc6752e27f4d4076dc7e8210496f3d6b8",
+      "selectOperationalCanonicalPermutationSpike": "b00063eacf339b58828eac5829cebc66fc7265f3518be459af0602463b6fbae7",
+      "canonicalSchedulesConvergeSpike": "0e8a177ea7bb4807cb77680cde29e75f7d37224711cc51cf7bf6636426690dd9",
+      "replayedCanonicalToOriginalEndpointSpike": "377b08ff82e1e4212738bb00a45a088b1f0d8fd8bc8b54bf061c96f2f4891681"
+    },
+    "prohibitedAdditions": {
+      "\\bbelieve_me\\b": [],
+      "\\bassert_total\\b": [],
+      "^\\s*partial\\b": [],
+      "\\?\\w+": [],
+      "\\blet\\b": [],
+      "\\bwith\\b": [],
+      "\\bdeletionTheoremProof\\b": [],
+      "\\bpostulate\\b": [],
+      "\\b[A-Za-z_]\\w*@\\s*[\\(\\[]": []
+    },
+    "noCompiler": true,
+    "noStagedFiles": true,
+    "cleanTrackedTree": true,
+    "allowedUntrackedOnly": true
+  },
+  "compilerSummary": {
+    "checks": 97,
+    "ordinaryPasses": 80,
+    "intendedNegativePasses": 0,
+    "rejectedOrInterrupted": 17,
+    "compilerRejections": 15,
+    "interruptions": 2,
+    "serialized": true,
+    "oneNewDeclarationPerInvocation": false,
+    "workflowViolations": [
+      {
+        "unit": "B12-1",
+        "detail": "Two unaccepted declarations: premature B12 invocation; failed B11 commit dfc933e reverted cdaee57."
+      }
+    ],
+    "seededPackageBuilds": 6,
+    "units": [
+      {
+        "unit": "A1-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.041268290951848,
+        "commits": [
+          "ab0f080e26dd2ac2e14d20ea53e7e03ed526c244"
+        ]
+      },
+      {
+        "unit": "A2-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 1.0420985841192305,
+        "commits": []
+      },
+      {
+        "unit": "A2-2",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0927016669884324,
+        "commits": [
+          "f6c87dccc6e85fe3b7b7212748b2f87368c7d10f"
+        ]
+      },
+      {
+        "unit": "A3-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.098959666211158,
+        "commits": [
+          "0b6d288d57aea3a52ac240b7df33d995c4c5a079"
+        ]
+      },
+      {
+        "unit": "A4-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.105015916749835,
+        "commits": [
+          "9f73ac995ecf0caafbd3f12713ba340f6d4f0339"
+        ]
+      },
+      {
+        "unit": "A5-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.066029999870807,
+        "commits": [
+          "f0abb880ba87aa9ce37283f223e21baea32963f6"
+        ]
+      },
+      {
+        "unit": "A6-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 2.084155833348632,
+        "commits": []
+      },
+      {
+        "unit": "A6-2",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0698858750984073,
+        "commits": [
+          "519cb791ca3041e2a5e56469fbe84ade41809574"
+        ]
+      },
+      {
+        "unit": "A7-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0717432079836726,
+        "commits": [
+          "1be77ecc5fc6500dc9738d504736c730255b51e1"
+        ]
+      },
+      {
+        "unit": "A8-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.07909404207021,
+        "commits": [
+          "d307a1e9164ef135aee43f5b3fcce0eae9dc03a7"
+        ]
+      },
+      {
+        "unit": "A9-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 13.524587292224169,
+        "commits": [
+          "5b517624ab4b611fe205dcffff6fd7cdcb9f5b8c"
+        ]
+      },
+      {
+        "unit": "A10-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 13.500769041944295,
+        "commits": [
+          "cd746150d67811f1131eb690c57e34a2a95cf2e5"
+        ]
+      },
+      {
+        "unit": "A11-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 11.391508999746293,
+        "commits": []
+      },
+      {
+        "unit": "A11-2",
+        "passed": false,
+        "fresh": true,
+        "seconds": 1.0547740831971169,
+        "commits": []
+      },
+      {
+        "unit": "A11-3",
+        "passed": false,
+        "fresh": true,
+        "seconds": 12.449332291726023,
+        "commits": []
+      },
+      {
+        "unit": "A11-restored",
+        "passed": true,
+        "fresh": true,
+        "seconds": 14.554884542245418,
+        "commits": [
+          "cd746150d67811f1131eb690c57e34a2a95cf2e5"
+        ]
+      },
+      {
+        "unit": "A-stop-package",
+        "passed": true,
+        "fresh": true,
+        "seconds": 16.604906334076077,
+        "commits": []
+      },
+      {
+        "unit": "B1-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.123586291912943,
+        "commits": [
+          "de79e471a8841cbc12ae079c59832d452a9035ac"
+        ]
+      },
+      {
+        "unit": "B2-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0840881671756506,
+        "commits": [
+          "a69ce2158ce4013463be18ba2c66389d05417f55"
+        ]
+      },
+      {
+        "unit": "B3-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0710835000500083,
+        "commits": [
+          "25c5374d4a56e70f3dc866eafcb4a7edaf2a8c33"
+        ]
+      },
+      {
+        "unit": "B4-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0777139170095325,
+        "commits": [
+          "96cd19c4793b50e2cd2aeab4936dbb53dc07eca3"
+        ]
+      },
+      {
+        "unit": "B5-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.086558791808784,
+        "commits": [
+          "751a987859180a4c6c3002e700a6ff14667e1b5d"
+        ]
+      },
+      {
+        "unit": "B6-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1303495410829782,
+        "commits": [
+          "65cb50cdf8d1f609bd319478e10ec1cb14ac48a5"
+        ]
+      },
+      {
+        "unit": "B7-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 2.1013563750311732,
+        "commits": []
+      },
+      {
+        "unit": "B7-2",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.142165833618492,
+        "commits": [
+          "b518843cf0644536d9e033c3aa059e439dc7e890"
+        ]
+      },
+      {
+        "unit": "B8-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1383072920143604,
+        "commits": [
+          "af6c689a21a65f42c4847e02b8995b2655dce5ad"
+        ]
+      },
+      {
+        "unit": "B9-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1404117504134774,
+        "commits": [
+          "544f1e85af40658260d5b7483fac8b91dae00c1c"
+        ]
+      },
+      {
+        "unit": "B10-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1352244168519974,
+        "commits": [
+          "0fbdc4789c96dda4584fa74089a0d824a5d5ddf6",
+          "cdaee5774333675b1ede9fe7bdfbd016a9852fe4"
+        ]
+      },
+      {
+        "unit": "B11-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 2.081511542201042,
+        "commits": [
+          "dfc933ea539570d263a907e69b5357dc15e108a2"
+        ]
+      },
+      {
+        "unit": "B12-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 2.0999826658517122,
+        "commits": []
+      },
+      {
+        "unit": "B11-2",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1195991248823702,
+        "commits": [
+          "19a798c3cddecb9fce936b1a07be90f176b1f7e9"
+        ]
+      },
+      {
+        "unit": "B12-2",
+        "passed": false,
+        "fresh": true,
+        "seconds": 2.081420375034213,
+        "commits": []
+      },
+      {
+        "unit": "B13-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.128472958691418,
+        "commits": [
+          "364924d8e0fa6b68e832ecb3b37cc7e9f11614a8"
+        ]
+      },
+      {
+        "unit": "B12-3",
+        "passed": false,
+        "fresh": true,
+        "seconds": 2.0946692917495966,
+        "commits": []
+      },
+      {
+        "unit": "B12-restored",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.148720375262201,
+        "commits": [
+          "364924d8e0fa6b68e832ecb3b37cc7e9f11614a8"
+        ]
+      },
+      {
+        "unit": "B-stop-package",
+        "passed": true,
+        "fresh": true,
+        "seconds": 16.640639916993678,
+        "commits": []
+      },
+      {
+        "unit": "A12-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0420882920734584,
+        "commits": [
+          "5f835ac01e99337e6f3cad04802d739d9f897355"
+        ]
+      },
+      {
+        "unit": "A13-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0320139159448445,
+        "commits": [
+          "43386eaf7db95f10c7dedfc516d122fad1a6ff6d"
+        ]
+      },
+      {
+        "unit": "A14-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0680926661007106,
+        "commits": [
+          "1e87c3b0f24ff5707b9339ac75bcc0c8c50fe7c3"
+        ]
+      },
+      {
+        "unit": "A15-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0602269158698618,
+        "commits": [
+          "51eb5ef832849277434528ea2f5a7eb332dfe6db"
+        ]
+      },
+      {
+        "unit": "A16-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 40.52677175030112,
+        "commits": []
+      },
+      {
+        "unit": "A16-2",
+        "passed": true,
+        "fresh": true,
+        "seconds": 32.15531049994752,
+        "commits": [
+          "95b4ab595c5e86851fb0de8d63cd6ff882367626"
+        ]
+      },
+      {
+        "unit": "C-probe-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0798156247474253,
+        "commits": []
+      },
+      {
+        "unit": "final-installed",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0349960420280695,
+        "commits": [
+          "51eb5ef832849277434528ea2f5a7eb332dfe6db"
+        ]
+      },
+      {
+        "unit": "final-paired",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.139593416824937,
+        "commits": [
+          "364924d8e0fa6b68e832ecb3b37cc7e9f11614a8"
+        ]
+      },
+      {
+        "unit": "final-negative-capital",
+        "passed": true,
+        "fresh": true,
+        "seconds": 32.18751324992627,
+        "commits": [
+          "95b4ab595c5e86851fb0de8d63cd6ff882367626"
+        ]
+      },
+      {
+        "unit": "final-package",
+        "passed": true,
+        "fresh": true,
+        "seconds": 16.610327458009124,
+        "commits": []
+      },
+      {
+        "unit": "D1-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.129285582806915,
+        "commits": [
+          "94c0038cef7a225dc15a046eecb5c1c83726d203"
+        ]
+      },
+      {
+        "unit": "D2-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.138774666003883,
+        "commits": [
+          "e7e4db73dfdc1e525dbd94199fa69d6787be5efe"
+        ]
+      },
+      {
+        "unit": "D3-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.122922540642321,
+        "commits": [
+          "efa6fb359bf81485b40e2454ba140c5376b4907b"
+        ]
+      },
+      {
+        "unit": "D4-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1446722079999745,
+        "commits": [
+          "c0199a4e2b2696d7bfcf851b7903a3c4f8fb01fc"
+        ]
+      },
+      {
+        "unit": "D5-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.141905541997403,
+        "commits": [
+          "522cb8116fb2d27d7401fd2590ea2f78232eaefd"
+        ]
+      },
+      {
+        "unit": "D6-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1191120422445238,
+        "commits": [
+          "3d4986623a968d77b1bf9f5c51ed4bf3fea7c5b0"
+        ]
+      },
+      {
+        "unit": "E1-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0536555419676006,
+        "commits": [
+          "1591cf02d7114cd013b4c4aae4e4beface4eb487"
+        ]
+      },
+      {
+        "unit": "E2-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0639720419421792,
+        "commits": [
+          "3e05d2323f98458f91a35e261b90308f08816b72"
+        ]
+      },
+      {
+        "unit": "E3-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0440358752384782,
+        "commits": [
+          "fadb283f6394e725bee025abb0f4566ba144cdc2"
+        ]
+      },
+      {
+        "unit": "E4-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 1.0601012082770467,
+        "commits": []
+      },
+      {
+        "unit": "E4-2",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0436621666885912,
+        "commits": [
+          "197810db5e3f766674b6b33f963ce648fef98343"
+        ]
+      },
+      {
+        "unit": "E5-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0883564171381295,
+        "commits": [
+          "f815e753e90eff0bd93b2f760ee6213155977cc6"
+        ]
+      },
+      {
+        "unit": "E6-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.1019757078029215,
+        "commits": [
+          "f21b1e18568ef8e34ad3cb6e599eee474de5dbcd"
+        ]
+      },
+      {
+        "unit": "E7-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1452062078751624,
+        "commits": [
+          "fdade32a8bc3c70324c54c26ab1565d82ad7203e"
+        ]
+      },
+      {
+        "unit": "E8-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.139426166191697,
+        "commits": [
+          "c1667529c5489921f1774b26412a04151b0e5a08"
+        ]
+      },
+      {
+        "unit": "DE-final-installed",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0369244166649878,
+        "commits": [
+          "51eb5ef832849277434528ea2f5a7eb332dfe6db"
+        ]
+      },
+      {
+        "unit": "DE-final-paired",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.144582042004913,
+        "commits": [
+          "3d4986623a968d77b1bf9f5c51ed4bf3fea7c5b0"
+        ]
+      },
+      {
+        "unit": "DE-final-negative-capital",
+        "passed": true,
+        "fresh": true,
+        "seconds": 32.1599562917836,
+        "commits": [
+          "95b4ab595c5e86851fb0de8d63cd6ff882367626"
+        ]
+      },
+      {
+        "unit": "DE-final-blocks",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1381907081231475,
+        "commits": [
+          "c1667529c5489921f1774b26412a04151b0e5a08"
+        ]
+      },
+      {
+        "unit": "DE-final-package",
+        "passed": true,
+        "fresh": true,
+        "seconds": 16.613223041873425,
+        "commits": []
+      },
+      {
+        "unit": "F1-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.121476082596928,
+        "commits": [
+          "95d6e036da2287910fdcc291e7dd655e7bbaaf64"
+        ]
+      },
+      {
+        "unit": "F2-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 1.047103582881391,
+        "commits": []
+      },
+      {
+        "unit": "F2-2",
+        "passed": false,
+        "fresh": true,
+        "seconds": 2.0755657497793436,
+        "commits": []
+      },
+      {
+        "unit": "F2-3",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.106521791778505,
+        "commits": [
+          "5aaaab7cfd8ad8f656f689a6c680131331714764"
+        ]
+      },
+      {
+        "unit": "F3-1",
+        "passed": false,
+        "fresh": true,
+        "seconds": 6.254562417045236,
+        "commits": []
+      },
+      {
+        "unit": "F3-2",
+        "passed": true,
+        "fresh": true,
+        "seconds": 68.5558508746326,
+        "commits": [
+          "b0664ae2cf7cb88af28312044549325a8fe00e08"
+        ]
+      },
+      {
+        "unit": "F4-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 68.56775804236531,
+        "commits": [
+          "af9cc1edbf760454ccadc97b268f0830f35c6536"
+        ]
+      },
+      {
+        "unit": "F5-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.108104833867401,
+        "commits": [
+          "0e21a8920b885ac1439e4b93925c40a3c119451d"
+        ]
+      },
+      {
+        "unit": "F6-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.09267674991861,
+        "commits": [
+          "73528e4b08892e1a07088583ec40378c18f94bf3"
+        ]
+      },
+      {
+        "unit": "F7-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.09653858281672,
+        "commits": [
+          "7dbad1801de252b0239b38fa93ecd7217b7e0de5"
+        ]
+      },
+      {
+        "unit": "F8-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.099042708054185,
+        "commits": [
+          "52ea2605616c181cf3cb73d85bca906b32d000e7"
+        ]
+      },
+      {
+        "unit": "F-final-installed",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.0350247090682387,
+        "commits": [
+          "51eb5ef832849277434528ea2f5a7eb332dfe6db"
+        ]
+      },
+      {
+        "unit": "F-final-paired",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1515807500109076,
+        "commits": [
+          "3d4986623a968d77b1bf9f5c51ed4bf3fea7c5b0"
+        ]
+      },
+      {
+        "unit": "F-final-negative-capital",
+        "passed": true,
+        "fresh": true,
+        "seconds": 32.188781125005335,
+        "commits": [
+          "95b4ab595c5e86851fb0de8d63cd6ff882367626"
+        ]
+      },
+      {
+        "unit": "F-final-blocks",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1298457919619977,
+        "commits": [
+          "c1667529c5489921f1774b26412a04151b0e5a08"
+        ]
+      },
+      {
+        "unit": "F-final-decomposition",
+        "passed": true,
+        "fresh": true,
+        "seconds": 67.38985995808616,
+        "commits": [
+          "af9cc1edbf760454ccadc97b268f0830f35c6536"
+        ]
+      },
+      {
+        "unit": "F-final-bundle",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0715118749067187,
+        "commits": [
+          "52ea2605616c181cf3cb73d85bca906b32d000e7"
+        ]
+      },
+      {
+        "unit": "F-final-package",
+        "passed": true,
+        "fresh": true,
+        "seconds": 16.596104791853577,
+        "commits": []
+      },
+      {
+        "unit": "G1-1",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0961615405976772,
+        "commits": [
+          "7ff9f0f24dd48f85dff949c977de6f8016bff8cf"
+        ]
+      },
+      {
+        "unit": "G2-1",
+        "passed": false,
+        "fresh": false,
+        "seconds": 566.6150703751482,
+        "commits": []
+      },
+      {
+        "unit": "G2-2",
+        "passed": false,
+        "fresh": false,
+        "seconds": 102.83992699999362,
+        "commits": []
+      },
+      {
+        "unit": "G2-restored",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0885907909832895,
+        "commits": [
+          "7ff9f0f24dd48f85dff949c977de6f8016bff8cf"
+        ]
+      },
+      {
+        "unit": "G-final-installed",
+        "passed": true,
+        "fresh": true,
+        "seconds": 1.038232833147049,
+        "commits": [
+          "51eb5ef832849277434528ea2f5a7eb332dfe6db"
+        ]
+      },
+      {
+        "unit": "G-final-paired",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1153552075847983,
+        "commits": [
+          "3d4986623a968d77b1bf9f5c51ed4bf3fea7c5b0"
+        ]
+      },
+      {
+        "unit": "G-final-negative-capital",
+        "passed": true,
+        "fresh": true,
+        "seconds": 32.186424042098224,
+        "commits": [
+          "95b4ab595c5e86851fb0de8d63cd6ff882367626"
+        ]
+      },
+      {
+        "unit": "G-final-blocks",
+        "passed": true,
+        "fresh": true,
+        "seconds": 3.1351149575784802,
+        "commits": [
+          "c1667529c5489921f1774b26412a04151b0e5a08"
+        ]
+      },
+      {
+        "unit": "G-final-decomposition",
+        "passed": true,
+        "fresh": true,
+        "seconds": 68.5802391669713,
+        "commits": [
+          "af9cc1edbf760454ccadc97b268f0830f35c6536"
+        ]
+      },
+      {
+        "unit": "G-final-bundle",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.0822493750602007,
+        "commits": [
+          "52ea2605616c181cf3cb73d85bca906b32d000e7"
+        ]
+      },
+      {
+        "unit": "G-final-independence-capital",
+        "passed": true,
+        "fresh": true,
+        "seconds": 2.069013833068311,
+        "commits": [
+          "7ff9f0f24dd48f85dff949c977de6f8016bff8cf"
+        ]
+      },
+      {
+        "unit": "G-final-package",
+        "passed": true,
+        "fresh": true,
+        "seconds": 16.60802616691217,
+        "commits": []
+      }
+    ]
+  },
+  "finalChecks": [
+    {
+      "unit": "G-final-installed",
+      "path": "research/DGamma/CP5ObservedInstalledLifecycleSpike.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "src",
+        "--source-dir",
+        "research",
+        "--check",
+        "research/DGamma/CP5ObservedInstalledLifecycleSpike.idr"
+      ],
+      "start": "2026-09-07T16:48:56.762988+00:00",
+      "end": "2026-09-07T16:48:57.801408+00:00",
+      "seconds": 1.038232833147049,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 0,
+      "sourceSHA256": "77eef9aac99afa4e9c2f0dde5d8ae00e1e74e27cde0fc5be6d4211238f2e0c47",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "1/1: Building DGamma.CP5ObservedInstalledLifecycleSpike (research/DGamma/CP5ObservedInstalledLifecycleSpike.idr)\n",
+      "newTopLevelDeclarations": [],
+      "matchingSourceCommits": [
+        "51eb5ef832849277434528ea2f5a7eb332dfe6db"
+      ]
+    },
+    {
+      "unit": "G-final-paired",
+      "path": "research/DGamma/CP5O20PairedPrefixProducerSpike.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "src",
+        "--source-dir",
+        "research",
+        "--check",
+        "research/DGamma/CP5O20PairedPrefixProducerSpike.idr"
+      ],
+      "start": "2026-09-07T16:48:57.868046+00:00",
+      "end": "2026-09-07T16:49:00.983585+00:00",
+      "seconds": 3.1153552075847983,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 2058880,
+      "sourceSHA256": "c57be81f7d44b33ab240a0f01b77a78aa2bf00e4adda57d609705d0151f05dd0",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "31/31: Building DGamma.CP5O20PairedPrefixProducerSpike (research/DGamma/CP5O20PairedPrefixProducerSpike.idr)\n",
+      "newTopLevelDeclarations": [],
+      "matchingSourceCommits": [
+        "3d4986623a968d77b1bf9f5c51ed4bf3fea7c5b0"
+      ]
+    },
+    {
+      "unit": "G-final-negative-capital",
+      "path": "research-tests/DGamma/R181O19SafetyCompletion.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "src",
+        "--source-dir",
+        "research",
+        "--source-dir",
+        "research-tests",
+        "--check",
+        "research-tests/DGamma/R181O19SafetyCompletion.idr"
+      ],
+      "start": "2026-09-07T16:49:01.051677+00:00",
+      "end": "2026-09-07T16:49:33.238581+00:00",
+      "seconds": 32.186424042098224,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 1733744,
+      "sourceSHA256": "821680d533db389cbaa25af65c8f180fc0224de94c9f6c9d9cfed6260d1ad180",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "3/3: Building DGamma.R181O19SafetyCompletion (research-tests/DGamma/R181O19SafetyCompletion.idr)\n",
+      "newTopLevelDeclarations": [],
+      "matchingSourceCommits": [
+        "95b4ab595c5e86851fb0de8d63cd6ff882367626"
+      ]
+    },
+    {
+      "unit": "G-final-blocks",
+      "path": "research-tests/DGamma/R181O19LocatedBlocks.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "src",
+        "--source-dir",
+        "research",
+        "--source-dir",
+        "research-tests",
+        "--check",
+        "research-tests/DGamma/R181O19LocatedBlocks.idr"
+      ],
+      "start": "2026-09-07T16:49:33.303133+00:00",
+      "end": "2026-09-07T16:49:36.438474+00:00",
+      "seconds": 3.1351149575784802,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 550320,
+      "sourceSHA256": "e7bcb0e849d264b6951c053a50dd921fa6c4e22494bdba72484bcfefc0fd6a3f",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "4/4: Building DGamma.R181O19LocatedBlocks (research-tests/DGamma/R181O19LocatedBlocks.idr)\n",
+      "newTopLevelDeclarations": [],
+      "matchingSourceCommits": [
+        "c1667529c5489921f1774b26412a04151b0e5a08"
+      ]
+    },
+    {
+      "unit": "G-final-decomposition",
+      "path": "research-tests/DGamma/R181O19BundlePrerequisites.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "src",
+        "--source-dir",
+        "research",
+        "--source-dir",
+        "research-tests",
+        "--check",
+        "research-tests/DGamma/R181O19BundlePrerequisites.idr"
+      ],
+      "start": "2026-09-07T16:49:36.500437+00:00",
+      "end": "2026-09-07T16:50:45.055327+00:00",
+      "seconds": 68.5802391669713,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 5347024,
+      "sourceSHA256": "f50b7a6b2fb8d89e5b1f5ce7fcb3d6661510f8c57aa3c886ffcaa9570bdda8ee",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "5/5: Building DGamma.R181O19BundlePrerequisites (research-tests/DGamma/R181O19BundlePrerequisites.idr)\n",
+      "newTopLevelDeclarations": [],
+      "matchingSourceCommits": [
+        "af9cc1edbf760454ccadc97b268f0830f35c6536"
+      ]
+    },
+    {
+      "unit": "G-final-bundle",
+      "path": "research-tests/DGamma/R181O19UniquenessAndBundle.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "src",
+        "--source-dir",
+        "research",
+        "--source-dir",
+        "research-tests",
+        "--check",
+        "research-tests/DGamma/R181O19UniquenessAndBundle.idr"
+      ],
+      "start": "2026-09-07T16:50:45.121705+00:00",
+      "end": "2026-09-07T16:50:47.202891+00:00",
+      "seconds": 2.0822493750602007,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 921248,
+      "sourceSHA256": "341f797d187cea3c1b83c4b1c5d7e41c38cca69067090b11930c5d8b53559d9e",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "4/4: Building DGamma.R181O19UniquenessAndBundle (research-tests/DGamma/R181O19UniquenessAndBundle.idr)\n",
+      "newTopLevelDeclarations": [],
+      "matchingSourceCommits": [
+        "52ea2605616c181cf3cb73d85bca906b32d000e7"
+      ]
+    },
+    {
+      "unit": "G-final-independence-capital",
+      "path": "research-tests/DGamma/R181O19Independence.idr",
+      "command": [
+        "idris2",
+        "--source-dir",
+        "src",
+        "--source-dir",
+        "research",
+        "--source-dir",
+        "research-tests",
+        "--check",
+        "research-tests/DGamma/R181O19Independence.idr"
+      ],
+      "start": "2026-09-07T16:50:47.270969+00:00",
+      "end": "2026-09-07T16:50:49.339044+00:00",
+      "seconds": 2.069013833068311,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 726320,
+      "sourceSHA256": "0a687d7d8a6b35bf969a1fab02d3db178fec8962f209ee7ba1791c29670499ec",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "5/5: Building DGamma.R181O19Independence (research-tests/DGamma/R181O19Independence.idr)\n",
+      "newTopLevelDeclarations": [],
+      "matchingSourceCommits": [
+        "7ff9f0f24dd48f85dff949c977de6f8016bff8cf"
+      ]
+    },
+    {
+      "unit": "G-final-package",
+      "path": "package",
+      "command": [
+        "idris2",
+        "--build",
+        "dgamma.ipkg"
+      ],
+      "start": "2026-09-07T16:50:49.406217+00:00",
+      "end": "2026-09-07T16:51:06.009280+00:00",
+      "seconds": 16.60802616691217,
+      "exit": 0,
+      "fresh": true,
+      "passed": true,
+      "interrupted": false,
+      "maxSampleRSSKiB": 231616,
+      "sourceSHA256": "aee761a37757cb047ddbf0f846bc23ce830ed755422f96852d08eb435c368727",
+      "expectedDiagnostic": null,
+      "symbol": null,
+      "transcript": "",
+      "matchingSourceCommits": []
+    }
+  ],
+  "reviewGate": "Parent-owned independent read-only review being launched; supervisor checked-prefix/stand-down gate approved at732a125",
+  "supervisorStopGates": [
+    "A11 STOP ratified; five distinct A units after B authorized",
+    "B12 STOP ratified; B14/B15 explicitly unused; no fourth attempt",
+    "G2-1 explicit manual interruption at566.615s; G2-2 48GiB auto-guard at102.840s; explicit STOP2/3/no third override obeyed; exact G1 restored/fresh PASS"
+  ],
+  "budget": {
+    "A": "16/16 consumed; A11 removed",
+    "B": "13/15 consumed; B12 removed; B14/B15 blocked",
+    "C": "1/3 disposable checks; source removed",
+    "D": "6/6 PASS1, authorized named-table cure;15:13UTC",
+    "E": "8/8 completed; E4 PASS2; time condition met with114min remaining before17:07",
+    "F": "8/8 consumed; F2 PASS3, F3 PASS2, others PASS1; complete decomposition/raw uniqueness and conditional bundle, real independence still uninhabited",
+    "G": "2/6 units consumed: G1 PASS1/7ff9f0f; G2 resource STOP2/3 by explicit override. Third attempt, G3\u2013G6 and conditional bundle projection unspent, not recycled. Whole G2 removed; restored G1 fresh PASS2.089s."
+  },
+  "workflowConformance": false,
+  "prefixGate": "92e2daa/22ce5af/41f949b ratified as prefixes; D/E/F then final G explicitly authorized. G2 stop at2/3 follows supervisor resource override; parent owns independent review.",
+  "retainedNewDeclarations": 50,
+  "ownerDecisionNextShift": {
+    "timestampUTC": "2026-09-07T16:50:00Z",
+    "scope": "NEXT SHIFT research AdjacentActorSwapSafety surface revision ONLY; no source/proof work now; no O19 body authorization inferred",
+    "decision": "Owner decision, exception to R146 doctrine: support incomparability / both-direction applicability revision authorized without waiting for the complete negative",
+    "reason": "failure mechanism fully certified; missing field unrelated to the mechanism",
+    "acceptedEvidence": "Certified count7 trace, same-source swapped consumer Begin=None, both located blocks, decomposition, strong original uniqueness,14/15 bundle fields",
+    "independenceStatus": "Uninhabited; continues as parallel proof capital, NOT a revision gate",
+    "notWaived": "The original B11/B12-1 workflow violation remains unexcused; full mathematical negative remains unproved"
+  },
+  "supervisorTerminalGate": {
+    "approvedHead": "732a125de169df9f4d174d42bcf0d5f11a360d3c",
+    "recordedAtUTC": "2026-09-07T17:02:51.319237+00:00",
+    "status": "checked prefix ratified; stand-down APPROVED",
+    "supervisorVerified": [
+      "71 commits over5871236 at approved head",
+      "clean tracked tree",
+      "production diff vs34b21c9 empty",
+      "LocalDiamond untouched",
+      "independent hole census5=1/3/0/0/1",
+      "no stray compiler",
+      "parent reports pushed"
+    ],
+    "review": "Independent read-only review being launched by parent; not yet a completed review gate",
+    "workflowException": "dfc933e reverted and flagged, NOT excused",
+    "ownerException": "16:50 next-shift R146 doctrine exception recorded; no current source revision/body permission inferred"
+  }
+}

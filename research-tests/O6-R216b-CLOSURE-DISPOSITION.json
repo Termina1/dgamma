@@ -1,0 +1,503 @@
+{
+  "sourceHead": "85c33a72a0a6e6be7fa68197611d93b952ba9789",
+  "trackedCount": 618,
+  "directEdgeCount": 6368,
+  "expectedChangedDependentCount": 15,
+  "freshChangedDependentCount": 15,
+  "complete": true,
+  "entries": [
+    {
+      "unit": "V216-PACKAGE",
+      "path": "package",
+      "status": "original R216 separate seeded package, zero Building; not fresh",
+      "usedDeferredProofSeeds": [],
+      "sourceSHA256": "aee761a37757cb047ddbf0f846bc23ce830ed755422f96852d08eb435c368727",
+      "recordSHA256": "fd477394d2b085e979c068995c5bd371dba258f01015a3c55fae9297a9543f3e",
+      "streamSHA256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "TTC": null,
+      "started": "2026-12-09T01:17:20.539152+00:00",
+      "ended": "2026-12-09T01:17:36.857023+00:00",
+      "buildingLines": [],
+      "warnings": 0,
+      "minimumFreeBytes": 8219975680,
+      "maxSampleRSSKiB": 230384,
+      "window": "R216-held",
+      "retainedPinCount": 207,
+      "eligibility": "unchanged; no package command in R216b"
+    },
+    {
+      "path": "research/DGamma/CP5R216DeletionOrder.idr",
+      "status": "authenticated original R216 fresh; full transitive pins unchanged",
+      "window": "R216-held",
+      "unit": "V216-01",
+      "sourceSHA256": "90ebdbeb825e995225d1324ca19efb3fa9518dd7f8728107a88acab0f1a63023",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216DeletionOrder.ttc",
+        "bytes": 690032,
+        "sha256": "f1d2c0f482bf00a481735807be6acf04cee717addd084d9b8c21800881cb0d8c",
+        "mtimeNs": 1796779061023272936,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216DeletionOrder.ttm",
+        "bytes": 628630,
+        "sha256": "f9aba210266b8d19cdb28dfdbbdcd2de9a698b328d216b0ce30537e126c76597",
+        "mtimeNs": 1796779061045797267
+      },
+      "recordSHA256": "c534bddbfb80c38b8814e78b992f26e4d4453e1b0a1c0d6bd6ce014ffa87b224",
+      "endsUTC": "2026-12-09T01:17:42.829365+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216NativeRelease.idr",
+      "status": "authenticated original R216 fresh; full transitive pins unchanged",
+      "window": "R216-held",
+      "unit": "V216-02",
+      "sourceSHA256": "018f7278f368c523357da97c5587a8e6252c359dad0060a5f088ccc72ac00cde",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216NativeRelease.ttc",
+        "bytes": 937422,
+        "sha256": "35c1debb5b6ecf798b085e0ceb4312636e95a8d4402751eca812cd2e7aca44bc",
+        "mtimeNs": 1796779066937359181,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216NativeRelease.ttm",
+        "bytes": 698091,
+        "sha256": "41b2c337cd7d885805c87925d317c3efebd972479f862369dd0c62de5adef934",
+        "mtimeNs": 1796779066954366649
+      },
+      "recordSHA256": "0130c98f6c4f6fcbf0fee181200117dae4bdbf496b60459284ecbc9b823b420e",
+      "endsUTC": "2026-12-09T01:17:49.272696+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216ReleaseOrder.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/pre-latch",
+      "unit": "V216B-01",
+      "sourceSHA256": "4a6a0df38be628543c24c4cb988a9a9175068138f85f0a78b59dd13038173c88",
+      "recordSHA256": "0f1ac00ae54aacd37a7c7d33ed3f0bc338342f11e777e0565eb6128631d696f1",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216ReleaseOrder.ttc",
+        "bytes": 995429625,
+        "sha256": "965206e3d31b674581b697313501e12795b86d4ab7be9dd488253c1d3aedb387",
+        "mtimeNs": 1796904925121208613,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216ReleaseOrder.ttm",
+        "bytes": 41802,
+        "sha256": "8104b332c226e0f64bcc43557782c6bc08e4c253f26c4ba37e0494412f57de9a",
+        "mtimeNs": 1796904925128923667
+      },
+      "endsUTC": "2026-12-10T12:15:28.782613+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216NativeReplayOrder.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/pre-latch",
+      "unit": "V216B-02",
+      "sourceSHA256": "0485b7e54e6a2c93a0ae927558843c62be1fdf6aff4b2271abacf5c70b3ead86",
+      "recordSHA256": "499ddc256507dda956606d46a65543a59ecbd80608e1415d8798abb7cdfcf757",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216NativeReplayOrder.ttc",
+        "bytes": 299968,
+        "sha256": "6fa60fd52fe03b5618824f25d645edca830c8e2e87fc9b41e51c8d38ba0b7e1d",
+        "mtimeNs": 1796904979656923250,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216NativeReplayOrder.ttm",
+        "bytes": 314886,
+        "sha256": "11fec668380e314fb35c82392f774448952b5a0e21790168982831968c3ce422",
+        "mtimeNs": 1796904979667474406
+      },
+      "endsUTC": "2026-12-10T12:16:23.659069+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216OriginalRelease.idr",
+      "status": "authenticated original R216 fresh; full transitive pins unchanged",
+      "window": "R216-held",
+      "unit": "V216-05",
+      "sourceSHA256": "14945c4a4a21c083ace7cc691bf54927efce0581c1bd6b8df6dbc9269b2cc96f",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216OriginalRelease.ttc",
+        "bytes": 1500349,
+        "sha256": "20b5d54b41bb3dcb8334ea61e798bd7e44c11e9d1f9836b4f0371792b226409c",
+        "mtimeNs": 1796779128162961101,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216OriginalRelease.ttm",
+        "bytes": 1572802,
+        "sha256": "a6cd7673cc8e51315aac4b68db95dd4138ae2a273831f919ef294c319977d2ad",
+        "mtimeNs": 1796779128206109253
+      },
+      "recordSHA256": "c5cc3cf7488a3d5e3a0f9726790523b261d7be1e0eb5a565efab007742af92cd",
+      "endsUTC": "2026-12-09T01:18:50.225822+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216RightReleaseRanges.idr",
+      "status": "authenticated original R216 fresh; full transitive pins unchanged",
+      "window": "R216-held",
+      "unit": "V216-06",
+      "sourceSHA256": "d59880d77cedbbfb39296bf2a199472ff4df01750ecca2f3cd47c9ab14044705",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216RightReleaseRanges.ttc",
+        "bytes": 419999,
+        "sha256": "437714f95581345b11034d4480e5d806d9e35d8ceead60acc4fdf37e862d48f7",
+        "mtimeNs": 1796779134020641122,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216RightReleaseRanges.ttm",
+        "bytes": 320868,
+        "sha256": "57dc945f7f66dbdba5b8ced8d317f3a44bef7e24770ac95bca7de245879062e4",
+        "mtimeNs": 1796779134031270055
+      },
+      "recordSHA256": "a98232a53a0aa38cd04cec0d4af9ce034607b16761ba282287a96ad084a625ee",
+      "endsUTC": "2026-12-09T01:18:55.662109+00:00"
+    },
+    {
+      "path": "research-tests/DGamma/R216NativeReleaseFixture.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/pre-latch",
+      "unit": "V216B-03",
+      "sourceSHA256": "2b806166bcda0a505d85fc149c6ca6c30a2db7e047563c42ffadc79a07660e88",
+      "recordSHA256": "9995d40f953f33af610f589f3eca98d9d266baf72d3a52ff0a1c073eb31ac374",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/R216NativeReleaseFixture.ttc",
+        "bytes": 900599969,
+        "sha256": "5a63e8ecd525b5231d20869767beb6ad540f9cc3f16fc57c87d83ee340758382",
+        "mtimeNs": 1796905210038264110,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/R216NativeReleaseFixture.ttm",
+        "bytes": 140147183,
+        "sha256": "0d2ece0b2f15fba89a790dc011bde18cec5441ef4748a999282cd0c396534dd0",
+        "mtimeNs": 1796905214109334823
+      },
+      "endsUTC": "2026-12-10T12:20:21.933307+00:00"
+    },
+    {
+      "path": "research-tests/DGamma/R216ReachedReplayFixture.idr",
+      "status": "authenticated original R216 fresh; full transitive pins unchanged",
+      "window": "R216-held",
+      "unit": "V216-08",
+      "sourceSHA256": "c23cbb754a5a669bdc64910c01311b913596c4111fd4d2f8d6618f144c9e2e3b",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/R216ReachedReplayFixture.ttc",
+        "bytes": 183597,
+        "sha256": "0ba3845b9d37ee550a2bb66b531c8afb267ff2c6ee177b4d4bc4adb14679229c",
+        "mtimeNs": 1796779145383205075,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/R216ReachedReplayFixture.ttm",
+        "bytes": 173524,
+        "sha256": "4ef087693fa4991993a313d835a0cf4f3763f289b8e20f5e9ffb2f4793df218d",
+        "mtimeNs": 1796779145387613849
+      },
+      "recordSHA256": "50bf1cd4796bb782fd8187e9908d5c8bd908619412943c4e70d07c471eec0328",
+      "endsUTC": "2026-12-09T01:19:08.044850+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216CanonicalReleaseOrder.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/continuation",
+      "unit": "V216B-04",
+      "sourceSHA256": "ef9830939939904a144b7f859868ec531e1fda3857e3d1e64060bac86423b022",
+      "recordSHA256": "47f64b5ffbdd19aa3c516952a2625784794a97febe2deb2e1c7037acb9792ae8",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216CanonicalReleaseOrder.ttc",
+        "bytes": 313337,
+        "sha256": "16ad7436eafcf4ca0eb31314598d5b1f2a7bdb7f9e1eb1c3dec6b23cf6883358",
+        "mtimeNs": 1796905540088703356,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216CanonicalReleaseOrder.ttm",
+        "bytes": 500492,
+        "sha256": "1e8fbb9def2ef9727cea4fa21a8d72d7372b30c2c80f1ef7563c8d3078845d38",
+        "mtimeNs": 1796905540105180764
+      },
+      "endsUTC": "2026-12-10T12:25:43.952794+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216ForwardRelease.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/continuation",
+      "unit": "V216B-05",
+      "sourceSHA256": "20233bb995d01dd6415e142f43a376461e90a9cb1fe5261101599ac313e18692",
+      "recordSHA256": "5e6ea66a1abe3f155e2f52c2aae2dde2ef25e9f33d8ea85f8dae560a24437aa7",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216ForwardRelease.ttc",
+        "bytes": 164540,
+        "sha256": "3ee85ca18d1763fe44e7a8722e7e40764b804c7f415ff075bfda1ce165a33576",
+        "mtimeNs": 1796905546724585866,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216ForwardRelease.ttm",
+        "bytes": 168305,
+        "sha256": "0925b43627079774248c5071ed5608049ebc1eb2a21124d512712d76116c977c",
+        "mtimeNs": 1796905546729746806
+      },
+      "endsUTC": "2026-12-10T12:25:50.176021+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216ProjectionOrder.idr",
+      "status": "authenticated original R216 fresh; full transitive pins unchanged",
+      "window": "R216-held",
+      "unit": "V216-11",
+      "sourceSHA256": "2c9d79de1c5d52691b86004726e1fdd3e17cfe9463eaf0d8bc5c8c9624cb2703",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216ProjectionOrder.ttc",
+        "bytes": 589824,
+        "sha256": "a69debf3c5d939fa3b141542750e6fc84a4c668e7a1a9786c7fc45effacd41eb",
+        "mtimeNs": 1796779167184104658,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216ProjectionOrder.ttm",
+        "bytes": 785032,
+        "sha256": "8617556728ad89117a95ebf82cce180f8c3a703260f07d9d5daa4a5249bf958b",
+        "mtimeNs": 1796779167211090013
+      },
+      "recordSHA256": "d460390e7c4d2766ee6df25cb0323e89fab3e1bf4c444551b2c660bc04f36154",
+      "endsUTC": "2026-12-09T01:19:29.366088+00:00"
+    },
+    {
+      "path": "research-tests/DGamma/R216NativeAnchorPassage.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/continuation",
+      "unit": "V216B-06",
+      "sourceSHA256": "2f1c7d3be46192afa77fcd3cfeeb17eeae6773312bd960c656e94a4b8d7261ac",
+      "recordSHA256": "fa9df72c88728ca844f44e4c04b7f92e1c0d76f81aab46d5fb8244ca0f786be7",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/R216NativeAnchorPassage.ttc",
+        "bytes": 1563554290,
+        "sha256": "2c3d30e65fc215ebfcd2ef597cfc86f09bfdb4fa9386a424a959a1c8830a0910",
+        "mtimeNs": 1796905852010121936,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/R216NativeAnchorPassage.ttm",
+        "bytes": 281093641,
+        "sha256": "b87e254422fc43f1e52858f7d2c0f07942a3aff429ddc72ab1f2a13b55d912c3",
+        "mtimeNs": 1796905860571556883
+      },
+      "endsUTC": "2026-12-10T12:31:14.664264+00:00"
+    },
+    {
+      "path": "research-tests/DGamma/R216OriginalReleaseFixture.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/continuation",
+      "unit": "V216B-07",
+      "sourceSHA256": "179725fd7047cbf549def7560d1b36fbaf528db70958f05aa1cc0124e3c877c5",
+      "recordSHA256": "22e345f38a6096210b837866a3c5e4e5e52d956ddd2d149657133f6ab7c32964",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/R216OriginalReleaseFixture.ttc",
+        "bytes": 34932686,
+        "sha256": "237313583b7842e871b2577fad0eb0cb6646f6fc15881953ca8f4389be766bc6",
+        "mtimeNs": 1796905887121978545,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/R216OriginalReleaseFixture.ttm",
+        "bytes": 34700745,
+        "sha256": "9a321951649c0b487cda93700c62b5c03ceac0b770522600c4335b1bef1fe4cc",
+        "mtimeNs": 1796905889054349586
+      },
+      "endsUTC": "2026-12-10T12:31:34.522583+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216OriginalAnchorPipeline.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/continuation",
+      "unit": "V216B-08",
+      "sourceSHA256": "a29cbcbac71cd85e2602d0cfaba2d8a4651c54238786cb228a695090900035bd",
+      "recordSHA256": "b0e2802e9c2c28a865e52f001d2103b27ca17db25b64fe9bbeeaafbdc66bc045",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216OriginalAnchorPipeline.ttc",
+        "bytes": 811383,
+        "sha256": "9c9a7d40e1e2f8f6980649d86e5b7766cb95627ce2ca8107f19e3f5bfc9a3208",
+        "mtimeNs": 1796905898307680201,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216OriginalAnchorPipeline.ttm",
+        "bytes": 730299,
+        "sha256": "15c1b391233436aacc4050fc4fe95b3dc144785694ce6399c04165cf439eaa18",
+        "mtimeNs": 1796905898329619929
+      },
+      "endsUTC": "2026-12-10T12:31:41.632141+00:00"
+    },
+    {
+      "path": "research/DGamma/CP5R216OriginalToReachedRelease.idr",
+      "status": "fresh own positive PASS in R216b recovery",
+      "window": "R216b-recovery/continuation",
+      "unit": "V216B-09",
+      "sourceSHA256": "d9e97974deaaf23541970392cdda3a76fbf291f6b9d481dca740faaaf0aabba8",
+      "recordSHA256": "9fe461d00e04a7cb57a8ee3cf30bafa0ff7b2279f05c324e4992b1d304bcbc44",
+      "TTC": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216OriginalToReachedRelease.ttc",
+        "bytes": 232497,
+        "sha256": "5bd3ce7f0f3cbda9afb1493b6d92271869f085046fc452253347d495e11b978a",
+        "mtimeNs": 1796905904308905406,
+        "header8Hex": "82545432004bb478"
+      },
+      "TTM": {
+        "path": "build/ttc/2025081600/DGamma/CP5R216OriginalToReachedRelease.ttm",
+        "bytes": 137648,
+        "sha256": "2df9c6219efa79843317d5482e6a2678b569584218852d0e650723911e786a81",
+        "mtimeNs": 1796905904313410302
+      },
+      "endsUTC": "2026-12-10T12:31:47.817931+00:00"
+    }
+  ],
+  "invalidatedOriginalFreshRows": [
+    {
+      "unit": "V216-04",
+      "path": "research/DGamma/CP5R216NativeReplayOrder.idr",
+      "status": "fresh own positive PASS",
+      "usedDeferredProofSeeds": [
+        "research/DGamma/CP5R216ReleaseOrder.idr"
+      ],
+      "sourceSHA256": "0485b7e54e6a2c93a0ae927558843c62be1fdf6aff4b2271abacf5c70b3ead86",
+      "recordSHA256": "57c5e07c7ddb4e5ef3050347b84d2a498e29fb7f093f07464ef4cdc77db2a1d1",
+      "streamSHA256": "0c75034a3e7314fdae6b6ab48c662881acd013255c7384486525d0aa282284d4",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5R216NativeReplayOrder.ttc",
+        "bytes": 299968,
+        "mtimeNs": 1796779120137445776,
+        "sha256": "6fa60fd52fe03b5618824f25d645edca830c8e2e87fc9b41e51c8d38ba0b7e1d"
+      },
+      "started": "2026-12-09T01:17:51.894705+00:00",
+      "ended": "2026-12-09T01:18:42.267781+00:00",
+      "buildingLines": [
+        "DGamma.CP5R216NativeReplayOrder (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5R216NativeReplayOrder.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 8205594624,
+      "maxSampleRSSKiB": 23355920
+    },
+    {
+      "unit": "V216-09",
+      "path": "research/DGamma/CP5R216CanonicalReleaseOrder.idr",
+      "status": "fresh own positive PASS",
+      "usedDeferredProofSeeds": [
+        "research/DGamma/CP5R216ReleaseOrder.idr"
+      ],
+      "sourceSHA256": "ef9830939939904a144b7f859868ec531e1fda3857e3d1e64060bac86423b022",
+      "recordSHA256": "9e8e5c19daffc554b67dbd7623c8dff096dd8f102bb46f6e390fe4d07e83558a",
+      "streamSHA256": "7edf762bfe63c30b04a550ba8a06d6e0ddceea7c9fb78f4ec0814c671b2a9fe2",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5R216CanonicalReleaseOrder.ttc",
+        "bytes": 313337,
+        "mtimeNs": 1796779152470752834,
+        "sha256": "16ad7436eafcf4ca0eb31314598d5b1f2a7bdb7f9e1eb1c3dec6b23cf6883358"
+      },
+      "started": "2026-12-09T01:19:10.374554+00:00",
+      "ended": "2026-12-09T01:19:15.087706+00:00",
+      "buildingLines": [
+        "DGamma.CP5R216CanonicalReleaseOrder (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5R216CanonicalReleaseOrder.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 8216801280,
+      "maxSampleRSSKiB": 4743168
+    },
+    {
+      "unit": "V216-10",
+      "path": "research/DGamma/CP5R216ForwardRelease.idr",
+      "status": "fresh own positive PASS",
+      "usedDeferredProofSeeds": [
+        "research/DGamma/CP5R216ReleaseOrder.idr"
+      ],
+      "sourceSHA256": "20233bb995d01dd6415e142f43a376461e90a9cb1fe5261101599ac313e18692",
+      "recordSHA256": "ec4d4a54c0d281483c655eaeea36e20e5c6e2ee2b0699b7f89e34d387c6751e3",
+      "streamSHA256": "fcd539581a0da918e4d7075b589a806f5b006c525689599f81fcfc3fd977f410",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5R216ForwardRelease.ttc",
+        "bytes": 164540,
+        "mtimeNs": 1796779159395306497,
+        "sha256": "3ee85ca18d1763fe44e7a8722e7e40764b804c7f415ff075bfda1ce165a33576"
+      },
+      "started": "2026-12-09T01:19:17.672991+00:00",
+      "ended": "2026-12-09T01:19:22.407575+00:00",
+      "buildingLines": [
+        "DGamma.CP5R216ForwardRelease (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5R216ForwardRelease.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 8216379392,
+      "maxSampleRSSKiB": 5888976
+    },
+    {
+      "unit": "V216-14",
+      "path": "research/DGamma/CP5R216OriginalAnchorPipeline.idr",
+      "status": "fresh own positive PASS",
+      "usedDeferredProofSeeds": [
+        "research/DGamma/CP5R216ReleaseOrder.idr"
+      ],
+      "sourceSHA256": "a29cbcbac71cd85e2602d0cfaba2d8a4651c54238786cb228a695090900035bd",
+      "recordSHA256": "1e6907e6d2e0cfdb40ad427d44cb462a51813b7fe857ef446508fb672352e87e",
+      "streamSHA256": "d85f4a95b5a5ea1f2acec4871946a8c3e840a72675cd4ceda094e66692c57a9f",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5R216OriginalAnchorPipeline.ttc",
+        "bytes": 811383,
+        "mtimeNs": 1796779174572761515,
+        "sha256": "9c9a7d40e1e2f8f6980649d86e5b7766cb95627ce2ca8107f19e3f5bfc9a3208"
+      },
+      "started": "2026-12-09T01:19:31.653329+00:00",
+      "ended": "2026-12-09T01:19:37.484045+00:00",
+      "buildingLines": [
+        "DGamma.CP5R216OriginalAnchorPipeline (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5R216OriginalAnchorPipeline.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 8215703552,
+      "maxSampleRSSKiB": 4966320
+    },
+    {
+      "unit": "V216-15",
+      "path": "research/DGamma/CP5R216OriginalToReachedRelease.idr",
+      "status": "fresh own positive PASS",
+      "usedDeferredProofSeeds": [
+        "research/DGamma/CP5R216ReleaseOrder.idr"
+      ],
+      "sourceSHA256": "d9e97974deaaf23541970392cdda3a76fbf291f6b9d481dca740faaaf0aabba8",
+      "recordSHA256": "83c0c8f681f2aed3aac6d4da793e8d32ff15995454c7c161c891701b742ce056",
+      "streamSHA256": "87fde592c32b1da4ec8a64c4e52b0d8399be5c17b25cacb2d97169966ebe2afe",
+      "TTC": {
+        "localPath": "build/ttc/2025081600/DGamma/CP5R216OriginalToReachedRelease.ttc",
+        "bytes": 232497,
+        "mtimeNs": 1796779181778759669,
+        "sha256": "5bd3ce7f0f3cbda9afb1493b6d92271869f085046fc452253347d495e11b978a"
+      },
+      "started": "2026-12-09T01:19:40.131898+00:00",
+      "ended": "2026-12-09T01:19:44.847145+00:00",
+      "buildingLines": [
+        "DGamma.CP5R216OriginalToReachedRelease (/Users/vyacheslavshebanov/Work/dgamma/research/DGamma/CP5R216OriginalToReachedRelease.idr)"
+      ],
+      "warnings": 0,
+      "minimumFreeBytes": 8215441408,
+      "maxSampleRSSKiB": 5886784
+    }
+  ],
+  "originalNonfreshDispositions": {
+    "research/DGamma/CP5R216ReleaseOrder.idr": "capacity-deferred with valid proof TTC seed",
+    "research-tests/DGamma/R216NativeReleaseFixture.idr": "capacity-deferred; prior TTC stale after fresh dependency",
+    "research-tests/DGamma/R216NativeAnchorPassage.idr": "blocked by deferred or stale dependency",
+    "research-tests/DGamma/R216OriginalReleaseFixture.idr": "blocked by deferred or stale dependency"
+  },
+  "originalPlanSHA256": "91686102ec2801edbed51280c41e84bf19c1b86adb29ed06bff360310000313f",
+  "originalHeldResultSHA256": "c5296160ec49d52f2f296edac3d90dc2bd78cf6ec8c83f3ab1ec6393e9dac830",
+  "originalHeldStatus": "11/15, not accepted; never relabel old native or administrative publication",
+  "originalProofAndValidationReceipts": 130,
+  "originalRejectedNativeReceipts": 19,
+  "recoveryNativeReceipts": 9,
+  "recoveryProofBindings": 0,
+  "sourceGraphEvidenceSHA256": "e8792dcfd8fcecb46851dcf232ae5eef31dc359aa42290ac8ecd756e8da93488",
+  "recoveryLedgerSHA256": "a6e9bc1b0c36f31bb80c50b0fb16429234f62c865408ea3d16e7e1273e9cb598",
+  "continuationLedgerSHA256": "b195ca1f08c368c983a2a04c38aa13716d49f8951572fadb081619360cbdf4b8",
+  "finalLivePinManifestSHA256": "05bdc4c3bcf4e91e530dc76bff377eb7ea2a8a25a27f151b86ecd8a25b056d9b"
+}

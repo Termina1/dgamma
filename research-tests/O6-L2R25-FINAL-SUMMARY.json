@@ -1,0 +1,117 @@
+{
+  "utc": "2026-12-08T08:10:33.811270+00:00",
+  "sourceHead": "9b8395bfc41a2ad00d586af4b16687251d5557ca",
+  "upstreamAtProposal": "1b2a2dc8d5b5e86d3f06d3e59fa8982a26fdd37e",
+  "proposedDisposition": "CHECKED-PARTIAL",
+  "changedActiveSources": [
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25AnchorInitialization.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25FourRootFixture.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25FourRootPath.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25FourthBirth.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25OrderedAdapter.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25OrderedRelease.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25ReleasedCoverage.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25ReleasedGroup.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25StableCompact.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25StableControlOrder.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25StableMeasure.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25StableMotion.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25StablePhase.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25StablePlacement.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25StableReplay.idr",
+    "research-tests/O6-L2R25-Sources/DGamma/L2R25StableSchedule.idr"
+  ],
+  "proofAccepted": 86,
+  "proofRejected": 24,
+  "cacheRefreshes": 2,
+  "nativeChecks": 620,
+  "archiveSHA256": "583c1b4c8dc92ffc485ffaa7fc4d1639747ef11eac6493a184c3a3e6b282fa1a",
+  "archiveMembers": 5788,
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "protected": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "namedHoles": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "CP4SupportSolution": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  },
+  "productionSeeded": 207,
+  "productionBuilding": 0,
+  "inventory": 866,
+  "edges": 9966,
+  "changedClosure": 16,
+  "validationCounts": {
+    "seeded production (package verified; not individually re-elaborated)": 207,
+    "fresh own positive PASS": 468,
+    "fresh own BROKEN": 3,
+    "fresh expected-negative contract PASS": 36,
+    "retired source; execute neither moved file nor old TTC": 1,
+    "blocked by untrusted/missing import": 139,
+    "legacy not applicable; standing gate": 11,
+    "pre-existing R137 BROKEN (record only; standing gate)": 1
+  },
+  "unvisitedOrCutoff": 0,
+  "newFreshBroken": [],
+  "newlyBlocked": [],
+  "policyRejects": [],
+  "historicalBrokenReproduced": [
+    "research-tests/DGamma/R18ExternalOrderProducerPositive.idr",
+    "research/DGamma/CP5O19OriginalBlockClassSpike.idr",
+    "research/DGamma/CP5O20RightOpeningTransportSpike.idr"
+  ],
+  "retiredRoot": "research-tests/DGamma/R172O17OpenParentRootReuseCandidate.idr",
+  "retiredDescendantCount": 34,
+  "exactWarningCheckedInvocations": [
+    "D338",
+    "D340",
+    "D374",
+    "D387",
+    "D480",
+    "D481",
+    "D622",
+    "D633",
+    "D635",
+    "D636",
+    "D653"
+  ],
+  "planSHA256": "06bcae76863d6c30bd4bf4fab34c826154b4008d1b2bb3dbaf7729b136b6b9d0",
+  "dispositionSHA256": "909bbf7f3892a495563fe7da21b479061a6269fdde982b055d719525650e8b61",
+  "stopReason": null
+}

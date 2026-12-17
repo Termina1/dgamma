@@ -1,0 +1,113 @@
+{
+  "utc": "2026-12-08T15:17:13.412693+00:00",
+  "sourceHead": "c5e0479139198e3b6982a3826e8f64088699c7c5",
+  "upstreamAtProposal": "dd9b4a910767c3c1f592ffc3cbbcdd720aec2929",
+  "proposedDisposition": "CHECKED-PARTIAL",
+  "changedActiveSources": [
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29ChildRemovals.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29ChildSquare.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29FrameInternalRun.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29LicensedRemovalSquare.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29LinkedSiblingRun.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29MoveCut.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29Occupancy.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29OldTerminal.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29PhysicalWord.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29Projection.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29Rise.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29RootSuffix.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29ScheduleSeparation.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29Survivor.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29TwoCuts.idr",
+    "research-tests/O6-L2R29-Sources/DGamma/L2R29TwoHopElim.idr"
+  ],
+  "proofAccepted": 43,
+  "proofRejected": 12,
+  "cacheRefreshes": 1,
+  "nativeChecks": 73,
+  "archiveSHA256": "00936f75805971b4da38efab30fd4ef680f8508676967fba4976ea3858322245",
+  "archiveMembers": 1392,
+  "closure": 16,
+  "inventory": 924,
+  "edges": 10973,
+  "inheritedPinnedTTCs": 717,
+  "inheritedLatestFullPins": 717,
+  "inheritedExactNegatives": 36,
+  "inheritedBroken": 3,
+  "inheritedBlocked": 139,
+  "retiredDescendants": 34,
+  "productionSeeded": 207,
+  "productionBuilding": 0,
+  "specialReview": {
+    "id": "f1c2e3d7",
+    "source": "866e0b871c6488b72a0533cd5e33cb32a7470653",
+    "verdict": "ACCEPT",
+    "P1": [],
+    "scope": "Both exact K9+K10 old phase-terminal type negations on the registered source; no findings."
+  },
+  "regularReview": {
+    "id": "ca4f817f",
+    "source": "c5e0479139198e3b6982a3826e8f64088699c7c5",
+    "verdict": "ACCEPT-WITH-NOTES",
+    "P1": [],
+    "scope": "Read-only immutable final source; both local snapshot and extensional fields, framed C16–C18 export only extensional endpoint; no placed/phase/discipline transport. C18 requires reached-cut validity and aligned original RootBirthSuffix.",
+    "docResolution": "New proposed audit and Tier 2 status corrected, no source changes."
+  },
+  "separationReview": {
+    "id": "9c4971b7",
+    "source": "b709122eeea9480d32158df9ff9ef6b347f31dc8",
+    "verdict": "ACCEPT",
+    "P1": [],
+    "distinctSpecialScope": true,
+    "scope": "Separate exact R28 True endpoint old DistanceIteration exclusion via binary Root insertion/all other projection; no other reachability or sufficiency result."
+  },
+  "predecessorReview": {
+    "scope": "R28 FULL",
+    "id": "house mechanical spot check"
+  },
+  "census": [
+    1,
+    2,
+    0,
+    0,
+    0,
+    1,
+    0
+  ],
+  "protected": {
+    "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+    "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+    "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+    "sevenCensus": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "namedHoles": {
+      "CanonicalSort": [
+        "?sortClosingFreeTraceSpike_rhs"
+      ],
+      "CrossTrace": [
+        "?selectOperationalCanonicalPermutationSpike_rhs",
+        "?canonicalSchedulesConvergeSpike_rhs"
+      ],
+      "DeletionChain": [],
+      "LocalDiamond": [],
+      "RankObservation": [],
+      "RenamingComposition": [
+        "?replayedCanonicalToOriginalEndpointSpike_rhs"
+      ],
+      "WorkMeasure": []
+    },
+    "CP4SupportSolution": {
+      "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+      "bytes": 2122510,
+      "mtimeNs": 1788997534000000000,
+      "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+    }
+  }
+}

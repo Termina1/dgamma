@@ -1,0 +1,46 @@
+{
+  "head": "d821e46c5a832c27abbffb9f1ab86670052e69b5",
+  "files": {
+    "research-tests/DGamma/R215StableDual.idr": {
+      "sha256": "b87d4bb01529e7405a07a46b0c85eea542775ff88f2432b62d422c497a3275cf",
+      "bytes": 3994
+    },
+    "research-tests/DGamma/R215StableFreeReplay.idr": {
+      "sha256": "ef7d560429cfd3503db011dd4f2a5db2969fba01db57b266a538935151268ca0",
+      "bytes": 5182
+    },
+    "research-tests/DGamma/R215StableOneTail.idr": {
+      "sha256": "ae885f988cdfbe693a13518a129d1f7a382e1eea35ca118638d6afd140e27de7",
+      "bytes": 5092
+    },
+    "research-tests/DGamma/R215StableOwnerGap.idr": {
+      "sha256": "d8bf2d412b105d278fb3e3ac6af71df2990955660ae5cb21f6dc90b832d95f23",
+      "bytes": 3212
+    },
+    "research-tests/DGamma/R215StableSameInputs.idr": {
+      "sha256": "8d6a6915a05f747ac88dca8d927af65f870f41748012c3516d25cce8de7f956b",
+      "bytes": 11223
+    },
+    "research/DGamma/CP5O19StableAlignmentSpike.idr": {
+      "sha256": "686e708c4e61a5154fd2ba7a51877de0a86cd4732a2f2ce1d223a5c3ab0c7f35",
+      "bytes": 13386
+    },
+    "research/DGamma/CP5O19StableCrossTraceSpike.idr": {
+      "sha256": "50c969fd9ded4dcddaff09fee9fe27405714efe650898a779d3b37d1af40a1b6",
+      "bytes": 12729
+    },
+    "research/DGamma/CP5O19StableMappedOrderSpike.idr": {
+      "sha256": "82d20f5ffccfbbe890be10710d6887fe68c684c1e4abb9ed1736bc4722ec2aff",
+      "bytes": 11778
+    },
+    "research/DGamma/CP5O19StableOperationalSpike.idr": {
+      "sha256": "62066f303eea92e6a588fd15be1cfbac902b05821f4c4b11d713159ca8eb5919",
+      "bytes": 10333
+    },
+    "research/DGamma/CP5O19StableRootsSpike.idr": {
+      "sha256": "0e8bc6b6f4e6fe9f95e1a5717813a356d4e897fa300dcd6a383c72b48a4b0e44",
+      "bytes": 20530
+    }
+  },
+  "sourceReadOnly": true
+}

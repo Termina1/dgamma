@@ -19,10 +19,15 @@ The main calculus is proved through Lemma 72. This includes Preservation
 (Theorem 59), recovery and temporal composability (Theorem 61, Corollary 62,
 and Theorem 64), spatial Ordering (Theorem 63), Progress (Theorem 66), support
 well-foundedness and quiescent support (Lemmas 68 and 70), and Deletion (Lemma
-72). Confluence (Theorem 73) is not proved: its proof has been scoped, with
-checked research interfaces, on branch
-[`cp5-thm73-scoping`](https://github.com/Termina1/dgamma/tree/cp5-thm73-scoping).
-A few Section 3 universal-property theorems remain honest, uninhabited `Type`s,
+72). Confluence (Theorem 73) is **false as printed and proved in a repaired
+form**: both parts of the printed theorem have machine-checked counterexamples,
+the cause is located in Lemma 71(1), Lemma 71(2) and the recovery condition of
+Definition 51, and both parts are proved under the paper's own independence
+definitions with a repaired canonical form and conclusion. The findings, with
+line references to the paper and module names, are in
+[`PAPER-FINDINGS.md`](PAPER-FINDINGS.md); the theorems are in
+[`research/DGamma/CP5Theorem73.idr`](research/DGamma/CP5Theorem73.idr) and the
+modules it imports. A few Section 3 universal-property theorems remain honest, uninhabited `Type`s,
 and Definition 32 is represented only by finite approximations. The exact
 status of every numbered item is in the [theorem index](docs/THEOREM-INDEX.md).
 
@@ -368,7 +373,10 @@ modules, and proof status item by item.
 | Progress, Theorem 66 | proved on the documented repaired finite-host statement | [`progressTheoremProof`](src/DGamma/CP4ProgressProof.idr) |
 | Support, Lemmas 68 and 70 | proved on the documented provenance/totality specialization | [`CP4SupportSolution`](src/DGamma/CP4SupportSolution.idr), [`CP4Lemma70`](src/DGamma/CP4Lemma70.idr) |
 | Deletion, Lemma 72 | proved on exact registration generations | [`deletionTheoremProof`](src/DGamma/CP4DeletionTheorem.idr) |
-| Confluence, Theorem 73 | not proved; scoped only | [`cp5-thm73-scoping`](https://github.com/Termina1/dgamma/tree/cp5-thm73-scoping) |
+| Confluence, Theorem 73 (2), as printed | **refuted**: independence modulo ≃ cannot give ≈; recovery per Def. 51 leaves inactive tables | [`refutePrintedTheorem73Part2`](research/DGamma/CP5ConfluencePaperCounterexampleRefutation.idr), [`refutePrintedUnitPart2`](research/DGamma/CP5Def60UnitTheoremCounterexample.idr) |
+| Canonical form, Theorem 73 (1), as printed | **refuted**: root-first order need not exist | [`paperThm73Part1Refuted`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr) |
+| Confluence, Theorem 73 (2), repaired | proved under Def. 60 + no ambient writes (tables up to key equivalence) and under exact Def. 19 | [`theorem73ConfluenceOrderFreePrinted`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73ConfluenceOrderFreeExact`](research/DGamma/CP5Theorem73Exact.idr) |
+| Canonical form, Theorem 73 (1), repaired | proved: deterministic guard-preserving word, same for both presentations | [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr), [`theorem73CanonicalFormOrderFreeDeterministic`](research/DGamma/CP5Theorem73.idr) |
 
 Open Section 3 items are also explicit: Lemma 35's universal properties and
 Theorems 40/42 are statement-only, and Definition 32 is a finite
@@ -439,9 +447,15 @@ commit, not a substitute for rerunning the compiler.
 
 ### Honest open items
 
-- **Theorem 73 is pending.** The scoping branch estimates 24–50 engineering
-  shifts. It contains research-only interfaces with named holes; those files
-  are not release proofs and must never be merged to `main` unchanged.
+- **Theorem 73 is closed in repaired form, under `research/`.** The printed
+  theorem is refuted (see [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md)); the
+  repaired theorems live in `research/DGamma/` rather than `src/`, with no
+  holes, postulates or escape hatches, but they have not received the same
+  adversarial review rounds as the `src/` release proofs. Their hypotheses
+  include either the mechanization's own `TraceIndependent`, or the paper's
+  Definition 60 with "no ambient writes" and exact local undo, or the paper's
+  Definition 19 under representation conditions; each is spelled out in
+  `PAPER-FINDINGS.md`, section "What the mechanization proves".
 - **Cold-build debt remains.** A one-process build from an empty `build/` can be
   killed by memory use while elaborating the large
   [`CP4SupportSolution`](src/DGamma/CP4SupportSolution.idr). The registered
@@ -455,9 +469,11 @@ commit, not a substitute for rerunning the compiler.
 - **Some Section 3 proof debt remains.** Lemma 35's universal properties and
   Theorems 40/42 are precise statement-only interfaces. Definition 32 remains a
   finite approximation for the reason explained above.
-- **Paper Lemma 56 is bundled in the accepted Confluence premise.** Deriving
-  that bundle from bare same-orchestration traces is optional strengthening
-  debt after Theorem 73.
+- **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
+  repaired theorems take `SameOrchestrationModuloGenerated` (external commands
+  and generated births) plus an order-free pairing of generated controls as
+  "same inputs"; deriving that bundle from bare same-orchestration traces
+  remains optional strengthening debt.
 
 ## Project layout
 
@@ -477,4 +493,9 @@ commit, not a substitute for rerunning the compiler.
 | [`docs/THEOREM-INDEX.md`](docs/THEOREM-INDEX.md) | Full paper-definition/theorem correspondence and exact proof status. |
 | [`NOTES.md`](NOTES.md) | Detailed design decisions, proof history, errata, validation records, and residual debt. |
 | `review-*.md` | Adversarial review reports tied to concrete checkpoints. |
-| [`research/` on `cp5-thm73-scoping`](https://github.com/Termina1/dgamma/tree/cp5-thm73-scoping/research) | Non-release, hole-containing candidate interfaces for the future Confluence proof. No `research/` code is part of main. |
+| [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md) | Theorem 73: the two counterexamples, the Definition 51 gap, what is proved instead, and the runtime correspondence with cordiverse/cordis. |
+| [`research/DGamma/`](research/DGamma) | Theorem 73 work: `CP5Theorem73*.idr` (repaired theorems), `CP5*Counterexample*.idr` / `CP5L3R69PaperEndpointRefuted.idr` (refutations), and the supporting modules. Total, hole-free, but not part of the `src/` release package. |
+| `research-tests/DGamma/` | Concrete traces: non-vacuity instances (`R220*NonVacuity.idr`) and the fixtures the campaign used. |
+| [`LOG.md`](LOG.md), [`CHANGES.md`](CHANGES.md) | Proof log (what is proved, what is false, dead ends) and the record of every statement change toward the paper. |
+| [`docs/RESEARCH-CAMPAIGN-NOTES.md`](docs/RESEARCH-CAMPAIGN-NOTES.md) | Historical shift-by-shift notes of the Theorem 73 campaign (the former branch README). |
+| ~~`research/` on `cp5-thm73-scoping`~~ | Merged into `main` on 2026-12-17. No `research/` code is part of main. |

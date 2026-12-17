@@ -1,0 +1,2440 @@
+{
+  "sourceHead": "37d6510ade8010bb94482ccb002a7bb1c9a119e9",
+  "commits": [
+    {
+      "unit": "ARTIFACT",
+      "message": "R213: record accepted predecessor and entry preconditions",
+      "beforeCommit": "c35a807a0f71c4c61b1b85f0cd968169992f5d23",
+      "afterCommit": "28a8db8a80c07e9cbd603445719fbc0e6cd83ba0",
+      "timestampUTC": "2026-12-07T22:07:47.806283+00:00",
+      "hashes": {
+        "research-tests/O6-R213-AUDIT.md": {
+          "before": null,
+          "after": "d3476f8c89a4bbb3f5b601c7158373f86e7e845208ca2911c5d76fdf15a7e1f4"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:07:47.806544+00:00"
+      ]
+    },
+    {
+      "unit": "C01-1",
+      "message": "R213 C01: classify the native parent-recovery owner by action and tag",
+      "beforeCommit": "28a8db8a80c07e9cbd603445719fbc0e6cd83ba0",
+      "afterCommit": "ad96844ac654d60de12639b428a9f611f2a6bd16",
+      "timestampUTC": "2026-12-07T22:08:04.245254+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": null,
+          "after": "ae912d78db781f01d30117a33bb414ab1b14836f7f743ddb9e648448aa1b30cf"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:08:04.245516+00:00"
+      ]
+    },
+    {
+      "unit": "C02-1",
+      "message": "R213 C02: prove recovery-owner observation sound for every native recovery constructor",
+      "beforeCommit": "ad96844ac654d60de12639b428a9f611f2a6bd16",
+      "afterCommit": "e602d4876640480e4c9ef133965130c983c8b8d5",
+      "timestampUTC": "2026-12-07T22:08:23.404872+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "ae912d78db781f01d30117a33bb414ab1b14836f7f743ddb9e648448aa1b30cf",
+          "after": "0e79b30cb5331e2a5eb32cb324db4a545cdf93510d6caa520ae0d34e5a1ccb3b"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:08:23.405221+00:00"
+      ]
+    },
+    {
+      "unit": "C03-1",
+      "message": "R213 C03: scan no-recovery structurally on the native suffix",
+      "beforeCommit": "e602d4876640480e4c9ef133965130c983c8b8d5",
+      "afterCommit": "43b96ac0fd5c8ee5a9164cc6e6e1fdb1d664fe85",
+      "timestampUTC": "2026-12-07T22:08:40.899222+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "0e79b30cb5331e2a5eb32cb324db4a545cdf93510d6caa520ae0d34e5a1ccb3b",
+          "after": "48ddaa5d6c5d24ea1941d27ff79220538201bdfc610651d3c572715f3af99da6"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:08:40.899464+00:00"
+      ]
+    },
+    {
+      "unit": "C04-1",
+      "message": "R213 C04: observe a literal retirement action, not an equality of checked edges",
+      "beforeCommit": "43b96ac0fd5c8ee5a9164cc6e6e1fdb1d664fe85",
+      "afterCommit": "693c3e80a6ba994a1e8a6ad1177bebfbfe8d757a",
+      "timestampUTC": "2026-12-07T22:08:53.005874+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "48ddaa5d6c5d24ea1941d27ff79220538201bdfc610651d3c572715f3af99da6",
+          "after": "ba97de1fdbb0a1595e6fd2c2abbe6b40bce42deb84e33b230c6dc3d97dd414e3"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:08:53.006132+00:00"
+      ]
+    },
+    {
+      "unit": "C05-1",
+      "message": "R213 C05: scan the actual prefix to the child retirement before parent recovery",
+      "beforeCommit": "693c3e80a6ba994a1e8a6ad1177bebfbfe8d757a",
+      "afterCommit": "ea2827bd061141cef2c8123f4935d5dd270c95f5",
+      "timestampUTC": "2026-12-07T22:09:12.041712+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "ba97de1fdbb0a1595e6fd2c2abbe6b40bce42deb84e33b230c6dc3d97dd414e3",
+          "after": "469f7fcae1a1720f86bea90b5a5ef5f3e8242a4dd7190190502890304c63b233"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:09:12.041985+00:00"
+      ]
+    },
+    {
+      "unit": "C06-2",
+      "message": "R213 C06: introduce endpoint-indexed native checked action/continuation spines with licenses",
+      "beforeCommit": "ea2827bd061141cef2c8123f4935d5dd270c95f5",
+      "afterCommit": "169f07196adccb6f1e5ac4013358c2cf8f327f69",
+      "timestampUTC": "2026-12-07T22:09:39.846574+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "469f7fcae1a1720f86bea90b5a5ef5f3e8242a4dd7190190502890304c63b233",
+          "after": "b5b7202c218a81d6911515952dfd99eb79ee72863c873d1a3a4efdb591d62ceb"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:09:39.846811+00:00"
+      ]
+    },
+    {
+      "unit": "C07-1",
+      "message": "R213 C07: emit native transitions directly from licensed head fields",
+      "beforeCommit": "169f07196adccb6f1e5ac4013358c2cf8f327f69",
+      "afterCommit": "fc756be6973b09d612941c0e7b76592dc25a4c8e",
+      "timestampUTC": "2026-12-07T22:10:06.671462+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "b5b7202c218a81d6911515952dfd99eb79ee72863c873d1a3a4efdb591d62ceb",
+          "after": "54954d7e4f9f5c318951feeed203a5aefc5d29d48e59d365a5b970c053068dcf"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:10:06.671713+00:00"
+      ]
+    },
+    {
+      "unit": "C08-1",
+      "message": "R213 C08: emit same-spine native alignment",
+      "beforeCommit": "fc756be6973b09d612941c0e7b76592dc25a4c8e",
+      "afterCommit": "ebaa1175427bf6ed524b789b9d6415c603605723",
+      "timestampUTC": "2026-12-07T22:10:09.440936+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "54954d7e4f9f5c318951feeed203a5aefc5d29d48e59d365a5b970c053068dcf",
+          "after": "cff85beed128812ad38e7af5e413854a4921db43e24210131625017e53523cc7"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:10:09.441228+00:00"
+      ]
+    },
+    {
+      "unit": "C09-1",
+      "message": "R213 C09: turn licensing plus the actual future scan into head discipline",
+      "beforeCommit": "ebaa1175427bf6ed524b789b9d6415c603605723",
+      "afterCommit": "978392c20881e6576fc1e6c7f6ddb80d419e0ae6",
+      "timestampUTC": "2026-12-07T22:10:12.184581+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "cff85beed128812ad38e7af5e413854a4921db43e24210131625017e53523cc7",
+          "after": "c4bddfbfd06f9be5b2ffd43ad00863e866209348d5a701e2e031eba1f7265016"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:10:12.184824+00:00"
+      ]
+    },
+    {
+      "unit": "C10-1",
+      "message": "R213 C10: derive exact native suffix-indexed registration discipline for a scanned licensed spine",
+      "beforeCommit": "978392c20881e6576fc1e6c7f6ddb80d419e0ae6",
+      "afterCommit": "6f91e3c47d5369a4c460af51fb60d1c7e445362c",
+      "timestampUTC": "2026-12-07T22:10:14.931877+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "c4bddfbfd06f9be5b2ffd43ad00863e866209348d5a701e2e031eba1f7265016",
+          "after": "bdcbaaeb46a22269fd837f8efde48088fc023ca216287719b29f7dea4c488380"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:10:14.932094+00:00"
+      ]
+    },
+    {
+      "unit": "C11-1",
+      "message": "R213 C11: prepend literal checked segments before scanning their shared continuation",
+      "beforeCommit": "6f91e3c47d5369a4c460af51fb60d1c7e445362c",
+      "afterCommit": "2d868e04a6971dd9551c6831569ffcce317a7665",
+      "timestampUTC": "2026-12-07T22:10:54.182876+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "bdcbaaeb46a22269fd837f8efde48088fc023ca216287719b29f7dea4c488380",
+          "after": "8d5e68a91b1daa45d0e3c259090a69a77ee59c169813e2999c36f59fa47db0a8"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:10:54.183166+00:00"
+      ]
+    },
+    {
+      "unit": "W01-1",
+      "message": "R213 W01: stage prospective native one- and two-attachment words",
+      "beforeCommit": "2d868e04a6971dd9551c6831569ffcce317a7665",
+      "afterCommit": "da54be63e0de7bad2167f703055e53fae7a82bfd",
+      "timestampUTC": "2026-12-07T22:10:57.232626+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionSource.idr": {
+          "before": null,
+          "after": "020d5d4da4830d49aead7982e4a9d47ce8577e5ec0652810b054f16ba7f60b48"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:10:57.232875+00:00"
+      ]
+    },
+    {
+      "unit": "W02-1",
+      "message": "R213 W02: compute candidate cuts by the executable native evaluator",
+      "beforeCommit": "da54be63e0de7bad2167f703055e53fae7a82bfd",
+      "afterCommit": "73098ab1fcb8a8638374da4b5600725e76825578",
+      "timestampUTC": "2026-12-07T22:10:59.987787+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionSource.idr": {
+          "before": "020d5d4da4830d49aead7982e4a9d47ce8577e5ec0652810b054f16ba7f60b48",
+          "after": "b722a34a12221ad6946bd586d1bcaa3163aa2e0db358531cd06d5ccbd09662fe"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:10:59.988034+00:00"
+      ]
+    },
+    {
+      "unit": "W03-1",
+      "message": "R213 W03: build checked root-prefix segments from genuine empty origin",
+      "beforeCommit": "73098ab1fcb8a8638374da4b5600725e76825578",
+      "afterCommit": "35408b7e69ce9d2c438313a114ef43c2ae202435",
+      "timestampUTC": "2026-12-07T22:11:48.693773+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionSource.idr": {
+          "before": "b722a34a12221ad6946bd586d1bcaa3163aa2e0db358531cd06d5ccbd09662fe",
+          "after": "8cad57e95b1292462c4bbf75d352c5a44cbd1006031f728e8350cc149fb7b47e"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:11:48.694042+00:00"
+      ]
+    },
+    {
+      "unit": "W04-1",
+      "message": "R213 W04: license yielded allocation via the actual installed singleton iterator",
+      "beforeCommit": "35408b7e69ce9d2c438313a114ef43c2ae202435",
+      "afterCommit": "b9f71009ee75a5b68402765befa4174926aedc0c",
+      "timestampUTC": "2026-12-07T22:11:51.741960+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionSource.idr": {
+          "before": "8cad57e95b1292462c4bbf75d352c5a44cbd1006031f728e8350cc149fb7b47e",
+          "after": "5932a9ea3871593f15dcb50ffab96eb5fd6030d58befce5eeeb2c2a83d84cb9f"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:11:51.742218+00:00"
+      ]
+    },
+    {
+      "unit": "W05-1",
+      "message": "R213 W05: build the true native bare left Begin/Finish segment",
+      "beforeCommit": "b9f71009ee75a5b68402765befa4174926aedc0c",
+      "afterCommit": "4e7ef1b4be251bdb0a54f24d35de7df454cc2739",
+      "timestampUTC": "2026-12-07T22:11:54.865520+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionSource.idr": {
+          "before": "5932a9ea3871593f15dcb50ffab96eb5fd6030d58befce5eeeb2c2a83d84cb9f",
+          "after": "50f182fa3f3cfc09d733b30d042c55cdb252610c2701fe3cb899500e51c2cc76"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:11:54.865772+00:00"
+      ]
+    },
+    {
+      "unit": "W06-1",
+      "message": "R213 W06: build the actual generated-child right core up through ServiceA release",
+      "beforeCommit": "4e7ef1b4be251bdb0a54f24d35de7df454cc2739",
+      "afterCommit": "0111c5d507dd40e9ef2750c13e716c7a5b67d4c4",
+      "timestampUTC": "2026-12-07T22:14:38.543011+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionSource.idr": {
+          "before": "50f182fa3f3cfc09d733b30d042c55cdb252610c2701fe3cb899500e51c2cc76",
+          "after": "02dda48e01f859281b006d56041052bc244ac35a74e023cf70e608b684b6f7f5"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "C12-1",
+      "message": "R213 C12: select the exact native endpoint from the checked evaluator",
+      "beforeCommit": "0111c5d507dd40e9ef2750c13e716c7a5b67d4c4",
+      "afterCommit": "863aa17506a08ef564ff14458b011c477f46e24e",
+      "timestampUTC": "2026-12-07T22:14:59.296499+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "8d5e68a91b1daa45d0e3c259090a69a77ee59c169813e2999c36f59fa47db0a8",
+          "after": "d1b2c1caf47e2ce97417bb48068e0fefb9ccf219e8e40cf543d633dbb8f0be74"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "C13-1",
+      "message": "R213 C13: turn a true scalar native tag guard into the exact evaluator equation",
+      "beforeCommit": "863aa17506a08ef564ff14458b011c477f46e24e",
+      "afterCommit": "7513bb1cfab33aadb175b0a6a37ad7bfea27adfb",
+      "timestampUTC": "2026-12-07T22:15:02.047125+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "d1b2c1caf47e2ce97417bb48068e0fefb9ccf219e8e40cf543d633dbb8f0be74",
+          "after": "164f731b4b7467ab9cf235b03ed2b3457543643d62a60093fa286c16c35285a9"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "C14-1",
+      "message": "R213 C14: construct a licensed head from a true tag and a literal continuation",
+      "beforeCommit": "7513bb1cfab33aadb175b0a6a37ad7bfea27adfb",
+      "afterCommit": "a8a722cf1c1959cd2c110dee133ae3bc73d292e4",
+      "timestampUTC": "2026-12-07T22:15:21.884035+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "164f731b4b7467ab9cf235b03ed2b3457543643d62a60093fa286c16c35285a9",
+          "after": "95004e42c06e445de7f693bbca54dd3e8c09dc4bd3ef17f048e11349fdda52d5"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I01-1",
+      "message": "R213 I01: specify actor-local row endomorphisms on arbitrary effect origins",
+      "beforeCommit": "a8a722cf1c1959cd2c110dee133ae3bc73d292e4",
+      "afterCommit": "d5ab41b9f149a362cffa7245b5de80504cefc4ee",
+      "timestampUTC": "2026-12-07T22:15:24.620468+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LocalRowMaps.idr": {
+          "before": null,
+          "after": "c5f4141decb92e1a9351d5b2bf446808c138572f9f701d9f25512d65503ef7a4"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I02-1",
+      "message": "R213 I02: authenticate observed row lookups under the actual write dictionary",
+      "beforeCommit": "d5ab41b9f149a362cffa7245b5de80504cefc4ee",
+      "afterCommit": "3d1e5f68c1759e2fb81549e50ccc5b18b5c59aee",
+      "timestampUTC": "2026-12-07T22:15:38.155609+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LocalRowMaps.idr": {
+          "before": "c5f4141decb92e1a9351d5b2bf446808c138572f9f701d9f25512d65503ef7a4",
+          "after": "0bcb7e79cad2afcb3c311e02fb8dca19607267876d4ba01efe9f51adb52781ec"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I03-1",
+      "message": "R213 I03: prove arbitrary native row updates preserve ambient and every foreign row",
+      "beforeCommit": "3d1e5f68c1759e2fb81549e50ccc5b18b5c59aee",
+      "afterCommit": "67a7c534721d296b8d9696149c3e8637f69b79a4",
+      "timestampUTC": "2026-12-07T22:15:56.934774+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LocalRowMaps.idr": {
+          "before": "0bcb7e79cad2afcb3c311e02fb8dca19607267876d4ba01efe9f51adb52781ec",
+          "after": "7040145ed66b05f43cf1f4f8caaf450021d034b1fcc7d74af78825cbfc64d220"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I04-1",
+      "message": "R213 I04: identity is local without equating any nonempty row to empty",
+      "beforeCommit": "67a7c534721d296b8d9696149c3e8637f69b79a4",
+      "afterCommit": "81bee597cb046ac9701d6155390ab466b323d1cc",
+      "timestampUTC": "2026-12-07T22:16:14.682825+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LocalRowMaps.idr": {
+          "before": "7040145ed66b05f43cf1f4f8caaf450021d034b1fcc7d74af78825cbfc64d220",
+          "after": "b26dd84e83518d42300a5a98aaeafe78850fe8b7cb4c2b05e270cec2c970025d"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I05-1",
+      "message": "R213 I05: lift exact row locality and total domain through partial composition",
+      "beforeCommit": "81bee597cb046ac9701d6155390ab466b323d1cc",
+      "afterCommit": "e62fa991c1c8148b0de8f3bbf15d6f382c8f04bc",
+      "timestampUTC": "2026-12-07T22:16:17.399445+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LocalRowMaps.idr": {
+          "before": "b26dd84e83518d42300a5a98aaeafe78850fe8b7cb4c2b05e270cec2c970025d",
+          "after": "448ef591afea19a27aee8a3abf4130f1bb8b17f1dd86e12eb6cbc5c598e14f29"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I06-2",
+      "message": "R213 I06: prove arbitrary distinct-actor total row maps commute under native table equivalence",
+      "beforeCommit": "e62fa991c1c8148b0de8f3bbf15d6f382c8f04bc",
+      "afterCommit": "1e9dcc210727be14c8d0f64fcc3a582bd645428d",
+      "timestampUTC": "2026-12-07T22:16:47.917416+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LocalRowMaps.idr": {
+          "before": "448ef591afea19a27aee8a3abf4130f1bb8b17f1dd86e12eb6cbc5c598e14f29",
+          "after": "876b036a9651f72de33fca04983f57d2049d95cfb28c50f532cbfc632e700eab"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I07-1",
+      "message": "R213 I07: transport row laws by pointwise runtime map equality",
+      "beforeCommit": "1e9dcc210727be14c8d0f64fcc3a582bd645428d",
+      "afterCommit": "8e4ffbf515e8a23a0fd760ffaf0308c05fe4cc4d",
+      "timestampUTC": "2026-12-07T22:17:13.810741+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LocalRowMaps.idr": {
+          "before": "876b036a9651f72de33fca04983f57d2049d95cfb28c50f532cbfc632e700eab",
+          "after": "e9bc054af5af36b68fa589959912c3634f27dfe8af9365d2ea49eab2558c7568"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I08-1",
+      "message": "R213 I08: lift authentic generator row laws through TraceCompose to full monoid commutation",
+      "beforeCommit": "8e4ffbf515e8a23a0fd760ffaf0308c05fe4cc4d",
+      "afterCommit": "48d7db960a49731c1ba78cc29750159e50d3987e",
+      "timestampUTC": "2026-12-07T22:17:16.520104+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LocalRowMaps.idr": {
+          "before": "e9bc054af5af36b68fa589959912c3634f27dfe8af9365d2ea49eab2558c7568",
+          "after": "75ba28f461b4bb7050222fddc2bdcec37b416785d7402ef0984179d7963e22af"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "C15-1",
+      "message": "R213 C15: extract checked native discipline from a positive scan",
+      "beforeCommit": "48d7db960a49731c1ba78cc29750159e50d3987e",
+      "afterCommit": "00ed79c74f06fa6f884666c42cf534106bfb38cb",
+      "timestampUTC": "2026-12-07T22:20:38.583761+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "95004e42c06e445de7f693bbca54dd3e8c09dc4bd3ef17f048e11349fdda52d5",
+          "after": "0cf5ada3c0a56a6d697bf957db458f473d2d88019ef198a2f7756ec800af1ff9"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I09-1",
+      "message": "R213 I09: an empty declaration forces its owned table empty even with real key types",
+      "beforeCommit": "00ed79c74f06fa6f884666c42cf534106bfb38cb",
+      "afterCommit": "1ad4bbeed212ecd8642f411c2cf4c29fd2306f0a",
+      "timestampUTC": "2026-12-07T22:27:51.527634+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": null,
+          "after": "b647d159f732bed569a2ceb570f98c08ba690656f6a3b16d2825563fd4da038f"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I10-1",
+      "message": "R213 I10: verify native registration iterator row semantics",
+      "beforeCommit": "1ad4bbeed212ecd8642f411c2cf4c29fd2306f0a",
+      "afterCommit": "56e67ed8568e999b602d0fc0a41ab98a5ee73bab",
+      "timestampUTC": "2026-12-07T22:27:59.537223+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "b647d159f732bed569a2ceb570f98c08ba690656f6a3b16d2825563fd4da038f",
+          "after": "15dddd18972b569de152d796c29979c63c277feebb43d665724f771707368cd8"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I11-1",
+      "message": "R213 I11: verify native registration iterator row semantics",
+      "beforeCommit": "56e67ed8568e999b602d0fc0a41ab98a5ee73bab",
+      "afterCommit": "684a842161db77acf37795e392d46e99c8739035",
+      "timestampUTC": "2026-12-07T22:28:02.252171+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "15dddd18972b569de152d796c29979c63c277feebb43d665724f771707368cd8",
+          "after": "5d7dd63965830b1f30120987b374ccc9e2f3e71725e152af88d78503129b5a67"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I12-1",
+      "message": "R213 I12: verify native registration iterator row semantics",
+      "beforeCommit": "684a842161db77acf37795e392d46e99c8739035",
+      "afterCommit": "b5c3035b63e6778cbf96310639e16a503ea17422",
+      "timestampUTC": "2026-12-07T22:28:04.936169+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "5d7dd63965830b1f30120987b374ccc9e2f3e71725e152af88d78503129b5a67",
+          "after": "f007f51a8ccfe0825373c9e9d746c5ea764340b785dc39014d7aa49dde913002"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I13-2",
+      "message": "R213 I13: read actual transition runtime class by structural value membership",
+      "beforeCommit": "b5c3035b63e6778cbf96310639e16a503ea17422",
+      "afterCommit": "ee7e9001436c26cea91713bc5a348f721f125042",
+      "timestampUTC": "2026-12-07T22:28:19.785299+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "f007f51a8ccfe0825373c9e9d746c5ea764340b785dc39014d7aa49dde913002",
+          "after": "3c52376eb73c9b22b718f2c3b0e62eb71ce949d2c0003b4e42b4b3a206cfc3fd"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H01-1",
+      "message": "R213 H01: compute explicit small registry cuts for a single two-attachment original",
+      "beforeCommit": "ee7e9001436c26cea91713bc5a348f721f125042",
+      "afterCommit": "254d38b86733a1cb9d64e455e351c7a212752de1",
+      "timestampUTC": "2026-12-07T22:28:58.197963+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": null,
+          "after": "39efd3c4f8091a159a05105dcc036bdb995cdd491f726fa065a3cb478709880f"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H02-1",
+      "message": "R213 H02: build and certify literal two-attachment source segments",
+      "beforeCommit": "254d38b86733a1cb9d64e455e351c7a212752de1",
+      "afterCommit": "ce1374d6d116a41f15a644540f60ebb7a261c018",
+      "timestampUTC": "2026-12-07T22:29:07.452312+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "39efd3c4f8091a159a05105dcc036bdb995cdd491f726fa065a3cb478709880f",
+          "after": "69f714b296c356a9b59f98b92b47e339221fff756168de812bef9ddfc7a282ce"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H03-1",
+      "message": "R213 H03: build and certify literal two-attachment source segments",
+      "beforeCommit": "ce1374d6d116a41f15a644540f60ebb7a261c018",
+      "afterCommit": "d2c29b23c608d9096c465d23e785e51c1f614d85",
+      "timestampUTC": "2026-12-07T22:29:10.165832+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "69f714b296c356a9b59f98b92b47e339221fff756168de812bef9ddfc7a282ce",
+          "after": "bf27a33d9abc55c76a3aeaf022ea8b602cf50482269f4ec7bdc5486aab8c63c9"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H04-1",
+      "message": "R213 H04: build and certify literal two-attachment source segments",
+      "beforeCommit": "d2c29b23c608d9096c465d23e785e51c1f614d85",
+      "afterCommit": "d37dea62e639cf9a2e88298eb6b49b9c80447d65",
+      "timestampUTC": "2026-12-07T22:29:13.191111+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "bf27a33d9abc55c76a3aeaf022ea8b602cf50482269f4ec7bdc5486aab8c63c9",
+          "after": "a604ac309daa2e8bc732c0b84f07569007bcf2a85dde56af0477a6558ad1c214"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H05-1",
+      "message": "R213 H05: build and certify literal two-attachment source segments",
+      "beforeCommit": "d37dea62e639cf9a2e88298eb6b49b9c80447d65",
+      "afterCommit": "84ee86e9c22932b5ed8b45baff83027674f7cab7",
+      "timestampUTC": "2026-12-07T22:29:15.924067+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "a604ac309daa2e8bc732c0b84f07569007bcf2a85dde56af0477a6558ad1c214",
+          "after": "a3a76b2219c8e5c9c9fa7ea413b588647cfa374b0f9cc2db5189e40df9fc3769"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H06-1",
+      "message": "R213 H06: build and certify literal two-attachment source segments",
+      "beforeCommit": "84ee86e9c22932b5ed8b45baff83027674f7cab7",
+      "afterCommit": "78f255f1eebc1b272cc2911ec52abd12ecd60ae4",
+      "timestampUTC": "2026-12-07T22:29:18.619023+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "a3a76b2219c8e5c9c9fa7ea413b588647cfa374b0f9cc2db5189e40df9fc3769",
+          "after": "8f2546ba9cb0075b9dd1efc15da2bce277940be42951dd8aa6d8d1948ca1d678"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H07-1",
+      "message": "R213 H07: build and certify literal two-attachment source segments",
+      "beforeCommit": "78f255f1eebc1b272cc2911ec52abd12ecd60ae4",
+      "afterCommit": "5c231fe3d575f148ffe42a340fb7cdefdb6bcece",
+      "timestampUTC": "2026-12-07T22:29:21.696776+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "8f2546ba9cb0075b9dd1efc15da2bce277940be42951dd8aa6d8d1948ca1d678",
+          "after": "b5bee746402ebcb48481ec8ba5f4c9c0fd6bee1bb8e1ab9534aa8989b7eb5086"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I15-1",
+      "message": "R213 I15: verify native registration iterator row semantics",
+      "beforeCommit": "5c231fe3d575f148ffe42a340fb7cdefdb6bcece",
+      "afterCommit": "64028c89ca1500252e971cafc44d3ef778f54b09",
+      "timestampUTC": "2026-12-07T22:29:39.736441+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "3c52376eb73c9b22b718f2c3b0e62eb71ce949d2c0003b4e42b4b3a206cfc3fd",
+          "after": "9ad83352d8ce300fb9424e4fcd61b4db392e2365af33c8a76d7fc76a023bdaa9"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I16-2",
+      "message": "R213 I16: invert native idle/singleton iterator stage and derive its exact outcome",
+      "beforeCommit": "64028c89ca1500252e971cafc44d3ef778f54b09",
+      "afterCommit": "8117ad18f61b451f9c61c76f1b52c5d1febe4b5e",
+      "timestampUTC": "2026-12-07T22:30:15.392478+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "9ad83352d8ce300fb9424e4fcd61b4db392e2365af33c8a76d7fc76a023bdaa9",
+          "after": "fe389b55a3a3bd3d94f43d0b5d077ab0b0ec9ed7427997340021c10bc790b73e"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "C16-1",
+      "message": "R213 C16: derive native rank provenance and expose scanner computation for callers",
+      "beforeCommit": "8117ad18f61b451f9c61c76f1b52c5d1febe4b5e",
+      "afterCommit": "4afd775b75d2df032b4a8ee05f470aef4fb3a78d",
+      "timestampUTC": "2026-12-07T22:30:39.858107+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213RegistrationSpine.idr": {
+          "before": "0cf5ada3c0a56a6d697bf957db458f473d2d88019ef198a2f7756ec800af1ff9",
+          "after": "6d1011264098fe9e8c524dd98fa0ad2e27ce7df7a0257683a9a4c396d57a0675"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H08-2",
+      "message": "R213 H08: certify both native child allocations and no-recovery suffixes on one new original",
+      "beforeCommit": "4afd775b75d2df032b4a8ee05f470aef4fb3a78d",
+      "afterCommit": "5602169e3f62654627e44b9810027fb100fba70d",
+      "timestampUTC": "2026-12-07T22:33:23.294905+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "b5bee746402ebcb48481ec8ba5f4c9c0fd6bee1bb8e1ab9534aa8989b7eb5086",
+          "after": "5bcd8736dba3d5560a14e62fdd66fa85e20afa894071bed02e267c8e51823a47"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H09-1",
+      "message": "R213 H09: build native selected release and ordered forced-root source grammar",
+      "beforeCommit": "5602169e3f62654627e44b9810027fb100fba70d",
+      "afterCommit": "8bc6162615ce0b88d7bef958c1e7984b34ac4874",
+      "timestampUTC": "2026-12-07T22:33:27.334284+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "5bcd8736dba3d5560a14e62fdd66fa85e20afa894071bed02e267c8e51823a47",
+          "after": "a6f00bad7062207346c30b99218ca19e6e617caeba43e24c08b9ef9eff5d4352"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H10-1",
+      "message": "R213 H10: build native selected release and ordered forced-root source grammar",
+      "beforeCommit": "8bc6162615ce0b88d7bef958c1e7984b34ac4874",
+      "afterCommit": "76a91f70046f0cfc98cf7e579afc9c928f1281b0",
+      "timestampUTC": "2026-12-07T22:33:31.284334+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionPlan.idr": {
+          "before": "a6f00bad7062207346c30b99218ca19e6e617caeba43e24c08b9ef9eff5d4352",
+          "after": "200dc1d8fe8f88b31a4189c7affd6082c94d7376c127fa0191406dfd6a340adb"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I17-1",
+      "message": "R213 I17: certify the authentic generated registration-stage runtime maps",
+      "beforeCommit": "76a91f70046f0cfc98cf7e579afc9c928f1281b0",
+      "afterCommit": "61e1df2c8427cc1c9dad7de05c8482f9bfc6ed1b",
+      "timestampUTC": "2026-12-07T22:33:55.816977+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "fe389b55a3a3bd3d94f43d0b5d077ab0b0ec9ed7427997340021c10bc790b73e",
+          "after": "d561306be823f4b943a9f3cfc38765000496f4d93deced9c1f9e27622dc0fec5"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I18-1",
+      "message": "R213 I18: certify the authentic generated registration-stage runtime maps",
+      "beforeCommit": "61e1df2c8427cc1c9dad7de05c8482f9bfc6ed1b",
+      "afterCommit": "5b086b5c175768d3334c1d56b4ddd623550329ae",
+      "timestampUTC": "2026-12-07T22:34:12.427459+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "d561306be823f4b943a9f3cfc38765000496f4d93deced9c1f9e27622dc0fec5",
+          "after": "18b2561f6de81c9ddf115f13a1258fd6e862de47bfbee27ee802520d0d1569eb"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I19-1",
+      "message": "R213 I19: certify the authentic generated registration-stage runtime maps",
+      "beforeCommit": "5b086b5c175768d3334c1d56b4ddd623550329ae",
+      "afterCommit": "1d9a345165921e42c0bfc5a550e6286daf6d2d09",
+      "timestampUTC": "2026-12-07T22:34:29.085715+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "18b2561f6de81c9ddf115f13a1258fd6e862de47bfbee27ee802520d0d1569eb",
+          "after": "418aade8f9ac7d178ed912d0828dd76576f38d2b6c916e8f86edd28f358a43fc"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "I20-1",
+      "message": "R213 I20: prove fixed native yielded undo and continuation stable at every moved effect origin",
+      "beforeCommit": "1d9a345165921e42c0bfc5a550e6286daf6d2d09",
+      "afterCommit": "a63b30314129655ce52e759fd7d43d428a7b16cb",
+      "timestampUTC": "2026-12-07T22:35:09.892114+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213ProvisionIndependence.idr": {
+          "before": "418aade8f9ac7d178ed912d0828dd76576f38d2b6c916e8f86edd28f358a43fc",
+          "after": "b2126a7ae7ce05eecde401a3e4ef03e769ca3b12e24f685ad5a6c4caee9fb832"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H11-1",
+      "message": "R213 H11: locate the real left attached block on the shared original",
+      "beforeCommit": "a63b30314129655ce52e759fd7d43d428a7b16cb",
+      "afterCommit": "ccd7f6e1d296ba1fbcea91a0fa6a95f07aefdc2a",
+      "timestampUTC": "2026-12-07T22:36:38.686576+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionBlocks.idr": {
+          "before": null,
+          "after": "9a202279ddc7790f3965f37e4ed243aa67227232f63549974204774d475ffc76"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:36:38.686835+00:00"
+      ]
+    },
+    {
+      "unit": "H12-1",
+      "message": "R213 H12: locate the real right attached block on the same original",
+      "beforeCommit": "ccd7f6e1d296ba1fbcea91a0fa6a95f07aefdc2a",
+      "afterCommit": "6521c1ce05cdfc9b99d9fb148fb4c99e4e3e932b",
+      "timestampUTC": "2026-12-07T22:36:42.706038+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionBlocks.idr": {
+          "before": "9a202279ddc7790f3965f37e4ed243aa67227232f63549974204774d475ffc76",
+          "after": "79ee2ab174a931033f43de831ac3f96f6768910a58357ca49f5c01af22d77d89"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": [
+        "2026-12-07T22:36:42.706317+00:00"
+      ]
+    },
+    {
+      "unit": "H13-3",
+      "message": "R213 H13: construct full actor decomposition, lifecycle coverage and physical disjointness",
+      "beforeCommit": "6521c1ce05cdfc9b99d9fb148fb4c99e4e3e932b",
+      "afterCommit": "3548c67b076db99e53882ebc2ffd47c060c41899",
+      "timestampUTC": "2026-12-07T22:40:27.737640+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": null,
+          "after": "6b244996d17c539c71798150db33603602603557664b2bdad2c6d74ae8e4baf3"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H14-1",
+      "message": "R213 H14: build independent original sanction capital",
+      "beforeCommit": "3548c67b076db99e53882ebc2ffd47c060c41899",
+      "afterCommit": "59a152ea5e57acaa6e392f927b41df6f4ebab1b2",
+      "timestampUTC": "2026-12-07T22:40:57.889052+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": "6b244996d17c539c71798150db33603602603557664b2bdad2c6d74ae8e4baf3",
+          "after": "c608b9aaffc69cd6a7f5041db05c9e933624df3fb7d2cb1b4d9ece0553576f2e"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H15-1",
+      "message": "R213 H15: build independent original sanction capital",
+      "beforeCommit": "59a152ea5e57acaa6e392f927b41df6f4ebab1b2",
+      "afterCommit": "5fcbc93006e1844d061dec8300a49c2f4f9f637a",
+      "timestampUTC": "2026-12-07T22:41:20.527215+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": "c608b9aaffc69cd6a7f5041db05c9e933624df3fb7d2cb1b4d9ece0553576f2e",
+          "after": "671dccdbce4967ac5d5054dc1c5abcc5e190c70db05bddf345e194a18b6678d7"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H16-1",
+      "message": "R213 H16: prove original empty/well-formed and quiet/no-failure endpoint checks",
+      "beforeCommit": "5fcbc93006e1844d061dec8300a49c2f4f9f637a",
+      "afterCommit": "d030394fc9256d50f3773332532b05e4757f10e2",
+      "timestampUTC": "2026-12-07T22:42:12.603614+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": "671dccdbce4967ac5d5054dc1c5abcc5e190c70db05bddf345e194a18b6678d7",
+          "after": "18c771dc2a015686332f4763d4a0b8d48c83b3a14ab7a351e04a749623c42bf4"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H17-1",
+      "message": "R213 H17: build independent original sanction capital and physical tail heads",
+      "beforeCommit": "d030394fc9256d50f3773332532b05e4757f10e2",
+      "afterCommit": "e3dde79534f535d32cfd5d86d20dd49216062ea0",
+      "timestampUTC": "2026-12-07T22:42:35.103759+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": "18c771dc2a015686332f4763d4a0b8d48c83b3a14ab7a351e04a749623c42bf4",
+          "after": "b98fc6d35e7efd098dd93cf73811b367a67135405c2ff7e5f7e290cc2cbacb56"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H18-1",
+      "message": "R213 H18: build independent original sanction capital and physical tail heads",
+      "beforeCommit": "e3dde79534f535d32cfd5d86d20dd49216062ea0",
+      "afterCommit": "2c99af2a57dffacea2cb39efe3f10200c0aa18ae",
+      "timestampUTC": "2026-12-07T22:42:57.656235+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": "b98fc6d35e7efd098dd93cf73811b367a67135405c2ff7e5f7e290cc2cbacb56",
+          "after": "b3d037f96e8f47a68c7d63de3f12e7161a7462db165310c488f9472cd75e09e6"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H19-1",
+      "message": "R213 H19: build independent original sanction capital and physical tail heads",
+      "beforeCommit": "2c99af2a57dffacea2cb39efe3f10200c0aa18ae",
+      "afterCommit": "ffa9007cbe972e0b6f49b9b5456ff202ba4fabee",
+      "timestampUTC": "2026-12-07T22:43:20.130114+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": "b3d037f96e8f47a68c7d63de3f12e7161a7462db165310c488f9472cd75e09e6",
+          "after": "a4b900036cc9fd1f6d559150e63d24819ad4fadde6c9e7e553ebed54acc087a2"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H20-1",
+      "message": "R213 H20: build independent original sanction capital and physical tail heads",
+      "beforeCommit": "ffa9007cbe972e0b6f49b9b5456ff202ba4fabee",
+      "afterCommit": "71b2763f84397ba5c008f5195e03b3857ae90584",
+      "timestampUTC": "2026-12-07T22:43:43.871179+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": "a4b900036cc9fd1f6d559150e63d24819ad4fadde6c9e7e553ebed54acc087a2",
+          "after": "55531bd4fdb1123eca32546f3fc96256dddc80de94afb53ed937f68d205a7f5b"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "H21-2",
+      "message": "R213 H21: check both distinct absolute forced-head positions and source range exclusion",
+      "beforeCommit": "71b2763f84397ba5c008f5195e03b3857ae90584",
+      "afterCommit": "ea7335cd33d53841abc7b4f88d8bbba85399d23e",
+      "timestampUTC": "2026-12-07T22:44:48.178564+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213TwoProvisionSanction.idr": {
+          "before": "55531bd4fdb1123eca32546f3fc96256dddc80de94afb53ed937f68d205a7f5b",
+          "after": "fbd85964620ef266098f49106d403e48cdba78257d5fe0ec087380656bebff3e"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L01-1",
+      "message": "R213 L01: build a genuine left-attached right-core original, not a second nonempty right tail",
+      "beforeCommit": "ea7335cd33d53841abc7b4f88d8bbba85399d23e",
+      "afterCommit": "70250b1b8bba2c97aed2acb61569823c90c1dba9",
+      "timestampUTC": "2026-12-07T22:49:31.690219+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": null,
+          "after": "0d926b1fa26f3f4163d40dd9aff9cdab152ab3d6004d5b36e97e0f0065de7e36"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L02-1",
+      "message": "R213 L02: build an actual A/O passage through the left attached Remove at the native cut",
+      "beforeCommit": "70250b1b8bba2c97aed2acb61569823c90c1dba9",
+      "afterCommit": "5a8db677f9726976bb0d587fa3a0190a2d49980e",
+      "timestampUTC": "2026-12-07T22:49:36.573819+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "0d926b1fa26f3f4163d40dd9aff9cdab152ab3d6004d5b36e97e0f0065de7e36",
+          "after": "a6364c6a7947080d504740699d4fa73ca5a05e8c693270a22bc536e10add5810"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L03-1",
+      "message": "R213 L03: locate the real left-only attached passage and its original actor blocks",
+      "beforeCommit": "5a8db677f9726976bb0d587fa3a0190a2d49980e",
+      "afterCommit": "739432c6c9cbae2bdb08e3ec7c3c6c223bc87f3a",
+      "timestampUTC": "2026-12-07T22:49:48.374290+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "a6364c6a7947080d504740699d4fa73ca5a05e8c693270a22bc536e10add5810",
+          "after": "e5a4b528dc64015237148f3cd1af49aa727ae646289f481a8ffe2ed96e5af132"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L04-1",
+      "message": "R213 L04: locate the real left-only attached passage and its original actor blocks",
+      "beforeCommit": "739432c6c9cbae2bdb08e3ec7c3c6c223bc87f3a",
+      "afterCommit": "d53de91955ecc38b5bdb1da307fa2e7f2ec118f0",
+      "timestampUTC": "2026-12-07T22:49:53.260711+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "e5a4b528dc64015237148f3cd1af49aa727ae646289f481a8ffe2ed96e5af132",
+          "after": "6d526adb031172c1858514755d8135ab1d2d2feffa1a146245479f67fd243944"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L05-1",
+      "message": "R213 L05: locate the real left-only attached passage and its original actor blocks",
+      "beforeCommit": "d53de91955ecc38b5bdb1da307fa2e7f2ec118f0",
+      "afterCommit": "e274e5505be8a5fa8cd26d2251e4e0f33c1dadc2",
+      "timestampUTC": "2026-12-07T22:49:58.172198+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "6d526adb031172c1858514755d8135ab1d2d2feffa1a146245479f67fd243944",
+          "after": "f835c2c0deaf13c920769080b1a7f480040f45acbd635ca52a1e4eba05ae9e6d"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L06-1",
+      "message": "R213 L06: locate the real left-only attached passage and its original actor blocks",
+      "beforeCommit": "e274e5505be8a5fa8cd26d2251e4e0f33c1dadc2",
+      "afterCommit": "53f3bde03c3c827b99ab73cdd4f9340975d558a8",
+      "timestampUTC": "2026-12-07T22:50:03.063761+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "f835c2c0deaf13c920769080b1a7f480040f45acbd635ca52a1e4eba05ae9e6d",
+          "after": "60381ea149d724ac750c754f431dbeda9563ff311d94e83ba0163b4b360c84ea"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L08-1",
+      "message": "R213 L08: derive native right-core labels via a structural source spine",
+      "beforeCommit": "53f3bde03c3c827b99ab73cdd4f9340975d558a8",
+      "afterCommit": "c2e6049618d3c95ded5faf1b4847e46f2ac94ddb",
+      "timestampUTC": "2026-12-07T22:54:46.824603+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "60381ea149d724ac750c754f431dbeda9563ff311d94e83ba0163b4b360c84ea",
+          "after": "e1037af29f145b6092b822eb0757fc7e0c61433323fe375fdbf67913d1e65340"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L09-1",
+      "message": "R213 L09: derive native right-core labels via a structural source spine",
+      "beforeCommit": "c2e6049618d3c95ded5faf1b4847e46f2ac94ddb",
+      "afterCommit": "1bd9cce24bd1e49c9472ea2522b1ad8450eb40e3",
+      "timestampUTC": "2026-12-07T22:54:53.274141+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "e1037af29f145b6092b822eb0757fc7e0c61433323fe375fdbf67913d1e65340",
+          "after": "66a925db1f352eeed790a4e671d3022c97e9de0726760d1f22e09ec00d485d48"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L10-1",
+      "message": "R213 L10: derive native right-core labels via a structural source spine",
+      "beforeCommit": "1bd9cce24bd1e49c9472ea2522b1ad8450eb40e3",
+      "afterCommit": "dc41dcff40e2ff40cd107d6bacbbe751c138f700",
+      "timestampUTC": "2026-12-07T22:54:59.671875+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "66a925db1f352eeed790a4e671d3022c97e9de0726760d1f22e09ec00d485d48",
+          "after": "51229ddb9e5d528ab134db389cc125deacb4f97a762db8f4f4fb46cda6ad5d9a"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    },
+    {
+      "unit": "L11-2",
+      "message": "R213 L11: derive authentic pre-passage control lookup via the existing R209 native cell",
+      "beforeCommit": "dc41dcff40e2ff40cd107d6bacbbe751c138f700",
+      "afterCommit": "37d6510ade8010bb94482ccb002a7bb1c9a119e9",
+      "timestampUTC": "2026-12-07T22:56:12.634655+00:00",
+      "hashes": {
+        "research-tests/DGamma/R213LeftAttachmentPassage.idr": {
+          "before": "51229ddb9e5d528ab134db389cc125deacb4f97a762db8f4f4fb46cda6ad5d9a",
+          "after": "d9f7e60f692c814b6de4d5b621f88be97be4ee5ddeb6f85ce5ce6bb3eed8f529"
+        }
+      },
+      "guardSHA256": "55ef51b780c880be71b214fc4fab760f0a8007ca6854815eae072a847330fcaa",
+      "noStagedFiles": true,
+      "productionUnchanged": true,
+      "frozenUnchanged": true,
+      "whitespaceGuard": true,
+      "crossLaneOverlapTimestampsUTC": []
+    }
+  ],
+  "declarationOrigins": [
+    {
+      "name": "recoveryOwner",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 15,
+      "unit": "C01-1",
+      "commit": "ad96844ac654d60de12639b428a9f611f2a6bd16",
+      "sourceSHA256": "ae912d78db781f01d30117a33bb414ab1b14836f7f743ddb9e648448aa1b30cf",
+      "recordSHA256": "6fe501e46d7b6618e669e40a809b7c5a024abb683c020e47e3451fa9b7b3e86e",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:07:48.328213+00:00",
+      "end": "2026-12-07T22:07:49.933628+00:00"
+    },
+    {
+      "name": "recoveryOwnerSound",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 25,
+      "unit": "C02-1",
+      "commit": "e602d4876640480e4c9ef133965130c983c8b8d5",
+      "sourceSHA256": "0e79b30cb5331e2a5eb32cb324db4a545cdf93510d6caa520ae0d34e5a1ccb3b",
+      "recordSHA256": "7b4815f9657f90b953f7641862c61ba4f8cdc12c1d36edabe42f58d92dab7195",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:08:04.790090+00:00",
+      "end": "2026-12-07T22:08:06.347590+00:00"
+    },
+    {
+      "name": "scanNoParentRecovery",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 38,
+      "unit": "C03-1",
+      "commit": "43b96ac0fd5c8ee5a9164cc6e6e1fdb1d664fe85",
+      "sourceSHA256": "48ddaa5d6c5d24ea1941d27ff79220538201bdfc610651d3c572715f3af99da6",
+      "recordSHA256": "ed9874877a333c910e121f3869afd9d6887ee1893438a67bcd848377e636f26f",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:08:23.970168+00:00",
+      "end": "2026-12-07T22:08:25.545445+00:00"
+    },
+    {
+      "name": "observedRetirement",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 51,
+      "unit": "C04-1",
+      "commit": "693c3e80a6ba994a1e8a6ad1177bebfbfe8d757a",
+      "sourceSHA256": "ba97de1fdbb0a1595e6fd2c2abbe6b40bce42deb84e33b230c6dc3d97dd414e3",
+      "recordSHA256": "6ab987d2414eddf29ec806e06d627f14fed1fdd98b6b665d116c3e58afec6b6c",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:08:41.433130+00:00",
+      "end": "2026-12-07T22:08:42.991173+00:00"
+    },
+    {
+      "name": "scanChildRetires",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 62,
+      "unit": "C05-1",
+      "commit": "ea2827bd061141cef2c8123f4935d5dd270c95f5",
+      "sourceSHA256": "469f7fcae1a1720f86bea90b5a5ef5f3e8242a4dd7190190502890304c63b233",
+      "recordSHA256": "21d7f07621f0474cbf113c07a73024bb289a789b90982e7400814201907b0aea",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:08:53.543284+00:00",
+      "end": "2026-12-07T22:08:55.099216+00:00"
+    },
+    {
+      "name": "LicensedActions",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 81,
+      "unit": "C06-2",
+      "commit": "169f07196adccb6f1e5ac4013358c2cf8f327f69",
+      "sourceSHA256": "b5b7202c218a81d6911515952dfd99eb79ee72863c873d1a3a4efdb591d62ceb",
+      "recordSHA256": "23679d8770210f223b2b5ff2d4e8c49a3ad1e489d17bdaf738b75b88a5a454f7",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:09:31.638409+00:00",
+      "end": "2026-12-07T22:09:33.190950+00:00"
+    },
+    {
+      "name": "licensedTrace",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 107,
+      "unit": "C07-1",
+      "commit": "fc756be6973b09d612941c0e7b76592dc25a4c8e",
+      "sourceSHA256": "54954d7e4f9f5c318951feeed203a5aefc5d29d48e59d365a5b970c053068dcf",
+      "recordSHA256": "1161aaa88bc0b3c55e636fb6e7cea91183b3e54f582f459ff45de29d9c97b954",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:09:40.403429+00:00",
+      "end": "2026-12-07T22:09:41.962730+00:00"
+    },
+    {
+      "name": "licensedAlignment",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 117,
+      "unit": "C08-1",
+      "commit": "ebaa1175427bf6ed524b789b9d6415c603605723",
+      "sourceSHA256": "cff85beed128812ad38e7af5e413854a4921db43e24210131625017e53523cc7",
+      "recordSHA256": "b94cdc30148e04603874f33e75253e6d75d5e2fc8a40a9b001ac9c7afcba37af",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:10:07.184036+00:00",
+      "end": "2026-12-07T22:10:08.752306+00:00"
+    },
+    {
+      "name": "scanRegistrationHead",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 127,
+      "unit": "C09-1",
+      "commit": "978392c20881e6576fc1e6c7f6ddb80d419e0ae6",
+      "sourceSHA256": "c4bddfbfd06f9be5b2ffd43ad00863e866209348d5a701e2e031eba1f7265016",
+      "recordSHA256": "5f8505724b8603ce99efdc3b646f294256f340a529f360853953e33cf6712f0c",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:10:09.963744+00:00",
+      "end": "2026-12-07T22:10:11.520275+00:00"
+    },
+    {
+      "name": "scanLicensedDiscipline",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 152,
+      "unit": "C10-1",
+      "commit": "6f91e3c47d5369a4c460af51fb60d1c7e445362c",
+      "sourceSHA256": "bdcbaaeb46a22269fd837f8efde48088fc023ca216287719b29f7dea4c488380",
+      "recordSHA256": "21331dee588603b6c38c9d1613c9eefc0bd3054c6208ebab52807d17bde04b42",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:10:12.717757+00:00",
+      "end": "2026-12-07T22:10:14.279765+00:00"
+    },
+    {
+      "name": "licensedAppend",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 170,
+      "unit": "C11-1",
+      "commit": "2d868e04a6971dd9551c6831569ffcce317a7665",
+      "sourceSHA256": "8d5e68a91b1daa45d0e3c259090a69a77ee59c169813e2999c36f59fa47db0a8",
+      "recordSHA256": "3d2d2f78dff7088ec4fda8454fc0a47d76e88bec45ff462ba3c2dc661b0bb89d",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:10:29.201929+00:00",
+      "end": "2026-12-07T22:10:30.770604+00:00"
+    },
+    {
+      "name": "r213Word",
+      "path": "research-tests/DGamma/R213ProvisionSource.idr",
+      "declarationLine": 25,
+      "unit": "W01-1",
+      "commit": "da54be63e0de7bad2167f703055e53fae7a82bfd",
+      "sourceSHA256": "020d5d4da4830d49aead7982e4a9d47ce8577e5ec0652810b054f16ba7f60b48",
+      "recordSHA256": "40b15677cecb6e6afc440ef70c5020360c7fa5fb936d1de02f3424257d3d5f60",
+      "ownBuilding": [
+        "DGamma.R213ProvisionSource (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionSource.idr)"
+      ],
+      "start": "2026-12-07T22:10:54.833502+00:00",
+      "end": "2026-12-07T22:10:56.382608+00:00"
+    },
+    {
+      "name": "r213Cut",
+      "path": "research-tests/DGamma/R213ProvisionSource.idr",
+      "declarationLine": 42,
+      "unit": "W02-1",
+      "commit": "73098ab1fcb8a8638374da4b5600725e76825578",
+      "sourceSHA256": "b722a34a12221ad6946bd586d1bcaa3163aa2e0db358531cd06d5ccbd09662fe",
+      "recordSHA256": "c630af0000b1d3c4924f6a390221dc63b2161b5f38fc3adecf4044cb9a662100",
+      "ownBuilding": [
+        "DGamma.R213ProvisionSource (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionSource.idr)"
+      ],
+      "start": "2026-12-07T22:10:57.884076+00:00",
+      "end": "2026-12-07T22:10:59.434865+00:00"
+    },
+    {
+      "name": "r213Prefix",
+      "path": "research-tests/DGamma/R213ProvisionSource.idr",
+      "declarationLine": 56,
+      "unit": "W03-1",
+      "commit": "35408b7e69ce9d2c438313a114ef43c2ae202435",
+      "sourceSHA256": "8cad57e95b1292462c4bbf75d352c5a44cbd1006031f728e8350cc149fb7b47e",
+      "recordSHA256": "8daa4fc41662f275bb9ba3379c30edb27b33dfcbab726980c335811df1c75cf1",
+      "ownBuilding": [
+        "DGamma.R213ProvisionSource (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionSource.idr)"
+      ],
+      "start": "2026-12-07T22:11:16.645153+00:00",
+      "end": "2026-12-07T22:11:18.196169+00:00"
+    },
+    {
+      "name": "r213YieldAt",
+      "path": "research-tests/DGamma/R213ProvisionSource.idr",
+      "declarationLine": 69,
+      "unit": "W04-1",
+      "commit": "b9f71009ee75a5b68402765befa4174926aedc0c",
+      "sourceSHA256": "5932a9ea3871593f15dcb50ffab96eb5fd6030d58befce5eeeb2c2a83d84cb9f",
+      "recordSHA256": "544395116ee187661063f10446b2e00bd95d68f6327912587ccde0d6188c00c1",
+      "ownBuilding": [
+        "DGamma.R213ProvisionSource (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionSource.idr)"
+      ],
+      "start": "2026-12-07T22:11:49.350328+00:00",
+      "end": "2026-12-07T22:11:50.909080+00:00"
+    },
+    {
+      "name": "r213OneLeft",
+      "path": "research-tests/DGamma/R213ProvisionSource.idr",
+      "declarationLine": 78,
+      "unit": "W05-1",
+      "commit": "4e7ef1b4be251bdb0a54f24d35de7df454cc2739",
+      "sourceSHA256": "50f182fa3f3cfc09d733b30d042c55cdb252610c2701fe3cb899500e51c2cc76",
+      "recordSHA256": "b46c80748e99bca57f8a4c88722e8a2c53a2cbc85d45bc6304d198562bdbab26",
+      "ownBuilding": [
+        "DGamma.R213ProvisionSource (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionSource.idr)"
+      ],
+      "start": "2026-12-07T22:11:52.399276+00:00",
+      "end": "2026-12-07T22:11:53.976897+00:00"
+    },
+    {
+      "name": "r213OneRightCore",
+      "path": "research-tests/DGamma/R213ProvisionSource.idr",
+      "declarationLine": 86,
+      "unit": "W06-1",
+      "commit": "0111c5d507dd40e9ef2750c13e716c7a5b67d4c4",
+      "sourceSHA256": "02dda48e01f859281b006d56041052bc244ac35a74e023cf70e608b684b6f7f5",
+      "recordSHA256": "2b35cae7f1d68791e3d4f0e3243afb2cdea664eebc44ffe3d5a6a64e326f9a1e",
+      "ownBuilding": [
+        "DGamma.R213ProvisionSource (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionSource.idr)"
+      ],
+      "start": "2026-12-07T22:11:55.510784+00:00",
+      "end": "2026-12-07T22:14:27.551694+00:00"
+    },
+    {
+      "name": "licensedNext",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 184,
+      "unit": "C12-1",
+      "commit": "863aa17506a08ef564ff14458b011c477f46e24e",
+      "sourceSHA256": "d1b2c1caf47e2ce97417bb48068e0fefb9ccf219e8e40cf543d633dbb8f0be74",
+      "recordSHA256": "aa635b4f4caf46e9fad0d9126fdd2e060cbcc1bc389b010f6104955cabe93d2f",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:14:57.093218+00:00",
+      "end": "2026-12-07T22:14:58.665432+00:00"
+    },
+    {
+      "name": "checkedEdgeByTag",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 195,
+      "unit": "C13-1",
+      "commit": "7513bb1cfab33aadb175b0a6a37ad7bfea27adfb",
+      "sourceSHA256": "164f731b4b7467ab9cf235b03ed2b3457543643d62a60093fa286c16c35285a9",
+      "recordSHA256": "e83a45499119a931ca6c7ced078512f6d1ec43ebf26f437d5ba50f1d513c13b5",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:14:59.810588+00:00",
+      "end": "2026-12-07T22:15:01.384913+00:00"
+    },
+    {
+      "name": "licensedPut",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 212,
+      "unit": "C14-1",
+      "commit": "a8a722cf1c1959cd2c110dee133ae3bc73d292e4",
+      "sourceSHA256": "95004e42c06e445de7f693bbca54dd3e8c09dc4bd3ef17f048e11349fdda52d5",
+      "recordSHA256": "6d068b1830cdcbe95cf898f1281ada6bcee80715b52209d946083ba5ba623218",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:15:19.658861+00:00",
+      "end": "2026-12-07T22:15:21.228706+00:00"
+    },
+    {
+      "name": "TotalRowMap",
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "declarationLine": 15,
+      "unit": "I01-1",
+      "commit": "d5ab41b9f149a362cffa7245b5de80504cefc4ee",
+      "sourceSHA256": "c5f4141decb92e1a9351d5b2bf446808c138572f9f701d9f25512d65503ef7a4",
+      "recordSHA256": "2b7c12fc854add4020ac3acb06ba9d3cced2fb8e88f6eed308ecb77075da6183",
+      "ownBuilding": [
+        "DGamma.R213LocalRowMaps (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LocalRowMaps.idr)"
+      ],
+      "start": "2026-12-07T22:15:22.366098+00:00",
+      "end": "2026-12-07T22:15:23.913966+00:00"
+    },
+    {
+      "name": "observedRowWrite",
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "declarationLine": 26,
+      "unit": "I02-1",
+      "commit": "3d1e5f68c1759e2fb81549e50ccc5b18b5c59aee",
+      "sourceSHA256": "0bcb7e79cad2afcb3c311e02fb8dca19607267876d4ba01efe9f51adb52781ec",
+      "recordSHA256": "daae990ef6effbd9e2797f3b99786b79d0892f529169405959a43db40974868e",
+      "ownBuilding": [
+        "DGamma.R213LocalRowMaps (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LocalRowMaps.idr)"
+      ],
+      "start": "2026-12-07T22:15:35.923917+00:00",
+      "end": "2026-12-07T22:15:37.504296+00:00"
+    },
+    {
+      "name": "totalRowWrite",
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "declarationLine": 39,
+      "unit": "I03-1",
+      "commit": "67a7c534721d296b8d9696149c3e8637f69b79a4",
+      "sourceSHA256": "7040145ed66b05f43cf1f4f8caaf450021d034b1fcc7d74af78825cbfc64d220",
+      "recordSHA256": "baaacbad6ce87aa651866c040bc380f675e0559207be7adf1dca0adf80687a8d",
+      "ownBuilding": [
+        "DGamma.R213LocalRowMaps (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LocalRowMaps.idr)"
+      ],
+      "start": "2026-12-07T22:15:54.693091+00:00",
+      "end": "2026-12-07T22:15:56.223410+00:00"
+    },
+    {
+      "name": "totalRowIdentity",
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "declarationLine": 68,
+      "unit": "I04-1",
+      "commit": "81bee597cb046ac9701d6155390ab466b323d1cc",
+      "sourceSHA256": "b26dd84e83518d42300a5a98aaeafe78850fe8b7cb4c2b05e270cec2c970025d",
+      "recordSHA256": "d5fc8b54b713b61cdc92877860a0834a1ca78da79273cea42e3ceb2894814dd8",
+      "ownBuilding": [
+        "DGamma.R213LocalRowMaps (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LocalRowMaps.idr)"
+      ],
+      "start": "2026-12-07T22:16:12.453575+00:00",
+      "end": "2026-12-07T22:16:14.012417+00:00"
+    },
+    {
+      "name": "totalRowCompose",
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "declarationLine": 75,
+      "unit": "I05-1",
+      "commit": "e62fa991c1c8148b0de8f3bbf15d6f382c8f04bc",
+      "sourceSHA256": "448ef591afea19a27aee8a3abf4130f1bb8b17f1dd86e12eb6cbc5c598e14f29",
+      "recordSHA256": "d633ec405588623586468c79f855926506ae6a4dd09c60aef6b3ac6658cad784",
+      "ownBuilding": [
+        "DGamma.R213LocalRowMaps (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LocalRowMaps.idr)"
+      ],
+      "start": "2026-12-07T22:16:15.171474+00:00",
+      "end": "2026-12-07T22:16:16.706846+00:00"
+    },
+    {
+      "name": "distinctTotalRowsCommute",
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "declarationLine": 95,
+      "unit": "I06-2",
+      "commit": "1e9dcc210727be14c8d0f64fcc3a582bd645428d",
+      "sourceSHA256": "876b036a9651f72de33fca04983f57d2049d95cfb28c50f532cbfc632e700eab",
+      "recordSHA256": "5f3d70d22f487bb2006ff2ba584fee86eaf92136bb02e3f51734659597785474",
+      "ownBuilding": [
+        "DGamma.R213LocalRowMaps (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LocalRowMaps.idr)"
+      ],
+      "start": "2026-12-07T22:16:45.695945+00:00",
+      "end": "2026-12-07T22:16:47.260730+00:00"
+    },
+    {
+      "name": "totalRowCongruence",
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "declarationLine": 125,
+      "unit": "I07-1",
+      "commit": "8e4ffbf515e8a23a0fd760ffaf0308c05fe4cc4d",
+      "sourceSHA256": "e9bc054af5af36b68fa589959912c3634f27dfe8af9365d2ea49eab2558c7568",
+      "recordSHA256": "134c7a7b6e5087662f43e49f163884b3155a31ca5a5a8ceec4c86775be9409fc",
+      "ownBuilding": [
+        "DGamma.R213LocalRowMaps (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LocalRowMaps.idr)"
+      ],
+      "start": "2026-12-07T22:17:11.574336+00:00",
+      "end": "2026-12-07T22:17:13.121696+00:00"
+    },
+    {
+      "name": "traceIndependentFromTotalRows",
+      "path": "research-tests/DGamma/R213LocalRowMaps.idr",
+      "declarationLine": 137,
+      "unit": "I08-1",
+      "commit": "48d7db960a49731c1ba78cc29750159e50d3987e",
+      "sourceSHA256": "75ba28f461b4bb7050222fddc2bdcec37b416785d7402ef0984179d7963e22af",
+      "recordSHA256": "0f43924be13bc678917d995561d018579020ed48152091ca4bf7f9ba78d37fd7",
+      "ownBuilding": [
+        "DGamma.R213LocalRowMaps (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LocalRowMaps.idr)"
+      ],
+      "start": "2026-12-07T22:17:14.320553+00:00",
+      "end": "2026-12-07T22:17:15.876886+00:00"
+    },
+    {
+      "name": "checkedLicensedDiscipline",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 228,
+      "unit": "C15-1",
+      "commit": "00ed79c74f06fa6f884666c42cf534106bfb38cb",
+      "sourceSHA256": "0cf5ada3c0a56a6d697bf957db458f473d2d88019ef198a2f7756ec800af1ff9",
+      "recordSHA256": "d0e4b250b61ebaddbd238230b22e08a0b4de67584a6f548e8bc8583782557665",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:20:36.322989+00:00",
+      "end": "2026-12-07T22:20:37.851966+00:00"
+    },
+    {
+      "name": "noOwnedValues",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 23,
+      "unit": "I09-1",
+      "commit": "1ad4bbeed212ecd8642f411c2cf4c29fd2306f0a",
+      "sourceSHA256": "b647d159f732bed569a2ceb570f98c08ba690656f6a3b16d2825563fd4da038f",
+      "recordSHA256": "003ac2007823fd78547b6fa73479f88f6facfb1767290edb937c5fd51445ad9a",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:27:49.444466+00:00",
+      "end": "2026-12-07T22:27:50.974360+00:00"
+    },
+    {
+      "name": "ProvisionAdvanceRead",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 33,
+      "unit": "I10-1",
+      "commit": "56e67ed8568e999b602d0fc0a41ab98a5ee73bab",
+      "sourceSHA256": "15dddd18972b569de152d796c29979c63c277feebb43d665724f771707368cd8",
+      "recordSHA256": "84022a8cdeb8d8c8aae9c9f83beeefc259bb23338aef22ab19c0f451c28e3576",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:27:57.438852+00:00",
+      "end": "2026-12-07T22:27:58.979571+00:00"
+    },
+    {
+      "name": "ProvisionEdgeRead",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 43,
+      "unit": "I11-1",
+      "commit": "684a842161db77acf37795e392d46e99c8739035",
+      "sourceSHA256": "5d7dd63965830b1f30120987b374ccc9e2f3e71725e152af88d78503129b5a67",
+      "recordSHA256": "a8d7f733601ca863e1f5d04ef102f40eaf273f07a3efec164b9074b506506f51",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:28:00.143401+00:00",
+      "end": "2026-12-07T22:28:01.683616+00:00"
+    },
+    {
+      "name": "ProvisionRowReads",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 53,
+      "unit": "I12-1",
+      "commit": "b5c3035b63e6778cbf96310639e16a503ea17422",
+      "sourceSHA256": "f007f51a8ccfe0825373c9e9d746c5ea764340b785dc39014d7aa49dde913002",
+      "recordSHA256": "172adfd8010014faccf1beb24e02499530c401d54e91743d5e9f3dfd8d1b769c",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:28:02.859265+00:00",
+      "end": "2026-12-07T22:28:04.412513+00:00"
+    },
+    {
+      "name": "observedProvisionEdge",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 62,
+      "unit": "I13-2",
+      "commit": "ee7e9001436c26cea91713bc5a348f721f125042",
+      "sourceSHA256": "3c52376eb73c9b22b718f2c3b0e62eb71ce949d2c0003b4e42b4b3a206cfc3fd",
+      "recordSHA256": "545b5b61198dae1ea886ac7298be76a349c64ce6c71ef97fe1222cccbb26bfcd",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:28:17.647032+00:00",
+      "end": "2026-12-07T22:28:19.198353+00:00"
+    },
+    {
+      "name": "r213PairCut",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 26,
+      "unit": "H01-1",
+      "commit": "254d38b86733a1cb9d64e455e351c7a212752de1",
+      "sourceSHA256": "39efd3c4f8091a159a05105dcc036bdb995cdd491f726fa065a3cb478709880f",
+      "recordSHA256": "a60c542157fa94e2bcf386e4c46ba566e0ffe054733c3c4c2c718d29fa2c2f7b",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:28:56.118685+00:00",
+      "end": "2026-12-07T22:28:57.655274+00:00"
+    },
+    {
+      "name": "r213PairPrefix",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 91,
+      "unit": "H02-1",
+      "commit": "ce1374d6d116a41f15a644540f60ebb7a261c018",
+      "sourceSHA256": "69f714b296c356a9b59f98b92b47e339221fff756168de812bef9ddfc7a282ce",
+      "recordSHA256": "7693adf21e32fc4ea82b4b4c3661cc31c2e696c3a199a1350f8ba2b17e905284",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:29:05.368913+00:00",
+      "end": "2026-12-07T22:29:06.921712+00:00"
+    },
+    {
+      "name": "r213PairLeftCore",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 98,
+      "unit": "H03-1",
+      "commit": "d2c29b23c608d9096c465d23e785e51c1f614d85",
+      "sourceSHA256": "bf27a33d9abc55c76a3aeaf022ea8b602cf50482269f4ec7bdc5486aab8c63c9",
+      "recordSHA256": "04ab167d0adefa6a162f7c11e8e83bab0a180e7a42d58b5888259158579f98d1",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:29:08.073789+00:00",
+      "end": "2026-12-07T22:29:09.625257+00:00"
+    },
+    {
+      "name": "r213PairLeftTail",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 107,
+      "unit": "H04-1",
+      "commit": "d37dea62e639cf9a2e88298eb6b49b9c80447d65",
+      "sourceSHA256": "a604ac309daa2e8bc732c0b84f07569007bcf2a85dde56af0477a6558ad1c214",
+      "recordSHA256": "f9d8b668139965ac15cc9f7957f8c442f883238e6d9040fd0ceecc9e1f4b6769",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:29:10.811218+00:00",
+      "end": "2026-12-07T22:29:12.345222+00:00"
+    },
+    {
+      "name": "r213PairRightCore",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 115,
+      "unit": "H05-1",
+      "commit": "84ee86e9c22932b5ed8b45baff83027674f7cab7",
+      "sourceSHA256": "a3a76b2219c8e5c9c9fa7ea413b588647cfa374b0f9cc2db5189e40df9fc3769",
+      "recordSHA256": "7e4b52a5b5e7843021537d3f8d1fa69eb6c99ad81ba7156976ac69f0221c1ceb",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:29:13.786305+00:00",
+      "end": "2026-12-07T22:29:15.334824+00:00"
+    },
+    {
+      "name": "r213PairRightTail",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 124,
+      "unit": "H06-1",
+      "commit": "78f255f1eebc1b272cc2911ec52abd12ecd60ae4",
+      "sourceSHA256": "8f2546ba9cb0075b9dd1efc15da2bce277940be42951dd8aa6d8d1948ca1d678",
+      "recordSHA256": "bc4bb9316280102a77d5ca42b8b2fe76a836f417cc2f4bb0470eef81188bf99b",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:29:16.541792+00:00",
+      "end": "2026-12-07T22:29:18.080415+00:00"
+    },
+    {
+      "name": "r213PairPlan",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 132,
+      "unit": "H07-1",
+      "commit": "5c231fe3d575f148ffe42a340fb7cdefdb6bcece",
+      "sourceSHA256": "b5bee746402ebcb48481ec8ba5f4c9c0fd6bee1bb8e1ab9534aa8989b7eb5086",
+      "recordSHA256": "37adcce350103dcea11937479667de75c53c3f938012bf9264009e901fe6443e",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:29:19.246578+00:00",
+      "end": "2026-12-07T22:29:20.812526+00:00"
+    },
+    {
+      "name": "ProvisionStageSemantics",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 72,
+      "unit": "I15-1",
+      "commit": "64028c89ca1500252e971cafc44d3ef778f54b09",
+      "sourceSHA256": "9ad83352d8ce300fb9424e4fcd61b4db392e2365af33c8a76d7fc76a023bdaa9",
+      "recordSHA256": "14b72755bf58dc2304fd2f882960e625fee17a8efa68f8edd36db2784216a7e2",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:29:37.639341+00:00",
+      "end": "2026-12-07T22:29:39.194759+00:00"
+    },
+    {
+      "name": "observeProvisionStage",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 89,
+      "unit": "I16-2",
+      "commit": "8117ad18f61b451f9c61c76f1b52c5d1febe4b5e",
+      "sourceSHA256": "fe389b55a3a3bd3d94f43d0b5d077ab0b0ec9ed7427997340021c10bc790b73e",
+      "recordSHA256": "c81b6cb945a799f98ea1e1e697d888b3ec42ae4665511ee4655a33afa55a6200",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:29:59.314310+00:00",
+      "end": "2026-12-07T22:30:14.581746+00:00"
+    },
+    {
+      "name": "licensedProvenance",
+      "path": "research-tests/DGamma/R213RegistrationSpine.idr",
+      "declarationLine": 247,
+      "unit": "C16-1",
+      "commit": "4afd775b75d2df032b4a8ee05f470aef4fb3a78d",
+      "sourceSHA256": "6d1011264098fe9e8c524dd98fa0ad2e27ce7df7a0257683a9a4c396d57a0675",
+      "recordSHA256": "6a9001b9e88c9a274dbfa541b881428f5a08de9c594e12dc04ecdf8ba5eb261d",
+      "ownBuilding": [
+        "DGamma.R213RegistrationSpine (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213RegistrationSpine.idr)"
+      ],
+      "start": "2026-12-07T22:30:37.675893+00:00",
+      "end": "2026-12-07T22:30:39.235387+00:00"
+    },
+    {
+      "name": "r213PairDiscipline",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 144,
+      "unit": "H08-2",
+      "commit": "5602169e3f62654627e44b9810027fb100fba70d",
+      "sourceSHA256": "5bcd8736dba3d5560a14e62fdd66fa85e20afa894071bed02e267c8e51823a47",
+      "recordSHA256": "1d3d46505836162ce08290abe87f0c831cf83901dbc108402703d6482d25b068",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:33:21.172282+00:00",
+      "end": "2026-12-07T22:33:22.705855+00:00"
+    },
+    {
+      "name": "r213PairLeftGrammar",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 151,
+      "unit": "H09-1",
+      "commit": "8bc6162615ce0b88d7bef958c1e7984b34ac4874",
+      "sourceSHA256": "a6f00bad7062207346c30b99218ca19e6e617caeba43e24c08b9ef9eff5d4352",
+      "recordSHA256": "6d1bbcfe9eb8cb65a2841506d4130127e964eca998efe82566c6baea0131e8fd",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:33:23.901259+00:00",
+      "end": "2026-12-07T22:33:26.528251+00:00"
+    },
+    {
+      "name": "r213PairRightGrammar",
+      "path": "research-tests/DGamma/R213TwoProvisionPlan.idr",
+      "declarationLine": 173,
+      "unit": "H10-1",
+      "commit": "76a91f70046f0cfc98cf7e579afc9c928f1281b0",
+      "sourceSHA256": "200dc1d8fe8f88b31a4189c7affd6082c94d7376c127fa0191406dfd6a340adb",
+      "recordSHA256": "0ebb205cada84922ebbd9258389641a2d6e3f97c7dcc9acb8b5ebd0f64016cac",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionPlan (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionPlan.idr)"
+      ],
+      "start": "2026-12-07T22:33:27.997067+00:00",
+      "end": "2026-12-07T22:33:30.615055+00:00"
+    },
+    {
+      "name": "provisionStageEffectRuns",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 111,
+      "unit": "I17-1",
+      "commit": "61e1df2c8427cc1c9dad7de05c8482f9bfc6ed1b",
+      "sourceSHA256": "d561306be823f4b943a9f3cfc38765000496f4d93deced9c1f9e27622dc0fec5",
+      "recordSHA256": "e9bfbcf979dee3e4b3ad179af91d8ec26b11ac1480f2cfa5691df7f7a264f3b7",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:33:39.830517+00:00",
+      "end": "2026-12-07T22:33:55.105703+00:00"
+    },
+    {
+      "name": "provisionStageInverseClears",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 123,
+      "unit": "I18-1",
+      "commit": "5b086b5c175768d3334c1d56b4ddd623550329ae",
+      "sourceSHA256": "18b2561f6de81c9ddf115f13a1258fd6e862de47bfbee27ee802520d0d1569eb",
+      "recordSHA256": "355118c760159632f881ea5480c70da12e072170da1c49e64f95ae3980e9f2a4",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:33:56.416001+00:00",
+      "end": "2026-12-07T22:34:11.666461+00:00"
+    },
+    {
+      "name": "ProvisionNativeRows",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 133,
+      "unit": "I19-1",
+      "commit": "1d9a345165921e42c0bfc5a550e6286daf6d2d09",
+      "sourceSHA256": "418aade8f9ac7d178ed912d0828dd76576f38d2b6c916e8f86edd28f358a43fc",
+      "recordSHA256": "5bdd3ea8b64aadc8aec2d68122326f0074fdbf42580b50c2becedb6cd73b270e",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:34:13.049596+00:00",
+      "end": "2026-12-07T22:34:28.342790+00:00"
+    },
+    {
+      "name": "provisionYieldStable",
+      "path": "research-tests/DGamma/R213ProvisionIndependence.idr",
+      "declarationLine": 145,
+      "unit": "I20-1",
+      "commit": "a63b30314129655ce52e759fd7d43d428a7b16cb",
+      "sourceSHA256": "b2126a7ae7ce05eecde401a3e4ef03e769ca3b12e24f685ad5a6c4caee9fb832",
+      "recordSHA256": "9d984a9b00a8af8961b526672c442604677763dc073ba59b330ed777ede3772d",
+      "ownBuilding": [
+        "DGamma.R213ProvisionIndependence (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213ProvisionIndependence.idr)"
+      ],
+      "start": "2026-12-07T22:34:29.735517+00:00",
+      "end": "2026-12-07T22:34:45.017096+00:00"
+    },
+    {
+      "name": "r213PairLeftBlock",
+      "path": "research-tests/DGamma/R213TwoProvisionBlocks.idr",
+      "declarationLine": 26,
+      "unit": "H11-1",
+      "commit": "ccd7f6e1d296ba1fbcea91a0fa6a95f07aefdc2a",
+      "sourceSHA256": "9a202279ddc7790f3965f37e4ed243aa67227232f63549974204774d475ffc76",
+      "recordSHA256": "0b854fda5c77e272fa06fc88cd0c4b9d9a949e8e7a15e1079f8387ccd24bfb72",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionBlocks (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionBlocks.idr)"
+      ],
+      "start": "2026-12-07T22:36:36.271822+00:00",
+      "end": "2026-12-07T22:36:37.836538+00:00"
+    },
+    {
+      "name": "r213PairRightBlock",
+      "path": "research-tests/DGamma/R213TwoProvisionBlocks.idr",
+      "declarationLine": 55,
+      "unit": "H12-1",
+      "commit": "6521c1ce05cdfc9b99d9fb148fb4c99e4e3e932b",
+      "sourceSHA256": "79ee2ab174a931033f43de831ac3f96f6768910a58357ca49f5c01af22d77d89",
+      "recordSHA256": "ff8fdd8ac4cce59be3810954add4aa91371f05c88bed0e66182ad950bb91b42b",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionBlocks (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionBlocks.idr)"
+      ],
+      "start": "2026-12-07T22:36:39.359955+00:00",
+      "end": "2026-12-07T22:36:41.978601+00:00"
+    },
+    {
+      "name": "r213PairDecomposition",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 38,
+      "unit": "H13-3",
+      "commit": "3548c67b076db99e53882ebc2ffd47c060c41899",
+      "sourceSHA256": "6b244996d17c539c71798150db33603602603557664b2bdad2c6d74ae8e4baf3",
+      "recordSHA256": "18abc9e22e5611b26a435e69025f66cceb17d70a6011d6a6aaf75a6490e1110f",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:40:07.584393+00:00",
+      "end": "2026-12-07T22:40:27.185671+00:00"
+    },
+    {
+      "name": "r213PairSourceSafetyShape",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 88,
+      "unit": "H14-1",
+      "commit": "59a152ea5e57acaa6e392f927b41df6f4ebab1b2",
+      "sourceSHA256": "c608b9aaffc69cd6a7f5041db05c9e933624df3fb7d2cb1b4d9ece0553576f2e",
+      "recordSHA256": "f8340014386123f84cebcdc025cf3f908ff624e16c1228ef6f7a8baf80dab26f",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:40:36.470524+00:00",
+      "end": "2026-12-07T22:40:57.167313+00:00"
+    },
+    {
+      "name": "r213PairUnique",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 112,
+      "unit": "H15-1",
+      "commit": "5fcbc93006e1844d061dec8300a49c2f4f9f637a",
+      "sourceSHA256": "671dccdbce4967ac5d5054dc1c5abcc5e190c70db05bddf345e194a18b6678d7",
+      "recordSHA256": "4eba526948c00fd5ba4120d2b9abebbb4d50a57f0c0a06766f555c678fef4cae",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:40:59.019799+00:00",
+      "end": "2026-12-07T22:41:19.691350+00:00"
+    },
+    {
+      "name": "r213PairBoundaries",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 151,
+      "unit": "H16-1",
+      "commit": "d030394fc9256d50f3773332532b05e4757f10e2",
+      "sourceSHA256": "18c771dc2a015686332f4763d4a0b8d48c83b3a14ab7a351e04a749623c42bf4",
+      "recordSHA256": "6d5b23d8ec9bd8cc8e28cb2dd30717f95ad7fa846e0e91106f0f446208bcc7f5",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:41:21.674476+00:00",
+      "end": "2026-12-07T22:41:43.404159+00:00"
+    },
+    {
+      "name": "r213PairTotal",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 160,
+      "unit": "H17-1",
+      "commit": "e3dde79534f535d32cfd5d86d20dd49216062ea0",
+      "sourceSHA256": "b98fc6d35e7efd098dd93cf73811b367a67135405c2ff7e5f7e290cc2cbacb56",
+      "recordSHA256": "899ad35a62a1839a00bcec7c5ab73f0020597a272fbc887bdd196a95bb8c478a",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:42:13.709026+00:00",
+      "end": "2026-12-07T22:42:34.354654+00:00"
+    },
+    {
+      "name": "r213PairBundleGivenIndependent",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 172,
+      "unit": "H18-1",
+      "commit": "2c99af2a57dffacea2cb39efe3f10200c0aa18ae",
+      "sourceSHA256": "b3d037f96e8f47a68c7d63de3f12e7161a7462db165310c488f9472cd75e09e6",
+      "recordSHA256": "728645c002955d12ee9625661e3b436a960f5dc61ae104cb1c550dc410e899e3",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:42:36.246290+00:00",
+      "end": "2026-12-07T22:42:56.878091+00:00"
+    },
+    {
+      "name": "r213PairSwap",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 197,
+      "unit": "H19-1",
+      "commit": "ffa9007cbe972e0b6f49b9b5456ff202ba4fabee",
+      "sourceSHA256": "a4b900036cc9fd1f6d559150e63d24819ad4fadde6c9e7e553ebed54acc087a2",
+      "recordSHA256": "ea6426241ce8ea637d8f2b4530d12a8f1e5480b7c843019531f7e9120c169bdb",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:42:58.762798+00:00",
+      "end": "2026-12-07T22:43:19.418335+00:00"
+    },
+    {
+      "name": "r213PairSafetyGivenIndependent",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 203,
+      "unit": "H20-1",
+      "commit": "71b2763f84397ba5c008f5195e03b3857ae90584",
+      "sourceSHA256": "55531bd4fdb1123eca32546f3fc96256dddc80de94afb53ed937f68d205a7f5b",
+      "recordSHA256": "96a3209a340c9527165aa5695d19a6b58a6f6da40a195734b33a0f947bc1730e",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:43:21.295417+00:00",
+      "end": "2026-12-07T22:43:43.047308+00:00"
+    },
+    {
+      "name": "r213PairPhysicalTailHeads",
+      "path": "research-tests/DGamma/R213TwoProvisionSanction.idr",
+      "declarationLine": 219,
+      "unit": "H21-2",
+      "commit": "ea7335cd33d53841abc7b4f88d8bbba85399d23e",
+      "sourceSHA256": "fbd85964620ef266098f49106d403e48cdba78257d5fe0ec087380656bebff3e",
+      "recordSHA256": "b215d45c0ca65384d16c5849615dd594fb81dadc21df44ef8ca1ec096b583908",
+      "ownBuilding": [
+        "DGamma.R213TwoProvisionSanction (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213TwoProvisionSanction.idr)"
+      ],
+      "start": "2026-12-07T22:44:26.768599+00:00",
+      "end": "2026-12-07T22:44:47.417806+00:00"
+    },
+    {
+      "name": "r213LeftOnlyPlan",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 29,
+      "unit": "L01-1",
+      "commit": "70250b1b8bba2c97aed2acb61569823c90c1dba9",
+      "sourceSHA256": "0d926b1fa26f3f4163d40dd9aff9cdab152ab3d6004d5b36e97e0f0065de7e36",
+      "recordSHA256": "c1f87fb4dc8da250a37b937c96a1f1588372256e20bcd4f8de9118ece80ca664",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:49:29.303989+00:00",
+      "end": "2026-12-07T22:49:30.851071+00:00"
+    },
+    {
+      "name": "r213LeftTailControlPassage",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 41,
+      "unit": "L02-1",
+      "commit": "5a8db677f9726976bb0d587fa3a0190a2d49980e",
+      "sourceSHA256": "a6364c6a7947080d504740699d4fa73ca5a05e8c693270a22bc536e10add5810",
+      "recordSHA256": "7d8eba41278e1228ae0937369e74979bd351814881627199c16d878e7ff2c626",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:49:32.297621+00:00",
+      "end": "2026-12-07T22:49:35.936375+00:00"
+    },
+    {
+      "name": "r213LeftTailPassageWords",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 58,
+      "unit": "L03-1",
+      "commit": "739432c6c9cbae2bdb08e3ec7c3c6c223bc87f3a",
+      "sourceSHA256": "e5a4b528dc64015237148f3cd1af49aa727ae646289f481a8ffe2ed96e5af132",
+      "recordSHA256": "85b8e29e6be46e3585b3eb85a5630a8877c5c2cc4d1ca5a5e420f62a04daca90",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:49:44.102466+00:00",
+      "end": "2026-12-07T22:49:47.797272+00:00"
+    },
+    {
+      "name": "r213LeftOnlyBoundary",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 68,
+      "unit": "L04-1",
+      "commit": "d53de91955ecc38b5bdb1da307fa2e7f2ec118f0",
+      "sourceSHA256": "6d526adb031172c1858514755d8135ab1d2d2feffa1a146245479f67fd243944",
+      "recordSHA256": "dab0ddcc64bfb165eff849caebee6ff03d3a3894f208cef248683c978a961e5d",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:49:48.982389+00:00",
+      "end": "2026-12-07T22:49:52.662268+00:00"
+    },
+    {
+      "name": "r213LeftOnlyLeftBlock",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 79,
+      "unit": "L05-1",
+      "commit": "e274e5505be8a5fa8cd26d2251e4e0f33c1dadc2",
+      "sourceSHA256": "f835c2c0deaf13c920769080b1a7f480040f45acbd635ca52a1e4eba05ae9e6d",
+      "recordSHA256": "e572df1235e8e1986d196754a2a5472a5a7e6067a4933a502f30f02c818275d8",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:49:53.867967+00:00",
+      "end": "2026-12-07T22:49:57.507950+00:00"
+    },
+    {
+      "name": "r213LeftOnlyRightBlock",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 104,
+      "unit": "L06-1",
+      "commit": "53f3bde03c3c827b99ab73cdd4f9340975d558a8",
+      "sourceSHA256": "60381ea149d724ac750c754f431dbeda9563ff311d94e83ba0163b4b360c84ea",
+      "recordSHA256": "da19440e4d122317863e4bead3514ca160d641e6f389429b8748834e1b44ccf4",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:49:58.777438+00:00",
+      "end": "2026-12-07T22:50:02.408043+00:00"
+    },
+    {
+      "name": "NativeLabelSpine",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 134,
+      "unit": "L08-1",
+      "commit": "c2e6049618d3c95ded5faf1b4847e46f2ac94ddb",
+      "sourceSHA256": "e1037af29f145b6092b822eb0757fc7e0c61433323fe375fdbf67913d1e65340",
+      "recordSHA256": "57363f0a9eff4fde43cfe265ca6e0d6915cf5e9668963d473197f680543f7c35",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:54:41.552508+00:00",
+      "end": "2026-12-07T22:54:46.249518+00:00"
+    },
+    {
+      "name": "nativeLabelsToLocal",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 149,
+      "unit": "L09-1",
+      "commit": "1bd9cce24bd1e49c9472ea2522b1ad8450eb40e3",
+      "sourceSHA256": "66a925db1f352eeed790a4e671d3022c97e9de0726760d1f22e09ec00d485d48",
+      "recordSHA256": "3a5c21939b9984ba4576dcacddde0a22f5d5ba246cf280d6166841f8d63aee36",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:54:47.921219+00:00",
+      "end": "2026-12-07T22:54:52.656802+00:00"
+    },
+    {
+      "name": "r213RightCoreNativeLabels",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 164,
+      "unit": "L10-1",
+      "commit": "dc41dcff40e2ff40cd107d6bacbbe751c138f700",
+      "sourceSHA256": "51229ddb9e5d528ab134db389cc125deacb4f97a762db8f4f4fb46cda6ad5d9a",
+      "recordSHA256": "dcf1ebdec18d083f4839050a73ad8141753510730579814e279ce67ab394ba2e",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:54:54.380008+00:00",
+      "end": "2026-12-07T22:54:59.097615+00:00"
+    },
+    {
+      "name": "r213OriginalLeftRemoveFiber",
+      "path": "research-tests/DGamma/R213LeftAttachmentPassage.idr",
+      "declarationLine": 174,
+      "unit": "L11-2",
+      "commit": "37d6510ade8010bb94482ccb002a7bb1c9a119e9",
+      "sourceSHA256": "d9f7e60f692c814b6de4d5b621f88be97be4ee5ddeb6f85ce5ce6bb3eed8f529",
+      "recordSHA256": "068f450045657fd4af6304804729cda7be5160a5a1a989f625f65411aba209d6",
+      "ownBuilding": [
+        "DGamma.R213LeftAttachmentPassage (/Users/vyacheslavshebanov/Work/dgamma/research-tests/DGamma/R213LeftAttachmentPassage.idr)"
+      ],
+      "start": "2026-12-07T22:56:07.315627+00:00",
+      "end": "2026-12-07T22:56:12.015576+00:00"
+    }
+  ]
+}

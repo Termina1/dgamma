@@ -1,0 +1,184 @@
+{
+  "shift": "L2R31",
+  "utc": "2026-12-08T20:02:43.670307+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "fe08647d0b7db21b47fe376aeefc46fa821435ca",
+  "upstreamAtSeal": "f3a352ad2e2ca1c596fffd491cb5049fedf8d427",
+  "authorityVerbatim": "L2R31 FINAL ACCEPT CHECKED-PARTIAL source fe08647d after independent source ACCEPT by 270ee167 and house FULL gate. 947 paths/11393 edges verified w/ import chronology, 549 fresh positive/36 exact negative, 3 old BROKEN/139 blocked, 207 separate seeded package/no Building, no cutoff. D349 exact-warning real check 50,092,688 KiB <52 GiB. 43 bound commits, 641 native, all 6173 archive hashes; protected/census unchanged. Authorize ONE guarded docs/evidence-only seal of exactly ten proposed O6-L2R31-* files and sizes/digests bound by 5adf6d7e98b880e67b6e89e16d9c7b0f05a03c7ffb9bf9b19f3acf42338393b9 plus ONE new research-tests/O6-L2R31-FINAL-GATE.json authority receipt. Retain all reviewer qualifications on reached route ownership, suffix vs whole phases, no-earlier-Remove scope, per-member vs total scalar and no global production/paper claims. No source/compiler/fetch/push/merge or other changes. Return SHA and stand down.",
+  "proposalSHA256": "5adf6d7e98b880e67b6e89e16d9c7b0f05a03c7ffb9bf9b19f3acf42338393b9",
+  "proposalBytes": 7388,
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R31-FINAL-SUMMARY.json": "33b921b16708538e80d6b31089e7030ebaa7f8930beba3d99a4e37cc21a68f40",
+    "research-tests/O6-L2R31-FULL-DISPOSITION.json": "1cb02e2fea5a5bfe4cb2c549d0ee3a1c5d96d8489265659af7afc7531fc24a28",
+    "research-tests/O6-L2R31-FULL-PLAN.json": "8760a1c6d5b75d36b3819ca813029e3b626ada847c61f83a9fdf526cb56254a6",
+    "research-tests/O6-L2R31-GRIND-SHIFT-AUDIT.md": "26abd296fc997e49d314bd8b9a31689312cd57d480432b2f9979d5346bf54d8a",
+    "research-tests/O6-L2R31-PER-MODULE-COSTS.tsv": "86195d0757b936441da04a6a11e3891b71166006b4dc1d0ced937a4b6d2268bb",
+    "research-tests/O6-L2R31-RAW-EVIDENCE-MANIFEST.json": "aae5096d7d3b3b51bfc2226bf889d0e4b5a042b9970b890b5a9ff8acb09fc7f0",
+    "research-tests/O6-L2R31-RAW-EVIDENCE.tar.gz": "29b035e0a225e1c471f66df2a1842c1d0c7d75af6510a5c3c1e2578b62ccf0df",
+    "research-tests/O6-L2R31-SOURCE-RECEIPTS.json": "d181e0b53d8c93da6e0f51f6afdcde84ca533aebf72e01e1686dcd469298ad70",
+    "research-tests/O6-L2R31-TIER2-STATUS.md": "96a4e3c095b73b54996ea1cf9c52f3b493aaf922b7e1444791443b1ebd85e843",
+    "research-tests/O6-L2R31-VERIFICATION.json": "9001e3ce679b955c79886e7d9da82585b5838b834f6f0c682db42177fa713b72"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R31-FINAL-SUMMARY.json": 4347,
+    "research-tests/O6-L2R31-FULL-DISPOSITION.json": 5974547,
+    "research-tests/O6-L2R31-FULL-PLAN.json": 9497547,
+    "research-tests/O6-L2R31-GRIND-SHIFT-AUDIT.md": 9740,
+    "research-tests/O6-L2R31-PER-MODULE-COSTS.tsv": 275476,
+    "research-tests/O6-L2R31-RAW-EVIDENCE-MANIFEST.json": 949823,
+    "research-tests/O6-L2R31-RAW-EVIDENCE.tar.gz": 42181446,
+    "research-tests/O6-L2R31-SOURCE-RECEIPTS.json": 25907,
+    "research-tests/O6-L2R31-TIER2-STATUS.md": 3890,
+    "research-tests/O6-L2R31-VERIFICATION.json": 31056
+  },
+  "selfPath": "research-tests/O6-L2R31-FINAL-GATE.json",
+  "workerMechanicalVerification": "9001e3ce679b955c79886e7d9da82585b5838b834f6f0c682db42177fa713b72",
+  "houseMechanicalVerification": "Supervisor independent mechanical FULL gate and verbatim ruling above; no new exact auxiliary negation.",
+  "regularReview": {
+    "id": "270ee167",
+    "source": "fe08647d0b7db21b47fe376aeefc46fa821435ca",
+    "disposition": "ACCEPT",
+    "findings": [],
+    "authority": "Supervisor relay of independent regular read-only review",
+    "utc": "2026-12-08T16:55:49.379758+00:00",
+    "scope": "Actual exact cut fiber and placed/forced terminal group on the same returned tape; per-member zero only. Quiet-prefix excludes ALL prior ORemove, even unrelated/keyless; neither R30 two-child A-last nor three-child branch meets that restrictive ancillary whole-phase hypothesis on its full tape; zero-sibling case can if its entire earlier tape is clean. No third licensed yield, general whole-input placement, arbitrary registration, or confluence."
+  },
+  "nativeInvocations": {
+    "fullReceipts": 641,
+    "unreceiptedRejectedStarts": [],
+    "actualNativeStarts": 641,
+    "sourceBindings": 43,
+    "receiptedRejects": 8,
+    "cacheRefreshes": 1
+  },
+  "reviewQualifications": [
+    "Exact fiber, old PlacedBundle and production coverage refer to the actual A-last owned tape; no independent normalization cast.",
+    "Generic structural phases cover the whole nonempty terminal suffix, not arbitrary earlier forced roots.",
+    "The additional whole phase family excludes ALL prior ORemove, even unrelated/keyless; neither R30 two-child A-last nor raw three-child tape satisfies it.",
+    "Exact target and rootDistance=0 are per suffix member, not the whole totalDistance.",
+    "No third licensed yield, arbitrary registration, general whole-input/production placement, confluence, or Theorem 73."
+  ],
+  "summary": {
+    "utc": "2026-12-08T20:01:00.916814+00:00",
+    "sourceHead": "fe08647d0b7db21b47fe376aeefc46fa821435ca",
+    "upstreamAtProposal": "f3a352ad2e2ca1c596fffd491cb5049fedf8d427",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R31-Sources/DGamma/L2R31CausalAnchor.idr",
+      "research-tests/O6-L2R31-Sources/DGamma/L2R31EpisodePhases.idr",
+      "research-tests/O6-L2R31-Sources/DGamma/L2R31EpisodePlacement.idr",
+      "research-tests/O6-L2R31-Sources/DGamma/L2R31EpisodeScan.idr",
+      "research-tests/O6-L2R31-Sources/DGamma/L2R31QuietPrefix.idr",
+      "research-tests/O6-L2R31-Sources/DGamma/L2R31ScheduledPlacement.idr",
+      "research-tests/O6-L2R31-Sources/DGamma/L2R31TerminalCatalog.idr",
+      "research-tests/O6-L2R31-Sources/DGamma/L2R31TerminalMeasure.idr"
+    ],
+    "proofAccepted": 43,
+    "proofRejected": 8,
+    "cacheRefreshes": 1,
+    "nativeChecks": 641,
+    "archiveSHA256": "29b035e0a225e1c471f66df2a1842c1d0c7d75af6510a5c3c1e2578b62ccf0df",
+    "archiveMembers": 6173,
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    },
+    "regularIndependentReview": {
+      "id": "270ee167",
+      "source": "fe08647d0b7db21b47fe376aeefc46fa821435ca",
+      "disposition": "ACCEPT",
+      "findings": [],
+      "authority": "Supervisor relay of independent regular read-only review",
+      "utc": "2026-12-08T16:55:49.379758+00:00",
+      "scope": "Actual exact cut fiber and placed/forced terminal group on the same returned tape; per-member zero only. Quiet-prefix excludes ALL prior ORemove, even unrelated/keyless; neither R30 two-child A-last nor three-child branch meets that restrictive ancillary whole-phase hypothesis on its full tape; zero-sibling case can if its entire earlier tape is clean. No third licensed yield, general whole-input placement, arbitrary registration, or confluence."
+    },
+    "inheritedBaselineUsableTTCs": 748,
+    "inheritedR28FullPins": 717,
+    "inheritedR29ClosurePins": 16,
+    "inheritedR30ClosurePins": 15,
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "inventory": 947,
+    "edges": 11393,
+    "changedClosure": 8,
+    "validationCounts": {
+      "seeded production (package verified; not individually re-elaborated)": 207,
+      "fresh own positive PASS": 549,
+      "fresh own BROKEN": 3,
+      "fresh expected-negative contract PASS": 36,
+      "retired source; execute neither moved file nor old TTC": 1,
+      "blocked by untrusted/missing import": 139,
+      "legacy not applicable; standing gate": 11,
+      "pre-existing R137 BROKEN (record only; standing gate)": 1
+    },
+    "unvisitedOrCutoff": 0,
+    "newFreshBroken": [],
+    "newlyBlocked": [],
+    "policyRejects": [],
+    "historicalBrokenReproduced": [
+      "research-tests/DGamma/R18ExternalOrderProducerPositive.idr",
+      "research/DGamma/CP5O19OriginalBlockClassSpike.idr",
+      "research/DGamma/CP5O20RightOpeningTransportSpike.idr"
+    ],
+    "retiredRoot": "research-tests/DGamma/R172O17OpenParentRootReuseCandidate.idr",
+    "retiredDescendantCount": 34,
+    "exactWarningCheckedInvocations": [
+      "D349",
+      "D351",
+      "D372",
+      "D385",
+      "D540",
+      "D541",
+      "D700",
+      "D703",
+      "D710",
+      "D714",
+      "D739"
+    ],
+    "planSHA256": "8760a1c6d5b75d36b3819ca813029e3b626ada847c61f83a9fdf526cb56254a6",
+    "dispositionSHA256": "1cb02e2fea5a5bfe4cb2c549d0ee3a1c5d96d8489265659af7afc7531fc24a28",
+    "stopReason": null
+  },
+  "scope": "one exact docs/evidence-only seal, no push/fetch/merge"
+}

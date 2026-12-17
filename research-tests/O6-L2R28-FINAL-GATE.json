@@ -1,0 +1,157 @@
+{
+  "shift": "L2R28",
+  "utc": "2026-12-08T14:33:09.226546+00:00",
+  "acceptedDisposition": "CHECKED-PARTIAL",
+  "sourceHead": "adb1cc680bf6258c4932ba589d85a810d3d0f3b3",
+  "upstreamAtSeal": "f6e59b5cca26f544994895ff3a3b5202fb496a7e",
+  "authorityVerbatim": "L2R28 FINAL ACCEPT CHECKED-PARTIAL source adb1cc68. House verified all 908 paths/10,776 edges + import chronology, 510 own positive, 36 exact negative, 3 same BROKEN/139 blocked, separate 207 seeds, no cutoff. D341 50,094,256 KiB below 52 GiB. 41 Git bindings/21 exact reverts/2 V, all 614 native and 5,433 archive hashes; protected/census unchanged. Authorize ONE guarded docs/evidence-only seal of exactly ten proposed O6-L2R28-* files under SHA b03b5383e61caeffa21d423acccfad2d9b015c93e1e3d14b34e8ecb4a305a852 and their pinned sizes + ONE separate new research-tests/O6-L2R28-FINAL-GATE.json authority receipt. Explicitly retain S/A genuine phased/placed alternative via internal scheduling, Z two real old hops to zero lacking Root5 phase only there; arbitrary old terminal-phase result OPEN, no refutation of paper or theorem. No more source/compile/shared or older edits/merge/fetch/push. Return SHA and stand down.",
+  "houseMechanicalVerification": "afa81775491235a6b2ffc333bda32a29a8229c38b20115fb7fdd1c29fe916bf5",
+  "specialOldAuxiliaryReview": "not applicable: no fresh exact old-auxiliary negative",
+  "regularReview": "not due after R27",
+  "reviewQualifications": [
+    "S/A genuine phased/placed alternative via changed internal scheduling with actual frozen external orchestration and pointwise endpoint lookup agreement",
+    "Z reaches zero via two real old admitted moves and rules out Root5 structural phase on that reached output word, not all native strategies",
+    "Original arbitrary terminal-phase result remains open, no paper, production, Cordis or confluence theorem claim"
+  ],
+  "proposalSHA256": "b03b5383e61caeffa21d423acccfad2d9b015c93e1e3d14b34e8ecb4a305a852",
+  "approvedPathsAndSHA256": {
+    "research-tests/O6-L2R28-FINAL-SUMMARY.json": "7cc3708da14d3e79a61755fdeba41ecbcf4a067304888c5dc12d7901d4f46210",
+    "research-tests/O6-L2R28-FULL-DISPOSITION.json": "a3bcd1b4c860df1b050ca26df19759de97dcecc350a1511976fb436eed9d0562",
+    "research-tests/O6-L2R28-FULL-PLAN.json": "ca77aa72f34b4589c5d8b9e7a7e478748f49079bfb383fc4f7c280a90abbe308",
+    "research-tests/O6-L2R28-GRIND-SHIFT-AUDIT.md": "4cefb1df4381aff87ac1df5be112e10f81812292793bbbde0b5b35f069d0db17",
+    "research-tests/O6-L2R28-PER-MODULE-COSTS.tsv": "de3bd97c4e378d778eb9a492ce8d96589f0004fd6002b26ac14c87e3d5b7d5b4",
+    "research-tests/O6-L2R28-RAW-EVIDENCE-MANIFEST.json": "d350668e2cad2ad631216a7618c7dd65f8ca90c622bb9d5bc634898997671e5d",
+    "research-tests/O6-L2R28-RAW-EVIDENCE.tar.gz": "eca1518309153e7720c9dbfad411af9933f47d537a6bf02c62e22c3e4436e321",
+    "research-tests/O6-L2R28-SOURCE-RECEIPTS.json": "e839fa19a005a1e61b409279e8041a86936d68bb9ac8dcefeb5105de9cab35c2",
+    "research-tests/O6-L2R28-TIER2-STATUS.md": "a856d51ac5dd0b02a1e1ab602db137bf1294c97d1a536d9d93e8c1f3a959f24e",
+    "research-tests/O6-L2R28-VERIFICATION.json": "113a8d13abd99f0e27da44d1ea956178ba8839f589f024f4354deeeb83c6f40a"
+  },
+  "approvedSizes": {
+    "research-tests/O6-L2R28-FINAL-SUMMARY.json": 3814,
+    "research-tests/O6-L2R28-FULL-DISPOSITION.json": 5317772,
+    "research-tests/O6-L2R28-FULL-PLAN.json": 8836951,
+    "research-tests/O6-L2R28-GRIND-SHIFT-AUDIT.md": 13660,
+    "research-tests/O6-L2R28-PER-MODULE-COSTS.tsv": 262660,
+    "research-tests/O6-L2R28-RAW-EVIDENCE-MANIFEST.json": 832357,
+    "research-tests/O6-L2R28-RAW-EVIDENCE.tar.gz": 37616433,
+    "research-tests/O6-L2R28-SOURCE-RECEIPTS.json": 32276,
+    "research-tests/O6-L2R28-TIER2-STATUS.md": 3715,
+    "research-tests/O6-L2R28-VERIFICATION.json": 28787
+  },
+  "selfPath": "research-tests/O6-L2R28-FINAL-GATE.json",
+  "summary": {
+    "utc": "2026-12-08T14:31:18.713038+00:00",
+    "sourceHead": "adb1cc680bf6258c4932ba589d85a810d3d0f3b3",
+    "upstreamAtProposal": "f6e59b5cca26f544994895ff3a3b5202fb496a7e",
+    "proposedDisposition": "CHECKED-PARTIAL",
+    "changedActiveSources": [
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28BlockedInsert.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28ExactWords.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalLicense.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalObservations.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalPhases.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28InternalSchedules.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28IntervalObstruction.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28IterationLength.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28MoveInventory.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28Placement.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28RawSecondHop.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28ReleaseEpisode.idr",
+      "research-tests/O6-L2R28-Sources/DGamma/L2R28SecondIteration.idr"
+    ],
+    "proofAccepted": 41,
+    "proofRejected": 21,
+    "cacheRefreshes": 2,
+    "nativeChecks": 614,
+    "archiveSHA256": "eca1518309153e7720c9dbfad411af9933f47d537a6bf02c62e22c3e4436e321",
+    "archiveMembers": 5433,
+    "census": [
+      1,
+      2,
+      0,
+      0,
+      0,
+      1,
+      0
+    ],
+    "protected": {
+      "productionBase": "452420c73c59a6af2d204cafa6e722b3a0fff995",
+      "CP3Blob": "eeaa70aa4414648bb2a1173d58244267997d16d7",
+      "CP3ChecksSHA256": "4f6fee4bd1d937a7836d7ce61ed7c91e782f6ed82b3766a7164b7f4316659fab",
+      "sevenCensus": [
+        1,
+        2,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "namedHoles": {
+        "CanonicalSort": [
+          "?sortClosingFreeTraceSpike_rhs"
+        ],
+        "CrossTrace": [
+          "?selectOperationalCanonicalPermutationSpike_rhs",
+          "?canonicalSchedulesConvergeSpike_rhs"
+        ],
+        "DeletionChain": [],
+        "LocalDiamond": [],
+        "RankObservation": [],
+        "RenamingComposition": [
+          "?replayedCanonicalToOriginalEndpointSpike_rhs"
+        ],
+        "WorkMeasure": []
+      },
+      "CP4SupportSolution": {
+        "path": "build/ttc/2025081600/DGamma/CP4SupportSolution.ttc",
+        "bytes": 2122510,
+        "mtimeNs": 1788997534000000000,
+        "sha": "0572d487cd7d341c091a94b5fa1d6d6685eade50c2b618f38ffc19fca7dce340"
+      }
+    },
+    "productionSeeded": 207,
+    "productionBuilding": 0,
+    "inventory": 908,
+    "edges": 10776,
+    "changedClosure": 13,
+    "validationCounts": {
+      "seeded production (package verified; not individually re-elaborated)": 207,
+      "fresh own positive PASS": 510,
+      "fresh own BROKEN": 3,
+      "fresh expected-negative contract PASS": 36,
+      "retired source; execute neither moved file nor old TTC": 1,
+      "blocked by untrusted/missing import": 139,
+      "legacy not applicable; standing gate": 11,
+      "pre-existing R137 BROKEN (record only; standing gate)": 1
+    },
+    "unvisitedOrCutoff": 0,
+    "newFreshBroken": [],
+    "newlyBlocked": [],
+    "policyRejects": [],
+    "historicalBrokenReproduced": [
+      "research-tests/DGamma/R18ExternalOrderProducerPositive.idr",
+      "research/DGamma/CP5O19OriginalBlockClassSpike.idr",
+      "research/DGamma/CP5O20RightOpeningTransportSpike.idr"
+    ],
+    "retiredRoot": "research-tests/DGamma/R172O17OpenParentRootReuseCandidate.idr",
+    "retiredDescendantCount": 34,
+    "exactWarningCheckedInvocations": [
+      "D341",
+      "D345",
+      "D393",
+      "D406",
+      "D509",
+      "D510",
+      "D661",
+      "D672",
+      "D674",
+      "D681",
+      "D690"
+    ],
+    "planSHA256": "ca77aa72f34b4589c5d8b9e7a7e478748f49079bfb383fc4f7c280a90abbe308",
+    "dispositionSHA256": "a3bcd1b4c860df1b050ca26df19759de97dcecc350a1511976fb436eed9d0562",
+    "stopReason": null
+  },
+  "scope": "one exact docs/evidence-only seal, no push"
+}

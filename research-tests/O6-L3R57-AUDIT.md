@@ -1,0 +1,15 @@
+# L3R57 — exchange actual forward maps at surviving captures (CHECKED-PARTIAL)
+
+**Basis.** L3R56 ACCEPT CHECKED-PARTIAL 2026-12-16 04:32:10 UTC: source `39b298584170a2ded58ea12ed59d66018b3d57d9`, published and remote-verified seal `33ce4490bd476184a0590e7fb541fe03b50231f8`, D26/26 and separate quiet seeded package/207. L3R57 entry 04:33:05 UTC; checkpoint 08:18:05 UTC, deadline 08:33:05 UTC; assigned scope finished early. R56 independent ACCEPT with no P1/P2 (`l3r56-review.md` `ec289e3c091c99a6ea5a35ae49bf63cc0bc332cdddb6aefd35869c7b0ff2c6cf`); no P2 to pay. House spot due for this source.
+
+**Source.** `78c5425b314bcec5524a78c4fa6902c5cb17c871`, tree `e56e9cfb04aeb6ac0a0edc6ce7e7eb836cbb65fa`; 15 new `research/DGamma/CP5L3R57*.idr` modules, 783 lines, 4/2/9 guarded binds in A/B/C. No earlier path modified.
+
+| Unit | Checked result | Exact scope |
+|---|---|---|
+| A | `l3r57IteratorForwardRelated` | Exact Eq. 54 forward generator respects effect-state bridges, including missing resolution, callback failure and related installed success images. Uses the same resolver and normalized callback input, not inverse stability. |
+| B | `l3r57ExchangeActual`, `l3r57ExchangePath` | `generatedMonoidsCommute` exchanges with the same actual foreign occurrence at a freshly defined application and related far corner. Structural recursion exchanges from path end back to source across every R56 bridge/hop. No fresh checked LTS transition. Generic equality-to-Sigma composition inversion B01 is exhausted; B02 is a distinct approved relational consumer. |
+| C | `l3r57ExchangeAtYield`, `l3r57ExchangeSpanYield`, `l3r57MatchedFirstForward` | The literal native forward image frames to the actual post-yield cut. A supplied isolated-to-anchor path extends across the real R51 intervening segment at any offset. For the actual R48 matched offset-zero captures, produce both defined isolated runs, each with its separate physical post path; the two isolated ambients and ordered own entries agree at their respective actor coordinates. |
+
+**Limits.** No new input premise, host, third class, R53 law, paper erratum or production authority. C09 does not equate any distinct physical ambient or whole state. Later paired positions, full stored accumulator, endpoint/replay agreement, reduced schedule and Theorem 73 closure remain open. R37 C02, R31's A9-conditioned chosen direction, and O21 provenance remain separate; O17 untouched. RAW `RESIDUAL.md` gives the operational lead.
+
+**Validation.** 23 proof starts, 15 guarded binds, 8 uncredited diagnostics (three exhausted B01; one each in B02, C02, C05, C07, C08); no dependency rebuild or refresh. D15/15 exact changed-plus-transitive-dependent closure, all proof pins rechecked after D, plus a separate quiet seeded package/207 with the same seed SHA pins as L3R56. No FULL. Production `452420c73c59a6af2d204cafa6e722b3a0fff995`, R205 six hashes/three spans/four verbatim hole declarations and census `[1,2,0,0,0,1,0]` unchanged. Source gate clean.

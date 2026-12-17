@@ -1,0 +1,1 @@
+R212 verification PASS: 85 native records, 61 proof bindings, 955 archive members, 582 source paths / 5872 direct imports, closure 9, 207 production seeds, four unchanged frozen holes.

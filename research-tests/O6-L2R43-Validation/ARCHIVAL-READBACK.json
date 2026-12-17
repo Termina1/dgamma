@@ -1,0 +1,26 @@
+{
+  "terminalProposal": "723061fb73758ed6e58bb743aabb7a38a36824c780e1f112044c913ae211f1c1",
+  "portableIndexSHA256": "88b288211057ad83dccf706622c9bb2049a068639c62086281c8a2fef2664386",
+  "outsideExactFilesReconstructible": 130,
+  "streamsVerified": 42,
+  "newSupplement": {
+    "path": "FRONT-SUPPLEMENT.tar.gz",
+    "manifest": "FRONT-SUPPLEMENT-MANIFEST.json",
+    "archiveSHA256": "eb9b11f3e08cabc3fd84441ed8a1d4a35c39e490d8542c2d7cd1b54e87aa57f8",
+    "manifestSHA256": "84ee34ab66e18dfe810c3c316fcd95cfab33b4ee202d91778994860c18446d77",
+    "bytes": 1271535,
+    "members": 46,
+    "aliases": 45
+  },
+  "physicalLocationsByKind": {
+    "exact Git blob in proposed seal": 40,
+    "existing sealed Git object": 6,
+    "member of exact retained raw Git stream": 39,
+    "member of exact Git supplement": 45
+  },
+  "outsideBytes": 274654622,
+  "proposedFileCount": 43,
+  "proposedTotalBytes": 69798159,
+  "largestBlobBytes": 22689923,
+  "unchangedSourceAndIndex": true
+}

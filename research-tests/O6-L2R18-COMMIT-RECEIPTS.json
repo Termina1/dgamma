@@ -1,0 +1,1722 @@
+{
+  "sourceReceipts": [
+    {
+      "diffSHA256": "498d9ac2e0074bbf8a59834e2201e338cb338199f2d09774803eaf1a1b8d6532",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "4fbda18de2e46095611a6977018be7a5603c5c43c0a8c1ebe78d9dc2576d1c4d"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H2",
+      "attempt": "1",
+      "invocation": "H2-1",
+      "sourceAttempt": "H2-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "4fbda18de2e46095611a6977018be7a5603c5c43c0a8c1ebe78d9dc2576d1c4d",
+      "resultingCommitHash": "366d56325d26b9d4bc87586991a1d3b3cf7ec792",
+      "timestampUTC": "2026-12-07T15:44:39.492789+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "22747cddcbc75b71743a6a67e1a49ac52d09e688fca7d8c2fcbc9fa3111b1d48",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "f7f56785b98f81ae16aad02da7a96b24c9bff073da74df41ce1c9fd9a106f88f"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H3",
+      "attempt": "1",
+      "invocation": "H3-1",
+      "sourceAttempt": "H3-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "f7f56785b98f81ae16aad02da7a96b24c9bff073da74df41ce1c9fd9a106f88f",
+      "resultingCommitHash": "425efdbcd2d78a04022f9ee80ee3ba9883200ec5",
+      "timestampUTC": "2026-12-07T15:44:55.620424+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "eadcee95e136a2d30332d7c12e58e52401abc1a00f26e15b6e3e130f47e78da4",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "62fbdc849ea3a60b64c53f5b7d286f0e9139766c324ac6a4b3fd9c8fabbd15c5"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H4",
+      "attempt": "1",
+      "invocation": "H4-1",
+      "sourceAttempt": "H4-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "62fbdc849ea3a60b64c53f5b7d286f0e9139766c324ac6a4b3fd9c8fabbd15c5",
+      "resultingCommitHash": "e8011fa8cf257f4be53cad7271a575a8197a780d",
+      "timestampUTC": "2026-12-07T15:45:06.701801+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "8d0f305db3cbd912fc38ca0273e11f58e209f4c4ef0fd53b62fda80bd30114ea",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "c548670988fe5e5180c9381fde105a4e667ae817297d4e1a2cd41859e497bab7"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H5",
+      "attempt": "1",
+      "invocation": "H5-1",
+      "sourceAttempt": "H5-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "c548670988fe5e5180c9381fde105a4e667ae817297d4e1a2cd41859e497bab7",
+      "resultingCommitHash": "7e4a1b24c94a92417c970fbad3f85c96bc514a42",
+      "timestampUTC": "2026-12-07T15:45:19.477472+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "857b09b878d8ee15b125aa9a6fb6f36d3187f2ce2bc6cc799e9a96011dd72283",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "ff0d3a16206691d48d8210a3b6940bd9087fb7bd40b1fb656732dd74e938d8b1"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H6",
+      "attempt": "1",
+      "invocation": "H6-1",
+      "sourceAttempt": "H6-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "ff0d3a16206691d48d8210a3b6940bd9087fb7bd40b1fb656732dd74e938d8b1",
+      "resultingCommitHash": "673e42539884100485487b08952d2e0380f18fc7",
+      "timestampUTC": "2026-12-07T15:45:33.774429+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "6ac563485c674519eb06bd0ed942903a5e466cd14b92596250bce9a2cc687851",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "d2a4cf7cd1956c2b4d4152a152e24641bbbf6a8ea4f7ea725859e4e8eabf96d8"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H7",
+      "attempt": "1",
+      "invocation": "H7-1",
+      "sourceAttempt": "H7-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "d2a4cf7cd1956c2b4d4152a152e24641bbbf6a8ea4f7ea725859e4e8eabf96d8",
+      "resultingCommitHash": "e43c821c86c70280c466934a044ca5b2da09c69b",
+      "timestampUTC": "2026-12-07T15:45:56.485911+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "cd959fcbcaf354deb6c1d44525b6299c7d47380663fa44011fb70229d8e997ea",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "28e49577017670292f7ac3e7a40954528046fcc0af3acb04176fc859dd6733e8"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H8",
+      "attempt": "1",
+      "invocation": "H8-1",
+      "sourceAttempt": "H8-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "28e49577017670292f7ac3e7a40954528046fcc0af3acb04176fc859dd6733e8",
+      "resultingCommitHash": "557b0723ecc9f244b38939efca49dda65be2b8e1",
+      "timestampUTC": "2026-12-07T15:46:14.638861+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "29fe1b1109aafdba084e1a209e6b49130845529843c9924c9aa57cfedda342f8",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "38518df63dcf4f8e61463ff785375cba6742d2df9cf1b71b25a98272f34b973c"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H9",
+      "attempt": "1",
+      "invocation": "H9-1",
+      "sourceAttempt": "H9-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "38518df63dcf4f8e61463ff785375cba6742d2df9cf1b71b25a98272f34b973c",
+      "resultingCommitHash": "f367f4a6262f2946603cc91ee048878a56bad240",
+      "timestampUTC": "2026-12-07T15:46:41.806002+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "6a033cbf24a1e3411394f054f89dc2f51e0eb98304e00e6d35e9e5894a23862e",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "cf5047b9bb80fc1e15956d6b433d81f5f073f3dd76d6e255866d59eb8f68988e"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H10",
+      "attempt": "1",
+      "invocation": "H10-1",
+      "sourceAttempt": "H10-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "cf5047b9bb80fc1e15956d6b433d81f5f073f3dd76d6e255866d59eb8f68988e",
+      "resultingCommitHash": "82e972e45a76038bdcc71052593cc7fbeae7e4cf",
+      "timestampUTC": "2026-12-07T15:47:05.346037+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "b118d8f5b63f7ba721f2e96be83462eb327d28cf348b1a76bd340cd8be65f898",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18HistoryCut.idr": "5e2bb6a39c7d815de32f1fe3c9cfcfe709a35b279a38f988b78b673fc8c039db"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H11",
+      "attempt": "1",
+      "invocation": "H11-1",
+      "sourceAttempt": "H11-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "5e2bb6a39c7d815de32f1fe3c9cfcfe709a35b279a38f988b78b673fc8c039db",
+      "resultingCommitHash": "8bc5657b93466468ae626e3db41c712ba94dd182",
+      "timestampUTC": "2026-12-07T15:47:23.893301+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "31438e402d4dd4ee88ec284f29d8ed1d4bd9ffa699e1fd7c4fe51e5ba95d1e3c",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr": "321009afd24cd29614a3a4394f49bac53b18cb0e0d4cdd85b71aa0aef887fe54"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H12",
+      "attempt": "1",
+      "invocation": "H12-1",
+      "sourceAttempt": "H12-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "321009afd24cd29614a3a4394f49bac53b18cb0e0d4cdd85b71aa0aef887fe54",
+      "resultingCommitHash": "bea0d2bba8d5c529a2cd216a58c9369498c7d9ff",
+      "timestampUTC": "2026-12-07T15:47:42.852301+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "488ade168e69e0aa3c677de4faadb80acd1a5a73ce1603e56e561f4e504e157b",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr": "b71b9417e8639f98f19cd14decb0b489470f017f633e970ef694d2408d08ac04"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H13",
+      "attempt": "1",
+      "invocation": "H13-1",
+      "sourceAttempt": "H13-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "b71b9417e8639f98f19cd14decb0b489470f017f633e970ef694d2408d08ac04",
+      "resultingCommitHash": "7ae4d28f49a42083477e460ac7c62376878b99e4",
+      "timestampUTC": "2026-12-07T15:47:58.432068+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "cca1c2ea01a84810f49badcaeb546d40adea1df6f22a967537d723e766ff20e5",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr": "5a371dd9263d97a3b8a12667156b326ad6f75cbe8839abe9ea9fb24fe73a3d01"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H14",
+      "attempt": "2",
+      "invocation": "H14-2",
+      "sourceAttempt": "H14-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "5a371dd9263d97a3b8a12667156b326ad6f75cbe8839abe9ea9fb24fe73a3d01",
+      "resultingCommitHash": "bea338fa9322c2a2a8b9effd7154e6d3479a5ff4",
+      "timestampUTC": "2026-12-07T15:48:55.990016+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "e124bf3a86c45e5ca29bcb4c260973702cb99573337be167dd564bf577f55b79",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr": "73cd23b6141b9e4e917c837c928f45a0af4a2981dea4ea63e79bfa13289bf50f"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H15",
+      "attempt": "1",
+      "invocation": "H15-1",
+      "sourceAttempt": "H15-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "73cd23b6141b9e4e917c837c928f45a0af4a2981dea4ea63e79bfa13289bf50f",
+      "resultingCommitHash": "12c8f30a30926950fdc9fc1d751575e7bcae1b82",
+      "timestampUTC": "2026-12-07T15:49:17.729556+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "33bc83ee1f342a5e1ac404fab91400528e0caf6b0ddac111556d7e7b850b1a0c",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ReleaseInterval.idr": "a7e9fea9bfa9ca4778bef40f486003c21929bbc3fa128116462ba9f09916a5d7"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "H16",
+      "attempt": "1",
+      "invocation": "H16-1",
+      "sourceAttempt": "H16-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "a7e9fea9bfa9ca4778bef40f486003c21929bbc3fa128116462ba9f09916a5d7",
+      "resultingCommitHash": "c72b825d3d094ee5b365b4a6d8bb750b1edca97c",
+      "timestampUTC": "2026-12-07T15:49:48.977765+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "ededd8c956ef4efa3ea91cbf4dea5120cb17b340bd93642511e5a3ebe6f79126",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr": "105d8730f1d1b386fc00acd0fbb0e435928feca676648693fb33723db51cb0a4"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "G1",
+      "attempt": "1",
+      "invocation": "G1-1",
+      "sourceAttempt": "G1-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "105d8730f1d1b386fc00acd0fbb0e435928feca676648693fb33723db51cb0a4",
+      "resultingCommitHash": "8739c539bf8a3ef4bfb49c6486594522978b193e",
+      "timestampUTC": "2026-12-07T15:51:03.885976+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "f6511384373807e37815698f8ceaa1f1907b5f67af3ab00b3086d056ddf9c256",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr": "e190dcfbbb5bd4190c11cb31967fcacf692518fda8fc4d74e72c92e2588bfaf6"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "G2",
+      "attempt": "1",
+      "invocation": "G2-1",
+      "sourceAttempt": "G2-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "e190dcfbbb5bd4190c11cb31967fcacf692518fda8fc4d74e72c92e2588bfaf6",
+      "resultingCommitHash": "df5a1918035768c9db7c075d4d25e2578d66a2f8",
+      "timestampUTC": "2026-12-07T15:51:28.735633+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "1dd7f08881c9bfb781b1545e3f28269bcfc06d16472cd7d90653378548649df9",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr": "b26ce35ae2739ce254697c42e5d71b27b318d06a3d0e2d82b09abab83c0a76b3"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "G3",
+      "attempt": "1",
+      "invocation": "G3-1",
+      "sourceAttempt": "G3-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "b26ce35ae2739ce254697c42e5d71b27b318d06a3d0e2d82b09abab83c0a76b3",
+      "resultingCommitHash": "2af6001fc4e91978bde048c19e755570ab657132",
+      "timestampUTC": "2026-12-07T15:51:46.743405+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "582ad825cf5935560c8662862c76641172ce9f9c6c83d4594a0ed7d67d65f38b",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr": "cd3d32a45ebfedfcd7973601635bb6c33fc03eff9b5f059a68ff74e319882336"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "G4",
+      "attempt": "1",
+      "invocation": "G4-1",
+      "sourceAttempt": "G4-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "cd3d32a45ebfedfcd7973601635bb6c33fc03eff9b5f059a68ff74e319882336",
+      "resultingCommitHash": "1d5f9697437ae46784588d9ead65028c94a3427a",
+      "timestampUTC": "2026-12-07T15:52:23.161605+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "d2b87b670d719e80ced2f120f01841e88b469b70f234b13a015747c46e45593b",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr": "0f7037d041b96786e47f0c6d5b4b17feda763d477fcf3d75f56902ebf197f881"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "G5",
+      "attempt": "1",
+      "invocation": "G5-1",
+      "sourceAttempt": "G5-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "0f7037d041b96786e47f0c6d5b4b17feda763d477fcf3d75f56902ebf197f881",
+      "resultingCommitHash": "e2d88d7f333ba948cc3725c8f66c064fb8fd9128",
+      "timestampUTC": "2026-12-07T15:52:34.930119+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "51a60dd1cff5c36cede1911c6f6815805c8fa7284a50102c4beb71c40153c5bb",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ForcedPhases.idr": "943130623c626d5fff652b0c861c2036c666cd7c3d6fc7ae83f8146744aac482"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "G6",
+      "attempt": "1",
+      "invocation": "G6-1",
+      "sourceAttempt": "G6-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "943130623c626d5fff652b0c861c2036c666cd7c3d6fc7ae83f8146744aac482",
+      "resultingCommitHash": "508953831e53d2f0ad341ad6f2e01252a2d1f99b",
+      "timestampUTC": "2026-12-07T15:53:06.612135+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "f05994c24407f5dd3167cf393023c52c026a36aca104f662234faa1d3a411cc1",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ProducedFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ProducedFixtures.idr": "5504ce2fba829e6afa36431f790c17d3908b732b258fe5aaf599195911e8825c"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "G7",
+      "attempt": "3",
+      "invocation": "G7-3",
+      "sourceAttempt": "G7-3",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "5504ce2fba829e6afa36431f790c17d3908b732b258fe5aaf599195911e8825c",
+      "resultingCommitHash": "557020d956b639413fe429782d49b541c695db0d",
+      "timestampUTC": "2026-12-07T15:54:35.062283+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "6df88045a20ff638038a51b33064e5a4ba02b6ba1836a4703c524856b2c7bfe2",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ProducedFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18ProducedFixtures.idr": "48e46b3d271a4a036fc0964e10984a3aef29c4d5d75612f3e06604e3178a3f1c"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "G8",
+      "attempt": "1",
+      "invocation": "G8-1",
+      "sourceAttempt": "G8-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "48e46b3d271a4a036fc0964e10984a3aef29c4d5d75612f3e06604e3178a3f1c",
+      "resultingCommitHash": "fae4ecb93050dedb40da26db8660011551d952d4",
+      "timestampUTC": "2026-12-07T15:55:07.543066+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "033109588be628d79977183729039fce8b7ae5f2ed994980467ad9b6025db847",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr": "dbb267573c32ca77e36dc4b01415bf59d423a931c5767c1bc8b1d9db8322b189"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M1",
+      "attempt": "1",
+      "invocation": "M1-1",
+      "sourceAttempt": "M1-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "dbb267573c32ca77e36dc4b01415bf59d423a931c5767c1bc8b1d9db8322b189",
+      "resultingCommitHash": "94c2ff6604f8ba24c3f8ef9d1d0fe312938e1233",
+      "timestampUTC": "2026-12-07T15:55:58.747683+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "589f42e0b7a9c669b7c48df31e23cf16de398b6e1deb44f8c51d18cac2b319f6",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr": "852484dbae6bc02d3b326d562bf2d1c6fba00c17ca2fb6b3b1356c90b69baca3"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M2",
+      "attempt": "1",
+      "invocation": "M2-1",
+      "sourceAttempt": "M2-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "852484dbae6bc02d3b326d562bf2d1c6fba00c17ca2fb6b3b1356c90b69baca3",
+      "resultingCommitHash": "cf73721da409bba8489f6f995b4e242f03993b19",
+      "timestampUTC": "2026-12-07T15:56:35.993036+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "9c5c3eb0adbb65abbf6fb76ad8f013ea437c4f8a68cb135628976d4b59db79df",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr": "24df0ed8df3924b87fddac14c0e84e83420a18cd2a5708dd3f3f85f78474a06b"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M3",
+      "attempt": "1",
+      "invocation": "M3-1",
+      "sourceAttempt": "M3-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "24df0ed8df3924b87fddac14c0e84e83420a18cd2a5708dd3f3f85f78474a06b",
+      "resultingCommitHash": "756788854a316a324fddce70c92ad35badf3a726",
+      "timestampUTC": "2026-12-07T15:56:59.091799+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "7c58e820f847851c96f8c07ae6c15942246fe577918cd91aee8d7e4bd2d295e1",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18NativePassage.idr": "ba97ad5ef556a317cf7a786a5edf40c74a24554877b60e2dfd98f3960c80acf5"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M4",
+      "attempt": "1",
+      "invocation": "M4-1",
+      "sourceAttempt": "M4-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "ba97ad5ef556a317cf7a786a5edf40c74a24554877b60e2dfd98f3960c80acf5",
+      "resultingCommitHash": "b2e41b2e47faa07c431b29417e69a90282f3527b",
+      "timestampUTC": "2026-12-07T15:57:29.469667+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "323adc5afe99375859ca7bc186d204d54b759d0cce2aeba19b1cc04f7847b057",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr": "67576c92364fb964868209405b90763d72b748723f1b67ca224d79f3edc34c07"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M5",
+      "attempt": "1",
+      "invocation": "M5-1",
+      "sourceAttempt": "M5-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "67576c92364fb964868209405b90763d72b748723f1b67ca224d79f3edc34c07",
+      "resultingCommitHash": "66f16fb4a89969247961f0decadc73737a227cb9",
+      "timestampUTC": "2026-12-07T15:58:02.117065+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "c5846bd473f236b74d3ff2ac7da2be315e2df12584ad93358f62ebc06d98693f",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr": "bbd181fb65500948a0726547868d4ebfacf99a694642c603a36f04787c00452a"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M6",
+      "attempt": "1",
+      "invocation": "M6-1",
+      "sourceAttempt": "M6-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "bbd181fb65500948a0726547868d4ebfacf99a694642c603a36f04787c00452a",
+      "resultingCommitHash": "a1a68b80087702c90bbd351b7f2ed43a337d277b",
+      "timestampUTC": "2026-12-07T15:59:35.915881+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "7195f4b8fe1f2b2fcd0ac68f19f8ff595713db58e1ab32ab1b9e228ad53a7093",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr": "b7c49faedb74bc3c0fd084ee523547fc713f0e7ec7ce18ed5b570866235c757d"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M7",
+      "attempt": "1",
+      "invocation": "M7-1",
+      "sourceAttempt": "M7-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "b7c49faedb74bc3c0fd084ee523547fc713f0e7ec7ce18ed5b570866235c757d",
+      "resultingCommitHash": "ce180d5062680822e0451558ba1809cd1751a290",
+      "timestampUTC": "2026-12-07T16:00:45.242197+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "a2c181e24952427c70e47ab40cbae572258cec23ae3f5d38e60ed7e2e304719d",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18AnchorPassage.idr": "49809cab7ad78c877029666a01670fb7e28b218e109c4a988303c3096be160cd"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M8",
+      "attempt": "1",
+      "invocation": "M8-1",
+      "sourceAttempt": "M8-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "49809cab7ad78c877029666a01670fb7e28b218e109c4a988303c3096be160cd",
+      "resultingCommitHash": "b9f823817940e54490dc24dca25b4ce1f888a442",
+      "timestampUTC": "2026-12-07T16:01:45.745048+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "2c4d82f8e3a20f4dd129f7c3d7513dba1ab2e47d9c242396d632e050e3beea49",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr": "dded35f786901dd143c5cadc3b996175ac46b575f8fef354eec1073005193c20"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M9",
+      "attempt": "1",
+      "invocation": "M9-1",
+      "sourceAttempt": "M9-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "dded35f786901dd143c5cadc3b996175ac46b575f8fef354eec1073005193c20",
+      "resultingCommitHash": "244081424fcae8f18be9fddfb14da9ea53e4413d",
+      "timestampUTC": "2026-12-07T16:02:03.192668+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "eb3ee40fec1c209cd827b4a20dbaf209d3e6e902b1eb1efae87991266ed7d19e",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr": "6b18646a20782adb33461d3cee2a83c41880dad71e89c978889756f5fc2137dc"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M10",
+      "attempt": "1",
+      "invocation": "M10-1",
+      "sourceAttempt": "M10-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "6b18646a20782adb33461d3cee2a83c41880dad71e89c978889756f5fc2137dc",
+      "resultingCommitHash": "2bf79e2a6f2af3cd023080a19d11988d31bda285",
+      "timestampUTC": "2026-12-07T16:02:24.507000+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "25da554ad867aad9767d116bc9dbb86294a55bb581061dcd5c90eff42dc56f2c",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr": "c5d5a809fdb3d41a8ade6e1ab055efff40ee0fef456adc8744cf1e25cbdae574"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M11",
+      "attempt": "1",
+      "invocation": "M11-1",
+      "sourceAttempt": "M11-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "c5d5a809fdb3d41a8ade6e1ab055efff40ee0fef456adc8744cf1e25cbdae574",
+      "resultingCommitHash": "a30c7182824a81176f0e9e1126d4f47915eb0376",
+      "timestampUTC": "2026-12-07T16:02:56.896022+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "2c0a3523ca109a143fa1d54122249ffecf477f75c739bd7621eb6e54d65e279f",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr": "3a970ab910cfa5d107ceb4b06ced29d714f71f9e722ff085000d33cd1aeebe27"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M12",
+      "attempt": "1",
+      "invocation": "M12-1",
+      "sourceAttempt": "M12-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "3a970ab910cfa5d107ceb4b06ced29d714f71f9e722ff085000d33cd1aeebe27",
+      "resultingCommitHash": "d6dbffa11cb4697693166b67eeef6440879edbe6",
+      "timestampUTC": "2026-12-07T16:03:30.764246+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "484ffbf40db991b96462e15aaf604007e9d70bc24d0528ad253951f828fe32cd",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LocalIntervals.idr": "74ee8c25897c4da309b0a0733e51dcdfd8e28f8cd9b79eacc51dae3493143b3e"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M13",
+      "attempt": "1",
+      "invocation": "M13-1",
+      "sourceAttempt": "M13-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "74ee8c25897c4da309b0a0733e51dcdfd8e28f8cd9b79eacc51dae3493143b3e",
+      "resultingCommitHash": "ddedeccbb6fe5720b2bdf1eafb4e7d4fa8458869",
+      "timestampUTC": "2026-12-07T16:03:52.817222+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "9c7fe15b312614a102a20695f4eb98ce3b878572c32b901eba04d0152a6bd1ba",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PhaseLexMove.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PhaseLexMove.idr": "2370cf340cc7e7beb347277087e9739dd1e8aaab44d84983727eff7cf8bbc9d3"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M14",
+      "attempt": "1",
+      "invocation": "M14-1",
+      "sourceAttempt": "M14-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "2370cf340cc7e7beb347277087e9739dd1e8aaab44d84983727eff7cf8bbc9d3",
+      "resultingCommitHash": "2d8c3ba40d557d4e3018ae51856950ce6ed4f720",
+      "timestampUTC": "2026-12-07T16:04:11.914348+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "91d870b65bd4a27dc7303d60468a9766f8d91a2fbc622ba01b6d3f570fba704d",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PhaseLexMove.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PhaseLexMove.idr": "a6e779e42f312383663cff82a763a93b202c1dd741d7a8a15bda7ebabd2dd114"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M15",
+      "attempt": "1",
+      "invocation": "M15-1",
+      "sourceAttempt": "M15-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "a6e779e42f312383663cff82a763a93b202c1dd741d7a8a15bda7ebabd2dd114",
+      "resultingCommitHash": "ebe3e29cdf15cfad55d5c012d6169d2deacfcecf",
+      "timestampUTC": "2026-12-07T16:04:45.230797+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "488699e45e644a43762640a8048310b5830712e0a847881a572969d2ecafd79b",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LexFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LexFixtures.idr": "f3c44a9b9173dbd98c7055e8699a5a873a766aaeb233918714146e787ea5143d"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M16",
+      "attempt": "2",
+      "invocation": "M16-2",
+      "sourceAttempt": "M16-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "f3c44a9b9173dbd98c7055e8699a5a873a766aaeb233918714146e787ea5143d",
+      "resultingCommitHash": "ab71a4f7c6271dfbf26ccdb546491ff99f6efdfb",
+      "timestampUTC": "2026-12-07T16:05:55.688949+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "31461a103a1670c98f6e61b916aad66ec319afe512cff3ab889a1eff14cad719",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LexFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LexFixtures.idr": "8ccd63cb073df2cfb56f95b2cbc6913e2df8061825eb0da54ee51bf6d77337fc"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M17",
+      "attempt": "1",
+      "invocation": "M17-1",
+      "sourceAttempt": "M17-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "8ccd63cb073df2cfb56f95b2cbc6913e2df8061825eb0da54ee51bf6d77337fc",
+      "resultingCommitHash": "44a9ff458ed22a91b75fcc2ff30af21a282cd776",
+      "timestampUTC": "2026-12-07T16:06:23.575919+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "a773dcef98fec379b6416d140c97d7fb5705cab07e51b0ddfb3dc03f5cade452",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LexFixtures.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LexFixtures.idr": "24d9fa9170ddc73c94f6e85a1d049e464f232c80b2b8453320ef1c5640dfbe52"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M19",
+      "attempt": "1",
+      "invocation": "M19-1",
+      "sourceAttempt": "M19-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "24d9fa9170ddc73c94f6e85a1d049e464f232c80b2b8453320ef1c5640dfbe52",
+      "resultingCommitHash": "4af07d3fe901b17cffc753c7145f6fe6c60c3509",
+      "timestampUTC": "2026-12-07T16:08:16.851510+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "00a3a590715ca9c4112933e8f90dd09d1ec88f2d2144452fd7eb150659dd8719",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PhaseLexMove.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PhaseLexMove.idr": "08af0b7e7af7e26ffce6e3eb6c2c6c85a3abdef5fb868aa2e774555d9429f0db"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "M20",
+      "attempt": "1",
+      "invocation": "M20-1",
+      "sourceAttempt": "M20-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "08af0b7e7af7e26ffce6e3eb6c2c6c85a3abdef5fb868aa2e774555d9429f0db",
+      "resultingCommitHash": "32e6c525e723e39ee0e2bda70c21a447e43c72a9",
+      "timestampUTC": "2026-12-07T16:08:35.778916+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "5b2f65d9e1df843529b5d1b1e2e79dc78f18d7b1f9d5f44425fc1b845b139dcc",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LifecycleShapes.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LifecycleShapes.idr": "d5466a978a42daed581a11bd98ae134b03d964809f7d8cc3d6f1b28dc5319ae5"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C1",
+      "attempt": "1",
+      "invocation": "C1-1",
+      "sourceAttempt": "C1-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "d5466a978a42daed581a11bd98ae134b03d964809f7d8cc3d6f1b28dc5319ae5",
+      "resultingCommitHash": "048351ab39a741d1bebe38ca8ffdcd645ab80588",
+      "timestampUTC": "2026-12-07T16:09:21.920395+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "eed1b99a57586b582d0f1b378dabbb6f03a97e4b1709794f8f1250deca5acff8",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LifecycleShapes.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LifecycleShapes.idr": "9b492ce2f981cd0ef3a1518c4e2a83209b19db7b43a900967ebfc40aaf1fc348"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C2",
+      "attempt": "1",
+      "invocation": "C2-1",
+      "sourceAttempt": "C2-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "9b492ce2f981cd0ef3a1518c4e2a83209b19db7b43a900967ebfc40aaf1fc348",
+      "resultingCommitHash": "18817cfa60b4ae3aad2a7d2f146d9d48270541cf",
+      "timestampUTC": "2026-12-07T16:09:36.479836+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "818e560f8883be07e01ba591c40d75d89a022c5bdc8cb9cb03b715a8ed015aa1",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LifecycleShapes.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18LifecycleShapes.idr": "599fee276f64f864769d99991bd7df29b50f97c6ed2b09b5a63decc6418496e4"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C3",
+      "attempt": "1",
+      "invocation": "C3-1",
+      "sourceAttempt": "C3-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "599fee276f64f864769d99991bd7df29b50f97c6ed2b09b5a63decc6418496e4",
+      "resultingCommitHash": "17810daaeaa9c0679cf23ab3dd68a6732920c6e5",
+      "timestampUTC": "2026-12-07T16:10:00.285481+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "3e637b21fe417d9e9248dc1b5fc20b625f456f39a4df1a0996ed98e55a226129",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr": "f303f5587d9e6f227ccea39113756fa43bb56c09c340815fb4f0f80de4e6d55f"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C4",
+      "attempt": "1",
+      "invocation": "C4-1",
+      "sourceAttempt": "C4-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "f303f5587d9e6f227ccea39113756fa43bb56c09c340815fb4f0f80de4e6d55f",
+      "resultingCommitHash": "a577dc4758b87023e546dffe3b8d6400f781d52f",
+      "timestampUTC": "2026-12-07T16:10:17.040620+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "326f5a49c982280fb294fca183a28e4ae2bada8f9db084afe2878c44e4ae5d70",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr": "2f33b9d521627878f8b0e6a9adc8292df12178312bddc2ba40828b7e413c82c5"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C5",
+      "attempt": "1",
+      "invocation": "C5-1",
+      "sourceAttempt": "C5-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "2f33b9d521627878f8b0e6a9adc8292df12178312bddc2ba40828b7e413c82c5",
+      "resultingCommitHash": "325f7633d8db6dd7cda9b8408a6104e88a9572e1",
+      "timestampUTC": "2026-12-07T16:10:32.572856+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "28419fa6a5ebcebeab6ff8b029d94c6035fd00a0b2e5fd17bb3a08cb9220ec93",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr": "68b6f28d0372d8a5dd8a5c40640d2efc1c2dc80a72913ca9df9af5499afe98d4"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C6",
+      "attempt": "2",
+      "invocation": "C6-2",
+      "sourceAttempt": "C6-2",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "68b6f28d0372d8a5dd8a5c40640d2efc1c2dc80a72913ca9df9af5499afe98d4",
+      "resultingCommitHash": "f81304f06fd9dba76bdf7e9c6cb6fcd4343f02d6",
+      "timestampUTC": "2026-12-07T16:11:26.033089+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "9321a0168498ad2bec95aa53559ea45cc0a9103f148e2adf4e44d71bfec7902f",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr": "886f0bb59084cbb0236353f7236244933f23d2c23b8c0ed31e71d06deab665a6"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C7",
+      "attempt": "1",
+      "invocation": "C7-1",
+      "sourceAttempt": "C7-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "886f0bb59084cbb0236353f7236244933f23d2c23b8c0ed31e71d06deab665a6",
+      "resultingCommitHash": "4b3195b92835663644a6fa9b58f65cc6b2d27294",
+      "timestampUTC": "2026-12-07T16:11:46.683522+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "812b7041e7e49cd9bbfbc4e1904f46f98235a86a9036d34437a78c1fa59918cb",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr": "a339934e67c7ca8531ea80912b7538fb174519dde48c78ddf4201e2f2b12d6a5"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C8",
+      "attempt": "1",
+      "invocation": "C8-1",
+      "sourceAttempt": "C8-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "a339934e67c7ca8531ea80912b7538fb174519dde48c78ddf4201e2f2b12d6a5",
+      "resultingCommitHash": "478b2f1180b6f389be68537ed0e51e650f15340a",
+      "timestampUTC": "2026-12-07T16:12:13.316229+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "ed39e3d24199c86f6ea4ab4fb8a5e2f828dee6b152a4325b6e4b9788b8a38bff",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr": "e10e049dd5c4734a257626303057dc293439fd6e43707bf3eea5f340e92f2e9f"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C9",
+      "attempt": "1",
+      "invocation": "C9-1",
+      "sourceAttempt": "C9-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "e10e049dd5c4734a257626303057dc293439fd6e43707bf3eea5f340e92f2e9f",
+      "resultingCommitHash": "f8a8ad23aa3a91092f247fc3621e4060d1133f5f",
+      "timestampUTC": "2026-12-07T16:12:36.076095+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "6aa08808b2091b9c22ec71bed9d01e4718a710e72169ec2ea0d623de517ce815",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18PacketLifecycle.idr": "56e46f96a835e341ca99dcbc16654ad5ef2862b6a72c402ffd493feaaa600f4d"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C10",
+      "attempt": "1",
+      "invocation": "C10-1",
+      "sourceAttempt": "C10-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "56e46f96a835e341ca99dcbc16654ad5ef2862b6a72c402ffd493feaaa600f4d",
+      "resultingCommitHash": "bc4668a77a5a93671563b0dc6a5ef95b503fc1af",
+      "timestampUTC": "2026-12-07T16:13:21.120649+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    },
+    {
+      "diffSHA256": "1ce2565c7ccff171a2eb9e9132a1d8496a1af68dc8be9b99be37033e36f3b503",
+      "paths": [
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18QuietPacketFixture.idr"
+      ],
+      "sourceHashes": {
+        "research-tests/O6-L2R18-Sources/DGamma/L2R18QuietPacketFixture.idr": "31ca6ef61773f5ae5a0d5b0216e66a3d60a3f72f680ebacfd420828db2441651"
+      },
+      "event": "GUARDED COMMIT",
+      "unit": "C11",
+      "attempt": "1",
+      "invocation": "C11-1",
+      "sourceAttempt": "C11-1",
+      "rstripOnlyRevalidation": false,
+      "sourceHash": "31ca6ef61773f5ae5a0d5b0216e66a3d60a3f72f680ebacfd420828db2441651",
+      "resultingCommitHash": "815d0431e2d795549983c261d0f6875783e38ede",
+      "timestampUTC": "2026-12-07T16:20:08.101320+00:00",
+      "guardChecksPassed": [
+        "fresh PASS",
+        "exit 0",
+        "not interrupted",
+        "no expected diagnostic",
+        "exact source SHA256",
+        "one new declaration",
+        "no intervening compiler invocation",
+        "no pre-staged files",
+        "no compiler",
+        "git diff --check",
+        "git commit success",
+        "no post-staged files"
+      ]
+    }
+  ],
+  "docsR0": {
+    "unit": "R0",
+    "commit": "c9ed0c748da715618fb330797b2939d091648e7e",
+    "paths": {
+      "research-tests/O6-L2R17-TIER2-STATUS.md": "9038ce9461f8b32e520cd2206c2d99684a6ed59cd509e9505476f3a42f1f16be",
+      "research-tests/O6-L2R17-GRIND-SHIFT-AUDIT.md": "8116e25956f8d2b184adc27bb9456ad927881eed10e12577bae2111a283ff581",
+      "research-tests/O6-L2R18-R0-QUOTED-REPAIRS.json": "b156a666e2d12cee70ed3fea6501b2560cbbffd974f01d928492cd5e5a337005",
+      "research-tests/O6-L2R18-GRIND-SHIFT-AUDIT.md": "ecdd22742bb93551f654ee7e2ff984cef318984ec2e63d3df3eb1f4e04f004a6"
+    },
+    "diffSHA256": "b664e9300dbb58f52ff11b3f70edea9d4f0d721b2804a76d36655f6e38792e12",
+    "timestamp": "2026-12-07T15:42:40.441595+00:00"
+  },
+  "artifactD1": {
+    "unit": "D1",
+    "artifactHead": "ab154ba94c35eee914137352e94aaed81ead2f57",
+    "sourceHead": "815d0431e2d795549983c261d0f6875783e38ede",
+    "path": "research-tests/O6-L2R18-FINAL-VALIDATION-PLAN.json",
+    "sha256": "451f59f664f05b3fba173567efc391f4b7607e59a0f3099c98c8a123965c89c9",
+    "diffSHA256": "0654de929f0cefcdbe4a2058f5e5369bb2b587231a7157ce613035c5cf12d7eb",
+    "utc": "2026-12-07T16:20:08.612654+00:00"
+  },
+  "scope": "Only L2R18-owned source; R0 alone changes the authorized two retained documentary files. The eventual seal is recorded separately."
+}

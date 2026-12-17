@@ -1,0 +1,34 @@
+{
+  "assertions": "PASS (mechanical; not independent proof review)",
+  "sourceHead": "3274d969f31fbf9c56e98652f50eca7bf916c802",
+  "branch": "cp5-thm73-scoping",
+  "archiveSHA256": "634c50a5c6755ae10a43ae35e75ac5df28b7358c5d0f292c182af0f05c476ba4",
+  "memberCount": 2139,
+  "planHash": "473fd60d128f618e37fe1669e9942afeae77c188948b3c9577e9e8937b116902",
+  "dispositionHash": "5c1cf46a15caff4a8cc1e69971319fc09d564061a2d36fd908886d3e0ea3023c",
+  "fullCounts": {
+    "seeded production (package verified; not individually re-elaborated)": 207,
+    "fresh own positive PASS": 193,
+    "fresh own BROKEN": 1,
+    "blocked by untrusted/missing import": 102,
+    "fresh expected-negative contract PASS": 39,
+    "legacy not applicable; standing gate": 11,
+    "pre-existing R137 BROKEN (record only; standing gate)": 1,
+    "retired source; execute neither moved file nor old TTC": 1
+  },
+  "CrossTrace": "fresh own BROKEN",
+  "R193": "fresh own positive PASS",
+  "nativeRecords": 259,
+  "provedSourceCommits": 22,
+  "census": {
+    "research/DGamma/CP5ConfluenceCanonicalSortSpike.idr": 1,
+    "research/DGamma/CP5ConfluenceCrossTraceSpike.idr": 2,
+    "research/DGamma/CP5ConfluenceDeletionChainSpike.idr": 0,
+    "research/DGamma/CP5ConfluenceLocalDiamondSpike.idr": 0,
+    "research/DGamma/CP5O19SurfaceSpike.idr": 0,
+    "research/DGamma/CP5ConfluenceRenamingCompositionSpike.idr": 1,
+    "src/DGamma/CP3.idr": 0
+  },
+  "noOwnCompiler": true,
+  "noStagedFiles": true
+}
