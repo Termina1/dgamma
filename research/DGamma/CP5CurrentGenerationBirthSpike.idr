@@ -702,6 +702,7 @@ currentLifecycleResultOwner name key world error value nameEq keyEq (LUnload act
     currentUnloadOwner name key world error value nameEq keyEq actor before component parent retiredFlag table accumulator view outcome found
       (relied {name = name} {key = key} {value = value} {world = world} {error = error} @{nameEq} actor (registry before)) Refl
 
+export
 0 currentLifecycleTargetPresent :
   (name, key, world, error : Type) -> (value : key -> Type) ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) ->
