@@ -73,6 +73,7 @@ fixtureOccurrenceNameEq aligned (MkLocatedActionOccurrence _ _ pre step post act
     (replace {p = AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys} (sym split) aligned) of
     (_, AlignedStep _ _ _ _ _) => Refl
 
+export
 0 fixtureLabelShape : {0 end : PairState} -> {0 tape : Transitions (r213PairCut 0) end} ->
   PairGuardAlphabet tape -> ExactPairTape tape -> AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys tape ->
   (label : L3R61Forward tape) -> RegistrarStageShape (forwardComponent label) (forwardView label) (forwardStep label) (forwardRest label)
@@ -146,6 +147,7 @@ fixtureDecodeUndo actor p g = MkLocalState (effectAmbient (observePairGamma g))
 fixturePaperInverse alphabet aligned label g = fixtureInverseIdle (fixturePhysicalRole alphabet aligned label)
   (encodePairCut (actionBeforeState (forwardOccurrence label))) g
 
+export
 0 fixtureUndoReadback : {end : PairState} -> {tape : Transitions (r213PairCut 0) end} ->
   (alphabet : PairGuardAlphabet tape) -> (modeled : ExactPairTape tape) ->
   (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys tape) ->
@@ -168,6 +170,15 @@ fixtureUndoReadback {tape} alphabet modeled aligned = MkExactUndoReadback fixtur
         (cong (normalizeLocal @{pairKeys} (componentProvisions (forwardComponent label)) .
           fixtureDecodeUndo (forwardActor label) (componentProvisions (forwardComponent label)))
           (sym (fixturePaperInverse alphabet aligned label g))))
+
+export
+0 fixtureUndoDecoder : {end : PairState} -> {tape : Transitions (r213PairCut 0) end} ->
+  (alphabet : PairGuardAlphabet tape) -> (model : ExactPairTape tape) ->
+  (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys tape) ->
+  (actor : Nat) -> (p : CoeffectSpec ToyKey) -> (g : PairGamma) ->
+  decodeUndoLocal (fixtureUndoReadback alphabet model aligned) actor p g = MkLocalState (effectAmbient (observePairGamma g))
+    (restrictOwnedPreservingOrder @{pairKeys} p (effectTables (observePairGamma g) actor))
+fixtureUndoDecoder _ _ _ _ _ _ = Refl
 
 fixtureFinishedRegistrar : PairFiber
 fixtureFinishedRegistrar = setFiberRuntime (freshFiber r174ProvisionParent Root)

@@ -15,6 +15,8 @@ import DGamma.CP5Def19NativeProvision
 import DGamma.CP5Def19OwnedIterations
 import DGamma.CP5ExactLegalCuts
 import DGamma.CP5ExactPhysicalPrograms
+import DGamma.CP5ExactPhysicalWords
+import DGamma.CP5ExactUndoReadback
 import DGamma.CP5ExactUniformNative
 import DGamma.CP5GuardLegalIndependent
 import DGamma.CP5GuardLegalPhysical
@@ -22,6 +24,7 @@ import DGamma.CP5L3R48AdvanceRead
 import DGamma.CP5L3R48NativeYield
 import DGamma.CP5L3R48ReadCheckedAdvance
 import DGamma.CP5L3R48StageYield
+import DGamma.CP5L3R61Forward
 import DGamma.CP5L3R65ActiveRow
 import DGamma.Effects
 import DGamma.Metatheory
@@ -30,6 +33,7 @@ import DGamma.R174O17ProvisionCollisionCandidate
 import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import DGamma.R220Def19ExactNonVacuity
+import DGamma.R220ExactConfluenceNonVacuity
 import DGamma.R220ExactGuardCuts
 import DGamma.R220ExactGuardMonoids
 import DGamma.R220ExactGuardNonVacuity
@@ -256,3 +260,58 @@ fixtureUniformNative alphabet modeled aligned = MkExactUniformNative encodePairC
   (\reached => readFixtureCut alphabet modeled (fixtureScope alphabet modeled aligned reached))
   (fixtureUniformAdvance alphabet modeled aligned) fixtureMeaning
   (\reached => fixtureProbe modeled (fixtureScope alphabet modeled aligned reached))
+
+||| The original's physical forward labels use the same literal stage
+||| interpretation as the closing-free routes in the uniform model.
+export
+0 fixtureUniformSourceCode : {0 end : PairState} -> {original : Transitions (r213PairCut 0) end} ->
+  (alphabet : PairGuardAlphabet original) -> (model : ExactPairTape original) ->
+  (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys original) ->
+  (letter : L3R61Forward original) -> representsCursor (fixtureUniformNative alphabet model aligned) (forwardActor letter)
+    (exactCursorCode letter) (stageAtPhysical (fixturePhysicalRealization alphabet model aligned) letter)
+fixtureUniformSourceCode alphabet model aligned letter =
+  (fixtureShapeCode (forwardComponent letter) (forwardView letter) (fixtureLabelShape alphabet model aligned letter),
+   fixtureForwardIdle (fixturePhysicalRole alphabet aligned letter), fixtureInverseIdle (fixturePhysicalRole alphabet aligned letter))
+
+export
+0 fixtureUniformSourceEncoding : {0 end : PairState} -> {original : Transitions (r213PairCut 0) end} ->
+  (alphabet : PairGuardAlphabet original) -> (model : ExactPairTape original) ->
+  (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys original) -> (s : PairState) ->
+  encodePhysical (fixturePhysicalRealization alphabet model aligned) s = encodeNative (fixtureUniformNative alphabet model aligned) s
+fixtureUniformSourceEncoding _ _ _ _ = Refl
+
+export
+0 fixtureUniformSourceDecode : {0 end : PairState} -> {original : Transitions (r213PairCut 0) end} ->
+  (alphabet : PairGuardAlphabet original) -> (model : ExactPairTape original) ->
+  (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys original) ->
+  (actor : Nat) -> (p : CoeffectSpec ToyKey) -> (g : PairGamma) ->
+  normalizeLocal @{pairKeys} p (decodeUndoLocal (fixtureUndoReadback alphabet model aligned) actor p g) =
+  normalizeLocal @{pairKeys} p (decodeNative (fixtureUniformNative alphabet model aligned) actor p g)
+fixtureUniformSourceDecode alphabet model aligned actor p g = cong (normalizeLocal @{pairKeys} p)
+  (fixtureUndoDecoder alphabet model aligned actor p g)
+
+0 fixtureShapeTotal : (c : PairComponent) -> (view : View Nat (dependencies (componentDependencies c))) ->
+  {0 head : StepEffect ToyKey ToyValue ToyRuntime String (dependencies (componentDependencies c)) (componentProvisions c)} ->
+  {0 tail : List (StepEffect ToyKey ToyValue ToyRuntime String (dependencies (componentDependencies c)) (componentProvisions c))} ->
+  RegistrarStageShape c view head tail -> (capability : DepValues ToyKey ToyValue (dependencies (componentDependencies c))) ->
+  (input : LocalState ToyKey ToyValue ToyRuntime (componentProvisions c)) ->
+  (output : LocalState ToyKey ToyValue ToyRuntime (componentProvisions c) **
+    undo : (LocalState ToyKey ToyValue ToyRuntime (componentProvisions c) -> LocalState ToyKey ToyValue ToyRuntime (componentProvisions c)) **
+    runStepEffect head capability input = Right (output, undo))
+fixtureShapeTotal _ (ProviderView _ _) RealRegistrarStage _ _ impossible
+fixtureShapeTotal _ EmptyView RealRegistrarStage NoDepValues (MkLocalState ambient table) = (MkLocalState ambient table ** id ** Refl)
+
+||| Totality is of the actual pure callback at every capability and
+||| input. It does not assert that Advance is enabled at any other cut.
+export
+0 fixtureOriginalHeadTotal : {0 end : PairState} -> {original : Transitions (r213PairCut 0) end} ->
+  (alphabet : PairGuardAlphabet original) -> (model : ExactPairTape original) ->
+  (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys original) ->
+  (letter : L3R61Forward original) -> (capability : DepValues ToyKey ToyValue (dependencies (componentDependencies (forwardComponent letter)))) ->
+  (input : LocalState ToyKey ToyValue ToyRuntime (componentProvisions (forwardComponent letter))) ->
+  (output : LocalState ToyKey ToyValue ToyRuntime (componentProvisions (forwardComponent letter)) **
+    undo : (LocalState ToyKey ToyValue ToyRuntime (componentProvisions (forwardComponent letter)) ->
+      LocalState ToyKey ToyValue ToyRuntime (componentProvisions (forwardComponent letter))) **
+    runStepEffect (forwardStep letter) capability input = Right (output, undo))
+fixtureOriginalHeadTotal alphabet model aligned letter = fixtureShapeTotal (forwardComponent letter) (forwardView letter)
+  (fixtureLabelShape alphabet model aligned letter)
