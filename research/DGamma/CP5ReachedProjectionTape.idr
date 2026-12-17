@@ -22,6 +22,7 @@ import Decidable.Equality
 ||| Slots are numbered by retained source order for the physical checker;
 ||| the semantic priority is read separately from root anchors, registered
 ||| child paths, and program-local copy numbers.
+public export
 0 reachedRole :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> Nat -> SystemState name key value world error ->
@@ -38,6 +39,53 @@ public export
   (ne : DecEq name) -> Nat -> SystemState name key value world error ->
   Action name key value world error -> GuardSlot name key world error value
 reachedSlot ne site before action = MkGuardSlot (reachedRole ne site before action) 0 action
+
+export
+0 reachedSlotRootFlag :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (site : Nat) -> (before : SystemState name key value world error) -> (action : Action name key value world error) ->
+  chainRole RootChain (slotRole (reachedSlot ne site before action)) = rootCommand ne before action
+reachedSlotRootFlag ne site before (OInsert _ Root _) = Refl
+reachedSlotRootFlag ne site before (OInsert _ (ChildOf _) _) = Refl
+reachedSlotRootFlag ne site before (ORetire n) with (rootCommand ne before (ORetire n))
+  reachedSlotRootFlag ne site before (ORetire n) | True = Refl
+  reachedSlotRootFlag ne site before (ORetire n) | False = Refl
+reachedSlotRootFlag ne site before (ORemove n) with (rootCommand ne before (ORemove n))
+  reachedSlotRootFlag ne site before (ORemove n) | True = Refl
+  reachedSlotRootFlag ne site before (ORemove n) | False = Refl
+reachedSlotRootFlag ne site before (LBegin _) = Refl
+reachedSlotRootFlag ne site before (LAdvance _) = Refl
+reachedSlotRootFlag ne site before (LLeave _) = Refl
+reachedSlotRootFlag ne site before (LDivert _) = Refl
+reachedSlotRootFlag ne site before (LUnload _) = Refl
+
+0 rootOfProjectedRow :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {withdrawn : List name} -> {actor : name} -> {kept : Type} ->
+  {old, next : Maybe (Fiber name key value world error)} ->
+  ProjectedRow withdrawn actor kept old next -> Not (Elem actor withdrawn) ->
+  isRoot (map fiberParent old) = isRoot (map fiberParent next)
+rootOfProjectedRow NeverPresent _ = Refl
+rootOfProjectedRow (Withdrawn drops) survives = void (survives drops)
+rootOfProjectedRow (ProjectedIdle {row = MkFiber _ _ _ _ _} _ _) _ = Refl
+rootOfProjectedRow (ProjectedLive _ _ (SameRuntimeRow _)) _ = Refl
+
+0 keptRootFlag :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {withdrawn : List name} ->
+  {before, middle, final, projected : SystemState name key value world error} ->
+  {original : Transitions before final} -> {rest : Transitions middle final} ->
+  (action : Action name key value world error) -> CutProjection ne ke withdrawn original projected ->
+  KeepsNativeHead ne ke withdrawn rest action -> rootCommand ne projected action = rootCommand ne before action
+keptRootFlag ne ke (ORetire actor) frame survives = sym (rootOfProjectedRow (frame actor) survives)
+keptRootFlag ne ke (ORemove actor) frame survives = sym (rootOfProjectedRow (frame actor) survives)
+keptRootFlag ne ke (OInsert _ Root _) frame _ = Refl
+keptRootFlag ne ke (OInsert _ (ChildOf _) _) frame _ = Refl
+keptRootFlag ne ke (LBegin _) frame _ = Refl
+keptRootFlag ne ke (LAdvance _) frame _ = Refl
+keptRootFlag ne ke (LLeave _) frame _ = Refl
+keptRootFlag ne ke (LDivert _) frame _ = Refl
+keptRootFlag ne ke (LUnload _) frame _ = Refl
 
 ||| Exact ordered selection of source occurrences. Retaining a slot is not
 ||| just an Elem fact about the action label: repeated controls have distinct
@@ -103,6 +151,7 @@ record ReachedProjectionTape
   projectedSlots : List (GuardSlot name key world error value)
   0 retainedOccurrences : ReachedRetainedWord ne ke withdrawn site original projectedSlots
   0 projectedWord : CanonicalWord ne ke (map slotAction projectedSlots) projectedTape
+  0 projectedRootFlags : rootFlags ne projectedTape = map (chainRole RootChain . slotRole) projectedSlots
   0 projectedWordSafe : cursorWordSafe projectedWord = True
   0 projectedLicenses : WordLicenses protocol projectedWord
   0 projectedTotal : TraceComponentsTotal ne ke projectedTape
@@ -126,7 +175,7 @@ export
   ReachedProjectionTape ne ke protocol withdrawn site original start
 projectReachedTape ne ke protocol withdrawn site start AlignedEnd RegistrationDisciplineEnd TraceComponentsTotalEnd
     ProjectionFactsEnd _ _ _ _ ambient frame =
-  MkReachedProjectionTape start NoTransitions [] RetainedEnd WordEnd Refl () TraceComponentsTotalEnd frame ambient
+  MkReachedProjectionTape start NoTransitions [] RetainedEnd WordEnd Refl Refl () TraceComponentsTotalEnd frame ambient
 projectReachedTape {name} {key} {world} {error} {value} ne ke protocol withdrawn site {before} {final} start
     (AlignedStep {middle} action tag fires rest aligned) (RegistrationDisciplineStep _ _ license disciplined)
     (TraceComponentsTotalStep _ _ originalTotal totality) (ProjectionFactsStep sameAmbient idleSeed scope facts)
@@ -137,15 +186,16 @@ projectReachedTape {name} {key} {world} {error} {value} ne ke protocol withdrawn
     ProjectionSkips omitted nextFrame nextAmbient =>
       case projectReachedTape ne ke protocol withdrawn (S site) start aligned disciplined totality facts
         (checkedActionTargetValid ne ke action before middle tag fires) startValid quietEnd outside nextAmbient nextFrame of
-          MkReachedProjectionTape end tape slots retained word safe licenses checkedTotal frameEnd ambientEnd =>
-            MkReachedProjectionTape end tape slots (RetainedSkip omitted retained) word safe licenses checkedTotal frameEnd ambientEnd
+          MkReachedProjectionTape end tape slots retained word roots safe licenses checkedTotal frameEnd ambientEnd =>
+            MkReachedProjectionTape end tape slots (RetainedSkip omitted retained) word roots safe licenses checkedTotal frameEnd ambientEnd
     ProjectionKeeps next checked licensed headSafe kept nextFrame nextAmbient =>
       case projectReachedTape ne ke protocol withdrawn (S site) next aligned disciplined totality facts
         (checkedActionTargetValid ne ke action before middle tag fires)
         (checkedActionTargetValid ne ke action start next tag checked) quietEnd outside nextAmbient nextFrame of
-          MkReachedProjectionTape end tape slots retained word safe licenses checkedTotal frameEnd ambientEnd =>
+          MkReachedProjectionTape end tape slots retained word roots safe licenses checkedTotal frameEnd ambientEnd =>
             MkReachedProjectionTape end (MoreTransitions (Fired ne ke action tag checked) tape) (reachedSlot ne site before action :: slots)
               (RetainedTake kept retained) (WordStep action tag checked tape word)
+              (cong2 (::) (trans (keptRootFlag ne ke {rest} action frame kept) (sym (reachedSlotRootFlag ne site before action))) roots)
               (rewrite headSafe in safe) (licensed, licenses)
               (TraceComponentsTotalStep (Fired ne ke action tag checked) tape
                 (projectedBoundaryTotal {ne} {ke} (nextFrame (actionOwner action)) originalTotal) checkedTotal) frameEnd ambientEnd
