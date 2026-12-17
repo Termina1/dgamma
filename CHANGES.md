@@ -237,3 +237,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `SameOrchestrationWordUnder` and `FullWordInputDerivation` state the strict chronological raw-name reading of Theorem 73 with Def. 47's mandatory yields; `fullWordInputDerivationRefuted` shows that even one global bijection and the full word cannot replace a birth-compatible match (Def. 47 lines 1315–1325, Lemma 56 lines 1763–1778, Thm. 73 lines 2306–2307, 2354–2361).
 
 - Moved 57 Theorem 73 fixtures from `research-tests/DGamma/` to `research/DGamma/` unchanged so `dgamma-thm73` can build the theorem, refutations, and applications together (Theorem 73, paper lines 2301–2330).
+- Def. 47/60 (paper lines 1315–1325, 1865–1885): the root-hoist and Lemma 71(2) catalog now compares guarded O-Insert and yielded O-Retire maps, not successful no-op insertions; a failed guard yields no iteration.
