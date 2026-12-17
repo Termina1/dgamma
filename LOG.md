@@ -379,3 +379,4 @@ PROVED reachedNormalizeLicensedSeed (A′ selected half): normalizeReachedLicens
 PROVED pairABSeedIDs and licensedABSeedWord: source R214 itself is the authenticated noncanonical seed at its eighteen actual roster slots, not the precomputed normal tape.
 PROVED licensedABSeedTags: both actual R214 child cuts use their annotated literal tag zero; seed approval is independent of precomputed selection.
 PROVED licensedABSeedSafe: the literal R214 source is cursor safe and closing-free.
+PROVED licensedABSeedChronology: the checked R214 physical word is admitted by the same chronology predicate searched for its minimum.

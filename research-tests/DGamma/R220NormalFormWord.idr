@@ -110,3 +110,7 @@ licensedPairControlSlots = Refl
 export
 0 licensedPairReorderedControls : chainSlots A9Chain pairNormalSlots pairNormalIDs = [10, 11, 8, 9]
 licensedPairReorderedControls = Refl
+
+export
+0 licensedABSeedChronology : Chronology pairEdge pairABSeedIDs
+licensedABSeedChronology = certifyChronology pairEdge pairABSeedIDs Refl
