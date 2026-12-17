@@ -404,3 +404,4 @@ PROVED licensedABSeedChronology: the checked R214 physical word is admitted by t
 PROVED licensedABSeedPermutation: the actual R214 seed covers the common eighteen-slot alphabet exactly once.
 PROVED pairApprovedABSeedWord: common catalogue approves both genuine R214 tag-0 source positions.
 PROVED reachedABSeed: verified seed deck uses pairAB itself and its actual catalogue, totality and worklist evidence, not the preassembled normal word.
+PROVED reachedBilateralThroughRightSeed: the shared exact seed comparison composes with the same certified Thm. 73(2) leaf chains; in the right-reference namespace only the left observation crosses the original accepted Lemma-56 map.

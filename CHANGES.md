@@ -198,3 +198,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `licensedABSeedPermutation` certifies coverage and multiplicity of the full physical R214 slot word in the exact search roster (Def. 47, lines 1315–1318; Thm. 73(1), lines 2333–2350).
 - `pairApprovedABSeedWord` proves the checked R214 source inhabits the common licence catalogue at its two own parent cursors (Def. 47, lines 1280–1288; Theorem 73 proof, lines 2359–2363).
 - `reachedABSeed` bootstraps the licensed minimum from the actual checked, noncanonical R214 source and its ambient-silent input capital (Def. 47, lines 1280–1310; Thm. 73(1), lines 2333–2350).
+- `reachedBilateralThroughRightSeed` is the right-reference companion of `exactBilateralThroughSeed`: reuse the exact seed/deletion comparison and keep the accepted left-to-right renaming, rather than deriving a new map for the selected state (Lemmas 56–57, lines 1763–1793; Thm. 73(1)–(2), lines 2302–2307).
