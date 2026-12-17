@@ -87,14 +87,22 @@ selectDroppedOther ne watching erased apart (head :: tail) with (decEq @{ne} (le
 ||| Equality of each selected *program action*, not equality at a reached
 ||| state. The lengths distinguish an empty program from an idle generator.
 public export
+ExactOwnerAgreementAt : {name, gamma : Type} -> {sl, sr : name -> Type} ->
+  DecEq name -> NameBijection name ->
+  ((actor : name) -> sl actor -> EffFn gamma) -> ((actor : name) -> sr actor -> EffFn gamma) ->
+  List (ExactLetter name gamma sl) -> List (ExactLetter name gamma sr) -> name -> Type
+ExactOwnerAgreementAt ne rho el er left right actor =
+  (length (selectExactOwner ne actor left) = length (selectExactOwner ne (renameForward rho actor) right),
+   (s : gamma) -> runExactLetters el (selectExactOwner ne actor left) s =
+     runExactLetters er (selectExactOwner ne (renameForward rho actor) right) s)
+
+public export
 ExactOwnerAgreement : {name, gamma : Type} -> {sl, sr : name -> Type} ->
   DecEq name -> NameBijection name ->
   ((actor : name) -> sl actor -> EffFn gamma) -> ((actor : name) -> sr actor -> EffFn gamma) ->
   List (ExactLetter name gamma sl) -> List (ExactLetter name gamma sr) -> Type
-ExactOwnerAgreement ne rho el er left right = (actor : name) ->
-  (length (selectExactOwner ne actor left) = length (selectExactOwner ne (renameForward rho actor) right),
-   (s : gamma) -> runExactLetters el (selectExactOwner ne actor left) s =
-     runExactLetters er (selectExactOwner ne (renameForward rho actor) right) s)
+ExactOwnerAgreement ne rho el er left right =
+  (actor : name) -> ExactOwnerAgreementAt ne rho el er left right actor
 
 0 dropExactAgreement : {name, gamma : Type} -> {sl, sr : name -> Type} ->
   (ne : DecEq name) -> (rho : NameBijection name) ->
