@@ -37,3 +37,29 @@ reachedLocatedEdge (MoreTransitions first tail) hop (OccursLater later) =
     MkLocatedActionOccurrence start finish prior actual suffix action split =>
       MkLocatedActionOccurrence start finish (MoreTransitions first prior) actual suffix action
         (cong (MoreTransitions first) split)
+
+||| The selected row at an arbitrary physical prefix and the seed's final
+||| row inherit the same literal metadata from their checked birth IDs.
+export
+0 reachedSelectedMetadata :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, endL, endR, cut : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  NativeCandidateIDs ne ke left right -> UniqueRawNameInsertions name key world error value ne ke left ->
+  bindings (registry initial) = [] ->
+  (prior : Transitions initial cut) -> (tail : Transitions cut endR) -> appendTransitions prior tail = right ->
+  (actor : name) -> (seedCell, selectedCell : Fiber name key value world error) ->
+  lookupFiber @{ne} actor (registry endL) = Just seedCell ->
+  lookupFiber @{ne} actor (registry cut) = Just selectedCell ->
+  (fiberParent seedCell, fiberComponent seedCell) = (fiberParent selectedCell, fiberComponent selectedCell)
+reachedSelectedMetadata {name} {key} {world} {error} {value} {ne} {ke} {left} {right}
+    ids unique empty prior tail split actor seedCell selectedCell foundL foundR =
+  case candidateIDPeerBack ids (rawMetadataBirthAtPrefix name key world error value ne ke right
+      prior tail split (fst (alignedAppendSplit prior tail
+        (replace {p = AlignedTransitions name key world error value ne ke} (sym split) (wordAligned (physicalWordR ids)))))
+      empty actor selectedCell foundR) of
+    (peer ** _ ** _) => uniqueRawBirthMetadata name key world error value ne ke left unique actor
+      (fiberParent seedCell) (fiberParent selectedCell) (fiberComponent seedCell) (fiberComponent selectedCell)
+      (rawMetadataBirthAtPrefix name key world error value ne ke left left NoTransitions
+        (currentBirthTraceAppendEmpty name key world error value left) (wordAligned (physicalWordL ids))
+        empty actor seedCell foundL) peer
