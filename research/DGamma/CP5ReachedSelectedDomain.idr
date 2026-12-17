@@ -12,6 +12,7 @@ import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5ImmutableBirthMetadataSpike
 import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5R216OriginalRelease
+import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5ReachedSelectedSupport
 import DGamma.CP5UniqueRawNameInsertions
@@ -78,3 +79,55 @@ reachedPreservedOrRemove {name} {key} {world} {error} {value} {ne} {ke} {first}
     local act@(LDivert _) _ same ran = lifecycle act Refl same ran
     local act@(LLeave _) _ same ran = lifecycle act Refl same ran
     local act@(LUnload _) _ same ran = lifecycle act Refl same ran
+
+||| A name absent from a cut and later observed present must have a literal
+||| birth in the physical suffix. Other already present names need no birth.
+export
+0 reachedAbsentThenBirth :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {first, final : SystemState name key value world error} ->
+  (trace : Transitions first final) -> AlignedTransitions name key world error value ne ke trace ->
+  (actor : name) -> lookupFiber {world} {error} {value} @{ne} actor (registry first) = Nothing ->
+  (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry final) = Just cell ->
+  LocatedActionOccurrence (OInsert actor (fiberParent cell) (fiberComponent cell)) trace
+reachedAbsentThenBirth {name} {key} {world} {error} {value} {ne} {ke} {first} {final} trace aligned actor absent =
+  \cell, found => go trace aligned (\_, hit => hit) missing actor cell found Refl
+  where
+    0 result : name -> (Parent name, Component key value world error) -> Type
+    result n (p, c) = n = actor -> LocatedActionOccurrence (OInsert n p c) trace
+
+    0 missing : (n : name) -> (cell : Fiber name key value world error) -> lookupFiber @{ne} n (registry first) = Just cell ->
+      result n (fiberParent cell, fiberComponent cell)
+    missing n cell found same = void (nothingIsNotJust (trans (sym absent)
+      (replace {p = \owner => lookupFiber @{ne} owner (registry first) = Just cell} same found)))
+
+    0 go : {cut : SystemState name key value world error} -> (tail : Transitions cut final) ->
+      AlignedTransitions name key world error value ne ke tail ->
+      ((a : Action name key value world error) -> LocatedActionOccurrence a tail -> LocatedActionOccurrence a trace) ->
+      ((n : name) -> (cell : Fiber name key value world error) -> lookupFiber @{ne} n (registry cut) = Just cell ->
+        result n (fiberParent cell, fiberComponent cell)) ->
+      (n : name) -> (cell : Fiber name key value world error) -> lookupFiber @{ne} n (registry final) = Just cell ->
+      result n (fiberParent cell, fiberComponent cell)
+    go NoTransitions AlignedEnd _ last = last
+    go {cut} _ (AlignedStep {middle} action tag checked rest next) embed prior = go rest next
+      (\a, hit => embed a (currentBirthPrependLocation name key world error value (Fired ne ke action tag checked) rest a hit))
+      (rawImmutableMetadataUpdate name key world error value ne result (actionOwner action) (registry cut) (registry middle)
+        (systemRegistryUpdate (applyActionLocalUpdate ne ke action cut middle tag (checkedActionProjects ne ke action cut middle tag checked)))
+        inserted prior)
+      where
+        0 inserted : (nextCell : Fiber name key value world error) ->
+          (gone : lookupFiber @{ne} (actionOwner action) (registry cut) = Nothing) ->
+          registry middle = insertBinding @{ne} (actionOwner action) nextCell (registry cut) gone ->
+          result (actionOwner action) (fiberParent nextCell, fiberComponent nextCell)
+        inserted nextCell gone target = case rawAbsentOwnerInsertion name key world error value ne ke action cut middle tag
+            (checkedActionProjects ne ke action cut middle tag checked) gone of
+          (parent ** (component ** exact)) =>
+            replace {p = result (actionOwner action)}
+              (cong (\fiber => (fiberParent fiber, fiberComponent fiber)) (justInjective
+                (trans (sym (oInsertResultLookup ne ke (actionOwner action) parent component cut middle tag
+                  (replace {p = \a => applyAction @{ne} @{ke} a cut = Just (tag, middle)} exact
+                    (checkedActionProjects ne ke action cut middle tag checked))))
+                  (trans (cong (lookupFiber @{ne} (actionOwner action)) target)
+                    (lookupInserted (actionOwner action) nextCell (registry cut) gone)))))
+              (\_ => replace {p = \a => LocatedActionOccurrence a trace} exact
+                (embed action (MkLocatedActionOccurrence cut middle NoTransitions (Fired ne ke action tag checked) rest Refl Refl)))

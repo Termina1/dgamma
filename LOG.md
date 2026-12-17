@@ -367,3 +367,4 @@ PROVED reachedSelectionPairProgram: actual open spines with the same per-positio
 PROVED reachedSelectionRankedProgram: rank induction on actual seed provider edges and ID-reached selected Active providers yields exact ordered Active tables and actual stored undo equality, using only ambient silence and native exact recovery.
 PROVED currentLifecycleTargetPresent (visibility only): actual lifecycle result still contains its owner, reusable by ID-based presence proofs.
 PROVED reachedPreservedOrRemove: actual lookup survives a checked suffix unless that suffix has an actual ORemove of that name.
+PROVED reachedAbsentThenBirth: endpoint lookup after a physically absent cut authenticates an insertion in the actual suffix, preserving its literal birth metadata.
