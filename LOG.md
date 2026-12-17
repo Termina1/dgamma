@@ -370,3 +370,4 @@ PROVED reachedPreservedOrRemove: actual lookup survives a checked suffix unless 
 PROVED reachedAbsentThenBirth: endpoint lookup after a physically absent cut authenticates an insertion in the actual suffix, preserving its literal birth metadata.
 PROVED reachedResidentRejectsRemove: final presence under raw unique births rejects an ORemove anywhere in that same checked tape, via physically disjoint prior/post births.
 PROVED reachedSelectionPresentForward (shared A′/B′ structural): ID-transported birth and absence of matching physical removals imply actual selected presence for all seed residents, including never-activated fibers. Apply reverseSelectionFrame for reflection.
+PROVED reachedSelectionRetired (shared A′/B′ structural): actual ORetire IDs prove equal retired bits for corresponding present endpoint rows; no effect laws needed.

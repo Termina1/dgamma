@@ -209,3 +209,35 @@ reachedSelectionPresentForward {name} {key} {world} {error} {value} {ne} {ke} {l
                 (currentBirthPrependLocation name key world error value (Fired ne ke action tag paid) tail (ORemove actor) remove))) of
             (original ** _ ** _) => void (reachedResidentRejectsRemove left alignedL (selectionEmpty frame)
               (seedFresh frame) actor cell found original)
+
+||| A present uniquely born fiber's retired bit is precisely the presence
+||| of an ORetire label among the shared IDs, not its chronological position.
+export
+0 reachedSelectionRetired :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  (actor : name) -> (cellL, cellR : Fiber name key value world error) ->
+  lookupFiber @{ne} actor (registry endL) = Just cellL -> lookupFiber @{ne} actor (registry endR) = Just cellR ->
+  retired cellL = retired cellR
+reachedSelectionRetired {name} {key} {world} {error} {value} {ne} {ke} {left} {right} {ids} frame actor cellL cellR foundL foundR =
+  decide (retired cellL) (retired cellR) Refl Refl
+  where
+    0 alignedL : AlignedTransitions name key world error value ne ke left
+    alignedL = wordAligned (physicalWordL ids)
+    0 alignedR : AlignedTransitions name key world error value ne ke right
+    alignedR = wordAligned (physicalWordR ids)
+
+    0 decide : (bitL, bitR : Bool) -> retired cellL = bitL -> retired cellR = bitR -> retired cellL = retired cellR
+    decide True True l r = trans l (sym r)
+    decide False False l r = trans l (sym r)
+    decide True False l r = case candidateIDPeer ids (retiredEndpointHasRetirement name key world error value ne ke left
+        alignedL (selectionEmpty frame) actor cellL foundL l) of
+      (peer ** _ ** _) => void (nonretiredEndpointRejectsRetirement name key world error value ne ke right alignedR
+        (selectionEmpty frame) (candidateUniqueFromIDs ids (seedFresh frame)) actor cellR foundR r peer)
+    decide False True l r = case candidateIDPeerBack ids (retiredEndpointHasRetirement name key world error value ne ke right
+        alignedR (selectionEmpty frame) actor cellR foundR r) of
+      (peer ** _ ** _) => void (nonretiredEndpointRejectsRetirement name key world error value ne ke left alignedL
+        (selectionEmpty frame) (seedFresh frame) actor cellL foundL l peer)
