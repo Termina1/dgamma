@@ -132,8 +132,9 @@ yet pass all observations supplied by the original statement.
 - **Repair and status.** [`FixedInverseStep` and
   `YieldedInverseStep`](src/DGamma/Unified.idr) make those two observations
   distinct; the latter applies the dynamically yielded inverses to a common
-  probe. The redesigned universal-property statements remain `TODO(proof)`.
-  This is an honest open Section 3 item, not an assumed theorem.
+  probe. [`Section3Lemma35`](src/DGamma/Section3Lemma35.idr) proves both
+  universal properties for these tests. Coarseness uses candidate reflexivity
+  to test an inverse generated at an origin outside the compared pair.
 
 #### Two visibly different errors counted as the same outcome
 
@@ -378,7 +379,6 @@ modules, and proof status item by item.
 | Confluence, Theorem 73 (2), repaired | proved under Def. 60 + no ambient writes (tables up to key equivalence) and under exact Def. 19 | [`theorem73ConfluenceOrderFreePrinted`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73ConfluenceOrderFreeExact`](research/DGamma/CP5Theorem73Exact.idr) |
 | Canonical form, Theorem 73 (1), repaired | proved: deterministic guard-preserving word, same for both presentations | [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr), [`theorem73CanonicalFormOrderFreeDeterministic`](research/DGamma/CP5Theorem73.idr) |
 
-Open Section 3 items are also explicit: Lemma 35's universal properties and
 Theorems 40/42 are statement-only, and Definition 32 is a finite
 approximation. No result becomes usable merely because its proposition type is
 declared.
@@ -466,9 +466,9 @@ commit, not a substitute for rerunning the compiler.
   executable examples and many non-vacuity/countermodel traces, but not one
   compact end-to-end schedule inhabiting every repaired premise of every major
   theorem simultaneously.
-- **Some Section 3 proof debt remains.** Lemma 35's universal properties and
-  Theorems 40/42 are precise statement-only interfaces. Definition 32 remains a
-  finite approximation for the reason explained above.
+- **Some Section 3 proof debt remains.** Theorems 40/42 are statement-only
+  interfaces. Definition 32 remains a finite approximation for the reason
+  explained above.
 - **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
   repaired theorems take `SameOrchestrationModuloGenerated` (external commands
   and generated births) plus an order-free pairing of generated controls as

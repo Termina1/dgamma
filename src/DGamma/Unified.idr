@@ -391,8 +391,7 @@ data CandidateResultAgreement : (candidate : value -> value -> Type) ->
       (Just (nextLeft, undoLeft, outLeft))
       (Just (nextRight, undoRight, outRight))
 
-||| Lemma 35, stated with every Definition-24 respect obligation present.
-||| TODO(proof): prefix closure over the heterogeneous test trace.
+||| Lemma 35(1), stated with every Definition-24 respect obligation present.
 public export
 OperationsRespectIndistinguishability : {value : Type} -> OperationSuite value -> Type
 OperationsRespectIndistinguishability {value} suite =
@@ -401,10 +400,13 @@ OperationsRespectIndistinguishability {value} suite =
   IndistResultAgreement suite (applyOperation suite op arg left)
                                  (applyOperation suite op arg right)
 
+||| Lemma 35(2). Reflexivity suffices to specialize operation respect at the
+||| origin of a fixed inverse, which need not be either of the compared values.
 public export
 CoarsestRespectedEquivalence : {value : Type} -> OperationSuite value -> Type
 CoarsestRespectedEquivalence {value} suite =
   (candidate : value -> value -> Type) ->
+  (candidateRefl : (x : value) -> candidate x x) ->
   ((op : OpCode suite) -> (arg : Argument suite op) ->
     {left, right : value} -> candidate left right ->
     CandidateResultAgreement candidate (applyOperation suite op arg left)
