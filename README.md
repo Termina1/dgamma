@@ -334,18 +334,22 @@ This was a chain of translation mistakes, not five independent paper errata.
 
 *(Paper Lemma 56 and Theorem 73; documented finite-host deviation.)*
 
-- **Paper proof.** Theorem 73 starts from runs with the same orchestration and
-  derives the fresh-registration tree match using Lemma 56.
+- **Paper proof.** Theorem 73 starts from runs with the same orchestration.
+  The proof matches the surviving registration trees and uses Lemma 56 to
+  transport their freshly drawn names. Commands on generated names must
+  agree under that match, not necessarily literally.
 - **Our accepted premise.** [`SameOrchestrationModuloGenerated`](src/DGamma/CP3.idr)
   already contains `RegistrationGenerationBijection`,
   `RegistrationCorrespondenceByGeneration`, and `CurrentEndpointRenaming`.
   The structural Lemma-56 match is supplied rather than derived from bare
   same-input traces.
-- **Status.** Ten CP3 review rounds attacked this generation-aware premise,
-  including cross-parent interleavings, reused names, and vestigial endpoints.
-  It remains fixed for Confluence. Deriving the bundle from bare orchestration
-  inputs is optional post-Theorem-73 strengthening debt on the scoping branch,
-  not silently counted as proved paper strength.
+- **Status.** Even `SameOrchestrationWordUnder χ`, equality of the entire
+  chronological input word under one raw-name bijection, does not imply the
+  match. [`fullWordInputDerivationRefuted`](research/DGamma/CP5Theorem73FaithfulBareCounterexample.idr)
+  checks two faithful runs that retire the same raw name but have drawn it for
+  different birth positions. The birth map must swap those names; the word
+  requires the retired name to be fixed. The repaired premise requires the
+  commands to pair under the birth map itself.
 
 #### A good adversarial process must also reject bad counterexamples
 
@@ -481,11 +485,18 @@ commit, not a substitute for rerunning the compiler.
   [`AllPremiseDemo.idr`](research-tests/DGamma/AllPremiseDemo.idr) remains a
   six-of-ten application on R214/R220 and proves why the other four premises
   cannot be inhabited there.
-- **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
-  repaired theorems take `SameOrchestrationModuloGenerated` (external commands
-  and generated births) plus an order-free pairing of generated controls as
-  "same inputs"; deriving that bundle from bare same-orchestration traces
-  remains optional strengthening debt.
+- **Birth-compatible input agreement is an explicit premise, not a
+  consequence of word equality.** The repaired Theorem 73 takes
+  `SameOrchestrationModuloGenerated` (external commands, root and generated
+  birth correspondence, and endpoint renaming) plus order-free generated
+  controls paired under the birth map. Checked counterexamples reject deriving
+  it without faithful registration (`bareInputDerivationRefuted`), comparing
+  generated commands by raw name (`faithfulBareInputDerivationRefuted`), and
+  matching trees before accounting for generated controls
+  (`registrationTreesCorrespondRefuted`). Even faithful runs with the same
+  full chronological input word under a single raw-name bijection can end
+  differently (`fullWordInputDerivationRefuted`); the word's map need not
+  match their births. See [the paper finding](PAPER-FINDINGS.md#what-the-mechanization-proves).
 
 ## Project layout
 
