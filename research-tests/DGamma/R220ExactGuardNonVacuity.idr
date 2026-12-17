@@ -68,6 +68,7 @@ public export
 encodePairCut : PairState -> PairGamma
 encodePairCut = fromWorld . worldState
 
+public export
 observeTables : Rows PairShape -> PairFrame -> Nat -> Maybe PairRole -> CoeffectContext ToyKey ToyValue
 observeTables rows frame name Nothing = frame name
 observeTables rows frame name (Just role) = ownedValues (getRow (roleSlot role) rows)
@@ -89,6 +90,7 @@ observeEmptyRows n (Just Provider6) = Refl
 0 encodedEmpty : (s : PairState) -> PairEmptyTables (observePairGamma (encodePairCut s))
 encodedEmpty s n = observeEmptyRows n (roleOf n)
 
+export
 0 readFixtureCut : {0 end, cut : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
   PairGuardAlphabet source -> ExactPairTape source -> GuardLegalCut pairNames pairKeys source cut ->
   EffectStateRelated pairKeys (projectEffectState @{pairNames} cut) (observePairGamma (encodePairCut cut))

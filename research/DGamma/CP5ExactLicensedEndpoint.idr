@@ -6,11 +6,14 @@ import DGamma.CP3
 import DGamma.CP4SupportQuiescence
 import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalGuardSearch
+import DGamma.CP5ExactLegalCuts
 import DGamma.CP5ExactLicensedSearch
 import DGamma.CP5ExactPhysicalWords
 import DGamma.CP5ExactRetainedAccumulator
 import DGamma.CP5ExactSelectedControls
 import DGamma.CP5ExactSelectedEffects
+import DGamma.CP5ExactUniformNative
+import DGamma.CP5ExactUniformPhysical
 import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Effects
@@ -32,27 +35,6 @@ ReachedLicensedMinimum {name} {key} {world} {error} {value} {ne} {ke} {protocol}
   LeastCheckedWord rank (LicensedGuardWord name key world error value protocol ne ke initial edge label)
     (checkLicensedGuardCandidate ne ke protocol initial (seedEmptyOrigin source) edge label permits) (allOccurrenceOrders roster)
 
-||| Native realization of the actual selected cuts: single-cursor forwards,
-||| inverse yields, represented raw probes, and common observation coordinates.
-||| There is no comparison of composed tape effects or stored accumulators here.
-public export
-0 RealizeLicensedMinimum :
-  {name, key, world, error, gamma : Type} -> {value : key -> Type} ->
-  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
-  {initial, final : SystemState name key value world error} -> {seed : Transitions initial final} ->
-  {edge : Nat -> Nat -> Bool} -> {rank : Nat -> Nat} -> {label : Nat -> Action name key value world error} ->
-  {permits : (id : Nat) -> ActionCatalogEntries protocol (label id)} -> {roster : List Nat} ->
-  (source : ReachedLicensedSeed ne ke protocol seed edge rank label permits roster) ->
-  {sl, sr : name -> Type} ->
-  {el : (actor : name) -> sl actor -> EffFn gamma} -> {er : (actor : name) -> sr actor -> EffFn gamma} ->
-  ExactPhysicalRealization ne ke seed sl el -> Type
-RealizeLicensedMinimum {ne} {ke} {initial} {seed} source {sr} {er} ml =
-  (least : ReachedLicensedMinimum source) ->
-  (ids : NativeCandidateIDs ne ke seed (certifiedTrace (reachedSelectionExecution (selectedWitness least)))) ->
-  cursorWordSafe (physicalWordR ids) = True ->
-  (mr : ExactPhysicalRealization ne ke (certifiedTrace (reachedSelectionExecution (selectedWitness least))) sr er **
-    (ExactSelectedRealization ml mr, ExactPairedUndo identityNameBijection ml mr))
-
 ||| Licensed search, then compare the real minimum to its checked seed.
 ||| Neither verification nor transport admits the Phase-1 replay monoid.
 export
@@ -64,15 +46,15 @@ export
   {permits : (id : Nat) -> ActionCatalogEntries protocol (label id)} -> {roster : List Nat} ->
   (source : ReachedLicensedSeed ne ke protocol seed edge rank label permits roster) ->
   UniqueRawNameInsertions name key world error value ne ke seed -> registryWellFormed @{ne} @{ke} initial = True ->
-  {sl, sr : name -> Type} ->
-  {el : (actor : name) -> sl actor -> EffFn gamma} -> {er : (actor : name) -> sr actor -> EffFn gamma} ->
-  (ml : ExactPhysicalRealization ne ke seed sl el) -> RealizeLicensedMinimum source {sr} {er} ml ->
+  {originalEnd : SystemState name key value world error} -> {original : Transitions initial originalEnd} ->
+  {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
+  NativeActionInclusion seed original -> ExactUniformNative ne ke original stage effect ->
   (least : ReachedLicensedMinimum source **
     (NativeCandidateIDs ne ke seed (certifiedTrace (reachedSelectionExecution (selectedWitness least))),
      SystemEquivalent name key world error value ne ke final (certifiedFinal (reachedSelectionExecution (selectedWitness least)))))
-exactNormalizeLicensedEndpoint source unique wf ml realize = case normalizeReachedLicensedSeed source of
-  (best ** ids ** (safeL, safeR)) => case realize best ids safeR of
-    (mr ** (model, inverse)) => (best ** (ids, MkSystemEquivalent
+exactNormalizeLicensedEndpoint source unique wf include uniform = case normalizeReachedLicensedSeed source of
+  (best ** ids ** (safeL, safeR)) => case uniformSelectedReadback uniform ids safeL safeR (seedEmptyOrigin source) include of
+    (ml ** mr ** (model, inverse)) => (best ** (ids, MkSystemEquivalent
       (exactSelectedEndpointEffects ids unique (seedEmptyOrigin source) safeL safeR (seedQuiet source)
         (quietResult (nativeGuardWord (selectedWitness best))) ml mr model)
       (exactSelectedEndpointControls ids unique (seedEmptyOrigin source) wf safeL safeR (seedQuiet source)

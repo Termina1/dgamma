@@ -189,10 +189,10 @@ data RegistrarCursor : Nat -> PairState -> Type where
   (ambient : ToyRuntime) -> (cells : Registry Nat ToyKey ToyValue ToyRuntime String) ->
   (parent : Parent Nat) -> (retired : Bool) -> (table : OwnedTable ToyKey ToyValue (componentProvisions c)) ->
   (life : Lifecycle ToyKey ToyValue ToyRuntime String Nat (dependencies (componentDependencies c)) (componentProvisions c)) ->
-  (after : PairState) ->
+  {0 tag : RuleTag} -> (after : PairState) ->
   lookupFiber @{pairNames} actor cells = Just (MkFiber c parent retired table life) ->
   LiteralCursor (MkFiber c parent retired table life) ->
-  applyAction @{pairNames} @{pairKeys} (LAdvance actor) (MkSystemState ambient cells) = Just (LFinishTag, after) ->
+  applyAction @{pairNames} @{pairKeys} (LAdvance actor) (MkSystemState ambient cells) = Just (tag, after) ->
   RegistrarCursor actor (MkSystemState ambient cells)
 readRegistrarRow actor _ Refl ambient cells parent retired table (Inactive _) after found cursor raw =
   void (nothingIsNotJust (trans (sym (rewrite found in Refl)) raw))
@@ -206,10 +206,10 @@ readRegistrarRow actor _ Refl ambient cells parent retired table (Reloading rest
 
 0 readRegistrarLookup : {0 end : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
   ExactPairTape source -> (actor : Nat) -> RegistrarAt actor ->
-  (ambient : ToyRuntime) -> (cells : Registry Nat ToyKey ToyValue ToyRuntime String) -> (after : PairState) ->
+  (ambient : ToyRuntime) -> (cells : Registry Nat ToyKey ToyValue ToyRuntime String) -> {0 tag : RuleTag} -> (after : PairState) ->
   GuardLegalCut pairNames pairKeys source (MkSystemState ambient cells) -> LiteralCursors pairNames (the PairState (MkSystemState ambient cells)) ->
   (observed : Maybe PairFiber) -> lookupFiber @{pairNames} actor cells = observed ->
-  applyAction @{pairNames} @{pairKeys} (LAdvance actor) (MkSystemState ambient cells) = Just (LFinishTag, after) ->
+  applyAction @{pairNames} @{pairKeys} (LAdvance actor) (MkSystemState ambient cells) = Just (tag, after) ->
   RegistrarCursor actor (MkSystemState ambient cells)
 readRegistrarLookup modeled actor registrar ambient cells after reached cursors Nothing found raw =
   void (nothingIsNotJust (trans (sym (rewrite found in Refl)) raw))
@@ -218,16 +218,24 @@ readRegistrarLookup modeled actor registrar ambient cells after reached cursors
   readRegistrarRow actor component (registrarComponent registrar (pairCurrentRole modeled reached actor row found))
     ambient cells parent retired table life after found (cursors actor row found) raw
 
+export
+0 pairCheckedAdvanceCursor : {0 end : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
+  ExactPairTape source -> (actor : Nat) -> RegistrarAt actor -> (before, after : PairState) -> {0 tag : RuleTag} ->
+  GuardLegalCut pairNames pairKeys source before -> LiteralCursors pairNames before ->
+  checkedApplyAction @{pairNames} @{pairKeys} (LAdvance actor) before = Just (tag, after) -> RegistrarCursor actor before
+pairCheckedAdvanceCursor modeled actor registrar (MkSystemState ambient cells) after {tag} reached cursors checked =
+  readRegistrarLookup modeled actor registrar ambient cells after reached cursors
+    (lookupFiber @{pairNames} actor cells) Refl
+    (checkedActionProjects pairNames pairKeys (LAdvance actor) (MkSystemState ambient cells) after tag checked)
+
 public export
 0 pairCheckedFinishCursor : {0 end : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
   ExactPairTape source -> (actor : Nat) -> RegistrarAt actor -> (before, after : PairState) ->
   GuardLegalCut pairNames pairKeys source before -> LiteralCursors pairNames before ->
   checkedApplyAction @{pairNames} @{pairKeys} (LAdvance actor) before = Just (LFinishTag, after) ->
   RegistrarCursor actor before
-pairCheckedFinishCursor modeled actor registrar (MkSystemState ambient cells) after reached cursors checked =
-  readRegistrarLookup modeled actor registrar ambient cells after reached cursors
-    (lookupFiber @{pairNames} actor cells) Refl
-    (checkedActionProjects pairNames pairKeys (LAdvance actor) (MkSystemState ambient cells) after LFinishTag checked)
+pairCheckedFinishCursor modeled actor registrar before after reached cursors checked =
+  pairCheckedAdvanceCursor modeled actor registrar before after reached cursors checked
 
 ||| The current checked registrar landing has no ambient effect and writes
 ||| its genuinely empty provision row. The original source locus is unused.
