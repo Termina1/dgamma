@@ -4,6 +4,8 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP4Support
+import DGamma.CP4SupportSolution
+
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5L3R48OriginalUndo
 import DGamma.CP5L3R48ReadOriginalUndo
@@ -149,3 +151,45 @@ reachedSelectionRankedProgram {name} {key} {world} {error} {value} {ne} {ke} {pr
                     (l3r48ReadOriginalUndo ne ke (l3r52ViewProviderAt vL slot) right (wordAligned (physicalWordR ids))
                       (selectionEmpty frame) pc qp qb qt qu qv seen)
                     bound lowerRank smaller)))) installed))
+
+||| Read complete Active semantic fields from the two actual checked cuts;
+||| the initial rank is computed from checked registration discipline.
+export
+0 reachedSelectionActiveResult :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  TraceNoAmbientWrites left -> TraceNoAmbientWrites right ->
+  (actor : name) -> (c : Component key value world error) -> (pL, pR : Parent name) -> (bL, bR : Bool) ->
+  (tL, tR : OwnedTable key value (componentProvisions c)) ->
+  (uL, uR : LocalState key value world (componentProvisions c) -> LocalState key value world (componentProvisions c)) ->
+  (vL, vR : View name (dependencies (componentDependencies c))) ->
+  lookupFiber @{ne} actor (registry endL) = Just (MkFiber c pL bL tL (Active uL vL)) ->
+  lookupFiber @{ne} actor (registry endR) = Just (MkFiber c pR bR tR (Active uR vR)) ->
+  (ownedValues tL = ownedValues tR, uL = uR, vL = vR)
+reachedSelectionActiveResult {name} {key} {world} {error} {value} {ne} {ke} {protocol} {initial} {endL} {left} {right} {ids}
+    frame silentL silentR actor c pL pR bL bR tL tR uL uR vL vR foundL foundR =
+  case reachedRegistryProtocolRanked protocol ne ke
+    (MkReachedFromEmpty initial left (wordAligned (physicalWordL ids)) (selectionEmpty frame) (selectionValid frame))
+    (registrationDisciplineProvenance protocol ne left (seedDisciplined frame)) actor (MkFiber c pL bL tL (Active uL vL)) foundL of
+    (r ** ranked) => case reachedSelectionRankedProgram frame silentL silentR a b (S r) ranked (LTESucc reflexive) of
+      (rows, undo) => (rows, undo, reachedSelectionSameView frame vL vR readL readR)
+  where
+    0 a : L3R48OriginalUndo ne ke actor left c pL bL tL uL vL
+    a = l3r48ReadOriginalUndo ne ke actor left (wordAligned (physicalWordL ids)) (selectionEmpty frame) c pL bL tL uL vL foundL
+    0 b : L3R48OriginalUndo ne ke actor right c pR bR tR uR vR
+    b = l3r48ReadOriginalUndo ne ke actor right (wordAligned (physicalWordR ids)) (selectionEmpty frame) c pR bR tR uR vR foundR
+
+    0 readL : (wanted : key) -> (slot : Elem wanted (dependencies (componentDependencies c))) ->
+      providerOf @{ne} @{ke} {value} {world} {error} wanted (registry endL) = Just (l3r52ViewProviderAt vL slot)
+    readL wanted slot = case l3r52OriginalEndpointProvider a (wordAligned (physicalWordL ids))
+        (selectionValid frame) (seedSettled frame) wanted slot of
+      (_ ** _ ** (read, _, _)) => read
+
+    0 readR : (wanted : key) -> (slot : Elem wanted (dependencies (componentDependencies c))) ->
+      providerOf @{ne} @{ke} {value} {world} {error} wanted (registry endR) = Just (l3r52ViewProviderAt vR slot)
+    readR wanted slot = case l3r52OriginalEndpointProvider b (wordAligned (physicalWordR ids))
+        (selectionValid frame) (candidateSettled frame) wanted slot of
+      (_ ** _ ** (read, _, _)) => read

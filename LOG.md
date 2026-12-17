@@ -371,3 +371,4 @@ PROVED reachedAbsentThenBirth: endpoint lookup after a physically absent cut aut
 PROVED reachedResidentRejectsRemove: final presence under raw unique births rejects an ORemove anywhere in that same checked tape, via physically disjoint prior/post births.
 PROVED reachedSelectionPresentForward (shared A′/B′ structural): ID-transported birth and absence of matching physical removals imply actual selected presence for all seed residents, including never-activated fibers. Apply reverseSelectionFrame for reflection.
 PROVED reachedSelectionRetired (shared A′/B′ structural): actual ORetire IDs prove equal retired bits for corresponding present endpoint rows; no effect laws needed.
+PROVED reachedSelectionActiveResult: the two actual matched Active rows have equal owned contexts, stored local undo functions and committed views; rank is read from the seed's own checked discipline.
