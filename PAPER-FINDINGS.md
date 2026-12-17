@@ -169,3 +169,9 @@ These examples do not refute an `≃`-only conclusion. They also do not apply to
 ## Which inverse probes matter for native control agreement?
 
 `DGamma.CP5GuardLegalCounterexampleTheorem.guardLegalPart1Refuted` and `.guardLegalPart2Refuted` (`b8e580531`) separate a different issue. On two native six-edge root traces, the legal moves commute and the yielded inverses agree at every reachable probe. The effect endpoints are identical. The saved Active accumulators nevertheless disagree at an unreachable ambient input, so the phase-1 control comparison fails under every name map. Restricting both the origins and the inverse **arguments** to reached cuts loses the extensional comparison of function fields in (53). This does **not** refute Def. 19: `guardedExampleFailsFullDef19` rejects (19) on the same pair.
+
+## Runtime correspondence (checked against cordiverse/cordis `main` 1a5b965, 2026-12-17)
+
+- The 73(1) scenario is the behaviour of open issue cordiverse/cordis#358: disposing a provider and re-plugging it while a consumer delays the old instance's unload leaves the new provider `FAILED`, the consumer `PENDING` and the service absent (`provide` rejects the key still held by the unloading fiber). PR #359 proposes admitting the replacement while the old fiber is `UNLOADING`, i.e. the key-release ordering the repaired canonical form places before the conflicting birth.
+- The Def. 51 gap has no runtime counterpart in the built-in effects: `ctx.provide` installs a disposer that deletes the row, so the implementation performs the exact local undo the positive theorems require; user-written `ctx.effect` disposers are not checked by the framework.
+- The ambient divergence of 73(2) is outside what the framework can observe; the paper claims Def. 60 governs effects that meet in the ambient state (line 1450), which Def. 60's ≃ cannot do.
