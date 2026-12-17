@@ -7,6 +7,7 @@ import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalRootProjection
+import DGamma.CP5ReachedProjectionCopied
 import DGamma.CP5ReachedProjectionHead
 import DGamma.CP5ReachedProjectionPlan
 import DGamma.CP5ReachedProjectionRows
@@ -139,6 +140,27 @@ data ReachedProjectionFacts :
     ReachedProjectionFacts ne ke withdrawn rest ->
     ReachedProjectionFacts ne ke withdrawn (MoreTransitions step rest)
 
+0 copiedHeadInputs :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {withdrawn : List name} ->
+  {before, middle, final, projected : SystemState name key value world error} ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (fire : checkedApplyAction @{ne} @{ke} action before = Just (tag, middle)) -> (tail : Transitions middle final) ->
+  CutProjection ne ke withdrawn (MoreTransitions {first = before} {middle} {finalState = final} (Fired {before} {afterState = middle} ne ke action tag fire) tail) projected ->
+  ((actor : name) -> supportedActiveAt @{ne} actor final = True -> Not (Elem actor withdrawn)) ->
+  KeepsNativeHead ne ke withdrawn tail action -> CopiedAdvanceInputs ne action before projected
+copiedHeadInputs ne ke (LAdvance actor) {before} {middle} tag fire tail frame outside retained =
+  projectedFinalRowImage frame outside actor (MkFinalEpisodeAt (InstalledStep (LAdvance actor) tag fire tail
+    (lAdvanceStartsInstalled ne ke actor before middle tag (checkedActionProjects ne ke (LAdvance actor) before middle tag fire))
+    (finalEpisodeInstalled retained)) (finalEpisodeActive retained))
+copiedHeadInputs ne ke (OInsert _ _ _) _ _ _ _ _ _ = ()
+copiedHeadInputs ne ke (ORetire _) _ _ _ _ _ _ = ()
+copiedHeadInputs ne ke (ORemove _) _ _ _ _ _ _ = ()
+copiedHeadInputs ne ke (LBegin _) _ _ _ _ _ _ = ()
+copiedHeadInputs ne ke (LDivert _) _ _ _ _ _ _ = ()
+copiedHeadInputs ne ke (LLeave _) _ _ _ _ _ _ = ()
+copiedHeadInputs ne ke (LUnload _) _ _ _ _ _ _ = ()
+
 public export
 record ReachedProjectionTape
   {name, key, world, error : Type} {value : key -> Type}
@@ -149,6 +171,7 @@ record ReachedProjectionTape
   projectedEnd : SystemState name key value world error
   projectedTape : Transitions start projectedEnd
   projectedSlots : List (GuardSlot name key world error value)
+  0 projectedCopiedTape : CopiedReachedTape ne ke original projectedTape
   0 retainedOccurrences : ReachedRetainedWord ne ke withdrawn site original projectedSlots
   0 projectedWord : CanonicalWord ne ke (map slotAction projectedSlots) projectedTape
   0 projectedRootFlags : rootFlags ne projectedTape = map (chainRole RootChain . slotRole) projectedSlots
@@ -175,7 +198,7 @@ export
   ReachedProjectionTape ne ke protocol withdrawn site original start
 projectReachedTape ne ke protocol withdrawn site start AlignedEnd RegistrationDisciplineEnd TraceComponentsTotalEnd
     ProjectionFactsEnd _ _ _ _ ambient frame =
-  MkReachedProjectionTape start NoTransitions [] RetainedEnd WordEnd Refl Refl () TraceComponentsTotalEnd frame ambient
+  MkReachedProjectionTape start NoTransitions [] CopiedEnd RetainedEnd WordEnd Refl Refl () TraceComponentsTotalEnd frame ambient
 projectReachedTape {name} {key} {world} {error} {value} ne ke protocol withdrawn site {before} {final} start
     (AlignedStep {middle} action tag fires rest aligned) (RegistrationDisciplineStep _ _ license disciplined)
     (TraceComponentsTotalStep _ _ originalTotal totality) (ProjectionFactsStep sameAmbient idleSeed scope facts)
@@ -186,14 +209,15 @@ projectReachedTape {name} {key} {world} {error} {value} ne ke protocol withdrawn
     ProjectionSkips omitted nextFrame nextAmbient =>
       case projectReachedTape ne ke protocol withdrawn (S site) start aligned disciplined totality facts
         (checkedActionTargetValid ne ke action before middle tag fires) startValid quietEnd outside nextAmbient nextFrame of
-          MkReachedProjectionTape end tape slots retained word roots safe licenses checkedTotal frameEnd ambientEnd =>
-            MkReachedProjectionTape end tape slots (RetainedSkip omitted retained) word roots safe licenses checkedTotal frameEnd ambientEnd
+          MkReachedProjectionTape end tape slots copied retained word roots safe licenses checkedTotal frameEnd ambientEnd =>
+            MkReachedProjectionTape end tape slots (CopiedSkip copied) (RetainedSkip omitted retained) word roots safe licenses checkedTotal frameEnd ambientEnd
     ProjectionKeeps next checked licensed headSafe kept nextFrame nextAmbient =>
       case projectReachedTape ne ke protocol withdrawn (S site) next aligned disciplined totality facts
         (checkedActionTargetValid ne ke action before middle tag fires)
         (checkedActionTargetValid ne ke action start next tag checked) quietEnd outside nextAmbient nextFrame of
-          MkReachedProjectionTape end tape slots retained word roots safe licenses checkedTotal frameEnd ambientEnd =>
+          MkReachedProjectionTape end tape slots copied retained word roots safe licenses checkedTotal frameEnd ambientEnd =>
             MkReachedProjectionTape end (MoreTransitions (Fired ne ke action tag checked) tape) (reachedSlot ne site before action :: slots)
+              (CopiedTake action tag fires checked (copiedHeadInputs ne ke action tag fires rest frame outside kept) headSafe copied)
               (RetainedTake kept retained) (WordStep action tag checked tape word)
               (cong2 (::) (trans (keptRootFlag ne ke {rest} action frame kept) (sym (reachedSlotRootFlag ne site before action))) roots)
               (rewrite headSafe in safe) (licensed, licenses)
