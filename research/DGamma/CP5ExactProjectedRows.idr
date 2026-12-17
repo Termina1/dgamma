@@ -101,3 +101,85 @@ export
 exactForeignProjection ne ke actor {before} {afterState} action tag apart checked Refl projectedLookup beforeFrame =
   rewrite l3r48CheckedForeignLookup ne ke actor before afterState action tag checked apart in
   rewrite projectedLookup in beforeFrame
+
+export
+0 exactProjectionByLookups : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {erased : List name} -> {actor : name} -> {keep : Bool} ->
+  {left, right, actualL, actualR : Maybe (Fiber name key value world error)} ->
+  left = actualL -> right = actualR -> ExactProjectedRow erased actor keep left right -> ExactProjectedRow erased actor keep actualL actualR
+exactProjectionByLookups Refl Refl relation = relation
+
+export
+0 exactOmittedAtLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {erased : List name} -> {actor : name} -> {keep : Bool} -> (old : Maybe (Fiber name key value world error)) ->
+  Elem actor erased -> ExactProjectedRow erased actor keep old Nothing
+exactOmittedAtLookup Nothing _ = ExactBothMissing
+exactOmittedAtLookup (Just _) omitted = ExactBirthOmitted omitted
+
+export
+0 exactOmittedLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {erased : List name} -> {actor : name} -> {keep : Bool} -> {old, next : Maybe (Fiber name key value world error)} ->
+  Elem actor erased -> ExactProjectedRow erased actor keep old next -> next = Nothing
+exactOmittedLookup {next = Nothing} _ _ = Refl
+exactOmittedLookup {next = Just next} omitted relation = case relation of
+  ExactIdleRow retained => void (retained omitted)
+  ExactLiveRow retained _ => void (retained omitted)
+
+||| Only the acting row needs separate attention on any source step. For
+||| other owners, project the exact checked lookup and installed-bit frame.
+export
+0 exactAdvanceCutProjection : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> {withdrawn : List name} ->
+  {before, afterState, final, projected, next : SystemState name key value world error} ->
+  (action : Action name key value world error) -> (tag : RuleTag) ->
+  (0 fires : checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState)) ->
+  (tail : Transitions afterState final) ->
+  ExactCutProjection ne withdrawn (MoreTransitions (Fired {before} {afterState} ne ke action tag fires) tail) projected ->
+  ((actor : name) -> Not (actor = actionOwner action) -> lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry next) = lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry projected)) ->
+  ExactProjectedRow {name} {key} {world} {error} {value} withdrawn (actionOwner action) (exactFinalMask ne tail (actionOwner action))
+    (lookupFiber {name} {key} {world} {error} {value} @{ne} (actionOwner action) (registry afterState)) (lookupFiber {name} {key} {world} {error} {value} @{ne} (actionOwner action) (registry next)) ->
+  ExactCutProjection ne withdrawn tail next
+exactAdvanceCutProjection ne ke {before} {afterState} action tag fires tail earlier projectedFrame own actor =
+  case decEq @{ne} actor (actionOwner action) of
+    Yes Refl => own
+    No foreign => exactForeignProjection ne ke actor action tag foreign fires
+      (exactMaskForeignSuffix ne (Fired {before} {afterState} ne ke action tag fires) tail actor
+        (foreignInstalledStable ne ke actor action foreign before afterState tag (checkedActionProjects ne ke action before afterState tag fires)))
+      (projectedFrame actor foreign) (earlier actor)
+
+public export
+exactIdleCell : {name, key, world, error : Type} -> {value : key -> Type} ->
+  Fiber name key value world error -> Fiber name key value world error
+exactIdleCell (MkFiber component parent bit _ _) = MkFiber component parent bit emptyOwned (Inactive Nothing)
+
+export
+0 exactIdleLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {withdrawn : List name} -> {actor : name} -> {seen : Maybe (Fiber name key value world error)} ->
+  (old : Fiber name key value world error) -> ExactProjectedRow withdrawn actor False (Just old) seen ->
+  Not (Elem actor withdrawn) -> seen = Just (exactIdleCell old)
+exactIdleLookup old relation outside = case relation of
+  ExactBirthOmitted omitted => void (outside omitted)
+  ExactIdleRow _ => Refl
+
+0 exactCursorRetire : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {old, next : Fiber name key value world error} -> ExactProjectedCursor old next -> ExactProjectedCursor (retireFiber old) (retireFiber next)
+exactCursorRetire ExactProjectedReloading = ExactProjectedReloading
+exactCursorRetire ExactProjectedActive = ExactProjectedActive
+
+export
+0 exactRowRetire : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {withdrawn : List name} -> {actor : name} -> {kept : Bool} ->
+  (old, next : Fiber name key value world error) -> ExactProjectedRow withdrawn actor kept (Just old) (Just next) ->
+  ExactProjectedRow withdrawn actor kept (Just (retireFiber old)) (Just (retireFiber next))
+exactRowRetire old next relation = case relation of
+  ExactIdleRow outside => ExactIdleRow outside
+  ExactLiveRow outside cursor => ExactLiveRow outside (exactCursorRetire cursor)
+
+export
+0 exactLiveLookup : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {withdrawn : List name} -> {actor : name} -> {seen : Maybe (Fiber name key value world error)} ->
+  (old : Fiber name key value world error) -> ExactProjectedRow withdrawn actor True (Just old) seen ->
+  Not (Elem actor withdrawn) -> (new : Fiber name key value world error ** (seen = Just new, ExactProjectedCursor old new))
+exactLiveLookup {seen = Nothing} old (ExactBirthOmitted omitted) outside = void (outside omitted)
+exactLiveLookup {seen = Just new} old relation outside = case relation of
+  ExactLiveRow _ cursor => (new ** (Refl, cursor))
