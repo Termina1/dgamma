@@ -43,7 +43,7 @@ scanOrderedKey ke k (MkCoeffectContext es _) (MkCoeffectContext fs _) same = con
 
 ||| Read one actual provider in the projected registry. Its original
 ||| resolved value is retained even though ambient and undo functions need
-||| not be identical. No new resolver behavior is postulated.
+||| not be identical. No additional resolver behavior is assumed.
 export
 0 exactProjectedProvider : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {withdrawn : List name} ->
