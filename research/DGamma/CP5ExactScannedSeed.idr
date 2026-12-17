@@ -137,7 +137,7 @@ export
   ExactSeedStructure ne ke protocol whole (closingNames index)
 exactScannedSeedStructure {name} {key} {world} {error} {value} {ne} {ke} {last} physical {index} scan =
   MkExactSeedStructure (pruneAligned physical) (pruneDiscipline physical) (pruneValid0 physical)
-    (pruneEmpty0 physical) (pruneQuiet physical) kept (\occ => requiredScope physical scan _ occ)
+    (pruneEmpty0 physical) (pruneTotal physical) (pruneQuiet physical) kept (\occ => requiredScope physical scan _ occ)
   where
     0 kept : (actor : name) -> supportedActiveAt @{ne} actor last = True -> Not (Elem actor (closingNames index))
     kept actor active member = case endpointNamesWithdrawn (reachedPruningEndpoint physical scan (reachedClosingPruning physical scan)) actor member of

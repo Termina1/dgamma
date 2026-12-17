@@ -19,8 +19,11 @@ import DGamma.CP5ExactProjectedRows
 import DGamma.CP5ExactProjectedRules
 import DGamma.CP5ExactProjectionFrameCases
 import DGamma.CP5ExactSeedPrefix
+import DGamma.CP5ExactSeedProvision
 import DGamma.CP5GuardLegalIndependent
 import DGamma.CP5GuardLegalPhysical
+import DGamma.CP5ReachedProjectionHead
+import DGamma.CP5ReachedProjectionPlan
 import DGamma.CP5L3R48AdvanceRead
 import DGamma.CP5L3R48ReadCheckedAdvance
 import DGamma.CP5L3R48NativeYield
@@ -99,6 +102,7 @@ record ExactSeedStructure {name, key, world, error : Type} {value : key -> Type}
   0 seedDisciplineOriginal : RegistrationDiscipline protocol ne whole
   0 seedInitiallyWellFormed : registryWellFormed @{ne} @{ke} first = True
   0 seedInitiallyEmpty : bindings (registry first) = []
+  0 seedOriginalTotal : TraceComponentsTotal ne ke whole
   0 seedOriginalQuiet : quiet @{ne} @{ke} last = True
   0 seedKeptActive : (actor : name) -> supportedActiveAt @{ne} actor last = True -> Not (Elem actor withdrawn)
   0 seedBirthScopeAt : {action : Action name key value world error} -> (located : LocatedActionOccurrence action whole) ->
@@ -127,6 +131,47 @@ currentProviderFrame {ne} {ke} model obs laws structure {physical} plan suffix s
       (physicalPrefixReached physical suffix split (seedAlignedOriginal structure)) (actualSeedCut projected) (seedCutWord projected))
     (reachedWellFormed (seedInitiallyWellFormed structure) (actualSeedCut projected)) (seedKeptActive structure)
 
+0 proveProjectedBoundary : {name, key, world, error, gamma : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {first, cut, middle, last, projected : SystemState name key value world error} -> {whole : Transitions first last} ->
+  {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
+  (model : ExactPhysicalRealization ne ke whole stage effect) -> (obs : ExactPhysicalObservation model) ->
+  ExactIteratorPairwise name gamma stage effect -> {withdrawn : List name} -> ExactSeedStructure ne ke protocol whole withdrawn ->
+  (prior : Transitions first cut) -> (edge : Transition cut middle) -> (later : Transitions middle last) ->
+  (0 split : appendTransitions prior (MoreTransitions edge later) = whole) ->
+  {word : List (L3R61Forward whole)} -> L3R61PrefixPlan ne ke whole (appendTransitions prior (MoreTransitions edge NoTransitions)) word ->
+  ExactCutProjection ne withdrawn later projected -> GuardLegalCut ne ke whole projected ->
+  runExactLetters effect (keepExactOwners (exactFinalMask ne later)
+    (map (exactPhysicalLetter {stage} (encodePhysical model) (stageAtPhysical model)) word)) (encodePhysical model first) = encodePhysical model projected ->
+  SeedActorProvides ne ke (actionOwner (transitionAction edge)) projected
+proveProjectedBoundary {ne} {ke} model obs laws structure prior edge later split plan controls actual evaluated =
+  exactSeedBoundary ne ke (actionOwner (transitionAction edge)) later controls
+    (exactMaskedRows model obs laws (exactFinalMask ne later) plan
+      (physicalPrefixReached (appendTransitions prior (MoreTransitions edge NoTransitions)) later
+        (trans (appendTransitionsAssociative prior (MoreTransitions edge NoTransitions) later) split) (seedAlignedOriginal structure))
+      actual evaluated (actionOwner (transitionAction edge)))
+    (exactSourceBoundary edge (replace {p = OccursIn edge} split
+      (l3r51OccursAfterAppend prior (MoreTransitions edge later) OccursHere)) (seedOriginalTotal structure))
+
+0 nativeRetention : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (withdrawn : List name) ->
+  {cut, last : SystemState name key value world error} -> (rest : Transitions cut last) ->
+  AlignedTransitions name key world error value ne ke rest -> (action : Action name key value world error) ->
+  (ExactKeepsHead ne withdrawn rest action -> KeepsNativeHead ne ke withdrawn rest action,
+   KeepsNativeHead ne ke withdrawn rest action -> ExactKeepsHead ne withdrawn rest action)
+nativeRetention _ _ _ _ _ (OInsert _ _ _) = (id, id)
+nativeRetention _ _ _ _ _ (ORetire _) = (id, id)
+nativeRetention _ _ _ _ _ (ORemove _) = (id, id)
+nativeRetention ne ke _ _ aligned (LBegin actor) =
+  (\kept => uncurry (\installed, active => MkFinalEpisodeAt installed active) (exactMaskCertificate ne ke actor aligned kept),
+   \kept => exactMaskFromInstallation (finalEpisodeInstalled kept) (finalEpisodeActive kept))
+nativeRetention ne ke _ _ aligned (LAdvance actor) =
+  (\kept => uncurry (\installed, active => MkFinalEpisodeAt installed active) (exactMaskCertificate ne ke actor aligned kept),
+   \kept => exactMaskFromInstallation (finalEpisodeInstalled kept) (finalEpisodeActive kept))
+nativeRetention _ _ _ _ _ (LLeave _) = (id, id)
+nativeRetention _ _ _ _ _ (LDivert _) = (id, id)
+nativeRetention _ _ _ _ _ (LUnload _) = (id, id)
+
 0 projectSeedFrame : {name, key, world, error, gamma : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {first, cut, middle, last : SystemState name key value world error} -> {whole : Transitions first last} ->
@@ -136,9 +181,10 @@ currentProviderFrame {ne} {ke} model obs laws structure {physical} plan suffix s
   (physical : Transitions first cut) -> {letters : List (L3R61Forward whole)} -> L3R61PrefixPlan ne ke whole physical letters ->
   (edge : Transition cut middle) -> (tail : Transitions middle last) ->
   (0 split : appendTransitions physical (MoreTransitions edge tail) = whole) -> l3r60NeutralCheck edge = True ->
+  EffectStateRelated ke (projectEffectState @{ne} cut) (projectEffectState @{ne} middle) ->
   ExactSeedPrefix model protocol withdrawn (MoreTransitions edge tail) letters -> ExactSeedPrefix model protocol withdrawn tail letters
 projectSeedFrame {name} {key} {world} {error} {value} {ne} {ke} {protocol} {cut} {middle} {last} {whole}
-    model obs laws {withdrawn} structure physical plan edge tail split neutral previous =
+    model obs laws {withdrawn} structure physical plan edge tail split neutral sourceEffects previous =
   case alignedAppendSplit physical (MoreTransitions edge tail)
     (replace {p = AlignedTransitions name key world error value ne ke} (sym split) (seedAlignedOriginal structure)) of
     (_, suffixAlign) => oneFrame edge split neutral previous suffixAlign (exactRegistrationSuffix ne protocol physical (MoreTransitions edge tail) split (seedDisciplineOriginal structure))
@@ -158,13 +204,15 @@ projectSeedFrame {name} {key} {world} {error} {value} {ne} {ke} {protocol} {cut}
       where
         0 runFrame : ExactFrameChoice ne ke protocol withdrawn tail (seedCut previous) action tag ->
           ExactSeedPrefix model protocol withdrawn tail letters
-        runFrame (ExactFrameSkip _ projectedFrame) = exactSeedFrameSkip model (seedAlignedOriginal structure) plan
-          (Fired ne ke action tag checked) tail previous projectedFrame
-        runFrame (ExactFrameTake _ next projectedLicense safe effectFrame) =
-          exactSeedFrameKeep model (seedAlignedOriginal structure) plan (Fired ne ke action tag checked) tail previous (pickedCut next)
-            (CheckedGuardMove (replace {p = OccursIn (Fired {before = cut} {afterState = middle} ne ke action tag checked)} split
-              (l3r51OccursAfterAppend physical (MoreTransitions (Fired ne ke action tag checked) tail) OccursHere)) (pickedChecked next))
-            safe projectedLicense (pickedShape next) effectFrame
+        runFrame (ExactFrameSkip omitted projectedFrame) = exactSeedFrameSkip model (seedAlignedOriginal structure) plan
+          (Fired ne ke action tag checked) tail previous (omitted . snd (nativeRetention ne ke withdrawn tail aligned action)) projectedFrame
+        runFrame (ExactFrameTake retained next projectedLicense safe effectFrame) =
+          let 0 moved = CheckedGuardMove (replace {p = OccursIn (Fired {before = cut} {afterState = middle} ne ke action tag checked)} split
+                (l3r51OccursAfterAppend physical (MoreTransitions (Fired ne ke action tag checked) tail) OccursHere)) (pickedChecked next) in
+          exactSeedFrameKeep model (seedAlignedOriginal structure) plan (Fired ne ke action tag checked) tail previous (pickedCut next) moved
+            safe (fst (nativeRetention ne ke withdrawn tail aligned action) retained) projectedLicense (pickedShape next) effectFrame
+            (proveProjectedBoundary model obs laws structure physical (Fired ne ke action tag checked) tail split
+              (L3R61PrefixFrame ne ke whole (Fired ne ke action tag checked) tail split neutral sourceEffects plan) (pickedShape next) (GuardReached (actualSeedCut previous) moved))
 
 0 sameCaptureDictionaries : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {first, last : SystemState name key value world error} -> {whole : Transitions first last} ->
@@ -244,11 +292,11 @@ alignedCapture {ne} {ke} aligned label = case sameCaptureDictionaries aligned la
   (model : ExactPhysicalRealization ne ke whole stage effect) -> (obs : ExactPhysicalObservation model) ->
   ExactIteratorPairwise name gamma stage effect -> ExactSeedModel model ->
   {withdrawn : List name} -> ExactSeedStructure ne ke protocol whole withdrawn ->
-  (label : L3R61Forward whole) -> {letters : List (L3R61Forward whole)} ->
+  (label : L3R61Forward whole) -> (0 sameKey : forwardKeyEq label = ke) -> {letters : List (L3R61Forward whole)} ->
   L3R61PrefixPlan ne ke whole (beforeActionOccurrence (forwardOccurrence label)) letters ->
   ExactSeedPrefix model protocol withdrawn (MoreTransitions (locatedTransition (forwardOccurrence label)) (afterActionOccurrence (forwardOccurrence label))) letters ->
   ExactSeedPrefix model protocol withdrawn (afterActionOccurrence (forwardOccurrence label)) (letters ++ [label])
-projectSeedAdvance {name} {key} {world} {error} {value} {ne} {ke} {protocol} {last} {whole} model obs laws callbacks {withdrawn} structure label plan previous =
+projectSeedAdvance {name} {key} {world} {error} {value} {ne} {ke} {protocol} {last} {whole} model obs laws callbacks {withdrawn} structure label sameKey plan previous =
   runCapture (alignedCapture (seedAlignedOriginal structure) label)
   where
     0 suffixAligned : AlignedTransitions name key world error value ne ke (afterActionOccurrence (forwardOccurrence label))
@@ -260,6 +308,18 @@ projectSeedAdvance {name} {key} {world} {error} {value} {ne} {ke} {protocol} {la
       (MoreTransitions (locatedTransition (forwardOccurrence label)) (afterActionOccurrence (forwardOccurrence label)))
       (actionOccurrenceDecomposition (forwardOccurrence label)) previous
 
+    0 advanceChoice :
+      KeepsNativeHead ne ke withdrawn (afterActionOccurrence (forwardOccurrence label)) (transitionAction (locatedTransition (forwardOccurrence label))) ->
+      FinalEpisodeAt ne ke (forwardActor label) (afterActionOccurrence (forwardOccurrence label))
+    advanceChoice kept = replace {p = KeepsNativeHead ne ke withdrawn (afterActionOccurrence (forwardOccurrence label))}
+      (locatedAction (forwardOccurrence label)) kept
+
+    0 keepAdvance : exactFinalMask ne (afterActionOccurrence (forwardOccurrence label)) (forwardActor label) = True ->
+      KeepsNativeHead ne ke withdrawn (afterActionOccurrence (forwardOccurrence label)) (transitionAction (locatedTransition (forwardOccurrence label)))
+    keepAdvance kept = replace {p = KeepsNativeHead ne ke withdrawn (afterActionOccurrence (forwardOccurrence label))}
+      (sym (locatedAction (forwardOccurrence label)))
+      (uncurry (\installed, active => MkFinalEpisodeAt installed active) (exactMaskCertificate ne ke (forwardActor label) suffixAligned kept))
+
     0 skip : (tag : RuleTag) ->
       (0 check : checkedApplyAction @{ne} @{ke} (LAdvance (forwardActor label)) (actionBeforeState (forwardOccurrence label)) =
         Just (tag, actionAfterState (forwardOccurrence label))) ->
@@ -267,7 +327,9 @@ projectSeedAdvance {name} {key} {world} {error} {value} {ne} {ke} {protocol} {la
         {afterState = actionAfterState (forwardOccurrence label)} ne ke (LAdvance (forwardActor label)) tag check ->
       exactFinalMask ne (afterActionOccurrence (forwardOccurrence label)) (forwardActor label) = False ->
       ExactSeedPrefix model protocol withdrawn (afterActionOccurrence (forwardOccurrence label)) (letters ++ [label])
-    skip tag check same dropped = exactSeedAdvanceSkip model (seedAlignedOriginal structure) label plan (afterActionOccurrence (forwardOccurrence label)) previous dropped
+    skip tag check same dropped = exactSeedAdvanceSkip model (seedAlignedOriginal structure) label plan (afterActionOccurrence (forwardOccurrence label)) previous
+      (\kept => uninhabited (trans (sym dropped) (exactMaskFromInstallation
+        (finalEpisodeInstalled (advanceChoice kept)) (finalEpisodeActive (advanceChoice kept))))) dropped
       (exactAdvanceCutProjection ne ke (LAdvance (forwardActor label)) tag check (afterActionOccurrence (forwardOccurrence label))
         (replace {p = \edge => ExactCutProjection ne withdrawn (MoreTransitions edge (afterActionOccurrence (forwardOccurrence label))) (seedCut previous)}
           same (seedCutShape previous)) (\_,_ => Refl)
@@ -289,11 +351,16 @@ projectSeedAdvance {name} {key} {world} {error} {value} {ne} {ke} {protocol} {la
               (seedOriginalQuiet structure) projectedFrame (physicalHeadTotal callbacks label)
             0 moved = moveAtCheckedCut (snd (locatedPhysicalMove (seedAlignedOriginal structure) (forwardOccurrence label)))
               (trans (pickedChecked next) (cong (\tag => Just (tag, pickedCut next)) (sym (cong transitionTag (nativeEdgeExact native))))) in
-          exactSeedAdvanceKeep model (seedAlignedOriginal structure) label plan (afterActionOccurrence (forwardOccurrence label)) previous mask
+          exactSeedAdvanceKeep model (seedAlignedOriginal structure) label plan (afterActionOccurrence (forwardOccurrence label)) previous (keepAdvance mask) mask
             (pickedCut next) moved (matchedAdvanceSafe native) (pickedShape next)
             (projectedHeadReadback callbacks label (seedPrefixWord previous) (seedPrefixSafe previous) (seedAlphabetInclusion previous)
               (matchedAdvanceSafe native) moved
               (projectedLiveCursor native (afterActionOccurrence (forwardOccurrence label)) suffixAligned mask projectedFrame))
+            (\evaluated => replace {p = \action => SeedActorProvides ne ke (actionOwner action) (pickedCut next)} (locatedAction (forwardOccurrence label))
+              (proveProjectedBoundary model obs laws structure (beforeActionOccurrence (forwardOccurrence label))
+                (locatedTransition (forwardOccurrence label)) (afterActionOccurrence (forwardOccurrence label))
+                (actionOccurrenceDecomposition (forwardOccurrence label)) (L3R61PrefixAdvance ne ke whole label sameKey plan)
+                (pickedShape next) (GuardReached (actualSeedCut previous) moved) evaluated))
     runCapture (L3R61Landing _ _ _ _ _ _ _ _ _ native same) =
       skip LDivertTag (landingChecked native) same (discardLanding native)
       where
@@ -353,17 +420,17 @@ constructExactSeedPrefix model obs laws callbacks {withdrawn} structure (L3R61Pr
   replace {p = \t => ExactSeedPrefix model protocol withdrawn t []} (sym split)
     (exactSeedOrigin model withdrawn (seedInitiallyEmpty structure))
 constructExactSeedPrefix {protocol} model obs laws callbacks {withdrawn} structure
-    (L3R61PrefixFrame _ _ _ {physical} {letters} edge remaining occurrence neutral _ previous) suffix split =
+    (L3R61PrefixFrame _ _ _ {physical} {letters} edge remaining occurrence neutral sourceEffects previous) suffix split =
   replace {p = \t => ExactSeedPrefix model protocol withdrawn t letters}
     (sym (exactResidualSuffix physical edge suffix remaining split occurrence))
-    (projectSeedFrame model obs laws structure physical previous edge remaining occurrence neutral
+    (projectSeedFrame model obs laws structure physical previous edge remaining occurrence neutral sourceEffects
       (constructExactSeedPrefix model obs laws callbacks structure previous (MoreTransitions edge remaining) occurrence))
 constructExactSeedPrefix {protocol} model obs laws callbacks {withdrawn} structure
-    (L3R61PrefixAdvance _ _ _ {letters} label _ previous) suffix split =
+    (L3R61PrefixAdvance _ _ _ {letters} label sameKey previous) suffix split =
   replace {p = \t => ExactSeedPrefix model protocol withdrawn t (letters ++ [label])}
     (sym (exactResidualSuffix (beforeActionOccurrence (forwardOccurrence label)) (locatedTransition (forwardOccurrence label))
       suffix (afterActionOccurrence (forwardOccurrence label)) split (actionOccurrenceDecomposition (forwardOccurrence label))))
-    (projectSeedAdvance model obs laws callbacks structure label previous
+    (projectSeedAdvance model obs laws callbacks structure label sameKey previous
       (constructExactSeedPrefix model obs laws callbacks structure previous
         (MoreTransitions (locatedTransition (forwardOccurrence label)) (afterActionOccurrence (forwardOccurrence label)))
         (actionOccurrenceDecomposition (forwardOccurrence label))))
