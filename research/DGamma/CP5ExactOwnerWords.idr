@@ -167,6 +167,7 @@ parameters {name, gamma : Type} {stage : name -> Type}
   exactWitnessedSnoc (head :: before) (WitnessedCons _ recovers sameYield witnessed) next nextYield =
     WitnessedCons effect recovers sameYield (exactWitnessedSnoc before witnessed next nextYield)
 
+  export
   0 exactSplitWitnessed : (before : List (ExactLetter name gamma stage)) ->
     {0 after : List (ExactLetter name gamma stage)} -> {0 s : gamma} ->
     WitnessedLetters effect (before ++ after) s ->
