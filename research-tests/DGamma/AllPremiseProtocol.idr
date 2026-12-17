@@ -6,7 +6,7 @@ import DGamma.Coeffects
 import DGamma.CP3
 import Data.List.Elem
 import Data.Nat
-import Data.Maybe
+import DGamma.Metatheory
 
 %default total
 %unbound_implicits off
