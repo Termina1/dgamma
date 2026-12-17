@@ -334,18 +334,21 @@ This was a chain of translation mistakes, not five independent paper errata.
 
 *(Paper Lemma 56 and Theorem 73; documented finite-host deviation.)*
 
-- **Paper proof.** Theorem 73 starts from runs with the same orchestration and
-  derives the fresh-registration tree match using Lemma 56.
+- **Paper proof.** Theorem 73 starts from runs with the same orchestration.
+  The proof matches the surviving registration trees and uses Lemma 56 to
+  transport their freshly drawn names. Commands on generated names must
+  agree under that match, not necessarily literally.
 - **Our accepted premise.** [`SameOrchestrationModuloGenerated`](src/DGamma/CP3.idr)
   already contains `RegistrationGenerationBijection`,
   `RegistrationCorrespondenceByGeneration`, and `CurrentEndpointRenaming`.
   The structural Lemma-56 match is supplied rather than derived from bare
   same-input traces.
-- **Status.** Ten CP3 review rounds attacked this generation-aware premise,
-  including cross-parent interleavings, reused names, and vestigial endpoints.
-  It remains fixed for Confluence. Deriving the bundle from bare orchestration
-  inputs is optional post-Theorem-73 strengthening debt on the scoping branch,
-  not silently counted as proved paper strength.
+- **Status.** The tree cannot be derived from external commands first, even
+  when every licensed registration is taken: retiring a generated registrar
+  can prevent a grandchild birth. The checked counterexample is
+  [`registrationTreesCorrespondRefuted`](research/DGamma/CP5Theorem73BareCounterexample.idr).
+  A derivation from the paper’s full same-orchestration hypothesis would need
+  to use agreement of generated commands while building the match.
 
 #### A good adversarial process must also reject bad counterexamples
 
@@ -474,11 +477,13 @@ commit, not a substitute for rerunning the compiler.
   executable examples and many non-vacuity/countermodel traces, but not one
   compact end-to-end schedule inhabiting every repaired premise of every major
   theorem simultaneously.
-- **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
-  repaired theorems take `SameOrchestrationModuloGenerated` (external commands
-  and generated births) plus an order-free pairing of generated controls as
-  "same inputs"; deriving that bundle from bare same-orchestration traces
-  remains optional strengthening debt.
+- **The structural Lemma 56 match remains an explicit premise.** The repaired
+  theorems take `SameOrchestrationModuloGenerated` (external commands, root and
+  generated birth correspondence, and endpoint renaming) plus order-free
+  generated controls paired under the birth map. `registrationTreesCorrespondRefuted`
+  shows external commands and mandatory registration alone do not determine the
+  surviving tree. A joint derivation under the paper’s full input agreement
+  remains open; see [the reading of “the same orchestration steps”](PAPER-FINDINGS.md#what-the-mechanization-proves).
 
 ## Project layout
 
