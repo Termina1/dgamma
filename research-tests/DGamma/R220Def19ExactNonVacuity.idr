@@ -46,6 +46,7 @@ roleComponent Registrar4 = r174ProvisionParent
 roleComponent Provider5 = DGamma.CalculusChecks.providerComponent
 roleComponent Provider6 = DGamma.CalculusChecks.providerComponent
 
+public export
 EmptyRow, ProvisionRow : Type
 EmptyRow = OwnedTable ToyKey ToyValue toyEmptySpec
 ProvisionRow = OwnedTable ToyKey ToyValue toySpecA
