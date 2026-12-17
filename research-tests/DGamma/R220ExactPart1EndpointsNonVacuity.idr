@@ -13,13 +13,17 @@ import DGamma.CP5ExactPhysicalInventory
 import DGamma.CP5ExactPhysicalPrograms
 import DGamma.CP5ExactPhysicalWords
 import DGamma.CP5ExactPart1Endpoints
+import DGamma.CP5ExactProjectSeed
 import DGamma.CP5ExactProjectedAdvance
 import DGamma.CP5ExactRetainedAccumulator
+import DGamma.CP5ExactScannedSeed
+import DGamma.CP5ExactSeedPrefix
 import DGamma.CP5ExactUniformNative
 import DGamma.CP5ExactUndoReadback
 import DGamma.CP5ExactUniformSeed
 import DGamma.CP5L3R64MappedProjectedCut
 import DGamma.CP5L3R65ActiveRow
+import DGamma.CP5ReachedProjectionTape
 import DGamma.CP5ReachedPruning
 import DGamma.CP5VestigialPruning
 import DGamma.CP5Theorem73ExactCanonical
@@ -78,15 +82,25 @@ pairSupportInputs = case r220ReachedHealth of
       (alignBA, disciplineBA, _) => MkExactSupportInputs (licensedAlignment r213PairPlan) alignBA r213PairDiscipline disciplineBA wf empty
         quietAB quietBA goodAB goodBA totalAB totalBA pairUniqueAB pairUniqueBA pairControls
 
-||| Start from the actual R214/R220 originals. The theorem constructs
-||| the checked seed, reads both source catalogues, and verifies the
-||| least native word. Neither a hand-written seed nor its agreement with
-||| the originals is supplied, even though these traces have no closings.
+||| The actual R214/R220 originals instantiate the end-to-end result:
+||| the R214 scan and retained slots index the very deck whose least
+||| checked execution has both endpoint observations. No seed or winner
+||| is supplied, even though these originals have no closings.
 export
 0 licensedPairExactCanonicalEndpoints : ExactCanonicalExecution {ne = pairNames} {ke = pairKeys}
   {protocol = r174ProvisionProtocol} {left = pairAB} {right = pairBA} pairInputs
 licensedPairExactCanonicalEndpoints = checkFixture pairAB pairBA pairInputs pairSupportInputs
   pairABAlphabet pairBAAlphabet pairExactAB pairExactBA pairEndpointNamesLiteral pairABActiveDeclarations
+
+||| Read back the physical R214 inventory from the certificate without
+||| forcing the concrete R214 scan or the search during elaboration.
+export
+0 pairExactCanonicalRetainedWord :
+  (chosen : ExactCanonicalExecution {ne = pairNames} {ke = pairKeys}
+    {protocol = r174ProvisionProtocol} {left = pairAB} {right = pairBA} pairInputs) ->
+  ReachedRetainedWord pairNames pairKeys (closingNames (leftFinalIndex (generatedRegistrationTree pairInputs))) Z pairAB
+    (seedSlots (exactProjectedSeed (generatedSeed (exactCanonicalSeed chosen))))
+pairExactCanonicalRetainedWord chosen = exactCanonicalRetainedWord chosen
 
 public export
 0 pairTapeHasStep : {initial, final : PairState} -> Transitions initial final -> Bool
