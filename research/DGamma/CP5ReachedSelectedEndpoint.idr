@@ -37,7 +37,7 @@ export
   TraceNoAmbientWrites left -> TraceNoAmbientWrites right ->
   (actor : name) -> (cellL, cellR : Fiber name key value world error) ->
   lookupFiber @{ne} actor (registry endL) = Just cellL -> lookupFiber @{ne} actor (registry endR) = Just cellR ->
-  (FiberRelatedBy identityNameBijection cellL cellR,
+  (FiberControlRelated cellL cellR,
     bindings (effectTables (projectEffectState @{ne} endL) actor) = bindings (effectTables (projectEffectState @{ne} endR) actor))
 reachedSelectionPresentResult {name} {key} {world} {error} {value} {ne} {ke} {endL} {endR} {left} {right} {ids}
     frame silentL silentR actor lf rf foundL foundR =
@@ -46,14 +46,6 @@ reachedSelectionPresentResult {name} {key} {world} {error} {value} {ne} {ke} {en
   where
     0 resultRows : Type
     resultRows = bindings (effectTables (projectEffectState @{ne} endL) actor) = bindings (effectTables (projectEffectState @{ne} endR) actor)
-
-    0 parentRefl : (p : Parent name) -> ParentRelatedBy identityNameBijection p p
-    parentRefl Root = RootsRelated
-    parentRefl (ChildOf _) = ChildrenRelated Refl
-
-    0 mapIdentity : (names : List name) -> map id names = names
-    mapIdentity [] = Refl
-    mapIdentity (n :: ns) = cong (n ::) (mapIdentity ns)
 
     0 activeAt : {state : SystemState name key value world error} ->
       L3R65ActiveRow ne state actor -> (cell : Fiber name key value world error) ->
@@ -64,15 +56,15 @@ reachedSelectionPresentResult {name} {key} {world} {error} {value} {ne} {ke} {en
     0 finish : (cellL, cellR : Fiber name key value world error) ->
       lookupFiber @{ne} actor (registry endL) = Just cellL -> lookupFiber @{ne} actor (registry endR) = Just cellR ->
       (fiberParent cellL, fiberComponent cellL) = (fiberParent cellR, fiberComponent cellR) ->
-      (FiberRelatedBy identityNameBijection cellL cellR, resultRows)
+      (FiberControlRelated cellL cellR, resultRows)
     finish (MkFiber c p bL tL lifeL) (MkFiber _ _ bR tR lifeR) atL atR Refl = compare lifeL lifeR atL atR
       where
         0 compare : (a, b : Lifecycle key value world error name (dependencies (componentDependencies c)) (componentProvisions c)) ->
           lookupFiber @{ne} actor (registry endL) = Just (MkFiber c p bL tL a) ->
           lookupFiber @{ne} actor (registry endR) = Just (MkFiber c p bR tR b) ->
-          (FiberRelatedBy identityNameBijection (MkFiber c p bL tL a) (MkFiber c p bR tR b), resultRows)
+          (FiberControlRelated (MkFiber c p bL tL a) (MkFiber c p bR tR b), resultRows)
         compare a@(Inactive _) b@(Inactive _) seenL seenR =
-          (RenamedFibers p p bL bR tL tR a b (parentRefl p)
+          (FibersControlRelated p p bL bR tL tR a b Refl
             (reachedSelectionRetired frame actor (MkFiber c p bL tL a) (MkFiber c p bR tR b) seenL seenR)
             (clean (l3r1WithdrawnFiberCleanInactive ne endL (seedNoFailed frame) actor (MkFiber c p bL tL a) seenL Refl)
               (l3r1WithdrawnFiberCleanInactive ne endR (candidateNoFailed frame) actor (MkFiber c p bR tR b) seenR Refl)),
@@ -82,15 +74,15 @@ reachedSelectionPresentResult {name} {key} {world} {error} {value} {ne} {ke} {en
               silentR (installedAtFound ne actor endR (MkFiber c p bR tR b) seenR))))
           where
             0 clean : {l, r : Lifecycle key value world error name (dependencies (componentDependencies c)) (componentProvisions c)} ->
-              l = Inactive Nothing -> r = Inactive Nothing -> LifecycleRelatedBy identityNameBijection l r
-            clean Refl Refl = RenamedInactive Refl
+              l = Inactive Nothing -> r = Inactive Nothing -> LifecycleControlRelated l r
+            clean Refl Refl = InactiveControls Refl
         compare (Active uL vL) (Active uR vR) seenL seenR =
           case reachedSelectionActiveResult frame silentL silentR actor c p p bL bR tL tR uL uR vL vR seenL seenR of
-            (rows, undo, views) => (RenamedFibers p p bL bR tL tR (Active uL vL) (Active uR vR) (parentRefl p)
+            (rows, undo, views) => (FibersControlRelated p p bL bR tL tR (Active uL vL) (Active uR vR) Refl
               (reachedSelectionRetired frame actor (MkFiber c p bL tL (Active uL vL)) (MkFiber c p bR tR (Active uR vR)) seenL seenR)
-              (RenamedActive {error} (\probe => replace {p = LocalStateRuntimeRelated (uL probe)} (cong (\undo => undo probe) undo)
+              (ActiveControls {error} (\probe => replace {p = LocalStateRuntimeRelated (uL probe)} (cong (\undo => undo probe) undo)
                 (localStateRuntimeReflexive (uL probe)))
-                (trans (mapIdentity (viewProviders vL)) (cong viewProviders views))),
+                views),
               trans (cong bindings (projectedActorTable ne actor endL (MkFiber c p bL tL (Active uL vL)) seenL))
                 (trans (cong bindings rows) (sym (cong bindings (projectedActorTable ne actor endR (MkFiber c p bR tR (Active uR vR)) seenR)))))
         compare (Inactive outcome) (Active u v) seenL seenR = case reachedSelectionActiveForward (reverseSelectionFrame frame) actor
