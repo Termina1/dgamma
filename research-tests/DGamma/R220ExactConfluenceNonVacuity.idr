@@ -212,6 +212,7 @@ closedRegistrarProbe actor _ Refl (MkLocalState ambient table) = (fromWorld ambi
     (trans (noOwnedValues (localTable (fixtureDecodeUndo actor DGamma.CalculusChecks.toyEmptySpec (fromWorld ambient))))
       (sym (noOwnedValues table))))
 
+export
 0 pairExactUndoAgreement : {endL, endR : PairState} ->
   {left : Transitions (r213PairCut 0) endL} -> {right : Transitions (r213PairCut 0) endR} ->
   (rho : NameBijection Nat) -> ((n : Nat) -> renameForward rho n = n) ->
@@ -251,6 +252,11 @@ compareExactControlsFixture left right inputs cap alphL alphR tapeL tapeR names 
       (exactAlignedL cap) (exactAlignedR cap) emptyActive)
     Refl (\g => MkL3R64MappedProjectedCut Refl (\n =>
       cong (\owner => bindings (effectTables (observePairGamma g) owner)) (sym (names n))))
+
+export
+0 pairABActiveDeclarations : (actor : Nat) -> (row : L3R65ActiveRow pairNames (r213PairCut 18) actor) ->
+  componentProvisions (activeComponent row) = DGamma.CalculusChecks.toyEmptySpec
+pairABActiveDeclarations = fixtureClosedActive fixtureFinishedAB
 
 ||| Both exact order-free Part (2) observations on the actual R214/R220
 ||| originals, using their independent complete iterator families and the

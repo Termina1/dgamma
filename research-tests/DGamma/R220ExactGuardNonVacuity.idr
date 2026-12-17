@@ -352,6 +352,7 @@ licensedPairExactOriginalEffects = case r220ReachedHealth of
 alphabetFromActionTags NoTransitions [] = PGEnd
 alphabetFromActionTags (MoreTransitions _ tail) (tagged :: tags) = PGMore tagged (alphabetFromActionTags tail tags)
 
+export
 0 pairNormalAlphabet : PairGuardAlphabet (licensedTrace licensedPairNormalPlan)
 pairNormalAlphabet = alphabetFromActionTags (licensedTrace licensedPairNormalPlan)
   (replace {p = All (\tagged => PairGuardLabel (fst tagged) (snd tagged))} (sym licensedPairLabelReadback)
@@ -366,6 +367,7 @@ pairExactSeed = MkReachedLicensedSeed (numberSlotsDistinct 0 (length pairNormalS
   licensedPairPermutation licensedPairChronology licensedPairPlanWord licensedPairPlanTotal Refl Refl licensedPairPlanSafe
   pairApprovedNormalWord
 
+export
 0 sameFixtureRetiming : {endL, endR : PairState} ->
   {left : Transitions (r213PairCut 0) endL} -> {right : Transitions (r213PairCut 0) endR} ->
   (al : PairGuardAlphabet left) -> (ar : PairGuardAlphabet right) -> (tl : ExactPairTape left) -> (tr : ExactPairTape right) ->
