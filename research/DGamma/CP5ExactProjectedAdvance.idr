@@ -40,6 +40,7 @@ retainedCursor : {name, key, world, error : Type} -> {value : key -> Type} ->
 retainedCursor [] undo view = Active undo view
 retainedCursor (next :: rest) undo view = Reloading (next :: rest) undo view
 
+export
 0 reachedExactRaw : {name, key, world, error : Type} -> {value : key -> Type} ->
   (ne : DecEq name) -> (ke : DecEq key) -> (source, target : SystemState name key value world error) ->
   (action : Action name key value world error) -> (tag : RuleTag) -> registryWellFormed @{ne} @{ke} source = True ->

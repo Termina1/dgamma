@@ -5,7 +5,10 @@ import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5ExactOwnerWords
 import DGamma.CP5ExactPhysicalWords
+import DGamma.CP5L3R48NoUnloadingSuffix
 import DGamma.CP5L3R61Forward
+import DGamma.CP5L3R65ActiveRow
+import DGamma.CP5L3R65ReadActiveRow
 import DGamma.CP5L3R62ActorAt
 import DGamma.CP5L3R62Inventory
 import DGamma.CP5L3R62ProgramAt
@@ -125,3 +128,55 @@ exactMaskClosing ne actor edge (MoreTransitions _ tail) absent = rewrite absent 
     0 andFalse : (b : Bool) -> (b && False) = False
     andFalse False = Refl
     andFalse True = Refl
+
+export
+0 exactMaskUninstalled : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {before, final : SystemState name key value world error} ->
+  (actor : name) -> (suffix : Transitions before final) -> installedAt @{ne} actor before = False -> exactFinalMask ne suffix actor = False
+exactMaskUninstalled ne actor NoTransitions absent = rewrite absent in Refl
+exactMaskUninstalled ne actor (MoreTransitions _ _) absent = rewrite absent in Refl
+
+export
+0 exactMaskForeignSuffix : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> {before, middle, final : SystemState name key value world error} ->
+  (edge : Transition before middle) -> (suffix : Transitions middle final) -> (actor : name) ->
+  installedAt @{ne} actor before = installedAt @{ne} actor middle ->
+  exactFinalMask ne (MoreTransitions edge suffix) actor = exactFinalMask ne suffix actor
+exactMaskForeignSuffix ne {before} edge suffix actor stable with (installedAt @{ne} actor before) proof bit
+  exactMaskForeignSuffix ne edge suffix actor stable | True = Refl
+  exactMaskForeignSuffix ne edge suffix actor stable | False = sym (exactMaskUninstalled ne actor suffix (sym stable))
+
+||| The Boolean designation reads back both continuous installation and
+||| actual Active at the reached end. Used by committed-provider stability.
+export
+0 exactMaskCertificate : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (ne : DecEq name) -> (ke : DecEq key) -> (actor : name) -> {before, final : SystemState name key value world error} ->
+  {suffix : Transitions before final} -> AlignedTransitions name key world error value ne ke suffix ->
+  exactFinalMask ne suffix actor = True ->
+  (InstalledTrace name key world error value ne ke actor suffix, supportedActiveAt @{ne} actor final = True)
+exactMaskCertificate ne ke actor {before} AlignedEnd kept =
+  (InstalledEnd (boolAndLeft (installedAt @{ne} actor before) (supportedActiveAt @{ne} actor before) kept),
+   boolAndRight (installedAt @{ne} actor before) (supportedActiveAt @{ne} actor before) kept)
+exactMaskCertificate ne ke actor (AlignedStep {first} action tag checked rest tail) kept =
+  case exactMaskCertificate ne ke actor tail (boolAndRight (installedAt @{ne} actor first) (exactFinalMask ne rest actor) kept) of
+    (installed, active) => (InstalledStep action tag checked rest
+      (boolAndLeft (installedAt @{ne} actor first) (exactFinalMask ne rest actor) kept) installed, active)
+
+export
+0 exactMaskFromInstallation : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {actor : name} -> {before, final : SystemState name key value world error} ->
+  {suffix : Transitions before final} -> InstalledTrace name key world error value ne ke actor suffix ->
+  supportedActiveAt @{ne} actor final = True -> exactFinalMask ne suffix actor = True
+exactMaskFromInstallation (InstalledEnd installed) active = rewrite installed in active
+exactMaskFromInstallation (InstalledStep _ _ _ _ installed tail) active = rewrite installed in exactMaskFromInstallation tail active
+
+export
+0 exactMaskNoUnloading : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> (actor : name) -> {before, final : SystemState name key value world error} ->
+  {suffix : Transitions before final} -> AlignedTransitions name key world error value ne ke suffix ->
+  exactFinalMask ne suffix actor = True -> Not (unloadingEndpoint @{ne} actor before = True)
+exactMaskNoUnloading {ne} {ke} actor {final} aligned kept starts =
+  case exactMaskCertificate ne ke actor aligned kept of
+    (installed, active) => case l3r65ReadActiveRow ne final actor active of
+      MkL3R65ActiveRow component parent bit table undo view atEnd =>
+        l3r48NoUnloadingSuffix ne ke actor installed (MkFiber component parent bit table (Active undo view)) atEnd Refl starts
