@@ -51,3 +51,13 @@ reachedCommittedSelection {name} {key} {world} {error} {value} {ne} {ke} {final}
           (uniqueDependencies (componentDependencies (fiberComponent (committedFiber snapshot)))) position) of
         (provided ** (_, native)) => fst (l3r52QuietProviderSelection ne ke final settled (finalProviderWellFormed native)
           (l3r52ViewProviderAt (committedView snapshot) position) wanted (finalProviderSnapshot native))
+
+||| Equality of committed name vectors is literal at each dependency slot.
+export
+0 reachedSameView : {name, key : Type} -> {deps : List key} ->
+  (left, right : View name deps) ->
+  ((wanted : key) -> (slot : Elem wanted deps) -> l3r52ViewProviderAt left slot = l3r52ViewProviderAt right slot) ->
+  left = right
+reachedSameView EmptyView EmptyView agree = Refl
+reachedSameView {deps = wanted :: _} (ProviderView first left) (ProviderView second right) agree =
+  cong2 ProviderView (agree wanted Here) (reachedSameView left right (\key, slot => agree key (There slot)))

@@ -152,3 +152,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `reachedSelectionProviderForward` identifies providers of the same key from selected Active support, physical provisioning and the actual totality check, without presupposing equal rows (Defs. 45/46, lines 1248–1275; Def. 69, lines 2214–2220).
 - `reachedWordNoUnload` projects no closing edge out of the verified cursor-safe word without applying any lifecycle effect at a different cut (Table 1, Def. 47; Lemma 72, lines 2262–2299).
 - `reachedCommittedSelection` identifies the quiet endpoint provider by tracking the actual installed view from an arbitrary reached cut along the no-unload suffix (Defs. 45/46, lines 1248–1275; Lemma 70, lines 2221–2234).
+- `reachedSameView` compares the literal committed vectors key-position by key-position rather than comparing coeffect representations (Defs. 45/46, lines 1248–1275; Def. 53, lines 1660–1667).
