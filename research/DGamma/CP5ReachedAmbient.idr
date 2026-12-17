@@ -51,3 +51,22 @@ reachedSegmentAmbient NoTransitions _ _ = Refl
 reachedSegmentAmbient (MoreTransitions edge rest) embed silent =
   trans (reachedSegmentAmbient rest (\later, there => embed later (OccursLater there)) silent)
     (reachedEdgeAmbient edge (embed edge OccursHere) silent)
+
+||| Restrict the silence premise to the actual edge inventory of a segment.
+export
+0 noAmbientWritesUnderEmbedding :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last, start, end : SystemState name key value world error} ->
+  {trace : Transitions first last} -> {segment : Transitions start end} ->
+  ({before, afterState : SystemState name key value world error} ->
+    (edge : Transition before afterState) -> OccursIn edge segment -> OccursIn edge trace) ->
+  TraceNoAmbientWrites trace -> TraceNoAmbientWrites segment
+noAmbientWritesUnderEmbedding embed silent actor
+    generator@(ActualForwardGenerator before afterState nameEq keyEq action tag checked there same) =
+  silent actor (embedTraceGeneratorOccurrence embed generator)
+noAmbientWritesUnderEmbedding embed silent actor
+    generator@(IteratorForwardGenerator (StageFromAdvance ne ke actor t check there fiber found rem acc view life step rest suffix)) =
+  silent actor (embedTraceGeneratorOccurrence embed generator)
+noAmbientWritesUnderEmbedding embed silent actor
+    generator@(IteratorYieldedGenerator (StageFromAdvance ne ke actor t check there fiber found rem acc view life step rest suffix) origin) =
+  silent actor (embedTraceGeneratorOccurrence embed generator)
