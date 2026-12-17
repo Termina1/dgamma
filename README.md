@@ -16,14 +16,16 @@ paper proofs and several early versions of our own statements failed only when
 we connected them back to the real evaluator.
 
 The main calculus is proved through Lemma 72. This includes Preservation
-(Theorem 59), recovery and temporal composability (Theorem 61, Corollary 62,
-and Theorem 64), spatial Ordering (Theorem 63), Progress (Theorem 66), support
-well-foundedness and quiescent support (Lemmas 68 and 70), and Deletion (Lemma
-72). Confluence (Theorem 73) is **false as printed and proved in a repaired
-form**: both parts of the printed theorem have machine-checked counterexamples,
-the cause is located in Lemma 71(1), Lemma 71(2) and the recovery condition of
-Definition 51, and both parts are proved under the paper's own independence
-definitions with a repaired canonical form and conclusion. The second release
+(Theorem 59), native exact recovery and temporal composability (Theorem 61,
+Corollary 62, and Theorem 64), spatial Ordering (Theorem 63), Progress (Theorem
+66), support well-foundedness and quiescent support (Lemmas 68 and 70), and
+Deletion (Lemma 72). For Theorem 73 there is a **checked obstruction to root-first
+placement** in Part (1) and a **counterexample to exact confluence** in Part (2),
+even for already canonical inputs. The repaired theorems use guard-preserving
+placement and compare controls after certified pruning. They cover native replay
+independence, ambient silence with native exact local undo (the Def. 60 wrappers
+are interpretation-relative), and exact Def. 19 for faithfully represented total
+callbacks with native exact local undo. The second release
 package, [`dgamma-thm73`](thm73.ipkg), builds the repaired theorems starting at
 [`CP5Theorem73`](research/DGamma/CP5Theorem73.idr), the refutations, and the
 concrete applications. See [cold-build measurements](#cold-build-validation)
@@ -340,10 +342,13 @@ This was a chain of translation mistakes, not five independent paper errata.
   transport their freshly drawn names. Commands on generated names must
   agree under that match, not necessarily literally.
 - **Our accepted premise.** [`SameOrchestrationModuloGenerated`](src/DGamma/CP3.idr)
-  already contains `RegistrationGenerationBijection`,
-  `RegistrationCorrespondenceByGeneration`, and `CurrentEndpointRenaming`.
-  The structural Lemma-56 match is supplied rather than derived from bare
-  same-input traces.
+  matches external commands and historical root and generated births. Its
+  `CurrentEndpointRenaming` also supplies a current endpoint bijection with
+  live-root fixation and two-way current-generation matching, except for entries
+  with a trace-derived vestigial certificate (present, retired, cleanly Inactive,
+  empty table, childless and unsupported, with a discarded current birth).
+  This structural match is supplied, not derived from bare same-input traces;
+  it does not assume endpoint effect equality or full control agreement.
 - **Status.** Even `SameOrchestrationWordUnder χ`, equality of the entire
   chronological input word under one raw-name bijection, does not imply the
   match. [`fullWordInputDerivationRefuted`](research/DGamma/CP5Theorem73FaithfulBareCounterexample.idr)
@@ -380,17 +385,23 @@ modules, and proof status item by item.
 | Result | Status | Main checked inhabitant |
 |---|---|---|
 | Preservation, Theorem 59 | proved | [`preservationTheoremProof`](src/DGamma/Metatheory.idr) |
-| Recovery exactness, Theorem 61 | proved | [`recoveryExactnessTheoremProof`](src/DGamma/CP4RecoveryReplay.idr) |
-| Terminal recovery, Corollary 62 | proved | [`terminalRecoveryTheoremProof`](src/DGamma/CP4TerminalRecovery.idr) |
+| Recovery exactness, Theorem 61 | native exact replay under `PrefixRecoveryIndependent` and native exact local undo; not the printed recovery claim | [`recoveryExactnessTheoremProof`](src/DGamma/CP4RecoveryReplay.idr) |
+| Terminal recovery, Corollary 62 | native exact terminal recovery under `TraceIndependent` and native exact local undo; not recovery from printed Def. 51 alone | [`terminalRecoveryTheoremProof`](src/DGamma/CP4TerminalRecovery.idr) |
 | Ordering, Theorem 63 | proved | [`orderingTheoremProof`](src/DGamma/Ordering.idr) |
 | Resolution coherence, Theorem 64 | proved | [`resolutionCoherenceTheoremProof`](src/DGamma/CP4ResolutionCoherence.idr) |
 | Progress, Theorem 66 | proved on the documented repaired finite-host statement | [`progressTheoremProof`](src/DGamma/CP4ProgressProof.idr) |
 | Support, Lemmas 68 and 70 | proved on the documented provenance/totality specialization | [`CP4SupportSolution`](src/DGamma/CP4SupportSolution.idr), [`CP4Lemma70`](src/DGamma/CP4Lemma70.idr) |
 | Deletion, Lemma 72 | proved on exact registration generations | [`deletionTheoremProof`](src/DGamma/CP4DeletionTheorem.idr) |
-| Confluence, Theorem 73 (2), as printed | **refuted** in [`dgamma-thm73`](thm73.ipkg): independence modulo ≃ cannot give ≈; recovery per Def. 51 leaves inactive tables | [`refutePrintedTheorem73Part2`](research/DGamma/CP5ConfluencePaperCounterexampleRefutation.idr), [`refutePrintedUnitPart2`](research/DGamma/CP5Def60UnitTheoremCounterexample.idr) |
-| Canonical form, Theorem 73 (1), as printed | **refuted** in [`dgamma-thm73`](thm73.ipkg): root-first order need not exist | [`paperThm73Part1Refuted`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr) |
-| Confluence, Theorem 73 (2), repaired | proved in [`dgamma-thm73`](thm73.ipkg) under Def. 60 + no ambient writes (tables up to key equivalence) and under exact Def. 19 | [`theorem73ConfluenceOrderFreePrinted`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73ConfluenceOrderFreeExact`](research/DGamma/CP5Theorem73Exact.idr) |
-| Canonical form, Theorem 73 (1), repaired | proved in [`dgamma-thm73`](thm73.ipkg): deterministic guard-preserving word, same for both presentations | [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr), [`theorem73CanonicalOrderFreeExact`](research/DGamma/CP5Theorem73ExactCanonical.idr), [`theorem73CanonicalFormOrderFreeDeterministic`](research/DGamma/CP5Theorem73.idr) |
+| Confluence, Theorem 73 (2), as printed | **refuted** even for already canonical inputs by the AB/BA ambient pair. The Unit witnesses contain closed episodes and refute the reading where both originals reduce by (1) and the reductions must agree (paper 2354–2363). | [`refutePrintedTheorem73Part2`](research/DGamma/CP5ConfluencePaperCounterexampleRefutation.idr), [`refutePrintedUnitPart2`, `PaperPart2TableDomains` refutations](research/DGamma/CP5Def60UnitTheoremCounterexample.idr) |
+| Canonical form, Theorem 73 (1), as printed | checked obstruction to root-first placement; the attached all-probe Def. 60 certificate is for the totalized iterator model, not guarded Def. 47 | [`paperThm73Part1Refuted`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr) |
+| Confluence, Theorem 73 (2), repaired | native `TraceIndependent` variant; ambient-silent variant with native exact local undo, exact rows and **no independence premise**; exact Def. 19 variant with native exact local undo, faithful total-callback realization, reached-cut observation, cursor compatibility and paired undo readback | [`theorem73ConfluenceOrderFree`](research/DGamma/CP5Theorem73.idr), [`theorem73ConfluenceOrderFreeSilent`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73ConfluenceOrderFreeExact`](research/DGamma/CP5Theorem73Exact.idr) |
+| Canonical form, Theorem 73 (1), repaired | least licensed guard-preserving word with both endpoint observations: native `TraceIndependent` variant, ambient-silent exact-undo wrapper, or exact Def. 19 with Part (2)'s representation premises plus total left forwards and uniform native readback | [`theorem73CanonicalFormOrderFree`](research/DGamma/CP5Theorem73.idr), [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr), [`theorem73CanonicalOrderFreeExact`](research/DGamma/CP5Theorem73ExactCanonical.idr) |
+| Def. 60 wrappers for repaired Theorem 73 | ambient silence and native exact local undo; `PrintedTapeIndependent` certifies the printed laws for a supplied interpretation **not tied to native semantics**. Part (2) reports exact ambient and tables up to key equivalence; Part (1) keeps exact rows. | [`theorem73ConfluenceOrderFreePrinted`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr) |
+| Native canonical-word determinism, Theorem 73 (1) | up to renaming for the two orientations of **one matched pair** under native `TraceIndependent`; does not compare the printed and exact constructors | [`theorem73CanonicalFormOrderFreeDeterministic`](research/DGamma/CP5Theorem73.idr) |
+
+The Theorem 73 entries are in [`dgamma-thm73`](thm73.ipkg). See
+[the Unit recovery gap](PAPER-FINDINGS.md#exact-tables-can-diverge-even-with-no-ambient-state)
+for why printed Def. 51 does not yield the printed exact-recovery claim.
 
 In Section 3, [`theorem40DistinctKeysIndependent`](src/DGamma/Section3DistinctKeys.idr)
 proves that operations at distinct keys commute and preserve one another’s
@@ -478,6 +489,8 @@ reviewer actually accepted:
   repository root)
 - Lemma 72 implementation review:
   [`review-cp4-lemma72-round1.md`](review-cp4-lemma72-round1.md)
+- Theorem 73 release review:
+  [`review-thm73-round1.md`](review-thm73-round1.md)
 
 The process deliberately tried to construct executable countermodels, checked
 that premises were non-vacuous, compared public statement drift, and rejected
@@ -486,19 +499,20 @@ commit, not a substitute for rerunning the compiler.
 
 ### Honest open items
 
-- **Theorem 73 is closed in repaired form, under `research/`.** The printed
-  theorem is refuted (see [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md)); the
-  repaired theorems build with [`thm73.ipkg`](thm73.ipkg), with no holes,
-  postulates or escape hatches, but they have not received the same
-  adversarial review rounds as the `src/` release proofs. Their hypotheses
-  include either the mechanization's own `TraceIndependent`, or the paper's
-  Definition 60 with "no ambient writes" and exact local undo, or the paper's
-  Definition 19 under representation conditions; each is spelled out in
-  `PAPER-FINDINGS.md`, section "What the mechanization proves".
+- **Theorem 73 is closed in repaired form, under `research/`.** The repaired
+  theorems build with [`thm73.ipkg`](thm73.ipkg), with no holes, postulates or
+  escape hatches, but they have not received the same adversarial review rounds
+  as the `src/` release proofs. Status — **round-1 adversarial review: REJECT on
+  claim wording, no P1 against the theorems; fixes applied, round 2 pending.**
+  [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md) explains the refutations and spells out
+  the native, ambient-silent and exact Def. 19 premises. The R214/R220 Def. 60
+  example checks independence of the split callbacks, not of guarded Def. 47
+  registrations.
 - **The all-premise calculus demo is checked.**
-  [`AllPremiseSchedule.idr`](research/DGamma/AllPremiseSchedule.idr)
+  [`AllPremiseSchedule.idr`](research/DGamma/AllPremiseSchedule.idr#L189-L203)
   applies all ten theorem entries to one 19-edge schedule, with a second
-  19-edge execution for Theorem 73. A provider installs the consumer's key;
+  19-edge execution for Theorem 73. The two native Theorem 73 applications
+  call the public entries through [`AllPremiseConfluence.idr`](research/DGamma/AllPremiseConfluence.idr#L90-L113). A provider installs the consumer's key;
   the consumer closes when the retired provider leaves. An independent
   registrar closes after yielding a child that Lemma 72 withdraws and both
   Theorem 73 prunings remove. The executions differ only in the order of the
@@ -509,7 +523,8 @@ commit, not a substitute for rerunning the compiler.
 - **Birth-compatible input agreement is an explicit premise, not a
   consequence of word equality.** The repaired Theorem 73 takes
   `SameOrchestrationModuloGenerated` (external commands, root and generated
-  birth correspondence, and endpoint renaming) plus order-free generated
+  birth correspondence, and structural current endpoint correspondence as
+  described above) plus order-free generated
   controls paired under the birth map. Checked counterexamples reject deriving
   it without faithful registration (`bareInputDerivationRefuted`), comparing
   generated commands by raw name (`faithfulBareInputDerivationRefuted`), and
@@ -528,7 +543,7 @@ commit, not a substitute for rerunning the compiler.
 | [`src/DGamma/Unified.idr`](src/DGamma/Unified.idr) | Finite context tower, observational equivalence, relational effects, and mediated operations. |
 | `src/DGamma/Section3*.idr` | Guarded contexts, effect lifting, the Lemma 35 and Theorems 40/42 proofs, and executable examples. |
 | [`src/DGamma/Calculus.idr`](src/DGamma/Calculus.idr) | Components, fibers, registries, lifecycle states, evaluator, actions, and checked transitions. |
-| [`src/DGamma/Metatheory.idr`](src/DGamma/Metatheory.idr) | Indexed traces, episodes, preservation, Definition-60 generators, recovery interfaces, and structural lemmas. |
+| [`src/DGamma/Metatheory.idr`](src/DGamma/Metatheory.idr) | Indexed traces, episodes, preservation, native independence generators, recovery interfaces, and structural lemmas. |
 | [`src/DGamma/Ordering.idr`](src/DGamma/Ordering.idr) | Constructive Theorem-63 spatial ordering proof. |
 | `src/DGamma/CP4Recovery*`, `CP4TerminalRecovery`, `CP4ResolutionCoherence` | Theorems 61/62/64 and their effect/control replay infrastructure. |
 | `src/DGamma/CP4Progress*` | Repaired finite Progress/Theorem-66 proof and regressions. |
