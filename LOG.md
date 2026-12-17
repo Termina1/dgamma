@@ -368,3 +368,39 @@ PROVED theorem73CanonicalSeedOrderFreePrinted and licensedPairReachedCanonicalSe
 PROVED reachedProjectionSilence: the retimed native seed inherits TraceNoAmbientWrites, including all actual rule maps, reachable iterator suffixes and their yielded inverses at probes. Each generator is read back to the authentic copied edge and the same literal runtime cursor; no checked historical control action is reapplied.
 A′ silence bridge for lane 3: `DGamma.CP5ReachedProjectionSilence.reachedProjectionSilence (physicalRight physical) (projectedReference projection)` supplies `TraceNoAmbientWrites` of the same seed passed to the chosen-ID comparison.
 PROVED reachedProjectionFresh: an injective physical ordinal embedding into the original tape keeps exact insertion labels, so the real seed also has unique raw births. Lane 3 can supply the `seedFresh` field of `ReachedSelectionFrame` from `DGamma.CP5ReachedProjectionPositions`.
+PROVED reachedLocatedEdge: split an actual checked candidate occurrence without reconstructing the transition or assuming independence.
+PROVED reachedSelectedMetadata (shared A′/B′ structural): NativeCandidateIDs and raw seed freshness identify literal parent/component of any actual selected-prefix lookup and the corresponding seed endpoint lookup; no control/effect agreement premise.
+PROVED reachedActiveAdvance (shared A′/B′ structural): every actual final Active row yields a located LAdvance, including empty Finish; pair it by IDs and use selectedAdvanceActive for bilateral support.
+PROVED ReachedSelectionFrame: structural verifier/seed facts for the actual ID-paired words, without any ambient, winner or endpoint-agreement assumption.
+PROVED reachedSelectionActiveForward: checked closing-free common Advance IDs transfer seed Active rows to the actual selected endpoint and read back literal parent/component by the common birth, no ambient premise.
+PROVED reverseSelectionFrame: symmetry of checked frame by derived selected raw birth uniqueness; together with reachedSelectionActiveForward this reflects candidate Active support back into the seed.
+PROVED reachedSelectionProviderForward: actual selected provider scan succeeds at the seed's provider name, by Active birth metadata, provision totality and well-formedness; reversed frame proves the converse.
+PROVED reachedWordNoUnload: the licensed cursor-safe word has no physical unload, yielding installed suffix evidence via o19NoUnloadAppendSplit/o19InstalledNoUnloadTrace.
+PROVED reachedCommittedSelection: an installed candidate cut's actual view agrees at every dependency with the quiet endpoint provider scan, without assuming payload equality or native replay independence.
+PROVED reachedSameView: equality at every dependency position determines the full literal committed view.
+PROVED reachedSelectionSameView: combine unilateral physical view readbacks via actual Active/component support; no payload comparison. Main B′ can use all of CP5ReachedSelectedSupport and CP5ReachedSelectedView independently of A′ silence.
+PROVED reachedAdvanceChoice: a NativeAdvanceOrigin at its checked cut names the actual final provider of each dependency in a cursor-safe word.
+PROVED reachedSameAdvance: two authenticated equal literal cursors have relational generator readback because their actual committed views coincide, including nonempty dependencies; neither native independence nor exact Def.19 was used.
+PROVED reachedSelectionAdvanceCapital: every actual selected advance obtains the seed's reached same-component/suffix/view occurrence, including literal empty finishes. No TraceIndependent, Def.19, effect agreement, arbitrary-origin rule replay, or candidate premise beyond licensed structural facts.
+PROVED reachedSelectionOccurrenceCapital: every selected edge has actual seed generator readback, not native independence; controls use identical ambient-neutral rule maps and Advances use reachedSelectionAdvanceCapital.
+PROVED reachedSelectionSilence: the chosen word inherits TraceNoAmbientWrites, by ambient projection of the reached cursor generator readbacks at the same probe, not via a monoid commutation premise.
+PROVED reachedSelectionPairProgram: actual open spines with the same per-position provider values, empty own starts and derived silence compute the same ordered table and literal stored inverse function.
+PROVED reachedSelectionRankedProgram: rank induction on actual seed provider edges and ID-reached selected Active providers yields exact ordered Active tables and actual stored undo equality, using only ambient silence and native exact recovery.
+PROVED currentLifecycleTargetPresent (visibility only): actual lifecycle result still contains its owner, reusable by ID-based presence proofs.
+PROVED reachedPreservedOrRemove: actual lookup survives a checked suffix unless that suffix has an actual ORemove of that name.
+PROVED reachedAbsentThenBirth: endpoint lookup after a physically absent cut authenticates an insertion in the actual suffix, preserving its literal birth metadata.
+PROVED reachedResidentRejectsRemove: final presence under raw unique births rejects an ORemove anywhere in that same checked tape, via physically disjoint prior/post births.
+PROVED reachedSelectionPresentForward (shared A′/B′ structural): ID-transported birth and absence of matching physical removals imply actual selected presence for all seed residents, including never-activated fibers. Apply reverseSelectionFrame for reflection.
+PROVED reachedSelectionRetired (shared A′/B′ structural): actual ORetire IDs prove equal retired bits for corresponding present endpoint rows; no effect laws needed.
+PROVED reachedSelectionActiveResult: the two actual matched Active rows have equal owned contexts, stored local undo functions and committed views; rank is read from the seed's own checked discipline.
+PROVED reachedSelectionPresentResult: all paired present seed/selected rows have full native identity-name controls and exact ordered payload observations. Proof distinguishes actual Active programs, quiet clean Inactive, and the impossible mixed/installed-transient cases.
+PROVED reachedSelectionPresentResult (literal form): returns same-namespace controls directly, for the SystemEquivalent input of exactBilateralThroughSeed.
+PROVED reachedSelectionEquivalent: complete SystemEquivalent on actual ID-paired seed and selection; exact ambient, ordered tables and all-name controls follow from silence on the seed, checked structural facts and native exact local undo. Ready for exactBilateralThroughSeed and the actual least-word wrapper.
+PROVED reachedNormalizeLicensedSeed (A′ selected half): normalizeReachedLicensedSeed produces the actual guard/licence-checked minimum, its bilateral physical IDs and its full ordered effects/controls agreement with the checked ambient-silent closing-free seed. Ready for lane-4 projection + exactBilateralThroughSeed; no Def.19 or native TraceIndependent.
+PROVED pairABSeedIDs and licensedABSeedWord: source R214 itself is the authenticated noncanonical seed at its eighteen actual roster slots, not the precomputed normal tape.
+PROVED licensedABSeedTags: both actual R214 child cuts use their annotated literal tag zero; seed approval is independent of precomputed selection.
+PROVED licensedABSeedSafe: the literal R214 source is cursor safe and closing-free.
+PROVED licensedABSeedChronology: the checked R214 physical word is admitted by the same chronology predicate searched for its minimum.
+PROVED licensedABSeedPermutation: the actual R214 seed covers the common eighteen-slot alphabet exactly once.
+PROVED pairApprovedABSeedWord: common catalogue approves both genuine R214 tag-0 source positions.
+PROVED reachedABSeed: verified seed deck uses pairAB itself and its actual catalogue, totality and worklist evidence, not the preassembled normal word.

@@ -198,3 +198,9 @@ export
   (readWordCatalog {protocol = r174ProvisionProtocol} pairLabel pairConcretePermit pairNormalIDs)
 pairApprovedNormalWord = licensedPairPlanTags _
   ((), ((), ((), ((), ((), ((), ((), ((), ((), (Here, ((), ((), ((), ((), (Here, ((), ((), ((), ()))))))))))))))))))
+
+export
+0 pairApprovedABSeedWord : WordTagsApproved r174ProvisionProtocol licensedABSeedWord
+  (readWordCatalog pairLabel pairConcretePermit pairABSeedIDs)
+pairApprovedABSeedWord = licensedABSeedTags (readWordCatalog pairLabel pairConcretePermit pairABSeedIDs)
+  ((), (), (), Here, (), (), (), (), (), (), (), Here, (), (), (), (), (), (), ())
