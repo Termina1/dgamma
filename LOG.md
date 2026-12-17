@@ -364,3 +364,4 @@ PROVED reachedSelectionAdvanceCapital: every actual selected advance obtains the
 PROVED reachedSelectionOccurrenceCapital: every selected edge has actual seed generator readback, not native independence; controls use identical ambient-neutral rule maps and Advances use reachedSelectionAdvanceCapital.
 PROVED reachedSelectionSilence: the chosen word inherits TraceNoAmbientWrites, by ambient projection of the reached cursor generator readbacks at the same probe, not via a monoid commutation premise.
 PROVED reachedSelectionPairProgram: actual open spines with the same per-position provider values, empty own starts and derived silence compute the same ordered table and literal stored inverse function.
+PROVED reachedSelectionRankedProgram: rank induction on actual seed provider edges and ID-reached selected Active providers yields exact ordered Active tables and actual stored undo equality, using only ambient silence and native exact recovery.

@@ -75,3 +75,77 @@ reachedSelectionPairProgram {ne} {ke} {endL} {endR} {left} {right} {ids} frame s
             (cong2 (\w, seed => runQuietProgram ke c shared w (componentProgram c) seed id) ambient seeds)
             runR))
       in (cong fst together, cong snd together)
+
+||| Descend through the seed's authenticated provider/consumer edges. At
+||| every lower rank the chosen provider is an actual Active row, obtained
+||| by common physical IDs before reading either of its captured results.
+export
+0 reachedSelectionRankedProgram :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  TraceNoAmbientWrites left -> TraceNoAmbientWrites right ->
+  {actor : name} -> {c : Component key value world error} -> {pL, pR : Parent name} -> {bL, bR : Bool} ->
+  {tL, tR : OwnedTable key value (componentProvisions c)} ->
+  {uL, uR : LocalState key value world (componentProvisions c) -> LocalState key value world (componentProvisions c)} ->
+  {vL, vR : View name (dependencies (componentDependencies c))} ->
+  L3R48OriginalUndo ne ke actor left c pL bL tL uL vL ->
+  L3R48OriginalUndo ne ke actor right c pR bR tR uR vR ->
+  (bound : Nat) -> {rank : Nat} -> registrationRank protocol c = Just rank -> LT rank bound ->
+  (ownedValues tL = ownedValues tR, uL = uR)
+reachedSelectionRankedProgram frame silentL silentR a b Z ranked smaller = case smaller of _ impossible
+reachedSelectionRankedProgram {name} {key} {world} {error} {value} {ne} {ke} {protocol} {initial} {endL} {endR} {left} {right}
+    {ids} frame silentL silentR {actor} {c} {pL} {bL} {tL} {uL} {vL} {vR} a b (S bound) ranked (LTESucc below) =
+  reachedSelectionPairProgram frame silentL silentR a b providers
+  where
+    0 belowVia : {lower, current, ceiling : Nat} -> LTE lower current -> LTE current ceiling -> LTE lower ceiling
+    belowVia LTEZero _ = LTEZero
+    belowVia (LTESucc low) (LTESucc high) = LTESucc (belowVia low high)
+
+    0 providers : (wanted : key) -> (slot : Elem wanted (dependencies (componentDependencies c))) ->
+      (provided : value wanted ** (providerValueAt @{ne} @{ke} (l3r52ViewProviderAt vL slot) wanted endL = Just provided,
+        providerValueAt @{ne} @{ke} (l3r52ViewProviderAt vR slot) wanted endR = Just provided))
+    providers wanted slot = case l3r52OriginalEndpointProvider a (wordAligned (physicalWordL ids))
+        (selectionValid frame) (seedSettled frame) wanted slot of
+      (observed ** snapL ** (scanL, _, declares)) => case l3r52OriginalEndpointProvider b (wordAligned (physicalWordR ids))
+          (selectionValid frame) (candidateSettled frame) wanted slot of
+        (_ ** _ ** (scanR, _, _)) => case l3r53QuietActiveProvider snapL (seedSettled frame) of
+          (providerC ** providerP ** providerB ** providerT ** providerU ** providerV ** (same, found, installed)) =>
+            case l3r52ReachedPrecedenceRank ne ke protocol
+                (MkReachedFromEmpty initial left (wordAligned (physicalWordL ids)) (selectionEmpty frame) (selectionValid frame))
+                (seedDisciplined frame) {provider = l3r52ViewProviderAt vL slot} {consumer = actor}
+                (MkPrecedenceEdge wanted (stableValueFiber snapL) (MkFiber c pL bL tL (Active uL vL))
+                  (stableValueFound snapL) (originalUndoLookup a) declares slot) of
+              (lower ** upper ** (providerRank, consumerRank, decrease)) =>
+                (observed ** (stableValuePresent snapL, consume providerC providerP providerB providerT providerU providerV found installed
+                  (trans (sym (cong (registrationRank protocol . fiberComponent) same)) providerRank)
+                  (belowVia (replace {p = LT lower} (justInjective (trans (sym consumerRank) ranked)) decrease) below)
+                  (justInjective (trans (sym scanR) (reachedSelectionProviderForward frame wanted _ scanL)))))
+      where
+        0 consume : (pc : Component key value world error) -> (pp : Parent name) -> (pb : Bool) ->
+          (pt : OwnedTable key value (componentProvisions pc)) ->
+          (pu : LocalState key value world (componentProvisions pc) -> LocalState key value world (componentProvisions pc)) ->
+          (pv : View name (dependencies (componentDependencies pc))) ->
+          lookupFiber @{ne} (l3r52ViewProviderAt vL slot) (registry endL) = Just (MkFiber pc pp pb pt (Active pu pv)) ->
+          {provided : value wanted} -> lookupBinding @{ke} wanted (ownedValues pt) = Just provided ->
+          {lower : Nat} -> registrationRank protocol pc = Just lower -> LT lower bound ->
+          l3r52ViewProviderAt vR slot = l3r52ViewProviderAt vL slot ->
+          providerValueAt @{ne} @{ke} (l3r52ViewProviderAt vR slot) wanted endR = Just provided
+        consume pc pp pb pt pu pv found installed lowerRank smaller sameName =
+          case reachedSelectionActiveForward frame (l3r52ViewProviderAt vL slot) (MkL3R65ActiveRow pc pp pb pt pu pv found) of
+            (peer ** metadata) => atPeer peer (cong snd metadata)
+          where
+            0 atPeer : (peer : L3R65ActiveRow ne endR (l3r52ViewProviderAt vL slot)) -> pc = activeComponent peer ->
+              providerValueAt @{ne} @{ke} (l3r52ViewProviderAt vR slot) wanted endR = Just provided
+            atPeer (MkL3R65ActiveRow _ qp qb qt qu qv seen) Refl =
+              trans (cong (\owner => providerValueAt @{ne} @{ke} owner wanted endR) sameName)
+                (trans (l3r53OwnedProviderRead ne ke (l3r52ViewProviderAt vL slot) wanted endR
+                  (MkFiber pc qp qb qt (Active qu qv)) seen)
+                  (trans (sym (cong (lookupBinding @{ke} wanted) (fst (reachedSelectionRankedProgram frame silentL silentR
+                    (l3r48ReadOriginalUndo ne ke (l3r52ViewProviderAt vL slot) left (wordAligned (physicalWordL ids))
+                      (selectionEmpty frame) pc pp pb pt pu pv found)
+                    (l3r48ReadOriginalUndo ne ke (l3r52ViewProviderAt vL slot) right (wordAligned (physicalWordR ids))
+                      (selectionEmpty frame) pc qp qb qt qu qv seen)
+                    bound lowerRank smaller)))) installed))
