@@ -76,6 +76,7 @@ public export
 endpointAB : CounterState
 endpointAB = nextCut (LAdvance 1) lastAB
 
+public export
 0 edge : (before, after : CounterState) -> (action : CounterAction) -> (tag : RuleTag) ->
   checkedApplyAction @{counterNameEq} @{counterKeyEq} action before = Just (tag, after) ->
   Transition before after
@@ -554,6 +555,7 @@ lifecycleUndoWorld : {0 deps : List Void} -> {0 provision : CoeffectSpec Void} -
 lifecycleUndoWorld probe (Active undo _) = Just (localWorld (undo (MkLocalState probe emptyOwned)))
 lifecycleUndoWorld probe _ = Nothing
 
+public export
 activeUndoWorld : Ambient -> Maybe (Fiber Nat Void NoValues Ambient Void) -> Maybe Ambient
 activeUndoWorld probe Nothing = Nothing
 activeUndoWorld probe (Just fiber) = lifecycleUndoWorld probe (fiberLifecycle fiber)
@@ -569,6 +571,7 @@ observeLifecycleUndo probe (RenamedUnloading _ _ _) = Refl
 observeLifecycleUndo probe (RenamedActive stable _) =
   cong Just (localAmbientExact (stable (MkLocalState probe emptyOwned)))
 
+public export
 0 observeRelatedUndo : {0 chi : NameBijection Nat} ->
   {0 left, right : Maybe (Fiber Nat Void NoValues Ambient Void)} ->
   (probe : Ambient) -> MaybeFiberRelatedBy chi left right ->
@@ -577,22 +580,54 @@ observeRelatedUndo probe RenamedAbsent = Refl
 observeRelatedUndo probe (RenamedPresent (RenamedFibers _ _ _ _ _ _ _ _ _ _ lifecycle)) =
   observeLifecycleUndo probe lifecycle
 
+public export
 lookupCounter : CounterState -> Nat -> Maybe (Fiber Nat Void NoValues Ambient Void)
 lookupCounter state actor = lookupFiber @{counterNameEq} actor (registry state)
 
-0 noActiveCounterpart : (chi : NameBijection Nat) -> (actor : Nat) ->
-  MaybeFiberRelatedBy chi (lookupCounter endpointAB 0) (lookupCounter endpointBA actor) -> Void
-noActiveCounterpart chi 0 agrees = case observeRelatedUndo Two agrees of Refl impossible
-noActiveCounterpart chi 1 agrees = case observeRelatedUndo Zero agrees of Refl impossible
-noActiveCounterpart chi (S (S later)) agrees = case observeRelatedUndo Zero agrees of Refl impossible
+public export
+0 noActiveCounterObservation : (actor : Nat) ->
+  ((probe : Ambient) -> activeUndoWorld probe (lookupCounter endpointAB 0) =
+    activeUndoWorld probe (lookupCounter endpointBA actor)) -> Void
+noActiveCounterObservation 0 agrees = case agrees Two of Refl impossible
+noActiveCounterObservation 1 agrees = case agrees Zero of Refl impossible
+noActiveCounterObservation (S (S later)) agrees = case agrees Zero of Refl impossible
 
 ||| The only unavailable probe is Two. At that input the same root A's
 ||| two stored accumulators disagree; a name bijection cannot repair it.
 public export
 0 guardedEndpointsNotRelated : (chi : NameBijection Nat) ->
   Not (SystemEquivalentByRenaming Nat Void Ambient Void NoValues counterNameEq counterKeyEq chi endpointAB endpointBA)
-guardedEndpointsNotRelated chi related = noActiveCounterpart chi (renameForward chi 0) (renamedControls related 0)
+guardedEndpointsNotRelated chi related = noActiveCounterObservation (renameForward chi 0)
+  (\probe => observeRelatedUndo probe (renamedControls related 0))
 
 public export
 0 guardedEffectsAgree : EffectStateRelated counterKeyEq (counterProjection endpointAB) (counterProjection endpointBA)
 guardedEffectsAgree = ambientImpliesEffectAgreement Refl
+
+public export
+0 guardedABHealth : (quiet @{counterNameEq} @{counterKeyEq} endpointAB = True, noFailedFibers endpointAB = True)
+guardedABHealth = (Refl, Refl)
+
+public export
+0 guardedBAHealth : (quiet @{counterNameEq} @{counterKeyEq} endpointBA = True, noFailedFibers endpointBA = True)
+guardedBAHealth = (Refl, Refl)
+
+public export
+0 noGuardedRetiredAB : (actor : Nat) -> Not (map retired (lookupCounter endpointAB actor) = Just True)
+noGuardedRetiredAB 0 bad = case bad of Refl impossible
+noGuardedRetiredAB 1 bad = case bad of Refl impossible
+noGuardedRetiredAB (S (S later)) bad = case bad of Refl impossible
+
+public export
+0 noGuardedRetiredBA : (actor : Nat) -> Not (map retired (lookupCounter endpointBA actor) = Just True)
+noGuardedRetiredBA 0 bad = case bad of Refl impossible
+noGuardedRetiredBA 1 bad = case bad of Refl impossible
+noGuardedRetiredBA (S (S later)) bad = case bad of Refl impossible
+
+||| Literal (19) is stronger than the checked hypothesis. This is the actual
+||| A inverse before and after the B forward at Zero, read on probe Two.
+public export
+0 guardedExampleFailsFullDef19 : Not (
+  localWorld (savedUndo (localWorld (localSwap A (MkLocalState Zero emptyOwned))) (MkLocalState Two emptyOwned)) =
+  localWorld (savedUndo Zero (MkLocalState Two emptyOwned)))
+guardedExampleFailsFullDef19 Refl impossible
