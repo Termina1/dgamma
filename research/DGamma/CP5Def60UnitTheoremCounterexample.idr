@@ -434,3 +434,28 @@ idleTableRefutation = StopsAfterOld
     0 unsupported : (n : Owner) -> supportAt withIdleEnd n = False
     unsupported Consumer = Refl
     unsupported (Supply _) = Refl
+
+||| A consequence weaker than the paper's Part (2): keep just the owned
+||| table domains at present names; drop the separate Eq. (53) conclusion.
+public export
+0 PaperPart2TableDomains : (List Rule -> Type) -> Type
+PaperPart2TableDomains independent = {leftWord, rightWord : List Rule} -> {left, right : State} ->
+  PaperHealth leftWord left -> PaperHealth rightWord right ->
+  independent leftWord -> independent rightWord ->
+  orchestration leftWord = orchestration rightWord ->
+  (chi : NameBijection Owner ** TableDomainsBy (renameForward chi) left right)
+
+0 refutePart2 : {0 independent : List Rule -> Type} ->
+  independent withOldOnly -> independent withoutOldOnly -> PaperPart2TableDomains independent -> Void
+refutePart2 leftLaw rightLaw theorem =
+  case theorem (withHealth idleTableRefutation) (withoutHealth idleTableRefutation)
+         leftLaw rightLaw (sameCommands idleTableRefutation) of
+    (chi ** domains) => differentDomains idleTableRefutation chi domains
+
+export
+0 refuteAPrimePart2 : PaperPart2TableDomains PrintedTraceCallbacks -> Void
+refuteAPrimePart2 = refutePart2 (withPrintedCallbacks idleTableRefutation) (withoutPrintedCallbacks idleTableRefutation)
+
+export
+0 refuteBPrimePart2 : PaperPart2TableDomains ExactTraceCallbacks -> Void
+refuteBPrimePart2 = refutePart2 (withExactCallbacks idleTableRefutation) (withoutExactCallbacks idleTableRefutation)
