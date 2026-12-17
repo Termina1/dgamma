@@ -141,3 +141,37 @@ export
     (runPrintedMonoid {step = pairAtomicStep (const 5) 4}
       (PrintedForward ParentIter PrintedRoot)))
 pairAtomicSharedDrawCommuteRefuted alleged = mixedMapsImpossible (alleged pairAtomicProbe)
+
+-- A second catalog, with the same two parent names but different tagged
+-- children. This isolates name choice from the actual pair's key conflict.
+0 disjointChildren :
+  ( provisionOverlap @{pairPrintedKeyEq} (componentProvisions providerComponent)
+      (componentProvisions consumerComponent) = False
+  , provisionOverlap @{pairPrintedKeyEq} (componentProvisions consumerComponent)
+      (componentProvisions providerComponent) = False )
+disjointChildren = (Refl, Refl)
+
+registerAAtFive : PairStage -> PairPrintedState -> Maybe (PrintedYield PairPrintedState PairStage PairComponent)
+registerAAtFive _ = pairAtomicRegister 0 5 providerComponent
+
+registerBAtFive : PairStage -> PairPrintedState -> Maybe (PrintedYield PairPrintedState PairStage PairComponent)
+registerBAtFive _ = pairAtomicRegister 4 5 consumerComponent
+
+||| Merely assigning disjoint provisions does not make two registrars
+||| independent when the monoids include every legal draw. Both can take
+||| the draw 5 alone; the inverse captured by the first is undefined before
+||| the second inserts 5, and defined afterwards. A positive two-registrar
+||| example cannot infer commutation from disjoint keys alone.
+export
+0 disjointProvisionsStillShareDraw :
+  ( provisionOverlap @{pairPrintedKeyEq} (componentProvisions providerComponent)
+      (componentProvisions consumerComponent) = False
+  , provisionOverlap @{pairPrintedKeyEq} (componentProvisions consumerComponent)
+      (componentProvisions providerComponent) = False
+  , Not (PartialCommute pairPrintedSimeq
+      (runPrintedMonoid {step = registerAAtFive}
+        (PrintedInverse ParentIter PrintedRoot pairAtomicProbe))
+      (runPrintedMonoid {step = registerBAtFive}
+        (PrintedForward ParentIter PrintedRoot))) )
+disjointProvisionsStillShareDraw = case disjointChildren of
+  (ab, ba) => (ab, ba, \commute => mixedMapsImpossible (commute pairAtomicProbe))
