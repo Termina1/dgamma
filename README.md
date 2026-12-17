@@ -7,8 +7,8 @@ Cordis model of reversible effects, reactive coeffects, component lifecycles,
 and dynamic plugin composition. This repository turns those definitions and
 their main metatheory into executable, indexed Idris programs and proofs.
 
-The release tree is intentionally axiom-free: every Idris module uses
-`%default total`, and `src/` contains no `believe_me`, `assert_total`,
+The release packages are intentionally axiom-free: every Idris module uses
+`%default total`, and their source trees contain no `believe_me`, `assert_total`,
 postulate, partial default, or metavariable hole. Proofs are erased where
 appropriate, but the evaluator, effect maps, inverse stacks, registries, and
 context operations are executable. This matters because several plausible
@@ -23,11 +23,11 @@ well-foundedness and quiescent support (Lemmas 68 and 70), and Deletion (Lemma
 form**: both parts of the printed theorem have machine-checked counterexamples,
 the cause is located in Lemma 71(1), Lemma 71(2) and the recovery condition of
 Definition 51, and both parts are proved under the paper's own independence
-definitions with a repaired canonical form and conclusion. The findings, with
-line references to the paper and module names, are in
-[`PAPER-FINDINGS.md`](PAPER-FINDINGS.md); the theorems are in
-[`research/DGamma/CP5Theorem73.idr`](research/DGamma/CP5Theorem73.idr) and the
-modules it imports.
+definitions with a repaired canonical form and conclusion. The second release
+package, [`dgamma-thm73`](thm73.ipkg), builds the repaired theorems starting at
+[`CP5Theorem73`](research/DGamma/CP5Theorem73.idr), the refutations, and the
+concrete applications. See [cold-build measurements](#cold-build-validation)
+and [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md) for the paper line references.
 
 Section 3 includes a guarded interpretation of Definition 32, both parts of
 Lemma 35 for the extended observer language, and proofs of Theorems 40 and 42
@@ -252,8 +252,9 @@ total proof assistant.
   `SystemEquivalentByRenamingModuloVestigial`](src/DGamma/CP3.idr) permit a
   mismatch only with a complete trace-derived Lemma-57 certificate. The
   no-O-Remove 23-step and 27-step schedules are executable in
-  [`CP3VestigialChecks`](src/DGamma/CP3VestigialChecks.idr). This is the accepted
-  Theorem-73 statement; its proof remains pending.
+  [`CP3VestigialChecks`](src/DGamma/CP3VestigialChecks.idr). The repaired Theorem
+  73 in [`thm73.ipkg`](thm73.ipkg) compares the original registries after
+  certified leaf pruning; the former `src/` candidate remains a negative control.
 
 #### “Total on its provision” has to follow the real interleaved execution
 
@@ -386,10 +387,10 @@ modules, and proof status item by item.
 | Progress, Theorem 66 | proved on the documented repaired finite-host statement | [`progressTheoremProof`](src/DGamma/CP4ProgressProof.idr) |
 | Support, Lemmas 68 and 70 | proved on the documented provenance/totality specialization | [`CP4SupportSolution`](src/DGamma/CP4SupportSolution.idr), [`CP4Lemma70`](src/DGamma/CP4Lemma70.idr) |
 | Deletion, Lemma 72 | proved on exact registration generations | [`deletionTheoremProof`](src/DGamma/CP4DeletionTheorem.idr) |
-| Confluence, Theorem 73 (2), as printed | **refuted**: independence modulo ≃ cannot give ≈; recovery per Def. 51 leaves inactive tables | [`refutePrintedTheorem73Part2`](research/DGamma/CP5ConfluencePaperCounterexampleRefutation.idr), [`refutePrintedUnitPart2`](research/DGamma/CP5Def60UnitTheoremCounterexample.idr) |
-| Canonical form, Theorem 73 (1), as printed | **refuted**: root-first order need not exist | [`paperThm73Part1Refuted`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr) |
-| Confluence, Theorem 73 (2), repaired | proved under Def. 60 + no ambient writes (tables up to key equivalence) and under exact Def. 19 | [`theorem73ConfluenceOrderFreePrinted`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73ConfluenceOrderFreeExact`](research/DGamma/CP5Theorem73Exact.idr) |
-| Canonical form, Theorem 73 (1), repaired | proved: deterministic guard-preserving word, same for both presentations | [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr), [`theorem73CanonicalFormOrderFreeDeterministic`](research/DGamma/CP5Theorem73.idr) |
+| Confluence, Theorem 73 (2), as printed | **refuted** in [`dgamma-thm73`](thm73.ipkg): independence modulo ≃ cannot give ≈; recovery per Def. 51 leaves inactive tables | [`refutePrintedTheorem73Part2`](research/DGamma/CP5ConfluencePaperCounterexampleRefutation.idr), [`refutePrintedUnitPart2`](research/DGamma/CP5Def60UnitTheoremCounterexample.idr) |
+| Canonical form, Theorem 73 (1), as printed | **refuted** in [`dgamma-thm73`](thm73.ipkg): root-first order need not exist | [`paperThm73Part1Refuted`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr) |
+| Confluence, Theorem 73 (2), repaired | proved in [`dgamma-thm73`](thm73.ipkg) under Def. 60 + no ambient writes (tables up to key equivalence) and under exact Def. 19 | [`theorem73ConfluenceOrderFreePrinted`](research/DGamma/CP5Theorem73Reached.idr), [`theorem73ConfluenceOrderFreeExact`](research/DGamma/CP5Theorem73Exact.idr) |
+| Canonical form, Theorem 73 (1), repaired | proved in [`dgamma-thm73`](thm73.ipkg): deterministic guard-preserving word, same for both presentations | [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr), [`theorem73CanonicalOrderFreeExact`](research/DGamma/CP5Theorem73ExactCanonical.idr), [`theorem73CanonicalFormOrderFreeDeterministic`](research/DGamma/CP5Theorem73.idr) |
 
 In Section 3, [`theorem40DistinctKeysIndependent`](src/DGamma/Section3DistinctKeys.idr)
 proves that operations at distinct keys commute and preserve one another’s
@@ -402,18 +403,41 @@ each outcome ensures that the program chooses the same continuation.
 
 ### Toolchain and build
 
-DGamma is checked with **Idris 2 v0.8.0**.
+DGamma is checked with **Idris 2 v0.8.0**. From the repository root, build
+[`dgamma`](dgamma.ipkg) first, then install it before building the optional
+Theorem 73 package:
 
 ```sh
-git clone https://github.com/Termina1/dgamma.git
-cd dgamma
 idris2 --version
 idris2 --build dgamma.ipkg
+idris2 --install dgamma.ipkg
+idris2 --build thm73.ipkg
 ```
 
-The warm `idris2 --typecheck dgamma.ipkg` check passed with all 217 release
-modules registered. Idris may print existing name-shadowing warnings; warnings
-are not accepted as proof holes.
+Idris may print existing name-shadowing warnings; warnings are not accepted as
+proof holes.
+
+### Cold-build validation
+
+From a fresh clone with no `build/`, Idris 2 v0.8.0 built both packages
+sequentially on a 256 GiB arm64 macOS machine. Peak RSS was sampled once per
+second on the compiler process. Wall times exclude the 18.27s prerequisite
+install between the two builds.
+
+| Package | Modules built | Wall time | Peak sampled RSS |
+|---|---:|---:|---:|
+| [`dgamma`](dgamma.ipkg) | 217 | 21m 27.44s | 167.25 GiB |
+| [`dgamma-thm73`](thm73.ipkg) | 1,143 | 59m 55.67s | 56.22 GiB |
+
+Slowest modules, measured between `Building` lines (wall time, peak RSS):
+
+- `dgamma`: `CP4SupportSolution` (14m 32.98s, 167.25 GiB),
+  `CP3VestigialChecks` (2m 51.84s, 62.88 GiB), and
+  `CP3StatementChecks` (22.74s, 66.34 GiB).
+- `dgamma-thm73`: `R220BATrajectory` (9m 51.30s, 56.22 GiB),
+  `CP5ConfluenceLocalDiamondSpike` (7m 26.99s, 42.83 GiB), and
+  `CP5UniqueRawNameOrdinalCapital` (4m 36.85s, 42.48 GiB).
+  `CP5ConfluenceDeletionChainSpike` took 1m 10.14s at 4.60 GiB peak RSS.
 
 ### Audit the absence of escape hatches
 
@@ -423,13 +447,13 @@ These commands should produce no output:
 # No explicit trust escape or partial default.
 grep -RInE \
   'believe_me|assert_total|^[[:space:]]*postulate([[:space:]]|$)|%default[[:space:]]+partial' \
-  src --include='*.idr'
+  src research --include='*.idr'
 
 # Every source module opts into totality.
-find src -name '*.idr' -type f -exec grep -L '^%default total' {} +
+find src research -name '*.idr' -type f -exec grep -L '^%default total' {} +
 
 # No Idris metavariable holes in the release source.
-grep -RInE '\?[A-Za-z_][A-Za-z0-9_]*' src --include='*.idr'
+grep -RInE '\?[A-Za-z_][A-Za-z0-9_]*' src research --include='*.idr'
 ```
 
 “No escape hatches” means every exported proof term was accepted by Idris's
@@ -464,25 +488,22 @@ commit, not a substitute for rerunning the compiler.
 
 - **Theorem 73 is closed in repaired form, under `research/`.** The printed
   theorem is refuted (see [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md)); the
-  repaired theorems live in `research/DGamma/` rather than `src/`, with no
-  holes, postulates or escape hatches, but they have not received the same
+  repaired theorems build with [`thm73.ipkg`](thm73.ipkg), with no holes,
+  postulates or escape hatches, but they have not received the same
   adversarial review rounds as the `src/` release proofs. Their hypotheses
   include either the mechanization's own `TraceIndependent`, or the paper's
   Definition 60 with "no ambient writes" and exact local undo, or the paper's
   Definition 19 under representation conditions; each is spelled out in
   `PAPER-FINDINGS.md`, section "What the mechanization proves".
-- **Cold-build validation passed:** Idris 2 v0.8.0 built all 217 release modules
-  in one process from an empty `build/` on a 256 GiB machine in 21m 53.61s,
-  with peak sampled RSS of 155.77 GiB.
 - **The all-premise calculus demo is checked.**
-  [`AllPremiseSchedule.idr`](research-tests/DGamma/AllPremiseSchedule.idr)
+  [`AllPremiseSchedule.idr`](research/DGamma/AllPremiseSchedule.idr)
   applies all ten theorem entries to one 19-edge schedule, with a second
   19-edge execution for Theorem 73. A provider installs the consumer's key;
   the consumer closes when the retired provider leaves. An independent
   registrar closes after yielding a child that Lemma 72 withdraws and both
   Theorem 73 prunings remove. The executions differ only in the order of the
   consumer's and registrar's `L-Leave` steps. The earlier
-  [`AllPremiseDemo.idr`](research-tests/DGamma/AllPremiseDemo.idr) remains a
+  [`AllPremiseDemo.idr`](research/DGamma/AllPremiseDemo.idr) remains a
   six-of-ten application on R214/R220 and proves why the other four premises
   cannot be inhabited there.
 - **Birth-compatible input agreement is an explicit premise, not a
@@ -518,8 +539,7 @@ commit, not a substitute for rerunning the compiler.
 | [`NOTES.md`](NOTES.md) | Detailed design decisions, proof history, errata, validation records, and residual debt. |
 | `review-*.md` | Adversarial review reports tied to concrete checkpoints. |
 | [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md) | Theorem 73: the two counterexamples, the Definition 51 gap, what is proved instead, and the runtime correspondence with cordiverse/cordis. |
-| [`research/DGamma/`](research/DGamma) | Theorem 73 work: `CP5Theorem73*.idr` (repaired theorems), `CP5*Counterexample*.idr` / `CP5L3R69PaperEndpointRefuted.idr` (refutations), and the supporting modules. Total, hole-free, but not part of the `src/` release package. |
-| `research-tests/DGamma/` | Concrete traces: non-vacuity instances (`R220*NonVacuity.idr`) and the fixtures the campaign used. |
+| [`research/DGamma/`](research/DGamma) | Source tree for [`dgamma-thm73`](thm73.ipkg): repaired theorems, counterexamples and refutations, concrete `R220` and `AllPremise` applications, and their dependencies. The release fixtures formerly in `research-tests/` are here with unchanged module names. |
 | [`LOG.md`](LOG.md), [`CHANGES.md`](CHANGES.md) | Proof log (what is proved, what is false, dead ends) and the record of every statement change toward the paper. |
 | [`docs/RESEARCH-CAMPAIGN-NOTES.md`](docs/RESEARCH-CAMPAIGN-NOTES.md) | Historical shift-by-shift notes of the Theorem 73 campaign (the former branch README). |
-| ~~`research/` on `cp5-thm73-scoping`~~ | Merged into `main` on 2026-12-17. No `research/` code is part of main. |
+| [`archive-research-20261218`](https://github.com/Termina1/dgamma/tree/archive-research-20261218) | Full pre-packaging research tree and history, including `research-tests/`, unreleased modules, and campaign audits, evidence, and scripts. |
