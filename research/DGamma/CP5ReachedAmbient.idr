@@ -70,3 +70,14 @@ noAmbientWritesUnderEmbedding embed silent actor
 noAmbientWritesUnderEmbedding embed silent actor
     generator@(IteratorYieldedGenerator (StageFromAdvance ne ke actor t check there fiber found rem acc view life step rest suffix) origin) =
   silent actor (embedTraceGeneratorOccurrence embed generator)
+
+export
+0 appendRightOccurrenceEmbedding :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, middle, last, before, afterState : SystemState name key value world error} ->
+  (prior : Transitions first middle) -> {suffix : Transitions middle last} ->
+  (edge : Transition before afterState) -> OccursIn edge suffix ->
+  OccursIn edge (appendTransitions prior suffix)
+appendRightOccurrenceEmbedding NoTransitions edge there = there
+appendRightOccurrenceEmbedding (MoreTransitions _ rest) edge there =
+  OccursLater (appendRightOccurrenceEmbedding rest edge there)
