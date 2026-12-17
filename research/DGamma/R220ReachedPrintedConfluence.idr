@@ -20,10 +20,10 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
-||| The actual licensed eighteen-edge pair inhabits the new theorem. It
-||| uses its own authenticated births, independent printed monoids, and
-||| ambient silence, not the previously checked native replay certificate.
+||| Interpretation-relative application to the licensed eighteen-edge pair
+||| with the split callbacks and ambient silence. Not an application with
+||| Def. 47 atomic registration, and does not use native replay independence.
 export
 0 licensedPairReachedPrintedConfluence : PairPrintedApplication pairInputs
 licensedPairReachedPrintedConfluence = applyPrintedPair
-  {left = pairAB} {right = pairBA} pairInputs reachedPairInputs reachedABPrinted reachedBAPrinted
+  {left = pairAB} {right = pairBA} pairInputs reachedPairInputs reachedABSplitCallbacks reachedBASplitCallbacks

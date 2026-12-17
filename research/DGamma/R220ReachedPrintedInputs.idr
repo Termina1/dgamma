@@ -42,19 +42,21 @@ reachedPairInputs = case r220ReachedHealth of
         (MkReachedTapeData alignBA disciplineBA wf empty quietBA goodBA totalBA pairBANoAmbientWrites pairUniqueBA)
         pairControls
 
+-- The generic wrapper is interpretation-relative. This adapter supplies
+-- split callbacks, not the registering maps of Def. 47.
 0 printedPairTape : {first, last : PairState} -> {tape : Transitions first last} ->
   PairSeedCoverage tape ->
   PrintedPairwise Nat PairPrintedState PairStage PairComponent
-    pairPrintedSimeq exactEquality (PairSeedFamily tape) pairPrintedStep ->
+    pairPrintedSimeq exactEquality (PairSeedFamily tape) pairSplitStep ->
   PrintedTapeIndependent pairNames pairKeys (\_ => exactEquality) tape
 printedPairTape {tape} coverage independence =
-  MkPrintedTapeIndependent PairStage stageComponent (PairSeedFamily tape) exactEquality pairPrintedStep
+  MkPrintedTapeIndependent PairStage stageComponent (PairSeedFamily tape) exactEquality pairSplitStep
     (MkPrintedBirthFamily (\_, _, recorded => snd recorded) coverage) independence
 
 export
-0 reachedABPrinted : PrintedTapeIndependent pairNames pairKeys (\_ => exactEquality) pairAB
-reachedABPrinted = printedPairTape pairABSeedCoverage pairABPrintedIndependent
+0 reachedABSplitCallbacks : PrintedTapeIndependent pairNames pairKeys (\_ => exactEquality) pairAB
+reachedABSplitCallbacks = printedPairTape pairABSeedCoverage pairABSplitCallbackIndependent
 
 export
-0 reachedBAPrinted : PrintedTapeIndependent pairNames pairKeys (\_ => exactEquality) pairBA
-reachedBAPrinted = printedPairTape pairBASeedCoverage pairBAPrintedIndependent
+0 reachedBASplitCallbacks : PrintedTapeIndependent pairNames pairKeys (\_ => exactEquality) pairBA
+reachedBASplitCallbacks = printedPairTape pairBASeedCoverage pairBASplitCallbackIndependent

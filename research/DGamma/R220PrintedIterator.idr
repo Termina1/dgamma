@@ -95,10 +95,47 @@ stageUndo ParentIter actor origin = pairWrite actor id (const emptyContext)
 stageUndo InstallIter actor origin = pairWrite actor toggleProvider (const (providerRows (pairOwn actor origin)))
 stageUndo FinishIter actor origin = pairWrite actor id providerRows
 
+||| Split-callback interpretation: the tag is merely metadata here. In
+||| particular ParentIter does not perform the Def. 47 registration.
 public export
-pairPrintedStep : Nat -> PairStage -> PairPrintedState -> Maybe (PrintedYield PairPrintedState PairStage PairComponent)
-pairPrintedStep actor stage origin = Just (MkPrintedYield (stageForward stage actor origin)
+pairSplitStep : Nat -> PairStage -> PairPrintedState -> Maybe (PrintedYield PairPrintedState PairStage PairComponent)
+pairSplitStep actor stage origin = Just (MkPrintedYield (stageForward stage actor origin)
   (Just . stageUndo stage actor origin) (stageNext stage) (stageRegistered stage))
+
+-- Perform the real Table-1 guard and control change. The origin's
+-- explicit effect tables shadow the registry's stored rows; insert also
+-- resets that shadow row, just as the real O-Insert initializes it empty.
+public export
+pairRule : Action Nat ToyKey ToyValue ToyRuntime String ->
+  PairPrintedState -> Maybe (Registry Nat ToyKey ToyValue ToyRuntime String)
+pairRule action (MkPrintedState fibers runtime) = map (registry . snd)
+  (applyAction @{pairPrintedNameEq} @{pairPrintedKeyEq} action
+    (MkSystemState (effectAmbient runtime) fibers))
+
+public export
+pairAtomicRetire : Nat -> PairPrintedState -> Maybe PairPrintedState
+pairAtomicRetire drawn probe = map (\fibers => MkPrintedState fibers (printedEffects probe))
+  (pairRule (ORetire drawn) probe)
+
+public export
+pairAtomicRegister : (actor, drawn : Nat) -> PairComponent -> PairPrintedState ->
+  Maybe (PrintedYield PairPrintedState PairStage PairComponent)
+pairAtomicRegister actor drawn child origin =
+  map (\fibers => MkPrintedYield (MkPrintedState fibers
+      (setEffectTable @{pairPrintedNameEq} drawn emptyContext (printedEffects origin)))
+    (pairAtomicRetire drawn) Nothing (Just child))
+    (pairRule (OInsert drawn (ChildOf actor) child) origin)
+
+||| For a supplied resolution of the name draw, the registering stage takes
+||| O-Insert *in place of* its local state map (Def. 47). A disabled insert
+||| has no yield. Nonregistering stages are the native provider callbacks.
+public export
+pairAtomicStep : (draw : Nat -> Nat) -> Nat -> PairStage -> PairPrintedState ->
+  Maybe (PrintedYield PairPrintedState PairStage PairComponent)
+pairAtomicStep draw actor ParentIter origin = stageRegistered ParentIter >>= \child =>
+  pairAtomicRegister actor (draw actor) child origin
+pairAtomicStep _ actor InstallIter origin = pairSplitStep actor InstallIter origin
+pairAtomicStep _ actor FinishIter origin = pairSplitStep actor FinishIter origin
 
 public export
 stageView : (stage : PairStage) -> View Nat (dependencies (componentDependencies (stageComponent stage)))

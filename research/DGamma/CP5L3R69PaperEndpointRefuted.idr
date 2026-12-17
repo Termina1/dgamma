@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.Metatheory
+import DGamma.Unified
 import Data.List
 import Data.List.Elem
 import Data.Maybe
@@ -299,18 +300,16 @@ iteratorFor n Registrar = RegistersPlugin n
 iteratorFor n Plugin = Raises
 iteratorFor n Marker = PureIteration
 
+-- Snapshot helper for concrete native cuts only; not a Def. 60 generator.
 public export
-StateMap : Type
-StateMap = PaperState -> PaperState
-
--- Totalizations used only to compare maps on all of Gamma (36, 53).
--- Rule applicability still requires the positive checked equation, so
--- a disabled insert/retire is NOT admitted as a paper transition.
-public export
-extendMap : PaperAction -> StateMap
+extendMap : PaperAction -> PaperState -> PaperState
 extendMap action before = case checkedApplyAction action before of
   Nothing => before
   Just (_, afterState) => afterState
+
+public export
+StateMap : Type
+StateMap = PartialMap PaperState
 
 public export
 record Iteration where
@@ -319,16 +318,24 @@ record Iteration where
   yieldedInverse : StateMap
   continuation : Maybe AtomIterator
 
-||| Each supplied `drawn` is one resolution of Def. 47's name choice. The
-||| monoid below takes the forward maps and inverse yields for *all* choices.
-||| Every execution of a registering rule additionally checks its O-Insert.
+public export
+retireRegistered : Nat -> StateMap
+retireRegistered drawn probe = map snd (applyAction (ORetire drawn) probe)
+
+registrationResult : Nat -> Maybe (RuleTag, PaperState) -> Either Unit Iteration
+registrationResult _ Nothing = Left ()
+registrationResult drawn (Just (_, afterState)) =
+  Right (Yielded afterState (retireRegistered drawn) Nothing)
+
+||| Each supplied `drawn` is one resolution of Def. 47's name choice.
+||| O-Insert checks parent presence, disjoint provisions and freshness. A
+||| disabled draw (as with a raising stage) yields no forward or inverse.
 public export
 iterateAt : AtomIterator -> Nat -> PaperState -> Either Unit Iteration
-iterateAt (RegistersPlugin parent) drawn before = Right (Yielded
-  (extendMap (OInsert drawn (ChildOf parent) plugin) before)
-  (extendMap (ORetire drawn)) Nothing)
+iterateAt (RegistersPlugin parent) drawn before = registrationResult drawn
+  (applyAction (OInsert drawn (ChildOf parent) plugin) before)
 iterateAt Raises _ _ = Left ()
-iterateAt PureIteration _ before = Right (Yielded before id Nothing)
+iterateAt PureIteration _ before = Right (Yielded before partialIdentity Nothing)
 
 ||| Least continuation closure (Def. 60, (54)).
 public export
@@ -340,10 +347,16 @@ data IteratorReach : AtomIterator -> AtomIterator -> Type where
     iterateAt current drawn before = Right (Yielded afterState undo (Just next)) ->
     IteratorReach root next
 
+0 registrationTerminal : (drawn : Nat) -> (applied : Maybe (RuleTag, PaperState)) ->
+  {0 afterState : PaperState} -> {0 undo : StateMap} -> {0 next : AtomIterator} ->
+  registrationResult drawn applied = Right (Yielded afterState undo (Just next)) -> Void
+registrationTerminal _ Nothing Refl impossible
+registrationTerminal _ (Just (_, _)) Refl impossible
+
 0 reachHere : {0 root, reached : AtomIterator} -> IteratorReach root reached -> root = reached
 reachHere StartIterator = Refl
-reachHere (FollowIterator {current = RegistersPlugin _} _ _ _ counter) =
-  case counter of Refl impossible
+reachHere (FollowIterator {current = RegistersPlugin parent} _ drawn before counter) =
+  void (registrationTerminal drawn (applyAction (OInsert drawn (ChildOf parent) plugin) before) counter)
 reachHere (FollowIterator {current = Raises} _ _ _ counter) =
   case counter of Refl impossible
 reachHere (FollowIterator {current = PureIteration} _ _ _ counter) =
@@ -351,27 +364,25 @@ reachHere (FollowIterator {current = PureIteration} _ _ _ counter) =
 
 public export
 forwardMap : AtomIterator -> Nat -> StateMap
-forwardMap (RegistersPlugin n) drawn = extendMap (OInsert drawn (ChildOf n) plugin)
-forwardMap Raises drawn = id
-forwardMap PureIteration drawn = id
+forwardMap member drawn probe = case iterateAt member drawn probe of
+  Left _ => Nothing
+  Right result => Just (forwardState result)
 
 public export
 0 forwardIsProjection : (member : AtomIterator) -> (drawn : Nat) -> (before : PaperState) ->
   (0 result : Iteration) -> iterateAt member drawn before = Right result ->
-  forwardState result = forwardMap member drawn before
-forwardIsProjection (RegistersPlugin _) _ _ _ Refl = Refl
-forwardIsProjection Raises _ _ _ Refl impossible
-forwardIsProjection PureIteration _ _ _ Refl = Refl
+  forwardMap member drawn before = Just (forwardState result)
+forwardIsProjection member drawn before _ ok = rewrite ok in Refl
 
-||| The generated monoid (54). Forward projects the state on success;
-||| an everywhere-raising iterator contributes no forward generator and
-||| yields no inverse. Multiplication is ordinary composition.
+||| The generated monoid (54), reading the successful branch. A draw's
+||| forward is undefined at probes where its O-Insert would not fire.
+||| An everywhere-raising iterator contributes no successful generators.
 public export
 data IteratorMonoid : AtomIterator -> StateMap -> Type where
-  MonoidUnit : {0 iterator : AtomIterator} -> IteratorMonoid iterator id
+  MonoidUnit : {0 iterator : AtomIterator} -> IteratorMonoid iterator partialIdentity
   MonoidCompose : {0 iterator : AtomIterator} -> {0 f, g : StateMap} ->
     IteratorMonoid iterator f -> IteratorMonoid iterator g ->
-    IteratorMonoid iterator (f . g)
+    IteratorMonoid iterator (partialCompose f g)
   MonoidForward : {0 iterator, member : AtomIterator} -> {0 result : Iteration} ->
     IteratorReach iterator member -> (drawn : Nat) ->
     (before : PaperState) ->
@@ -388,10 +399,10 @@ data TrivialMaps : AtomIterator -> Type where
   PureMaps : TrivialMaps PureIteration
 
 0 trivialMapIdentity : {0 i : AtomIterator} -> {0 f : StateMap} -> TrivialMaps i ->
-  IteratorMonoid i f -> (s : PaperState) -> f s = s
+  IteratorMonoid i f -> (s : PaperState) -> f s = Just s
 trivialMapIdentity _ MonoidUnit s = Refl
-trivialMapIdentity trivial (MonoidCompose {g} first later) s =
-  trans (trivialMapIdentity trivial first (g s)) (trivialMapIdentity trivial later s)
+trivialMapIdentity {f = partialCompose f g} trivial (MonoidCompose first later) s =
+  rewrite trivialMapIdentity trivial later s in trivialMapIdentity trivial first s
 trivialMapIdentity RaisingMaps (MonoidForward reached _ _ witness) s =
   case reachHere reached of Refl => case witness of Refl impossible
 trivialMapIdentity RaisingMaps (MonoidInverse reached _ _ witness) s =
@@ -402,9 +413,8 @@ trivialMapIdentity PureMaps (MonoidInverse reached _ _ witness) s =
   case reachHere reached of Refl => case witness of Refl => Refl
 
 ||| Def. 60 compares inverse maps extensionally and continuations by Def. 51.
-||| For these terminal iterators, the continuation really is Nothing, and a
-||| registering yield carries the same component and inverse under the *same*
-||| resolution of the name draw (stronger than the paper's component test).
+||| Equality here is stronger, comparing maps at the same name draw. Failure
+||| is observable separately from any successful registration yield.
 public export
 iterationYield : AtomIterator -> Nat -> PaperState ->
   Either Unit (Maybe Catalog, StateMap, Maybe AtomIterator)
@@ -418,36 +428,63 @@ iterationYield i drawn before = case iterateAt i drawn before of
     registeredComponent PureIteration = Nothing
 
 public export
+StableUnder : AtomIterator -> Nat -> PaperState -> Maybe PaperState -> Type
+StableUnder _ _ _ Nothing = Unit
+StableUnder member drawn state (Just moved) =
+  iterationYield member drawn moved = iterationYield member drawn state
+
+public export
 record IteratorIndependent (left, right : AtomIterator) where
   constructor MkIteratorIndependent
   0 commuteMaps : {0 f, g : StateMap} -> IteratorMonoid left f ->
-    IteratorMonoid right g -> (state : PaperState) -> f (g state) = g (f state)
+    IteratorMonoid right g -> (state : PaperState) -> partialCompose f g state = partialCompose g f state
   0 stableLeftYield : (member : AtomIterator) -> (0 g : StateMap) ->
     IteratorReach left member -> IteratorMonoid right g ->
-    (drawn : Nat) -> (state : PaperState) ->
-    iterationYield member drawn (g state) = iterationYield member drawn state
+    (drawn : Nat) -> (state : PaperState) -> StableUnder member drawn state (g state)
   0 stableRightYield : (member : AtomIterator) -> (0 f : StateMap) ->
     IteratorReach right member -> IteratorMonoid left f ->
-    (drawn : Nat) -> (state : PaperState) ->
-    iterationYield member drawn (f state) = iterationYield member drawn state
+    (drawn : Nat) -> (state : PaperState) -> StableUnder member drawn state (f state)
 
-0 yieldConstant : (i : AtomIterator) -> (drawn : Nat) -> (a, b : PaperState) ->
-  iterationYield i drawn a = iterationYield i drawn b
-yieldConstant (RegistersPlugin _) _ _ _ = Refl
-yieldConstant Raises _ _ _ = Refl
-yieldConstant PureIteration _ _ _ = Refl
+0 preIdentity : (0 f, g : StateMap) -> (s : PaperState) ->
+  g s = Just s -> partialCompose f g s = f s
+preIdentity f g s same = rewrite same in Refl
+
+0 postIdentity : (0 f, g : StateMap) -> (s : PaperState) ->
+  ((t : PaperState) -> g t = Just t) -> partialCompose g f s = f s
+postIdentity f g s identity with (f s)
+  _ | Nothing = Refl
+  _ | (Just out) = identity out
 
 0 identityCommutes : {0 i, j : AtomIterator} -> {0 f, g : StateMap} ->
   TrivialMaps j -> IteratorMonoid i f -> IteratorMonoid j g ->
-  (s : PaperState) -> f (g s) = g (f s)
-identityCommutes {f} trivial _ gIn s = trans (cong f (trivialMapIdentity trivial gIn s))
-  (sym (trivialMapIdentity trivial gIn (f s)))
+  (s : PaperState) -> partialCompose f g s = partialCompose g f s
+identityCommutes {f} {g} trivial _ gIn s = trans
+  (preIdentity f g s (trivialMapIdentity trivial gIn s))
+  (sym (postIdentity f g s (trivialMapIdentity trivial gIn)))
+
+0 stableIdentity : (member : AtomIterator) -> (drawn : Nat) -> (s : PaperState) ->
+  (0 moved : Maybe PaperState) -> moved = Just s -> StableUnder member drawn s moved
+stableIdentity _ _ _ _ Refl = Refl
+
+0 stableTrivial : (member : AtomIterator) -> (drawn : Nat) -> (s : PaperState) ->
+  {0 i : AtomIterator} -> {0 f : StateMap} -> TrivialMaps i -> IteratorMonoid i f ->
+  StableUnder member drawn s (f s)
+stableTrivial member drawn s trivial word =
+  stableIdentity member drawn s _ (trivialMapIdentity trivial word s)
+
+0 stableWithAny : (0 member : AtomIterator) -> TrivialMaps member ->
+  (drawn : Nat) -> (s : PaperState) -> (0 moved : Maybe PaperState) ->
+  StableUnder member drawn s moved
+stableWithAny _ _ _ _ Nothing = ()
+stableWithAny Raises RaisingMaps _ _ (Just _) = Refl
+stableWithAny PureIteration PureMaps _ _ (Just _) = Refl
 
 0 againstTrivial : {0 i, j : AtomIterator} -> TrivialMaps j -> IteratorIndependent i j
 againstTrivial trivial = MkIteratorIndependent
   (identityCommutes trivial)
-  (\member, g, _, _, drawn, s => yieldConstant member drawn (g s) s)
-  (\member, f, _, _, drawn, s => yieldConstant member drawn (f s) s)
+  (\member, _, _, word, drawn, s => stableTrivial member drawn s trivial word)
+  (\member, f, reach, _, drawn, s =>
+    case reachHere reach of Refl => stableWithAny member trivial drawn s (f s))
 
 0 flipIndependent : {0 i, j : AtomIterator} -> IteratorIndependent i j -> IteratorIndependent j i
 flipIndependent (MkIteratorIndependent commutes leftYields rightYields) =
@@ -645,6 +682,8 @@ oneRegistrarIndependent _ _ _ _ Plugin Marker _ _ _ = againstTrivial PureMaps
 oneRegistrarIndependent _ _ _ _ Marker Plugin _ _ _ = againstTrivial RaisingMaps
 oneRegistrarIndependent _ _ _ _ Marker Marker _ _ _ = againstTrivial PureMaps
 
+||| Both clauses of (55) at every probe, with the guarded Def. 47 maps.
+||| No distinct pair in this birth roster has two registering iterators.
 public export
 0 openDef60 : PairwiseIndependent (paperBirths openEvents)
 openDef60 = oneRegistrarIndependent (paperBirths openEvents) (Refl, ())
@@ -1395,8 +1434,22 @@ registrationLanded = extendMap (OInsert 1 (ChildOf 0) plugin) registrationCut
 
 public export
 0 openRegistrationYields : iterateAt (iteratorFor 0 Registrar) 1 registrationCut =
-  Right (Yielded registrationLanded (extendMap (ORetire 1)) Nothing)
+  Right (Yielded registrationLanded (retireRegistered 1) Nothing)
 openRegistrationYields = Refl
+
+||| Same registering iteration at probes with no parent, a nonfresh draw,
+||| and a reserved key, respectively. All three are non-yields.
+public export
+0 openRegistrationGuardFailures :
+  ( iterateAt (iteratorFor 0 Registrar) 1 paperEmpty = Left ()
+  , iterateAt (iteratorFor 0 Registrar) 0 registrationCut = Left ()
+  , (drawn : Nat) -> iterateAt (iteratorFor 0 Registrar) drawn (DPair.fst rootFrontRun) = Left () )
+openRegistrationGuardFailures = (Refl, Refl, \_ => Refl)
+
+public export
+0 openRegistrationRetiresDraw : retireRegistered 1 registrationLanded =
+  Just (extendMap (ORetire 1) registrationLanded)
+openRegistrationRetiresDraw = Refl
 
 0 registrationUndoTables : (n : Nat) ->
   bindings (effectTables (projectEffectState (extendMap (ORetire 1) registrationLanded)) n) =
