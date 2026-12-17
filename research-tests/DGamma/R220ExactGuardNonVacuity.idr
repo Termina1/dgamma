@@ -6,6 +6,15 @@ import DGamma.Coeffects
 import DGamma.CP5Def19NativeProvision
 import DGamma.CP5Def19OwnedIterations
 import DGamma.CP5ExactGuardLegal
+import DGamma.CP4SupportQuiescence
+import DGamma.CP5CanonicalCheckedWord
+import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalGuardLinearization
+import DGamma.CP5CanonicalGuardSearch
+import DGamma.CP5CanonicalOccurrenceRoster
+import DGamma.CP5ExactLicensedSearch
+import DGamma.CP5ExactSelectedEffects
+import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5ExactActivePrograms
 import DGamma.CP5ExactEndpointEffects
 import DGamma.CP5ExactOwnerWords
@@ -32,10 +41,16 @@ import DGamma.R220Def19ExactNonVacuity
 import DGamma.R220ExactGuardCuts
 import DGamma.R220ExactGuardMonoids
 import DGamma.R220OrderFreeInputs
+import DGamma.R220NormalFormSelection
+import DGamma.R220NormalFormTape
+import DGamma.R220NormalFormWord
 import DGamma.R220PairInputCorrespondence
 import DGamma.R220PairUnique
 import DGamma.Section3Example
+import Data.List
+import Data.Zippable
 import Data.List.Elem
+import Data.List.Quantifiers
 import Decidable.Equality
 
 %default total
@@ -331,3 +346,77 @@ licensedPairExactOriginalEffects = case r220ReachedHealth of
         (MkExactSupportInputs (licensedAlignment r213PairPlan) alignBA r213PairDiscipline disciplineBA wf empty
           quietAB quietBA goodAB goodBA totalAB totalBA pairUniqueAB pairUniqueBA pairControls)
         pairABAlphabet pairBAAlphabet pairExactAB pairExactBA pairEndpointNamesLiteral
+
+0 alphabetFromActionTags : {0 first, end : PairState} -> (tape : Transitions first end) ->
+  All (\tagged => PairGuardLabel (fst tagged) (snd tagged)) (physicalActionTags tape) -> PairGuardAlphabet tape
+alphabetFromActionTags NoTransitions [] = PGEnd
+alphabetFromActionTags (MoreTransitions _ tail) (tagged :: tags) = PGMore tagged (alphabetFromActionTags tail tags)
+
+0 pairNormalAlphabet : PairGuardAlphabet (licensedTrace licensedPairNormalPlan)
+pairNormalAlphabet = alphabetFromActionTags (licensedTrace licensedPairNormalPlan)
+  (replace {p = All (\tagged => PairGuardLabel (fst tagged) (snd tagged))} (sym licensedPairLabelReadback)
+    [PGInsert, PGInsert, PGInsert, PGRetire, PGRemove, PGInsert, PGRetire, PGRemove,
+     PGBegin, PGInsert, PGRetire, PGRemove, PGFinish RealRegistrar4,
+     PGBegin, PGInsert, PGRetire, PGRemove, PGFinish RealRegistrar0])
+
+export
+0 pairExactSeed : ReachedLicensedSeed pairNames pairKeys r174ProvisionProtocol
+  (licensedTrace licensedPairNormalPlan) pairEdge pairRank pairLabel pairConcretePermit pairNormalDomain
+pairExactSeed = MkReachedLicensedSeed (numberSlotsDistinct 0 (length pairNormalSlots)) Refl pairNormalIDs
+  licensedPairPermutation licensedPairChronology licensedPairPlanWord licensedPairPlanTotal Refl Refl licensedPairPlanSafe
+  pairApprovedNormalWord
+
+0 sameFixtureRetiming : {endL, endR : PairState} ->
+  {left : Transitions (r213PairCut 0) endL} -> {right : Transitions (r213PairCut 0) endR} ->
+  (al : PairGuardAlphabet left) -> (ar : PairGuardAlphabet right) -> (tl : ExactPairTape left) -> (tr : ExactPairTape right) ->
+  (ll : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys left) ->
+  (lr : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys right) ->
+  ExactSelectedRealization (fixturePhysicalRealization al tl ll) (fixturePhysicalRealization ar tr lr)
+sameFixtureRetiming al ar tl tr ll lr = MkExactSelectedRealization
+  (fixturePhysicalObservation al tl ll) (fixturePhysicalObservation ar tr lr) pairExactIteratorLaws pairExactIteratorLaws
+  (\fl, fr, _, _, g => trans (fixtureForwardIdle (fixturePhysicalRole al ll fl) g)
+    (sym (fixtureForwardIdle (fixturePhysicalRole ar lr fr) g)))
+  Refl (\_ => MkEffectStateRelated Refl (\_ => Refl))
+
+export
+0 exactFixtureTapeReadback : {ids : List Nat} -> (found : PairLicensed ids) -> ids = pairNormalIDs ->
+  the (end : PairState ** Transitions (r213PairCut 0) end)
+    (certifiedFinal (reachedSelectionExecution found) ** certifiedTrace (reachedSelectionExecution found)) =
+    (r213PairCut 18 ** licensedTrace licensedPairNormalPlan)
+exactFixtureTapeReadback found Refl = reachedWordTraceIdentity
+  (wordEvidence (checkedWordRun (nativeGuardWord found))) licensedPairPlanWord
+
+export
+0 compareFixtureSelected : (chosen : (end : PairState ** Transitions (r213PairCut 0) end)) ->
+  (ids : NativeCandidateIDs pairNames pairKeys (licensedTrace licensedPairNormalPlan) (DPair.snd chosen)) ->
+  cursorWordSafe (physicalWordL ids) = True -> cursorWordSafe (physicalWordR ids) = True ->
+  quiet @{pairNames} @{pairKeys} (DPair.fst chosen) = True ->
+  chosen = (r213PairCut 18 ** licensedTrace licensedPairNormalPlan) ->
+  EffectStateRelated pairKeys (projectEffectState @{pairNames} (r213PairCut 18)) (projectEffectState @{pairNames} (DPair.fst chosen))
+compareFixtureSelected _ ids safeL safeR quietR Refl = exactSelectedEndpointEffects ids pairUniqueNormal Refl safeL safeR Refl quietR
+  (fixturePhysicalRealization pairNormalAlphabet pairExactNormal (wordAligned licensedPairPlanWord))
+  (fixturePhysicalRealization pairNormalAlphabet pairExactNormal (wordAligned licensedPairPlanWord))
+  (sameFixtureRetiming pairNormalAlphabet pairNormalAlphabet pairExactNormal pairExactNormal
+    (wordAligned licensedPairPlanWord) (wordAligned licensedPairPlanWord))
+
+public export
+0 PairExactMinimum : Type
+PairExactMinimum = (best : PairLeast **
+  (selectedWord best = pairNormalIDs,
+   EffectStateRelated pairKeys (projectEffectState @{pairNames} (r213PairCut 18))
+     (projectEffectState @{pairNames} (certifiedFinal (reachedSelectionExecution (selectedWitness best)))),
+   L3R64MappedProjectedCut (currentNameBijection (endpointRenaming pairInputs))
+     (projectEffectState @{pairNames} (certifiedFinal (reachedSelectionExecution (selectedWitness best))))
+     (projectEffectState @{pairNames} (fst r220BAPlan))))
+
+export
+0 changeLeftExactObservation : {rho : NameBijection Nat} -> {original, candidate, right : PairEffects} ->
+  EffectStateRelated pairKeys original candidate -> L3R64MappedProjectedCut rho original right ->
+  L3R64MappedProjectedCut rho candidate right
+changeLeftExactObservation frame mapped = MkL3R64MappedProjectedCut
+  (trans (sym (ambientExact frame)) (cutAmbient mapped))
+  (\n => trans (sym (tablesExact frame n)) (cutRows mapped n))
+
+export
+0 pairExactSeedEmpty : seedEmptyOrigin pairExactSeed = Refl
+pairExactSeedEmpty = Refl

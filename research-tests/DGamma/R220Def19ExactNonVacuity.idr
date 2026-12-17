@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.CalculusChecks
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5CanonicalCheckedWord
 
 import DGamma.CP5Def19NativeProvision
 import DGamma.CP5Def19OwnedIterations
@@ -14,6 +15,7 @@ import DGamma.R213RegistrationSpine
 import DGamma.R213TwoProvisionPlan
 import DGamma.R220BATrajectory
 import DGamma.R220OrderFreeInputs
+import DGamma.R220NormalFormTape
 import DGamma.Section3Example
 import Data.List.Elem
 import Data.List.Quantifiers
@@ -204,3 +206,25 @@ licensedPairExactDef19 = (pairExactAB, pairExactBA)
 public export
 0 exactPairNativeLengths : (transitionCount pairAB = 18, transitionCount pairBA = 18)
 exactPairNativeLengths = (Refl, Refl)
+
+0 actionBirths : List PairAction -> List PairBirth
+actionBirths [] = []
+actionBirths (OInsert n _ comp :: rest) = (n, comp) :: actionBirths rest
+actionBirths (_ :: rest) = actionBirths rest
+
+0 wordBirths : {0 first, end : PairState} -> {0 tape : Transitions first end} -> {actions : List PairAction} ->
+  CanonicalWord pairNames pairKeys actions tape -> births tape = actionBirths actions
+wordBirths WordEnd = Refl
+wordBirths (WordStep (OInsert n _ comp) _ _ _ tail) = cong ((n, comp) ::) (wordBirths tail)
+wordBirths (WordStep (ORetire _) _ _ _ tail) = wordBirths tail
+wordBirths (WordStep (ORemove _) _ _ _ tail) = wordBirths tail
+wordBirths (WordStep (LBegin _) _ _ _ tail) = wordBirths tail
+wordBirths (WordStep (LAdvance _) _ _ _ tail) = wordBirths tail
+wordBirths (WordStep (LDivert _) _ _ _ tail) = wordBirths tail
+wordBirths (WordStep (LLeave _) _ _ _ tail) = wordBirths tail
+wordBirths (WordStep (LUnload _) _ _ _ tail) = wordBirths tail
+
+export
+0 pairExactNormal : ExactPairTape (licensedTrace licensedPairNormalPlan)
+pairExactNormal = exactFromBirths (replace {p = All HasRole} (sym (wordBirths licensedPairPlanWord))
+  [knownRole Registrar4, knownRole Registrar0, knownRole Provider6, knownRole Provider2, knownRole Provider5, knownRole Provider1])

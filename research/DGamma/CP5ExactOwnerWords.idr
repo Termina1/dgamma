@@ -191,3 +191,33 @@ parameters {name, gamma : Type} {stage : name -> Type}
         (earlier, suffix) => (earlier,
           trans (cong (undoExactLetters effect selected) (trans reorders (exactLettersAppend complement selected s)))
             (exactLettersRecover effect suffix))
+
+0 exactPartitionOwned : {name, gamma : Type} -> {stage : name -> Type} ->
+  {actor : name} -> {word, selected, complement : List (ExactLetter name gamma stage)} ->
+  ExactOwnerPartition actor word selected complement -> (letter : ExactLetter name gamma stage) ->
+  Elem letter selected -> letterOwner letter = actor
+exactPartitionOwned ExactPartitionNil _ at = absurd at
+exactPartitionOwned (ExactPartitionOwn own _) _ Here = own
+exactPartitionOwned (ExactPartitionOwn _ tail) letter (There at) = exactPartitionOwned tail letter at
+exactPartitionOwned (ExactPartitionOther _ tail) letter at = exactPartitionOwned tail letter at
+
+||| Take an owner's genuine captured word to the common paper origin.
+||| Both local recovery and exact yielded inverse agreement survive this
+||| grouping; no original native cut is assumed to have this order.
+export
+0 exactGroupOwnerFirst : {name, gamma : Type} -> {stage : name -> Type} ->
+  (effect : (actor : name) -> stage actor -> EffFn gamma) -> ExactIteratorPairwise name gamma stage effect ->
+  {0 actor : name} -> {0 word, selected, complement : List (ExactLetter name gamma stage)} -> {0 s : gamma} ->
+  ExactOwnerPartition actor word selected complement -> WitnessedLetters effect word s ->
+  (WitnessedLetters effect (selected ++ complement) s,
+   runExactLetters effect word s = runExactLetters effect (selected ++ complement) s)
+exactGroupOwnerFirst effect pairwise ExactPartitionNil witnessed = (witnessed, Refl)
+exactGroupOwnerFirst effect pairwise (ExactPartitionOwn _ partition) (WitnessedCons _ recovers sameYield tail) =
+  case exactGroupOwnerFirst effect pairwise partition tail of
+    (grouped, same) => (WitnessedCons effect recovers sameYield grouped, same)
+exactGroupOwnerFirst effect pairwise (ExactPartitionOther apart partition) (WitnessedCons _ recovers sameYield tail) =
+  case exactGroupOwnerFirst effect pairwise partition tail of
+    (grouped, same) => case exactBubble effect pairwise
+        (\letter, at, eq => apart (trans eq (exactPartitionOwned partition letter at)))
+        (WitnessedCons effect recovers sameYield grouped) of
+      (moved, ends) => (moved, trans same ends)
