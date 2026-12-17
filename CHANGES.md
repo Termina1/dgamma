@@ -176,3 +176,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `licensedABSeedTags` reads the real two child registrar tags on the R214 checked seed from its own original licenses, not from the planned winner's tags (Def. 47, lines 1280–1288; Theorem 73 proof, lines 2359–2363).
 - `licensedABSeedSafe` checks all literal R214 cursor labels and the absence of closing edges before search (Def. 47, lines 1314–1377; Lemma 72, lines 2262–2299).
 - `licensedABSeedChronology` checks that the actual R214 seed obeys the input-determined support/guard predecessor edges without imposing the winner's priority order (Thm. 73(1), lines 2302–2305, 2333–2350).
+- `licensedABSeedPermutation` certifies coverage and multiplicity of the full physical R214 slot word in the exact search roster (Def. 47, lines 1315–1318; Thm. 73(1), lines 2333–2350).
