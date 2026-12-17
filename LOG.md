@@ -382,3 +382,4 @@ PROVED licensedABSeedSafe: the literal R214 source is cursor safe and closing-fr
 PROVED licensedABSeedChronology: the checked R214 physical word is admitted by the same chronology predicate searched for its minimum.
 PROVED licensedABSeedPermutation: the actual R214 seed covers the common eighteen-slot alphabet exactly once.
 PROVED pairApprovedABSeedWord: common catalogue approves both genuine R214 tag-0 source positions.
+PROVED reachedABSeed: verified seed deck uses pairAB itself and its actual catalogue, totality and worklist evidence, not the preassembled normal word.
