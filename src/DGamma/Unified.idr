@@ -686,7 +686,6 @@ record LiftedOperationsIndependent (keyEq : DecEq key)
       (runPartialEffTransformation foreign) origin
 
 ||| Theorem 40, correctly confined to distinct dependent-table lifts.
-||| TODO(proof): prove the partial-map commuting diagrams for distinct keys.
 public export
 distinctKeysIndependent : (key : Type) -> (value : key -> Type) -> Type
 distinctKeysIndependent key value =

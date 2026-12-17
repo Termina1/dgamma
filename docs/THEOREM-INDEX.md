@@ -434,7 +434,7 @@ is exported. It is not a postulate and cannot be used as a proof.
 | Def 37 | `RelResult`, `RelEffStar`, `fromEffStar` | executable/witnessed |
 | Lem 38 | `relDiamond`, `RelEffectStack`, `relPushStack` | **partial**: relational composition/accumulator soundness proved; full transport of every Section 3.1 theorem not claimed |
 | Def 39 | `PartialTransformation`, `OperationsIndependent`, `LiftedOperationsIndependent` | partial generated monoids, commutation up to equivalence, inverse/outcome stability mechanized |
-| Thm 40 | `KeyedOperationSuite`, `distinctKeysIndependent` | correctly confined distinct-key lift theorem stated, unproved (`TODO(proof)`) |
+| Thm 40 | `KeyedOperationSuite`, `distinctKeysIndependent`, `Section3DistinctKeys.theorem40DistinctKeysIndependent` | proved for dependent-table lifts: all generated partial transformations commute on exact ordered bindings and preserve foreign yields and outcomes |
 | Def 41 | `Mediated`, `runMediated`, `failurePropagates` | executable partial continuation tree; operation failure remains failure |
 | Thm 42 | `Occurs`, `ProgramUsesKey`, `keyCommutative`, `sharedKeysCommutative`, `MediatedIndependenceTheorem` | exact interface-wide shared-key-commutativity hypothesis restored; stated, unproved (`TODO(proof)`) |
 | Def 43 | `Component`, `OwnedTable`, `componentDependencies`, `componentProvisions` | executable; provider tables are dynamic fiber state and intrinsically confined to declared provisions |
