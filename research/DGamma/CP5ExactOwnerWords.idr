@@ -93,6 +93,7 @@ parameters {name, gamma : Type} {stage : name -> Type}
                       (fst (effect b r (fst (effect a l s)))))
               (trans (cong (snd (effect a l x)) undoR) undoL)))
 
+  export
   0 exactBubble : ExactIteratorPairwise name gamma stage effect ->
     {0 head : ExactLetter name gamma stage} -> {0 before, after : List (ExactLetter name gamma stage)} -> {0 s : gamma} ->
     ((letter : ExactLetter name gamma stage) -> Elem letter before -> Not (letterOwner head = letterOwner letter)) ->
