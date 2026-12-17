@@ -207,3 +207,9 @@ export
       (Just (MkRegistrationActivation (MkRegistrationGeneration 0 1) 10)) 0
   ]
 pairABBirthScan = Refl
+
+||| The actual current-name map keeps the two literal registrar names and
+||| acts as identity on every other name in the exact observation too.
+export
+0 pairEndpointNamesLiteral : (n : Nat) -> renameForward (currentNameBijection (endpointRenaming pairInputs)) n = n
+pairEndpointNamesLiteral _ = Refl

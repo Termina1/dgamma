@@ -46,6 +46,7 @@ roleComponent Registrar4 = r174ProvisionParent
 roleComponent Provider5 = DGamma.CalculusChecks.providerComponent
 roleComponent Provider6 = DGamma.CalculusChecks.providerComponent
 
+public export
 EmptyRow, ProvisionRow : Type
 EmptyRow = OwnedTable ToyKey ToyValue toyEmptySpec
 ProvisionRow = OwnedTable ToyKey ToyValue toySpecA
@@ -127,6 +128,7 @@ exactPairRoles left right distinct = separateOwnedIndependent providerTick (role
     (trans (sym (actorFromSlot left)) (trans (cong actorAtSlot eq) (actorFromSlot right)))))
   (roleProgram left) (roleProgram right)
 
+public export
 PairBirth : Type
 PairBirth = (Nat, Component ToyKey ToyValue ToyRuntime String)
 
