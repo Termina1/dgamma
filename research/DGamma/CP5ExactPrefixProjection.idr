@@ -172,6 +172,7 @@ exactMaskedRows {letters} {projected} model obs laws keep plan actual replay ret
       (trans (temporarilyInstalledFrame model obs keep letters actor kept (encodePhysical model projected))
         (sym (tablesExact (observeReached obs replay) actor))))
 
+export
 0 sameMaskOnWord : {name, gamma : Type} -> {stage : name -> Type} ->
   (old, new : name -> Bool) -> (word : List (ExactLetter name gamma stage)) ->
   ((letter : ExactLetter name gamma stage) -> Elem letter word -> old (letterOwner letter) = new (letterOwner letter)) ->

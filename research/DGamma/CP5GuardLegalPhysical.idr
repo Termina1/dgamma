@@ -60,3 +60,26 @@ public export
   {first, last : SystemState name key value world error} -> Transitions first last -> List (Action name key value world error, RuleTag)
 physicalActionTags NoTransitions = []
 physicalActionTags (MoreTransitions edge later) = (transitionAction edge, transitionTag edge) :: physicalActionTags later
+
+public export
+0 physicalNameDict : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} -> Transition before afterState -> DecEq name
+physicalNameDict (Fired ne _ _ _ _) = ne
+
+public export
+0 physicalKeyDict : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState : SystemState name key value world error} -> Transition before afterState -> DecEq key
+physicalKeyDict (Fired _ ke _ _ _) = ke
+
+||| The actual edge of a located prefix uses the source alignment's exact
+||| dictionaries. This is stronger than pointwise Eq/DecEq coincidence.
+export
+0 locatedPhysicalDictionaries : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {first, last : SystemState name key value world error} ->
+  {whole : Transitions first last} -> {action : Action name key value world error} ->
+  AlignedTransitions name key world error value ne ke whole -> (located : LocatedActionOccurrence action whole) ->
+  (physicalNameDict (locatedTransition located) = ne, physicalKeyDict (locatedTransition located) = ke)
+locatedPhysicalDictionaries {ne} {ke} aligned (MkLocatedActionOccurrence _ _ pre edge post _ split) =
+  case alignedAppendSplit pre (MoreTransitions edge post)
+    (replace {p = AlignedTransitions _ _ _ _ _ ne ke} (sym split) aligned) of
+    (_, AlignedStep _ _ _ _ _) => (Refl, Refl)

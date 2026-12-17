@@ -107,6 +107,7 @@ matchedPhysicalTag (MkL3R61Forward _ _ _ _ _ _ rest _ _ (L3R61Matched _ _ _ _ _ 
     Left (empty, tag, _) => trans (cong transitionTag (nativeEdgeExact native)) (trans tag (sym (cong retainedTag empty)))
     Right (_ ** _ ** (nonempty, tag, _)) => trans (cong transitionTag (nativeEdgeExact native)) (trans tag (sym (cong retainedTag nonempty)))
 
+export
 0 moveAtCheckedCut : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {first, last, before, afterState, cut, next : SystemState name key value world error} ->
   {whole : Transitions first last} -> {action : Action name key value world error} -> {tag : RuleTag} ->

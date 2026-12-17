@@ -14,6 +14,8 @@ import DGamma.CP5ExactPrefixInstalled
 import DGamma.CP5ExactPrefixProjection
 import DGamma.CP5ExactProjectedRows
 import DGamma.CP5GuardLegalIndependent
+import DGamma.CP5L3R51OccursAfterAppend
+import DGamma.CP4DeletionSelectedForeignLifecycleAnchorTrace
 import DGamma.CP5L3R60Unload
 import DGamma.CP5L3R61Forward
 import DGamma.CP5L3R61Partition
@@ -37,6 +39,7 @@ record ExactSeedPrefix {name, key, world, error, gamma : Type} {value : key -> T
   {first, cut, last : SystemState name key value world error} {whole : Transitions first last}
   {stage : name -> Type} {effect : (actor : name) -> stage actor -> EffFn gamma}
   (model : ExactPhysicalRealization ne ke whole stage effect)
+  (protocol : RegistrationProtocol key value world error)
   (withdrawn : List name) (suffix : Transitions cut last) (letters : List (L3R61Forward whole)) where
   constructor MkExactSeedPrefix
   seedCut : SystemState name key value world error
@@ -44,7 +47,10 @@ record ExactSeedPrefix {name, key, world, error, gamma : Type} {value : key -> T
   seedPrefixActions : List (Action name key value world error)
   0 seedPrefixWord : CanonicalWord ne ke seedPrefixActions seedTracePrefix
   0 seedPrefixSafe : cursorWordSafe seedPrefixWord = True
+  0 seedPrefixLicenses : WordLicenses protocol seedPrefixWord
   0 actualSeedCut : GuardLegalCut ne ke whole seedCut
+  0 seedAlphabetInclusion : {action : Action name key value world error} ->
+    LocatedActionOccurrence action seedTracePrefix -> LocatedActionOccurrence action whole
   0 seedCutShape : ExactCutProjection ne withdrawn suffix seedCut
   0 seedCutWord : runExactLetters effect (keepExactOwners (exactFinalMask ne suffix)
     (map (exactPhysicalLetter {stage} (encodePhysical model) (stageAtPhysical model)) letters)) (encodePhysical model first) =
@@ -56,16 +62,67 @@ export
 0 exactSeedOrigin : {name, key, world, error, gamma : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {first, last : SystemState name key value world error} -> {whole : Transitions first last} ->
   {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
-  (model : ExactPhysicalRealization ne ke whole stage effect) -> (withdrawn : List name) ->
-  bindings (registry first) = [] -> ExactSeedPrefix model withdrawn whole []
+  (model : ExactPhysicalRealization ne ke whole stage effect) -> {protocol : RegistrationProtocol key value world error} -> (withdrawn : List name) ->
+  bindings (registry first) = [] -> ExactSeedPrefix model protocol withdrawn whole []
 exactSeedOrigin {name} {key} {world} {error} {value} {ne} {first} {whole} model withdrawn empty =
-  MkExactSeedPrefix first NoTransitions [] WordEnd Refl GuardOrigin (\actor => readMissing first empty actor) Refl
+  MkExactSeedPrefix first NoTransitions [] WordEnd Refl () GuardOrigin impossibleAtEmpty (\actor => readMissing first empty actor) Refl
   where
+    0 impossibleAtEmpty : {action : Action name key value world error} ->
+      LocatedActionOccurrence action (NoTransitions {state = first}) -> LocatedActionOccurrence action whole
+    impossibleAtEmpty occurrence = void (noOccurrenceInEmpty (replace {p = OccursIn (locatedTransition occurrence)}
+      (actionOccurrenceDecomposition occurrence) (l3r51OccursAfterAppend (beforeActionOccurrence occurrence)
+        (MoreTransitions (locatedTransition occurrence) (afterActionOccurrence occurrence)) OccursHere)))
+
     0 readMissing : (s : SystemState name key value world error) -> bindings (registry s) = [] -> (actor : name) ->
       ExactProjectedRow {name} {key} {world} {error} {value} withdrawn actor (exactFinalMask ne whole actor)
         (lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry s)) (lookupFiber {name} {key} {world} {error} {value} @{ne} actor (registry s))
     readMissing (MkSystemState _ (MkCoeffectContext [] _)) _ _ = ExactBothMissing
     readMissing (MkSystemState _ (MkCoeffectContext (_ :: _) _)) Refl _ impossible
+
+0 splitOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, last, before, afterState : SystemState name key value world error} -> {edge : Transition before afterState} ->
+  (prior : Transitions first cut) -> (later : Transitions cut last) -> OccursIn edge (appendTransitions prior later) ->
+  Either (OccursIn edge prior) (OccursIn edge later)
+splitOccurrence NoTransitions later at = Right at
+splitOccurrence (MoreTransitions _ tail) later OccursHere = Left OccursHere
+splitOccurrence (MoreTransitions _ tail) later (OccursLater at) = case splitOccurrence tail later at of
+  Left earlier => Left (OccursLater earlier)
+  Right end => Right end
+
+0 singleOccurrenceAction : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {before, afterState, cut, next : SystemState name key value world error} ->
+  (edge : Transition before afterState) -> (single : Transition cut next) -> OccursIn edge (MoreTransitions single NoTransitions) ->
+  transitionAction edge = transitionAction single
+singleOccurrenceAction _ _ OccursHere = Refl
+singleOccurrenceAction _ _ (OccursLater none) = void (noOccurrenceInEmpty none)
+
+0 alphabetSnoc : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, next, last : SystemState name key value world error} -> {whole : Transitions first last} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {action : Action name key value world error} -> {tag : RuleTag} ->
+  (prefixTape : Transitions first cut) -> ({act : Action name key value world error} ->
+    LocatedActionOccurrence act prefixTape -> LocatedActionOccurrence act whole) ->
+  (checked : checkedApplyAction @{ne} @{ke} action cut = Just (tag, next)) ->
+  LocatedActionOccurrence action whole ->
+  {act : Action name key value world error} ->
+  LocatedActionOccurrence act (appendTransitions prefixTape (MoreTransitions (Fired ne ke action tag checked) NoTransitions)) ->
+  LocatedActionOccurrence act whole
+alphabetSnoc {whole} {ne} {ke} {action} {tag} {cut} {next} prefixTape earlier checked original {act} newer =
+  case splitOccurrence prefixTape (MoreTransitions (Fired {before = cut} {afterState = next} ne ke action tag checked) NoTransitions)
+    (replace {p = OccursIn (locatedTransition newer)} (actionOccurrenceDecomposition newer)
+      (l3r51OccursAfterAppend (beforeActionOccurrence newer)
+        (MoreTransitions (locatedTransition newer) (afterActionOccurrence newer)) OccursHere)) of
+    Left inside => earlier (replace {p = \label => LocatedActionOccurrence label prefixTape} (locatedAction newer)
+      (occursInGivesLocatedAction (locatedTransition newer) prefixTape inside))
+    Right here => replace {p = \label => LocatedActionOccurrence label whole}
+      (trans (sym (singleOccurrenceAction (locatedTransition newer) (Fired {before = cut} {afterState = next} ne ke action tag checked) here))
+        (locatedAction newer)) original
+
+0 guardSourceOccurrence : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, next, last : SystemState name key value world error} -> {whole : Transitions first last} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {action : Action name key value world error} -> {tag : RuleTag} ->
+  GuardLegalMove ne ke whole action tag cut next -> LocatedActionOccurrence action whole
+guardSourceOccurrence {whole} {ne} {ke} {action} {tag} (CheckedGuardMove {original} occurs _) =
+  occursInGivesLocatedAction (Fired ne ke action tag original) whole occurs
 
 0 appendSeedWords : {name, key, world, error : Type} -> {value : key -> Type} ->
   {first, cut, end : SystemState name key value world error} -> {left : Transitions first cut} -> {right : Transitions cut end} ->
@@ -74,6 +131,15 @@ exactSeedOrigin {name} {key} {world} {error} {value} {ne} {first} {whole} model 
 appendSeedWords WordEnd right = right
 appendSeedWords {right} (WordStep action tag checked rest next) tail =
   WordStep action tag checked (appendTransitions rest right) (appendSeedWords next tail)
+
+0 appendSeedLicenses : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, cut, end : SystemState name key value world error} -> {left : Transitions first cut} -> {right : Transitions cut end} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {xs, ys : List (Action name key value world error)} ->
+  (protocol : RegistrationProtocol key value world error) -> (ls : CanonicalWord ne ke xs left) -> (rs : CanonicalWord ne ke ys right) ->
+  WordLicenses protocol ls -> WordLicenses protocol rs -> WordLicenses protocol (appendSeedWords ls rs)
+appendSeedLicenses protocol WordEnd rs _ right = right
+appendSeedLicenses protocol (WordStep _ _ _ _ next) rs (here, tail) right =
+  (here, appendSeedLicenses protocol next rs tail right)
 
 0 exactSafeSnoc : {name, key, world, error : Type} -> {value : key -> Type} ->
   {ne : DecEq name} -> {ke : DecEq key} -> {first, cut, next : SystemState name key value world error} ->
@@ -95,23 +161,27 @@ export
   {ne : DecEq name} -> {ke : DecEq key} -> {first, cut, middle, last : SystemState name key value world error} ->
   {whole : Transitions first last} -> {physical : Transitions first cut} -> {letters : List (L3R61Forward whole)} ->
   {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
-  (model : ExactPhysicalRealization ne ke whole stage effect) -> {withdrawn : List name} ->
+  (model : ExactPhysicalRealization ne ke whole stage effect) -> {protocol : RegistrationProtocol key value world error} -> {withdrawn : List name} ->
   AlignedTransitions name key world error value ne ke whole -> L3R61PrefixPlan ne ke whole physical letters ->
   (edge : Transition cut middle) -> (rest : Transitions middle last) ->
-  (previous : ExactSeedPrefix model withdrawn (MoreTransitions edge rest) letters) ->
+  (previous : ExactSeedPrefix model protocol withdrawn (MoreTransitions edge rest) letters) ->
   (next : SystemState name key value world error) ->
   (0 verified : GuardLegalMove ne ke whole (transitionAction edge) (transitionTag edge) (seedCut previous) next) ->
-  cursorSafeLabel (transitionAction edge) (transitionTag edge) = True -> ExactCutProjection ne withdrawn rest next ->
+  cursorSafeLabel (transitionAction edge) (transitionTag edge) = True ->
+  RegistrationStepProvenance protocol ne (transitionAction edge) (seedCut previous) -> ExactCutProjection ne withdrawn rest next ->
   EffectStateRelated ke (projectEffectState @{ne} (seedCut previous)) (projectEffectState @{ne} next) ->
-  ExactSeedPrefix model withdrawn rest letters
-exactSeedFrameKeep {ne} {ke} {first} {letters} {stage} {effect} model aligned plan edge rest prev next
-    verified@(CheckedGuardMove _ checked) safe controls unchanged =
+  ExactSeedPrefix model protocol withdrawn rest letters
+exactSeedFrameKeep {ne} {ke} {first} {letters} {stage} {effect} model {protocol} aligned plan edge rest prev next
+    verified@(CheckedGuardMove _ checked) safe license controls unchanged =
   MkExactSeedPrefix next (appendTransitions (seedTracePrefix prev)
      (MoreTransitions (Fired ne ke (transitionAction edge) (transitionTag edge) checked) NoTransitions))
     (seedPrefixActions prev ++ [transitionAction edge])
     (appendSeedWords (seedPrefixWord prev) (WordStep (transitionAction edge) (transitionTag edge) checked NoTransitions WordEnd))
     (exactSafeSnoc (seedPrefixWord prev) (seedPrefixSafe prev) (transitionAction edge) (transitionTag edge) checked safe)
-    (GuardReached (actualSeedCut prev) verified) controls
+    (appendSeedLicenses protocol (seedPrefixWord prev)
+      (WordStep (transitionAction edge) (transitionTag edge) checked NoTransitions WordEnd) (seedPrefixLicenses prev) (license, ()))
+    (GuardReached (actualSeedCut prev) verified)
+    (alphabetSnoc (seedTracePrefix prev) (seedAlphabetInclusion prev) checked (guardSourceOccurrence verified)) controls
     (exactMaskFrame effect (exactFinalMask ne (MoreTransitions edge rest)) (exactFinalMask ne rest)
       (map (exactPhysicalLetter {stage} (encodePhysical model) (stageAtPhysical model)) letters)
       (exactPlanMaskStable (encodePhysical model) (stageAtPhysical model) aligned plan edge rest)
@@ -124,14 +194,14 @@ export
   {ne : DecEq name} -> {ke : DecEq key} -> {first, cut, middle, last : SystemState name key value world error} ->
   {whole : Transitions first last} -> {physical : Transitions first cut} -> {letters : List (L3R61Forward whole)} ->
   {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
-  (model : ExactPhysicalRealization ne ke whole stage effect) -> {withdrawn : List name} ->
+  (model : ExactPhysicalRealization ne ke whole stage effect) -> {protocol : RegistrationProtocol key value world error} -> {withdrawn : List name} ->
   AlignedTransitions name key world error value ne ke whole -> L3R61PrefixPlan ne ke whole physical letters ->
   (edge : Transition cut middle) -> (rest : Transitions middle last) ->
-  (previous : ExactSeedPrefix model withdrawn (MoreTransitions edge rest) letters) ->
-  ExactCutProjection ne withdrawn rest (seedCut previous) -> ExactSeedPrefix model withdrawn rest letters
+  (previous : ExactSeedPrefix model protocol withdrawn (MoreTransitions edge rest) letters) ->
+  ExactCutProjection ne withdrawn rest (seedCut previous) -> ExactSeedPrefix model protocol withdrawn rest letters
 exactSeedFrameSkip {ne} {first} {letters} {stage} {effect} model aligned plan edge rest prev controls =
-  MkExactSeedPrefix (seedCut prev) (seedTracePrefix prev) (seedPrefixActions prev) (seedPrefixWord prev) (seedPrefixSafe prev)
-    (actualSeedCut prev) controls
+  MkExactSeedPrefix (seedCut prev) (seedTracePrefix prev) (seedPrefixActions prev) (seedPrefixWord prev) (seedPrefixSafe prev) (seedPrefixLicenses prev)
+    (actualSeedCut prev) (seedAlphabetInclusion prev) controls
     (exactMaskFrame effect (exactFinalMask ne (MoreTransitions edge rest)) (exactFinalMask ne rest)
       (map (exactPhysicalLetter {stage} (encodePhysical model) (stageAtPhysical model)) letters)
       (exactPlanMaskStable (encodePhysical model) (stageAtPhysical model) aligned plan edge rest)
@@ -144,19 +214,19 @@ export
   {ne : DecEq name} -> {ke : DecEq key} -> {first, last : SystemState name key value world error} ->
   {whole : Transitions first last} -> {letters : List (L3R61Forward whole)} ->
   {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
-  (model : ExactPhysicalRealization ne ke whole stage effect) -> {withdrawn : List name} ->
+  (model : ExactPhysicalRealization ne ke whole stage effect) -> {protocol : RegistrationProtocol key value world error} -> {withdrawn : List name} ->
   AlignedTransitions name key world error value ne ke whole -> (label : L3R61Forward whole) ->
   L3R61PrefixPlan ne ke whole (beforeActionOccurrence (forwardOccurrence label)) letters ->
   (rest : Transitions (actionAfterState (forwardOccurrence label)) last) ->
-  (previous : ExactSeedPrefix model withdrawn (MoreTransitions (locatedTransition (forwardOccurrence label)) rest) letters) ->
+  (previous : ExactSeedPrefix model protocol withdrawn (MoreTransitions (locatedTransition (forwardOccurrence label)) rest) letters) ->
   exactFinalMask ne rest (forwardActor label) = True -> (next : SystemState name key value world error) ->
   (0 verified : GuardLegalMove ne ke whole (LAdvance (forwardActor label)) (transitionTag (locatedTransition (forwardOccurrence label))) (seedCut previous) next) ->
   cursorSafeLabel {name} {key} {world} {error} {value} (LAdvance (forwardActor label)) (transitionTag (locatedTransition (forwardOccurrence label))) = True ->
   ExactCutProjection ne withdrawn rest next ->
   letterForward effect (exactPhysicalLetter {stage} (encodePhysical model) (stageAtPhysical model) label)
     (encodePhysical model (seedCut previous)) = encodePhysical model next ->
-  ExactSeedPrefix model withdrawn rest (letters ++ [label])
-exactSeedAdvanceKeep {ne} {ke} {first} {letters} {stage} {effect} model aligned label plan rest prev kept next
+  ExactSeedPrefix model protocol withdrawn rest (letters ++ [label])
+exactSeedAdvanceKeep {ne} {ke} {first} {letters} {stage} {effect} model {protocol} aligned label plan rest prev kept next
     verified@(CheckedGuardMove _ checked) safe controls reads =
   MkExactSeedPrefix next (appendTransitions (seedTracePrefix prev)
      (MoreTransitions (Fired ne ke (LAdvance (forwardActor label)) (transitionTag (locatedTransition (forwardOccurrence label))) checked) NoTransitions))
@@ -165,7 +235,10 @@ exactSeedAdvanceKeep {ne} {ke} {first} {letters} {stage} {effect} model aligned 
       (transitionTag (locatedTransition (forwardOccurrence label))) checked NoTransitions WordEnd))
     (exactSafeSnoc (seedPrefixWord prev) (seedPrefixSafe prev) (LAdvance (forwardActor label))
       (transitionTag (locatedTransition (forwardOccurrence label))) checked safe)
-    (GuardReached (actualSeedCut prev) verified) controls
+    (appendSeedLicenses protocol (seedPrefixWord prev) (WordStep (LAdvance (forwardActor label))
+      (transitionTag (locatedTransition (forwardOccurrence label))) checked NoTransitions WordEnd) (seedPrefixLicenses prev) ((), ()))
+    (GuardReached (actualSeedCut prev) verified)
+    (alphabetSnoc (seedTracePrefix prev) (seedAlphabetInclusion prev) checked (guardSourceOccurrence verified)) controls
     (trans (cong (\w => runExactLetters effect (keepExactOwners (exactFinalMask ne rest) w) (encodePhysical model first))
       (mapAppend (exactPhysicalLetter {stage} (encodePhysical model) (stageAtPhysical model)) letters [label]))
       (exactMaskAdvanceKeep effect (exactFinalMask ne (MoreTransitions (locatedTransition (forwardOccurrence label)) rest)) (exactFinalMask ne rest)
@@ -181,16 +254,16 @@ export
   {ne : DecEq name} -> {ke : DecEq key} -> {first, last : SystemState name key value world error} ->
   {whole : Transitions first last} -> {letters : List (L3R61Forward whole)} ->
   {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
-  (model : ExactPhysicalRealization ne ke whole stage effect) -> {withdrawn : List name} ->
+  (model : ExactPhysicalRealization ne ke whole stage effect) -> {protocol : RegistrationProtocol key value world error} -> {withdrawn : List name} ->
   AlignedTransitions name key world error value ne ke whole -> (label : L3R61Forward whole) ->
   L3R61PrefixPlan ne ke whole (beforeActionOccurrence (forwardOccurrence label)) letters ->
   (rest : Transitions (actionAfterState (forwardOccurrence label)) last) ->
-  (previous : ExactSeedPrefix model withdrawn (MoreTransitions (locatedTransition (forwardOccurrence label)) rest) letters) ->
+  (previous : ExactSeedPrefix model protocol withdrawn (MoreTransitions (locatedTransition (forwardOccurrence label)) rest) letters) ->
   exactFinalMask ne rest (forwardActor label) = False -> ExactCutProjection ne withdrawn rest (seedCut previous) ->
-  ExactSeedPrefix model withdrawn rest (letters ++ [label])
+  ExactSeedPrefix model protocol withdrawn rest (letters ++ [label])
 exactSeedAdvanceSkip {ne} {first} {letters} {stage} {effect} model aligned label plan rest prev dropped controls =
-  MkExactSeedPrefix (seedCut prev) (seedTracePrefix prev) (seedPrefixActions prev) (seedPrefixWord prev) (seedPrefixSafe prev)
-    (actualSeedCut prev) controls
+  MkExactSeedPrefix (seedCut prev) (seedTracePrefix prev) (seedPrefixActions prev) (seedPrefixWord prev) (seedPrefixSafe prev) (seedPrefixLicenses prev)
+    (actualSeedCut prev) (seedAlphabetInclusion prev) controls
     (trans (cong (\w => runExactLetters effect (keepExactOwners (exactFinalMask ne rest) w) (encodePhysical model first))
       (mapAppend (exactPhysicalLetter {stage} (encodePhysical model) (stageAtPhysical model)) letters [label]))
       (exactMaskAdvanceDrop effect (exactFinalMask ne (MoreTransitions (locatedTransition (forwardOccurrence label)) rest)) (exactFinalMask ne rest)
@@ -214,17 +287,17 @@ export
   {ne : DecEq name} -> {ke : DecEq key} -> {first, last : SystemState name key value world error} ->
   {whole : Transitions first last} -> {letters, selected, complement : List (L3R61Forward whole)} ->
   {stage : name -> Type} -> {effect : (actor : name) -> stage actor -> EffFn gamma} ->
-  (model : ExactPhysicalRealization ne ke whole stage effect) -> {withdrawn : List name} ->
+  (model : ExactPhysicalRealization ne ke whole stage effect) -> {protocol : RegistrationProtocol key value world error} -> {withdrawn : List name} ->
   AlignedTransitions name key world error value ne ke whole -> (closing : L3R60Unload whole) ->
   L3R61PrefixPlan ne ke whole (beforeActionOccurrence (unloadAt closing)) letters ->
   (rest : Transitions (actionAfterState (unloadAt closing)) last) ->
   L3R61Partition (unloadActor closing) letters selected complement ->
-  (previous : ExactSeedPrefix model withdrawn (MoreTransitions (locatedTransition (unloadAt closing)) rest) letters) ->
+  (previous : ExactSeedPrefix model protocol withdrawn (MoreTransitions (locatedTransition (unloadAt closing)) rest) letters) ->
   installedAt @{ne} (unloadActor closing) (actionAfterState (unloadAt closing)) = False ->
-  ExactCutProjection ne withdrawn rest (seedCut previous) -> ExactSeedPrefix model withdrawn rest complement
+  ExactCutProjection ne withdrawn rest (seedCut previous) -> ExactSeedPrefix model protocol withdrawn rest complement
 exactSeedCloseSkip {ne} {first} {letters} {stage} {effect} model aligned closing plan rest partitioned prev stopped controls =
-  MkExactSeedPrefix (seedCut prev) (seedTracePrefix prev) (seedPrefixActions prev) (seedPrefixWord prev) (seedPrefixSafe prev)
-    (actualSeedCut prev) controls
+  MkExactSeedPrefix (seedCut prev) (seedTracePrefix prev) (seedPrefixActions prev) (seedPrefixWord prev) (seedPrefixSafe prev) (seedPrefixLicenses prev)
+    (actualSeedCut prev) (seedAlphabetInclusion prev) controls
     (exactMaskDropClose effect (exactFinalMask ne (MoreTransitions (locatedTransition (unloadAt closing)) rest)) (exactFinalMask ne rest)
       (exactMaskClosing ne (unloadActor closing) (locatedTransition (unloadAt closing)) rest stopped)
       (exactPhysicalPartition (encodePhysical model) (stageAtPhysical model) partitioned)

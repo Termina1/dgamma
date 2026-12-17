@@ -190,8 +190,8 @@ parameters {name, key, world, error : Type} {value : key -> Type}
   0 exactProjectFrameHead : (action : Action name key value world error) -> (tag : RuleTag) ->
     (0 actual : checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState)) ->
     l3r60NeutralCheck (Fired {before} {afterState} ne ke action tag actual) = True ->
-    ExactProjectedProviders ne ke withdrawn (SourceHead action tag actual) projected ->
-    ExactBirthScope ne withdrawn (SourceHead action tag actual) action ->
+    ExactProjectedProviders ne ke withdrawn (MoreTransitions (Fired {before} {afterState} ne ke action tag actual) rest) projected ->
+    ExactBirthScope ne withdrawn (MoreTransitions (Fired {before} {afterState} ne ke action tag actual) rest) action ->
     RegistrationStepDiscipline protocol ne action before rest -> ExactFrameChoice ne ke protocol withdrawn rest projected action tag
   exactProjectFrameHead (OInsert actor parent component) tag actual _ frame scope source = case isElem @{ne} actor withdrawn of
     Yes omitted => omitOwnedFrame (OInsert actor parent component) tag actual (providerShape frame) omitted (\kept => kept omitted)
