@@ -470,10 +470,17 @@ commit, not a substitute for rerunning the compiler.
 - **Cold-build validation passed:** Idris 2 v0.8.0 built all 217 release modules
   in one process from an empty `build/` on a 256 GiB machine in 21m 53.61s,
   with peak sampled RSS of 155.77 GiB.
-- **There is no single all-premise calculus demo.** The repository has small
-  executable examples and many non-vacuity/countermodel traces, but not one
-  compact end-to-end schedule inhabiting every repaired premise of every major
-  theorem simultaneously.
+- **The all-premise calculus demo is checked.**
+  [`AllPremiseSchedule.idr`](research-tests/DGamma/AllPremiseSchedule.idr)
+  applies all ten theorem entries to one 19-edge schedule, with a second
+  19-edge execution for Theorem 73. A provider installs the consumer's key;
+  the consumer closes when the retired provider leaves. An independent
+  registrar closes after yielding a child that Lemma 72 withdraws and both
+  Theorem 73 prunings remove. The executions differ only in the order of the
+  consumer's and registrar's `L-Leave` steps. The earlier
+  [`AllPremiseDemo.idr`](research-tests/DGamma/AllPremiseDemo.idr) remains a
+  six-of-ten application on R214/R220 and proves why the other four premises
+  cannot be inhabited there.
 - **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
   repaired theorems take `SameOrchestrationModuloGenerated` (external commands
   and generated births) plus an order-free pairing of generated controls as
