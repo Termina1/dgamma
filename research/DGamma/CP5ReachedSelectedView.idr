@@ -3,8 +3,12 @@ module DGamma.CP5ReachedSelectedView
 import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5CanonicalAdvanceOrigin
+
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalSelectedMetadata
+
 import DGamma.CP5L3R48OriginalUndo
 import DGamma.CP5L3R52InstalledPayload
 import DGamma.CP5L3R52QuietProviderSelection
@@ -79,3 +83,25 @@ export
 reachedSelectionSameView frame seedView selectedView seedRead selectedRead = reachedSameView seedView selectedView
   (\wanted, slot => justInjective (trans (sym (reachedSelectionProviderForward frame wanted
     (l3r52ViewProviderAt seedView slot) (seedRead wanted slot))) (selectedRead wanted slot)))
+
+||| Use the actual advance occurrence to find the start of the installed
+||| suffix and hence read the reached cursor's declared provider choices.
+export
+0 reachedAdvanceChoice :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final : SystemState name key value world error} ->
+  {tape : Transitions initial final} -> {actions : List (Action name key value world error)} ->
+  (word : CanonicalWord ne ke actions tape) -> cursorWordSafe word = True ->
+  registryWellFormed @{ne} @{ke} initial = True -> quiet @{ne} @{ke} final = True ->
+  {actor : name} -> {component : Component key value world error} ->
+  {remaining : List (StepEffect key value world error (dependencies (componentDependencies component)) (componentProvisions component))} ->
+  (cursor : NativeAdvanceOrigin ne ke actor tape component remaining) ->
+  (wanted : key) -> (slot : Elem wanted (dependencies (componentDependencies component))) ->
+  providerOf @{ne} @{ke} {value} {world} {error} wanted (registry final) = Just (l3r52ViewProviderAt (originView cursor) slot)
+reachedAdvanceChoice {ne} {ke} {tape} word safe valid settled {actor} {component} {remaining}
+    (MkNativeAdvanceOrigin before afterState tag _ checked occurs p b t u v found) wanted slot =
+  case splitSelectedEdge tape (Fired ne ke (LAdvance actor) tag checked) occurs of
+    (prior ** suffix ** split) => reachedCommittedSelection word safe valid settled prior
+      (MoreTransitions (Fired ne ke (LAdvance actor) tag checked) suffix) split actor
+      (installedAtFound ne actor before (MkFiber component p b t (Reloading remaining u v)) found)
+      (MkCommittedSnapshot (MkFiber component p b t (Reloading remaining u v)) found v Refl Refl) wanted slot
