@@ -323,3 +323,8 @@ pairABSeedIDs = [0,1,14,13,10,15,11,2,3,4,16,12,8,17,9,5,6,7]
 export
 0 licensedABSeedWord : CanonicalWord pairNames pairKeys (map pairLabel pairABSeedIDs) pairAB
 licensedABSeedWord = planCanonical r213PairPlan
+
+export
+0 licensedABSeedTags : (entries : WordCatalogEntries r174ProvisionProtocol (map pairLabel pairABSeedIDs)) ->
+  ZeroTagEntries (map pairLabel pairABSeedIDs) entries -> WordTagsApproved r174ProvisionProtocol licensedABSeedWord entries
+licensedABSeedTags entries approved = exactTags r213PairPlan entries (assembleApprovals r213PairPlan Refl entries approved)
