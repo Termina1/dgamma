@@ -30,7 +30,7 @@ import Decidable.Equality
 
 ||| Native part of the inductive projected cut. The path consists of
 ||| actually checked moves from the original alphabet; it is not an
-||| arbitrary state where an otherwise partial callback must run.
+||| arbitrary state where a capability-dependent callback must run.
 public export
 record ExactSeedPrefix {name, key, world, error, gamma : Type} {value : key -> Type}
   {ne : DecEq name} {ke : DecEq key}
