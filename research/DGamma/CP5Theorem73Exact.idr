@@ -4,7 +4,7 @@ import DGamma.Calculus
 import DGamma.Coeffects
 import DGamma.CP3
 import DGamma.CP5ExactActivePrograms
-import DGamma.CP5ExactActiveUndo
+import DGamma.CP5ExactRetainedAccumulator
 import DGamma.CP5ExactEndpointEffects
 import DGamma.CP5ExactGuardLegal
 import DGamma.CP5ExactPhysicalInventory

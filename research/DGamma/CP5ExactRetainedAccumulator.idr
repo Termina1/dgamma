@@ -1,4 +1,4 @@
-module DGamma.CP5ExactActiveUndo
+module DGamma.CP5ExactRetainedAccumulator
 
 import DGamma.Calculus
 import DGamma.Coeffects
