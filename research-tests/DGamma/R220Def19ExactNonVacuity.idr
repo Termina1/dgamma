@@ -127,6 +127,7 @@ exactPairRoles left right distinct = separateOwnedIndependent providerTick (role
     (trans (sym (actorFromSlot left)) (trans (cong actorAtSlot eq) (actorFromSlot right)))))
   (roleProgram left) (roleProgram right)
 
+public export
 PairBirth : Type
 PairBirth = (Nat, Component ToyKey ToyValue ToyRuntime String)
 
