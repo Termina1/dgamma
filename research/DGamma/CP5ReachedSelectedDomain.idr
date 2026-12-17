@@ -170,3 +170,42 @@ reachedResidentRejectsRemove {name} {key} {world} {error} {value} {ne} {ke} trac
         (rawMetadataBirthAtPrefix name key world error value ne ke prior prior NoTransitions
           (currentBirthTraceAppendEmpty name key world error value prior) earlier empty actor old oldFound))
       (reachedAbsentThenBirth tail later actor absent cell finalFound)
+
+||| Final presence transfers to the selected word through the shared birth.
+||| If the selected birth were later removed, its ID would contradict the
+||| original final presence and raw birth freshness.
+export
+0 reachedSelectionPresentForward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  (actor : name) -> (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry endL) = Just cell ->
+  (peer : Fiber name key value world error ** lookupFiber @{ne} actor (registry endR) = Just peer)
+reachedSelectionPresentForward {name} {key} {world} {error} {value} {ne} {ke} {left} {right} {ids} frame actor cell found =
+  case candidateIDPeer ids (rawMetadataBirthAtPrefix name key world error value ne ke left left NoTransitions
+      (currentBirthTraceAppendEmpty name key world error value left) alignedL (selectionEmpty frame) actor cell found) of
+    (birth ** _ ** _) => fromBirth birth
+  where
+    0 alignedL : AlignedTransitions name key world error value ne ke left
+    alignedL = wordAligned (physicalWordL ids)
+    0 alignedR : AlignedTransitions name key world error value ne ke right
+    alignedR = wordAligned (physicalWordR ids)
+
+    0 fromBirth : LocatedActionOccurrence (OInsert actor (fiberParent cell) (fiberComponent cell)) right ->
+      (peer : Fiber name key value world error ** lookupFiber @{ne} actor (registry endR) = Just peer)
+    fromBirth (MkLocatedActionOccurrence before afterState prior hop tail exact split) =
+      case alignedAppendSplit prior (MoreTransitions hop tail)
+          (replace {p = AlignedTransitions name key world error value ne ke} (sym split) alignedR) of
+        (_, AlignedStep action tag paid _ suffixAligned) => case reachedPreservedOrRemove tail suffixAligned actor
+            (freshFiber (fiberComponent cell) (fiberParent cell))
+            (oInsertResultLookup ne ke actor (fiberParent cell) (fiberComponent cell) before afterState tag
+              (retirementAlignedLocatedRaw name key world error value ne ke right alignedR _
+                (MkLocatedActionOccurrence before afterState prior (Fired ne ke action tag paid) tail exact split))) of
+          Right peer => peer
+          Left remove => case candidateIDPeerBack ids (replace {p = LocatedActionOccurrence (ORemove actor)} split
+              (afterCutOccurrence name key world error value prior (MoreTransitions (Fired ne ke action tag paid) tail) (ORemove actor)
+                (currentBirthPrependLocation name key world error value (Fired ne ke action tag paid) tail (ORemove actor) remove))) of
+            (original ** _ ** _) => void (reachedResidentRejectsRemove left alignedL (selectionEmpty frame)
+              (seedFresh frame) actor cell found original)
