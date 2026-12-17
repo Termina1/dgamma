@@ -48,3 +48,36 @@ FaithfulBareInputDerivation name key world error value =
   (matched : SameOrchestrationModuloGenerated nameEq keyEq left right **
     GeneratedOrchestrationPaired name key world error value nameEq left right
       (generatedGenerationBijection matched))
+
+||| Candidate for deriving the tree *before* comparing generated commands
+||| (Theorem 73 proof, lines 2354–2361). This separates the tree claim from
+||| both the cohort of generated commands and the endpoint name renaming.
+public export
+0 RegistrationTreesCorrespond : (name, key, world, error : Type) -> (value : key -> Type) -> Type
+RegistrationTreesCorrespond name key world error value =
+  (nameEq : DecEq name) -> (keyEq : DecEq key) ->
+  (protocol : RegistrationProtocol key value world error) ->
+  {0 initial, leftEnd, rightEnd : SystemState name key value world error} ->
+  (left : Transitions initial leftEnd) -> (right : Transitions initial rightEnd) ->
+  (0 empty : bindings (registry initial) = []) ->
+  (0 wellFormed : registryWellFormed @{nameEq} @{keyEq} initial = True) ->
+  (0 alignedL : AlignedTransitions name key world error value nameEq keyEq left) ->
+  (0 alignedR : AlignedTransitions name key world error value nameEq keyEq right) ->
+  (0 freshL : UniqueRawNameInsertions name key world error value nameEq keyEq left) ->
+  (0 freshR : UniqueRawNameInsertions name key world error value nameEq keyEq right) ->
+  (0 disciplineL : RegistrationDiscipline protocol nameEq left) ->
+  (0 disciplineR : RegistrationDiscipline protocol nameEq right) ->
+  (0 totalL : TraceComponentsTotal nameEq keyEq left) ->
+  (0 totalR : TraceComponentsTotal nameEq keyEq right) ->
+  (0 independentL : TraceIndependent name key world error value keyEq left) ->
+  (0 independentR : TraceIndependent name key world error value keyEq right) ->
+  (0 quietL : quiet @{nameEq} @{keyEq} leftEnd = True) ->
+  (0 quietR : quiet @{nameEq} @{keyEq} rightEnd = True) ->
+  (0 healthyL : noFailedFibers leftEnd = True) ->
+  (0 healthyR : noFailedFibers rightEnd = True) ->
+  (0 sameRoots : SameExternalOrchestration nameEq left right) ->
+  (0 takenL : RegistrationsTaken protocol nameEq left) ->
+  (0 takenR : RegistrationsTaken protocol nameEq right) ->
+  (rho : RegistrationGenerationBijection name **
+    (ExternalRootBirthCorrespondence rho 0 left 0 right,
+     RegistrationCorrespondenceByGeneration nameEq rho left right))
