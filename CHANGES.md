@@ -164,3 +164,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `currentLifecycleTargetPresent` is exported unchanged for actual selected-domain comparison: lifecycle Table-1 rules replace but never erase their owner (Def. 47, lines 1314–1377).
 - `reachedPreservedOrRemove` extracts an actual removing edge whenever a live name does not persist in a checked suffix; all other rules retain the domain inside the owner cell or frame it (Def. 47, lines 1280–1310; Lemma 57, lines 1783–1793).
 - `reachedAbsentThenBirth` reads a literal rebirth from the actual suffix when a physically absent name reappears, with no premise on the other live owners (Def. 47, lines 1280–1288; Theorem 73 proof, lines 2322–2350).
+- `reachedResidentRejectsRemove` rules out an actual removal of a current unique raw birth by reading distinct physical insertions on either side of that removal (Def. 47, lines 1280–1288; Theorem 73 proof, lines 2322–2350).

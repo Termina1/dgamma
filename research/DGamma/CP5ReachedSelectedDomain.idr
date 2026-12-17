@@ -131,3 +131,42 @@ reachedAbsentThenBirth {name} {key} {world} {error} {value} {ne} {ke} {first} {f
                     (lookupInserted (actionOwner action) nextCell (registry cut) gone)))))
               (\_ => replace {p = \a => LocatedActionOccurrence a trace} exact
                 (embed action (MkLocatedActionOccurrence cut middle NoTransitions (Fired ne ke action tag checked) rest Refl Refl)))
+
+||| A unique raw birth that is still present rules out any physical remove
+||| of that name: an actual remove would require one birth before and a
+||| different birth to return to the registry after its deletion.
+export
+0 reachedResidentRejectsRemove :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final : SystemState name key value world error} ->
+  (trace : Transitions initial final) -> AlignedTransitions name key world error value ne ke trace ->
+  bindings (registry initial) = [] -> UniqueRawNameInsertions name key world error value ne ke trace ->
+  (actor : name) -> (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry final) = Just cell ->
+  Not (LocatedActionOccurrence (ORemove actor) trace)
+reachedResidentRejectsRemove {name} {key} {world} {error} {value} {ne} {ke} trace aligned empty unique actor cell finalFound
+    (MkLocatedActionOccurrence before afterState prior hop tail actionExact split) =
+  case alignedAppendSplit prior (MoreTransitions hop tail)
+      (replace {p = AlignedTransitions name key world error value ne ke} (sym split) aligned) of
+    (priorAligned, AlignedStep _ _ _ _ tailAligned) => case locateRemoval before afterState (transitionTag hop)
+          (retirementAlignedLocatedRaw name key world error value ne ke trace aligned (ORemove actor) (MkLocatedActionOccurrence before afterState prior hop tail actionExact split)) of
+      (old ** (oldFound, absent)) => reject old priorAligned oldFound tailAligned absent
+  where
+    0 locateRemoval : (start, end : SystemState name key value world error) -> (tag : RuleTag) ->
+      applyAction @{ne} @{ke} (ORemove actor) start = Just (tag, end) ->
+      (old : Fiber name key value world error **
+        (lookupFiber @{ne} actor (registry start) = Just old, lookupFiber {world} {error} {value} @{ne} actor (registry end) = Nothing))
+    locateRemoval (MkSystemState w cells) end tag raw = case removeSuccessView ne ke actor w cells tag end raw of
+      MkRemoveSuccessView old found _ _ => (old ** (found, lookupDeleteSelf @{ne} actor cells))
+
+    0 reject : (old : Fiber name key value world error) -> AlignedTransitions name key world error value ne ke prior ->
+      lookupFiber @{ne} actor (registry before) = Just old -> AlignedTransitions name key world error value ne ke tail ->
+      lookupFiber {world} {error} {value} @{ne} actor (registry afterState) = Nothing -> Void
+    reject old earlier oldFound later absent = uniqueBirthsAcrossCutImpossible name key world error value ne ke
+      (appendTransitions prior (MoreTransitions hop NoTransitions)) tail
+      (replace {p = UniqueRawNameInsertions name key world error value ne ke}
+        (sym (trans (appendTransitionsAssociative prior (MoreTransitions hop NoTransitions) tail) split)) unique)
+      actor (fiberParent old) (fiberParent cell) (fiberComponent old) (fiberComponent cell)
+      (beforeCutOccurrence name key world error value prior (MoreTransitions hop NoTransitions) _
+        (rawMetadataBirthAtPrefix name key world error value ne ke prior prior NoTransitions
+          (currentBirthTraceAppendEmpty name key world error value prior) earlier empty actor old oldFound))
+      (reachedAbsentThenBirth tail later actor absent cell finalFound)

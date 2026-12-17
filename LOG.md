@@ -368,3 +368,4 @@ PROVED reachedSelectionRankedProgram: rank induction on actual seed provider edg
 PROVED currentLifecycleTargetPresent (visibility only): actual lifecycle result still contains its owner, reusable by ID-based presence proofs.
 PROVED reachedPreservedOrRemove: actual lookup survives a checked suffix unless that suffix has an actual ORemove of that name.
 PROVED reachedAbsentThenBirth: endpoint lookup after a physically absent cut authenticates an insertion in the actual suffix, preserving its literal birth metadata.
+PROVED reachedResidentRejectsRemove: final presence under raw unique births rejects an ORemove anywhere in that same checked tape, via physically disjoint prior/post births.
