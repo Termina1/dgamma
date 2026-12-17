@@ -93,7 +93,9 @@ by this name-freshness reclassification.
    compared origins, applied to one common probe). The result statement keeps
    map-relatedness and each map's respect as separate obligations, matching
    Definition 36. This is a semantic repair/clarification of the paper, not
-   merely a missing induction.
+   merely a missing induction. Both parts are proved in `DGamma.Section3Lemma35`;
+   its counterexample to the old alias shows why a candidate must at least be
+   reflexive to use its respect law at a fixed inverse's origin.
 3. **Definition 24 and Theorem 40 mix partial and monoidal maps.** Operations
    and their inverses are partial, while Section 3.1 originally presents total
    endomorphisms. The revised mechanization uses Kleisli composition for
@@ -661,8 +663,6 @@ There are no uses of `believe_me`, `assert_total`, `postulate`, unsafe FFI, or
 The following are statement-only `Type`s. They export no value and therefore
 cannot silently introduce a proof:
 
-- `OperationsRespectIndistinguishability` and
-  `CoarsestRespectedEquivalence` — Lemma 35.
 - `distinctKeysIndependent` — Theorem 40.
 - `MediatedIndependenceTheorem` — Theorem 42.
 - `deletionTheorem` — Lemma 72.
