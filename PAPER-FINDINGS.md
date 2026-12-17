@@ -1,4 +1,4 @@
-# Theorem 73: two counterexamples and an endpoint clarification
+# Theorem 73: two counterexamples and clarifications
 
 For the authors of *A Programming Paradigm for Spatiotemporal Composability*. Lines refer to `cordis-paper.txt`, identifiers to the Idris 2 mechanization. The placement and exact-effect counterexamples are independent.
 
@@ -16,9 +16,11 @@ retirement bits (1281–1297).
 
 **Typed instance (`DGamma.CP5L3R69PaperEndpointRefuted`).** `.checkedOpenEvents` checks the empty-origin trace with registration inside L-Finish; `.checkedOpenOrchestration` gives the input word.
 `.openAllCuts` checks well-formedness, failure-freedom and final quiescence. `.openBirthsUnique` includes the internal birth.
-`.catalogProvisionTotal` covers all terminal-iteration inputs: the registrar declares nothing, and the plugin always raises if run. `.openRegistrationYields` and `.openRegistrationRecovery`
-check the yield and inverse for the concrete successful draw. `.openDef60` checks both clauses of (55) for the iterator model, **not** for the guarded Def. 47 primitive (1315–1325):
-the model totalizes a disabled O-Insert to identity and unconditionally yields `ORetire drawn`, even if the drawn name already belongs to a resident fiber.
+`.catalogProvisionTotal` covers all terminal-iteration inputs: the registrar declares nothing, and the plugin always raises if run. [`openDef60`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr#L685-L690)
+checks both clauses of (55) at every probe for the single-registrar roster, using the guarded Def. 47 primitive (1315–1325). Registration takes O-Insert only with a fresh draw,
+a present parent and no conflicting declared key; it yields O-Retire of the fiber actually registered. [`openRegistrationGuardFailures` and `openRegistrationRetiresDraw`](research/DGamma/CP5L3R69PaperEndpointRefuted.idr#L1440-L1452)
+check the three failed guards and retirement at the successful draw. `.openRegistrationYields` and `.openRegistrationRecovery` check that concrete yield and its effect recovery.
+The earlier unguarded model has been replaced.
 `.openSupportOrder` gives support `[0]`; `.openPrecedenceAcyclic`, `.checkedOpenEpisodes`, and `.openWithdrawsNothing` check acyclicity, the sole episode and no licensed withdrawal.
 `.paperThm73Part1Refuted` rejects **every** `.Paper73CanonicalResult`, even with a Lemma 56 bijection fixing external names. This placement contradiction uses only command order, root-first placement and registration scope; it does not depend on `.openDef60`.
 
@@ -27,8 +29,8 @@ the model totalizes a disabled O-Insert to identity and unconditionally yields `
 1. **Literal Lemma 71(2) (2235–2242, 2253–2261).** On a separate trace, L-Finish at 0 registers 1, then O-Insert at 2 names 1 as its parent. The actors differ and the activation does not
    register 2. But the earlier cut lacks the parent. The proof treats the premises of the insert as either local to 2 or relaxed by reducing the registry; parent presence is neither (1281).
    `DGamma.CP5L3R69PaperEndpointRefuted.adjacentParentGuardHypotheses`, `.adjacentFinishEdge`, `.adjacentInsertExists`, and `.literalLemma71Part2Refuted` give the hypothesis record,
-   the original adjacent pair, and impossibility of the moved insert. As with `.openDef60`, the record's all-probe independence certificate is for the totalized iterator model,
-   not the guarded Def. 47 primitive. A local repair must check the parent at the earlier cut and keep the freshness and declared-key guards true in the swapped replay.
+   the original adjacent pair, and impossibility of the moved insert. Like `.openDef60`, the record checks all-probe independence for the guarded single-registrar family.
+   A local repair must check the parent at the earlier cut and keep the freshness and declared-key guards true in the swapped replay.
    Restricting this case to root inserts removes the parent obstruction only; it narrows the lemma.
 2. **Root hoisting itself (2322–2331).** In the main trace, registration must precede C's controls, which by original orchestration order precede P's insert. Root-first puts that insert
    *before* registration, a cycle. The only activation/input neighbor acts on the very child just registered, so Lemma 71(2) cannot start the hoist. The late insert would first have to cross
@@ -86,6 +88,14 @@ Part (1) already says “up to the names whose entries the reduction withdraws�
 withdrawn entries by Lemma 57 (1783–1793), checking retired, `Inactive(⊥)`, empty table and no child **at each deletion**. Do not erase a childful entry in one step or infer
 invisibility to future inputs. Keep ambient state and tables exact on the originals (1664–1667). This is a necessary clarification, not a third bug unless the literal reading is intended.
 
+## 4. Clarify the scope of fresh-draw quantification
+
+Printed Def. 60 quantifies over **all** fresh draws in the Def. 47 maps (1315–1325, 1865–1884). If two registrars can both take the same fresh name at a common probe, the first's
+captured O-Retire is undefined there but defined after the second inserts at that name. Their monoids therefore cannot commute, even with disjoint provisions;
+[`disjointProvisionsStillShareDraw`](research/DGamma/R220Def60Applications.idr#L160-L177) checks this with `ServiceA` and `ServiceB`. On this reading, Theorem 73's independence
+hypothesis excludes concurrently registering actors that can draw the same name. The mechanization's native `TraceIndependent` anchors registration at actual draws and does not impose
+that exclusion. If concurrent registrations are intended to qualify, specify how their fresh-name choices are kept apart.
+
 ## Earlier mechanization findings relevant to the definitions
 
 Links to [`archive-research-20261218`](https://github.com/Termina1/dgamma/tree/archive-research-20261218) identify historical checks outside the release package.
@@ -138,9 +148,10 @@ This is not the split-host omission above. In the paper, each birth can be folde
 
 ## Positive results without native all-origin replay
 
-The reached and exact proofs below bypass `TraceIndependent`, retaining native exact local undo. This requirement matters: printed Def. 51 alone admits the counterexamples below. The two original 18-edge R214/R220 tapes furnish these callback-law examples:
+The reached and exact proofs below bypass `TraceIndependent`, retaining native exact local undo. This requirement matters: printed Def. 51 alone admits the counterexamples below. The two original 18-edge R214/R220 tapes distinguish atomic registration from split callbacks:
 
-- **Independence of the split callbacks.** [`R220Def60Applications.licensedPairWithPrintedDef60`](research/DGamma/R220Def60Applications.idr#L31-L45) (`639e48703`) gives `PrintedPairwise` for the split callbacks in [`pairPrintedStep`](research/DGamma/R220PrintedIterator.idr#L48-L84), `TraceNoAmbientWrites` for the actual native tape generators, and canonical form and confluence proved separately using native independence. The Def. 60 test (1865–1885) omits Def. 47's O-Insert from the forward and O-Retire from the yielded inverse (1315–1325); on the original tapes a generated retirement intervenes between child insertion and parent Finish, so those edges are not already atomic Def. 47 iterations. At a probe where both parents are present and the shared provision key is unreserved, either registrar can insert alone, but once one lands, the other's O-Insert fails the key guard at every fresh name. The ambient type is not `Unit`: `TraceNoAmbientWrites` ranges over every defined application of the actual tapes' generators, while the callback family includes a dormant provider stage that *does* write ambient state (`DGamma.R220PrintedIterator.dormantProviderWritesAmbient`, `0cb6d1c5e`).
+- **Atomic registration is not independent in the printed Def. 60 sense.** [`pairAtomicDef60Refuted`](research/DGamma/R220Def60Applications.idr#L116-L126) refutes Eq. (55) yield stability for both tapes even at their distinct actual draws. At the shared two-root cut, either registrar can insert alone, but actor 4's O-Insert reserves `toySpecA` and [destroys actor 0's registering yield at every draw](research/DGamma/R220Def60Applications.idr#L70-L81). [`pairAtomicSharedDrawCommuteRefuted`](research/DGamma/R220Def60Applications.idr#L132-L143) separately refutes the commutation clause at a shared fresh draw: actor 0's captured O-Retire can run after actor 4 inserts at that name, but not before. The same obstruction applies [even with disjoint provisions](#4-clarify-the-scope-of-fresh-draw-quantification).
+- **The retained Def. 60-style laws are for split callbacks.** [`licensedPairSplitCallbackLaws`](research/DGamma/R220Def60Applications.idr#L35-L52) gives `PrintedPairwise` for [`pairSplitStep`](research/DGamma/R220PrintedIterator.idr#L98-L103), `TraceNoAmbientWrites` for the actual native tape generators, and canonical form and confluence proved separately using native independence. The split callbacks omit Def. 47's O-Insert and yielded O-Retire: in the original tapes, a generated retirement intervenes between child insertion and parent Finish, so those edges are not already atomic iterations. The ambient type is not `Unit`: `TraceNoAmbientWrites` ranges over every defined application of the actual tapes' generators, while the callback family includes a dormant provider stage that *does* write ambient state (`DGamma.R220PrintedIterator.dormantProviderWritesAmbient`, `0cb6d1c5e`).
 - **Def. 19, exact on all of Γ** (598–606), **no ambient assumption**. `DGamma.R220Def19ExactNonVacuity.licensedPairExactDef19` (`e10283525`) checks every distinct pair of the six inserted owners on each tape. The total callback maps commute exactly on ambient state, owned rows and the remaining frame. The inverse laws hold in both directions at arbitrary origins and probes, including for unexecuted continuations. Registration requests have fixed tags; guarded insertion is a separate rule, not a callback.
 
 ### Part (2) without native all-origin replay
