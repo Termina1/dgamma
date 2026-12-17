@@ -27,8 +27,8 @@ definitions with a repaired canonical form and conclusion. The findings, with
 line references to the paper and module names, are in
 [`PAPER-FINDINGS.md`](PAPER-FINDINGS.md); the theorems are in
 [`research/DGamma/CP5Theorem73.idr`](research/DGamma/CP5Theorem73.idr) and the
-modules it imports. A few Section 3 universal-property theorems remain honest, uninhabited `Type`s,
-and Definition 32 is represented only by finite approximations. The exact
+modules it imports. A few Section 3 universal-property theorems remain honest, uninhabited `Type`s.
+Definition 32 has a guarded inverse-limit interpretation. The exact
 status of every numbered item is in the [theorem index](docs/THEOREM-INDEX.md).
 
 ## What we found in the paper
@@ -189,10 +189,15 @@ total proof assistant.
   rejected by Idris because accepting it naïvely breaks normalization. The
   useful intuition is a ladder of boxes: level `n+1` may contain functions over
   level `n`, but there is no final inductive box containing the entire ladder.
-- **Repair.** [`ContextTower` and
-  `GammaInfinityApprox`](src/DGamma/Unified.idr) implement those finite levels.
-  We do not claim a solution of the unqualified equation; a literal `Γ∞` needs
-  guarded recursion or domain theory not supplied by the paper.
+- **Repair.** [`GammaInfinity`](src/DGamma/Section3Context.idr) is a coherent
+  family of all finite observations. A truncation preserves the outer `Σ` and
+  forgets one observation of the child and accumulator. The resulting three
+  projections give Equation 31 with a *coherent* function space in place of the
+  unrestricted arrow; `noUnrestrictedFold` rules out the unrestricted triple
+  for an inhabited carrier with Boolean coeffects. [`liftEffect`](src/DGamma/Section3ContextEffects.idr)
+  stays on the same carrier and satisfies the tracking and recovery equations.
+  The earlier [`ContextTower` and `GammaInfinityApprox`](src/DGamma/Unified.idr)
+  remain available unchanged.
 
 #### Partial operations do not form the total monoid used in the earlier section
 
@@ -379,9 +384,8 @@ modules, and proof status item by item.
 | Canonical form, Theorem 73 (1), repaired | proved: deterministic guard-preserving word, same for both presentations | [`theorem73CanonicalOrderFreePrinted`](research/DGamma/CP5Theorem73ReachedPart1.idr), [`theorem73CanonicalFormOrderFreeDeterministic`](research/DGamma/CP5Theorem73.idr) |
 
 Open Section 3 items are also explicit: Lemma 35's universal properties and
-Theorems 40/42 are statement-only, and Definition 32 is a finite
-approximation. No result becomes usable merely because its proposition type is
-declared.
+Theorems 40/42 are statement-only. No result becomes usable merely because its
+proposition type is declared.
 
 ## How to check us
 
@@ -467,8 +471,7 @@ commit, not a substitute for rerunning the compiler.
   compact end-to-end schedule inhabiting every repaired premise of every major
   theorem simultaneously.
 - **Some Section 3 proof debt remains.** Lemma 35's universal properties and
-  Theorems 40/42 are precise statement-only interfaces. Definition 32 remains a
-  finite approximation for the reason explained above.
+  Theorems 40/42 are precise statement-only interfaces.
 - **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
   repaired theorems take `SameOrchestrationModuloGenerated` (external commands
   and generated births) plus an order-free pairing of generated controls as
