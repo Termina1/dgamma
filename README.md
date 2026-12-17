@@ -467,12 +467,9 @@ commit, not a substitute for rerunning the compiler.
   Definition 60 with "no ambient writes" and exact local undo, or the paper's
   Definition 19 under representation conditions; each is spelled out in
   `PAPER-FINDINGS.md`, section "What the mechanization proves".
-- **Cold-build debt remains.** A one-process build from an empty `build/` can be
-  killed by memory use while elaborating the large
-  [`CP4SupportSolution`](src/DGamma/CP4SupportSolution.idr). The registered
-  remedy is to split it into smaller modules and repeat a clean archive build.
-  Warm full builds and isolated targeted checks pass; this is reproducibility
-  debt, not a known type error.
+- **Cold-build validation passed:** Idris 2 v0.8.0 built all 217 release modules
+  in one process from an empty `build/` on a 256 GiB machine in 21m 53.61s,
+  with peak sampled RSS of 155.77 GiB.
 - **There is no single all-premise calculus demo.** The repository has small
   executable examples and many non-vacuity/countermodel traces, but not one
   compact end-to-end schedule inhabiting every repaired premise of every major

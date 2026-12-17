@@ -2074,11 +2074,15 @@ assembly are therefore all proved.
 
 ### Cold-build validation under Idris 2 v0.8.0
 
-A one-process build from an empty `build/` may be killed while elaborating the
-pre-existing 1,800-line `DGamma.CP4SupportSolution`: Idris retains the memory
-used to compile its large dependencies in the same process. This is an
-elaborator-resource issue, not a type error. For a genuinely clean archive,
-use process isolation at that boundary:
+**Resolved on main `0cc38e93a`.** On a 256 GiB machine, a single
+`idris2 --build dgamma.ipkg` from an absent `build/` exited 0 after building
+all 217 release modules in 21m 53.61s. Peak compiler RSS sampled at one-second
+intervals was 155.77 GiB, during `DGamma.CP4SupportSolution` (15m 13.32s).
+The 190 GiB guard did not trigger, and no module split was needed.
+
+Earlier one-process attempts could be killed while elaborating the
+pre-existing 1,800-line `DGamma.CP4SupportSolution`. For smaller memory
+budgets, previous validators used process isolation at that boundary:
 
 ```sh
 idris2 --clean dgamma.ipkg
@@ -2105,14 +2109,10 @@ the current 60/60 source modules retain `%default total`, and anchored escape-ha
 remain empty. A combined runtime-runner compilation also exceeded five minutes,
 so no fresh aggregate count is claimed for this milestone.
 
-**Registered CP4 validation debt:** before the end-of-CP4 adversarial review,
-split the roughly 1,800-line `CP4SupportSolution` into per-lemma modules while
-preserving its public aliases, then repeat the clean archive recipe. Exit 137 is
-the macOS OOM killer; cold builds must run without concurrent Chez processes.
-Targeted per-module checks, totality, and escape scans are accepted for ongoing
-Step-4 work, but do not discharge this final reproducibility debt. The same
-clean run must explicitly rebuild `CP3StatementChecks`, `CP3VestigialChecks`,
-and `CalculusChecks`, whose post-Finding-7 attempts timed out under shared load.
+**Registered CP4 validation debt — resolved:** the 21m 53.61s one-process
+cold build (155.77 GiB peak sampled RSS) also rebuilt `CP3StatementChecks`,
+`CP3VestigialChecks`, and `CalculusChecks`, whose post-Finding-7 attempts had
+timed out under shared load. Splitting `CP4SupportSolution` was not necessary.
 
 **Registered optional strengthening debt — paper Lemma 56 derivation:** the
 accepted finite-host Theorem-73 premise `SameOrchestrationModuloGenerated`
