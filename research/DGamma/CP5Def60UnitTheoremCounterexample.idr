@@ -459,3 +459,84 @@ refuteAPrimePart2 = refutePart2 (withPrintedCallbacks idleTableRefutation) (with
 export
 0 refuteBPrimePart2 : PaperPart2TableDomains ExactTraceCallbacks -> Void
 refuteBPrimePart2 = refutePart2 (withExactCallbacks idleTableRefutation) (withoutExactCallbacks idleTableRefutation)
+
+0 canonicalRule : State -> Rule -> Type
+canonicalRule _ (Insert _) = Unit
+canonicalRule _ (Retire _) = Unit
+canonicalRule _ (Remove _) = Unit
+canonicalRule end (Begin n) = supportAt end n = True
+canonicalRule end (Finish n) = supportAt end n = True
+canonicalRule end (Leave n) = supportAt end n = True
+canonicalRule end (Unload n) = supportAt end n = True
+
+||| Use only the consequence of canonical form needed here: unsupported
+||| fibers take no lifecycle step (the paragraph at paper lines 2319–2321).
+||| Dropping the rest of the ordering and contiguity obligations makes the
+||| claimed existence weaker, so impossibility still refutes Part (1).
+public export
+0 SupportedLifecycle : State -> List Rule -> Type
+SupportedLifecycle end [] = Unit
+SupportedLifecycle end (rule :: rest) = (canonicalRule end rule, SupportedLifecycle end rest)
+
+0 unsupportedNotLicensed : (value : Bool) -> value = False -> value = True -> Void
+unsupportedNotLicensed False Refl Refl impossible
+
+0 onlyCommands : {0 end : State} -> ((n : Owner) -> supportAt end n = False) ->
+  (rs : List Rule) -> SupportedLifecycle end rs -> rs = orchestration rs
+onlyCommands empty [] _ = Refl
+onlyCommands empty (Insert n :: rs) (_, tail) = cong (Insert n ::) (onlyCommands empty rs tail)
+onlyCommands empty (Retire n :: rs) (_, tail) = cong (Retire n ::) (onlyCommands empty rs tail)
+onlyCommands empty (Remove n :: rs) (_, tail) = cong (Remove n ::) (onlyCommands empty rs tail)
+onlyCommands {end} empty (Begin n :: rs) (allowed, _) = void (unsupportedNotLicensed (supportAt end n) (empty n) allowed)
+onlyCommands {end} empty (Finish n :: rs) (allowed, _) = void (unsupportedNotLicensed (supportAt end n) (empty n) allowed)
+onlyCommands {end} empty (Leave n :: rs) (allowed, _) = void (unsupportedNotLicensed (supportAt end n) (empty n) allowed)
+onlyCommands {end} empty (Unload n :: rs) (allowed, _) = void (unsupportedNotLicensed (supportAt end n) (empty n) allowed)
+
+0 executionReadback : {0 start, end : State} -> {0 rs : List Rule} ->
+  Execution start rs end -> run rs start = Just end
+executionReadback (End wf) = rewrite wf in Refl
+executionReadback (Takes wf step rest) = rewrite wf in rewrite step in executionReadback rest
+
+0 justUnique : {0 left, right : State} -> Just left = Just right -> left = right
+justUnique Refl = Refl
+
+0 canonicalEndpoint : {0 word : List Rule} -> {0 end : State} ->
+  Execution initial word end -> orchestration word = orchestration withOldOnly ->
+  SupportedLifecycle withIdleEnd word -> end = withoutIdleEnd
+canonicalEndpoint {word} {end} execution inputs eligible =
+  let 0 only : (word = orchestration withOldOnly)
+      only = trans (onlyCommands (emptySupport idleTableRefutation) word eligible) inputs
+      0 readback : (run (orchestration withOldOnly) initial = Just end)
+      readback = replace {p = \rs => run rs initial = Just end} only (executionReadback execution)
+      0 ran : (run (orchestration withOldOnly) initial = Just withoutIdleEnd)
+      ran = Refl
+  in justUnique (trans (sym readback) ran)
+
+||| A weaker Part (1) consequence: in this root-only model no iterator
+||| registers a name, hence the reduction withdraws no names and must
+||| preserve at least the key domains of the original retained tables.
+public export
+0 PaperPart1TableDomains : (List Rule -> Type) -> Type
+PaperPart1TableDomains independent = {word : List Rule} -> {end : State} ->
+  PaperHealth word end -> independent word ->
+  (canonical : List Rule ** final : State **
+    (Execution initial canonical final,
+     orchestration canonical = orchestration word,
+     SupportedLifecycle end canonical,
+     (chi : NameBijection Owner ** TableDomainsBy (renameForward chi) end final)))
+
+0 refutePart1 : {0 independent : List Rule -> Type} ->
+  independent withOldOnly -> PaperPart1TableDomains independent -> Void
+refutePart1 law theorem = case theorem (withHealth idleTableRefutation) law of
+  (canonical ** final ** (reached, commands, allowed, (chi ** domains))) =>
+    differentDomains idleTableRefutation chi
+      (replace {p = TableDomainsBy (renameForward chi) withIdleEnd}
+        (canonicalEndpoint reached commands allowed) domains)
+
+export
+0 refuteAPrimePart1 : PaperPart1TableDomains PrintedTraceCallbacks -> Void
+refuteAPrimePart1 = refutePart1 (withPrintedCallbacks idleTableRefutation)
+
+export
+0 refuteBPrimePart1 : PaperPart1TableDomains ExactTraceCallbacks -> Void
+refuteBPrimePart1 = refutePart1 (withExactCallbacks idleTableRefutation)
