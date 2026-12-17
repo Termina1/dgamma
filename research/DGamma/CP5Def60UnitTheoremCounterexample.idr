@@ -1,0 +1,295 @@
+module DGamma.CP5Def60UnitTheoremCounterexample
+
+import Data.List.Elem
+import DGamma.Core
+import DGamma.CP3
+import DGamma.CP5PrintedDef60
+import DGamma.CP5Def60UnitPaperRules
+
+%default total
+%unbound_implicits off
+
+public export
+data Rule = Insert Owner | Retire Supplier | Remove Supplier
+  | Begin Owner | Finish Owner | Leave Owner | Unload Owner
+
+sourceIsPresent : Supplier -> Maybe Supplier -> Bool
+sourceIsPresent n Nothing = False
+sourceIsPresent n (Just m) = sameSupplier n m
+
+ownerOf : SupplyFiber -> Maybe Supplier
+ownerOf NoSupply = Nothing
+ownerOf (SupplyIdle n _ _) = Just n
+ownerOf (SupplyLoading n _ _) = Just n
+ownerOf (SupplyActive n _) = Just n
+ownerOf (SupplyLeaving n _ _) = Just n
+
+activeSource : SupplyFiber -> Maybe Supplier
+activeSource (SupplyActive n _) = Just n
+activeSource _ = Nothing
+
+installedSource : SupplyFiber -> Maybe Supplier
+installedSource NoSupply = Nothing
+installedSource (SupplyIdle _ _ _) = Nothing
+installedSource (SupplyLoading n _ _) = Just n
+installedSource (SupplyActive n _) = Just n
+installedSource (SupplyLeaving n _ _) = Just n
+
+committedSource : ClientFiber -> Maybe Supplier
+committedSource NoClient = Nothing
+committedSource (ClientIdle _) = Nothing
+committedSource (ClientLoading n _) = Just n
+committedSource (ClientActive n _) = Just n
+committedSource (ClientLeaving n _) = Just n
+
+public export
+wellFormed : State -> Bool
+wellFormed (St _ c p) = case committedSource c of
+  Nothing => True
+  Just n => sourceIsPresent n (installedSource p)
+
+public export
+quiescent : State -> Bool
+quiescent (St _ c p) = quietConsumer c (activeSource p) && quietSupply p
+  where
+    quietConsumer : ClientFiber -> Maybe Supplier -> Bool
+    quietConsumer NoClient _ = True
+    quietConsumer (ClientIdle _) Nothing = True
+    quietConsumer (ClientActive n _) actual = sourceIsPresent n actual
+    quietConsumer _ _ = False
+
+    quietSupply : SupplyFiber -> Bool
+    quietSupply NoSupply = True
+    quietSupply (SupplyIdle _ retired _) = retired
+    quietSupply (SupplyActive _ retired) = not retired
+    quietSupply _ = False
+
+setRetired : SupplyFiber -> SupplyFiber
+setRetired NoSupply = NoSupply
+setRetired (SupplyIdle n _ x) = SupplyIdle n True x
+setRetired (SupplyLoading n _ x) = SupplyLoading n True x
+setRetired (SupplyActive n _) = SupplyActive n True
+setRetired (SupplyLeaving n _ x) = SupplyLeaving n True x
+
+-- Table 1, on these singleton programs. `Finish` consumes the actual
+-- iteration's effect state, which still has Loading controls, then edits
+-- only its lifecycle. The accumulated inverse is id in this model.
+public export
+stepRule : Rule -> State -> Maybe State
+stepRule (Insert Consumer) (St w NoClient p) = Just (St w (ClientIdle Nothing) p)
+stepRule (Insert (Supply n)) (St w c NoSupply) = Just (St w c (SupplyIdle n False False))
+stepRule (Retire n) (St w c p) = if sourceIsPresent n (ownerOf p)
+  then Just (St w c (setRetired p)) else Nothing
+stepRule (Remove n) (St w c (SupplyIdle actual True _)) = if sameSupplier n actual
+  then Just (St w c NoSupply) else Nothing
+stepRule (Begin Consumer) (St w (ClientIdle row) p) = case activeSource p of
+  Nothing => Nothing
+  Just n => Just (St w (ClientLoading n row) p)
+stepRule (Begin (Supply n)) (St w c (SupplyIdle who False row)) = if sameSupplier n who
+  then Just (St w c (SupplyLoading who False row)) else Nothing
+stepRule (Finish Consumer) before@(St _ (ClientLoading view _) p) =
+  if sourceIsPresent view (activeSource p) then
+    case iteration Consumer () before of
+      Just result => case yieldedState result of
+        St w (ClientLoading n (Just x)) p' => Just (St w (ClientActive n x) p')
+        _ => Nothing
+      Nothing => Nothing
+  else Nothing
+stepRule (Finish (Supply n)) before@(St _ _ (SupplyLoading who False _)) =
+  if sameSupplier n who then
+    case iteration (Supply n) () before of
+      Just result => case yieldedState result of
+        St w c (SupplyLoading source False True) => Just (St w c (SupplyActive source False))
+        _ => Nothing
+      Nothing => Nothing
+  else Nothing
+stepRule (Leave Consumer) (St w (ClientActive n x) p) = if sourceIsPresent n (activeSource p)
+  then Nothing else Just (St w (ClientLeaving n (Just x)) p)
+stepRule (Leave (Supply n)) (St w c (SupplyActive who True)) = if sameSupplier n who
+  then Just (St w c (SupplyLeaving who True True)) else Nothing
+stepRule (Unload Consumer) (St w (ClientLeaving _ row) p) = Just (St w (ClientIdle row) p)
+stepRule (Unload (Supply n)) (St w c (SupplyLeaving who r row)) =
+  if sameSupplier n who && not (sourceIsPresent who (committedSource c))
+    then Just (St w c (SupplyIdle who r row)) else Nothing
+stepRule _ _ = Nothing
+
+public export
+data Execution : (start : State) -> List Rule -> (end : State) -> Type where
+  End : {0 end : State} -> (0 wf : wellFormed end = True) -> Execution end [] end
+  Takes : {0 start, middle, end : State} -> {0 label : Rule} -> {0 rest : List Rule} ->
+    (0 wf : wellFormed start = True) -> (0 enabled : stepRule label start = Just middle) ->
+    Execution middle rest end -> Execution start (label :: rest) end
+
+public export
+run : List Rule -> State -> Maybe State
+run [] s = if wellFormed s then Just s else Nothing
+run (r :: rest) s = if wellFormed s then
+  case stepRule r s of
+    Nothing => Nothing
+    Just middle => run rest middle
+  else Nothing
+
+0 reify : (rs : List Rule) -> (s, end : State) -> run rs s = Just end -> Execution s rs end
+reify [] s end ok with (wellFormed s) proof wf
+  reify [] s s Refl | True = End wf
+  reify [] s end Refl | False impossible
+reify (r :: rest) s end ok with (wellFormed s) proof wf
+  reify (r :: rest) s end Refl | False impossible
+  reify (r :: rest) s end ok | True with (stepRule r s) proof took
+    reify (r :: rest) s end Refl | True | Nothing impossible
+    reify (r :: rest) s end ok | True | Just middle = Takes wf took (reify rest middle end ok)
+
+public export
+orchestration : List Rule -> List Rule
+orchestration [] = []
+orchestration (r@(Insert _) :: rest) = r :: orchestration rest
+orchestration (r@(Retire _) :: rest) = r :: orchestration rest
+orchestration (r@(Remove _) :: rest) = r :: orchestration rest
+orchestration (_ :: rest) = orchestration rest
+
+births : List Rule -> List Owner
+births [] = []
+births (Insert n :: rest) = n :: births rest
+births (_ :: rest) = births rest
+
+-- The only possible precedence edges go from a service supplier's
+-- provision to the consumer's declaration. No parent creates an edge.
+public export
+data DependencyEdge : Owner -> Owner -> Type where
+  ServiceEdge : {0 provider : Supplier} -> DependencyEdge (Supply provider) Consumer
+
+public export
+data DependencyPath : Owner -> Owner -> Type where
+  One : {0 a, b : Owner} -> DependencyEdge a b -> DependencyPath a b
+  More : {0 a, b, c : Owner} -> DependencyEdge a b -> DependencyPath b c -> DependencyPath a c
+
+0 fromConsumer : {0 n : Owner} -> DependencyPath Consumer n -> Void
+fromConsumer (One ServiceEdge) impossible
+fromConsumer (More ServiceEdge _) impossible
+
+0 acyclic : (n : Owner) -> DependencyPath n n -> Void
+acyclic Consumer loop = fromConsumer loop
+acyclic (Supply s) (One ServiceEdge) impossible
+acyclic (Supply s) (More ServiceEdge rest) = fromConsumer rest
+
+clientPresent : ClientFiber -> Bool
+clientPresent NoClient = False
+clientPresent _ = True
+
+supportedSupplier : Supplier -> SupplyFiber -> Bool
+supportedSupplier n NoSupply = False
+supportedSupplier n (SupplyIdle m r _) = sameSupplier n m && not r
+supportedSupplier n (SupplyLoading m r _) = sameSupplier n m && not r
+supportedSupplier n (SupplyActive m r) = sameSupplier n m && not r
+supportedSupplier n (SupplyLeaving m r _) = sameSupplier n m && not r
+
+public export
+supportAt : State -> Owner -> Bool
+supportAt (St _ c p) Consumer = clientPresent c && (supportedSupplier Old p || supportedSupplier New p)
+supportAt (St _ _ p) (Supply n) = supportedSupplier n p
+
+public export
+0 provisionTotal : (s : State) ->
+  ((view : Supplier) -> (x : Bool) -> client s = ClientActive view x -> rowAt s Consumer = [(Result, x)],
+   (name : Supplier) -> (r : Bool) -> supplier s = SupplyActive name r -> rowAt s (Supply name) = [(Service, False)])
+provisionTotal (St () c p) = (\view, x, active => rewrite active in Refl, supplyTotal p)
+  where
+    0 supplyTotal : (p : SupplyFiber) -> (n : Supplier) -> (r : Bool) -> p = SupplyActive n r ->
+      rowAt (St () c p) (Supply n) = [(Service, False)]
+    supplyTotal .(SupplyActive Old r) Old r Refl = Refl
+    supplyTotal .(SupplyActive New r) New r Refl = Refl
+
+public export
+withFirstEpisode : List Rule
+withFirstEpisode = [Insert Consumer, Insert (Supply Old), Begin (Supply Old), Finish (Supply Old),
+  Begin Consumer, Finish Consumer, Retire Old, Leave (Supply Old), Leave Consumer,
+  Unload Consumer, Unload (Supply Old), Remove Old, Insert (Supply New),
+  Begin (Supply New), Finish (Supply New), Begin Consumer, Finish Consumer]
+
+public export
+withoutFirstEpisode : List Rule
+withoutFirstEpisode = [Insert Consumer, Insert (Supply Old), Retire Old, Remove Old, Insert (Supply New),
+  Begin (Supply New), Finish (Supply New), Begin Consumer, Finish Consumer]
+
+public export
+withEnd, withoutEnd : State
+withEnd = St () (ClientActive New True) (SupplyActive New False)
+withoutEnd = St () (ClientActive New False) (SupplyActive New False)
+
+export
+0 firstExecution : Execution initial withFirstEpisode withEnd
+firstExecution = reify withFirstEpisode initial withEnd Refl
+
+export
+0 secondExecution : Execution initial withoutFirstEpisode withoutEnd
+secondExecution = reify withoutFirstEpisode initial withoutEnd Refl
+
+public export
+TraceBirth : List Rule -> Owner -> Unit -> Type
+TraceBirth rs n () = Elem n (births rs)
+
+public export
+ApproxBy : (Owner -> Owner) -> State -> State -> Type
+ApproxBy move left right =
+  (ambient left = ambient right, (n : Owner) -> rowAt left n = rowAt right (move n))
+
+0 noApprox : (move : Owner -> Owner) -> ApproxBy move withEnd withoutEnd -> Void
+noApprox move (_, tables) = distinguish (move Consumer) (tables Consumer)
+  where
+    0 distinguish : (target : Owner) -> [(Result, True)] = rowAt withoutEnd target -> Void
+    distinguish Consumer Refl impossible
+    distinguish (Supply Old) Refl impossible
+    distinguish (Supply New) Refl impossible
+
+public export
+record PrintedPremises (rs : List Rule) (end : State) where
+  constructor MeetsPrintedPremises
+  0 reached : Execution initial rs end
+  0 quietEnd : quiescent end = True
+  0 noPrecedenceCycle : (n : Owner) -> DependencyPath n n -> Void
+  0 totalProvision : (s : State) ->
+    ((view : Supplier) -> (x : Bool) -> client s = ClientActive view x -> rowAt s Consumer = [(Result, x)],
+     (name : Supplier) -> (r : Bool) -> supplier s = SupplyActive name r -> rowAt s (Supply name) = [(Service, False)])
+  0 supportExactly : (supportAt end Consumer = True, supportAt end (Supply New) = True, supportAt end (Supply Old) = False)
+  0 literalBirths : births rs = [Consumer, Supply Old, Supply New]
+  0 independent : PrintedPairwise Owner State Unit FixtureComponent stateEquivalence EqEquivalence (TraceBirth rs) iteration
+
+public export
+record UnitTableRefutation where
+  constructor ExposeDifference
+  0 firstRun : PrintedPremises withFirstEpisode withEnd
+  0 secondRun : PrintedPremises withoutFirstEpisode withoutEnd
+  0 sameInputs : orchestration withFirstEpisode = orchestration withoutFirstEpisode
+  0 equalObservations : Simeq withEnd withoutEnd
+  0 noExactTables : (move : NameBijection Owner) -> Not (ApproxBy (renameForward move) withEnd withoutEnd)
+
+export
+0 def60UnitTheoremCounterexample : UnitTableRefutation
+def60UnitTheoremCounterexample = ExposeDifference
+  (MeetsPrintedPremises firstExecution Refl acyclic provisionTotal (Refl, Refl, Refl) Refl pairwise)
+  (MeetsPrintedPremises secondExecution Refl acyclic provisionTotal (Refl, Refl, Refl) Refl pairwise)
+  Refl (Refl, Refl) (\move => noApprox (renameForward move))
+
+||| The exact-effects consequence of printed Theorem 73(2) on this
+||| Unit carrier (forget its additional observational conclusion).
+public export
+0 PrintedUnitPart2Exact : Type
+PrintedUnitPart2Exact = {leftWord, rightWord : List Rule} -> {left, right : State} ->
+  PrintedPremises leftWord left -> PrintedPremises rightWord right ->
+  orchestration leftWord = orchestration rightWord ->
+  (chi : NameBijection Owner ** ApproxBy (renameForward chi) left right)
+
+export
+0 refutePrintedUnitPart2 : PrintedUnitPart2Exact -> Void
+refutePrintedUnitPart2 theorem =
+  let counter = def60UnitTheoremCounterexample in
+  case theorem (firstRun counter) (secondRun counter) (sameInputs counter) of
+    (chi ** exact) => noExactTables counter chi exact
+
+-- Neither native exact recovery nor an exact local witness with the
+-- observed identity inverse can interpret this first consumer iteration.
+export
+0 firstFinishNotExactlyRecovered :
+  Not (rowAt (forward Consumer (St () (ClientLoading Old Nothing) (SupplyActive Old False))) Consumer =
+    rowAt (St () (ClientLoading Old Nothing) (SupplyActive Old False)) Consumer)
+firstFinishNotExactlyRecovered Refl impossible
