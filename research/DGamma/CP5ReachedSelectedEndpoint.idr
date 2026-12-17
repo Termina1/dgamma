@@ -95,3 +95,43 @@ reachedSelectionPresentResult {name} {key} {world} {error} {value} {ne} {ke} {en
         compare (Unloading u v e) _ seenL _ = void (absurd (quietFiberFromState ne ke endL (seedSettled frame) actor (MkFiber c p bL tL (Unloading u v e)) seenL))
         compare _ (Reloading rest u v) _ seenR = void (absurd (quietFiberFromState ne ke endR (candidateSettled frame) actor (MkFiber c p bR tR (Reloading rest u v)) seenR))
         compare _ (Unloading u v e) _ seenR = void (absurd (quietFiberFromState ne ke endR (candidateSettled frame) actor (MkFiber c p bR tR (Unloading u v e)) seenR))
+
+||| Native exact effects and full literal controls of the checked seed and
+||| candidate. Ambient silence on the candidate is derived, not required.
+export
+0 reachedSelectionEquivalent :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  TraceNoAmbientWrites left -> SystemEquivalent name key world error value ne ke endL endR
+reachedSelectionEquivalent {name} {key} {world} {error} {value} {ne} {ke} {endL} {endR} {left} {right} frame silent =
+  MkSystemEquivalent
+    (MkEffectStateRelated (trans (reachedSegmentAmbient left (\_, seen => seen) silent)
+      (sym (reachedSegmentAmbient right (\_, seen => seen) silentR))) (\actor => snd (observe actor)))
+    (MkControlEquivalent (\actor => fst (observe actor)))
+  where
+    0 silentR : TraceNoAmbientWrites right
+    silentR = reachedSelectionSilence frame silent
+
+    0 observation : name -> Type
+    observation actor = (FiberControlMaybeRelated (lookupFiber {world} {error} {value} @{ne} actor (registry endL))
+      (lookupFiber {world} {error} {value} @{ne} actor (registry endR)),
+      bindings (effectTables (projectEffectState @{ne} endL) actor) = bindings (effectTables (projectEffectState @{ne} endR) actor))
+
+    0 observe : (actor : name) -> observation actor
+    observe actor = atSeed (lookupFiber @{ne} actor (registry endL)) Refl
+      where
+        0 atAbsent : lookupFiber {world} {error} {value} @{ne} actor (registry endL) = Nothing ->
+          (peer : Maybe (Fiber name key value world error)) -> lookupFiber @{ne} actor (registry endR) = peer -> observation actor
+        atAbsent missing Nothing also = rewrite missing in rewrite also in (NoControlFibers, Refl)
+        atAbsent missing (Just peer) found = case reachedSelectionPresentForward (reverseSelectionFrame frame) actor peer found of
+          (_ ** restored) => void (nothingIsNotJust (trans (sym missing) restored))
+
+        0 atSeed : (seen : Maybe (Fiber name key value world error)) -> lookupFiber @{ne} actor (registry endL) = seen -> observation actor
+        atSeed Nothing missing = atAbsent missing (lookupFiber @{ne} actor (registry endR)) Refl
+        atSeed (Just cell) found = case reachedSelectionPresentForward frame actor cell found of
+          (peer ** peerFound) => case reachedSelectionPresentResult frame silent silentR actor cell peer found peerFound of
+            (controls, rows) => (replace {p = \l => FiberControlMaybeRelated l (lookupFiber @{ne} actor (registry endR))} (sym found)
+              (replace {p = FiberControlMaybeRelated (Just cell)} (sym peerFound) (SomeControlFibers controls)), rows)
