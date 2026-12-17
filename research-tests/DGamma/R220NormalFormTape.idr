@@ -313,3 +313,22 @@ export
   [OInsertTag, OInsertTag, OInsertTag, ORetireTag, ORemoveTag, OInsertTag, ORetireTag, ORemoveTag,
    LBeginTag, OInsertTag, ORetireTag, ORemoveTag, LFinishTag, LBeginTag, OInsertTag, ORetireTag, ORemoveTag, LFinishTag]
 licensedPairLabelReadback = Refl
+
+||| Read the slots at their literal R214 source positions, before any
+||| guard-ranking or movement of the two transient root reservations.
+public export
+pairABSeedIDs : List Nat
+pairABSeedIDs = [0,1,14,13,10,15,11,2,3,4,16,12,8,17,9,5,6,7]
+
+export
+0 licensedABSeedWord : CanonicalWord pairNames pairKeys (map pairLabel pairABSeedIDs) pairAB
+licensedABSeedWord = planCanonical r213PairPlan
+
+export
+0 licensedABSeedTags : (entries : WordCatalogEntries r174ProvisionProtocol (map pairLabel pairABSeedIDs)) ->
+  ZeroTagEntries (map pairLabel pairABSeedIDs) entries -> WordTagsApproved r174ProvisionProtocol licensedABSeedWord entries
+licensedABSeedTags entries approved = exactTags r213PairPlan entries (assembleApprovals r213PairPlan Refl entries approved)
+
+export
+0 licensedABSeedSafe : cursorWordSafe licensedABSeedWord = True
+licensedABSeedSafe = Refl

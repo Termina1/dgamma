@@ -2490,6 +2490,7 @@ fiberControlMaybeThenRenamedSpike renaming (SomeControlFibers control)
   (RenamedPresent renamed) =
     RenamedPresent (fiberControlThenRenamedSpike renaming control renamed)
 
+export
 0 fiberRenamedMaybeThenControlSpike :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   {first, middle, finalFiber : Maybe (Fiber name key value world error)} ->
