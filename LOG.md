@@ -378,3 +378,4 @@ PROVED reachedSelectionEquivalent: complete SystemEquivalent on actual ID-paired
 PROVED reachedNormalizeLicensedSeed (A′ selected half): normalizeReachedLicensedSeed produces the actual guard/licence-checked minimum, its bilateral physical IDs and its full ordered effects/controls agreement with the checked ambient-silent closing-free seed. Ready for lane-4 projection + exactBilateralThroughSeed; no Def.19 or native TraceIndependent.
 PROVED pairABSeedIDs and licensedABSeedWord: source R214 itself is the authenticated noncanonical seed at its eighteen actual roster slots, not the precomputed normal tape.
 PROVED licensedABSeedTags: both actual R214 child cuts use their annotated literal tag zero; seed approval is independent of precomputed selection.
+PROVED licensedABSeedSafe: the literal R214 source is cursor safe and closing-free.

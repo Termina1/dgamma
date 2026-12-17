@@ -328,3 +328,7 @@ export
 0 licensedABSeedTags : (entries : WordCatalogEntries r174ProvisionProtocol (map pairLabel pairABSeedIDs)) ->
   ZeroTagEntries (map pairLabel pairABSeedIDs) entries -> WordTagsApproved r174ProvisionProtocol licensedABSeedWord entries
 licensedABSeedTags entries approved = exactTags r213PairPlan entries (assembleApprovals r213PairPlan Refl entries approved)
+
+export
+0 licensedABSeedSafe : cursorWordSafe licensedABSeedWord = True
+licensedABSeedSafe = Refl
