@@ -343,12 +343,13 @@ This was a chain of translation mistakes, not five independent paper errata.
   `RegistrationCorrespondenceByGeneration`, and `CurrentEndpointRenaming`.
   The structural Lemma-56 match is supplied rather than derived from bare
   same-input traces.
-- **Status.** The tree cannot be derived from external commands first, even
-  when every licensed registration is taken: retiring a generated registrar
-  can prevent a grandchild birth. The checked counterexample is
-  [`registrationTreesCorrespondRefuted`](research/DGamma/CP5Theorem73BareCounterexample.idr).
-  A derivation from the paper’s full same-orchestration hypothesis would need
-  to use agreement of generated commands while building the match.
+- **Status.** Even `SameOrchestrationWordUnder χ`, equality of the entire
+  chronological input word under one raw-name bijection, does not imply the
+  match. [`fullWordInputDerivationRefuted`](research/DGamma/CP5Theorem73FaithfulBareCounterexample.idr)
+  checks two faithful runs that retire the same raw name but have drawn it for
+  different birth positions. The birth map must swap those names; the word
+  requires the retired name to be fixed. The repaired premise requires the
+  commands to pair under the birth map itself.
 
 #### A good adversarial process must also reject bad counterexamples
 
@@ -477,13 +478,18 @@ commit, not a substitute for rerunning the compiler.
   executable examples and many non-vacuity/countermodel traces, but not one
   compact end-to-end schedule inhabiting every repaired premise of every major
   theorem simultaneously.
-- **The structural Lemma 56 match remains an explicit premise.** The repaired
-  theorems take `SameOrchestrationModuloGenerated` (external commands, root and
-  generated birth correspondence, and endpoint renaming) plus order-free
-  generated controls paired under the birth map. `registrationTreesCorrespondRefuted`
-  shows external commands and mandatory registration alone do not determine the
-  surviving tree. A joint derivation under the paper’s full input agreement
-  remains open; see [the reading of “the same orchestration steps”](PAPER-FINDINGS.md#what-the-mechanization-proves).
+- **Birth-compatible input agreement is an explicit premise, not a
+  consequence of word equality.** The repaired Theorem 73 takes
+  `SameOrchestrationModuloGenerated` (external commands, root and generated
+  birth correspondence, and endpoint renaming) plus order-free generated
+  controls paired under the birth map. Checked counterexamples reject deriving
+  it without faithful registration (`bareInputDerivationRefuted`), comparing
+  generated commands by raw name (`faithfulBareInputDerivationRefuted`), and
+  matching trees before accounting for generated controls
+  (`registrationTreesCorrespondRefuted`). Even faithful runs with the same
+  full chronological input word under a single raw-name bijection can end
+  differently (`fullWordInputDerivationRefuted`); the word's map need not
+  match their births. See [the paper finding](PAPER-FINDINGS.md#what-the-mechanization-proves).
 
 ## Project layout
 
