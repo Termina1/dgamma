@@ -21,6 +21,7 @@ import Decidable.Equality
 
 ||| Provider selection is determined by the matched Active support and
 ||| actual provision-totality, before comparing any table payloads.
+export
 0 reachedProviderTransfer :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) -> (image : name -> name) ->
