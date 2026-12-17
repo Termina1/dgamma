@@ -10,6 +10,7 @@ import DGamma.CP5CanonicalCursor
 import DGamma.CP5CanonicalGuardLinearization
 import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5CanonicalRootProjection
+import DGamma.CP5GuardLegalPhysical
 import DGamma.Metatheory
 import DGamma.Core
 import DGamma.Unified
@@ -306,3 +307,9 @@ licensedPairPlanRoots = Refl
 export
 0 licensedPairPrefixAudit : prefixAudit pairRank pairLabel pairNormalDomain pairNormalIDs licensedPairPlanWord = True
 licensedPairPrefixAudit = Refl
+
+export
+0 licensedPairLabelReadback : physicalActionTags (licensedTrace licensedPairNormalPlan) = zip pairNormalActions
+  [OInsertTag, OInsertTag, OInsertTag, ORetireTag, ORemoveTag, OInsertTag, ORetireTag, ORemoveTag,
+   LBeginTag, OInsertTag, ORetireTag, ORemoveTag, LFinishTag, LBeginTag, OInsertTag, ORetireTag, ORemoveTag, LFinishTag]
+licensedPairLabelReadback = Refl

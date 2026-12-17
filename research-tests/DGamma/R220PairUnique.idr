@@ -4,6 +4,7 @@ import DGamma.Calculus
 import DGamma.CalculusChecks
 import DGamma.Coeffects
 import DGamma.CP3
+import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5L3R10ConsumeSiteLaw
 import DGamma.CP5L3R10WordSite
 import DGamma.CP5L3R10WordSiteLaws
@@ -16,6 +17,7 @@ import DGamma.R213ProvisionSource
 import DGamma.R213TwoProvisionPlan
 import DGamma.R220BATrajectory
 import DGamma.R220OrderFreeInputs
+import DGamma.R220NormalFormTape
 import DGamma.Section3Example
 import Data.Maybe
 import Decidable.Equality
@@ -23,13 +25,18 @@ import Decidable.Equality
 %default total
 %unbound_implicits off
 
+0 insertionLabel : PairAction -> Maybe Nat
+insertionLabel (OInsert n _ _) = Just n
+insertionLabel _ = Nothing
+
 0 insertionWord : {0 first, end : PairState} -> Transitions first end -> List (Maybe Nat)
 insertionWord NoTransitions = []
-insertionWord (MoreTransitions (Fired _ _ action _ _) rest) = label action :: insertionWord rest
-  where
-    0 label : PairAction -> Maybe Nat
-    label (OInsert n _ _) = Just n
-    label _ = Nothing
+insertionWord (MoreTransitions (Fired _ _ action _ _) rest) = insertionLabel action :: insertionWord rest
+
+0 insertionWordOfCanonical : {0 first, end : PairState} -> {0 tape : Transitions first end} -> {0 actions : List PairAction} ->
+  CanonicalWord pairNames pairKeys actions tape -> insertionWord tape = map insertionLabel actions
+insertionWordOfCanonical WordEnd = Refl
+insertionWordOfCanonical (WordStep action _ _ _ tail) = cong (insertionLabel action ::) (insertionWordOfCanonical tail)
 
 0 insertionWordSite : {0 first, end : PairState} -> (tape : Transitions first end) ->
   (slot, actor : Nat) -> rawInsertionNameAt Nat ToyKey ToyRuntime String ToyValue slot tape = Just actor ->
@@ -104,3 +111,22 @@ pairUniqueAB = pairUniqueBySites pairAB birthSlotAB (birthWordLaws False)
 export
 0 pairUniqueBA : UniqueRawNameInsertions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys pairBA
 pairUniqueBA = pairUniqueBySites pairBA birthSlotBA (birthWordLaws True)
+
+0 birthSlotNormal : Nat -> Maybe Nat
+birthSlotNormal 4 = Just 0
+birthSlotNormal 0 = Just 1
+birthSlotNormal 6 = Just 2
+birthSlotNormal 2 = Just 5
+birthSlotNormal 5 = Just 9
+birthSlotNormal 1 = Just 14
+birthSlotNormal _ = Nothing
+
+export
+0 pairUniqueNormal : UniqueRawNameInsertions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys
+  (licensedTrace licensedPairNormalPlan)
+pairUniqueNormal = pairUniqueBySites (licensedTrace licensedPairNormalPlan) birthSlotNormal
+  (replace {p = L3R10WordSiteLaws (birthLaw birthSlotNormal) 0} (sym (insertionWordOfCanonical licensedPairPlanWord))
+  (L3R10WordLawsNext Refl $ L3R10WordLawsNext Refl $ L3R10WordLawsNext Refl $
+   L3R10WordLawsNext () $ L3R10WordLawsNext () $ L3R10WordLawsNext Refl $ L3R10WordLawsNext () $ L3R10WordLawsNext () $
+   L3R10WordLawsNext () $ L3R10WordLawsNext Refl $ L3R10WordLawsNext () $ L3R10WordLawsNext () $ L3R10WordLawsNext () $
+   L3R10WordLawsNext () $ L3R10WordLawsNext Refl $ L3R10WordLawsNext () $ L3R10WordLawsNext () $ L3R10WordLawsNext () L3R10WordLawsEnd))

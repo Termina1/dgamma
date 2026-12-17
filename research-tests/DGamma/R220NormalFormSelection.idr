@@ -192,3 +192,9 @@ licensedPairCommonSelectionIDs = fst (snd pairClosedChoice)
 export
 0 licensedPairCommonSelectionTape : checkedCommonExecution licensedPairCommonSelection = pairExplicitExecution
 licensedPairCommonSelectionTape = snd (snd pairClosedChoice)
+
+export
+0 pairApprovedNormalWord : WordTagsApproved r174ProvisionProtocol licensedPairPlanWord
+  (readWordCatalog {protocol = r174ProvisionProtocol} pairLabel pairConcretePermit pairNormalIDs)
+pairApprovedNormalWord = licensedPairPlanTags _
+  ((), ((), ((), ((), ((), ((), ((), ((), ((), (Here, ((), ((), ((), ((), (Here, ((), ((), ((), ()))))))))))))))))))

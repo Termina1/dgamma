@@ -283,3 +283,33 @@ exactSingletons {frame} tick left right distinct aStep bStep =
       snd (singletonEff tick right bStep (runTransformation f s)) x = snd (singletonEff tick right bStep s) x
     stableRight f s x = rewrite sym (wordRuns tick left aStep f s) in
       exactOwnedYield tick right left (separateSym left right distinct) (Here {xs = []}) (wordFor tick left aStep f) s x
+
+||| A paper generator is the forward half of the literal owned callback.
+public export
+0 runOwnedForward : (tick : world -> world) -> (slot : Slot row rows) ->
+  {0 program : List (OwnedIteration row)} -> (stage : OwnedIteration row) -> (at : Elem stage program) ->
+  (s : FullGamma world frame rows) ->
+  runOwned tick (OwnedForward {slot} {stage} at) s = fst (singletonEff tick slot stage s)
+runOwnedForward tick slot {program} stage at s = Refl
+
+||| Yield origin and application input remain independent in Def. 17.
+public export
+0 runOwnedInverse : (tick : world -> world) -> (slot : Slot row rows) ->
+  {0 program : List (OwnedIteration row)} -> (stage : OwnedIteration row) -> (at : Elem stage program) ->
+  (origin, s : FullGamma world frame rows) ->
+  runOwned tick (OwnedInverse {slot} {stage} at origin) s = snd (singletonEff tick slot stage origin) s
+runOwnedInverse tick slot {program} stage at origin s = Refl
+
+||| The local identity is an actual paper generator (with its actual
+||| registration tag). Both halves are identities on the entire Γ.
+public export
+0 singletonIdleForward : (tick : world -> world) -> (slot : Slot row rows) -> (tag : Maybe Nat) ->
+  (s : FullGamma world frame rows) ->
+  fst (singletonEff tick slot (OwnedStep tag Z Z Prelude.id (\_ => Prelude.id)) s) = s
+singletonIdleForward tick slot tag (FullState w rs frame) = cong (\out => FullState w out frame) (editIdentity slot rs)
+
+public export
+0 singletonIdleInverse : (tick : world -> world) -> (slot : Slot row rows) -> (tag : Maybe Nat) ->
+  (origin, s : FullGamma world frame rows) ->
+  snd (singletonEff tick slot (OwnedStep tag Z Z Prelude.id (\_ => Prelude.id)) origin) s = s
+singletonIdleInverse tick slot tag origin (FullState w rs frame) = cong (\out => FullState w out frame) (editIdentity slot rs)
