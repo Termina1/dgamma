@@ -123,10 +123,18 @@ Both results in `DGamma.CP5Theorem73` concern two finite native traces. Neither 
 
 ## Positive results with the paper's independence
 
-Both definitions are **inhabited on the two original 18-edge R214/R220 traces**. This is a result about the hypotheses. Neither definition implies the native replay hypothesis `TraceIndependent`, so the two general theorems above still use their original proofs of independence.
+Both definitions are **inhabited on the two original 18-edge R214/R220 traces**. Neither implies the native replay hypothesis `TraceIndependent`. The new confluence proofs below bypass it, retaining the native requirement of exact local undo. This requirement matters: the printed Def. 51 alone admits the counterexamples below.
 
 - **Def. 60, as printed** (1865–1885). `DGamma.R220Def60Applications.licensedPairWithPrintedDef60` (`639e48703`) gives the two `PrintedPairwise` proofs, ambient preservation by every defined application of the actual tapes' generators (`TraceNoAmbientWrites`), and the independently proved canonical form and endpoint comparison. The ambient type is not `Unit`. The distinction between the tape and the whole family matters: the monoids of (54) include a dormant provider stage that *does* write ambient state (`DGamma.R220PrintedIterator.dormantProviderWritesAmbient`, `0cb6d1c5e`).
 - **Def. 19, exact on all of Γ** (598–606), **no ambient assumption**. `DGamma.R220Def19ExactNonVacuity.licensedPairExactDef19` (`e10283525`) checks every distinct pair of the six inserted owners on each tape. The total callback maps commute exactly on ambient state, owned rows and the remaining frame. The inverse laws hold in both directions at arbitrary origins and probes, including for unexecuted continuations. Registration requests have fixed tags; guarded insertion is a separate rule, not a callback.
+
+### Part (2) without native all-origin replay
+
+Both proofs keep the common origin, registration discipline, raw freshness, health, total provision and matched order-free A9 inputs above. They compare controls after certified Lemma 57 leaf pruning and the effect state on the original endpoints, using the same Lemma 56 map.
+
+**Def. 60 and no ambient writes.** `DGamma.CP5Theorem73Reached.theorem73ConfluenceOrderFreePrinted` (`8e4cd442e`) returns exact ambient agreement and per-key equivalence on each owned table, including presence of every key. Its stronger native lemma `theorem73ConfluenceOrderFreeSilent` proves exact ordered rows and does not need independence at all. On the actual cuts, foreign steps preserve the owner's row and no effect changes the ambient state. Exact local undo restores the row when an episode closes. The final activations then agree by induction on the ranks of the committed providers. `DGamma.R220ReachedPrintedConfluence.licensedPairReachedPrintedConfluence` (`f41775846`) checks the application to R214/R220.
+
+**Exact Def. 19, unrestricted ambient.** `DGamma.CP5Theorem73Exact.theorem73ConfluenceOrderFreeExact` (`3e7849600`) keeps exact ambient and ordered rows. This assumes a faithful common interpretation of the native operations as total paper maps: the initial state, reached cuts, single forward operations, local recovery and captured unload stacks read back correctly, foreign rows are framed, and matching cursors have compatible forward and inverse maps in the two name coordinates. The interpretation represents every local argument of a surviving Active accumulator. These are representation conditions, not claims that the endpoints coincide. Equation (18) lets the proof isolate and cancel each closed episode in the paper maps; (19) preserves the captured inverses at every argument needed to compare the surviving controls. No historical O-Insert is fired at a later cut. `DGamma.R220ExactConfluenceNonVacuity.licensedPairExactConfluence` (`27a23e8e9`) supplies those conditions on R214/R220.
 
 ### Why neither implication to native replay holds
 
