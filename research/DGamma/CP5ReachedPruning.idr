@@ -26,9 +26,8 @@ import DGamma.CP5L3R23NativeGenerationProjection
 import DGamma.CP5O20ChainCurrentDisappearanceSpike
 import DGamma.CP5O20DiscardedBirthOriginSpike
 import DGamma.CP5O20GlobalActivationHistorySpike
-import DGamma.CP5ReachedEmptyRows
 import DGamma.CP5ReachedEndpointEffects
-import DGamma.CP5ReachedEpisodeInputs
+import DGamma.CP5ReachedPruneInputs
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5RawClosingRankSpike
 import DGamma.CP5SupportedBirthCoverageSpike
@@ -70,7 +69,7 @@ namedMember {stamps = _ :: _} (There later) = case namedMember later of
 0 classifiedRetired : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {first, final : SystemState name key value world error} -> {trace : Transitions first final} ->
-  (physical : ReachedTapeData nameEq keyEq protocol trace) ->
+  (physical : ReachedPruneData nameEq keyEq protocol trace) ->
   (stamp : RegistrationGeneration name) ->
   DeletedGenerationClassification name key world error value nameEq trace stamp ->
   (cell : Fiber name key value world error) -> lookupFiber @{nameEq} (generationName stamp) (registry final) = Just cell ->
@@ -83,15 +82,15 @@ classifiedRetired {name} {key} {world} {error} {value} {nameEq} {keyEq} {protoco
     0 inspect : (flag : Bool) -> retired cell = flag -> retired cell = True
     inspect True isTrue = isTrue
     inspect False isFalse = void (nonretiredEndpointRejectsRetirement name key world error value nameEq keyEq trace
-      (reachedAligned physical) (reachedEmpty0 physical) (reachedFresh physical) (generationName stamp) cell found isFalse
+      (pruneAligned physical) (pruneEmpty0 physical) (pruneFresh physical) (generationName stamp) cell found isFalse
       (locatedClosingBirthHasRetirement name key world error value nameEq keyEq protocol trace
-        (reachedAligned physical) (reachedDiscipline physical) (generationName stamp) parent component
+        (pruneAligned physical) (pruneDiscipline physical) (generationName stamp) parent component
         (MkLocatedActionOccurrence before afterState earlier edge later action exact) closes))
 
 0 closedDormancy : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {first, final : SystemState name key value world error} -> {trace : Transitions first final} ->
-  ReachedTapeData nameEq keyEq protocol trace ->
+  ReachedPruneData nameEq keyEq protocol trace ->
   {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
   ReachedPruneScan nameEq trace index events ->
   (actor : name) -> Elem actor (closingNames index) -> (cell : Fiber name key value world error) ->
@@ -110,15 +109,14 @@ closedDormancy {name} {key} {world} {error} {value} {nameEq} {keyEq} {final} {tr
 
     0 make : retired cell = True -> DormantForPruning cell
     make retiredTrue =
-      let 0 stopped = quietInactive nameEq keyEq final (reachedQuiet physical) actor
-            (trans (sym (reachedSupportActive physical actor))
+      let 0 stopped = quietInactive nameEq keyEq final (pruneQuiet physical) actor
+            (trans (sym (pruneSupportActive physical actor))
               (DGamma.CP5L3R1InertEndpoint.l3r1WithdrawnFiberUnsupported name key world error value nameEq keyEq final actor cell found retiredTrue)) in
       dormant cell retiredTrue
-        (l3r1WithdrawnFiberCleanInactive nameEq final (reachedHealthy physical) actor cell found
+        (l3r1WithdrawnFiberCleanInactive nameEq final (pruneHealthy physical) actor cell found
           (trans (sym (installedAtFound nameEq actor final cell found)) stopped))
         (trans (sym (cong bindings (projectedActorTable nameEq actor final cell found)))
-          (reachedInactiveEntriesFromEmpty nameEq keyEq actor trace (reachedEmpty0 physical)
-            (reachedAligned physical) (reachedSilent physical) stopped))
+          (pruneEmptyInactive physical actor stopped))
 
 0 keptInstalled : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {actor : name} ->
@@ -135,7 +133,7 @@ namesInclude (There later) = There (namesInclude later)
 0 closedChildren : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {first, final : SystemState name key value world error} -> {trace : Transitions first final} ->
-  ReachedTapeData nameEq keyEq protocol trace ->
+  ReachedPruneData nameEq keyEq protocol trace ->
   {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
   ReachedPruneScan nameEq trace index events ->
   RegistryParentRanksIncrease protocol nameEq final ->
@@ -145,10 +143,10 @@ closedChildren {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol} 
     physical {index} {events} scan parents actor chosen child cell found links =
   case l3r23NativeGenerationProjection (reachedBirthScan scan) of
     (endSite ** stamps) => case currentDomainFromEmptyScan name key world error value nameEq keyEq trace endSite
-        (indexedLiveGenerations index) stamps (reachedAligned physical) (reachedEmpty0 physical) child cell found of
+        (indexedLiveGenerations index) stamps (pruneAligned physical) (pruneEmpty0 physical) child cell found of
       (stamp ** tracked) => case currentBirthAtPrefixMetadata name key world error value nameEq keyEq trace trace NoTransitions
-          (currentBirthTraceAppendEmpty name key world error value trace) (reachedAligned physical) (reachedEmpty0 physical)
-          (reachedFresh physical) child stamp (l3r23CurrentNativeBirth (reachedBirthScan scan) child stamp tracked) cell found of
+          (currentBirthTraceAppendEmpty name key world error value trace) (pruneAligned physical) (pruneEmpty0 physical)
+          (pruneFresh physical) child stamp (l3r23CurrentNativeBirth (reachedBirthScan scan) child stamp tracked) cell found of
         (birth ** _) => case l3r23ScanPhysicalBirth (reachedBirthScan scan) child actor (fiberComponent cell) (locatedActionOrdinal birth)
             (trans (rawClosingActionAtLocated name key world error value trace _ birth)
               (cong (Just . (\p => OInsert child p (fiberComponent cell))) links)) of
@@ -158,7 +156,7 @@ closedChildren {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol} 
             (closedDormancy physical scan actor chosen (parentFiber (parents actor child cell found links))
               (parentFound (parents actor child cell found links)))
             (replace {p = \n => installedAt @{nameEq} n final = True} parent
-              (keptInstalled (retainedPostBirthInstalled nameEq keyEq protocol (reachedAligned physical) (reachedDiscipline physical)
+              (keptInstalled (retainedPostBirthInstalled nameEq keyEq protocol (pruneAligned physical) (pruneDiscipline physical)
                 (l3r22LocateRetainedCut (reachedBirthScan scan) event inWord)))))
   where
     0 opposes : (row : Fiber name key value world error) ->
@@ -199,7 +197,7 @@ export
 0 reachedClosingPruning : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {first, final : SystemState name key value world error} -> {trace : Transitions first final} ->
-  ReachedTapeData nameEq keyEq protocol trace ->
+  ReachedPruneData nameEq keyEq protocol trace ->
   {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
   ReachedPruneScan nameEq trace index events ->
   PrunedRegistry name key world error value nameEq (closingNames index) (closingNames index) (registry final)
@@ -209,13 +207,13 @@ reachedClosingPruning {name} {key} {world} {error} {value} {nameEq} {keyEq} {pro
       (closingRankEdge nameEq protocol final ordered))
   where
     0 ordered : RegistryParentRanksIncrease protocol nameEq final
-    ordered = reachedRegistryParentRanksIncrease protocol nameEq keyEq (reachedEmptyWitness physical)
-      (registrationDisciplineProvenance protocol nameEq trace (reachedDiscipline physical))
+    ordered = reachedRegistryParentRanksIncrease protocol nameEq keyEq (pruneReachedFromEmpty physical)
+      (registrationDisciplineProvenance protocol nameEq trace (pruneDiscipline physical))
 
 0 closedWithdrawal : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {first, final : SystemState name key value world error} -> {trace : Transitions first final} ->
-  (physical : ReachedTapeData nameEq keyEq protocol trace) ->
+  (physical : ReachedPruneData nameEq keyEq protocol trace) ->
   {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
   ReachedPruneScan nameEq trace index events ->
   (pruning : PrunedRegistry name key world error value nameEq (closingNames index) (closingNames index) (registry final)) ->
@@ -258,7 +256,7 @@ public export
 0 reachedPruningEndpoint : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {first, final : SystemState name key value world error} -> {trace : Transitions first final} ->
-  (physical : ReachedTapeData nameEq keyEq protocol trace) ->
+  (physical : ReachedPruneData nameEq keyEq protocol trace) ->
   {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
   (scan : ReachedPruneScan nameEq trace index events) ->
   (pruning : PrunedRegistry name key world error value nameEq (closingNames index) (closingNames index) (registry final)) ->

@@ -12,6 +12,8 @@ import DGamma.CP5ReachedEndpointEffects
 import DGamma.CP5ReachedKeywiseEffects
 import DGamma.CP5ReachedPrintedPremises
 import DGamma.CP5ReachedEpisodeInputs
+import DGamma.CP5ReachedOrdinaryControls
+import DGamma.CP5ReachedPruneInputs
 import DGamma.CP5ReachedPrunedControls
 import DGamma.CP5ReachedPrunedFrame
 import DGamma.CP5ReachedPruning
@@ -42,20 +44,22 @@ ReachedConfluenceResult {name} {key} {world} {error} {value} {nameEq} {keyEq} {f
     L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
       (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR)))
 
-||| Native exact-recovery Thm. 73(2) with order-free A9. No replay is used:
-||| close/restoration is read at the actual Unload; classified generations
-||| license a leaf pruning; supported actors read actual committed rows
-||| below them in rank. The two endpoint observations share one map.
+||| Assemble the two paper observations using the actual leaf prunings.
+||| The exact effect and retained native cursor comparison are independent
+||| of how each family's iterator laws were proved.
 export
-0 theorem73ConfluenceOrderFreeSilent :
+0 reachedConfluenceWith :
   {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalL, finalR : SystemState name key value world error} ->
   {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
   (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
-  ReachedEpisodeInputs protocol inputs -> ReachedConfluenceResult inputs
-theorem73ConfluenceOrderFreeSilent {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
-    {finalL} {finalR} {left} {right} inputs cap =
+  ReachedPruneInputs protocol inputs ->
+  ReachedOrdinaryPair nameEq (currentNameBijection (endpointRenaming inputs)) finalL finalR ->
+  L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
+    (projectEffectState @{nameEq} finalL) (projectEffectState @{nameEq} finalR) -> ReachedConfluenceResult inputs
+reachedConfluenceWith {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
+    {finalL} {finalR} {left} {right} inputs cap ordinary exact =
   finish (l3r22ProjectPairedScan (generationTraceCorrespondence (generatedRegistrationTree inputs)))
   where
     0 compare :
@@ -70,15 +74,15 @@ theorem73ConfluenceOrderFreeSilent {name} {key} {world} {error} {value} {nameEq}
       (scanR : ReachedPruneScan nameEq right (rightFinalIndex (generatedRegistrationTree inputs)) eventsR) ->
       ReachedConfluenceResult inputs
     compare pruneL pruneR scanL scanR = (pruneL ** pruneR **
-      (MkSystemEquivalentByRenaming (cutAmbient (reachedOriginalEffects inputs cap))
+      (MkSystemEquivalentByRenaming (cutAmbient (exact))
         (\actor, keyAt => readLookup keyAt _ _
-          (trans (sym (tablesExact (endpointEffectsEquivalent (reachedPruningEndpoint (physicalLeft cap) scanL pruneL)) actor))
-            (trans (cutRows (reachedOriginalEffects inputs cap) actor)
-              (tablesExact (endpointEffectsEquivalent (reachedPruningEndpoint (physicalRight cap) scanR pruneR))
+          (trans (sym (tablesExact (endpointEffectsEquivalent (reachedPruningEndpoint (pruneSourceL cap) scanL pruneL)) actor))
+            (trans (cutRows (exact) actor)
+              (tablesExact (endpointEffectsEquivalent (reachedPruningEndpoint (pruneSourceR cap) scanR pruneR))
                 (renameForward (currentNameBijection (endpointRenaming inputs)) actor)))))
-        (reachedFrameControls inputs cap
-          (reachedPrunedFrame (physicalLeft cap) scanL pruneL) (reachedPrunedFrame (physicalRight cap) scanR pruneR)),
-        reachedOriginalEffects inputs cap))
+        (reachedFrameControls inputs cap ordinary
+          (reachedPrunedFrame (pruneSourceL cap) scanL pruneL) (reachedPrunedFrame (pruneSourceR cap) scanR pruneR)),
+        exact))
       where
         0 readLookup : (wanted : key) -> (a, b : CoeffectContext key value) -> bindings a = bindings b ->
           lookupBinding @{keyEq} wanted a = lookupBinding @{keyEq} wanted b
@@ -89,8 +93,8 @@ theorem73ConfluenceOrderFreeSilent {name} {key} {world} {error} {value} {nameEq}
       left (leftFinalIndex (generatedRegistrationTree inputs)) Z emptyRegistrationIndex right
       (rightFinalIndex (generatedRegistrationTree inputs)) [] [] -> ReachedConfluenceResult inputs
     finish scans =
-      compare (reachedClosingPruning (physicalLeft cap) (leftScan scans))
-        (reachedClosingPruning (physicalRight cap) (rightScan scans)) (leftScan scans) (rightScan scans)
+      compare (reachedClosingPruning (pruneSourceL cap) (leftScan scans))
+        (reachedClosingPruning (pruneSourceR cap) (rightScan scans)) (leftScan scans) (rightScan scans)
       where
         0 leftScan : (native : L3R22PairedNativeScan nameEq (generatedGenerationBijection inputs) Z emptyRegistrationIndex
           left (leftFinalIndex (generatedRegistrationTree inputs)) Z emptyRegistrationIndex right
@@ -109,6 +113,23 @@ theorem73ConfluenceOrderFreeSilent {name} {key} {world} {error} {value} {nameEq}
           (deletedClassificationForcesRightScannerDiscardSpike nameEq (generatedGenerationBijection inputs)
             (leftFinalIndex (generatedRegistrationTree inputs)) (rightFinalIndex (generatedRegistrationTree inputs))
             (generationTraceCorrespondence (generatedRegistrationTree inputs)))
+
+||| Native exact-recovery Thm. 73(2) with order-free A9. No replay is used:
+||| close/restoration is read at the actual Unload; classified generations
+||| license a leaf pruning; supported actors read actual committed rows
+||| below them in rank. The two endpoint observations share one map.
+export
+0 theorem73ConfluenceOrderFreeSilent :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, finalL, finalR : SystemState name key value world error} ->
+  {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) ->
+  ReachedEpisodeInputs protocol inputs -> ReachedConfluenceResult inputs
+theorem73ConfluenceOrderFreeSilent inputs cap =
+  reachedConfluenceWith inputs
+    (MkReachedPruneInputs (silentPruneData (physicalLeft cap)) (silentPruneData (physicalRight cap)) (physicalPaired cap))
+    (reachedOriginalOrdinaryFiber inputs cap) (reachedOriginalEffects inputs cap)
 
 public export
 0 ReachedPrintedConfluenceResult :

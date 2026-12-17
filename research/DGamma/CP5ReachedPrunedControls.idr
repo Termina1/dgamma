@@ -12,8 +12,7 @@ import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5GeneratedOrchestrationPaired
 import DGamma.CP5GeneratedRetirementTransportSpike
 import DGamma.CP5ReachedPrunedFrame
-import DGamma.CP5ReachedEpisodeInputs
-import DGamma.CP5ReachedOrdinaryControls
+import DGamma.CP5ReachedPruneInputs
 import DGamma.CP5NativeCanonicalDomain
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5ImmutableBirthMetadataSpike
@@ -91,8 +90,8 @@ reachedFrameCurrentRetained {name} {key} {world} {error} {value} nameEq keyEq pr
         (prunedFrameFinal frame) (prunedFrameEndpoint frame) actor cell present))) of
     MkForeignRelatedFiberFound origin found _ => case l3r23NativeGenerationProjection scan of
       (last ** indexed) => case currentDomainFromEmptyScan name key world error value nameEq keyEq trace last
-        (indexedLiveGenerations index) indexed (reachedAligned (prunedFramePhysical frame))
-        (reachedEmpty0 (prunedFramePhysical frame)) actor origin found of
+        (indexedLiveGenerations index) indexed (pruneAligned (prunedFramePhysical frame))
+        (pruneEmpty0 (prunedFramePhysical frame)) actor origin found of
         (stamp ** live) => (stamp ** (live, \member => absurd (trans (sym present)
           (replace {p = \owner => lookupFiber {name} {key} {value} {world} {error} @{nameEq} owner
             (registry (prunedFrameFinal frame)) = Nothing}
@@ -213,13 +212,13 @@ reachedFramePresentForward {name} {key} {world} {error} {value} {nameEq} {keyEq}
       Left packet => absurd (retained (replace {p = \generation => Elem generation (leftDeletedGenerations (generatedRegistrationTree inputs))}
         (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
       Right (other ** (mapped, otherLive)) =>
-        case l3r23CurrentNativeFiber (nativeLeft scans) (reachedAligned (prunedFramePhysical capitalL)) actor stamp live of
+        case l3r23CurrentNativeFiber (nativeLeft scans) (pruneAligned (prunedFramePhysical capitalL)) actor stamp live of
           (origin ** found) => case acceptedLeftEndpointMetadataBirth name key world error value nameEq keyEq left right
             (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
-            (reachedAligned (prunedFramePhysical capitalL)) (reachedEmpty0 (prunedFramePhysical capitalL))
+            (pruneAligned (prunedFramePhysical capitalL)) (pruneEmpty0 (prunedFramePhysical capitalL))
             uniqueL actor stamp live origin found of
             (birth ** exact) => case l3r23CurrentNativeFiber (nativeRight scans)
-              (reachedAligned (prunedFramePhysical capitalR))
+              (pruneAligned (prunedFramePhysical capitalR))
               (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive of
               (opposite ** oppositeFound) => finish stamp other retained mapped otherLive origin found birth exact opposite oppositeFound
   where
@@ -291,13 +290,13 @@ reachedFramePresentBackward {name} {key} {world} {error} {value} {nameEq} {keyEq
       Left packet => absurd (retained (replace {p = \generation => Elem generation (rightDeletedGenerations (generatedRegistrationTree inputs))}
         (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
       Right (other ** (mapped, otherLive)) =>
-        case l3r23CurrentNativeFiber (nativeRight scans) (reachedAligned (prunedFramePhysical capitalR)) actor stamp live of
+        case l3r23CurrentNativeFiber (nativeRight scans) (pruneAligned (prunedFramePhysical capitalR)) actor stamp live of
           (origin ** found) => case acceptedRightEndpointMetadataBirth name key world error value nameEq keyEq left right
             (generatedGenerationBijection inputs) (generatedRegistrationTree inputs)
-            (reachedAligned (prunedFramePhysical capitalR)) (reachedEmpty0 (prunedFramePhysical capitalR))
+            (pruneAligned (prunedFramePhysical capitalR)) (pruneEmpty0 (prunedFramePhysical capitalR))
             uniqueR actor stamp live origin found of
             (birth ** exact) => case l3r23CurrentNativeFiber (nativeLeft scans)
-              (reachedAligned (prunedFramePhysical capitalL))
+              (pruneAligned (prunedFramePhysical capitalL))
               (renameBackward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive of
               (opposite ** oppositeFound) => finish stamp other retained mapped otherLive origin found birth exact opposite oppositeFound
   where
@@ -353,7 +352,7 @@ reachedFramePresentBackward {name} {key} {world} {error} {value} {nameEq} {keyEq
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalL, finalR : SystemState name key value world error} ->
   {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
-  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> ReachedEpisodeInputs protocol inputs ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> ReachedPruneInputs protocol inputs ->
   (actorL, actorR : name) -> (stampL, stampR : RegistrationGeneration name) ->
   CurrentGenerationBirth name key world error value left actorL stampL ->
   CurrentGenerationBirth name key world error value right actorR stampR ->
@@ -369,20 +368,20 @@ reachedOriginalGeneratedRetirement {name} {key} {world} {error} {value} {nameEq}
   where
     0 toLeft : retired cellR = True -> LocatedActionOccurrence (ORetire actorL) left
     toLeft active = case generatedEndpointRetirementPacket name key world error value nameEq keyEq right
-      (reachedAligned (physicalRight cap)) (reachedEmpty0 (physicalRight cap)) (reachedFresh (physicalRight cap))
+      (pruneAligned (pruneSourceR cap)) (pruneEmpty0 (pruneSourceR cap)) (pruneFresh (pruneSourceR cap))
       actorR parentR cellR foundR ownsR (retiredEndpointHasRetirement name key world error value nameEq keyEq right
-        (reachedAligned (physicalRight cap)) (reachedEmpty0 (physicalRight cap)) actorR cellR foundR active) of
+        (pruneAligned (pruneSourceR cap)) (pruneEmpty0 (pruneSourceR cap)) actorR cellR foundR active) of
       (packet ** (actorExact, kind)) => generatedRetirementBackwardAtBirthsPaired name key world error value nameEq keyEq left right
-        (generatedGenerationBijection inputs) (physicalPaired cap) (reachedFresh (physicalRight cap))
+        (generatedGenerationBijection inputs) (pruneA9 cap) (pruneFresh (pruneSourceR cap))
         actorL actorR stampL stampR birthL birthR mapped packet actorExact kind
 
     0 toRight : retired cellL = True -> LocatedActionOccurrence (ORetire actorR) right
     toRight active = case generatedEndpointRetirementPacket name key world error value nameEq keyEq left
-      (reachedAligned (physicalLeft cap)) (reachedEmpty0 (physicalLeft cap)) (reachedFresh (physicalLeft cap))
+      (pruneAligned (pruneSourceL cap)) (pruneEmpty0 (pruneSourceL cap)) (pruneFresh (pruneSourceL cap))
       actorL parentL cellL foundL ownsL (retiredEndpointHasRetirement name key world error value nameEq keyEq left
-        (reachedAligned (physicalLeft cap)) (reachedEmpty0 (physicalLeft cap)) actorL cellL foundL active) of
+        (pruneAligned (pruneSourceL cap)) (pruneEmpty0 (pruneSourceL cap)) actorL cellL foundL active) of
       (packet ** (actorExact, kind)) => generatedRetirementForwardAtBirthsPaired name key world error value nameEq keyEq left right
-        (generatedGenerationBijection inputs) (physicalPaired cap) (reachedFresh (physicalLeft cap))
+        (generatedGenerationBijection inputs) (pruneA9 cap) (pruneFresh (pruneSourceL cap))
         actorL actorR stampL stampR birthL birthR
         (trans (cong (generationBackward (generatedGenerationBijection inputs)) (sym mapped))
           (generationLeftInverse (generatedGenerationBijection inputs) stampL)) packet actorExact kind
@@ -391,9 +390,9 @@ reachedOriginalGeneratedRetirement {name} {key} {world} {error} {value} {nameEq}
     compare False False a b = trans a (sym b)
     compare True True a b = trans a (sym b)
     compare False True a b = absurd (nonretiredEndpointRejectsRetirement name key world error value nameEq keyEq left
-      (reachedAligned (physicalLeft cap)) (reachedEmpty0 (physicalLeft cap)) (reachedFresh (physicalLeft cap)) actorL cellL foundL a (toLeft b))
+      (pruneAligned (pruneSourceL cap)) (pruneEmpty0 (pruneSourceL cap)) (pruneFresh (pruneSourceL cap)) actorL cellL foundL a (toLeft b))
     compare True False a b = absurd (nonretiredEndpointRejectsRetirement name key world error value nameEq keyEq right
-      (reachedAligned (physicalRight cap)) (reachedEmpty0 (physicalRight cap)) (reachedFresh (physicalRight cap)) actorR cellR foundR b (toRight a))
+      (pruneAligned (pruneSourceR cap)) (pruneEmpty0 (pruneSourceR cap)) (pruneFresh (pruneSourceR cap)) actorR cellR foundR b (toRight a))
 
 0 reachedRetainedEventName :
   {name, key, world, error : Type} -> {value : key -> Type} -> {nameEq : DecEq name} ->
@@ -412,7 +411,8 @@ reachedRetainedEventName (MkL3R22RetainedCut _ (MkRegistrationIndexState _ _ _ _
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalL, finalR : SystemState name key value world error} ->
   {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
-  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> ReachedEpisodeInputs protocol inputs ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> ReachedPruneInputs protocol inputs ->
+  ReachedOrdinaryPair nameEq (currentNameBijection (endpointRenaming inputs)) finalL finalR ->
   (scans : L3R22PairedNativeScan nameEq (generatedGenerationBijection inputs)
     Z emptyRegistrationIndex left (leftFinalIndex (generatedRegistrationTree inputs))
     Z emptyRegistrationIndex right (rightFinalIndex (generatedRegistrationTree inputs)) [] []) ->
@@ -430,7 +430,7 @@ reachedRetainedEventName (MkL3R22RetainedCut _ (MkRegistrationIndexState _ _ _ _
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
       (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
 reachedOriginalRetainedGenerated {name} {key} {world} {error} {value} {nameEq} {keyEq} {left} {right} {finalL} {finalR}
-    inputs cap scans actor parent component birth stampL stampR liveL liveR image exact retained =
+    inputs cap ordinary scans actor parent component birth stampL stampR liveL liveR image exact retained =
   case reachedRetainedEvent (nativeLeft scans) birth (\discarded => retained
       (replace {p = \stamp => Elem stamp (leftDeletedGenerations (generatedRegistrationTree inputs))} (sym exact) discarded)) of
     (eL ** (mL, nameL, _, _, atL)) => case matchForward (domains scans) eL (Right mL) of
@@ -478,7 +478,7 @@ reachedOriginalRetainedGenerated {name} {key} {world} {error} {value} {nameEq} {
             (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
               (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
         atLookups observedL observedR = rewrite observedL in rewrite observedR in RenamedPresent
-          (reachedOriginalOrdinaryFiber inputs cap actor cellL cellR observedL observedR (trans compL (trans programs (sym compR)))
+          (ordinary actor cellL cellR observedL observedR (trans compL (trans programs (sym compR)))
             (parents pL pR) (reachedOriginalGeneratedRetirement inputs cap actor
               (renameForward (currentNameBijection (endpointRenaming inputs)) actor) stampL stampR birthL birthR image
               cellL cellR observedL observedR (eventParent eL) (eventParent eR) pL pR))
@@ -497,13 +497,13 @@ reachedOriginalRetainedGenerated {name} {key} {world} {error} {value} {nameEq} {
                           (trans liveL (cong Just (sym atL))) in
       let 0 eventLiveR = trans (cong (\owner => lookupCurrentGeneration @{nameEq} owner (rightFinalGenerations (generatedRegistrationTree inputs))) nameR)
                           (trans liveR (cong Just (sym atR))) in
-      case l3r39FrameRetainedBirthParent (nativeLeft scans) (reachedAligned (physicalLeft cap))
+      case l3r39FrameRetainedBirthParent (nativeLeft scans) (pruneAligned (pruneSourceL cap))
           cutL eventLiveL (leftMatchedActivation matched) (leftActivationPresent matched) of
-        (cellL ** (foundL, compL, pL, _)) => case l3r39FrameRetainedBirthParent (nativeRight scans) (reachedAligned (physicalRight cap))
+        (cellL ** (foundL, compL, pL, _)) => case l3r39FrameRetainedBirthParent (nativeRight scans) (pruneAligned (pruneSourceR cap))
           cutR eventLiveR (rightMatchedActivation matched) (rightActivationPresent matched) of
           (cellR ** (foundR, compR, pR, _)) => finish eL eR nameL nameR
-            (fst (l3r39MatchedBirthParentCoordinates (endpointRenaming inputs) scans (reachedAligned (physicalLeft cap))
-              (reachedAligned (physicalRight cap)) eL eR mL mR matched eventLiveL eventLiveR))
+            (fst (l3r39MatchedBirthParentCoordinates (endpointRenaming inputs) scans (pruneAligned (pruneSourceL cap))
+              (pruneAligned (pruneSourceR cap)) eL eR mL mR matched eventLiveL eventLiveR))
             (matchedComponent matched) cellL cellR foundL foundR compL compR pL pR
 
 ||| For a name retained after deletion, the corresponding
@@ -514,7 +514,8 @@ reachedOriginalRetainedGenerated {name} {key} {world} {error} {value} {nameEq} {
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalL, finalR : SystemState name key value world error} ->
   {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
-  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> ReachedEpisodeInputs protocol inputs ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> ReachedPruneInputs protocol inputs ->
+  ReachedOrdinaryPair nameEq (currentNameBijection (endpointRenaming inputs)) finalL finalR ->
   (capitalL : ReachedPrunedFrame {protocol} {nameEq} {keyEq} left) ->
   (actor : name) -> (cell : Fiber name key value world error) ->
   lookupFiber @{nameEq} actor (registry (prunedFrameFinal capitalL)) = Just cell ->
@@ -523,16 +524,16 @@ reachedOriginalRetainedGenerated {name} {key} {world} {error} {value} {nameEq} {
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
       (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
 reachedFrameOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq} {keyEq} {protocol}
-    {left} {right} {finalL} {finalR} inputs cap capitalL actor cell present =
+    {left} {right} {finalL} {finalR} inputs cap ordinary capitalL actor cell present =
   case reachedFrameCurrentRetained nameEq keyEq protocol left (nativeLeft scans) capitalL actor cell present of
     (stamp ** (live, retained)) => case leftCurrentGenerationMapped (endpointRenaming inputs) actor stamp live of
       Left packet => absurd (retained (replace {p = \generation => Elem generation (leftDeletedGenerations (generatedRegistrationTree inputs))}
         (justInjective (trans (sym (vestigialGenerationCurrent packet)) live)) (vestigialBirthDiscarded packet)))
       Right (other ** (mapped, otherLive)) =>
-        case l3r23CurrentNativeFiber (nativeLeft scans) (reachedAligned (physicalLeft cap)) actor stamp live of
+        case l3r23CurrentNativeFiber (nativeLeft scans) (pruneAligned (pruneSourceL cap)) actor stamp live of
           (origin ** found) => case acceptedLeftEndpointMetadataBirth name key world error value nameEq keyEq left right
-            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs) (reachedAligned (physicalLeft cap))
-            (reachedEmpty0 (physicalLeft cap)) (reachedFresh (physicalLeft cap)) actor stamp live origin found of
+            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs) (pruneAligned (pruneSourceL cap))
+            (pruneEmpty0 (pruneSourceL cap)) (pruneFresh (pruneSourceL cap)) actor stamp live origin found of
             (birth ** exact) => compare stamp other live otherLive retained mapped origin found (fiberParent origin) Refl birth exact
   where
     0 scans : L3R22PairedNativeScan nameEq (generatedGenerationBijection inputs)
@@ -550,10 +551,10 @@ reachedFrameOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq
         (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
           (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
     rootControls origin opposite found atImage rootL rootR components =
-      rewrite found in rewrite atImage in RenamedPresent (reachedOriginalOrdinaryFiber inputs cap actor origin opposite found atImage components
+      rewrite found in rewrite atImage in RenamedPresent (ordinary actor origin opposite found atImage components
         (roots rootL rootR)
-        (l3r41RootRetirementFromExternal left right (sameExternalInputs inputs) (reachedEmpty0 (physicalLeft cap))
-          (reachedAligned (physicalLeft cap)) (reachedAligned (physicalRight cap)) (reachedFresh (physicalLeft cap)) (reachedFresh (physicalRight cap))
+        (l3r41RootRetirementFromExternal left right (sameExternalInputs inputs) (pruneEmpty0 (pruneSourceL cap))
+          (pruneAligned (pruneSourceL cap)) (pruneAligned (pruneSourceR cap)) (pruneFresh (pruneSourceL cap)) (pruneFresh (pruneSourceR cap))
           actor origin found rootL opposite
           (replace {p = \n => lookupFiber @{nameEq} n (registry finalR) = Just opposite}
             (leftLiveRootFixed (endpointRenaming inputs) actor origin found rootL) atImage) rootR))
@@ -576,13 +577,13 @@ reachedFrameOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq
         (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
           (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry finalR))
     compare stamp other live otherLive retained mapped origin found Root root birth exact =
-      case l3r23CurrentNativeFiber (nativeRight scans) (reachedAligned (physicalRight cap))
+      case l3r23CurrentNativeFiber (nativeRight scans) (pruneAligned (pruneSourceR cap))
           (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive of
         (opposite ** oppositeFound) => case acceptedRightEndpointMetadataBirth name key world error value nameEq keyEq left right
-            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs) (reachedAligned (physicalRight cap))
-            (reachedEmpty0 (physicalRight cap)) (reachedFresh (physicalRight cap))
+            (generatedGenerationBijection inputs) (generatedRegistrationTree inputs) (pruneAligned (pruneSourceR cap))
+            (pruneEmpty0 (pruneSourceR cap)) (pruneFresh (pruneSourceR cap))
             (renameForward (currentNameBijection (endpointRenaming inputs)) actor) other otherLive opposite oppositeFound of
-          (peerBirth ** _) => case uniqueRawBirthMetadata name key world error value nameEq keyEq right (reachedFresh (physicalRight cap))
+          (peerBirth ** _) => case uniqueRawBirthMetadata name key world error value nameEq keyEq right (pruneFresh (pruneSourceR cap))
               (renameForward (currentNameBijection (endpointRenaming inputs)) actor) Root (fiberParent opposite)
               (fiberComponent origin) (fiberComponent opposite)
               (replace {p = \n => LocatedActionOccurrence (OInsert n Root (fiberComponent origin)) right}
@@ -593,7 +594,7 @@ reachedFrameOriginalRetainedControl {name} {key} {world} {error} {value} {nameEq
             metadata => rootControls origin opposite found oppositeFound root (sym (cong fst metadata)) (cong snd metadata)
     compare stamp other live otherLive retained mapped origin found (ChildOf parent) _
         (MkLocatedActionOccurrence before afterState earlier edge later shape split) exact =
-      reachedOriginalRetainedGenerated inputs cap scans actor parent (fiberComponent origin)
+      reachedOriginalRetainedGenerated inputs cap ordinary scans actor parent (fiberComponent origin)
         (MkLocatedGeneratedRegistration before afterState earlier edge later shape split)
         stamp other live otherLive mapped exact retained
 
@@ -605,7 +606,8 @@ export
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {initial, finalL, finalR : SystemState name key value world error} ->
   {left : Transitions initial finalL} -> {right : Transitions initial finalR} ->
-  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> ReachedEpisodeInputs protocol inputs ->
+  (inputs : SameOrchestrationModuloGenerated nameEq keyEq left right) -> ReachedPruneInputs protocol inputs ->
+  ReachedOrdinaryPair nameEq (currentNameBijection (endpointRenaming inputs)) finalL finalR ->
   (capitalL : ReachedPrunedFrame {protocol} {nameEq} {keyEq} left) ->
   (capitalR : ReachedPrunedFrame {protocol} {nameEq} {keyEq} right) ->
   (actor : name) ->
@@ -614,7 +616,7 @@ export
     (lookupFiber {name} {key} {value} {world} {error} @{nameEq}
       (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (prunedFrameFinal capitalR)))
 reachedFrameControls {name} {key} {world} {error} {value} {nameEq} {keyEq} {finalL} {finalR}
-    inputs cap capitalL capitalR actor =
+    inputs cap ordinary capitalL capitalR actor =
   leftCase (lookupFiber @{nameEq} actor (registry (prunedFrameFinal capitalL))) Refl
   where
     0 result : Type
@@ -630,7 +632,7 @@ reachedFrameControls {name} {key} {world} {error} {value} {nameEq} {keyEq} {fina
         (registry (prunedFrameFinal capitalR)) = seen -> result
     rightCase absent Nothing alsoAbsent = rewrite absent in rewrite alsoAbsent in RenamedAbsent
     rightCase absent (Just peer) peerFound = case reachedFramePresentBackward inputs capitalL capitalR
-      (reachedFresh (physicalLeft cap)) (reachedFresh (physicalRight cap)) (renameForward (currentNameBijection (endpointRenaming inputs)) actor) peer peerFound of
+      (pruneFresh (pruneSourceL cap)) (pruneFresh (pruneSourceR cap)) (renameForward (currentNameBijection (endpointRenaming inputs)) actor) peer peerFound of
       (_ ** foundAtPreimage) => absurd (trans (sym absent) (trans (sym (cong (\owner => lookupFiber @{nameEq} owner
         (registry (prunedFrameFinal capitalL)))
         (renameLeftInverse (currentNameBijection (endpointRenaming inputs)) actor))) foundAtPreimage))
@@ -640,12 +642,12 @@ reachedFrameControls {name} {key} {world} {error} {value} {nameEq} {keyEq} {fina
     leftCase Nothing absent = rightCase absent (lookupFiber @{nameEq}
       (renameForward (currentNameBijection (endpointRenaming inputs)) actor) (registry (prunedFrameFinal capitalR))) Refl
     leftCase (Just cell) found = case reachedFramePresentForward inputs capitalL capitalR
-      (reachedFresh (physicalLeft cap)) (reachedFresh (physicalRight cap)) actor cell found of
+      (pruneFresh (pruneSourceL cap)) (pruneFresh (pruneSourceR cap)) actor cell found of
       (peer ** peerFound) => nativeControlTransport (currentNameBijection (endpointRenaming inputs))
         (fiberControlMaybeSymmetric (endpointControlsOutside (prunedFrameEndpoint capitalL) actor
           (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalL
             (prunedFrameFinal capitalL) (prunedFrameEndpoint capitalL) actor cell found)))
-        (reachedFrameOriginalRetainedControl inputs cap capitalL actor cell found)
+        (reachedFrameOriginalRetainedControl inputs cap ordinary capitalL actor cell found)
         (endpointControlsOutside (prunedFrameEndpoint capitalR)
           (renameForward (currentNameBijection (endpointRenaming inputs)) actor)
           (canonicalPresentOutsideWithdrawals name key world error value nameEq keyEq finalR

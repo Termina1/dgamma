@@ -9,7 +9,7 @@ import DGamma.CP5L3R1ClassifiedBirth
 import DGamma.CP5O20ChainCurrentDisappearanceSpike
 import DGamma.CP5O20DiscardedBirthOriginSpike
 import DGamma.CP5O20GlobalActivationHistorySpike
-import DGamma.CP5ReachedEpisodeInputs
+import DGamma.CP5ReachedPruneInputs
 import DGamma.CP5ReachedPruning
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.CP5VestigialPruning
@@ -31,7 +31,7 @@ record ReachedPrunedFrame
   (original : Transitions initial finalState) where
   constructor MkReachedPrunedFrame
   prunedFrameFinal : SystemState name key value world error
-  0 prunedFramePhysical : ReachedTapeData nameEq keyEq protocol original
+  0 prunedFramePhysical : ReachedPruneData nameEq keyEq protocol original
   prunedFrameEndpoint : CanonicalEndpointRelation name key world error value nameEq keyEq finalState prunedFrameFinal
   0 prunedFrameWithdrawnClassified : (stamp : RegistrationGeneration name) ->
     Elem stamp (endpointWithdrawnGenerations prunedFrameEndpoint) ->
@@ -51,7 +51,7 @@ public export
 0 reachedPrunedFrame : {name, key, world, error : Type} -> {value : key -> Type} ->
   {nameEq : DecEq name} -> {keyEq : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
   {first, final : SystemState name key value world error} -> {trace : Transitions first final} ->
-  (physical : ReachedTapeData nameEq keyEq protocol trace) ->
+  (physical : ReachedPruneData nameEq keyEq protocol trace) ->
   {index : RegistrationIndexState name} -> {events : List (RegistrationEvent name key world error value)} ->
   (scan : ReachedPruneScan nameEq trace index events) ->
   (pruning : PrunedRegistry name key world error value nameEq (closingNames index) (closingNames index) (registry final)) ->
