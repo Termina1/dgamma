@@ -351,3 +351,4 @@ PROVED reachedLocatedEdge: split an actual checked candidate occurrence without 
 PROVED reachedSelectedMetadata (shared A′/B′ structural): NativeCandidateIDs and raw seed freshness identify literal parent/component of any actual selected-prefix lookup and the corresponding seed endpoint lookup; no control/effect agreement premise.
 PROVED reachedActiveAdvance (shared A′/B′ structural): every actual final Active row yields a located LAdvance, including empty Finish; pair it by IDs and use selectedAdvanceActive for bilateral support.
 PROVED ReachedSelectionFrame: structural verifier/seed facts for the actual ID-paired words, without any ambient, winner or endpoint-agreement assumption.
+PROVED reachedSelectionActiveForward: checked closing-free common Advance IDs transfer seed Active rows to the actual selected endpoint and read back literal parent/component by the common birth, no ambient premise.

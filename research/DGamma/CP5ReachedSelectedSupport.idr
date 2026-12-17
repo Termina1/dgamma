@@ -113,3 +113,28 @@ record ReachedSelectionFrame {name, key, world, error : Type} {value : key -> Ty
   0 candidateTotal : TraceComponentsTotal ne ke right
   0 seedDisciplined : RegistrationDiscipline protocol ne left
   0 candidateDisciplined : RegistrationDiscipline protocol ne right
+
+||| The complete Active support transfers from a closing-free seed to the
+||| selected word by the common Advance and current birth IDs.
+export
+0 reachedSelectionActiveForward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  (actor : name) -> (seed : L3R65ActiveRow ne endL actor) ->
+  (chosen : L3R65ActiveRow ne endR actor **
+    (activeParent seed, activeComponent seed) = (activeParent chosen, activeComponent chosen))
+reachedSelectionActiveForward {name} {key} {world} {error} {value} {ids} frame actor
+    (MkL3R65ActiveRow c p b t u v found) =
+  case candidateIDPeer ids (reachedActiveAdvance left (wordAligned (physicalWordL ids)) (selectionEmpty frame) actor
+      (MkL3R65ActiveRow c p b t u v found)) of
+    (peer ** _ ** _) => match (selectedAdvanceActive actor (physicalWordR ids) (candidateSafe frame) (candidateSettled frame) peer)
+  where
+    0 match : (row : L3R65ActiveRow ne endR actor) ->
+      (chosen : L3R65ActiveRow ne endR actor ** (p,c) = (activeParent chosen, activeComponent chosen))
+    match row@(MkL3R65ActiveRow d q s other old w seen) =
+      (row ** reachedSelectedMetadata ids (seedFresh frame) (selectionEmpty frame) right NoTransitions
+        (currentBirthTraceAppendEmpty name key world error value right) actor
+        (MkFiber c p b t (Active u v)) (MkFiber d q s other (Active old w)) found seen)
