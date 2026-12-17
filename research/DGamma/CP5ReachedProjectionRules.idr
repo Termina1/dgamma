@@ -69,39 +69,42 @@ parameters {name, key, world, error : Type} {value : key -> Type}
            (worldEq : worldState projected = worldState before)
            (worldStep : worldState afterState = worldState before)
            (outside : (actor : name) -> supportedActiveAt @{ne} actor final = True -> Not (Elem actor withdrawn))
+  public export
   0 Source : (action : Action name key value world error) -> (tag : RuleTag) ->
     checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState) -> Transitions before final
   Source action tag fires = MoreTransitions {first = before} {middle = afterState} {finalState = final}
     (Fired {before} {afterState} ne ke action tag fires) tail
 
+  public export
   0 FrameAt : (action : Action name key value world error) -> (tag : RuleTag) ->
     checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState) -> Type
   FrameAt action tag fires = CutProjection ne ke withdrawn (Source action tag fires) projected
 
+  public export
   0 Head : Action name key value world error -> RuleTag -> Type
   Head action tag = ReachedProjectionHead ne ke protocol withdrawn tail projected action tag
 
   0 omitOwned : (action : Action name key value world error) -> (tag : RuleTag) ->
     (fires : checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState)) ->
-    FrameAt action tag fires -> Elem (actionOwner action) withdrawn -> Head action tag
-  omitOwned action tag fires frame omitted = skipProjectedHead ne ke action tag fires tail frame
-    (trans worldEq (sym worldStep))
+    FrameAt action tag fires -> Elem (actionOwner action) withdrawn -> Not (KeepsNativeHead ne ke withdrawn tail action) -> Head action tag
+  omitOwned action tag fires frame omitted notKept = skipProjectedHead ne ke action tag fires tail frame
+    notKept (trans worldEq (sym worldStep))
     (projectedByLookups Refl (sym (omittedLookup omitted (frame (actionOwner action))))
       (omittedAtNewLookup (lookupFiber @{ne} (actionOwner action) (registry afterState)) omitted))
 
   0 omitLife : (action : Action name key value world error) -> (tag : RuleTag) ->
     (fires : checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState)) ->
     FrameAt action tag fires -> isLifecycleAction action = True ->
-    Not (FinalEpisodeAt ne ke (actionOwner action) tail) -> Head action tag
-  omitLife action tag fires frame lifecycle closing = skipProjectedHead ne ke action tag fires tail frame
-    (trans worldEq (sym worldStep)) (omitLifecycleOwner ne ke action tag lifecycle fires tail frame closing)
+    Not (FinalEpisodeAt ne ke (actionOwner action) tail) -> Not (KeepsNativeHead ne ke withdrawn tail action) -> Head action tag
+  omitLife action tag fires frame lifecycle closing notKept = skipProjectedHead ne ke action tag fires tail frame
+    notKept (trans worldEq (sym worldStep)) (omitLifecycleOwner ne ke action tag lifecycle fires tail frame closing)
 
   0 keepLive : (action : Action name key value world error) -> (tag : RuleTag) ->
     (fires : checkedApplyAction @{ne} @{ke} action before = Just (tag, afterState)) ->
     FrameAt action tag fires -> RegistrationStepProvenance protocol ne action projected -> cursorSafeLabel action tag = True ->
-    FinalEpisodeAt ne ke (actionOwner action) tail -> RecheckedOwnerStep ne ke action tag afterState projected -> Head action tag
-  keepLive action tag fires frame license safe retained rebuilt =
-    keepProjectedHead ne ke action tag fires tail frame license safe (projectedNext rebuilt) (projectedChecked rebuilt)
+    FinalEpisodeAt ne ke (actionOwner action) tail -> KeepsNativeHead ne ke withdrawn tail action -> RecheckedOwnerStep ne ke action tag afterState projected -> Head action tag
+  keepLive action tag fires frame license safe retained policy rebuilt =
+    keepProjectedHead ne ke action tag fires tail frame license safe policy (projectedNext rebuilt) (projectedChecked rebuilt)
       (projectedNextWorld rebuilt) (liveProjectedOwner (outside (actionOwner action) (finalEpisodeActive retained)) retained (projectedNextOwner rebuilt))
 
   0 projectBeginHead : (actor : name) -> (tag : RuleTag) ->
@@ -110,7 +113,7 @@ parameters {name, key, world, error : Type} {value : key -> Type}
     quiet @{ne} @{ke} final = True -> EmptyIdleSeeds ne before -> Head (LBegin actor) tag
   projectBeginHead actor tag fires frame aligned quietEnd seeds =
     case decideFinalEpisodeAt ne ke actor aligned of
-      No closed => omitLife (LBegin actor) tag fires frame Refl closed
+      No closed => omitLife (LBegin actor) tag fires frame Refl closed closed
       Yes retained => case lBeginBoundary ne ke actor before afterState tag fires of
         (atTag, stopped, _) => confirm tag fires frame atTag stopped retained
     where
@@ -118,7 +121,7 @@ parameters {name, key, world, error : Type} {value : key -> Type}
         FrameAt (LBegin actor) t checked -> t = LBeginTag -> installedAt @{ne} actor before = False ->
         FinalEpisodeAt ne ke actor tail -> Head (LBegin actor) t
       confirm LBeginTag checked current Refl stopped retained =
-        keepLive (LBegin actor) LBeginTag checked current () Refl retained
+        keepLive (LBegin actor) LBeginTag checked current () Refl retained retained
           (reachedBegin ne ke actor {projected} (MkBeginStep checked) tail aligned retained quietEnd wellFormed worldEq
             (projectedFinalRowImage current outside) (idleRead checked current stopped retained) (\cell, found => seeds actor cell found stopped))
         where
@@ -136,7 +139,7 @@ parameters {name, key, world, error : Type} {value : key -> Type}
     registryWellFormed @{ne} @{ke} before = True -> quiet @{ne} @{ke} final = True -> Head (LAdvance actor) tag
   projectAdvanceHead actor tag fires frame aligned sourceValid quietEnd =
     case decideFinalEpisodeAt ne ke actor aligned of
-      No closed => omitLife (LAdvance actor) tag fires frame Refl closed
+      No closed => omitLife (LAdvance actor) tag fires frame Refl closed closed
       Yes retained => rebuild retained (MkFinalEpisodeAt (InstalledStep (LAdvance actor) tag fires tail
         (lAdvanceStartsInstalled ne ke actor before afterState tag (checkedActionProjects ne ke (LAdvance actor) before afterState tag fires))
         (finalEpisodeInstalled retained)) (finalEpisodeActive retained))
@@ -149,7 +152,7 @@ parameters {name, key, world, error : Type} {value : key -> Type}
       rebuild retained fromHere = case reachedAdvance ne ke actor {projected} tag fires retained
         (Source (LAdvance actor) tag fires) (AlignedStep (LAdvance actor) tag fires tail aligned)
         fromHere (projectedFinalRowImage frame outside) sourceValid wellFormed quietEnd worldEq of
-          (replayed, atTag) => keepLive (LAdvance actor) tag fires frame () (safeTag atTag) retained replayed
+          (replayed, atTag) => keepLive (LAdvance actor) tag fires frame () (safeTag atTag) retained retained replayed
 
   0 projectInsertHead : (actor : name) -> (parent : Parent name) -> (component : Component key value world error) -> (tag : RuleTag) ->
     (fires : checkedApplyAction @{ne} @{ke} (OInsert actor parent component) before = Just (tag, afterState)) ->
@@ -158,14 +161,14 @@ parameters {name, key, world, error : Type} {value : key -> Type}
     RegistrationStepDiscipline protocol ne (OInsert actor parent component) before tail -> Head (OInsert actor parent component) tag
   projectInsertHead actor parent component tag fires frame scope licensed =
     case isElem @{ne} actor withdrawn of
-      Yes omitted => omitOwned (OInsert actor parent component) tag fires frame omitted
+      Yes omitted => omitOwned (OInsert actor parent component) tag fires frame omitted (\no => no omitted)
       No kept => case readReachedBirthLicense actor parent component (projectedFinalRowImage frame outside) outside kept scope licensed of
         (parentKept, actual) => case reachedInsert ne ke actor parent component {projected} tag fires frame parentKept wellFormed worldEq of
           (replayed, _) => build kept actual replayed
     where
       0 build : Not (Elem actor withdrawn) -> RegistrationStepProvenance protocol ne (OInsert actor parent component) projected ->
         RecheckedOwnerStep ne ke (OInsert actor parent component) tag afterState projected -> Head (OInsert actor parent component) tag
-      build kept actual replayed = keepProjectedHead ne ke (OInsert actor parent component) tag fires tail frame actual Refl
+      build kept actual replayed = keepProjectedHead ne ke (OInsert actor parent component) tag fires tail frame actual Refl kept
         (projectedNext replayed) (projectedChecked replayed) (projectedNextWorld replayed)
         (projectedByLookups (sym here) (sym there) (ProjectedIdle kept noEpisode))
         where
@@ -185,12 +188,12 @@ parameters {name, key, world, error : Type} {value : key -> Type}
     (fires : checkedApplyAction @{ne} @{ke} (ORemove actor) before = Just (tag, afterState)) ->
     FrameAt (ORemove actor) tag fires -> Head (ORemove actor) tag
   projectRemoveHead actor tag fires frame = case isElem @{ne} actor withdrawn of
-    Yes omitted => omitOwned (ORemove actor) tag fires frame omitted
+    Yes omitted => omitOwned (ORemove actor) tag fires frame omitted (\no => no omitted)
     No kept => case reachedRemove ne ke actor {projected} tag fires frame kept wellFormed worldEq of
-      (replayed, _) => build replayed
+      (replayed, _) => build kept replayed
     where
-      0 build : RecheckedOwnerStep ne ke (ORemove actor) tag afterState projected -> Head (ORemove actor) tag
-      build replayed = keepProjectedHead ne ke (ORemove actor) tag fires tail frame () Refl
+      0 build : Not (Elem actor withdrawn) -> RecheckedOwnerStep ne ke (ORemove actor) tag afterState projected -> Head (ORemove actor) tag
+      build kept replayed = keepProjectedHead ne ke (ORemove actor) tag fires tail frame () Refl kept
         (projectedNext replayed) (projectedChecked replayed) (projectedNextWorld replayed)
         (projectedByLookups
           (sym (removeTargetIsAbsent ne ke actor before afterState tag (checkedActionProjects ne ke (ORemove actor) before afterState tag fires)))
@@ -201,9 +204,9 @@ parameters {name, key, world, error : Type} {value : key -> Type}
     (fires : checkedApplyAction @{ne} @{ke} (ORetire actor) before = Just (tag, afterState)) ->
     FrameAt (ORetire actor) tag fires -> Head (ORetire actor) tag
   projectRetireHead actor tag fires frame = case isElem @{ne} actor withdrawn of
-    Yes omitted => omitOwned (ORetire actor) tag fires frame omitted
+    Yes omitted => omitOwned (ORetire actor) tag fires frame omitted (\no => no omitted)
     No kept => case reachedRetire ne ke actor {projected} tag fires tail frame kept wellFormed worldEq of
-      (next ** (checked, ambient, owner, _)) => keepProjectedHead ne ke (ORetire actor) tag fires tail frame () Refl next checked ambient owner
+      (next ** (checked, ambient, owner, _)) => keepProjectedHead ne ke (ORetire actor) tag fires tail frame () Refl kept next checked ambient owner
 
   ||| One Table-1 case split, run by the structural original-tape traversal.
   ||| Its only birth scope premise is the authentic retained parent episode.
@@ -221,8 +224,8 @@ parameters {name, key, world, error : Type} {value : key -> Type}
   projectReachedHead (LBegin actor) tag fires frame aligned _ quietEnd seeds _ _ = projectBeginHead actor tag fires frame aligned quietEnd seeds
   projectReachedHead (LAdvance actor) tag fires frame aligned valid quietEnd _ _ _ = projectAdvanceHead actor tag fires frame aligned valid quietEnd
   projectReachedHead (LDivert actor) tag fires frame _ _ _ _ _ _ = omitLife (LDivert actor) tag fires frame Refl
-    (noFinalAfterDivert ne ke actor tag (checkedActionProjects ne ke (LDivert actor) before afterState tag fires))
+    (noFinalAfterDivert ne ke actor tag (checkedActionProjects ne ke (LDivert actor) before afterState tag fires)) id
   projectReachedHead (LLeave actor) tag fires frame _ _ _ _ _ _ = omitLife (LLeave actor) tag fires frame Refl
-    (noFinalAfterLeave ne ke actor tag (checkedActionProjects ne ke (LLeave actor) before afterState tag fires))
+    (noFinalAfterLeave ne ke actor tag (checkedActionProjects ne ke (LLeave actor) before afterState tag fires)) id
   projectReachedHead (LUnload actor) tag fires frame _ _ _ _ _ _ = omitLife (LUnload actor) tag fires frame Refl
-    (noFinalAfterUnload ne ke actor tag (checkedActionProjects ne ke (LUnload actor) before afterState tag fires))
+    (noFinalAfterUnload ne ke actor tag (checkedActionProjects ne ke (LUnload actor) before afterState tag fires)) id
