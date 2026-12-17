@@ -138,3 +138,16 @@ reachedSelectionActiveForward {name} {key} {world} {error} {value} {ids} frame a
       (row ** reachedSelectedMetadata ids (seedFresh frame) (selectionEmpty frame) right NoTransitions
         (currentBirthTraceAppendEmpty name key world error value right) actor
         (MkFiber c p b t (Active u v)) (MkFiber d q s other (Active old w)) found seen)
+
+export
+0 reverseSelectionFrame :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} ->
+  ReachedSelectionFrame protocol ids -> ReachedSelectionFrame protocol (reverseCandidateIDs ids)
+reverseSelectionFrame {ids = MkNativeCandidateIDs label ls rs uniqL uniqR wordL wordR forward backward}
+    (MkReachedSelectionFrame empty valid fresh safeL safeR quietL quietR healthyL healthyR totalL totalR discL discR) =
+  MkReachedSelectionFrame empty valid (candidateUniqueFromIDs (MkNativeCandidateIDs label ls rs uniqL uniqR wordL wordR forward backward) fresh)
+    safeR safeL quietR quietL healthyR healthyL totalR totalL discR discL

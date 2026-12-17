@@ -352,3 +352,4 @@ PROVED reachedSelectedMetadata (shared A′/B′ structural): NativeCandidateIDs
 PROVED reachedActiveAdvance (shared A′/B′ structural): every actual final Active row yields a located LAdvance, including empty Finish; pair it by IDs and use selectedAdvanceActive for bilateral support.
 PROVED ReachedSelectionFrame: structural verifier/seed facts for the actual ID-paired words, without any ambient, winner or endpoint-agreement assumption.
 PROVED reachedSelectionActiveForward: checked closing-free common Advance IDs transfer seed Active rows to the actual selected endpoint and read back literal parent/component by the common birth, no ambient premise.
+PROVED reverseSelectionFrame: symmetry of checked frame by derived selected raw birth uniqueness; together with reachedSelectionActiveForward this reflects candidate Active support back into the seed.
