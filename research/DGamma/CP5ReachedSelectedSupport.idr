@@ -9,6 +9,10 @@ import DGamma.CP5CanonicalCursor
 import DGamma.CP5CurrentGenerationBirthSpike
 import DGamma.CP5ExactSelectedPrograms
 import DGamma.CP5ImmutableBirthMetadataSpike
+import DGamma.CP5L3R47InstalledDeclares
+import DGamma.CP5L3R47ReachedProviderOfDeclared
+import DGamma.CP5L3R47SelectedInstalled
+
 import DGamma.CP5L3R48OriginalUndo
 import DGamma.CP5L3R48ReadOriginalUndo
 import DGamma.CP5L3R65ActiveRow
@@ -16,6 +20,8 @@ import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5RetirementHistorySpike
 import DGamma.CP5UniqueRawNameInsertions
 import DGamma.Metatheory
+import Data.List.Elem
+
 import Decidable.Equality
 
 %default total
@@ -151,3 +157,38 @@ reverseSelectionFrame {ids = MkNativeCandidateIDs label ls rs uniqL uniqR wordL 
     (MkReachedSelectionFrame empty valid fresh safeL safeR quietL quietR healthyL healthyR totalL totalR discL discR) =
   MkReachedSelectionFrame empty valid (candidateUniqueFromIDs (MkNativeCandidateIDs label ls rs uniqL uniqR wordL wordR forward backward) fresh)
     safeR safeL quietR quietL healthyR healthyL totalR totalL discR discL
+
+||| A source provider's key is declared, and the same Active component
+||| provisions every declared key on the other checked word.
+export
+0 reachedSelectionProviderForward :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  (wanted : key) -> (actor : name) ->
+  providerOf @{ne} @{ke} {value} {world} {error} wanted (registry endL) = Just actor ->
+  providerOf @{ne} @{ke} {value} {world} {error} wanted (registry endR) = Just actor
+reachedSelectionProviderForward {name} {key} {world} {error} {value} {ne} {ke} {initial} {endL} {endR} {right} {ids}
+    frame wanted actor selected = see (providerOfFiber sound) (providerOfLookup sound) (providerOfActive sound) Refl
+  where
+    0 sound : ProviderOfSound name key world error value ne ke wanted actor (registry endL)
+    sound = providerOfSound ne ke wanted actor (registry endL) selected
+
+    0 see : (cell : Fiber name key value world error) -> lookupFiber @{ne} actor (registry endL) = Just cell ->
+      isActive (fiberLifecycle cell) = True -> providerOfFiber sound = cell ->
+      providerOf @{ne} @{ke} {value} {world} {error} wanted (registry endR) = Just actor
+    see (MkFiber c p b t (Active u v)) found _ exact =
+      case reachedSelectionActiveForward frame actor (MkL3R65ActiveRow c p b t u v found) of
+        (MkL3R65ActiveRow d q s other old w seen ** metadata) =>
+          l3r47ReachedProviderOfDeclared ne ke
+            (MkReachedFromEmpty initial right (wordAligned (physicalWordR ids)) (selectionEmpty frame) (selectionValid frame))
+            (candidateTotal frame) actor (MkFiber d q s other (Active old w)) seen Refl wanted
+            (replace {p = \component => Elem wanted (dependencies (componentProvisions component))} (cong snd metadata)
+              (l3r47InstalledDeclares ke wanted (MkFiber c p b t (Active u v))
+                (replace {p = \fiber => memberKey @{ke} wanted (ownedValues (fiberTable fiber)) = True}
+                  exact (l3r47SelectedInstalled sound))))
+    see (MkFiber _ _ _ _ (Inactive _)) _ Refl _ impossible
+    see (MkFiber _ _ _ _ (Reloading _ _ _)) _ Refl _ impossible
+    see (MkFiber _ _ _ _ (Unloading _ _ _)) _ Refl _ impossible

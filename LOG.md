@@ -353,3 +353,4 @@ PROVED reachedActiveAdvance (shared A′/B′ structural): every actual final Ac
 PROVED ReachedSelectionFrame: structural verifier/seed facts for the actual ID-paired words, without any ambient, winner or endpoint-agreement assumption.
 PROVED reachedSelectionActiveForward: checked closing-free common Advance IDs transfer seed Active rows to the actual selected endpoint and read back literal parent/component by the common birth, no ambient premise.
 PROVED reverseSelectionFrame: symmetry of checked frame by derived selected raw birth uniqueness; together with reachedSelectionActiveForward this reflects candidate Active support back into the seed.
+PROVED reachedSelectionProviderForward: actual selected provider scan succeeds at the seed's provider name, by Active birth metadata, provision totality and well-formedness; reversed frame proves the converse.
