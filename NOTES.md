@@ -663,7 +663,6 @@ cannot silently introduce a proof:
 
 - `OperationsRespectIndistinguishability` and
   `CoarsestRespectedEquivalence` — Lemma 35.
-- `distinctKeysIndependent` — Theorem 40.
 - `MediatedIndependenceTheorem` — Theorem 42.
 - `deletionTheorem` — Lemma 72.
 - `confluenceTheorem` — the finite explicit-registration form of Theorem 73,
@@ -797,10 +796,11 @@ and fixed:
 
 ### Deviations / residual work
 
-Checkpoint 1 is buildable. Lemma 35, Theorem 40 and Theorem 42 remain correctly
-stated and explicitly unproved; no proof is claimed for them. Definition 32 is
-an explicit finite approximation, and Lemma 38 has a proved relational core but
-not a transport theorem covering every Section 3.1 declaration.
+Checkpoint 1 is buildable. `DGamma.Section3DistinctKeys` proves Theorem 40 at
+its original `distinctKeysIndependent` type. At the close of Checkpoint 1,
+Lemma 35 and Theorem 42 were statement-only, Definition 32 was an explicit
+finite approximation, and Lemma 38 had a proved relational core but not a
+transport theorem covering every Section 3.1 declaration.
 
 ## Checkpoint 2
 
