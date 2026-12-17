@@ -45,12 +45,14 @@ mediated stage remains `Nothing`, rather than becoming identity.
 
 Paper Definition 32 is the negative recursive equation
 `Gamma = Gamma × (Gamma -> Gamma) × Sigma`. A literal inductive declaration is
-not strictly positive and Idris correctly rejects it. `ContextTower n` and
-`GammaInfinityApprox` are explicitly named finite approximations. No claim that
-they preserve every finite observation is made, because the paper supplies no
-observation semantics for this fixed point. They are executable and total, but
-are not Definition 32 itself and do not prove that the unqualified domain
-equation has a set-theoretic least fixed point.
+not strictly positive. `DGamma.Section3Context` instead defines `GammaInfinity`
+as the inverse limit of finite observations that keep the outer coeffects and
+truncate the child and accumulator. Its triple uses coherent endomaps (the
+accumulator's observation at depth `n` depends only on the argument at depth
+`n`). `noUnrestrictedFold` refutes the unqualified equation in inhabited total
+Types with Boolean coeffects. `DGamma.Section3ContextEffects` lifts coherent
+effects on the same carrier and proves the forward, yielded inverse and recovery
+laws. The existing `ContextTower n` and `GammaInfinityApprox` are unchanged.
 
 ### Observational equivalence
 

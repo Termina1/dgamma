@@ -190,10 +190,15 @@ total proof assistant.
   rejected by Idris because accepting it naïvely breaks normalization. The
   useful intuition is a ladder of boxes: level `n+1` may contain functions over
   level `n`, but there is no final inductive box containing the entire ladder.
-- **Repair.** [`ContextTower` and
-  `GammaInfinityApprox`](src/DGamma/Unified.idr) implement those finite levels.
-  We do not claim a solution of the unqualified equation; a literal `Γ∞` needs
-  guarded recursion or domain theory not supplied by the paper.
+- **Repair.** [`GammaInfinity`](src/DGamma/Section3Context.idr) is a coherent
+  family of all finite observations. A truncation preserves the outer `Σ` and
+  forgets one observation of the child and accumulator. The resulting three
+  projections give Equation 31 with a *coherent* function space in place of the
+  unrestricted arrow; `noUnrestrictedFold` rules out the unrestricted triple
+  for an inhabited carrier with Boolean coeffects. [`liftEffect`](src/DGamma/Section3ContextEffects.idr)
+  stays on the same carrier and satisfies the tracking and recovery equations.
+  The earlier [`ContextTower` and `GammaInfinityApprox`](src/DGamma/Unified.idr)
+  remain available unchanged.
 
 #### Partial operations do not form the total monoid used in the earlier section
 
@@ -469,7 +474,6 @@ commit, not a substitute for rerunning the compiler.
   executable examples and many non-vacuity/countermodel traces, but not one
   compact end-to-end schedule inhabiting every repaired premise of every major
   theorem simultaneously.
-- **Section 3.** Definition 32 is implemented only at finite depths.
 - **Paper Lemma 56 is bundled in the accepted Confluence premise.** The
   repaired theorems take `SameOrchestrationModuloGenerated` (external commands
   and generated births) plus an order-free pairing of generated controls as
