@@ -53,3 +53,10 @@ locatedPhysicalMove {ne} {ke} {whole} aligned (MkLocatedActionOccurrence before 
        replace {p = \a => GuardLegalMove ne ke whole a tag before after} exact
          (CheckedGuardMove (replace {p = OccursIn (Fired {before} {afterState = after} ne ke found tag checked)} split
            (l3r51OccursAfterAppend pre (MoreTransitions (Fired {before} {afterState = after} ne ke found tag checked) post) OccursHere)) checked))
+
+||| Exact syntactic action/tag inventory of the physically checked route.
+public export
+0 physicalActionTags : {name, key, world, error : Type} -> {value : key -> Type} ->
+  {first, last : SystemState name key value world error} -> Transitions first last -> List (Action name key value world error, RuleTag)
+physicalActionTags NoTransitions = []
+physicalActionTags (MoreTransitions edge later) = (transitionAction edge, transitionTag edge) :: physicalActionTags later
