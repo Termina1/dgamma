@@ -192,3 +192,18 @@ reachedSelectionProviderForward {name} {key} {world} {error} {value} {ne} {ke} {
     see (MkFiber _ _ _ _ (Inactive _)) _ Refl _ impossible
     see (MkFiber _ _ _ _ (Reloading _ _ _)) _ Refl _ impossible
     see (MkFiber _ _ _ _ (Unloading _ _ _)) _ Refl _ impossible
+
+||| The cursor safety certificate excludes each actual unload, including a
+||| closing edge not owned by the actor whose committed view is tracked.
+export
+0 reachedWordNoUnload :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {initial, final : SystemState name key value world error} ->
+  {tape : Transitions initial final} -> {actions : List (Action name key value world error)} ->
+  (actor : name) -> (word : CanonicalWord ne ke actions tape) -> cursorWordSafe word = True -> NoParentUnload actor tape
+reachedWordNoUnload actor WordEnd _ = NoParentUnloadEnd
+reachedWordNoUnload {name} {key} {world} {error} {value} {ne} {ke} actor (WordStep action tag checked rest next) safe =
+  NoParentUnloadStep (Fired ne ke action tag checked) rest
+    (\unload => absurd (trans (sym (cong (\a => cursorSafeLabel a tag) unload))
+      (boolAndLeft (cursorSafeLabel action tag) (cursorWordSafe next) safe)))
+    (reachedWordNoUnload actor next (boolAndRight (cursorSafeLabel action tag) (cursorWordSafe next) safe))
