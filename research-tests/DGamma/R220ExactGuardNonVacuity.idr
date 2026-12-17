@@ -6,6 +6,18 @@ import DGamma.Coeffects
 import DGamma.CP5Def19NativeProvision
 import DGamma.CP5Def19OwnedIterations
 import DGamma.CP5ExactGuardLegal
+import DGamma.CP5ExactActivePrograms
+import DGamma.CP5ExactEndpointEffects
+import DGamma.CP5ExactOwnerWords
+import DGamma.CP5ExactPhysicalInventory
+import DGamma.CP5ExactPhysicalPrograms
+import DGamma.CP5ExactPhysicalWords
+import DGamma.CP5GuardLegalPhysical
+import DGamma.CP5L3R60Unload
+import DGamma.CP5L3R61Forward
+import DGamma.CP5L3R64MappedProjectedCut
+import DGamma.CP5UniqueRawNameInsertions
+import DGamma.CP3
 import DGamma.CP5GuardLegalIndependent
 import DGamma.Effects
 import DGamma.Metatheory
@@ -19,6 +31,8 @@ import DGamma.R220Def19ExactNonVacuity
 import DGamma.R220ExactGuardCuts
 import DGamma.R220ExactGuardMonoids
 import DGamma.R220OrderFreeInputs
+import DGamma.R220PairInputCorrespondence
+import DGamma.R220PairUnique
 import DGamma.Section3Example
 import Data.List.Elem
 import Decidable.Equality
@@ -205,3 +219,105 @@ export
 0 licensedPairGuardLegalIndependent :
   (GuardLegalIndependent pairNames pairKeys pairAB, GuardLegalIndependent pairNames pairKeys pairBA)
 licensedPairGuardLegalIndependent = (pairABGuardLegal, pairBAGuardLegal)
+
+0 fixtureAdvanceRole : {0 actor : Nat} -> {0 tag : RuleTag} -> PairGuardLabel (LAdvance actor) tag -> RegistrarAt actor
+fixtureAdvanceRole (PGFinish role) = role
+
+0 fixtureNoUnload : {0 actor : Nat} -> {0 tag : RuleTag} -> PairGuardLabel (LUnload actor) tag -> Void
+fixtureNoUnload PGInsert impossible
+fixtureNoUnload PGRetire impossible
+fixtureNoUnload PGRemove impossible
+fixtureNoUnload PGBegin impossible
+fixtureNoUnload (PGFinish _) impossible
+
+0 fixturePhysicalRole : {0 end : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
+  PairGuardAlphabet source -> AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source ->
+  (label : L3R61Forward source) -> RegistrarAt (forwardActor label)
+fixturePhysicalRole alphabet aligned label = fixtureAdvanceRole
+  (pairCheckedLabel alphabet (snd (locatedPhysicalMove aligned (forwardOccurrence label))))
+
+0 fixturePhysicalStage : {0 end : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
+  PairGuardAlphabet source -> AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source ->
+  (label : L3R61Forward source) -> PairStage (forwardActor label)
+fixturePhysicalStage alphabet aligned label = registrarStageCode (fixturePhysicalRole alphabet aligned label)
+
+0 fixtureAmbientProjection : (state : PairState) -> effectAmbient (projectEffectState @{pairNames} state) = worldState state
+fixtureAmbientProjection (MkSystemState world rows) = Refl
+
+0 fixtureForwardIdle : {0 actor : Nat} -> (role : RegistrarAt actor) -> (s : PairGamma) ->
+  fst (pairStageEffect actor (registrarStageCode role) s) = s
+fixtureForwardIdle RealRegistrar0 s = singletonIdleForward providerTick (roleSlot Registrar0) (Just 0) s
+fixtureForwardIdle RealRegistrar4 s = singletonIdleForward providerTick (roleSlot Registrar4) (Just 0) s
+
+0 fixturePhysicalWorld : {0 end : PairState} -> {0 source : Transitions (r213PairCut 0) end} ->
+  PairGuardAlphabet source -> ExactPairTape source -> AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source ->
+  (label : L3R61Forward source) -> worldState (actionBeforeState (forwardOccurrence label)) = worldState (actionAfterState (forwardOccurrence label))
+fixturePhysicalWorld alphabet model aligned label = case locatedPhysicalMove aligned (forwardOccurrence label) of
+  (reached, fired) => pairMoveWorld alphabet model reached fired
+
+0 fixturePhysicalRealization : {end : PairState} -> {source : Transitions (r213PairCut 0) end} ->
+  (alphabet : PairGuardAlphabet source) -> ExactPairTape source ->
+  (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source) ->
+  ExactPhysicalRealization pairNames pairKeys source PairStage pairStageEffect
+fixturePhysicalRealization {source} alphabet model aligned = MkExactPhysicalRealization encodePairCut
+  (fixturePhysicalStage alphabet aligned) keep frameForward frameUndo
+  (\closing, _, _ => void (fixtureNoUnload (pairCheckedLabel alphabet (snd (locatedPhysicalMove aligned (unloadAt closing))))))
+  where
+    0 keep : {0 before, after : PairState} -> EffectStateRelated pairKeys (projectEffectState @{pairNames} before)
+      (projectEffectState @{pairNames} after) -> encodePairCut before = encodePairCut after
+    keep {before} {after} frame = cong fromWorld (trans (sym (fixtureAmbientProjection before))
+      (trans (ambientExact frame) (fixtureAmbientProjection after)))
+
+    0 frameForward : (label : L3R61Forward source) ->
+      letterForward pairStageEffect (exactPhysicalLetter encodePairCut (fixturePhysicalStage alphabet aligned) label)
+        (encodePairCut (actionBeforeState (forwardOccurrence label))) = encodePairCut (actionAfterState (forwardOccurrence label))
+    frameForward label = trans (fixtureForwardIdle (fixturePhysicalRole alphabet aligned label) (encodePairCut (actionBeforeState (forwardOccurrence label))))
+      (cong fromWorld (fixturePhysicalWorld alphabet model aligned label))
+
+    0 frameUndo : (label : L3R61Forward source) ->
+      letterInverse pairStageEffect (exactPhysicalLetter encodePairCut (fixturePhysicalStage alphabet aligned) label)
+        (encodePairCut (actionAfterState (forwardOccurrence label))) = encodePairCut (actionBeforeState (forwardOccurrence label))
+    frameUndo label = trans (registrarInverse (fixturePhysicalRole alphabet aligned label)
+      (actionBeforeState (forwardOccurrence label)) (actionAfterState (forwardOccurrence label)))
+      (cong fromWorld (sym (fixturePhysicalWorld alphabet model aligned label)))
+
+
+0 fixturePhysicalObservation : {end : PairState} -> {source : Transitions (r213PairCut 0) end} ->
+  (alphabet : PairGuardAlphabet source) -> (model : ExactPairTape source) ->
+  (aligned : AlignedTransitions Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys source) ->
+  ExactPhysicalObservation (fixturePhysicalRealization alphabet model aligned)
+fixturePhysicalObservation alphabet model aligned = MkExactPhysicalObservation observePairGamma (readFixtureCut alphabet model)
+  (\label, owner, _, g => cong (\s => bindings (effectTables (observePairGamma s) owner))
+    (fixtureForwardIdle (fixturePhysicalRole alphabet aligned label) g))
+
+0 compareExactFixture :
+  {endL, endR : PairState} -> (left : Transitions (r213PairCut 0) endL) -> (right : Transitions (r213PairCut 0) endR) ->
+  (inputs : SameOrchestrationModuloGenerated pairNames pairKeys left right) -> ExactSupportInputs r174ProvisionProtocol inputs ->
+  PairGuardAlphabet left -> PairGuardAlphabet right -> ExactPairTape left -> ExactPairTape right ->
+  ((n : Nat) -> renameForward (currentNameBijection (endpointRenaming inputs)) n = n) ->
+  L3R64MappedProjectedCut (currentNameBijection (endpointRenaming inputs))
+    (projectEffectState @{pairNames} endL) (projectEffectState @{pairNames} endR)
+compareExactFixture left right inputs cap alphL alphR tapeL tapeR names =
+  theorem73ExactOriginalEffects left right inputs cap
+    (fixturePhysicalRealization alphL tapeL (exactAlignedL cap))
+    (fixturePhysicalRealization alphR tapeR (exactAlignedR cap))
+    (fixturePhysicalObservation alphL tapeL (exactAlignedL cap))
+    (fixturePhysicalObservation alphR tapeR (exactAlignedR cap))
+    pairExactIteratorLaws pairExactIteratorLaws
+    (\fl, fr, _, _, g => trans (fixtureForwardIdle (fixturePhysicalRole alphL (exactAlignedL cap) fl) g)
+      (sym (fixtureForwardIdle (fixturePhysicalRole alphR (exactAlignedR cap) fr) g)))
+    Refl (\g => MkL3R64MappedProjectedCut Refl (\n =>
+      cong (\owner => bindings (effectTables (observePairGamma g) owner)) (sym (names n))))
+
+||| The actual R214/R220 original effects, proved by the exact Def. 19
+||| theorem on their full six-role Γ. No Phase-1 independence is used.
+export
+0 licensedPairExactOriginalEffects : L3R64MappedProjectedCut (currentNameBijection (endpointRenaming pairInputs))
+  (projectEffectState @{pairNames} (r213PairCut 18)) (projectEffectState @{pairNames} (fst r220BAPlan))
+licensedPairExactOriginalEffects = case r220ReachedHealth of
+  (wf, empty, _, quietAB, goodAB, _, quietBA, goodBA, totalAB, totalBA) =>
+    case r220ReachedDiscipline of
+      (alignBA, disciplineBA, _) => compareExactFixture pairAB pairBA pairInputs
+        (MkExactSupportInputs (licensedAlignment r213PairPlan) alignBA r213PairDiscipline disciplineBA wf empty
+          quietAB quietBA goodAB goodBA totalAB totalBA pairUniqueAB pairUniqueBA pairControls)
+        pairABAlphabet pairBAAlphabet pairExactAB pairExactBA pairEndpointNamesLiteral
