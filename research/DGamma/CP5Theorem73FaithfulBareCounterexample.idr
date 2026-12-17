@@ -91,3 +91,39 @@ faithfulBareInputDerivationRefuted derive =
     (sameExternalInputs controlSameInputs) (controlRegistrationsTaken False) (controlRegistrationsTaken True)
     identityNameBijection crossedGeneratedOrchestration of
       (inputs ** paired) => crossedOutputRefuted inputs paired
+
+private
+0 readControlWord : {0 first, end : ControlState} -> {0 trace : Transitions first end} ->
+  {0 labels : List ControlAction} -> RunsControlWord labels trace ->
+  orchestrationWord id trace = orchestrationActions id labels
+readControlWord ControlEnd = Refl
+readControlWord (ControlNext _ _ label rest) = rewrite label in
+  cong (keepOrchestrationLetter (orchestrationLetter id _)) (readControlWord rest)
+
+||| Literal chronology, including the relative order of root and generated
+||| commands. The child O-Inserts are the two faithful registering iterations.
+export
+0 crossedFullWord : (crossed : Bool) ->
+  orchestrationWord id (tape crossed) = [OInsert 0 Root rootControl, ORetire 1]
+crossedFullWord False = readControlWord (controlLabels False)
+crossedFullWord True = readControlWord (controlLabels True)
+
+export
+0 crossedSameOrchestrationWord : SameOrchestrationWordUnder identityNameBijection (tape False) (tape True)
+crossedSameOrchestrationWord = trans (crossedFullWord False) (sym (crossedFullWord True))
+
+||| A bare χ need not match generated births. Here the identity satisfies the
+||| whole word, but the registrar exchanges the two names between positions.
+||| No output bundle exists even if allowed to choose maps other than χ.
+export
+0 fullWordInputDerivationRefuted : Not (FullWordInputDerivation Nat Void Bool Void (const Unit))
+fullWordInputDerivationRefuted derive =
+  case derive controlNames noKeys controlProtocol (tape False) (tape True) Refl Refl
+    (controlAligned False) (controlAligned True) (controlUniqueNames False) (controlUniqueNames True)
+    (controlDiscipline False) (controlDiscipline True)
+    (certifiedTotality (controlExecution False)) (certifiedTotality (controlExecution True))
+    (controlIndependent False) (controlIndependent True)
+    (controlQuiet False) (controlQuiet True) (controlHealthy False) (controlHealthy True)
+    (controlRegistrationsTaken False) (controlRegistrationsTaken True)
+    identityNameBijection crossedSameOrchestrationWord of
+      (inputs ** paired) => crossedOutputRefuted inputs paired

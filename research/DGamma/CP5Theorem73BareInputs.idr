@@ -111,3 +111,46 @@ public export
 SameGeneratedOrchestrationUnder chi ne left right =
   Permutation (generatedControlNameWord (renameForward chi) ne left)
     (generatedControlNameWord id ne right)
+
+||| Paper orchestration letters (Def. 47, lines 1315–1325; Thm. 73,
+||| lines 2302–2307). A child O-Insert in the split host is part of the
+||| parent's registering iteration, not an orchestration input. Retire and
+||| Remove keep their position in the word even on generated names.
+public export
+0 orchestrationLetter : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (name -> name) -> Action name key value world error -> Maybe (Action name key value world error)
+orchestrationLetter rename (OInsert n Root component) = Just (OInsert (rename n) Root component)
+orchestrationLetter rename (ORetire n) = Just (ORetire (rename n))
+orchestrationLetter rename (ORemove n) = Just (ORemove (rename n))
+orchestrationLetter _ _ = Nothing
+
+public export
+0 keepOrchestrationLetter : {0 a : Type} -> Maybe a -> List a -> List a
+keepOrchestrationLetter Nothing rest = rest
+keepOrchestrationLetter (Just letter) rest = letter :: rest
+
+public export
+0 orchestrationActions : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (name -> name) -> List (Action name key value world error) -> List (Action name key value world error)
+orchestrationActions _ [] = []
+orchestrationActions rename (action :: rest) =
+  keepOrchestrationLetter (orchestrationLetter rename action) (orchestrationActions rename rest)
+
+public export
+0 orchestrationWord : {name, key, world, error : Type} -> {value : key -> Type} ->
+  (name -> name) -> {0 first, end : SystemState name key value world error} ->
+  Transitions first end -> List (Action name key value world error)
+orchestrationWord _ NoTransitions = []
+orchestrationWord rename (MoreTransitions step rest) =
+  keepOrchestrationLetter (orchestrationLetter rename (transitionAction step)) (orchestrationWord rename rest)
+
+||| Bare full-word hypothesis: a single raw-name bijection (Lemma 56,
+||| lines 1763–1778), with no alignment of generated births assumed. It
+||| asks for the same chronological word, not just two separate projections
+||| or a permutation. Raw uniqueness in the proposed bridge excludes reuse.
+public export
+0 SameOrchestrationWordUnder : {name, key, world, error : Type} -> {value : key -> Type} ->
+  NameBijection name -> {0 first, endL, endR : SystemState name key value world error} ->
+  Transitions first endL -> Transitions first endR -> Type
+SameOrchestrationWordUnder chi left right =
+  orchestrationWord (renameForward chi) left = orchestrationWord id right
