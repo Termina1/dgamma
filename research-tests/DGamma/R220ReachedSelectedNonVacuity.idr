@@ -13,6 +13,7 @@ import DGamma.CP5CanonicalOccurrenceRoster
 import DGamma.CP5ExactLicensedSearch
 import DGamma.CP5NativeCandidateIDs
 import DGamma.CP5ReachedEpisodeInputs
+
 import DGamma.CP5ReachedLicensedEndpoint
 import DGamma.Metatheory
 import DGamma.R174O17ProvisionProtocol
@@ -41,3 +42,15 @@ reachedABSeed = MkReachedLicensedSeed (numberSlotsDistinct 0 (length pairNormalS
   licensedABSeedPermutation licensedABSeedChronology licensedABSeedWord
   (reachedTotal (physicalLeft reachedPairInputs)) (reachedQuiet (physicalLeft reachedPairInputs))
   (reachedHealthy (physicalLeft reachedPairInputs)) licensedABSeedSafe pairApprovedABSeedWord
+
+||| The actual least licensed candidate on the R214/R220 alphabet has
+||| the complete exact semantic comparison to its authentic R214 seed.
+export
+0 licensedPairReachedSelected :
+  (best : LeastCheckedWord pairRank PairLicensed
+    (checkLicensedGuardCandidate pairNames pairKeys r174ProvisionProtocol (r213PairCut 0)
+      (seedEmptyOrigin reachedABSeed) pairEdge pairLabel pairConcretePermit) (allOccurrenceOrders pairNormalDomain) **
+    (NativeCandidateIDs pairNames pairKeys pairAB (certifiedTrace (reachedSelectionExecution (selectedWitness best))),
+     SystemEquivalent Nat ToyKey ToyRuntime String ToyValue pairNames pairKeys (r213PairCut 18)
+       (certifiedFinal (reachedSelectionExecution (selectedWitness best)))))
+licensedPairReachedSelected = reachedNormalizeLicensedSeed reachedABSeed (physicalLeft reachedPairInputs)

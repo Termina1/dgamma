@@ -383,3 +383,5 @@ PROVED licensedABSeedChronology: the checked R214 physical word is admitted by t
 PROVED licensedABSeedPermutation: the actual R214 seed covers the common eighteen-slot alphabet exactly once.
 PROVED pairApprovedABSeedWord: common catalogue approves both genuine R214 tag-0 source positions.
 PROVED reachedABSeed: verified seed deck uses pairAB itself and its actual catalogue, totality and worklist evidence, not the preassembled normal word.
+PROVED licensedPairReachedSelected: R214 itself, in its actual noncanonical order on the R214/R220 shared roster, inhabits reachedNormalizeLicensedSeed and the full exact same-name control/effect conclusion on the actual winner. Lane 4 consumes reachedABSeed and licensedPairReachedSelected for its direct bilateral instance.
+DEAD-END adding a nominal concrete record or repacking the R214 dependent winner together with the separate finite audit inside the same fixture declaration: elaboration eagerly opens the 18-edge indices; the direct application at the unchanged generic result type checks without normalization.
