@@ -359,3 +359,4 @@ PROVED reachedCommittedSelection: an installed candidate cut's actual view agree
 PROVED reachedSameView: equality at every dependency position determines the full literal committed view.
 PROVED reachedSelectionSameView: combine unilateral physical view readbacks via actual Active/component support; no payload comparison. Main B′ can use all of CP5ReachedSelectedSupport and CP5ReachedSelectedView independently of A′ silence.
 PROVED reachedAdvanceChoice: a NativeAdvanceOrigin at its checked cut names the actual final provider of each dependency in a cursor-safe word.
+PROVED reachedSameAdvance: two authenticated equal literal cursors have relational generator readback because their actual committed views coincide, including nonempty dependencies; neither native independence nor exact Def.19 was used.

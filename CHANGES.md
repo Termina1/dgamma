@@ -155,3 +155,4 @@ canonicalSchedulesConvergeSpike now compares the canonical endpoints directly up
 - `reachedSameView` compares the literal committed vectors key-position by key-position rather than comparing coeffect representations (Defs. 45/46, lines 1248–1275; Def. 53, lines 1660–1667).
 - `reachedSelectionSameView` relates the literal committed views of the seed and selected cut by their proved provider selection readbacks, independently of captured tables or effects (Defs. 45/46, lines 1248–1275; Thm. 73 proof, lines 2333–2363).
 - `reachedAdvanceChoice` reads each provider of a real L-Advance from its installed suffix and the actual quiet endpoint, including empty-program Finish (Defs. 45/46, lines 1248–1275; L-Finish, lines 1515–1528).
+- `reachedSameAdvance` authenticates each same-literal-cursor effect map using the actual committed provider choices even when dependencies are nonempty (Defs. 45/46, lines 1248–1275; Def. 60, lines 1865–1885; Lemma 71, lines 2235–2260).

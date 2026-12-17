@@ -7,6 +7,8 @@ import DGamma.CP5CanonicalAdvanceOrigin
 
 import DGamma.CP5CanonicalCheckedWord
 import DGamma.CP5CanonicalCursor
+import DGamma.CP5CanonicalOccurrenceCapital
+
 import DGamma.CP5CanonicalSelectedMetadata
 
 import DGamma.CP5L3R48OriginalUndo
@@ -105,3 +107,35 @@ reachedAdvanceChoice {ne} {ke} {tape} word safe valid settled {actor} {component
       (MoreTransitions (Fired ne ke (LAdvance actor) tag checked) suffix) split actor
       (installedAtFound ne actor before (MkFiber component p b t (Reloading remaining u v)) found)
       (MkCommittedSnapshot (MkFiber component p b t (Reloading remaining u v)) found v Refl Refl) wanted slot
+
+||| Same component and remaining program give the same ambient action
+||| once both actual committed views are read. Only this one iterator's
+||| generators, not a native independence certificate, are transported.
+export
+0 reachedSameAdvance :
+  {name, key, world, error : Type} -> {value : key -> Type} ->
+  {ne : DecEq name} -> {ke : DecEq key} -> {protocol : RegistrationProtocol key value world error} ->
+  {initial, endL, endR : SystemState name key value world error} ->
+  {left : Transitions initial endL} -> {right : Transitions initial endR} ->
+  {ids : NativeCandidateIDs ne ke left right} -> ReachedSelectionFrame protocol ids ->
+  {actor : name} -> {component : Component key value world error} ->
+  {remaining : List (StepEffect key value world error (dependencies (componentDependencies component)) (componentProvisions component))} ->
+  NativeAdvanceOrigin ne ke actor left component remaining ->
+  (chosen : NativeAdvanceOrigin ne ke actor right component remaining) ->
+  OccurrenceCapital left (Fired {before = advanceBefore chosen} {afterState = advanceAfter chosen}
+    ne ke (LAdvance actor) (advanceRule chosen) (advanceCheck chosen))
+reachedSameAdvance {name} {key} {world} {error} {value} {ne} {ke} {ids} frame {actor} {component} {remaining}
+  seed@(MkNativeAdvanceOrigin old beforeL tagL tagExactL ranL atL pL bL tL uL vL foundL)
+  chosen@(MkNativeAdvanceOrigin new afterState tagR tagExactR ranR atR pR bR tR uR vR foundR) =
+  finish tagR (trans tagExactL (sym tagExactR)) ranR (reachedSelectionSameView frame vL vR
+    (reachedAdvanceChoice (physicalWordL ids) (seedSafe frame) (selectionValid frame) (seedSettled frame) seed)
+    (reachedAdvanceChoice (physicalWordR ids) (candidateSafe frame) (selectionValid frame) (candidateSettled frame) chosen))
+  where
+    0 finish : (rule : RuleTag) -> tagL = rule ->
+      (ran : checkedApplyAction @{ne} @{ke} (LAdvance actor) new = Just (rule, afterState)) ->
+      vL = vR -> OccurrenceCapital left (Fired {before = new} {afterState} ne ke (LAdvance actor) rule ran)
+    finish _ Refl ran same = MkOccurrenceCapital old beforeL (Fired ne ke (LAdvance actor) tagL ranL) atL
+      (recheckedAdvanceReplay ne ke actor tagL ranL ran
+        (MkAdvanceCursorPair component pL pR bL bR tL tR remaining uL uR vL foundL
+          (replace {p = \v => lookupFiber @{ne} actor (registry new) =
+            Just (MkFiber component pR bR tR (Reloading remaining uR v))} (sym same) foundR)))
