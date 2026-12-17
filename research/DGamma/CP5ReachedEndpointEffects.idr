@@ -71,6 +71,7 @@ reachedActiveAgreement {name} {key} {world} {error} {value} {nameEq} {keyEq} {pr
         other False _ = Refl
         other True yes = void (uninhabited (trans (sym seen) (backward yes)))
 
+export
 0 quietInactive : {name, key, world, error : Type} -> {value : key -> Type} ->
   (nameEq : DecEq name) -> (keyEq : DecEq key) -> (state : SystemState name key value world error) ->
   quiet @{nameEq} @{keyEq} state = True -> (actor : name) ->
